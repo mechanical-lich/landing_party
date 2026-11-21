@@ -14,6 +14,7 @@ import (
 
 	"github.com/mechanical-lich/landing_party/internal/components"
 	"github.com/mechanical-lich/landing_party/internal/config"
+	"github.com/mechanical-lich/landing_party/internal/paperdoll"
 	"github.com/mechanical-lich/landing_party/internal/task_requests"
 	"github.com/mechanical-lich/landing_party/internal/view"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
@@ -442,6 +443,9 @@ func drawEntity(screen *ebiten.Image, entity *ecs.Entity, tX, tY float64, tileWo
 
 	var colorR, colorG, colorB uint8 = 255, 255, 255
 
+	// layered is the finished sprite of an entity drawn from stacked pieces.
+	var layered *ebiten.Image
+
 	switch {
 	case entity.HasComponent(components.EquipmentAppearance):
 		eac := entity.GetComponent(components.EquipmentAppearance).(*components.EquipmentAppearanceComponent)
@@ -456,6 +460,9 @@ func drawEntity(screen *ebiten.Image, entity *ecs.Entity, tX, tY float64, tileWo
 			bounce = entity.GetComponent(components.Appearance).(*components.AppearanceComponent).Bounce
 		}
 		spriteX, spriteY = eac.ResolveSprite(entity, bounce)
+		if look, ok := eac.ResolveLook(entity); ok {
+			layered = paperdoll.Image(look, bounce)
+		}
 
 	case entity.HasComponent(components.Appearance):
 		ac := entity.GetComponent(components.Appearance).(*components.AppearanceComponent)
@@ -507,12 +514,14 @@ func drawEntity(screen *ebiten.Image, entity *ecs.Entity, tX, tY float64, tileWo
 		return
 	}
 
-	tex := resource.Textures[resourceName]
-	if tex == nil {
-		return
+	src := layered
+	if src == nil {
+		tex := resource.Textures[resourceName]
+		if tex == nil {
+			return
+		}
+		src = tex.SubImage(image.Rect(spriteX, spriteY, spriteX+srcW, spriteY+srcH)).(*ebiten.Image)
 	}
-
-	src := tex.SubImage(image.Rect(spriteX, spriteY, spriteX+srcW, spriteY+srcH)).(*ebiten.Image)
 	drawOp.GeoM.Reset()
 	drawOp.ColorScale.Reset()
 	r := float32(colorR) / 255.0

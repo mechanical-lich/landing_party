@@ -32,6 +32,39 @@
             ]
         }
     },
+    "enviro_legs": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "scifi_items",
+            "SpriteX": 32,
+            "SpriteY": 96,
+            "SpriteSize": 16
+        },
+        "Armor": {
+            "DefenseBonus": 1,
+            "StoppingPower": 0,
+            "Tags": [
+                "enviro"
+            ]
+        },
+        "Description": {
+            "Name": "Enviro Pants",
+            "Faction": ""
+        },
+        "Inanimate": {},
+        "Item": {
+            "Slot": "legs",
+            "Value": 1
+        },
+        "Skills": {
+            "Skills": [
+                "radiation_resist",
+                "vacuum_resist"
+            ]
+        }
+    },
     "enviro_helmet": {
         "Appearance": {
             "R": 255,

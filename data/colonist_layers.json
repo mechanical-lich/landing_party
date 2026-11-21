@@ -1,0 +1,494 @@
+{
+    "CellSize": 24,
+    "Columns": {
+        "Head": 0,
+        "Torso": 1,
+        "Legs": 2,
+        "Feet": 3,
+        "Back": 4,
+        "FirstWeapon": 5,
+        "PerWeapon": 2
+    },
+    "Bodies": {
+        "man": {
+            "Row": 0,
+            "Col": 4,
+            "ChinX": 9
+        },
+        "man dark": {
+            "Row": 0,
+            "Col": 12,
+            "ChinX": 9
+        },
+        "woman": {
+            "Row": 0,
+            "Col": 0,
+            "ChinX": 9
+        },
+        "woman dark": {
+            "Row": 0,
+            "Col": 8,
+            "ChinX": 9
+        }
+    },
+    "WeaponRow": 1,
+    "Weapons": {
+        "autorifle": 6,
+        "energy_sword": 10,
+        "flamethrower": 5,
+        "knife": 3,
+        "laser_sword": 11,
+        "pistol": 2,
+        "pistol_flag_blue": 9,
+        "pistol_flag_red": 8,
+        "pistol_shield": 7,
+        "rifle": 0,
+        "rocket_launcher": 4,
+        "shotgun": 1
+    },
+    "Sets": {
+        "alien blue": {
+            "Row": 70,
+            "ChinX": 9,
+            "Kind": "modern"
+        },
+        "alien ridged": {
+            "Row": 72,
+            "ChinX": 9,
+            "Kind": "modern"
+        },
+        "alien tan": {
+            "Row": 74,
+            "ChinX": 9,
+            "Kind": "modern"
+        },
+        "alien tan 2": {
+            "Row": 75,
+            "ChinX": 9,
+            "Kind": "modern"
+        },
+        "amazon": {
+            "Row": 61,
+            "ChinX": 9,
+            "Kind": "fantasy"
+        },
+        "amazon f": {
+            "Row": 62,
+            "ChinX": 9,
+            "Kind": "fantasy"
+        },
+        "amazon helm": {
+            "Row": 63,
+            "ChinX": 9,
+            "Kind": "fantasy",
+            "HeadOnly": true
+        },
+        "bandit": {
+            "Row": 12,
+            "ChinX": 9,
+            "Kind": "fantasy"
+        },
+        "barbarian": {
+            "Row": 35,
+            "ChinX": 12,
+            "Kind": "fantasy"
+        },
+        "butcher": {
+            "Row": 36,
+            "ChinX": 11,
+            "Kind": "fantasy"
+        },
+        "cleric": {
+            "Row": 23,
+            "ChinX": 9,
+            "Kind": "fantasy"
+        },
+        "cowboy": {
+            "Row": 76,
+            "ChinX": 10,
+            "Kind": "modern"
+        },
+        "crew bald": {
+            "Row": 69,
+            "ChinX": 9,
+            "Kind": "modern"
+        },
+        "crew black": {
+            "Row": 71,
+            "ChinX": 9,
+            "Kind": "modern"
+        },
+        "crew brown": {
+            "Row": 64,
+            "ChinX": 9,
+            "Kind": "modern"
+        },
+        "crew dark": {
+            "Row": 68,
+            "ChinX": 9,
+            "Kind": "modern"
+        },
+        "crew ginger": {
+            "Row": 65,
+            "ChinX": 9,
+            "Kind": "modern"
+        },
+        "crew grey": {
+            "Row": 66,
+            "ChinX": 9,
+            "Kind": "modern"
+        },
+        "crew red": {
+            "Row": 73,
+            "ChinX": 9,
+            "Kind": "modern"
+        },
+        "crew white": {
+            "Row": 67,
+            "ChinX": 9,
+            "Kind": "modern"
+        },
+        "detective": {
+            "Row": 79,
+            "ChinX": 10,
+            "Kind": "modern"
+        },
+        "duellist": {
+            "Row": 84,
+            "ChinX": 9,
+            "Kind": "modern"
+        },
+        "elder": {
+            "Row": 55,
+            "ChinX": 9,
+            "Kind": "fantasy"
+        },
+        "enviro": {
+            "Row": 6,
+            "ChinX": 8,
+            "Kind": "scifi",
+            "Sleeves": true
+        },
+        "girl": {
+            "Row": 86,
+            "ChinX": 9,
+            "Kind": "modern"
+        },
+        "granny": {
+            "Row": 80,
+            "ChinX": 9,
+            "Kind": "modern"
+        },
+        "guard": {
+            "Row": 17,
+            "ChinX": 9,
+            "Kind": "fantasy"
+        },
+        "guard blu f": {
+            "Row": 44,
+            "ChinX": 9,
+            "Kind": "fantasy"
+        },
+        "guard blue": {
+            "Row": 43,
+            "ChinX": 9,
+            "Kind": "fantasy"
+        },
+        "guard f": {
+            "Row": 42,
+            "ChinX": 9,
+            "Kind": "fantasy"
+        },
+        "hat": {
+            "Row": 16,
+            "ChinX": 9,
+            "Kind": "fantasy"
+        },
+        "heat_resistant": {
+            "Row": 7,
+            "ChinX": 8,
+            "Kind": "scifi",
+            "Sleeves": true
+        },
+        "heavy": {
+            "Row": 8,
+            "ChinX": 8,
+            "Kind": "scifi",
+            "Sleeves": true
+        },
+        "hood": {
+            "Row": 13,
+            "ChinX": 9,
+            "Kind": "fantasy"
+        },
+        "hoplite": {
+            "Row": 58,
+            "ChinX": 9,
+            "Kind": "fantasy"
+        },
+        "hoplite f": {
+            "Row": 59,
+            "ChinX": 9,
+            "Kind": "fantasy"
+        },
+        "hoplite helm": {
+            "Row": 60,
+            "ChinX": 9,
+            "Kind": "fantasy",
+            "HeadOnly": true
+        },
+        "knight": {
+            "Row": 19,
+            "ChinX": 9,
+            "Kind": "fantasy",
+            "HeadOnly": true
+        },
+        "knight blu2": {
+            "Row": 45,
+            "ChinX": 9,
+            "Kind": "fantasy",
+            "HeadOnly": true
+        },
+        "knight blue": {
+            "Row": 20,
+            "ChinX": 9,
+            "Kind": "fantasy",
+            "HeadOnly": true
+        },
+        "knight red": {
+            "Row": 27,
+            "ChinX": 9,
+            "Kind": "fantasy",
+            "HeadOnly": true
+        },
+        "labourer": {
+            "Row": 51,
+            "ChinX": 9,
+            "Kind": "fantasy"
+        },
+        "lady": {
+            "Row": 85,
+            "ChinX": 9,
+            "Kind": "modern"
+        },
+        "mage lilac": {
+            "Row": 29,
+            "ChinX": 9,
+            "Kind": "fantasy"
+        },
+        "mage red": {
+            "Row": 22,
+            "ChinX": 9,
+            "Kind": "fantasy"
+        },
+        "maiden": {
+            "Row": 15,
+            "ChinX": 9,
+            "Kind": "fantasy"
+        },
+        "marine": {
+            "Row": 3,
+            "ChinX": 8,
+            "Kind": "scifi",
+            "Sleeves": true
+        },
+        "merchant": {
+            "Row": 50,
+            "ChinX": 9,
+            "Kind": "fantasy"
+        },
+        "monk": {
+            "Row": 25,
+            "ChinX": 9,
+            "Kind": "fantasy"
+        },
+        "monk plum": {
+            "Row": 33,
+            "ChinX": 9,
+            "Kind": "fantasy"
+        },
+        "noble": {
+            "Row": 56,
+            "ChinX": 9,
+            "Kind": "fantasy"
+        },
+        "nomad": {
+            "Row": 46,
+            "ChinX": 9,
+            "Kind": "fantasy"
+        },
+        "nomad pale": {
+            "Row": 47,
+            "ChinX": 9,
+            "Kind": "fantasy"
+        },
+        "nun": {
+            "Row": 78,
+            "ChinX": 10,
+            "Kind": "modern"
+        },
+        "old man": {
+            "Row": 87,
+            "ChinX": 11,
+            "Kind": "modern"
+        },
+        "paladin": {
+            "Row": 26,
+            "ChinX": 9,
+            "Kind": "fantasy",
+            "HeadOnly": true
+        },
+        "peasant": {
+            "Row": 14,
+            "ChinX": 9,
+            "Kind": "fantasy"
+        },
+        "pharaoh": {
+            "Row": 54,
+            "ChinX": 9,
+            "Kind": "fantasy"
+        },
+        "police": {
+            "Row": 77,
+            "ChinX": 11,
+            "Kind": "modern"
+        },
+        "priest": {
+            "Row": 83,
+            "ChinX": 11,
+            "Kind": "modern"
+        },
+        "priestess": {
+            "Row": 53,
+            "ChinX": 9,
+            "Kind": "fantasy"
+        },
+        "prince": {
+            "Row": 40,
+            "ChinX": 9,
+            "Kind": "fantasy"
+        },
+        "princess": {
+            "Row": 41,
+            "ChinX": 9,
+            "Kind": "fantasy"
+        },
+        "professor": {
+            "Row": 81,
+            "ChinX": 10,
+            "Kind": "modern"
+        },
+        "queen": {
+            "Row": 39,
+            "ChinX": 9,
+            "Kind": "fantasy"
+        },
+        "radiation": {
+            "Row": 10,
+            "ChinX": 8,
+            "Kind": "scifi",
+            "Sleeves": true
+        },
+        "raider": {
+            "Row": 32,
+            "ChinX": 9,
+            "Kind": "fantasy"
+        },
+        "ranger": {
+            "Row": 21,
+            "ChinX": 9,
+            "Kind": "fantasy"
+        },
+        "ranger teal": {
+            "Row": 28,
+            "ChinX": 9,
+            "Kind": "fantasy"
+        },
+        "scout": {
+            "Row": 2,
+            "ChinX": 8,
+            "Kind": "scifi",
+            "Sleeves": true
+        },
+        "shaman": {
+            "Row": 24,
+            "ChinX": 9,
+            "Kind": "fantasy"
+        },
+        "soldier": {
+            "Row": 82,
+            "ChinX": 11,
+            "Kind": "modern"
+        },
+        "stealth": {
+            "Row": 5,
+            "ChinX": 8,
+            "Kind": "scifi",
+            "Sleeves": true
+        },
+        "sun hat": {
+            "Row": 57,
+            "ChinX": 9,
+            "Kind": "fantasy"
+        },
+        "super_heavy": {
+            "Row": 9,
+            "ChinX": 8,
+            "Kind": "scifi",
+            "Sleeves": true
+        },
+        "super_radiation": {
+            "Row": 11,
+            "ChinX": 8,
+            "Kind": "scifi",
+            "Sleeves": true
+        },
+        "tactical": {
+            "Row": 4,
+            "ChinX": 8,
+            "Kind": "scifi",
+            "Sleeves": true
+        },
+        "templar": {
+            "Row": 34,
+            "ChinX": 9,
+            "Kind": "fantasy",
+            "HeadOnly": true
+        },
+        "turban": {
+            "Row": 52,
+            "ChinX": 9,
+            "Kind": "fantasy"
+        },
+        "viking": {
+            "Row": 18,
+            "ChinX": 9,
+            "Kind": "fantasy"
+        },
+        "villager": {
+            "Row": 48,
+            "ChinX": 9,
+            "Kind": "fantasy"
+        },
+        "villager f": {
+            "Row": 49,
+            "ChinX": 9,
+            "Kind": "fantasy"
+        },
+        "witch": {
+            "Row": 30,
+            "ChinX": 9,
+            "Kind": "fantasy"
+        },
+        "wizard": {
+            "Row": 38,
+            "ChinX": 9,
+            "Kind": "fantasy"
+        },
+        "wolf hood": {
+            "Row": 31,
+            "ChinX": 9,
+            "Kind": "fantasy"
+        }
+    }
+}

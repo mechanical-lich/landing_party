@@ -769,7 +769,7 @@
           "refine_fuel", "medkit", "sleeping_bag", "protein_press",
           "knife", "stun_baton", "laser_pistol", "pistol_shield", "flag_rifle_red", "flag_rifle_blue",
           "rifle", "shotgun", "plasma_cutter", "energy_sword", "autorifle", "flamethrower", "laser_sword", "rocket_launcher",
-          "enviro_helmet", "enviro_suit", "enviro_boots",
+          "enviro_helmet", "enviro_suit", "enviro_legs", "enviro_boots",
           "scout_head", "scout_torso", "scout_legs", "scout_feet",
           "marine_head", "marine_torso", "marine_legs", "marine_feet",
           "tactical_head", "tactical_torso", "tactical_legs", "tactical_feet",

@@ -17,6 +17,9 @@
             "Species": "colonist"
         },
         "EquipmentAppearance": {
+            "Layers": "colonist_layers",
+            "Body": "man",
+            "DefaultOutfit": "crew ginger",
             "Resource": "scifi_entities",
             "SpriteSize": 24,
             "BlockOriginX": 0,
@@ -27,8 +30,8 @@
             "WeaponColumns": {
                 "autorifle": 7,
                 "energy_sword": 11,
-                "flag_rifle_blue": 10,
-                "flag_rifle_red": 9,
+                "pistol_flag_blue": 10,
+                "pistol_flag_red": 9,
                 "flamethrower": 6,
                 "knife": 4,
                 "laser_sword": 12,
@@ -117,6 +120,7 @@
                 "laser_pistol",
                 "enviro_helmet",
                 "enviro_suit",
+                "enviro_legs",
                 "enviro_boots"
             ]
         },

@@ -263,6 +263,7 @@ variants follow catalogue indices).
 | `save_load` | Land, save, relaunch, load: day, location, fuel, hold, storage and crew match; back to title via the Esc menu; Q exits with status 0 |
 | `storage_beam` | Ship hold inspector beams metal down, site locker inspector beams some back; totals conserved |
 | `esc_menu` | Land on the start site, open the Esc menu (title, button labels), close it with Esc |
+| `colonist_layers` | Colonists drawn from stacked pieces (`internal/paperdoll`): land two colonists (seed 777), open one's Colonist modal (Legs: Enviro Pants, Feet: Enviro Boots) and unequip the helmet, then the suit. The Unequip rows have no target name, so they are clicked `at` coordinates; unequipping closes the modal. Frames: both in full enviro gear, the modal, the bare head on the suit, the modal again, the default uniform shirt over the enviro pants and boots |
 | `lore_site` | Seed 777: the landfall system's (`sys_55`, hazard) Star Map summary is its history's line and its tier tag matches, travel, beam one down, land on the site |
 | `lore_xenos` | Seed 13: a blind jump to a `wreck_eggs_hatch` site (`sys_23`), land, walk to the origin: the old wreck's hull with the hive's eggs |
 | `lore_ufo` | Seed 1372: a blind jump to a `ship_shot_down` site (`sys_10`), land, walk to the origin: the hull and its crew |

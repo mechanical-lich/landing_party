@@ -4,6 +4,7 @@
     "scifi_world_extra": "assets/tilesets/oryx_16bit_scifi_world_extra.png",
     "fantasy_world": "assets/tilesets/oryx_16bit_fantasy_world.png",
     "scifi_entities": "assets/entities/oryx_16bit_scifi_creatures.png",
+    "colonist_layers": "assets/entities/colonist_layers.png",
     "scifi_entities_extra": "assets/entities/oryx_16bit_scifi_creatures_extra.png",
     "scifi_vehicles": "assets/entities/oryx_16bit_scifi_vehicles.png",
     "fantasy_entities": "assets/entities/oryx_16bit_fantasy_creatures.png",
