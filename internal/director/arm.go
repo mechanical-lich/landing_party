@@ -73,7 +73,7 @@ func wornCount(e *ecs.Entity, blueprint string) int {
 	}
 	n := 0
 	seen := map[*ecs.Entity]bool{}
-	for _, it := range []*ecs.Entity{inv.RightHand, inv.LeftHand, inv.Head, inv.Torso, inv.Legs, inv.Feet} {
+	for _, it := range []*ecs.Entity{inv.RightHand, inv.LeftHand, inv.Head, inv.Torso, inv.Legs, inv.Feet, inv.Back} {
 		if it != nil && !seen[it] && it.Blueprint == blueprint {
 			seen[it] = true
 			n++
@@ -104,6 +104,8 @@ func armourSlotEmpty(e *ecs.Entity, slot rlcomponents.ItemSlot) bool {
 		it = inv.Legs
 	case "feet":
 		it = inv.Feet
+	case "back":
+		it = inv.Back
 	default:
 		return false
 	}

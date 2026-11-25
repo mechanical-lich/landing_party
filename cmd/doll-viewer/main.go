@@ -10,12 +10,16 @@
 // Controls
 //
 //	Click            pick a piece
-//	Shift+click      wear that set on the head, torso, legs and feet at once
+//	Shift+click      wear that set on the head, torso, legs, feet and back at once
 //	Mouse wheel      scroll the list under the pointer
-//	1 2 3 4          show all sets / scifi / fantasy / modern
+//	1 2 3 4 5        show all pieces / scifi / fantasy / modern / alien
 //	R                random outfit from the sets shown
 //	D                back to the colonist default
 //	Space            pause the walk animation
+//	F5               reload the sheets and manifest from disk
+//
+// It also reloads by itself whenever a sheet or the manifest changes on disk,
+// so edits saved from Aseprite show up without touching the viewer.
 //
 // To write one frame to a file and exit, without touching the window:
 //
@@ -23,6 +27,7 @@
 package main
 
 import (
+	"encoding/json"
 	"flag"
 	"fmt"
 	"image"
@@ -33,6 +38,7 @@ import (
 	"os"
 	"sort"
 	"strings"
+	"time"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/inpututil"
@@ -46,8 +52,6 @@ import (
 const (
 	screenW = 1280
 	screenH = 800
-
-	sheetName = "colonist_layers"
 
 	// What a colonist is drawn with when nothing is equipped
 	// (data/blueprints/entities/colonists.json).
@@ -82,22 +86,23 @@ const (
 	slotTorso
 	slotLegs
 	slotFeet
+	slotBack
 	slotWeapon
 	slotCount
 )
 
-var slotTitles = [slotCount]string{"Body", "Head", "Torso", "Legs", "Feet", "Weapon"}
+var slotTitles = [slotCount]string{"Body", "Head", "Torso", "Legs", "Feet", "Back", "Weapon"}
 
 // What the empty choice is called in each list.
-var slotNone = [slotCount]string{"", "(bare head)", "(bare body)", "(bare body)", "(bare body)", "(empty hands)"}
+var slotNone = [slotCount]string{"", "(bare head)", "(bare body)", "(bare body)", "(bare body)", "(nothing)", "(empty hands)"}
 
-// wornSlots are the slots a set can be worn on.
-var wornSlots = []slot{slotHead, slotTorso, slotLegs, slotFeet}
+// outfitSlots are the slots an outfit can be worn on.
+var outfitSlots = []slot{slotTorso, slotLegs, slotFeet}
 
 // entry is one row of a list. name is what goes in the look; "" is nothing.
 type entry struct {
 	name string
-	kind string // scifi, fantasy, modern; "" for rows that are always shown
+	kind string // scifi, fantasy, modern, alien; "" for rows that are always shown
 }
 
 type viewer struct {
@@ -110,34 +115,69 @@ type viewer struct {
 	ticks  int
 	paused bool
 
-	shot    string // file to write one frame to; "" runs the window
-	shotDue int
+	shot      string // file to write one frame to; "" runs the window
+	shotAfter int    // ticks to wait before writing it
+	shotDue   int
+
+	loaded map[string]time.Time // when each watched file was last changed, as loaded
+	status string               // what the last reload did
+	failed bool                 // the last reload did not go through
 }
 
 func newViewer(m *paperdoll.Manifest) *viewer {
-	v := &viewer{m: m}
+	v := &viewer{}
+	v.setManifest(m)
+	v.reset()
+	v.filter("")
+	v.loaded = modTimes(watched(m))
+	v.status = "Loaded " + time.Now().Format("15:04:05")
+	return v
+}
 
+// setManifest builds the lists of choices from a manifest.
+func (v *viewer) setManifest(m *paperdoll.Manifest) {
+	v.m = m
+	v.all = [slotCount][]entry{}
+
+	// Each list is in sheet order.
 	bodies := make([]string, 0, len(m.Bodies))
 	for name := range m.Bodies {
 		bodies = append(bodies, name)
 	}
-	sort.Slice(bodies, func(i, j int) bool { return m.Bodies[bodies[i]].Col < m.Bodies[bodies[j]].Col })
+	sort.Slice(bodies, func(i, j int) bool { return m.Bodies[bodies[i]].Row < m.Bodies[bodies[j]].Row })
 	for _, b := range bodies {
 		v.all[slotBody] = append(v.all[slotBody], entry{name: b})
 	}
 
-	sets := make([]string, 0, len(m.Sets))
-	for name := range m.Sets {
-		sets = append(sets, name)
+	heads := make([]string, 0, len(m.Heads))
+	for name := range m.Heads {
+		heads = append(heads, name)
 	}
-	sort.Slice(sets, func(i, j int) bool { return m.Sets[sets[i]].Row < m.Sets[sets[j]].Row })
-	for _, s := range wornSlots {
+	sort.Slice(heads, func(i, j int) bool {
+		a, b := m.Heads[heads[i]], m.Heads[heads[j]]
+		return a.Row < b.Row || (a.Row == b.Row && a.Col < b.Col)
+	})
+	v.all[slotHead] = []entry{{}}
+	for _, name := range heads {
+		v.all[slotHead] = append(v.all[slotHead], entry{name: name, kind: m.Heads[name].Kind})
+	}
+
+	outfits := make([]string, 0, len(m.Outfits))
+	for name := range m.Outfits {
+		outfits = append(outfits, name)
+	}
+	sort.Slice(outfits, func(i, j int) bool { return m.Outfits[outfits[i]].Row < m.Outfits[outfits[j]].Row })
+	for _, s := range outfitSlots {
 		v.all[s] = []entry{{}}
-		for _, name := range sets {
-			// Only a head can come from a set whose body is hidden.
-			if s == slotHead || m.Wearable(name) {
-				v.all[s] = append(v.all[s], entry{name: name, kind: m.Sets[name].Kind})
-			}
+		for _, name := range outfits {
+			v.all[s] = append(v.all[s], entry{name: name, kind: m.Outfits[name].Kind})
+		}
+	}
+	// Only outfits with a cape or pack have something for the back.
+	v.all[slotBack] = []entry{{}}
+	for _, name := range outfits {
+		if m.Outfits[name].Back {
+			v.all[slotBack] = append(v.all[slotBack], entry{name: name, kind: m.Outfits[name].Kind})
 		}
 	}
 
@@ -145,16 +185,154 @@ func newViewer(m *paperdoll.Manifest) *viewer {
 	for name := range m.Weapons {
 		weapons = append(weapons, name)
 	}
-	sort.Slice(weapons, func(i, j int) bool { return m.Weapons[weapons[i]] < m.Weapons[weapons[j]] })
+	sort.Slice(weapons, func(i, j int) bool { return m.Weapons[weapons[i]].Col < m.Weapons[weapons[j]].Col })
 	v.all[slotWeapon] = []entry{{}}
 	for _, w := range weapons {
 		v.all[slotWeapon] = append(v.all[slotWeapon], entry{name: w})
 	}
-
-	v.reset()
-	v.filter("")
-	return v
 }
+
+// Reloading -------------------------------------------------------------------
+
+const assetsPath = "data/assets.json"
+
+// How often, in ticks, the files are checked for changes.
+const watchTicks = 30
+
+// sheetFiles maps each layer sheet's texture name to its file.
+func sheetFiles(m *paperdoll.Manifest) (map[string]string, error) {
+	data, err := os.ReadFile(assetsPath)
+	if err != nil {
+		return nil, err
+	}
+	var assets map[string]any
+	if err := json.Unmarshal(data, &assets); err != nil {
+		return nil, fmt.Errorf("%s: %w", assetsPath, err)
+	}
+	files := map[string]string{}
+	for _, texture := range []string{m.Sheets.Bodies, m.Sheets.Heads, m.Sheets.Outfits, m.Sheets.Arms, m.Sheets.Items} {
+		path, ok := assets[texture].(string)
+		if !ok {
+			return nil, fmt.Errorf("texture %q is not in %s", texture, assetsPath)
+		}
+		files[texture] = path
+	}
+	return files, nil
+}
+
+// watched lists the files a reload reads: the manifest, the asset list and
+// the sheets.
+func watched(m *paperdoll.Manifest) []string {
+	paths := []string{paperdoll.ManifestPath, assetsPath}
+	if files, err := sheetFiles(m); err == nil {
+		for _, path := range files {
+			paths = append(paths, path)
+		}
+	}
+	sort.Strings(paths)
+	return paths
+}
+
+func modTimes(paths []string) map[string]time.Time {
+	out := map[string]time.Time{}
+	for _, path := range paths {
+		if info, err := os.Stat(path); err == nil {
+			out[path] = info.ModTime()
+		}
+	}
+	return out
+}
+
+// changedOnDisk reports whether any watched file differs from when it was
+// loaded.
+func (v *viewer) changedOnDisk() bool {
+	now := modTimes(watched(v.m))
+	if len(now) != len(v.loaded) {
+		return true
+	}
+	for path, t := range now {
+		if !t.Equal(v.loaded[path]) {
+			return true
+		}
+	}
+	return false
+}
+
+// reload reads the manifest and the sheets again. Nothing is replaced unless
+// all of it reads: a file caught half-written keeps the previous version on
+// screen, and the next check tries again.
+func (v *viewer) reload() {
+	fail := func(err error) {
+		// The reason goes to the terminal; the window only has room to say
+		// that it happened.
+		log.Printf("reload failed: %v", err)
+		v.status, v.failed = "Reload failed at "+time.Now().Format("15:04:05")+": kept the previous version", true
+	}
+	m, err := paperdoll.Load(paperdoll.ManifestPath)
+	if err != nil {
+		fail(err)
+		return
+	}
+	files, err := sheetFiles(m)
+	if err != nil {
+		fail(err)
+		return
+	}
+	// Note the times before reading, so a save that lands mid-read is seen
+	// as a change next time.
+	times := modTimes(watched(m))
+	images := map[string]image.Image{}
+	for texture, path := range files {
+		f, err := os.Open(path)
+		if err != nil {
+			fail(err)
+			return
+		}
+		img, _, err := image.Decode(f)
+		f.Close()
+		if err != nil {
+			fail(fmt.Errorf("%s: %w", path, err))
+			return
+		}
+		images[texture] = img
+	}
+
+	for texture, img := range images {
+		if old := resource.Textures[texture]; old != nil {
+			old.Deallocate()
+		}
+		resource.Textures[texture] = ebiten.NewImageFromImage(img)
+	}
+	paperdoll.Use(m)
+	paperdoll.Reset()
+
+	// Keep what was picked where it still exists.
+	v.setManifest(m)
+	for s := range v.pick {
+		found := false
+		for _, e := range v.all[s] {
+			if e.name == v.pick[s] {
+				found = true
+			}
+		}
+		if !found {
+			v.pick[s] = ""
+			if slot(s) == slotBody && len(v.all[s]) > 0 {
+				v.pick[s] = v.all[s][0].name
+			}
+		}
+	}
+	scroll := v.scroll
+	v.filter(v.kind)
+	for s := range scroll {
+		v.scroll[s] = max(0, min(scroll[s], len(v.shown[s])-rowsVisible()))
+	}
+	v.loaded = times
+	v.status, v.failed = "Reloaded "+time.Now().Format("15:04:05"), false
+}
+
+// The reload button, beside the title.
+var reloadButton = image.Rect(120, 6, 220, 26)
 
 func (v *viewer) reset() {
 	v.pick = [slotCount]string{slotBody: defaultBody, slotTorso: defaultOutfit, slotLegs: defaultOutfit, slotFeet: defaultOutfit}
@@ -176,8 +354,8 @@ func (v *viewer) filter(kind string) {
 
 func (v *viewer) look() paperdoll.Look {
 	return paperdoll.Look{
-		Sheet: sheetName, Body: v.pick[slotBody], Head: v.pick[slotHead], Torso: v.pick[slotTorso],
-		Legs: v.pick[slotLegs], Feet: v.pick[slotFeet], Weapon: v.pick[slotWeapon],
+		Body: v.pick[slotBody], Head: v.pick[slotHead], Torso: v.pick[slotTorso],
+		Legs: v.pick[slotLegs], Feet: v.pick[slotFeet], Back: v.pick[slotBack], Weapon: v.pick[slotWeapon],
 	}
 }
 
@@ -251,6 +429,11 @@ func (v *viewer) Layout(_, _ int) (int, int) { return screenW, screenH }
 func (v *viewer) Update() error {
 	v.ticks++
 	if v.shot != "" {
+		// Taking a shot ignores the mouse and keys, but still follows the
+		// files, so a shot taken late shows what is on disk by then.
+		if v.ticks%watchTicks == 0 && v.changedOnDisk() {
+			v.reload()
+		}
 		if v.shotDue > 0 && v.ticks > v.shotDue {
 			return ebiten.Termination
 		}
@@ -275,16 +458,25 @@ func (v *viewer) Update() error {
 			}
 			name := v.shown[s][i].name
 			v.pick[s] = name
-			if ebiten.IsKeyPressed(ebiten.KeyShift) && s != slotBody && s != slotWeapon {
-				for _, w := range wornSlots {
-					if w == slotHead || name == "" || v.m.Wearable(name) {
+			if ebiten.IsKeyPressed(ebiten.KeyShift) && s != slotBody && s != slotWeapon && s != slotBack {
+				// Wear the whole set: its head where it has one, and its
+				// outfit where it has one.
+				if _, ok := v.m.Heads[name]; ok || name == "" {
+					v.pick[slotHead] = name
+				}
+				if _, ok := v.m.Outfits[name]; ok || name == "" {
+					for _, w := range outfitSlots {
 						v.pick[w] = name
+					}
+					v.pick[slotBack] = ""
+					if v.m.Outfits[name].Back {
+						v.pick[slotBack] = name
 					}
 				}
 			}
 		}
 	}
-	for key, kind := range map[ebiten.Key]string{ebiten.Key1: "", ebiten.Key2: "scifi", ebiten.Key3: "fantasy", ebiten.Key4: "modern"} {
+	for key, kind := range map[ebiten.Key]string{ebiten.Key1: "", ebiten.Key2: "scifi", ebiten.Key3: "fantasy", ebiten.Key4: "modern", ebiten.Key5: "alien"} {
 		if inpututil.IsKeyJustPressed(key) {
 			v.filter(kind)
 		}
@@ -298,6 +490,10 @@ func (v *viewer) Update() error {
 	if inpututil.IsKeyJustPressed(ebiten.KeySpace) {
 		v.paused = !v.paused
 	}
+	clicked := inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) && image.Pt(mx, my).In(reloadButton)
+	if clicked || inpututil.IsKeyJustPressed(ebiten.KeyF5) || (v.ticks%watchTicks == 0 && v.changedOnDisk()) {
+		v.reload()
+	}
 	return nil
 }
 
@@ -305,21 +501,20 @@ func (v *viewer) Update() error {
 // surprise.
 func (v *viewer) notes() []string {
 	var out []string
-	torso, worn := v.m.Sets[v.pick[slotTorso]]
-	if v.pick[slotWeapon] != "" && !(worn && torso.Sleeves) {
-		out = append(out, "This torso has no sleeves for weapons: the weapon is drawn without an arm holding it.")
+	if w, ok := v.m.Weapons[v.pick[slotWeapon]]; ok && w.Grip >= 0 && w.Grip < len(v.m.Grips) {
+		note := "Held in the " + v.m.Grips[w.Grip] + " grip"
+		switch torso, worn := v.m.Outfits[v.pick[slotTorso]]; {
+		case !worn:
+			note += ", arms bare."
+		case torso.Gloved:
+			note += ", arms and gloves painted in the outfit's sleeve colour."
+		default:
+			note += ", sleeves painted in the outfit's sleeve colour, hands bare."
+		}
+		out = append(out, note)
 	}
-	head, hasHead := v.m.Sets[v.pick[slotHead]]
-	neck := v.m.Bodies[v.pick[slotBody]].ChinX
-	if worn {
-		neck = torso.ChinX
-	}
-	chin := v.m.Bodies[v.pick[slotBody]].ChinX
-	if hasHead {
-		chin = head.ChinX
-	}
-	if dx := neck - chin; dx != 0 {
-		out = append(out, fmt.Sprintf("The head is slid %+d px to meet this torso's neck.", dx))
+	if head, ok := v.m.Heads[v.pick[slotHead]]; ok && head.Ornament {
+		out = append(out, "This head piece is an ornament: it sits on the body's own head and hair.")
 	}
 	return out
 }
@@ -330,11 +525,29 @@ func (v *viewer) Draw(screen *ebiten.Image) {
 	first, second := paperdoll.Image(look, false), paperdoll.Image(look, true)
 
 	mlge_text.Draw(screen, "Doll viewer", 16, 12, 10, colTitle)
+	// The reload button and what the last load did.
+	mx, my := ebiten.CursorPosition()
+	button := colPanel
+	if image.Pt(mx, my).In(reloadButton) {
+		button = colSelected
+	}
+	vector.DrawFilledRect(screen, float32(reloadButton.Min.X), float32(reloadButton.Min.Y),
+		float32(reloadButton.Dx()), float32(reloadButton.Dy()), button, false)
+	mlge_text.Draw(screen, "Reload  [F5]", 11, reloadButton.Min.X+10, reloadButton.Min.Y+5, colText)
+	status := colDim
+	if v.failed {
+		status = colWarn
+	}
+	line := v.status + "  (reloads when the sheets change)"
+	if v.failed {
+		line = v.status + "  (see the terminal)"
+	}
+	mlge_text.Draw(screen, line, 10, 12, 34, status)
 	kind := v.kind
 	if kind == "" {
 		kind = "all"
 	}
-	mlge_text.Draw(screen, fmt.Sprintf("Showing: %s sets   [1] all  [2] scifi  [3] fantasy  [4] modern   [R] random  [D] default  [Space] pause   Shift+click wears a whole set", kind),
+	mlge_text.Draw(screen, fmt.Sprintf("Showing: %s   [1] all  [2] scifi  [3] fantasy  [4] modern  [5] alien   [R] random  [D] default  [Space] pause   Shift+click wears a whole set", kind),
 		11, previewW, 14, colDim)
 	mlge_text.Draw(screen, fmt.Sprintf("head=%s  torso=%s  legs=%s  feet=%s  weapon=%s",
 		orDash(look.Head), orDash(look.Torso), orDash(look.Legs), orDash(look.Feet), orDash(look.Weapon)), 11, previewW, 36, colText)
@@ -348,12 +561,11 @@ func (v *viewer) Draw(screen *ebiten.Image) {
 		v.drawPreview(screen, first, second)
 	}
 
-	mx, my := ebiten.CursorPosition()
 	for s := slot(0); s < slotCount; s++ {
 		v.drawList(screen, s, mx, my)
 	}
 
-	if v.shot != "" && v.shotDue == 0 && v.ticks > 2 {
+	if v.shot != "" && v.shotDue == 0 && v.ticks > v.shotAfter {
 		if err := writeFrame(screen, v.shot); err != nil {
 			log.Fatal(err)
 		}
@@ -439,6 +651,7 @@ func writeFrame(screen *ebiten.Image, path string) error {
 
 func main() {
 	shot := flag.String("shot", "", "write one frame to this PNG and exit")
+	shotAfter := flag.Int("shot-after", 2, "ticks (60 a second) to wait before writing the shot")
 	lookSpec := flag.String("look", "", "pieces to start with, e.g. head=viking,torso=marine,weapon=rifle")
 	flag.Parse()
 
@@ -449,15 +662,17 @@ func main() {
 	if m == nil {
 		log.Fatalf("no manifest at %s; run from the project root, after go run ./cmd/gear-layers", paperdoll.ManifestPath)
 	}
-	if resource.Textures[sheetName] == nil {
-		log.Fatalf("texture %q is not in data/assets.json", sheetName)
+	for _, texture := range []string{m.Sheets.Bodies, m.Sheets.Heads, m.Sheets.Outfits, m.Sheets.Arms, m.Sheets.Items} {
+		if resource.Textures[texture] == nil {
+			log.Fatalf("texture %q is not in data/assets.json", texture)
+		}
 	}
 
 	v := newViewer(m)
 	if err := v.applyLook(*lookSpec); err != nil {
 		log.Fatal(err)
 	}
-	v.shot = *shot
+	v.shot, v.shotAfter = *shot, *shotAfter
 
 	ebiten.SetWindowSize(screenW, screenH)
 	ebiten.SetWindowTitle("Landing Party: doll viewer")

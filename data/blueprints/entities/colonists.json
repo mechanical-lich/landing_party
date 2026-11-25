@@ -17,7 +17,7 @@
             "Species": "colonist"
         },
         "EquipmentAppearance": {
-            "Layers": "colonist_layers",
+            "Layers": true,
             "Body": "man",
             "DefaultOutfit": "crew ginger",
             "Resource": "scifi_entities",

@@ -13,7 +13,7 @@ godebug randseednop=0
 //replace github.com/mechanical-lich/mechanical-basic => ../mechanical-basic
 //replace github.com/mechanical-lich/mlge => ../mlge
 
-//replace github.com/mechanical-lich/ml-rogue-lib => ../ml-rogue-lib
+replace github.com/mechanical-lich/ml-rogue-lib => ../ml-rogue-lib
 
 require (
 	github.com/aquilax/go-perlin v1.1.0

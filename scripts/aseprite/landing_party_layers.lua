@@ -1,0 +1,474 @@
+--[[
+Landing Party layer sheets, as layers in Aseprite.
+
+Import opens one of the character sheets (outfits, heads, arms, bodies) as a
+24x24 sprite: one frame per piece, tagged with its name, and one layer per
+part, stacked in the order the game draws them. Export writes the layers back
+to their cells on the sheet, in the layout the game reads.
+
+  Outfits   frames: outfits   layers: back, feet, legs, torso, clasp, arm
+  Heads     frames: heads     layers: cape, clasp, head
+  Arms      frames: grips     layers: back arm, front arm
+  Bodies    frames: bodies    layers: feet, legs, torso, head
+
+Layers whose name starts with "ref" are there to draw against (a bare body,
+a head, the weapon a grip holds) and are never exported.
+
+The sheet colours are markers the game reads, kept as they are here:
+  magenta #ff00ff on a head     where the wearer's own face shows through
+  pure red on an arm            sleeve cloth, painted in the outfit's colour
+  the three skin colours        recoloured to the wearer's skin
+
+A new outfit: add a frame, tag it with the outfit's name, draw it, export.
+It gets a new row on the sheet and an entry in the manifest. New heads, arms
+and bodies are not added yet; edit the existing ones.
+
+From the menu: File > Scripts > landing_party_layers.
+
+From the command line (nothing is shown on screen):
+  aseprite -b --script-param action=import --script-param sheet=outfits \
+    --script-param repo=/path/to/landing_party \
+    --script-param file=/path/to/outfits.aseprite \
+    --script landing_party_layers.lua
+  aseprite -b /path/to/outfits.aseprite --script-param action=export \
+    --script-param repo=/path/to/landing_party --script landing_party_layers.lua
+Add sheetOut= and manifestOut= to an export to write copies instead of the
+game's own files.
+--]]
+
+local CELL = 24
+local OUTLINE = app.pixelColor.rgba(0x26, 0x26, 0x26, 255)
+local SKIN = {
+  [app.pixelColor.rgba(0xff, 0xd1, 0xa6, 255)] = true,
+  [app.pixelColor.rgba(0xfc, 0x98, 0x38, 255)] = true,
+  [app.pixelColor.rgba(0xb8, 0x6e, 0x28, 255)] = true,
+  [app.pixelColor.rgba(0x87, 0x51, 0x1e, 0xff)] = true,
+}
+
+-- Files ---------------------------------------------------------------------
+
+local function readAll(path)
+  local f = io.open(path, "r")
+  if not f then return nil end
+  local s = f:read("a")
+  f:close()
+  return s
+end
+
+local function writeAll(path, s)
+  local f = assert(io.open(path, "w"), "cannot write " .. path)
+  f:write(s)
+  f:close()
+end
+
+local function manifestPath(repo)
+  return app.fs.joinPath(repo, "data", "colonist_layers.json")
+end
+
+local function loadManifest(repo)
+  local text = readAll(manifestPath(repo))
+  if not text then
+    error("no manifest at " .. manifestPath(repo) .. ": is this the Landing Party folder?")
+  end
+  return json.decode(text), text
+end
+
+-- The sheet's file, by the texture name the manifest gives it.
+local function sheetPath(repo, m, sheet)
+  local assets = json.decode(assert(readAll(app.fs.joinPath(repo, "data", "assets.json")), "no data/assets.json"))
+  local texture = m.Sheets[sheet]
+  local path = assets[texture]
+  if not path then error("texture " .. tostring(texture) .. " is not in data/assets.json") end
+  return app.fs.joinPath(repo, path)
+end
+
+local function loadSheet(path)
+  local img = Image{ fromFile = path }
+  if not img then error("cannot read " .. path) end
+  if img.colorMode ~= ColorMode.RGB then error(path .. " is not an RGB image") end
+  return img
+end
+
+-- Cells ---------------------------------------------------------------------
+
+-- A copy of one cell of a sheet, exact pixel for pixel.
+local function cellImage(sheet, col, row)
+  local img = Image(CELL, CELL, ColorMode.RGB)
+  for y = 0, CELL - 1 do
+    for x = 0, CELL - 1 do
+      local sx, sy = col * CELL + x, row * CELL + y
+      if sx < sheet.width and sy < sheet.height then
+        img:drawPixel(x, y, sheet:getPixel(sx, sy))
+      end
+    end
+  end
+  return img
+end
+
+local function isEmpty(img)
+  for it in img:pixels() do
+    if app.pixelColor.rgbaA(it()) ~= 0 then return false end
+  end
+  return true
+end
+
+-- Draws a cel onto a cell of the sheet, replacing what was there.
+local function writeCell(sheet, col, row, cel)
+  local clear = app.pixelColor.rgba(0, 0, 0, 0)
+  for y = 0, CELL - 1 do
+    for x = 0, CELL - 1 do
+      sheet:drawPixel(col * CELL + x, row * CELL + y, clear)
+    end
+  end
+  if not cel then return end
+  local img, pos = cel.image, cel.position
+  for it in img:pixels() do
+    local x, y = pos.x + it.x, pos.y + it.y
+    if x >= 0 and y >= 0 and x < CELL and y < CELL and app.pixelColor.rgbaA(it()) ~= 0 then
+      sheet:drawPixel(col * CELL + x, row * CELL + y, it())
+    end
+  end
+end
+
+-- What each sheet holds -------------------------------------------------------
+
+local function sortedNames(tbl, before)
+  local names = {}
+  for name in pairs(tbl) do names[#names + 1] = name end
+  table.sort(names, function(a, b) return before(tbl[a], tbl[b]) end)
+  return names
+end
+
+-- Each kind lists its frames (name and the cell of each layer) and the layers
+-- in drawing order, bottom first. A layer named "ref..." is for reference.
+local KINDS = {}
+
+KINDS.outfits = {
+  sheet = "Outfits",
+  -- clasp is the front of the back piece: a cape's band across the chest.
+  layers = { "ref body", "back", "feet", "legs", "torso", "clasp", "ref head", "arm" },
+  frames = function(m)
+    local c = m.OutfitColumns
+    local out = {}
+    for _, name in ipairs(sortedNames(m.Outfits, function(a, b) return a.Row < b.Row end)) do
+      local row = m.Outfits[name].Row
+      out[#out + 1] = { name = name, cells = {
+        back = { c.Back, row }, feet = { c.Feet, row }, legs = { c.Legs, row },
+        torso = { c.Torso, row }, arm = { c.Arm, row }, clasp = { c.Clasp, row } } }
+    end
+    return out
+  end,
+}
+
+KINDS.heads = {
+  sheet = "Heads",
+  layers = { "ref body", "cape", "clasp", "ref head", "head" },
+  frames = function(m)
+    local out = {}
+    local names = sortedNames(m.Heads, function(a, b)
+      return a.Row < b.Row or (a.Row == b.Row and a.Col < b.Col)
+    end)
+    for _, name in ipairs(names) do
+      local h = m.Heads[name]
+      local cells = { head = { h.Col, h.Row } }
+      if h.Cape then cells.cape = { h.Cape.Col, h.Cape.Row } end
+      if h.Clasp then cells.clasp = { h.Clasp.Col, h.Clasp.Row } end
+      out[#out + 1] = { name = name, cells = cells }
+    end
+    return out
+  end,
+}
+
+KINDS.arms = {
+  sheet = "Arms",
+  layers = { "ref body", "back arm", "ref torso", "ref head", "ref weapon", "front arm" },
+  frames = function(m)
+    local out = {}
+    for i, grip in ipairs(m.Grips) do
+      local g = i - 1
+      out[#out + 1] = { name = grip, grip = g, cells = {
+        ["back arm"] = { 2 * g, 0 }, ["front arm"] = { 2 * g + 1, 0 } } }
+    end
+    return out
+  end,
+}
+
+KINDS.bodies = {
+  sheet = "Bodies",
+  layers = { "feet", "legs", "torso", "head" },
+  frames = function(m)
+    local c = m.BodyColumns
+    local out = {}
+    for _, name in ipairs(sortedNames(m.Bodies, function(a, b) return a.Row < b.Row end)) do
+      local row = m.Bodies[name].Row
+      out[#out + 1] = { name = name, cells = {
+        feet = { c.Feet, row }, legs = { c.Legs, row }, torso = { c.Torso, row }, head = { c.Head, row } } }
+    end
+    return out
+  end,
+}
+
+-- Reference layers -----------------------------------------------------------
+
+-- Draws src over dst, opaque pixels only.
+local function over(dst, src)
+  for it in src:pixels() do
+    if app.pixelColor.rgbaA(it()) ~= 0 then dst:drawPixel(it.x, it.y, it()) end
+  end
+end
+
+-- The pictures to draw against: the bare man, his head, the crew uniform's
+-- torso, and the first weapon held in each grip.
+local function references(repo, m)
+  local ref = { weapon = {} }
+  local bodies = loadSheet(sheetPath(repo, m, "Bodies"))
+  local man = m.Bodies["man"]
+  if man then
+    local c = m.BodyColumns
+    ref.body = cellImage(bodies, c.Feet, man.Row)
+    over(ref.body, cellImage(bodies, c.Legs, man.Row))
+    over(ref.body, cellImage(bodies, c.Torso, man.Row))
+    ref.head = cellImage(bodies, c.Head, man.Row)
+  end
+  local uniform = m.Outfits["crew ginger"]
+  if uniform then
+    ref.torso = cellImage(loadSheet(sheetPath(repo, m, "Outfits")), m.OutfitColumns.Torso, uniform.Row)
+  end
+  local items = loadSheet(sheetPath(repo, m, "Items"))
+  for _, name in ipairs(sortedNames(m.Weapons, function(a, b) return a.Col < b.Col end)) do
+    local w = m.Weapons[name]
+    if not ref.weapon[w.Grip] then ref.weapon[w.Grip] = cellImage(items, w.Col, 0) end
+  end
+  return ref
+end
+
+-- Import ----------------------------------------------------------------------
+
+local function import(repo, kindName, file)
+  local kind = assert(KINDS[kindName], "unknown sheet " .. tostring(kindName))
+  local m = loadManifest(repo)
+  local sheet = loadSheet(sheetPath(repo, m, kind.sheet))
+  local frames = kind.frames(m)
+  local ref = references(repo, m)
+
+  local spr = Sprite(CELL, CELL, ColorMode.RGB)
+  spr.data = "landing_party:" .. kindName
+  for _ = 2, #frames do spr:newEmptyFrame() end
+
+  local layers = {}
+  for i, name in ipairs(kind.layers) do
+    local layer = (i == 1) and spr.layers[1] or spr:newLayer()
+    layer.name = name
+    if name:sub(1, 3) == "ref" then
+      layer.opacity = 110
+      layer.isEditable = false
+    end
+    layers[name] = layer
+  end
+
+  for f, frame in ipairs(frames) do
+    local tag = spr:newTag(f, f)
+    tag.name = frame.name
+    for _, name in ipairs(kind.layers) do
+      local img
+      if name == "ref body" then img = ref.body
+      elseif name == "ref head" then img = ref.head
+      elseif name == "ref torso" then img = ref.torso
+      elseif name == "ref weapon" then img = ref.weapon[frame.grip]
+      elseif frame.cells[name] then
+        img = cellImage(sheet, frame.cells[name][1], frame.cells[name][2])
+        if isEmpty(img) then img = nil end
+      end
+      if img then spr:newCel(layers[name], f, img, Point(0, 0)) end
+    end
+  end
+
+  if file and file ~= "" then
+    spr:saveAs(file)
+    print("imported " .. #frames .. " " .. kindName .. " into " .. file)
+  end
+  return spr
+end
+
+-- Export ----------------------------------------------------------------------
+
+local function kindOf(spr)
+  local name = (spr.data or ""):match("^landing_party:(%w+)$")
+  return name
+end
+
+-- The commonest cloth colour on a torso: what the shared arms are painted for
+-- a new outfit.
+local function sleeveColour(cel)
+  local count, best, most = {}, nil, 0
+  if cel then
+    for it in cel.image:pixels() do
+      local c = it()
+      if app.pixelColor.rgbaA(c) ~= 0 and c ~= OUTLINE and not SKIN[c] then
+        count[c] = (count[c] or 0) + 1
+        if count[c] > most then best, most = c, count[c] end
+      end
+    end
+  end
+  if not best then return 180, 180, 180 end
+  return app.pixelColor.rgbaR(best), app.pixelColor.rgbaG(best), app.pixelColor.rgbaB(best)
+end
+
+-- A name as a JSON string.
+local function quoted(name)
+  return '"' .. name:gsub('\\', '\\\\'):gsub('"', '\\"') .. '"'
+end
+
+-- Adds an entry to the manifest's Outfits, as text, so the rest of the file
+-- is left exactly as it was.
+local function addOutfitEntry(text, name, row, hasBack, r, g, b)
+  local start = text:find('"Outfits": {', 1, true)
+  if not start then error("the manifest has no Outfits") end
+  local depth, close = 0, nil
+  for i = text:find("{", start, true), #text do
+    local ch = text:sub(i, i)
+    if ch == "{" then depth = depth + 1
+    elseif ch == "}" then
+      depth = depth - 1
+      if depth == 0 then close = i break end
+    end
+  end
+  local last = close - 1
+  while text:sub(last, last):match("%s") do last = last - 1 end
+  local entry = string.format(
+    ',\n        %s: {\n            "Row": %d,\n            "Kind": "custom",\n            "Back": %s,\n' ..
+    '            "Sleeve": [\n                %d,\n                %d,\n                %d\n            ],\n' ..
+    '            "Gloved": false\n        }',
+    quoted(name), row, tostring(hasBack), r, g, b)
+  return text:sub(1, last) .. entry .. text:sub(last + 1)
+end
+
+local function export(repo, spr, sheetOut, manifestOut)
+  local kindName = kindOf(spr)
+  local kind = kindName and KINDS[kindName]
+  if not kind then
+    error("this sprite was not made by the Landing Party import (File > Scripts > landing_party_layers)")
+  end
+  local m, manifestText = loadManifest(repo)
+  local path = sheetPath(repo, m, kind.sheet)
+  local sheet = loadSheet(path)
+
+  local known = {}
+  for _, frame in ipairs(kind.frames(m)) do known[frame.name] = frame end
+
+  local layers = {}
+  for _, layer in ipairs(spr.layers) do layers[layer.name] = layer end
+
+  local written, added, skipped = 0, {}, {}
+  for _, tag in ipairs(spr.tags) do
+    local f = tag.fromFrame.frameNumber
+    local frame = known[tag.name]
+    if not frame and kindName == "outfits" then
+      -- A new outfit: a new row at the bottom of the sheet.
+      local row = sheet.height // CELL
+      local taller = Image(sheet.width, sheet.height + CELL, ColorMode.RGB)
+      for it in sheet:pixels() do taller:drawPixel(it.x, it.y, it()) end
+      sheet = taller
+      local c = m.OutfitColumns
+      frame = { name = tag.name, cells = {
+        back = { c.Back, row }, feet = { c.Feet, row }, legs = { c.Legs, row },
+        torso = { c.Torso, row }, arm = { c.Arm, row }, clasp = { c.Clasp, row } } }
+      local backCel = layers["back"] and layers["back"]:cel(f)
+      local r, g, b = sleeveColour(layers["torso"] and layers["torso"]:cel(f))
+      manifestText = addOutfitEntry(manifestText, tag.name, row, backCel ~= nil and not isEmpty(backCel.image), r, g, b)
+      known[tag.name] = frame
+      added[#added + 1] = tag.name
+    end
+    if frame then
+      for name, cell in pairs(frame.cells) do
+        local layer = layers[name]
+        if layer then
+          writeCell(sheet, cell[1], cell[2], layer:cel(f))
+        end
+      end
+      written = written + 1
+    else
+      skipped[#skipped + 1] = tag.name
+    end
+  end
+
+  sheet:saveAs(sheetOut ~= "" and sheetOut or path)
+  if #added > 0 then
+    writeAll(manifestOut ~= "" and manifestOut or manifestPath(repo), manifestText)
+  end
+  local report = "exported " .. written .. " " .. kindName .. " to " .. (sheetOut ~= "" and sheetOut or path)
+  if #added > 0 then report = report .. "\nadded: " .. table.concat(added, ", ") end
+  if #skipped > 0 then
+    report = report .. "\nnot on the sheet, and new " .. kindName .. " cannot be added yet: " .. table.concat(skipped, ", ")
+  end
+  print(report)
+  return report
+end
+
+-- Running it --------------------------------------------------------------------
+
+-- The folder used last time, so the dialog can start there.
+local settingsPath = app.fs.joinPath(app.fs.userConfigPath, "landing_party_layers.json")
+
+local function lastRepo()
+  local text = readAll(settingsPath)
+  if not text then return "" end
+  local ok, saved = pcall(json.decode, text)
+  return (ok and saved and saved.repo) or ""
+end
+
+local function rememberRepo(repo)
+  pcall(writeAll, settingsPath, json.encode({ repo = repo }))
+end
+
+local p = app.params
+if p.action then
+  -- From the command line.
+  local repo = assert(p.repo, "repo= is needed: the Landing Party folder")
+  if p.action == "import" then
+    import(repo, p.sheet or "outfits", p.file)
+  elseif p.action == "export" then
+    local spr = app.sprite or app.activeSprite
+    if not spr then error("open the .aseprite file to export: aseprite -b file.aseprite --script ...") end
+    export(repo, spr, p.sheetOut or "", p.manifestOut or "")
+  else
+    error("action= must be import or export")
+  end
+  return
+end
+
+local dlg = Dialog("Landing Party layers")
+dlg:file{ id = "manifest", label = "Manifest", title = "data/colonist_layers.json", open = true,
+  filename = (lastRepo() ~= "") and manifestPath(lastRepo()) or "", filetypes = { "json" } }
+dlg:combobox{ id = "sheet", label = "Sheet", option = "outfits", options = { "outfits", "heads", "arms", "bodies" } }
+dlg:button{ id = "import", text = "Import sheet" }
+dlg:button{ id = "export", text = "Export this sprite" }
+dlg:button{ id = "cancel", text = "Cancel" }
+dlg:show()
+
+local data = dlg.data
+if data.import or data.export then
+  if data.manifest == "" then
+    app.alert("Choose data/colonist_layers.json in the Landing Party folder.")
+    return
+  end
+  -- The manifest is in <repo>/data.
+  local repo = app.fs.filePath(app.fs.filePath(data.manifest))
+  rememberRepo(repo)
+  local ok, result
+  if data.import then
+    ok, result = pcall(import, repo, data.sheet, nil)
+  else
+    local spr = app.sprite or app.activeSprite
+    if not spr then
+      app.alert("Open the sprite to export first.")
+      return
+    end
+    ok, result = pcall(export, repo, spr, "", "")
+  end
+  if not ok then
+    app.alert{ title = "Landing Party layers", text = tostring(result) }
+  elseif data.export then
+    app.alert{ title = "Landing Party layers", text = result }
+  end
+end

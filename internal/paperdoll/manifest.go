@@ -1,7 +1,10 @@
 // Package paperdoll draws a character as stacked pieces: a body, what it
-// wears on its head, torso, legs and feet, and what it holds. The pieces come
-// from a layer sheet cut by cmd/gear-layers, which also writes the manifest
-// saying where each piece sits.
+// wears on its head, torso, legs and feet, and what it holds. The pieces are
+// on five sheets (bodies, heads, outfits, arms and items) with a manifest
+// saying where each sits.
+//
+// Every piece is placed in its cell on one shared frame, so stacking is just
+// drawing cell over cell: nothing is moved.
 package paperdoll
 
 import (
@@ -13,47 +16,111 @@ import (
 // ManifestPath is where the manifest is read from on first use.
 var ManifestPath = "data/colonist_layers.json"
 
-// Manifest says where each piece sits on the layer sheet. Columns and rows
-// are in cells.
+// Manifest says where each piece sits. Columns and rows are in cells, each on
+// the sheet for that kind of piece.
 type Manifest struct {
 	CellSize int
-	Columns  Columns
-	// Bodies have head, torso, legs and feet side by side from Col.
-	Bodies    map[string]Body
-	WeaponRow int
-	// Weapons maps a weapon look to its column on WeaponRow. The same number
-	// indexes a set's sleeve and erase columns.
-	Weapons map[string]int
-	Sets    map[string]Set
+	// Sheets are the texture names of the five sheets.
+	Sheets Sheets
+
+	// Bodies sheet: one row each, laid out by BodyColumns.
+	Bodies      map[string]Body
+	BodyColumns BodyColumns
+
+	// Heads sheet: one cell each. Pixels in the Window colour mark where
+	// the wearer's own face shows through.
+	Heads  map[string]Head
+	Window [3]uint8
+
+	// Outfits sheet: one row each, laid out by OutfitColumns.
+	Outfits       map[string]Outfit
+	OutfitColumns OutfitColumns
+
+	// Arms sheet: one row, the arms every outfit shares, two cells per grip
+	// in the order of Grips: the back arm, drawn behind the torso, then the
+	// front arm, drawn over the weapon. Arms hold no colour of their own:
+	// their cloth is drawn in shades of pure red, which are painted in the
+	// sleeve colour of whatever is worn. Their hands are bare, and are
+	// painted the same way for a gloved outfit.
+	Grips []string
+
+	// Items sheet: each weapon's cell on its one row, and how it is held.
+	Weapons map[string]Weapon
 }
 
-// Columns are the columns of a set's row. From FirstWeapon each weapon takes
-// PerWeapon columns: its sleeves, then the body pixels it removes.
-type Columns struct{ Head, Torso, Legs, Feet, Back, FirstWeapon, PerWeapon int }
+// Sheets names the texture each kind of piece is on.
+type Sheets struct{ Bodies, Heads, Outfits, Arms, Items string }
 
-// Body is a bare body.
-type Body struct{ Row, Col, ChinX int }
+// BodyColumns are the columns of a body's row.
+type BodyColumns struct{ Head, Torso, Legs, Feet int }
 
-// Set is one outfit cut into pieces.
-type Set struct {
-	Row int
-	// ChinX is the column the chin sits in. A head is slid sideways to meet
-	// the neck of whatever torso it is put on.
-	ChinX    int
+// OutfitColumns are the columns of an outfit's row. The torso has no front
+// arm; Arm is that arm at rest, drawn when nothing is held. Back is what is
+// worn on the back, drawn behind everything, and Clasp its front, the band
+// of a cape that crosses the chest, drawn over the torso.
+type OutfitColumns struct{ Torso, Legs, Feet, Back, Arm, Clasp int }
+
+// Body is a bare body: a human, or an alien race.
+type Body struct {
+	Row  int
+	Kind string // human or alien
+	// Skin is what the human skin ramp becomes on this body, lightest
+	// first. Clothes are drawn with human hands and faces, which are
+	// recoloured to it.
+	Skin [3][3]uint8
+}
+
+// Head is a piece of headgear.
+type Head struct {
+	Row, Col int
 	Kind     string // scifi, fantasy or modern
-	HeadOnly bool   // only the head piece is usable
-	Sleeves  bool   // has sleeve and erase cells for every weapon
+	// Ornament says the piece is a crown, tiara or cap: it sits on the
+	// wearer's own head and hair instead of replacing them.
+	Ornament bool
+	// Scalp says the piece has bare skin above the face, which is
+	// recoloured with the wearer's skin.
+	Scalp bool
+	// A hooded cloak is one piece in three cells: the hood, the cape down
+	// the back and the clasp, the band of it that crosses the chest. Cape
+	// is drawn behind everything and Clasp over the torso. Both are on the
+	// heads sheet.
+	Cape, Clasp *Cell `json:",omitempty"`
 }
 
-// Look names the pieces a character is drawn from. An empty Head, Torso, Legs
-// or Feet shows the body there; an empty Weapon shows empty hands.
+// Cell is a cell of a sheet.
+type Cell struct{ Col, Row int }
+
+// Outfit is what is worn on the torso, legs and feet.
+type Outfit struct {
+	Row  int
+	Kind string // scifi, fantasy or modern
+	// Back says the outfit has a back piece: a cape or a pack.
+	Back bool
+	// Sleeve is the colour the arms' cloth is painted while this is the
+	// torso. Gloved says the hands are covered: they are painted in the
+	// sleeve colour too, instead of the body's skin.
+	Sleeve [3]uint8
+	Gloved bool
+}
+
+// Weapon is something held.
+type Weapon struct {
+	Col int
+	// Grip indexes Grips: the arm pose it is held in.
+	Grip int
+}
+
+// Look names the pieces a character is drawn from. Head names a head; Torso,
+// Legs, Feet and Back name outfits. An empty Head, Torso, Legs or Feet shows
+// the body there; an empty Back shows nothing on the back, and an empty
+// Weapon empty hands.
 type Look struct {
-	Sheet  string // texture name of the layer sheet
 	Body   string
 	Head   string
 	Torso  string
 	Legs   string
 	Feet   string
+	Back   string
 	Weapon string
 }
 
@@ -90,10 +157,4 @@ func Get() *Manifest {
 func Use(m *Manifest) {
 	loadOnce.Do(func() {})
 	current = m
-}
-
-// Wearable reports whether name is a set with a torso, legs and feet.
-func (m *Manifest) Wearable(name string) bool {
-	s, ok := m.Sets[name]
-	return ok && !s.HeadOnly
 }

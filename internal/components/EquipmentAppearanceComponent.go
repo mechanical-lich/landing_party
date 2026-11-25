@@ -22,13 +22,13 @@ type EquipmentAppearanceComponent struct {
 	WeaponColumns       map[string]int
 	ArmorRows           []ArmorRowConfig
 
-	// Layers names a layer sheet texture. When set, and the sheet's manifest
-	// is available, the entity is drawn from stacked pieces (see ResolveLook)
-	// instead of one cell picked by ResolveSprite.
-	Layers string
+	// Layers draws the entity from stacked pieces (see ResolveLook) instead
+	// of one cell picked by ResolveSprite, when the layer sheets' manifest
+	// is available.
+	Layers bool
 	// Body is the bare body under the clothes.
 	Body string
-	// DefaultOutfit is the set shown on the torso, legs and feet where
+	// DefaultOutfit is the outfit shown on the torso, legs and feet where
 	// nothing is equipped.
 	DefaultOutfit string
 }
@@ -104,48 +104,55 @@ func (e *EquipmentAppearanceComponent) ResolveSprite(entity *ecs.Entity, bounce 
 }
 
 // ResolveLook returns the pieces the entity is drawn from: each equipped
-// armour item shows the set its tag names, an empty slot shows DefaultOutfit
-// (or the bare head), and the first held weapon shows by its Display. ok is
-// false when the entity is not layered or the manifest is missing; draw it
-// with ResolveSprite then.
+// armour item shows the head or outfit its tag names, an empty torso, legs
+// or feet slot shows DefaultOutfit, an empty head slot the bare head and an
+// empty back slot nothing, and the first held weapon shows by its Display. ok is false when the entity is not layered or the manifest is
+// missing; draw it with ResolveSprite then.
 func (e *EquipmentAppearanceComponent) ResolveLook(entity *ecs.Entity) (look paperdoll.Look, ok bool) {
 	m := paperdoll.Get()
-	if e.Layers == "" || m == nil {
+	if !e.Layers || m == nil {
 		return look, false
 	}
 	outfit := ""
-	if m.Wearable(e.DefaultOutfit) {
+	if _, found := m.Outfits[e.DefaultOutfit]; found {
 		outfit = e.DefaultOutfit
 	}
-	look = paperdoll.Look{Sheet: e.Layers, Body: e.Body, Torso: outfit, Legs: outfit, Feet: outfit}
+	look = paperdoll.Look{Body: e.Body, Torso: outfit, Legs: outfit, Feet: outfit}
 	if !entity.HasComponent(rlcomponents.Inventory) {
 		return look, true
 	}
 	inv := entity.GetComponent(rlcomponents.Inventory).(*rlcomponents.InventoryComponent)
 
-	// setOf finds the set an armour item shows as: the first of its tags
-	// that names one.
-	setOf := func(item *ecs.Entity, wearable bool) string {
+	// pieceOf finds what an armour item shows as: the first of its tags that
+	// names a piece of the right kind.
+	pieceOf := func(item *ecs.Entity, known func(tag string) bool) string {
 		if item == nil || !item.HasComponent(rlcomponents.Armor) {
 			return ""
 		}
 		for _, tag := range item.GetComponent(rlcomponents.Armor).(*rlcomponents.ArmorComponent).Tags {
-			if _, found := m.Sets[tag]; found && (!wearable || m.Wearable(tag)) {
+			if known(tag) {
 				return tag
 			}
 		}
 		return ""
 	}
-	look.Head = setOf(inv.Head, false)
-	if s := setOf(inv.Torso, true); s != "" {
+	isHead := func(tag string) bool { _, found := m.Heads[tag]; return found }
+	isOutfit := func(tag string) bool { _, found := m.Outfits[tag]; return found }
+
+	look.Head = pieceOf(inv.Head, isHead)
+	if s := pieceOf(inv.Torso, isOutfit); s != "" {
 		look.Torso = s
 	}
-	if s := setOf(inv.Legs, true); s != "" {
+	if s := pieceOf(inv.Legs, isOutfit); s != "" {
 		look.Legs = s
 	}
-	if s := setOf(inv.Feet, true); s != "" {
+	if s := pieceOf(inv.Feet, isOutfit); s != "" {
 		look.Feet = s
 	}
+	// A cape or pack is its own item, on the back slot: an empty back is
+	// bare, whatever the torso. (A hooded cloak's cape comes with its hood.)
+	isBack := func(tag string) bool { return m.Outfits[tag].Back }
+	look.Back = pieceOf(inv.Back, isBack)
 
 	for _, hand := range []*ecs.Entity{inv.RightHand, inv.LeftHand} {
 		if hand == nil || !hand.HasComponent(rlcomponents.Weapon) {

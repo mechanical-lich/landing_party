@@ -15,7 +15,7 @@ func ItemIsGear(item *ecs.Entity) bool {
 	}
 	switch item.GetComponent(rlcomponents.Item).(*rlcomponents.ItemComponent).Slot {
 	case rlcomponents.HandSlot, rlcomponents.OffHandSlot, rlcomponents.HeadSlot,
-		rlcomponents.TorsoSlot, rlcomponents.LegsSlot, rlcomponents.FeetSlot:
+		rlcomponents.TorsoSlot, rlcomponents.LegsSlot, rlcomponents.FeetSlot, rlcomponents.BackSlot:
 		return true
 	}
 	return false

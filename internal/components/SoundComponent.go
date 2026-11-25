@@ -82,7 +82,7 @@ func resolveSoundAttr(entity *ecs.Entity, get func(*SoundComponent) string) stri
 	}
 	if entity.HasComponent(rlcomponents.Inventory) {
 		inv := entity.GetComponent(rlcomponents.Inventory).(*rlcomponents.InventoryComponent)
-		for _, item := range []*ecs.Entity{inv.RightHand, inv.LeftHand, inv.Head, inv.Torso, inv.Legs, inv.Feet} {
+		for _, item := range []*ecs.Entity{inv.RightHand, inv.LeftHand, inv.Head, inv.Torso, inv.Legs, inv.Feet, inv.Back} {
 			if item == nil || !item.HasComponent(Sound) {
 				continue
 			}

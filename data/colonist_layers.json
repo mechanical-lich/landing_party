@@ -1,494 +1,2305 @@
 {
     "CellSize": 24,
-    "Columns": {
-        "Head": 0,
-        "Torso": 1,
-        "Legs": 2,
-        "Feet": 3,
-        "Back": 4,
-        "FirstWeapon": 5,
-        "PerWeapon": 2
+    "Sheets": {
+        "Bodies": "colonist_bodies",
+        "Heads": "colonist_heads",
+        "Outfits": "colonist_outfits",
+        "Arms": "colonist_arms",
+        "Items": "colonist_items"
     },
     "Bodies": {
+        "alien blue": {
+            "Row": 37,
+            "Kind": "alien",
+            "Skin": [
+                [
+                    184,
+                    220,
+                    255
+                ],
+                [
+                    127,
+                    183,
+                    235
+                ],
+                [
+                    90,
+                    143,
+                    192
+                ]
+            ]
+        },
+        "alien ridged": {
+            "Row": 38,
+            "Kind": "alien",
+            "Skin": [
+                [
+                    194,
+                    101,
+                    70
+                ],
+                [
+                    148,
+                    77,
+                    53
+                ],
+                [
+                    105,
+                    54,
+                    38
+                ]
+            ]
+        },
+        "alien tan": {
+            "Row": 39,
+            "Kind": "alien",
+            "Skin": [
+                [
+                    252,
+                    152,
+                    56
+                ],
+                [
+                    184,
+                    110,
+                    40
+                ],
+                [
+                    135,
+                    81,
+                    30
+                ]
+            ]
+        },
+        "alien tan 2": {
+            "Row": 40,
+            "Kind": "alien",
+            "Skin": [
+                [
+                    252,
+                    152,
+                    56
+                ],
+                [
+                    184,
+                    110,
+                    40
+                ],
+                [
+                    135,
+                    81,
+                    30
+                ]
+            ]
+        },
+        "barbarian": {
+            "Row": 8,
+            "Kind": "human",
+            "Skin": [
+                [
+                    255,
+                    209,
+                    166
+                ],
+                [
+                    252,
+                    152,
+                    56
+                ],
+                [
+                    184,
+                    110,
+                    40
+                ]
+            ]
+        },
+        "blue fin": {
+            "Row": 33,
+            "Kind": "alien",
+            "Skin": [
+                [
+                    60,
+                    188,
+                    252
+                ],
+                [
+                    62,
+                    132,
+                    198
+                ],
+                [
+                    47,
+                    100,
+                    150
+                ]
+            ]
+        },
+        "butcher": {
+            "Row": 9,
+            "Kind": "human",
+            "Skin": [
+                [
+                    255,
+                    209,
+                    166
+                ],
+                [
+                    252,
+                    152,
+                    56
+                ],
+                [
+                    184,
+                    110,
+                    40
+                ]
+            ]
+        },
+        "crew bald": {
+            "Row": 20,
+            "Kind": "human",
+            "Skin": [
+                [
+                    255,
+                    209,
+                    166
+                ],
+                [
+                    252,
+                    152,
+                    56
+                ],
+                [
+                    184,
+                    110,
+                    40
+                ]
+            ]
+        },
+        "crew black": {
+            "Row": 21,
+            "Kind": "human",
+            "Skin": [
+                [
+                    252,
+                    152,
+                    56
+                ],
+                [
+                    184,
+                    110,
+                    40
+                ],
+                [
+                    135,
+                    81,
+                    30
+                ]
+            ]
+        },
+        "crew brown": {
+            "Row": 15,
+            "Kind": "human",
+            "Skin": [
+                [
+                    255,
+                    209,
+                    166
+                ],
+                [
+                    252,
+                    152,
+                    56
+                ],
+                [
+                    184,
+                    110,
+                    40
+                ]
+            ]
+        },
+        "crew dark": {
+            "Row": 19,
+            "Kind": "human",
+            "Skin": [
+                [
+                    252,
+                    152,
+                    56
+                ],
+                [
+                    184,
+                    110,
+                    40
+                ],
+                [
+                    135,
+                    81,
+                    30
+                ]
+            ]
+        },
+        "crew ginger": {
+            "Row": 16,
+            "Kind": "human",
+            "Skin": [
+                [
+                    255,
+                    209,
+                    166
+                ],
+                [
+                    252,
+                    152,
+                    56
+                ],
+                [
+                    184,
+                    110,
+                    40
+                ]
+            ]
+        },
+        "crew grey": {
+            "Row": 17,
+            "Kind": "human",
+            "Skin": [
+                [
+                    255,
+                    209,
+                    166
+                ],
+                [
+                    252,
+                    152,
+                    56
+                ],
+                [
+                    184,
+                    110,
+                    40
+                ]
+            ]
+        },
+        "crew red": {
+            "Row": 22,
+            "Kind": "human",
+            "Skin": [
+                [
+                    255,
+                    209,
+                    166
+                ],
+                [
+                    252,
+                    152,
+                    56
+                ],
+                [
+                    184,
+                    110,
+                    40
+                ]
+            ]
+        },
+        "crew white": {
+            "Row": 18,
+            "Kind": "human",
+            "Skin": [
+                [
+                    255,
+                    209,
+                    166
+                ],
+                [
+                    252,
+                    152,
+                    56
+                ],
+                [
+                    184,
+                    110,
+                    40
+                ]
+            ]
+        },
+        "duellist": {
+            "Row": 25,
+            "Kind": "human",
+            "Skin": [
+                [
+                    252,
+                    152,
+                    56
+                ],
+                [
+                    184,
+                    110,
+                    40
+                ],
+                [
+                    135,
+                    81,
+                    30
+                ]
+            ]
+        },
+        "girl": {
+            "Row": 27,
+            "Kind": "human",
+            "Skin": [
+                [
+                    255,
+                    209,
+                    166
+                ],
+                [
+                    252,
+                    152,
+                    56
+                ],
+                [
+                    184,
+                    110,
+                    40
+                ]
+            ]
+        },
+        "granny": {
+            "Row": 23,
+            "Kind": "human",
+            "Skin": [
+                [
+                    255,
+                    209,
+                    166
+                ],
+                [
+                    252,
+                    152,
+                    56
+                ],
+                [
+                    184,
+                    110,
+                    40
+                ]
+            ]
+        },
+        "green fin": {
+            "Row": 34,
+            "Kind": "alien",
+            "Skin": [
+                [
+                    119,
+                    199,
+                    99
+                ],
+                [
+                    81,
+                    122,
+                    70
+                ],
+                [
+                    63,
+                    94,
+                    54
+                ]
+            ]
+        },
+        "labourer": {
+            "Row": 12,
+            "Kind": "human",
+            "Skin": [
+                [
+                    252,
+                    152,
+                    56
+                ],
+                [
+                    184,
+                    110,
+                    40
+                ],
+                [
+                    135,
+                    81,
+                    30
+                ]
+            ]
+        },
+        "lady": {
+            "Row": 26,
+            "Kind": "human",
+            "Skin": [
+                [
+                    255,
+                    209,
+                    166
+                ],
+                [
+                    252,
+                    152,
+                    56
+                ],
+                [
+                    184,
+                    110,
+                    40
+                ]
+            ]
+        },
+        "magenta alien": {
+            "Row": 36,
+            "Kind": "alien",
+            "Skin": [
+                [
+                    255,
+                    166,
+                    251
+                ],
+                [
+                    209,
+                    65,
+                    202
+                ],
+                [
+                    158,
+                    49,
+                    153
+                ]
+            ]
+        },
+        "maiden": {
+            "Row": 5,
+            "Kind": "human",
+            "Skin": [
+                [
+                    255,
+                    209,
+                    166
+                ],
+                [
+                    252,
+                    152,
+                    56
+                ],
+                [
+                    184,
+                    110,
+                    40
+                ]
+            ]
+        },
         "man": {
-            "Row": 0,
-            "Col": 4,
-            "ChinX": 9
+            "Row": 1,
+            "Kind": "human",
+            "Skin": [
+                [
+                    255,
+                    209,
+                    166
+                ],
+                [
+                    252,
+                    152,
+                    56
+                ],
+                [
+                    184,
+                    110,
+                    40
+                ]
+            ]
         },
         "man dark": {
-            "Row": 0,
-            "Col": 12,
-            "ChinX": 9
+            "Row": 3,
+            "Kind": "human",
+            "Skin": [
+                [
+                    252,
+                    152,
+                    56
+                ],
+                [
+                    184,
+                    110,
+                    40
+                ],
+                [
+                    135,
+                    81,
+                    30
+                ]
+            ]
+        },
+        "monk": {
+            "Row": 6,
+            "Kind": "human",
+            "Skin": [
+                [
+                    252,
+                    152,
+                    56
+                ],
+                [
+                    184,
+                    110,
+                    40
+                ],
+                [
+                    135,
+                    81,
+                    30
+                ]
+            ]
+        },
+        "monk plum": {
+            "Row": 7,
+            "Kind": "human",
+            "Skin": [
+                [
+                    252,
+                    152,
+                    56
+                ],
+                [
+                    184,
+                    110,
+                    40
+                ],
+                [
+                    135,
+                    81,
+                    30
+                ]
+            ]
+        },
+        "old man": {
+            "Row": 28,
+            "Kind": "human",
+            "Skin": [
+                [
+                    255,
+                    209,
+                    166
+                ],
+                [
+                    252,
+                    152,
+                    56
+                ],
+                [
+                    184,
+                    110,
+                    40
+                ]
+            ]
+        },
+        "orange alien": {
+            "Row": 35,
+            "Kind": "alien",
+            "Skin": [
+                [
+                    255,
+                    209,
+                    166
+                ],
+                [
+                    252,
+                    152,
+                    56
+                ],
+                [
+                    184,
+                    110,
+                    40
+                ]
+            ]
+        },
+        "peasant": {
+            "Row": 4,
+            "Kind": "human",
+            "Skin": [
+                [
+                    255,
+                    209,
+                    166
+                ],
+                [
+                    252,
+                    152,
+                    56
+                ],
+                [
+                    184,
+                    110,
+                    40
+                ]
+            ]
+        },
+        "priest": {
+            "Row": 14,
+            "Kind": "human",
+            "Skin": [
+                [
+                    255,
+                    209,
+                    166
+                ],
+                [
+                    252,
+                    152,
+                    56
+                ],
+                [
+                    184,
+                    110,
+                    40
+                ]
+            ]
+        },
+        "priestess": {
+            "Row": 13,
+            "Kind": "human",
+            "Skin": [
+                [
+                    252,
+                    152,
+                    56
+                ],
+                [
+                    184,
+                    110,
+                    40
+                ],
+                [
+                    135,
+                    81,
+                    30
+                ]
+            ]
+        },
+        "red crest": {
+            "Row": 31,
+            "Kind": "alien",
+            "Skin": [
+                [
+                    255,
+                    209,
+                    166
+                ],
+                [
+                    252,
+                    152,
+                    56
+                ],
+                [
+                    184,
+                    110,
+                    40
+                ]
+            ]
+        },
+        "soldier blond": {
+            "Row": 30,
+            "Kind": "human",
+            "Skin": [
+                [
+                    255,
+                    209,
+                    166
+                ],
+                [
+                    252,
+                    152,
+                    56
+                ],
+                [
+                    184,
+                    110,
+                    40
+                ]
+            ]
+        },
+        "soldier ginger": {
+            "Row": 29,
+            "Kind": "human",
+            "Skin": [
+                [
+                    252,
+                    152,
+                    56
+                ],
+                [
+                    184,
+                    110,
+                    40
+                ],
+                [
+                    135,
+                    81,
+                    30
+                ]
+            ]
+        },
+        "vicar": {
+            "Row": 24,
+            "Kind": "human",
+            "Skin": [
+                [
+                    255,
+                    209,
+                    166
+                ],
+                [
+                    252,
+                    152,
+                    56
+                ],
+                [
+                    184,
+                    110,
+                    40
+                ]
+            ]
+        },
+        "villager": {
+            "Row": 10,
+            "Kind": "human",
+            "Skin": [
+                [
+                    252,
+                    152,
+                    56
+                ],
+                [
+                    184,
+                    110,
+                    40
+                ],
+                [
+                    135,
+                    81,
+                    30
+                ]
+            ]
+        },
+        "villager f": {
+            "Row": 11,
+            "Kind": "human",
+            "Skin": [
+                [
+                    252,
+                    152,
+                    56
+                ],
+                [
+                    184,
+                    110,
+                    40
+                ],
+                [
+                    135,
+                    81,
+                    30
+                ]
+            ]
+        },
+        "white crest": {
+            "Row": 32,
+            "Kind": "alien",
+            "Skin": [
+                [
+                    60,
+                    188,
+                    252
+                ],
+                [
+                    82,
+                    141,
+                    186
+                ],
+                [
+                    52,
+                    95,
+                    128
+                ]
+            ]
         },
         "woman": {
             "Row": 0,
-            "Col": 0,
-            "ChinX": 9
+            "Kind": "human",
+            "Skin": [
+                [
+                    255,
+                    209,
+                    166
+                ],
+                [
+                    252,
+                    152,
+                    56
+                ],
+                [
+                    184,
+                    110,
+                    40
+                ]
+            ]
         },
         "woman dark": {
-            "Row": 0,
-            "Col": 8,
-            "ChinX": 9
+            "Row": 2,
+            "Kind": "human",
+            "Skin": [
+                [
+                    252,
+                    152,
+                    56
+                ],
+                [
+                    184,
+                    110,
+                    40
+                ],
+                [
+                    135,
+                    81,
+                    30
+                ]
+            ]
         }
     },
-    "WeaponRow": 1,
-    "Weapons": {
-        "autorifle": 6,
-        "energy_sword": 10,
-        "flamethrower": 5,
-        "knife": 3,
-        "laser_sword": 11,
-        "pistol": 2,
-        "pistol_flag_blue": 9,
-        "pistol_flag_red": 8,
-        "pistol_shield": 7,
-        "rifle": 0,
-        "rocket_launcher": 4,
-        "shotgun": 1
+    "BodyColumns": {
+        "Head": 0,
+        "Torso": 1,
+        "Legs": 2,
+        "Feet": 3
     },
-    "Sets": {
-        "alien blue": {
-            "Row": 70,
-            "ChinX": 9,
-            "Kind": "modern"
-        },
-        "alien ridged": {
-            "Row": 72,
-            "ChinX": 9,
-            "Kind": "modern"
-        },
-        "alien tan": {
-            "Row": 74,
-            "ChinX": 9,
-            "Kind": "modern"
-        },
-        "alien tan 2": {
-            "Row": 75,
-            "ChinX": 9,
-            "Kind": "modern"
-        },
+    "Heads": {
         "amazon": {
-            "Row": 61,
-            "ChinX": 9,
-            "Kind": "fantasy"
+            "Row": 6,
+            "Col": 1,
+            "Kind": "fantasy",
+            "Ornament": false,
+            "Scalp": false
         },
         "amazon f": {
-            "Row": 62,
-            "ChinX": 9,
-            "Kind": "fantasy"
+            "Row": 6,
+            "Col": 2,
+            "Kind": "fantasy",
+            "Ornament": false,
+            "Scalp": false
         },
         "amazon helm": {
-            "Row": 63,
-            "ChinX": 9,
+            "Row": 6,
+            "Col": 3,
             "Kind": "fantasy",
-            "HeadOnly": true
+            "Ornament": false,
+            "Scalp": false
         },
         "bandit": {
-            "Row": 12,
-            "ChinX": 9,
-            "Kind": "fantasy"
-        },
-        "barbarian": {
-            "Row": 35,
-            "ChinX": 12,
-            "Kind": "fantasy"
-        },
-        "butcher": {
-            "Row": 36,
-            "ChinX": 11,
-            "Kind": "fantasy"
+            "Row": 1,
+            "Col": 3,
+            "Kind": "fantasy",
+            "Ornament": false,
+            "Scalp": false
         },
         "cleric": {
-            "Row": 23,
-            "ChinX": 9,
-            "Kind": "fantasy"
+            "Row": 2,
+            "Col": 4,
+            "Kind": "fantasy",
+            "Ornament": false,
+            "Scalp": false
         },
         "cowboy": {
-            "Row": 76,
-            "ChinX": 10,
-            "Kind": "modern"
-        },
-        "crew bald": {
-            "Row": 69,
-            "ChinX": 9,
-            "Kind": "modern"
-        },
-        "crew black": {
-            "Row": 71,
-            "ChinX": 9,
-            "Kind": "modern"
-        },
-        "crew brown": {
-            "Row": 64,
-            "ChinX": 9,
-            "Kind": "modern"
-        },
-        "crew dark": {
-            "Row": 68,
-            "ChinX": 9,
-            "Kind": "modern"
-        },
-        "crew ginger": {
-            "Row": 65,
-            "ChinX": 9,
-            "Kind": "modern"
-        },
-        "crew grey": {
-            "Row": 66,
-            "ChinX": 9,
-            "Kind": "modern"
-        },
-        "crew red": {
-            "Row": 73,
-            "ChinX": 9,
-            "Kind": "modern"
-        },
-        "crew white": {
-            "Row": 67,
-            "ChinX": 9,
-            "Kind": "modern"
+            "Row": 6,
+            "Col": 4,
+            "Kind": "modern",
+            "Ornament": false,
+            "Scalp": false
         },
         "detective": {
-            "Row": 79,
-            "ChinX": 10,
-            "Kind": "modern"
-        },
-        "duellist": {
-            "Row": 84,
-            "ChinX": 9,
-            "Kind": "modern"
+            "Row": 6,
+            "Col": 7,
+            "Kind": "modern",
+            "Ornament": false,
+            "Scalp": false
         },
         "elder": {
-            "Row": 55,
-            "ChinX": 9,
-            "Kind": "fantasy"
+            "Row": 5,
+            "Col": 3,
+            "Kind": "fantasy",
+            "Ornament": false,
+            "Scalp": false
         },
         "enviro": {
-            "Row": 6,
-            "ChinX": 8,
+            "Row": 0,
+            "Col": 4,
             "Kind": "scifi",
-            "Sleeves": true
-        },
-        "girl": {
-            "Row": 86,
-            "ChinX": 9,
-            "Kind": "modern"
-        },
-        "granny": {
-            "Row": 80,
-            "ChinX": 9,
-            "Kind": "modern"
+            "Ornament": false,
+            "Scalp": false
         },
         "guard": {
-            "Row": 17,
-            "ChinX": 9,
-            "Kind": "fantasy"
+            "Row": 1,
+            "Col": 6,
+            "Kind": "fantasy",
+            "Ornament": false,
+            "Scalp": false
         },
         "guard blu f": {
-            "Row": 44,
-            "ChinX": 9,
-            "Kind": "fantasy"
+            "Row": 4,
+            "Col": 4,
+            "Kind": "fantasy",
+            "Ornament": false,
+            "Scalp": false
         },
         "guard blue": {
-            "Row": 43,
-            "ChinX": 9,
-            "Kind": "fantasy"
+            "Row": 4,
+            "Col": 3,
+            "Kind": "fantasy",
+            "Ornament": false,
+            "Scalp": false
         },
         "guard f": {
-            "Row": 42,
-            "ChinX": 9,
-            "Kind": "fantasy"
+            "Row": 4,
+            "Col": 2,
+            "Kind": "fantasy",
+            "Ornament": false,
+            "Scalp": false
         },
         "hat": {
-            "Row": 16,
-            "ChinX": 9,
-            "Kind": "fantasy"
+            "Row": 1,
+            "Col": 5,
+            "Kind": "fantasy",
+            "Ornament": false,
+            "Scalp": false
         },
         "heat_resistant": {
-            "Row": 7,
-            "ChinX": 8,
+            "Row": 0,
+            "Col": 5,
             "Kind": "scifi",
-            "Sleeves": true
+            "Ornament": false,
+            "Scalp": false
         },
         "heavy": {
-            "Row": 8,
-            "ChinX": 8,
+            "Row": 0,
+            "Col": 6,
             "Kind": "scifi",
-            "Sleeves": true
+            "Ornament": false,
+            "Scalp": false
         },
         "hood": {
-            "Row": 13,
-            "ChinX": 9,
-            "Kind": "fantasy"
+            "Row": 1,
+            "Col": 4,
+            "Kind": "fantasy",
+            "Ornament": false,
+            "Scalp": false,
+            "Cape": {
+                "Col": 0,
+                "Row": 8
+            },
+            "Clasp": {
+                "Col": 1,
+                "Row": 8
+            }
         },
         "hoplite": {
-            "Row": 58,
-            "ChinX": 9,
-            "Kind": "fantasy"
+            "Row": 5,
+            "Col": 6,
+            "Kind": "fantasy",
+            "Ornament": false,
+            "Scalp": false
         },
         "hoplite f": {
-            "Row": 59,
-            "ChinX": 9,
-            "Kind": "fantasy"
+            "Row": 5,
+            "Col": 7,
+            "Kind": "fantasy",
+            "Ornament": false,
+            "Scalp": false
         },
         "hoplite helm": {
-            "Row": 60,
-            "ChinX": 9,
+            "Row": 6,
+            "Col": 0,
             "Kind": "fantasy",
-            "HeadOnly": true
+            "Ornament": false,
+            "Scalp": false
         },
         "knight": {
-            "Row": 19,
-            "ChinX": 9,
+            "Row": 2,
+            "Col": 0,
             "Kind": "fantasy",
-            "HeadOnly": true
+            "Ornament": false,
+            "Scalp": false
         },
         "knight blu2": {
-            "Row": 45,
-            "ChinX": 9,
+            "Row": 4,
+            "Col": 5,
             "Kind": "fantasy",
-            "HeadOnly": true
+            "Ornament": false,
+            "Scalp": false
         },
         "knight blue": {
-            "Row": 20,
-            "ChinX": 9,
+            "Row": 2,
+            "Col": 1,
             "Kind": "fantasy",
-            "HeadOnly": true
+            "Ornament": false,
+            "Scalp": false
         },
         "knight red": {
-            "Row": 27,
-            "ChinX": 9,
+            "Row": 2,
+            "Col": 7,
             "Kind": "fantasy",
-            "HeadOnly": true
-        },
-        "labourer": {
-            "Row": 51,
-            "ChinX": 9,
-            "Kind": "fantasy"
-        },
-        "lady": {
-            "Row": 85,
-            "ChinX": 9,
-            "Kind": "modern"
+            "Ornament": false,
+            "Scalp": false
         },
         "mage lilac": {
-            "Row": 29,
-            "ChinX": 9,
-            "Kind": "fantasy"
+            "Row": 3,
+            "Col": 1,
+            "Kind": "fantasy",
+            "Ornament": false,
+            "Scalp": false,
+            "Cape": {
+                "Col": 0,
+                "Row": 13
+            },
+            "Clasp": {
+                "Col": 1,
+                "Row": 13
+            }
         },
         "mage red": {
-            "Row": 22,
-            "ChinX": 9,
-            "Kind": "fantasy"
-        },
-        "maiden": {
-            "Row": 15,
-            "ChinX": 9,
-            "Kind": "fantasy"
+            "Row": 2,
+            "Col": 3,
+            "Kind": "fantasy",
+            "Ornament": false,
+            "Scalp": false,
+            "Cape": {
+                "Col": 0,
+                "Row": 10
+            },
+            "Clasp": {
+                "Col": 1,
+                "Row": 10
+            }
         },
         "marine": {
-            "Row": 3,
-            "ChinX": 8,
+            "Row": 0,
+            "Col": 1,
             "Kind": "scifi",
-            "Sleeves": true
+            "Ornament": false,
+            "Scalp": false
         },
         "merchant": {
-            "Row": 50,
-            "ChinX": 9,
-            "Kind": "fantasy"
-        },
-        "monk": {
-            "Row": 25,
-            "ChinX": 9,
-            "Kind": "fantasy"
-        },
-        "monk plum": {
-            "Row": 33,
-            "ChinX": 9,
-            "Kind": "fantasy"
+            "Row": 5,
+            "Col": 0,
+            "Kind": "fantasy",
+            "Ornament": true,
+            "Scalp": false
         },
         "noble": {
-            "Row": 56,
-            "ChinX": 9,
-            "Kind": "fantasy"
+            "Row": 5,
+            "Col": 4,
+            "Kind": "fantasy",
+            "Ornament": true,
+            "Scalp": false
         },
         "nomad": {
-            "Row": 46,
-            "ChinX": 9,
-            "Kind": "fantasy"
+            "Row": 4,
+            "Col": 6,
+            "Kind": "fantasy",
+            "Ornament": false,
+            "Scalp": false,
+            "Cape": {
+                "Col": 0,
+                "Row": 15
+            },
+            "Clasp": {
+                "Col": 1,
+                "Row": 15
+            }
         },
         "nomad pale": {
-            "Row": 47,
-            "ChinX": 9,
-            "Kind": "fantasy"
+            "Row": 4,
+            "Col": 7,
+            "Kind": "fantasy",
+            "Ornament": false,
+            "Scalp": false,
+            "Cape": {
+                "Col": 0,
+                "Row": 16
+            },
+            "Clasp": {
+                "Col": 1,
+                "Row": 16
+            }
         },
         "nun": {
-            "Row": 78,
-            "ChinX": 10,
-            "Kind": "modern"
-        },
-        "old man": {
-            "Row": 87,
-            "ChinX": 11,
-            "Kind": "modern"
+            "Row": 6,
+            "Col": 6,
+            "Kind": "modern",
+            "Ornament": false,
+            "Scalp": false
         },
         "paladin": {
-            "Row": 26,
-            "ChinX": 9,
+            "Row": 2,
+            "Col": 6,
             "Kind": "fantasy",
-            "HeadOnly": true
-        },
-        "peasant": {
-            "Row": 14,
-            "ChinX": 9,
-            "Kind": "fantasy"
+            "Ornament": false,
+            "Scalp": false
         },
         "pharaoh": {
-            "Row": 54,
-            "ChinX": 9,
-            "Kind": "fantasy"
+            "Row": 5,
+            "Col": 2,
+            "Kind": "fantasy",
+            "Ornament": false,
+            "Scalp": false
         },
         "police": {
-            "Row": 77,
-            "ChinX": 11,
-            "Kind": "modern"
-        },
-        "priest": {
-            "Row": 83,
-            "ChinX": 11,
-            "Kind": "modern"
-        },
-        "priestess": {
-            "Row": 53,
-            "ChinX": 9,
-            "Kind": "fantasy"
+            "Row": 6,
+            "Col": 5,
+            "Kind": "modern",
+            "Ornament": false,
+            "Scalp": false
         },
         "prince": {
-            "Row": 40,
-            "ChinX": 9,
-            "Kind": "fantasy"
+            "Row": 4,
+            "Col": 0,
+            "Kind": "fantasy",
+            "Ornament": true,
+            "Scalp": false
         },
         "princess": {
-            "Row": 41,
-            "ChinX": 9,
-            "Kind": "fantasy"
+            "Row": 4,
+            "Col": 1,
+            "Kind": "fantasy",
+            "Ornament": true,
+            "Scalp": false
         },
         "professor": {
-            "Row": 81,
-            "ChinX": 10,
-            "Kind": "modern"
+            "Row": 7,
+            "Col": 0,
+            "Kind": "modern",
+            "Ornament": false,
+            "Scalp": false
         },
         "queen": {
-            "Row": 39,
-            "ChinX": 9,
-            "Kind": "fantasy"
+            "Row": 3,
+            "Col": 7,
+            "Kind": "fantasy",
+            "Ornament": true,
+            "Scalp": false
         },
         "radiation": {
-            "Row": 10,
-            "ChinX": 8,
+            "Row": 1,
+            "Col": 0,
             "Kind": "scifi",
-            "Sleeves": true
+            "Ornament": false,
+            "Scalp": false
         },
         "raider": {
-            "Row": 32,
-            "ChinX": 9,
-            "Kind": "fantasy"
+            "Row": 3,
+            "Col": 4,
+            "Kind": "fantasy",
+            "Ornament": false,
+            "Scalp": false
         },
         "ranger": {
-            "Row": 21,
-            "ChinX": 9,
-            "Kind": "fantasy"
+            "Row": 2,
+            "Col": 2,
+            "Kind": "fantasy",
+            "Ornament": false,
+            "Scalp": false,
+            "Cape": {
+                "Col": 0,
+                "Row": 9
+            },
+            "Clasp": {
+                "Col": 1,
+                "Row": 9
+            }
         },
         "ranger teal": {
-            "Row": 28,
-            "ChinX": 9,
-            "Kind": "fantasy"
+            "Row": 3,
+            "Col": 0,
+            "Kind": "fantasy",
+            "Ornament": false,
+            "Scalp": false,
+            "Cape": {
+                "Col": 0,
+                "Row": 12
+            },
+            "Clasp": {
+                "Col": 1,
+                "Row": 12
+            }
         },
         "scout": {
-            "Row": 2,
-            "ChinX": 8,
+            "Row": 0,
+            "Col": 0,
             "Kind": "scifi",
-            "Sleeves": true
+            "Ornament": false,
+            "Scalp": false
         },
         "shaman": {
-            "Row": 24,
-            "ChinX": 9,
-            "Kind": "fantasy"
+            "Row": 2,
+            "Col": 5,
+            "Kind": "fantasy",
+            "Ornament": false,
+            "Scalp": false,
+            "Cape": {
+                "Col": 0,
+                "Row": 11
+            },
+            "Clasp": {
+                "Col": 1,
+                "Row": 11
+            }
         },
         "soldier": {
-            "Row": 82,
-            "ChinX": 11,
-            "Kind": "modern"
+            "Row": 7,
+            "Col": 1,
+            "Kind": "modern",
+            "Ornament": false,
+            "Scalp": false
         },
         "stealth": {
-            "Row": 5,
-            "ChinX": 8,
+            "Row": 0,
+            "Col": 3,
             "Kind": "scifi",
-            "Sleeves": true
+            "Ornament": false,
+            "Scalp": false
         },
         "sun hat": {
-            "Row": 57,
-            "ChinX": 9,
-            "Kind": "fantasy"
+            "Row": 5,
+            "Col": 5,
+            "Kind": "fantasy",
+            "Ornament": false,
+            "Scalp": false
         },
         "super_heavy": {
-            "Row": 9,
-            "ChinX": 8,
+            "Row": 0,
+            "Col": 7,
             "Kind": "scifi",
-            "Sleeves": true
+            "Ornament": false,
+            "Scalp": false
         },
         "super_radiation": {
-            "Row": 11,
-            "ChinX": 8,
+            "Row": 1,
+            "Col": 1,
             "Kind": "scifi",
-            "Sleeves": true
+            "Ornament": false,
+            "Scalp": false
         },
         "tactical": {
-            "Row": 4,
-            "ChinX": 8,
+            "Row": 0,
+            "Col": 2,
             "Kind": "scifi",
-            "Sleeves": true
+            "Ornament": false,
+            "Scalp": false
         },
         "templar": {
-            "Row": 34,
-            "ChinX": 9,
+            "Row": 3,
+            "Col": 5,
             "Kind": "fantasy",
-            "HeadOnly": true
+            "Ornament": false,
+            "Scalp": false
+        },
+        "trooper": {
+            "Row": 1,
+            "Col": 2,
+            "Kind": "scifi",
+            "Ornament": false,
+            "Scalp": false
         },
         "turban": {
-            "Row": 52,
-            "ChinX": 9,
-            "Kind": "fantasy"
+            "Row": 5,
+            "Col": 1,
+            "Kind": "fantasy",
+            "Ornament": false,
+            "Scalp": false
         },
         "viking": {
-            "Row": 18,
-            "ChinX": 9,
-            "Kind": "fantasy"
-        },
-        "villager": {
-            "Row": 48,
-            "ChinX": 9,
-            "Kind": "fantasy"
-        },
-        "villager f": {
-            "Row": 49,
-            "ChinX": 9,
-            "Kind": "fantasy"
+            "Row": 1,
+            "Col": 7,
+            "Kind": "fantasy",
+            "Ornament": false,
+            "Scalp": false
         },
         "witch": {
-            "Row": 30,
-            "ChinX": 9,
-            "Kind": "fantasy"
+            "Row": 3,
+            "Col": 2,
+            "Kind": "fantasy",
+            "Ornament": false,
+            "Scalp": false
         },
         "wizard": {
-            "Row": 38,
-            "ChinX": 9,
-            "Kind": "fantasy"
+            "Row": 3,
+            "Col": 6,
+            "Kind": "fantasy",
+            "Ornament": false,
+            "Scalp": false
         },
         "wolf hood": {
+            "Row": 3,
+            "Col": 3,
+            "Kind": "fantasy",
+            "Ornament": false,
+            "Scalp": false,
+            "Cape": {
+                "Col": 0,
+                "Row": 14
+            },
+            "Clasp": {
+                "Col": 1,
+                "Row": 14
+            }
+        }
+    },
+    "Window": [
+        255,
+        0,
+        255
+    ],
+    "Outfits": {
+        "alien blue": {
+            "Row": 61,
+            "Kind": "modern",
+            "Back": false,
+            "Sleeve": [
+                217,
+                0,
+                22
+            ],
+            "Gloved": false
+        },
+        "alien ridged": {
+            "Row": 63,
+            "Kind": "modern",
+            "Back": false,
+            "Sleeve": [
+                217,
+                0,
+                22
+            ],
+            "Gloved": false
+        },
+        "alien tan": {
+            "Row": 65,
+            "Kind": "modern",
+            "Back": false,
+            "Sleeve": [
+                217,
+                0,
+                22
+            ],
+            "Gloved": false
+        },
+        "alien tan 2": {
+            "Row": 66,
+            "Kind": "modern",
+            "Back": false,
+            "Sleeve": [
+                217,
+                0,
+                22
+            ],
+            "Gloved": false
+        },
+        "amazon": {
+            "Row": 53,
+            "Kind": "fantasy",
+            "Back": true,
+            "Sleeve": [
+                177,
+                83,
+                124
+            ],
+            "Gloved": false
+        },
+        "amazon f": {
+            "Row": 54,
+            "Kind": "fantasy",
+            "Back": true,
+            "Sleeve": [
+                177,
+                83,
+                124
+            ],
+            "Gloved": false
+        },
+        "bandit": {
+            "Row": 11,
+            "Kind": "fantasy",
+            "Back": true,
+            "Sleeve": [
+                136,
+                112,
+                0
+            ],
+            "Gloved": false
+        },
+        "barbarian": {
+            "Row": 29,
+            "Kind": "fantasy",
+            "Back": false,
+            "Sleeve": [
+                136,
+                112,
+                0
+            ],
+            "Gloved": false
+        },
+        "butcher": {
+            "Row": 30,
+            "Kind": "fantasy",
+            "Back": false,
+            "Sleeve": [
+                136,
+                112,
+                0
+            ],
+            "Gloved": false
+        },
+        "cleric": {
+            "Row": 20,
+            "Kind": "fantasy",
+            "Back": true,
+            "Sleeve": [
+                201,
+                201,
+                201
+            ],
+            "Gloved": false
+        },
+        "cowboy": {
+            "Row": 67,
+            "Kind": "modern",
+            "Back": true,
+            "Sleeve": [
+                136,
+                112,
+                0
+            ],
+            "Gloved": false
+        },
+        "crew bald": {
+            "Row": 60,
+            "Kind": "modern",
+            "Back": false,
+            "Sleeve": [
+                217,
+                0,
+                22
+            ],
+            "Gloved": false
+        },
+        "crew black": {
+            "Row": 62,
+            "Kind": "modern",
+            "Back": false,
+            "Sleeve": [
+                217,
+                0,
+                22
+            ],
+            "Gloved": false
+        },
+        "crew brown": {
+            "Row": 55,
+            "Kind": "modern",
+            "Back": false,
+            "Sleeve": [
+                217,
+                0,
+                22
+            ],
+            "Gloved": false
+        },
+        "crew dark": {
+            "Row": 59,
+            "Kind": "modern",
+            "Back": false,
+            "Sleeve": [
+                217,
+                0,
+                22
+            ],
+            "Gloved": false
+        },
+        "crew ginger": {
+            "Row": 56,
+            "Kind": "modern",
+            "Back": false,
+            "Sleeve": [
+                62,
+                132,
+                198
+            ],
+            "Gloved": false
+        },
+        "crew grey": {
+            "Row": 57,
+            "Kind": "modern",
+            "Back": false,
+            "Sleeve": [
+                189,
+                137,
+                17
+            ],
+            "Gloved": false
+        },
+        "crew red": {
+            "Row": 64,
+            "Kind": "modern",
+            "Back": false,
+            "Sleeve": [
+                217,
+                0,
+                22
+            ],
+            "Gloved": false
+        },
+        "crew white": {
+            "Row": 58,
+            "Kind": "modern",
+            "Back": false,
+            "Sleeve": [
+                217,
+                0,
+                22
+            ],
+            "Gloved": false
+        },
+        "detective": {
+            "Row": 70,
+            "Kind": "modern",
+            "Back": true,
+            "Sleeve": [
+                162,
+                130,
+                56
+            ],
+            "Gloved": false
+        },
+        "duellist": {
+            "Row": 75,
+            "Kind": "modern",
+            "Back": true,
+            "Sleeve": [
+                145,
+                145,
+                145
+            ],
+            "Gloved": false
+        },
+        "elder": {
+            "Row": 48,
+            "Kind": "fantasy",
+            "Back": true,
+            "Sleeve": [
+                201,
+                201,
+                201
+            ],
+            "Gloved": false
+        },
+        "enviro": {
+            "Row": 4,
+            "Kind": "scifi",
+            "Back": false,
+            "Sleeve": [
+                180,
+                180,
+                180
+            ],
+            "Gloved": true
+        },
+        "girl": {
+            "Row": 77,
+            "Kind": "modern",
+            "Back": false,
+            "Sleeve": [
+                14,
+                124,
+                179
+            ],
+            "Gloved": false
+        },
+        "granny": {
+            "Row": 71,
+            "Kind": "modern",
+            "Back": true,
+            "Sleeve": [
+                219,
+                22,
+                104
+            ],
+            "Gloved": false
+        },
+        "guard": {
+            "Row": 16,
+            "Kind": "fantasy",
+            "Back": true,
+            "Sleeve": [
+                255,
+                0,
+                0
+            ],
+            "Gloved": false
+        },
+        "guard blu f": {
+            "Row": 38,
+            "Kind": "fantasy",
+            "Back": true,
+            "Sleeve": [
+                14,
+                124,
+                179
+            ],
+            "Gloved": false
+        },
+        "guard blue": {
+            "Row": 37,
+            "Kind": "fantasy",
+            "Back": true,
+            "Sleeve": [
+                14,
+                124,
+                179
+            ],
+            "Gloved": false
+        },
+        "guard f": {
+            "Row": 36,
+            "Kind": "fantasy",
+            "Back": true,
+            "Sleeve": [
+                255,
+                0,
+                0
+            ],
+            "Gloved": false
+        },
+        "hat": {
+            "Row": 15,
+            "Kind": "fantasy",
+            "Back": true,
+            "Sleeve": [
+                145,
+                145,
+                145
+            ],
+            "Gloved": false
+        },
+        "heat_resistant": {
+            "Row": 5,
+            "Kind": "scifi",
+            "Back": false,
+            "Sleeve": [
+                230,
+                44,
+                44
+            ],
+            "Gloved": true
+        },
+        "heavy": {
+            "Row": 6,
+            "Kind": "scifi",
+            "Back": false,
+            "Sleeve": [
+                168,
+                146,
+                119
+            ],
+            "Gloved": true
+        },
+        "hood": {
+            "Row": 12,
+            "Kind": "fantasy",
+            "Back": false,
+            "Sleeve": [
+                136,
+                112,
+                0
+            ],
+            "Gloved": false
+        },
+        "hoplite": {
+            "Row": 51,
+            "Kind": "fantasy",
+            "Back": true,
+            "Sleeve": [
+                255,
+                0,
+                0
+            ],
+            "Gloved": false
+        },
+        "hoplite f": {
+            "Row": 52,
+            "Kind": "fantasy",
+            "Back": true,
+            "Sleeve": [
+                255,
+                0,
+                0
+            ],
+            "Gloved": false
+        },
+        "labourer": {
+            "Row": 44,
+            "Kind": "fantasy",
+            "Back": true,
+            "Sleeve": [
+                201,
+                201,
+                201
+            ],
+            "Gloved": false
+        },
+        "lady": {
+            "Row": 76,
+            "Kind": "modern",
+            "Back": false,
+            "Sleeve": [
+                219,
+                22,
+                104
+            ],
+            "Gloved": false
+        },
+        "mage lilac": {
+            "Row": 24,
+            "Kind": "fantasy",
+            "Back": false,
+            "Sleeve": [
+                124,
+                96,
+                152
+            ],
+            "Gloved": false
+        },
+        "mage red": {
+            "Row": 19,
+            "Kind": "fantasy",
+            "Back": false,
+            "Sleeve": [
+                61,
+                61,
+                61
+            ],
+            "Gloved": false
+        },
+        "maiden": {
+            "Row": 14,
+            "Kind": "fantasy",
+            "Back": true,
+            "Sleeve": [
+                136,
+                112,
+                0
+            ],
+            "Gloved": false
+        },
+        "marine": {
+            "Row": 1,
+            "Kind": "scifi",
+            "Back": false,
+            "Sleeve": [
+                38,
+                169,
+                189
+            ],
+            "Gloved": true
+        },
+        "merchant": {
+            "Row": 43,
+            "Kind": "fantasy",
+            "Back": true,
+            "Sleeve": [
+                186,
+                26,
+                26
+            ],
+            "Gloved": false
+        },
+        "monk": {
+            "Row": 22,
+            "Kind": "fantasy",
+            "Back": true,
+            "Sleeve": [
+                145,
+                145,
+                145
+            ],
+            "Gloved": false
+        },
+        "monk plum": {
+            "Row": 28,
+            "Kind": "fantasy",
+            "Back": true,
+            "Sleeve": [
+                145,
+                145,
+                145
+            ],
+            "Gloved": false
+        },
+        "noble": {
+            "Row": 49,
+            "Kind": "fantasy",
+            "Back": true,
+            "Sleeve": [
+                201,
+                201,
+                201
+            ],
+            "Gloved": false
+        },
+        "nomad": {
+            "Row": 39,
+            "Kind": "fantasy",
+            "Back": false,
+            "Sleeve": [
+                136,
+                112,
+                0
+            ],
+            "Gloved": false
+        },
+        "nomad pale": {
+            "Row": 40,
+            "Kind": "fantasy",
+            "Back": false,
+            "Sleeve": [
+                136,
+                112,
+                0
+            ],
+            "Gloved": false
+        },
+        "nun": {
+            "Row": 69,
+            "Kind": "modern",
+            "Back": true,
+            "Sleeve": [
+                61,
+                61,
+                61
+            ],
+            "Gloved": false
+        },
+        "old man": {
+            "Row": 78,
+            "Kind": "modern",
+            "Back": true,
+            "Sleeve": [
+                61,
+                61,
+                61
+            ],
+            "Gloved": false
+        },
+        "peasant": {
+            "Row": 13,
+            "Kind": "fantasy",
+            "Back": true,
+            "Sleeve": [
+                30,
+                186,
+                74
+            ],
+            "Gloved": false
+        },
+        "pharaoh": {
+            "Row": 47,
+            "Kind": "fantasy",
+            "Back": true,
+            "Sleeve": [
+                201,
+                201,
+                201
+            ],
+            "Gloved": false
+        },
+        "police": {
+            "Row": 68,
+            "Kind": "modern",
+            "Back": true,
+            "Sleeve": [
+                62,
+                132,
+                198
+            ],
+            "Gloved": false
+        },
+        "priest": {
             "Row": 31,
-            "ChinX": 9,
-            "Kind": "fantasy"
+            "Kind": "fantasy",
+            "Back": true,
+            "Sleeve": [
+                201,
+                201,
+                201
+            ],
+            "Gloved": false
+        },
+        "priestess": {
+            "Row": 46,
+            "Kind": "fantasy",
+            "Back": true,
+            "Sleeve": [
+                204,
+                193,
+                89
+            ],
+            "Gloved": false
+        },
+        "prince": {
+            "Row": 34,
+            "Kind": "fantasy",
+            "Back": true,
+            "Sleeve": [
+                14,
+                124,
+                179
+            ],
+            "Gloved": false
+        },
+        "princess": {
+            "Row": 35,
+            "Kind": "fantasy",
+            "Back": true,
+            "Sleeve": [
+                14,
+                124,
+                179
+            ],
+            "Gloved": false
+        },
+        "professor": {
+            "Row": 72,
+            "Kind": "modern",
+            "Back": true,
+            "Sleeve": [
+                255,
+                255,
+                255
+            ],
+            "Gloved": false
+        },
+        "queen": {
+            "Row": 33,
+            "Kind": "fantasy",
+            "Back": true,
+            "Sleeve": [
+                14,
+                124,
+                179
+            ],
+            "Gloved": false
+        },
+        "radiation": {
+            "Row": 8,
+            "Kind": "scifi",
+            "Back": false,
+            "Sleeve": [
+                106,
+                151,
+                156
+            ],
+            "Gloved": true
+        },
+        "raider": {
+            "Row": 27,
+            "Kind": "fantasy",
+            "Back": true,
+            "Sleeve": [
+                136,
+                112,
+                0
+            ],
+            "Gloved": false
+        },
+        "ranger": {
+            "Row": 18,
+            "Kind": "fantasy",
+            "Back": false,
+            "Sleeve": [
+                30,
+                186,
+                74
+            ],
+            "Gloved": false
+        },
+        "ranger teal": {
+            "Row": 23,
+            "Kind": "fantasy",
+            "Back": false,
+            "Sleeve": [
+                50,
+                174,
+                147
+            ],
+            "Gloved": false
+        },
+        "scout": {
+            "Row": 0,
+            "Kind": "scifi",
+            "Back": false,
+            "Sleeve": [
+                80,
+                125,
+                69
+            ],
+            "Gloved": false
+        },
+        "shaman": {
+            "Row": 21,
+            "Kind": "fantasy",
+            "Back": false,
+            "Sleeve": [
+                136,
+                112,
+                0
+            ],
+            "Gloved": false
+        },
+        "soldier": {
+            "Row": 73,
+            "Kind": "modern",
+            "Back": true,
+            "Sleeve": [
+                80,
+                125,
+                69
+            ],
+            "Gloved": false
+        },
+        "stealth": {
+            "Row": 3,
+            "Kind": "scifi",
+            "Back": false,
+            "Sleeve": [
+                111,
+                111,
+                111
+            ],
+            "Gloved": true
+        },
+        "sun hat": {
+            "Row": 50,
+            "Kind": "fantasy",
+            "Back": true,
+            "Sleeve": [
+                201,
+                201,
+                201
+            ],
+            "Gloved": false
+        },
+        "super_heavy": {
+            "Row": 7,
+            "Kind": "scifi",
+            "Back": false,
+            "Sleeve": [
+                101,
+                111,
+                168
+            ],
+            "Gloved": true
+        },
+        "super_radiation": {
+            "Row": 9,
+            "Kind": "scifi",
+            "Back": false,
+            "Sleeve": [
+                191,
+                187,
+                63
+            ],
+            "Gloved": true
+        },
+        "tactical": {
+            "Row": 2,
+            "Kind": "scifi",
+            "Back": false,
+            "Sleeve": [
+                80,
+                125,
+                69
+            ],
+            "Gloved": false
+        },
+        "trooper": {
+            "Row": 10,
+            "Kind": "scifi",
+            "Back": false,
+            "Sleeve": [
+                80,
+                125,
+                69
+            ],
+            "Gloved": false
+        },
+        "turban": {
+            "Row": 45,
+            "Kind": "fantasy",
+            "Back": true,
+            "Sleeve": [
+                136,
+                112,
+                0
+            ],
+            "Gloved": false
+        },
+        "vicar": {
+            "Row": 74,
+            "Kind": "modern",
+            "Back": true,
+            "Sleeve": [
+                61,
+                61,
+                61
+            ],
+            "Gloved": false
+        },
+        "viking": {
+            "Row": 17,
+            "Kind": "fantasy",
+            "Back": true,
+            "Sleeve": [
+                136,
+                112,
+                0
+            ],
+            "Gloved": false
+        },
+        "villager": {
+            "Row": 41,
+            "Kind": "fantasy",
+            "Back": true,
+            "Sleeve": [
+                136,
+                112,
+                0
+            ],
+            "Gloved": false
+        },
+        "villager f": {
+            "Row": 42,
+            "Kind": "fantasy",
+            "Back": true,
+            "Sleeve": [
+                136,
+                112,
+                0
+            ],
+            "Gloved": false
+        },
+        "witch": {
+            "Row": 25,
+            "Kind": "fantasy",
+            "Back": true,
+            "Sleeve": [
+                105,
+                48,
+                73
+            ],
+            "Gloved": false
+        },
+        "wizard": {
+            "Row": 32,
+            "Kind": "fantasy",
+            "Back": true,
+            "Sleeve": [
+                14,
+                124,
+                179
+            ],
+            "Gloved": false
+        },
+        "wolf hood": {
+            "Row": 26,
+            "Kind": "fantasy",
+            "Back": false,
+            "Sleeve": [
+                145,
+                145,
+                145
+            ],
+            "Gloved": false
+        }
+    },
+    "OutfitColumns": {
+        "Torso": 0,
+        "Legs": 1,
+        "Feet": 2,
+        "Back": 3,
+        "Arm": 4,
+        "Clasp": 5
+    },
+    "Grips": [
+        "rifle",
+        "shotgun",
+        "pistol",
+        "knife",
+        "launcher",
+        "flamethrower",
+        "autorifle",
+        "shield",
+        "flag",
+        "sword"
+    ],
+    "Weapons": {
+        "autorifle": {
+            "Col": 6,
+            "Grip": 6
+        },
+        "energy_sword": {
+            "Col": 10,
+            "Grip": 9
+        },
+        "flamethrower": {
+            "Col": 5,
+            "Grip": 5
+        },
+        "knife": {
+            "Col": 3,
+            "Grip": 3
+        },
+        "laser_sword": {
+            "Col": 11,
+            "Grip": 9
+        },
+        "pistol": {
+            "Col": 2,
+            "Grip": 2
+        },
+        "pistol_flag_blue": {
+            "Col": 9,
+            "Grip": 8
+        },
+        "pistol_flag_red": {
+            "Col": 8,
+            "Grip": 8
+        },
+        "pistol_shield": {
+            "Col": 7,
+            "Grip": 7
+        },
+        "rifle": {
+            "Col": 0,
+            "Grip": 0
+        },
+        "rocket_launcher": {
+            "Col": 4,
+            "Grip": 4
+        },
+        "shotgun": {
+            "Col": 1,
+            "Grip": 1
         }
     }
 }

@@ -187,6 +187,7 @@ func (p *crewPanel) Draw(screen *ebiten.Image) {
 			{"Torso", inv.Torso},
 			{"Legs", inv.Legs},
 			{"Feet", inv.Feet},
+			{"Back", inv.Back},
 		}
 		for _, s := range slots {
 			if s.item == nil {

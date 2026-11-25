@@ -1211,6 +1211,7 @@ func (h *HUDScreen) ShowUnitModal(colonist *ecs.Entity, storageItems []StorageIt
 			{"Torso", rlcomponents.TorsoSlot, inv.Torso},
 			{"Legs", rlcomponents.LegsSlot, inv.Legs},
 			{"Feet", rlcomponents.FeetSlot, inv.Feet},
+			{"Back", rlcomponents.BackSlot, inv.Back},
 		}
 
 		const rowW, rowH = 300, 22
@@ -2010,6 +2011,7 @@ func (h *HUDScreen) appendEntityDetails() {
 			{"Torso", inv.Torso},
 			{"Legs", inv.Legs},
 			{"Feet", inv.Feet},
+			{"Back", inv.Back},
 		}
 		hasEquipment := false
 		for _, sl := range equippedSlots {

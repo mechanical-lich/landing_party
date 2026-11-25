@@ -36,6 +36,7 @@ type saveInventory struct {
 	Torso             *SaveEntity   `json:"Torso,omitempty"`
 	Legs              *SaveEntity   `json:"Legs,omitempty"`
 	Feet              *SaveEntity   `json:"Feet,omitempty"`
+	Back              *SaveEntity   `json:"Back,omitempty"`
 	Bag               []*SaveEntity `json:"Bag,omitempty"`
 	StartingInventory []string      `json:"StartingInventory,omitempty"`
 }
@@ -300,6 +301,7 @@ func inventoryToSave(inv *rlcomponents.InventoryComponent) saveInventory {
 	si.Torso = entityToSaveEntity(inv.Torso)
 	si.Legs = entityToSaveEntity(inv.Legs)
 	si.Feet = entityToSaveEntity(inv.Feet)
+	si.Back = entityToSaveEntity(inv.Back)
 	for _, item := range inv.Bag {
 		si.Bag = append(si.Bag, entityToSaveEntity(item))
 	}
@@ -327,6 +329,7 @@ func saveInventoryToComponent(si map[string]any) *rlcomponents.InventoryComponen
 	inv.Torso = rebuildSlot("Torso")
 	inv.Legs = rebuildSlot("Legs")
 	inv.Feet = rebuildSlot("Feet")
+	inv.Back = rebuildSlot("Back")
 
 	if bagRaw, ok := si["Bag"]; ok && bagRaw != nil {
 		if bagSlice, ok := bagRaw.([]any); ok {

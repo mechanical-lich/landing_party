@@ -1,26 +1,51 @@
-// gear-layers is a prototype that pulls character sprites on the entity sheets
-// apart into paper-doll layers: a head, torso, legs and back piece per body or
-// outfit, and a weapon piece per weapon.
+// gear-layers pulls finished character sprites on the entity sheets apart
+// into paper-doll layers: bodies, headgear, outfits and weapons.
 //
 //	go run ./cmd/gear-layers
 //
-// It writes the game's files:
+// It is a one-time splitter, run once for each batch of finished sprites. Its
+// output is a starting point: the game's own sheets (assets/entities/
+// colonist_*.png and data/colonist_layers.json) are maintained by hand after
+// the split, and new art is drawn already separated. So this tool never
+// writes them. It writes into art/gear_layers/extracted:
 //
-//	assets/entities/colonist_layers.png  the layer sheet, 24px cells, one frame each
-//	data/colonist_layers.json            where each piece sits on that sheet
+//	colonist_bodies.png   bare bodies: head, torso, legs, feet
+//	colonist_heads.png    headgear; magenta marks the face window
+//	colonist_outfits.png  torso (no front arm), legs, feet, back, resting arm
+//	colonist_arms.png     the arm for each grip: a shared row, then armour's own
+//	colonist_items.png    weapons
+//	colonist_layers.json  where each piece sits on its sheet
 //
-// and three previews under art/gear_layers, which show the pieces put back
-// together and mixed: preview.png (scifi armour), preview_fantasy.png and
-// preview_modern.png.
+// Every piece is placed in its cell on one shared frame (see sheets.go), so
+// the game stacks them with no offsets.
 //
-// A character is drawn back, legs, feet, torso, head, arms, weapon. A worn
+// Pieces wanted in the game are copied across by hand, with their manifest
+// entries. It also writes three previews under art/gear_layers, which show
+// the pieces put back together and mixed: preview.png (scifi armour),
+// preview_fantasy.png and preview_modern.png.
+//
+// A character drawn bare-headed is a person, not headgear: their hair and
+// face become a body, on the bare torso of the matching build and skin. So do
+// the aliens. Only real headgear (helmets, hoods, hats, crowns) is a head
+// piece.
+//
+// Most head pieces cover the head: a helmet, a hood or a head of hair replaces
+// the wearer's hair. A crown, tiara or cap is an ornament instead: only the
+// ornament is kept, and it sits on the wearer's own hair.
+//
+// A head piece never brings a face: where the source character's face was is
+// a window, and the body's own face shows through it. So an open helmet, a
+// hood or a head of hair keeps the wearer's face, and a closed helmet hides it.
+//
+// A character is drawn back, legs, feet, torso, head, arms, weapon. Armour has
+// its own arms for each weapon; any other torso borrows a generic arm, tinted
+// to its sleeve, and hides its own resting hand while it holds one. A worn
 // piece replaces the body piece for that slot, and the back piece (a cape)
 // comes with the torso. The second walk frame is not stored: it is the first
 // one with everything above the feet moved down a pixel.
 package main
 
 import (
-	"encoding/json"
 	"flag"
 	"fmt"
 	"image"
@@ -53,6 +78,14 @@ const (
 	soldierChinX = 8
 	nudeChinX    = 9
 	fantasyChinX = 9
+)
+
+// The row the chin sits on. The bare bodies' faces are drawn a pixel higher
+// than everyone else's, so a body's face is dropped a row to sit in the face
+// window of a head piece.
+const (
+	nudeChinY = 12
+	wornChinY = 13
 )
 
 type cell [cellSize][cellSize]color.NRGBA
@@ -210,6 +243,146 @@ var visorMask = parseMask(joinRows(
 	lowerBody("13L5W6L"),
 ))
 
+// soldierMask fits the plain soldier on the sheet's top row: an open helmet
+// that shows the face, a small pack and a short antenna.
+var soldierMask = parseMask(joinRows(
+	repeatRows("24H", 3),
+	[]string{
+		"19H5T",       // 3: antenna tip
+		"18H6T",       // 4
+		"17H1B6T",     // 5
+		"17H1B6T",     // 6
+		"24H",         // 7
+		"24H",         // 8
+		"24H",         // 9
+		"17H1B6T",     // 10
+		"15H1B8T",     // 11
+		"6T1B6H1B10T", // 12
+		"7T1B4H1B11T", // 13
+		"8T4B12T",     // 14
+	},
+	lowerBody("13L4W7L"),
+))
+
+// The alien races and the bare-headed soldiers stand on that same soldier
+// body, so only their heads are new. These masks cut the head; the body they
+// leave is not used.
+
+// alienRows is a head mask over the soldier body: rows 0-9 shared, then the
+// jaw rows 10-14, which differ by race.
+func alienRows(upper []string, jaw ...string) mask {
+	return parseMask(joinRows(upper, jaw, lowerBody("13L4W7L")))
+}
+
+// antennaUpper is rows 0-9 where the soldier's antenna rises behind the head.
+var antennaUpper = joinRows(repeatRows("24H", 7), []string{"19H5T", "18H6T", "17H7T"})
+
+var (
+	// crestMask: a human-shaped face with pointed ears.
+	crestMask = alienRows(antennaUpper, "16H1B7T", "15H1B8T", "6T1B6H1B10T", "7T1B4H1B11T", "8T4B12T")
+	// finMask: a long reptile jaw that reaches down past the shoulder.
+	finMask = alienRows(antennaUpper, "16H1B7T", "15H1B8T", "5T1B8H1B9T", "5T1B7H1B10T", "5T7B12T")
+	// tendrilMask: a wide face with two tendrils hanging under the chin.
+	tendrilMask = alienRows(antennaUpper, "16H1B7T", "15H1B8T", "5T1B7H1B10T", "4T1B7H1B11T", "7T1B1H1B1H1B12T")
+	// Bare human soldiers, with a bulkier pack behind the head.
+	gingerMask = alienRows(joinRows(repeatRows("24H", 8), []string{"17H7T", "16H1B7T"}),
+		"14H1B9T", "15H1B8T", "6T1B6H1B10T", "7T1B4H1B11T", "8T4B12T")
+	blondMask = alienRows(joinRows(repeatRows("24H", 8), []string{"17H1B6T", "17H1B6T"}),
+		"17H1B6T", "15H1B8T", "6T1B6H1B10T", "7T1B4H1B11T", "8T4B12T")
+)
+
+// withoutKnife leaves out the knife the second race on each row is holding;
+// those races have no unarmed pose, and the knife pose is the one that leaves
+// the head clear.
+func withoutKnife(m mask) mask {
+	for y := 5; y <= 13; y++ {
+		for x := 0; x <= 4; x++ {
+			m[y][x] = 0
+		}
+	}
+	return m
+}
+
+func alienHead(name string, col, row int, m mask) set {
+	return set{name: name, col: col, row: row, mask: m, chinX: soldierChinX, alien: true, headOnly: true, solid: true}
+}
+
+// soldierHair is a bare human head: hair that takes the wearer's face.
+func soldierHair(name string, col, row int, m mask) set {
+	return set{name: name, col: col, row: row, mask: m, chinX: soldierChinX, alien: true, headOnly: true}
+}
+
+// The second race on each alien row starts at column 18; its knife pose is
+// three poses in.
+const secondRaceKnife = 24
+
+var alienHeads = []set{
+	alienHead("red crest", 0, 21, crestMask),
+	alienHead("white crest", secondRaceKnife, 21, withoutKnife(crestMask)),
+	alienHead("blue fin", 0, 22, finMask),
+	alienHead("green fin", secondRaceKnife, 22, withoutKnife(finMask)),
+	alienHead("orange alien", 0, 23, tendrilMask),
+	alienHead("magenta alien", secondRaceKnife, 23, withoutKnife(tendrilMask)),
+	soldierHair("soldier ginger", 0, 2, gingerMask),
+	soldierHair("soldier blond", 0, 3, blondMask),
+}
+
+// A race is an alien body: the bare man recoloured to the race's skin, under
+// the head of the set of the same name.
+type race struct {
+	name string
+	skin [3]color.NRGBA
+}
+
+// The human skin ramp, lightest first. A body's skin is given as what each
+// of these becomes.
+var humanSkin = [3]color.NRGBA{{0xff, 0xd1, 0xa6, 0xff}, {0xfc, 0x98, 0x38, 0xff}, {0xb8, 0x6e, 0x28, 0xff}}
+
+var darkSkin = [3]color.NRGBA{{0xfc, 0x98, 0x38, 0xff}, {0xb8, 0x6e, 0x28, 0xff}, {0x87, 0x51, 0x1e, 0xff}}
+
+func hex(v uint32) color.NRGBA { return color.NRGBA{uint8(v >> 16), uint8(v >> 8), uint8(v), 0xff} }
+
+var races = []race{
+	{"red crest", humanSkin},
+	{"white crest", [3]color.NRGBA{hex(0x3cbcfc), hex(0x528dba), hex(0x345f80)}},
+	{"blue fin", [3]color.NRGBA{hex(0x3cbcfc), hex(0x3e84c6), hex(0x2f6496)}},
+	{"green fin", [3]color.NRGBA{hex(0x77c763), hex(0x517a46), hex(0x3f5e36)}},
+	{"orange alien", humanSkin},
+	{"magenta alien", [3]color.NRGBA{hex(0xffa6fb), hex(0xd141ca), hex(0x9e3199)}},
+	// The crew's aliens.
+	{"alien blue", [3]color.NRGBA{hex(0xb8dcff), hex(0x7fb7eb), hex(0x5a8fc0)}},
+	{"alien ridged", [3]color.NRGBA{hex(0xc26546), hex(0x944d35), hex(0x693626)}},
+	{"alien tan", darkSkin},
+	{"alien tan 2", darkSkin},
+}
+
+// people are the characters drawn bare-headed. Each becomes a human body:
+// their own head on the bare man or woman, light or dark as they were drawn.
+var people = []struct {
+	name  string
+	woman bool
+}{
+	{"peasant", false}, {"maiden", true}, {"monk", false}, {"monk plum", false},
+	{"barbarian", false}, {"butcher", false}, {"villager", false}, {"villager f", true},
+	{"labourer", false}, {"priestess", true}, {"priest", false},
+	{"crew brown", true}, {"crew ginger", false}, {"crew grey", false}, {"crew white", false},
+	{"crew dark", false}, {"crew bald", false}, {"crew black", false}, {"crew red", true},
+	{"granny", true}, {"vicar", false}, {"duellist", true}, {"lady", true}, {"girl", true}, {"old man", false},
+	{"soldier ginger", false}, {"soldier blond", false},
+}
+
+// rampTo maps the human skin ramp onto a body's skin; nil when it is the same.
+func rampTo(skin [3]color.NRGBA) map[color.NRGBA]color.NRGBA {
+	if skin == humanSkin {
+		return nil
+	}
+	m := map[color.NRGBA]color.NRGBA{}
+	for i, c := range humanSkin {
+		m[c] = skin[i]
+	}
+	return m
+}
+
 // nudeMask fits all four nude sprites.
 var nudeMask = parseMask(joinRows(
 	repeatRows("24H", 11),
@@ -276,11 +449,20 @@ type set struct {
 	auto     *fantasyChar // mask is worked out from the sprite when it loads
 	modern   bool         // a crew member or civilian on the scifi sheet
 	scalp    bool         // bald: the whole head is skin, not just the face
+	hips     bool         // stands with the hands at the hips, like the bare bodies
+	alien    bool         // an alien or bare soldier head from the scifi sheet's later rows
+	// ornament lists the colours of a crown, tiara or cap that sits on the
+	// wearer's own head. Only those pixels are kept; the hair it was drawn
+	// with is dropped, and the wearer's hair shows instead.
+	ornament []color.NRGBA
+	// solid marks a whole head, such as an alien's: its face is its own, so
+	// no window is cut for the wearer's face.
+	solid bool
 }
 
 // armour reports whether the set is one of the scifi armour rows, which are
 // the only ones with weapon columns.
-func (s set) armour() bool { return !s.fantasy && !s.modern }
+func (s set) armour() bool { return !s.fantasy && !s.modern && !s.alien }
 
 // kind names the group a set is previewed with.
 func (s set) kind() string {
@@ -289,6 +471,8 @@ func (s set) kind() string {
 		return "fantasy"
 	case s.modern:
 		return "modern"
+	case s.alien:
+		return "alien"
 	}
 	return "scifi"
 }
@@ -314,6 +498,7 @@ var sets = []set{
 	scifiSet("super_heavy", 11, hornMask),
 	scifiSet("radiation", 12, visorMask),
 	scifiSet("super_radiation", 13, visorMask),
+	scifiSet("trooper", 0, soldierMask), // "soldier" is a civilian in the modern set
 
 	fantasySet("bandit", 0, 2, fantasyMask(nil, rect{0, 6, 5, 13})), // dagger
 	fantasySet("hood", 1, 2, fantasyMask(nil)),
@@ -348,6 +533,14 @@ type fantasyChar struct {
 	chinX    int            // chin column, when the body is not the usual build
 	modern   bool           // on the scifi sheet
 	scalp    bool           // bald: the whole head is skin, not just the face
+	hips     bool           // stands with the hands at the hips, like the bare bodies
+	// ornament lists the colours of a crown, tiara or cap that sits on the
+	// wearer's own head. Only those pixels are kept; the hair it was drawn
+	// with is dropped, and the wearer's hair shows instead.
+	ornament []color.NRGBA
+	// solid marks a whole head, such as an alien's: its face is its own, so
+	// no window is cut for the wearer's face.
+	solid bool
 }
 
 // The leading hand, which stays when the weapon it holds is left out.
@@ -516,9 +709,9 @@ var fantasyChars = []fantasyChar{
 	{name: "butcher", col: 6, row: 2, manual: true, rows: butcherRows, chinX: 11},
 	{name: "priest", col: 7, row: 2},
 	{name: "wizard", col: 8, row: 2},
-	{name: "queen", col: 9, row: 2},
-	{name: "prince", col: 10, row: 2},
-	{name: "princess", col: 11, row: 2},
+	{name: "queen", col: 9, row: 2, ornament: crown},
+	{name: "prince", col: 10, row: 2, ornament: tiara},
+	{name: "princess", col: 11, row: 2, ornament: tiara},
 	{name: "guard f", col: 13, row: 2},
 	{name: "guard blue", col: 15, row: 2},
 	{name: "guard blu f", col: 16, row: 2},
@@ -528,13 +721,13 @@ var fantasyChars = []fantasyChar{
 	{name: "nomad pale", col: 1, row: 4},
 	{name: "villager", col: 2, row: 4},
 	{name: "villager f", col: 3, row: 4},
-	{name: "merchant", col: 4, row: 4},
+	{name: "merchant", col: 4, row: 4, ornament: fez},
 	{name: "labourer", col: 5, row: 4},
 	{name: "turban", col: 6, row: 4},
 	{name: "priestess", col: 7, row: 4},
 	{name: "pharaoh", col: 8, row: 4},
 	{name: "elder", col: 9, row: 4},
-	{name: "noble", col: 10, row: 4},
+	{name: "noble", col: 10, row: 4, ornament: tiara},
 	{name: "sun hat", col: 11, row: 4},
 	{name: "hoplite", col: 12, row: 4},
 	{name: "hoplite f", col: 13, row: 4},
@@ -579,7 +772,13 @@ const (
 )
 
 func crew(name string, col, row int) fantasyChar {
-	return fantasyChar{name: name, col: col, row: row, modern: true, manual: true, rows: crewRows, chinX: nudeChinX}
+	return fantasyChar{name: name, col: col, row: row, modern: true, manual: true, hips: true, rows: crewRows, chinX: nudeChinX}
+}
+
+// wholeHead marks an alien whose head is used whole, face and all.
+func wholeHead(fc fantasyChar) fantasyChar {
+	fc.scalp, fc.solid = true, true
+	return fc
 }
 
 // bald marks a character whose head above the face is bare skin too.
@@ -604,10 +803,10 @@ var modernChars = []fantasyChar{
 	bald(crew("crew bald", 30, crewRow1)),
 	crew("alien blue", 0, crewRow2),
 	crew("crew black", 6, crewRow2),
-	bald(crew("alien ridged", 12, crewRow2)), // the ridged brow is skin
+	wholeHead(crew("alien ridged", 12, crewRow2)), // the ridged brow is skin
 	crew("crew red", 18, crewRow2),
-	bald(crew("alien tan", 24, crewRow2)),
-	bald(crew("alien tan 2", 30, crewRow2)),
+	wholeHead(crew("alien tan", 24, crewRow2)),
+	wholeHead(crew("alien tan 2", 30, crewRow2)),
 
 	civilian("cowboy", 0, 10, fantasyChar{keep: []rect{{0, 1, 8, 10}}}), // hat brim curls clear of the crown
 	civilian("police", 2, 11, fantasyChar{}),
@@ -616,15 +815,26 @@ var modernChars = []fantasyChar{
 	civilian("granny", 8, 9, fantasyChar{}),
 	civilian("professor", 10, 10, fantasyChar{}),
 	civilian("soldier", 12, 11, fantasyChar{}),
-	civilian("priest", 14, 11, fantasyChar{drop: []rect{{0, 10, 7, 11}}}), // arms of the cross
+	civilian("vicar", 14, 11, fantasyChar{drop: []rect{{0, 10, 7, 11}}}), // arms of the cross
 	civilian("duellist", 16, 9, fantasyChar{drop: monkStaff}),
-	{name: "lady", col: 18, row: civilianRow, modern: true, manual: true, rows: crewRows, chinX: nudeChinX},
-	{name: "girl", col: 20, row: civilianRow, modern: true, manual: true, chinX: nudeChinX,
+	{name: "lady", col: 18, row: civilianRow, modern: true, manual: true, hips: true, rows: crewRows, chinX: nudeChinX},
+	{name: "girl", col: 20, row: civilianRow, modern: true, manual: true, hips: true, chinX: nudeChinX,
 		rows: crewRowsWith(map[int]string{13: "8T1B4H1B4T6H"})}, // ponytail past the shoulder
 	civilian("old man", 22, 11, fantasyChar{scalp: true}),
 }
 
 func init() {
+	sets = append(sets, alienHeads...)
+	defer func() {
+		// Heads and outfits are looked up by set name, so each must be its own.
+		seen := map[string]bool{}
+		for _, s := range sets {
+			if seen[s.name] {
+				log.Fatalf("two sets are called %q", s.name)
+			}
+			seen[s.name] = true
+		}
+	}()
 	for _, list := range [][]fantasyChar{fantasyChars, modernChars} {
 		for i := range list {
 			fc := &list[i]
@@ -633,7 +843,7 @@ func init() {
 				chinX = fc.chinX
 			}
 			sets = append(sets, set{name: fc.name, fantasy: !fc.modern, modern: fc.modern, col: fc.col, row: fc.row,
-				chinX: chinX, headOnly: fc.headOnly, auto: fc, scalp: fc.scalp})
+				chinX: chinX, headOnly: fc.headOnly, auto: fc, scalp: fc.scalp, hips: fc.hips, ornament: fc.ornament, solid: fc.solid})
 		}
 	}
 }
@@ -670,6 +880,16 @@ var skinToDark = map[color.NRGBA]color.NRGBA{
 }
 
 func darkSkinned(nude int) bool { return nude >= 2 }
+
+func setIndex(name string) int {
+	for i, s := range sets {
+		if s.name == name {
+			return i
+		}
+	}
+	log.Fatalf("no set %q", name)
+	return -1
+}
 
 // Some fantasy characters are drawn dark-skinned, a step down the same ramp.
 // Their pieces are stored light like the rest, so one piece can go on any
@@ -724,7 +944,9 @@ func (s set) original() cell {
 	return grab(scifiSheet, s.col, s.row)
 }
 
-type parts struct{ head, torso, legs, feet, back cell }
+// parts are the pieces of one outfit. head is the headgear or hair alone; face
+// is the source character's face, cut out of it.
+type parts struct{ head, face, torso, legs, feet, back cell }
 
 // split cuts a sprite into its pieces.
 func split(c cell, m mask) parts {
@@ -819,6 +1041,93 @@ func (s set) recolourSkin(c cell, m map[color.NRGBA]color.NRGBA) cell {
 	return c
 }
 
+// Ornament colours.
+var (
+	gold      = color.NRGBA{0xea, 0xff, 0x00, 0xff}
+	gemRed    = color.NRGBA{0xcf, 0x32, 0x32, 0xff}
+	gemBright = color.NRGBA{0xff, 0x3d, 0x3d, 0xff}
+	fezRed    = color.NRGBA{0xba, 0x1a, 0x1a, 0xff}
+	fezBright = color.NRGBA{0xff, 0x00, 0x00, 0xff}
+
+	crown = []color.NRGBA{gold, gemRed, gemBright}
+	tiara = []color.NRGBA{gold}
+	fez   = []color.NRGBA{fezRed, fezBright}
+)
+
+// ornamentOnly keeps the pixels of a head piece in the ornament's colours,
+// and the outline pixels that touch them.
+func ornamentOnly(headPiece cell, colours []color.NRGBA) cell {
+	is := func(x, y int) bool {
+		if x < 0 || y < 0 || x >= cellSize || y >= cellSize {
+			return false
+		}
+		for _, c := range colours {
+			if headPiece[y][x] == c {
+				return true
+			}
+		}
+		return false
+	}
+	var out cell
+	for y := 0; y < cellSize; y++ {
+		for x := 0; x < cellSize; x++ {
+			switch {
+			case is(x, y):
+				out[y][x] = headPiece[y][x]
+			case headPiece[y][x] == outline:
+				for dy := -1; dy <= 1; dy++ {
+					for dx := -1; dx <= 1; dx++ {
+						if is(x+dx, y+dy) {
+							out[y][x] = outline
+						}
+					}
+				}
+			}
+		}
+	}
+	return out
+}
+
+// splitFace cuts the face out of a head piece. On each row of the face box
+// the face runs from the first skin pixel to the last, which takes the eyes
+// and mouth between them with it. Beards, scarves and visors hold no skin, so
+// they stay with the headgear.
+func (s set) splitFace(headPiece cell) (headgear, face cell) {
+	headgear = headPiece
+	for y := faceTop; y <= faceBottom; y++ {
+		first, last := -1, -1
+		for x := max(s.chinX+faceLeft, 0); x <= min(s.chinX+faceRight, cellSize-1); x++ {
+			if isSkin(headPiece[y][x]) {
+				if first < 0 {
+					first = x
+				}
+				last = x
+			}
+		}
+		for x := first; first >= 0 && x <= last; x++ {
+			face[y][x] = headPiece[y][x]
+			headgear[y][x] = color.NRGBA{}
+		}
+	}
+	return headgear, face
+}
+
+// shift moves a piece dx pixels sideways and dy down.
+func shift(c cell, dx, dy int) cell {
+	if dx == 0 && dy == 0 {
+		return c
+	}
+	var out cell
+	for y := 0; y < cellSize; y++ {
+		for x := 0; x < cellSize; x++ {
+			if sx, sy := x-dx, y-dy; sx >= 0 && sx < cellSize && sy >= 0 && sy < cellSize {
+				out[y][x] = c[sy][sx]
+			}
+		}
+	}
+	return out
+}
+
 // slide moves a piece dx pixels sideways.
 func slide(c cell, dx int) cell {
 	if dx == 0 {
@@ -858,12 +1167,18 @@ func diffCount(a, b cell) int {
 	return n
 }
 
+// weaponMajority is how many of the soldier rows must draw a pixel the same
+// for it to be taken as the weapon's. The sheet is not consistent: a knife or
+// a flag pole is a shade different on a few armours. Those few are overruled,
+// so there is one weapon and the arms hold only arm.
+const weaponMajority = 9
+
 // splitWeapon separates what a weapon column adds to the unarmed sprite into
-// the weapon itself and the sleeves. A pixel is weapon if it is the same in
-// every soldier row; what is left changes with the armour, so it is sleeve.
-// The heavier weapons change the pose, so some of the unarmed body has to go
-// before the sleeves are drawn: erase marks those pixels. arms and erase are
-// indexed by sheet row.
+// the weapon itself and the sleeves. A pixel is weapon if most soldier rows
+// draw it in the same colour, and that colour is not skin; what is left
+// changes with the armour, so it is sleeve. The heavier weapons change the
+// pose, so some of the unarmed body has to go before the sleeves are drawn:
+// erase marks those pixels. arms and erase are indexed by sheet row.
 func splitWeapon(col int) (weaponPx cell, arms, erase [soldierRows]cell) {
 	var unarmed, armed [soldierRows]cell
 	for r := 0; r < soldierRows; r++ {
@@ -872,14 +1187,14 @@ func splitWeapon(col int) (weaponPx cell, arms, erase [soldierRows]cell) {
 	}
 	for y := 0; y < cellSize; y++ {
 		for x := 0; x < cellSize; x++ {
-			first := armed[0][y][x]
-			same, changed := true, 0
+			changed := 0
+			count := map[color.NRGBA]int{}
 			for r := 0; r < soldierRows; r++ {
-				if armed[r][y][x] != first {
-					same = false
-				}
 				if armed[r][y][x] != unarmed[r][y][x] {
 					changed++
+					if armed[r][y][x].A != 0 {
+						count[armed[r][y][x]]++
+					}
 				}
 				if unarmed[r][y][x].A != 0 && armed[r][y][x].A == 0 {
 					erase[r][y][x] = color.NRGBA{0xff, 0xff, 0xff, 0xff}
@@ -888,8 +1203,15 @@ func splitWeapon(col int) (weaponPx cell, arms, erase [soldierRows]cell) {
 			if changed == 0 {
 				continue
 			}
-			if same && first.A != 0 && changed >= soldierRows-1 {
-				weaponPx[y][x] = first
+			var common color.NRGBA
+			most := 0
+			for c, n := range count {
+				if n > most {
+					common, most = c, n
+				}
+			}
+			if most >= weaponMajority && !isSkin(common) {
+				weaponPx[y][x] = common
 				continue
 			}
 			for r := 0; r < soldierRows; r++ {
@@ -902,13 +1224,155 @@ func splitWeapon(col int) (weaponPx cell, arms, erase [soldierRows]cell) {
 	return
 }
 
+// Generic arms. Only the scifi armour is drawn holding each weapon. Every
+// other torso borrows one arm per weapon, taken from the scout's sleeves with
+// the armour colour drained out so it can be tinted to whatever is worn.
+
+// genericFrom is the armour row the generic arms are taken from.
+const genericFrom = 4 // scout
+
+// The scout's cloth colours; the lightest stands for a sleeve's base colour.
+var (
+	scoutCloth = map[color.NRGBA]bool{
+		{0x50, 0x7d, 0x45, 0xff}: true, {0x6c, 0xa8, 0x5d, 0xff}: true, {0x36, 0x54, 0x2e, 0xff}: true,
+		{0xb8, 0x96, 0x00, 0xff}: true, {0xd9, 0xbb, 0x36, 0xff}: true, {0x88, 0x70, 0x00, 0xff}: true,
+	}
+	scoutBase = color.NRGBA{0x50, 0x7d, 0x45, 0xff}
+)
+
+type genericArm struct {
+	cloth cell // grey, to be tinted with the torso's sleeve colour
+	plain cell // skin and metal, drawn as they are
+	erase cell // body pixels the pose removes
+}
+
+func brightness(c color.NRGBA) int { return (int(c.R)*299 + int(c.G)*587 + int(c.B)*114) / 1000 }
+
+// scoutHand is where the scout's leading hand and wrist sit. A knife or a
+// sword is held in that hand without moving it, so it is not among the
+// pixels the weapon changes; the generic arm takes it anyway, because the
+// torso borrowing the arm has its own hand hidden.
+var scoutHand = rect{0, 13, 7, 17}
+
+// makeGenericArm builds the generic arm for one weapon from the scout's
+// sleeves, what the pose erases, and the scout holding it.
+func makeGenericArm(sleeves, erase, armed cell) genericArm {
+	g := genericArm{erase: erase}
+	base := brightness(scoutBase)
+	for y := 0; y < cellSize; y++ {
+		for x := 0; x < cellSize; x++ {
+			c := sleeves[y][x]
+			if c.A == 0 && y >= scoutHand.y0 && y <= scoutHand.y1 && x <= scoutHand.x1 {
+				c = armed[y][x]
+			}
+			switch {
+			case c.A == 0:
+			case scoutCloth[c]:
+				v := uint8(min(255, brightness(c)*255/base))
+				g.cloth[y][x] = color.NRGBA{v, v, v, 0xff}
+			default:
+				g.plain[y][x] = c
+			}
+		}
+	}
+	return g
+}
+
+// tint multiplies a grey piece by a colour.
+func tint(c cell, by color.NRGBA) cell {
+	for y := 0; y < cellSize; y++ {
+		for x := 0; x < cellSize; x++ {
+			if p := c[y][x]; p.A != 0 {
+				c[y][x] = color.NRGBA{uint8(int(p.R) * int(by.R) / 255), uint8(int(p.G) * int(by.G) / 255), uint8(int(p.B) * int(by.B) / 255), 0xff}
+			}
+		}
+	}
+	return c
+}
+
+// rub clears the pixels of c that mask marks.
+func rub(c *cell, mask cell) {
+	for y := 0; y < cellSize; y++ {
+		for x := 0; x < cellSize; x++ {
+			if mask[y][x].A != 0 {
+				c[y][x] = color.NRGBA{}
+			}
+		}
+	}
+}
+
+// handBox is where a torso's own leading hand and forearm sit, or false for
+// the armour, which is drawn holding each weapon already.
+func (s set) handBox() (rect, bool) {
+	switch {
+	case s.armour() || s.headOnly:
+		return rect{}, false
+	case s.hips:
+		return rect{0, 15, 6, 18}, true
+	}
+	return rect{0, handTop - 1, s.chinX - 4, handBottom}, true
+}
+
+var (
+	outline   = color.NRGBA{0x26, 0x26, 0x26, 0xff}
+	white     = color.NRGBA{0xff, 0xff, 0xff, 0xff}
+	plainGrey = color.NRGBA{0xb4, 0xb4, 0xb4, 0xff}
+)
+
+func isSkin(c color.NRGBA) bool {
+	_, dark := skinToLight[c]
+	_, light := skinToDark[c]
+	return dark || light
+}
+
+// sleeveColour picks the colour to tint the generic arm for a torso: the
+// commonest cloth colour around its shoulder and upper arm, else anywhere on
+// it.
+func (s set) sleeveColour(torso cell) color.NRGBA {
+	commonest := func(x0, y0, x1, y1 int) (color.NRGBA, bool) {
+		count := map[color.NRGBA]int{}
+		for y := y0; y <= y1; y++ {
+			for x := max(x0, 0); x <= min(x1, cellSize-1); x++ {
+				c := torso[y][x]
+				if c.A != 0 && c != outline && !isSkin(c) && brightness(c) > 50 {
+					count[c]++
+				}
+			}
+		}
+		var best color.NRGBA
+		n := 0
+		for c, k := range count {
+			if k > n || (k == n && brightness(c) > brightness(best)) {
+				best, n = c, k
+			}
+		}
+		return best, n > 0
+	}
+	if c, ok := commonest(s.chinX-7, 12, s.chinX-1, 17); ok {
+		return c
+	}
+	if c, ok := commonest(0, 0, cellSize-1, cellSize-1); ok {
+		return c
+	}
+	return plainGrey
+}
+
 type library struct {
-	nudes   []parts
-	src     []cell // each set's sprite as it was cut up
-	sets    []parts
-	weapons []cell
-	arms    [][]cell // [set][weapon]; empty for sets with no sleeves drawn
-	erase   [][]cell // [set][weapon]; body pixels the weapon pose removes
+	nudes     []parts                       // the bare bodies, then the races
+	bodyNames []string                      // their names
+	skins     [][3]color.NRGBA              // each body's skin ramp
+	ramps     []map[color.NRGBA]color.NRGBA // human skin to that body's; nil when the same
+	bodyKinds []string                      // human or alien
+	wasDark   []bool                        // [set]; drawn dark-skinned and stored light
+	isBody    []bool                        // [set]; its head became a body, so it is not a head piece
+	src       []cell                        // each set's sprite as it was cut up
+	sets      []parts
+	weapons   []cell
+	arms      [][]cell      // [set][weapon]; empty for sets with no sleeves drawn
+	erase     [][]cell      // [set][weapon]; body pixels the weapon pose removes
+	generic   []genericArm  // [weapon]; the arm for torsos with no sleeves of their own
+	hand      []cell        // [set]; the torso's own leading hand, hidden when it holds a weapon
+	sleeve    []color.NRGBA // [set]; the colour the generic arm is tinted for this torso
 }
 
 // outfit names what a character wears, as indexes into sets. -1 means
@@ -916,12 +1380,16 @@ type library struct {
 type outfit struct {
 	nude                            int
 	head, torso, legs, feet, weapon int
+	// ownFace keeps the face the head piece was drawn with instead of
+	// showing the body's. Only the check against the source sheet wants it.
+	ownFace bool
 }
 
 func (lib *library) compose(o outfit) cell {
+	ramp := lib.ramps[o.nude]
 	skin := func(c cell) cell {
-		if darkSkinned(o.nude) {
-			return recolour(c, skinToDark)
+		if ramp != nil {
+			return recolour(c, ramp)
 		}
 		return c
 	}
@@ -947,36 +1415,89 @@ func (lib *library) compose(o outfit) cell {
 	} else {
 		over(&out, body.torso)
 	}
-	if o.head >= 0 {
-		h := lib.sets[o.head].head
-		if darkSkinned(o.nude) {
-			h = sets[o.head].recolourFace(h, skinToDark)
+	if o.head >= 0 && len(sets[o.head].ornament) > 0 {
+		// An ornament sits on the wearer's own head, which is a row higher
+		// than the head the ornament was drawn on.
+		over(&out, slide(body.head, neckX-nudeChinX))
+		over(&out, shift(lib.sets[o.head].head, neckX-sets[o.head].chinX, nudeChinY-wornChinY))
+	} else if o.head >= 0 {
+		dx := neckX - sets[o.head].chinX
+		// The face window: the source face as an underlay, then the body's
+		// own face wherever it reaches, then the headgear around it.
+		face := slide(lib.sets[o.head].face, dx)
+		over(&out, skin(face))
+		if !o.ownFace {
+			own := shift(body.head, neckX-nudeChinX, wornChinY-nudeChinY)
+			for y := 0; y < cellSize; y++ {
+				for x := 0; x < cellSize; x++ {
+					if face[y][x].A != 0 && own[y][x].A != 0 {
+						out[y][x] = own[y][x]
+					}
+				}
+			}
 		}
-		over(&out, slide(h, neckX-sets[o.head].chinX))
+		h := lib.sets[o.head].head
+		if ramp != nil {
+			h = sets[o.head].recolourFace(h, ramp)
+		}
+		over(&out, slide(h, dx))
 	} else {
 		over(&out, slide(body.head, neckX-nudeChinX))
 	}
 	if o.weapon >= 0 {
 		if o.torso >= 0 && len(lib.arms[o.torso]) > 0 {
-			gone := lib.erase[o.torso][o.weapon]
-			for y := 0; y < cellSize; y++ {
-				for x := 0; x < cellSize; x++ {
-					if gone[y][x].A != 0 {
-						out[y][x] = color.NRGBA{}
-					}
-				}
-			}
+			rub(&out, lib.erase[o.torso][o.weapon])
 			over(&out, skin(lib.arms[o.torso][o.weapon]))
+		} else {
+			// No sleeves of its own: hide its resting hand and borrow the
+			// generic arm, tinted to the sleeve, or to skin on a bare torso.
+			colour := lib.skins[o.nude][1]
+			if o.torso >= 0 {
+				colour = lib.sleeve[o.torso]
+				rub(&out, lib.hand[o.torso])
+			}
+			g := lib.generic[o.weapon]
+			rub(&out, g.erase)
+			over(&out, tint(g.cloth, colour))
+			over(&out, skin(g.plain))
 		}
 		over(&out, lib.weapons[o.weapon])
 	}
 	return out
 }
 
+// addBody adds a bare body.
+func (lib *library) addBody(name, kind string, p parts, skin [3]color.NRGBA) {
+	lib.nudes = append(lib.nudes, p)
+	lib.bodyNames = append(lib.bodyNames, name)
+	lib.bodyKinds = append(lib.bodyKinds, kind)
+	lib.skins = append(lib.skins, skin)
+	lib.ramps = append(lib.ramps, rampTo(skin))
+}
+
+// bodyHead makes a set's head into a body's: its hair and its own face put
+// back together, in the body's skin, and moved from the head it was drawn on
+// to where a bare body's chin sits.
+func (lib *library) bodyHead(i int, ramp map[color.NRGBA]color.NRGBA) cell {
+	s, p := sets[i], lib.sets[i]
+	face, hair := p.face, p.head
+	if ramp != nil {
+		face, hair = recolour(face, ramp), s.recolourFace(hair, ramp)
+	}
+	var out cell
+	over(&out, face)
+	over(&out, hair)
+	return shift(out, nudeChinX-s.chinX, nudeChinY-wornChinY)
+}
+
 func build() *library {
 	lib := &library{}
-	for i := range nudeNames {
-		lib.nudes = append(lib.nudes, split(grab(scifiSheet, nudeFirstCol+i*2, nudeRow), nudeMask))
+	for i, name := range nudeNames {
+		skin := humanSkin
+		if darkSkinned(i) {
+			skin = darkSkin
+		}
+		lib.addBody(name, "human", split(grab(scifiSheet, nudeFirstCol+i*2, nudeRow), nudeMask), skin)
 	}
 	for i, s := range sets {
 		c := s.original()
@@ -993,24 +1514,79 @@ func build() *library {
 		if dark {
 			c = s.recolourSkin(c, skinToLight)
 		}
+		lib.wasDark = append(lib.wasDark, dark)
 		p := split(c, s.mask)
 		if s.headOnly {
 			p = parts{head: p.head}
 		}
+		if !s.solid {
+			p.head, p.face = s.splitFace(p.head)
+		}
+		if len(s.ornament) > 0 {
+			// No face window: the wearer's whole head is drawn under it.
+			p.head, p.face = ornamentOnly(p.head, s.ornament), cell{}
+		}
 		lib.src = append(lib.src, c)
 		lib.sets = append(lib.sets, p)
 	}
+	// The bare bodies in build order: woman, man, then the same two dark.
+	const woman, man, dark = 0, 1, 2
+	lib.isBody = make([]bool, len(sets))
+
+	// Each person: their own head on the bare body of their build and skin.
+	for _, who := range people {
+		i := setIndex(who.name)
+		base, skin := man, humanSkin
+		if who.woman {
+			base = woman
+		}
+		if lib.wasDark[i] {
+			base, skin = base+dark, darkSkin
+		}
+		p := lib.nudes[base]
+		p.head = lib.bodyHead(i, rampTo(skin))
+		lib.addBody(who.name, "human", p, skin)
+		lib.isBody[i] = true
+	}
+	// Each alien race: the bare man in the race's skin, under its head.
+	for _, r := range races {
+		i := setIndex(r.name)
+		ramp := rampTo(r.skin)
+		p := lib.nudes[man]
+		if ramp != nil {
+			p.torso, p.legs, p.feet = recolour(p.torso, ramp), recolour(p.legs, ramp), recolour(p.feet, ramp)
+		}
+		p.head = lib.bodyHead(i, ramp)
+		lib.addBody(r.name, "alien", p, r.skin)
+		lib.isBody[i] = true
+	}
+
 	lib.arms = make([][]cell, len(sets))
 	lib.erase = make([][]cell, len(sets))
 	for _, w := range weapons {
 		px, arms, erase := splitWeapon(w.col)
 		lib.weapons = append(lib.weapons, px)
+		lib.generic = append(lib.generic, makeGenericArm(arms[genericFrom], erase[genericFrom], soldier(genericFrom, w.col, 0)))
 		for i, s := range sets {
 			if s.armour() {
 				lib.arms[i] = append(lib.arms[i], arms[s.row])
 				lib.erase[i] = append(lib.erase[i], erase[s.row])
 			}
 		}
+	}
+	for i, s := range sets {
+		var hand cell
+		if box, ok := s.handBox(); ok {
+			for y := box.y0; y <= box.y1; y++ {
+				for x := box.x0; x <= box.x1; x++ {
+					if lib.sets[i].torso[y][x].A != 0 {
+						hand[y][x] = white
+					}
+				}
+			}
+		}
+		lib.hand = append(lib.hand, hand)
+		lib.sleeve = append(lib.sleeve, s.sleeveColour(lib.sets[i].torso))
 	}
 	return lib
 }
@@ -1028,7 +1604,7 @@ func check(lib *library) {
 			if wi >= 0 {
 				name, col = weapons[wi].name, weapons[wi].col
 			}
-			got := lib.compose(outfit{nude: 0, head: i, torso: i, legs: i, feet: i, weapon: wi})
+			got := lib.compose(outfit{nude: 0, head: i, torso: i, legs: i, feet: i, weapon: wi, ownFace: true})
 			fmt.Printf("  %-16s %-14s %7d %7d\n", s.name, name,
 				diffCount(got, soldier(s.row, col, 0)),
 				diffCount(bounce(got), soldier(s.row, col, 1)))
@@ -1039,97 +1615,14 @@ func check(lib *library) {
 		if s.armour() {
 			continue
 		}
-		got := lib.compose(outfit{nude: 0, head: i, torso: i, legs: i, feet: i, weapon: -1})
+		got := lib.compose(outfit{nude: 0, head: i, torso: i, legs: i, feet: i, weapon: -1, ownFace: true})
 		kind := ""
 		if s.headOnly {
 			got, kind = lib.sets[i].head, "head only"
+			over(&got, lib.sets[i].face)
 		}
 		fmt.Printf("  %-16s %7d  %s\n", s.name, diffCount(got, lib.src[i]), kind)
 	}
-}
-
-// Columns of a set's row on the layer sheet. Each weapon then takes two more:
-// its sleeves and what it erases.
-const (
-	colHead = iota
-	colTorso
-	colLegs
-	colFeet
-	colBack
-	colFirstWeapon
-)
-
-// manifest tells the game where each piece sits on the layer sheet. Columns
-// and rows are in cells.
-type manifest struct {
-	CellSize int
-	Columns  struct{ Head, Torso, Legs, Feet, Back, FirstWeapon, PerWeapon int }
-	// Bodies have head, torso, legs and feet side by side from Col.
-	Bodies    map[string]manifestBody
-	WeaponRow int
-	Weapons   map[string]int // column on WeaponRow, and index for a set's sleeve columns
-	Sets      map[string]manifestSet
-}
-
-type manifestBody struct{ Row, Col, ChinX int }
-
-type manifestSet struct {
-	Row      int
-	ChinX    int
-	Kind     string // scifi, fantasy or modern
-	HeadOnly bool   `json:",omitempty"`
-	Sleeves  bool   `json:",omitempty"` // has sleeve and erase cells for every weapon
-}
-
-func writeLayerSheet(lib *library, sheetPath, manifestPath string) error {
-	const bodyRow, weaponRow, firstSetRow = 0, 1, 2
-	cols := max(len(lib.nudes)*4, len(lib.weapons), colFirstWeapon+2*len(lib.weapons))
-	img := image.NewNRGBA(image.Rect(0, 0, cols*cellSize, (firstSetRow+len(sets))*cellSize))
-	put := func(cx, cy int, c cell) {
-		for y := 0; y < cellSize; y++ {
-			for x := 0; x < cellSize; x++ {
-				img.SetNRGBA(cx*cellSize+x, cy*cellSize+y, c[y][x])
-			}
-		}
-	}
-	m := manifest{CellSize: cellSize, WeaponRow: weaponRow,
-		Bodies: map[string]manifestBody{}, Weapons: map[string]int{}, Sets: map[string]manifestSet{}}
-	m.Columns.Head, m.Columns.Torso, m.Columns.Legs, m.Columns.Feet = colHead, colTorso, colLegs, colFeet
-	m.Columns.Back, m.Columns.FirstWeapon, m.Columns.PerWeapon = colBack, colFirstWeapon, 2
-
-	for i, p := range lib.nudes {
-		put(i*4, bodyRow, p.head)
-		put(i*4+1, bodyRow, p.torso)
-		put(i*4+2, bodyRow, p.legs)
-		put(i*4+3, bodyRow, p.feet)
-		m.Bodies[nudeNames[i]] = manifestBody{Row: bodyRow, Col: i * 4, ChinX: nudeChinX}
-	}
-	for i, w := range lib.weapons {
-		put(i, weaponRow, w)
-		m.Weapons[weapons[i].name] = i
-	}
-	for si, p := range lib.sets {
-		row := firstSetRow + si
-		put(colHead, row, p.head)
-		put(colTorso, row, p.torso)
-		put(colLegs, row, p.legs)
-		put(colFeet, row, p.feet)
-		put(colBack, row, p.back)
-		for wi := range lib.arms[si] {
-			put(colFirstWeapon+2*wi, row, lib.arms[si][wi])
-			put(colFirstWeapon+2*wi+1, row, lib.erase[si][wi])
-		}
-		s := sets[si]
-		m.Sets[s.name] = manifestSet{Row: row, ChinX: s.chinX, Kind: s.kind(), HeadOnly: s.headOnly, Sleeves: len(lib.arms[si]) > 0}
-	}
-	if err := writePNG(img, sheetPath); err != nil {
-		return err
-	}
-	data, err := json.MarshalIndent(m, "", "    ")
-	if err != nil {
-		return err
-	}
-	return os.WriteFile(manifestPath, append(data, '\n'), 0o644)
 }
 
 func writePNG(img image.Image, path string) error {
@@ -1405,8 +1898,7 @@ func loadPNG(path string) image.Image {
 func main() {
 	scifi := flag.String("scifi", "assets/entities/oryx_16bit_scifi_creatures.png", "scifi sprite sheet")
 	fantasy := flag.String("fantasy", "assets/entities/oryx_16bit_fantasy_creatures.png", "fantasy sprite sheet")
-	sheetOut := flag.String("sheet", "assets/entities/colonist_layers.png", "layer sheet to write")
-	manifestOut := flag.String("manifest", "data/colonist_layers.json", "layer sheet manifest to write")
+	extracted := flag.String("extracted", "art/gear_layers/extracted", "directory to write the four layer sheets and their manifest to")
 	out := flag.String("out", "art/gear_layers", "directory to write the previews to")
 	flag.Parse()
 
@@ -1416,11 +1908,25 @@ func main() {
 	lib := build()
 	check(lib)
 
-	if err := writeLayerSheet(lib, *sheetOut, *manifestOut); err != nil {
+	// The game's sheets are edited by hand; writing here would undo that.
+	if dir := filepath.Clean(*extracted); dir == gameSheetDir || dir == gameManifestDir {
+		log.Fatalf("%s holds the game's hand-maintained sheets; choose another -extracted directory", dir)
+	}
+	written, err := writeSheets(lib, *extracted, filepath.Join(*extracted, "colonist_layers.json"))
+	if err != nil {
 		log.Fatal(err)
 	}
-	fmt.Println("wrote", *sheetOut)
-	fmt.Println("wrote", *manifestOut)
+	for _, path := range written {
+		fmt.Println("wrote", path)
+	}
+
+	templated, err := writeTemplate(lib, filepath.Join(*out, "template"))
+	if err != nil {
+		log.Fatal(err)
+	}
+	for _, path := range templated {
+		fmt.Println("wrote", path)
+	}
 
 	write := func(name string, err error) {
 		if err != nil {
