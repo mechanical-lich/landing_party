@@ -6,8 +6,8 @@
             "B": 140,
             "Bounces": false,
             "Resource": "scifi_world",
-            "SpriteX": 696,
-            "SpriteY": 24
+            "SpriteX": 928,
+            "SpriteY": 32
         },
         "Description": {
             "Name": "Gate Controls (dark)",
@@ -27,8 +27,8 @@
             "B": 130,
             "Bounces": true,
             "Resource": "scifi_world",
-            "SpriteX": 696,
-            "SpriteY": 24
+            "SpriteX": 928,
+            "SpriteY": 32
         },
         "Description": {
             "Name": "Gate Controls",

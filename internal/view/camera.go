@@ -8,10 +8,10 @@ const SidebarWidth = 216
 // MinTileSize and MaxTileSize bound the zoomable tile pixel size. ZoomAt clamps
 // to this range so the tile size can never reach 0 (which would panic the
 // screen↔world division). The range spans the clean halving/doubling steps of
-// the 24px base tile: 12 → 24 → 48 → 96.
+// the 32px base tile: 16 → 32 → 64 → 128.
 const (
-	MinTileSize = 12
-	MaxTileSize = 96
+	MinTileSize = 16
+	MaxTileSize = 128
 )
 
 // Camera maps world tile coordinates to screen pixels (and back) for the

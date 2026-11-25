@@ -1,5 +1,5 @@
 {
-    "CellSize": 24,
+    "CellSize": 32,
     "Sheets": {
         "Bodies": "colonist_bodies",
         "Heads": "colonist_heads",

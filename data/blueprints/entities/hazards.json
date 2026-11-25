@@ -5,8 +5,8 @@
             "G": 255,
             "B": 120,
             "Resource": "fantasy_world",
-            "SpriteX": 1104,
-            "SpriteY": 72
+            "SpriteX": 1472,
+            "SpriteY": 96
         },
         "Description": {
             "Name": "Spore Pod",
@@ -41,8 +41,8 @@
             "G": 190,
             "B": 130,
             "Resource": "scifi_entities",
-            "SpriteX": 240,
-            "SpriteY": 936
+            "SpriteX": 320,
+            "SpriteY": 1248
         },
         "Description": {
             "Name": "Sentry Turret",

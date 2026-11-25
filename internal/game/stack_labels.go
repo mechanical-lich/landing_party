@@ -19,7 +19,7 @@ import (
 const (
 	stackLabelSize = 10
 	// stackLabelMinTile is the smallest tile size that still fits a label; at
-	// the 12px zoom-out step two digits would overrun the tile.
+	// the 16px zoom-out step two digits would overrun the tile.
 	stackLabelMinTile = 24
 )
 

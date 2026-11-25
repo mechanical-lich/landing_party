@@ -1,5 +1,5 @@
 {
-    "CellSize": 24,
+    "CellSize": 32,
     "Sheets": {
         "Bodies": "crew_bodies",
         "Heads": "crew_heads",

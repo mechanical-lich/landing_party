@@ -9,7 +9,7 @@
             "Bounces": true,
             "Resource": "scifi_entities",
             "SpriteX": 0,
-            "SpriteY": 192
+            "SpriteY": 256
         },
         "Description": {
             "Name": "<colonist>",
@@ -21,9 +21,9 @@
             "Body": "man",
             "DefaultOutfit": "crew blue",
             "Resource": "scifi_entities",
-            "SpriteSize": 24,
+            "SpriteSize": 32,
             "BlockOriginX": 0,
-            "BlockOriginY": 96,
+            "BlockOriginY": 128,
             "AnimationFrames": 2,
             "DefaultWeaponColumn": 0,
             "DefaultArmorRow": 0,

@@ -2532,7 +2532,7 @@ func (s *MainState) refreshCraftQueue() {
 			if tex := resource.Textures[ac.Resource]; tex != nil {
 				size := ac.SpriteSize
 				if size <= 0 {
-					size = 24
+					size = s.camera.SpriteW
 				}
 				sprite = tex.SubImage(image.Rect(ac.SpriteX, ac.SpriteY, ac.SpriteX+size, ac.SpriteY+size)).(*ebiten.Image)
 			}

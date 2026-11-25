@@ -57,8 +57,8 @@ const (
 	screenH    = 800
 	toolbarH   = 32
 	sidebarW   = 260
-	tileSize   = 24
-	spriteSize = 24
+	tileSize   = 32
+	spriteSize = 32
 )
 
 // rect is a small ints-only rectangle used for buttons and hit-tests.

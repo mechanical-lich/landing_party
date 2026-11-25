@@ -22,7 +22,7 @@ import (
 const (
 	screenW    = 1400
 	screenH    = 900
-	tileSize   = 24
+	tileSize   = 32
 	zoom       = 2
 	panelList  = 260
 	panelProps = 300

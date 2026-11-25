@@ -16,7 +16,7 @@ func TestHiveTypesLoad(t *testing.T) {
 		t.Fatalf("%d types, want 6", len(d.Types))
 	}
 	for k, ty := range d.Types {
-		if d.Morphs[ty.Morph] == nil || ty.SpriteDX%144 != 0 || ty.SeenName == "" || ty.Name == "" || ty.Health <= 0 || ty.HatchTurns <= 0 {
+		if d.Morphs[ty.Morph] == nil || ty.SpriteDX%(6*32) != 0 || ty.SeenName == "" || ty.Name == "" || ty.Health <= 0 || ty.HatchTurns <= 0 {
 			t.Errorf("type %s: %+v", k, ty)
 		}
 	}

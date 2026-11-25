@@ -2,7 +2,7 @@
 Landing Party layer sheets, as layers in Aseprite.
 
 Import opens one of the character sheets (outfits, heads, arms, bodies) as a
-24x24 sprite: one frame per piece, tagged with its name, and one layer per
+sprite one cell in size (the manifest's CellSize, 32x32): one frame per piece, tagged with its name, and one layer per
 part, stacked in the order the game draws them. Export writes the layers back
 to their cells on the sheet, in the layout the game reads.
 
@@ -47,7 +47,8 @@ set of sheets; from the menu, pick that manifest in the dialog. A sprite
 remembers which set it was imported from.
 --]]
 
-local CELL = 24
+-- The cell size in pixels. The manifest's CellSize sets it when it is read.
+local CELL = 32
 local OUTLINE = app.pixelColor.rgba(0x26, 0x26, 0x26, 255)
 local SKIN = {
   [app.pixelColor.rgba(0xff, 0xd1, 0xa6, 255)] = true,
@@ -85,7 +86,9 @@ local function loadManifest(repo)
   if not text then
     error("no manifest at " .. manifestPath(repo) .. ": is this the Landing Party folder?")
   end
-  return json.decode(text), text
+  local m = json.decode(text)
+  CELL = m.CellSize or CELL
+  return m, text
 end
 
 -- The sheet's file, by the texture name the manifest gives it.

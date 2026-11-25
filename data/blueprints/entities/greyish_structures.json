@@ -5,8 +5,8 @@
             "G": 255,
             "B": 255,
             "Resource": "scifi_world",
-            "SpriteX": 744,
-            "SpriteY": 48
+            "SpriteX": 992,
+            "SpriteY": 64
         },
         "Description": {
             "Name": "Grey Vat",
@@ -40,8 +40,8 @@
             "G": 255,
             "B": 170,
             "Resource": "scifi_world",
-            "SpriteX": 552,
-            "SpriteY": 48
+            "SpriteX": 736,
+            "SpriteY": 64
         },
         "Description": {
             "Name": "Grey Console",
@@ -75,8 +75,8 @@
             "G": 255,
             "B": 170,
             "Resource": "scifi_world",
-            "SpriteX": 168,
-            "SpriteY": 120
+            "SpriteX": 224,
+            "SpriteY": 160
         },
         "Description": {
             "Name": "Grey Armory",
@@ -110,8 +110,8 @@
             "G": 230,
             "B": 220,
             "Resource": "scifi_world",
-            "SpriteX": 624,
-            "SpriteY": 48
+            "SpriteX": 832,
+            "SpriteY": 64
         },
         "Description": {
             "Name": "Research Array",
@@ -145,8 +145,8 @@
             "G": 140,
             "B": 120,
             "Resource": "scifi_world",
-            "SpriteX": 168,
-            "SpriteY": 120
+            "SpriteX": 224,
+            "SpriteY": 160
         },
         "Description": {
             "Name": "Wrecked Armory",
@@ -183,8 +183,8 @@
             "G": 200,
             "B": 200,
             "Resource": "scifi_world",
-            "SpriteX": 768,
-            "SpriteY": 48
+            "SpriteX": 1024,
+            "SpriteY": 64
         },
         "Description": {
             "Name": "Wrecked Array",
@@ -223,8 +223,8 @@
             "G": 140,
             "B": 120,
             "Resource": "scifi_entities",
-            "SpriteX": 240,
-            "SpriteY": 936
+            "SpriteX": 320,
+            "SpriteY": 1248
         },
         "Description": {
             "Name": "Wrecked Emitter",
@@ -262,8 +262,8 @@
             "G": 255,
             "B": 170,
             "Resource": "scifi_entities",
-            "SpriteX": 240,
-            "SpriteY": 936
+            "SpriteX": 320,
+            "SpriteY": 1248
         },
         "Description": {
             "Name": "Field Emitter",

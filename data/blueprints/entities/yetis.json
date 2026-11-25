@@ -6,8 +6,8 @@
             "B": 255,
             "Bounces": true,
             "Resource": "scifi_entities",
-            "SpriteX": 528,
-            "SpriteY": 696
+            "SpriteX": 704,
+            "SpriteY": 928
         },
         "Description": {
             "Name": "Ancient Yeti",
@@ -46,8 +46,8 @@
             "B": 255,
             "Bounces": true,
             "Resource": "scifi_entities",
-            "SpriteX": 480,
-            "SpriteY": 696
+            "SpriteX": 640,
+            "SpriteY": 928
         },
         "Description": {
             "Name": "Elder Yeti",
@@ -86,8 +86,8 @@
             "B": 255,
             "Bounces": true,
             "Resource": "scifi_entities",
-            "SpriteX": 432,
-            "SpriteY": 696
+            "SpriteX": 576,
+            "SpriteY": 928
         },
         "Description": {
             "Name": "Yeti",

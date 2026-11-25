@@ -16,11 +16,12 @@ import (
 )
 
 // autonzTypeX is each autonz type's column on scifi_entities
-// (docs/brainstorm/autonz_plan.md, "The sheet"): steel in row 936, bronze
+// (docs/brainstorm/autonz_plan.md, "The sheet", in 24px cells there): steel
+// in row 1248, bronze
 // one row down.
 var autonzTypeX = map[string]int{
-	"wire_placer": 48, "enforcer": 192, "relay_drone": 0, "seeker": 96,
-	"harvester": 288, "sentinel": 240, "warden": 216,
+	"wire_placer": 64, "enforcer": 256, "relay_drone": 0, "seeker": 128,
+	"harvester": 384, "sentinel": 320, "warden": 288,
 }
 
 // Every autonz type spawns from its own blueprint with its column, the
@@ -76,9 +77,9 @@ func TestAutonzTypesSpawn(t *testing.T) {
 			h := e.GetComponent(rlcomponents.Health).(*rlcomponents.HealthComponent)
 			s := e.GetComponent(rlcomponents.Stats).(*rlcomponents.StatsComponent)
 			k := components.KinOf(e)
-			wantY, wantHP, wantStr, wantTier := 936, dt.Health, dt.Str, "steel"
+			wantY, wantHP, wantStr, wantTier := 1248, dt.Health, dt.Str, "steel"
 			if bronze {
-				wantY, wantTier = 960, "bronze"
+				wantY, wantTier = 1280, "bronze"
 				wantHP = int(float64(dt.Health)*1.5 + 0.5)
 				wantStr = int(float64(dt.Str)*1.25 + 0.5)
 			}
@@ -106,15 +107,15 @@ func TestAutonzSheetCells(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	cells := map[string]int{"sleeper (dark tripod)": 144, "core block": 384, "ferrite": 336}
+	cells := map[string]int{"sleeper (dark tripod)": 192, "core block": 512, "ferrite": 448}
 	for typ, x := range autonzTypeX {
 		cells[typ] = x
 	}
 	for what, x := range cells {
-		for _, y := range []int{936, 960} {
+		for _, y := range []int{1248, 1280} {
 			n := 0
-			for dy := 0; dy < 24; dy++ {
-				for dx := 0; dx < 24; dx++ {
+			for dy := 0; dy < 32; dy++ {
+				for dx := 0; dx < 32; dx++ {
 					if _, _, _, a := im.At(x+dx, y+dy).RGBA(); a > 0 {
 						n++
 					}

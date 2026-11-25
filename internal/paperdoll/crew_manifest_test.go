@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-// The crew sheets (made from the Spaceplant people by cmd/crew-convert) are a
+// The crew sheets (made from the Spaceplant people) are a
 // second set the game can be pointed at instead of the colonist sheets. They
 // must stand in for them completely: every piece on its sheet, every armour
 // item and the colonist blueprint finding their pieces, and every preset and

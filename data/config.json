@@ -1,8 +1,8 @@
 {
-  "tileSizeW": 24,
-  "tileSizeH": 24,
-  "spriteSizeW": 24,
-  "spriteSizeH": 24,
+  "tileSizeW": 32,
+  "tileSizeH": 32,
+  "spriteSizeW": 32,
+  "spriteSizeH": 32,
   "worldWidth": 1152,
   "worldHeight": 800,
   "screenWidth": 1152,

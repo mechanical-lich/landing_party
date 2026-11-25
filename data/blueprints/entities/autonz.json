@@ -7,8 +7,8 @@
             "B": 255,
             "Bounces": true,
             "Resource": "scifi_entities",
-            "SpriteX": 192,
-            "SpriteY": 936
+            "SpriteX": 256,
+            "SpriteY": 1248
         },
         "Description": {
             "Name": "ENFORCER",
@@ -63,8 +63,8 @@
             "B": 255,
             "Bounces": true,
             "Resource": "scifi_entities",
-            "SpriteX": 48,
-            "SpriteY": 936
+            "SpriteX": 64,
+            "SpriteY": 1248
         },
         "Description": {
             "Name": "WIRE PLACER",
@@ -110,8 +110,8 @@
             "B": 255,
             "Bounces": true,
             "Resource": "scifi_entities",
-            "SpriteX": 144,
-            "SpriteY": 936
+            "SpriteX": 192,
+            "SpriteY": 1248
         },
         "Description": {
             "Name": "DORMANT ENFORCER",

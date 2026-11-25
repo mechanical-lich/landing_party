@@ -5,18 +5,18 @@
         "variants": [
             {
                 "variant": 0,
-                "spriteX": 720,
-                "spriteY": 72
+                "spriteX": 960,
+                "spriteY": 96
             },
             {
                 "variant": 1,
-                "spriteX": 744,
-                "spriteY": 72
+                "spriteX": 992,
+                "spriteY": 96
             },
             {
                 "variant": 2,
-                "spriteX": 768,
-                "spriteY": 72
+                "spriteX": 1024,
+                "spriteY": 96
             }
         ],
         "resource": "scifi_world"
@@ -27,23 +27,23 @@
         "variants": [
             {
                 "variant": 0,
-                "spriteX": 432,
-                "spriteY": 72
+                "spriteX": 576,
+                "spriteY": 96
             },
             {
                 "variant": 1,
-                "spriteX": 456,
-                "spriteY": 72
+                "spriteX": 608,
+                "spriteY": 96
             },
             {
                 "variant": 2,
-                "spriteX": 480,
-                "spriteY": 72
+                "spriteX": 640,
+                "spriteY": 96
             },
             {
                 "variant": 3,
-                "spriteX": 504,
-                "spriteY": 72
+                "spriteX": 672,
+                "spriteY": 96
             }
         ],
         "resource": "scifi_world"
@@ -54,23 +54,23 @@
         "variants": [
             {
                 "variant": 0,
-                "spriteX": 528,
-                "spriteY": 72
+                "spriteX": 704,
+                "spriteY": 96
             },
             {
                 "variant": 1,
-                "spriteX": 552,
-                "spriteY": 72
+                "spriteX": 736,
+                "spriteY": 96
             },
             {
                 "variant": 2,
-                "spriteX": 576,
-                "spriteY": 72
+                "spriteX": 768,
+                "spriteY": 96
             },
             {
                 "variant": 3,
-                "spriteX": 600,
-                "spriteY": 72
+                "spriteX": 800,
+                "spriteY": 96
             }
         ],
         "resource": "scifi_world"
@@ -81,23 +81,23 @@
         "variants": [
             {
                 "variant": 0,
-                "spriteX": 624,
-                "spriteY": 72
+                "spriteX": 832,
+                "spriteY": 96
             },
             {
                 "variant": 1,
-                "spriteX": 648,
-                "spriteY": 72
+                "spriteX": 864,
+                "spriteY": 96
             },
             {
                 "variant": 2,
-                "spriteX": 672,
-                "spriteY": 72
+                "spriteX": 896,
+                "spriteY": 96
             },
             {
                 "variant": 3,
-                "spriteX": 696,
-                "spriteY": 72
+                "spriteX": 928,
+                "spriteY": 96
             }
         ],
         "resource": "scifi_world"

@@ -8,82 +8,82 @@
             {
                 "variant": 0,
                 "spriteX": 0,
-                "spriteY": 264
+                "spriteY": 352
             },
             {
                 "variant": 1,
-                "spriteX": 360,
-                "spriteY": 264
+                "spriteX": 480,
+                "spriteY": 352
             },
             {
                 "variant": 2,
-                "spriteX": 312,
-                "spriteY": 264
+                "spriteX": 416,
+                "spriteY": 352
             },
             {
                 "variant": 3,
-                "spriteX": 336,
-                "spriteY": 264
+                "spriteX": 448,
+                "spriteY": 352
             },
             {
                 "variant": 4,
-                "spriteX": 288,
-                "spriteY": 264
+                "spriteX": 384,
+                "spriteY": 352
             },
             {
                 "variant": 5,
-                "spriteX": 456,
-                "spriteY": 264
+                "spriteX": 608,
+                "spriteY": 352
             },
             {
                 "variant": 6,
-                "spriteX": 408,
-                "spriteY": 264
+                "spriteX": 544,
+                "spriteY": 352
             },
             {
                 "variant": 7,
-                "spriteX": 528,
-                "spriteY": 264
+                "spriteX": 704,
+                "spriteY": 352
             },
             {
                 "variant": 8,
-                "spriteX": 240,
-                "spriteY": 264
+                "spriteX": 320,
+                "spriteY": 352
             },
             {
                 "variant": 9,
-                "spriteX": 432,
-                "spriteY": 264
+                "spriteX": 576,
+                "spriteY": 352
             },
             {
                 "variant": 10,
-                "spriteX": 384,
-                "spriteY": 264
+                "spriteX": 512,
+                "spriteY": 352
             },
             {
                 "variant": 11,
-                "spriteX": 552,
-                "spriteY": 264
+                "spriteX": 736,
+                "spriteY": 352
             },
             {
                 "variant": 12,
-                "spriteX": 264,
-                "spriteY": 264
+                "spriteX": 352,
+                "spriteY": 352
             },
             {
                 "variant": 13,
-                "spriteX": 576,
-                "spriteY": 264
+                "spriteX": 768,
+                "spriteY": 352
             },
             {
                 "variant": 14,
-                "spriteX": 504,
-                "spriteY": 264
+                "spriteX": 672,
+                "spriteY": 352
             },
             {
                 "variant": 15,
-                "spriteX": 480,
-                "spriteY": 264
+                "spriteX": 640,
+                "spriteY": 352
             }
         ],
         "resource": "fantasy_world"
@@ -97,82 +97,82 @@
             {
                 "variant": 0,
                 "spriteX": 0,
-                "spriteY": 288
+                "spriteY": 384
             },
             {
                 "variant": 1,
-                "spriteX": 360,
-                "spriteY": 288
+                "spriteX": 480,
+                "spriteY": 384
             },
             {
                 "variant": 2,
-                "spriteX": 312,
-                "spriteY": 288
+                "spriteX": 416,
+                "spriteY": 384
             },
             {
                 "variant": 3,
-                "spriteX": 336,
-                "spriteY": 288
+                "spriteX": 448,
+                "spriteY": 384
             },
             {
                 "variant": 4,
-                "spriteX": 288,
-                "spriteY": 288
+                "spriteX": 384,
+                "spriteY": 384
             },
             {
                 "variant": 5,
-                "spriteX": 456,
-                "spriteY": 288
+                "spriteX": 608,
+                "spriteY": 384
             },
             {
                 "variant": 6,
-                "spriteX": 408,
-                "spriteY": 288
+                "spriteX": 544,
+                "spriteY": 384
             },
             {
                 "variant": 7,
-                "spriteX": 528,
-                "spriteY": 288
+                "spriteX": 704,
+                "spriteY": 384
             },
             {
                 "variant": 8,
-                "spriteX": 240,
-                "spriteY": 288
+                "spriteX": 320,
+                "spriteY": 384
             },
             {
                 "variant": 9,
-                "spriteX": 432,
-                "spriteY": 288
+                "spriteX": 576,
+                "spriteY": 384
             },
             {
                 "variant": 10,
-                "spriteX": 384,
-                "spriteY": 288
+                "spriteX": 512,
+                "spriteY": 384
             },
             {
                 "variant": 11,
-                "spriteX": 552,
-                "spriteY": 288
+                "spriteX": 736,
+                "spriteY": 384
             },
             {
                 "variant": 12,
-                "spriteX": 264,
-                "spriteY": 288
+                "spriteX": 352,
+                "spriteY": 384
             },
             {
                 "variant": 13,
-                "spriteX": 576,
-                "spriteY": 288
+                "spriteX": 768,
+                "spriteY": 384
             },
             {
                 "variant": 14,
-                "spriteX": 504,
-                "spriteY": 288
+                "spriteX": 672,
+                "spriteY": 384
             },
             {
                 "variant": 15,
-                "spriteX": 480,
-                "spriteY": 288
+                "spriteX": 640,
+                "spriteY": 384
             }
         ],
         "resource": "fantasy_world"
@@ -186,82 +186,82 @@
             {
                 "variant": 0,
                 "spriteX": 0,
-                "spriteY": 240
+                "spriteY": 320
             },
             {
                 "variant": 1,
-                "spriteX": 360,
-                "spriteY": 240
+                "spriteX": 480,
+                "spriteY": 320
             },
             {
                 "variant": 2,
-                "spriteX": 312,
-                "spriteY": 240
+                "spriteX": 416,
+                "spriteY": 320
             },
             {
                 "variant": 3,
-                "spriteX": 336,
-                "spriteY": 240
+                "spriteX": 448,
+                "spriteY": 320
             },
             {
                 "variant": 4,
-                "spriteX": 288,
-                "spriteY": 240
+                "spriteX": 384,
+                "spriteY": 320
             },
             {
                 "variant": 5,
-                "spriteX": 456,
-                "spriteY": 240
+                "spriteX": 608,
+                "spriteY": 320
             },
             {
                 "variant": 6,
-                "spriteX": 408,
-                "spriteY": 240
+                "spriteX": 544,
+                "spriteY": 320
             },
             {
                 "variant": 7,
-                "spriteX": 528,
-                "spriteY": 240
+                "spriteX": 704,
+                "spriteY": 320
             },
             {
                 "variant": 8,
-                "spriteX": 240,
-                "spriteY": 240
+                "spriteX": 320,
+                "spriteY": 320
             },
             {
                 "variant": 9,
-                "spriteX": 432,
-                "spriteY": 240
+                "spriteX": 576,
+                "spriteY": 320
             },
             {
                 "variant": 10,
-                "spriteX": 384,
-                "spriteY": 240
+                "spriteX": 512,
+                "spriteY": 320
             },
             {
                 "variant": 11,
-                "spriteX": 552,
-                "spriteY": 240
+                "spriteX": 736,
+                "spriteY": 320
             },
             {
                 "variant": 12,
-                "spriteX": 264,
-                "spriteY": 240
+                "spriteX": 352,
+                "spriteY": 320
             },
             {
                 "variant": 13,
-                "spriteX": 576,
-                "spriteY": 240
+                "spriteX": 768,
+                "spriteY": 320
             },
             {
                 "variant": 14,
-                "spriteX": 504,
-                "spriteY": 240
+                "spriteX": 672,
+                "spriteY": 320
             },
             {
                 "variant": 15,
-                "spriteX": 480,
-                "spriteY": 240
+                "spriteX": 640,
+                "spriteY": 320
             }
         ],
         "resource": "fantasy_world"
@@ -275,82 +275,82 @@
             {
                 "variant": 0,
                 "spriteX": 0,
-                "spriteY": 120
+                "spriteY": 160
             },
             {
                 "variant": 1,
-                "spriteX": 360,
-                "spriteY": 120
+                "spriteX": 480,
+                "spriteY": 160
             },
             {
                 "variant": 2,
-                "spriteX": 312,
-                "spriteY": 120
+                "spriteX": 416,
+                "spriteY": 160
             },
             {
                 "variant": 3,
-                "spriteX": 336,
-                "spriteY": 120
+                "spriteX": 448,
+                "spriteY": 160
             },
             {
                 "variant": 4,
-                "spriteX": 288,
-                "spriteY": 120
+                "spriteX": 384,
+                "spriteY": 160
             },
             {
                 "variant": 5,
-                "spriteX": 456,
-                "spriteY": 120
+                "spriteX": 608,
+                "spriteY": 160
             },
             {
                 "variant": 6,
-                "spriteX": 408,
-                "spriteY": 120
+                "spriteX": 544,
+                "spriteY": 160
             },
             {
                 "variant": 7,
-                "spriteX": 528,
-                "spriteY": 120
+                "spriteX": 704,
+                "spriteY": 160
             },
             {
                 "variant": 8,
-                "spriteX": 240,
-                "spriteY": 120
+                "spriteX": 320,
+                "spriteY": 160
             },
             {
                 "variant": 9,
-                "spriteX": 432,
-                "spriteY": 120
+                "spriteX": 576,
+                "spriteY": 160
             },
             {
                 "variant": 10,
-                "spriteX": 384,
-                "spriteY": 120
+                "spriteX": 512,
+                "spriteY": 160
             },
             {
                 "variant": 11,
-                "spriteX": 552,
-                "spriteY": 120
+                "spriteX": 736,
+                "spriteY": 160
             },
             {
                 "variant": 12,
-                "spriteX": 264,
-                "spriteY": 120
+                "spriteX": 352,
+                "spriteY": 160
             },
             {
                 "variant": 13,
-                "spriteX": 576,
-                "spriteY": 120
+                "spriteX": 768,
+                "spriteY": 160
             },
             {
                 "variant": 14,
-                "spriteX": 504,
-                "spriteY": 120
+                "spriteX": 672,
+                "spriteY": 160
             },
             {
                 "variant": 15,
-                "spriteX": 480,
-                "spriteY": 120
+                "spriteX": 640,
+                "spriteY": 160
             }
         ],
         "resource": "fantasy_world"
@@ -364,82 +364,82 @@
             {
                 "variant": 0,
                 "spriteX": 0,
-                "spriteY": 144
+                "spriteY": 192
             },
             {
                 "variant": 1,
-                "spriteX": 360,
-                "spriteY": 144
+                "spriteX": 480,
+                "spriteY": 192
             },
             {
                 "variant": 2,
-                "spriteX": 312,
-                "spriteY": 144
+                "spriteX": 416,
+                "spriteY": 192
             },
             {
                 "variant": 3,
-                "spriteX": 336,
-                "spriteY": 144
+                "spriteX": 448,
+                "spriteY": 192
             },
             {
                 "variant": 4,
-                "spriteX": 288,
-                "spriteY": 144
+                "spriteX": 384,
+                "spriteY": 192
             },
             {
                 "variant": 5,
-                "spriteX": 456,
-                "spriteY": 144
+                "spriteX": 608,
+                "spriteY": 192
             },
             {
                 "variant": 6,
-                "spriteX": 408,
-                "spriteY": 144
+                "spriteX": 544,
+                "spriteY": 192
             },
             {
                 "variant": 7,
-                "spriteX": 528,
-                "spriteY": 144
+                "spriteX": 704,
+                "spriteY": 192
             },
             {
                 "variant": 8,
-                "spriteX": 240,
-                "spriteY": 144
+                "spriteX": 320,
+                "spriteY": 192
             },
             {
                 "variant": 9,
-                "spriteX": 432,
-                "spriteY": 144
+                "spriteX": 576,
+                "spriteY": 192
             },
             {
                 "variant": 10,
-                "spriteX": 384,
-                "spriteY": 144
+                "spriteX": 512,
+                "spriteY": 192
             },
             {
                 "variant": 11,
-                "spriteX": 552,
-                "spriteY": 144
+                "spriteX": 736,
+                "spriteY": 192
             },
             {
                 "variant": 12,
-                "spriteX": 264,
-                "spriteY": 144
+                "spriteX": 352,
+                "spriteY": 192
             },
             {
                 "variant": 13,
-                "spriteX": 576,
-                "spriteY": 144
+                "spriteX": 768,
+                "spriteY": 192
             },
             {
                 "variant": 14,
-                "spriteX": 504,
-                "spriteY": 144
+                "spriteX": 672,
+                "spriteY": 192
             },
             {
                 "variant": 15,
-                "spriteX": 480,
-                "spriteY": 144
+                "spriteX": 640,
+                "spriteY": 192
             }
         ],
         "resource": "fantasy_world"
@@ -453,82 +453,82 @@
             {
                 "variant": 0,
                 "spriteX": 0,
-                "spriteY": 168
+                "spriteY": 224
             },
             {
                 "variant": 1,
-                "spriteX": 360,
-                "spriteY": 168
+                "spriteX": 480,
+                "spriteY": 224
             },
             {
                 "variant": 2,
-                "spriteX": 312,
-                "spriteY": 168
+                "spriteX": 416,
+                "spriteY": 224
             },
             {
                 "variant": 3,
-                "spriteX": 336,
-                "spriteY": 168
+                "spriteX": 448,
+                "spriteY": 224
             },
             {
                 "variant": 4,
-                "spriteX": 288,
-                "spriteY": 168
+                "spriteX": 384,
+                "spriteY": 224
             },
             {
                 "variant": 5,
-                "spriteX": 456,
-                "spriteY": 168
+                "spriteX": 608,
+                "spriteY": 224
             },
             {
                 "variant": 6,
-                "spriteX": 408,
-                "spriteY": 168
+                "spriteX": 544,
+                "spriteY": 224
             },
             {
                 "variant": 7,
-                "spriteX": 528,
-                "spriteY": 168
+                "spriteX": 704,
+                "spriteY": 224
             },
             {
                 "variant": 8,
-                "spriteX": 240,
-                "spriteY": 168
+                "spriteX": 320,
+                "spriteY": 224
             },
             {
                 "variant": 9,
-                "spriteX": 432,
-                "spriteY": 168
+                "spriteX": 576,
+                "spriteY": 224
             },
             {
                 "variant": 10,
-                "spriteX": 384,
-                "spriteY": 168
+                "spriteX": 512,
+                "spriteY": 224
             },
             {
                 "variant": 11,
-                "spriteX": 552,
-                "spriteY": 168
+                "spriteX": 736,
+                "spriteY": 224
             },
             {
                 "variant": 12,
-                "spriteX": 264,
-                "spriteY": 168
+                "spriteX": 352,
+                "spriteY": 224
             },
             {
                 "variant": 13,
-                "spriteX": 576,
-                "spriteY": 168
+                "spriteX": 768,
+                "spriteY": 224
             },
             {
                 "variant": 14,
-                "spriteX": 504,
-                "spriteY": 168
+                "spriteX": 672,
+                "spriteY": 224
             },
             {
                 "variant": 15,
-                "spriteX": 480,
-                "spriteY": 168
+                "spriteX": 640,
+                "spriteY": 224
             }
         ],
         "resource": "fantasy_world"
@@ -539,18 +539,18 @@
         "variants": [
             {
                 "variant": 0,
-                "spriteX": 72,
-                "spriteY": 264
+                "spriteX": 96,
+                "spriteY": 352
             },
             {
                 "variant": 1,
-                "spriteX": 72,
-                "spriteY": 264
+                "spriteX": 96,
+                "spriteY": 352
             },
             {
                 "variant": 2,
-                "spriteX": 72,
-                "spriteY": 264
+                "spriteX": 96,
+                "spriteY": 352
             }
         ],
         "resource": "fantasy_world"
@@ -561,18 +561,18 @@
         "variants": [
             {
                 "variant": 0,
-                "spriteX": 72,
-                "spriteY": 288
+                "spriteX": 96,
+                "spriteY": 384
             },
             {
                 "variant": 1,
-                "spriteX": 96,
-                "spriteY": 288
+                "spriteX": 128,
+                "spriteY": 384
             },
             {
                 "variant": 2,
-                "spriteX": 72,
-                "spriteY": 264
+                "spriteX": 96,
+                "spriteY": 352
             }
         ],
         "resource": "fantasy_world"
@@ -583,23 +583,23 @@
         "variants": [
             {
                 "variant": 0,
-                "spriteX": 72,
-                "spriteY": 216
+                "spriteX": 96,
+                "spriteY": 288
             },
             {
                 "variant": 1,
-                "spriteX": 96,
-                "spriteY": 216
+                "spriteX": 128,
+                "spriteY": 288
             },
             {
                 "variant": 2,
-                "spriteX": 144,
-                "spriteY": 216
+                "spriteX": 192,
+                "spriteY": 288
             },
             {
                 "variant": 3,
-                "spriteX": 120,
-                "spriteY": 216
+                "spriteX": 160,
+                "spriteY": 288
             }
         ],
         "resource": "fantasy_world"
@@ -610,18 +610,18 @@
         "variants": [
             {
                 "variant": 0,
-                "spriteX": 72,
-                "spriteY": 144
+                "spriteX": 96,
+                "spriteY": 192
             },
             {
                 "variant": 1,
-                "spriteX": 120,
-                "spriteY": 144
+                "spriteX": 160,
+                "spriteY": 192
             },
             {
                 "variant": 2,
-                "spriteX": 144,
-                "spriteY": 144
+                "spriteX": 192,
+                "spriteY": 192
             }
         ],
         "resource": "fantasy_world"
@@ -632,23 +632,23 @@
         "variants": [
             {
                 "variant": 0,
-                "spriteX": 72,
-                "spriteY": 168
+                "spriteX": 96,
+                "spriteY": 224
             },
             {
                 "variant": 1,
-                "spriteX": 96,
-                "spriteY": 168
+                "spriteX": 128,
+                "spriteY": 224
             },
             {
                 "variant": 2,
-                "spriteX": 120,
-                "spriteY": 168
+                "spriteX": 160,
+                "spriteY": 224
             },
             {
                 "variant": 3,
-                "spriteX": 144,
-                "spriteY": 168
+                "spriteX": 192,
+                "spriteY": 224
             }
         ],
         "resource": "fantasy_world"
@@ -659,26 +659,26 @@
         "variants": [
             {
                 "variant": 0,
-                "spriteX": 72,
-                "spriteY": 168
+                "spriteX": 96,
+                "spriteY": 224
             },
             {
                 "variant": 1,
-                "spriteX": 96,
-                "spriteY": 168
+                "spriteX": 128,
+                "spriteY": 224
             },
             {
                 "variant": 2,
-                "spriteX": 120,
-                "spriteY": 168
+                "spriteX": 160,
+                "spriteY": 224
             },
             {
                 "variant": 3,
-                "spriteX": 144,
-                "spriteY": 168
+                "spriteX": 192,
+                "spriteY": 224
             }
         ],
         "resource": "fantasy_world"
     },
-  {"name": "hive_resin", "layer": "floor", "variants": [{"variant": 0, "spriteX": 72, "spriteY": 168}, {"variant": 1, "spriteX": 96, "spriteY": 168}, {"variant": 2, "spriteX": 120, "spriteY": 168}, {"variant": 3, "spriteX": 144, "spriteY": 168}], "resource": "fantasy_world", "speed": {"hive": 0.75, "*": 1.4}}
+  {"name": "hive_resin", "layer": "floor", "variants": [{"variant": 0, "spriteX": 96, "spriteY": 224}, {"variant": 1, "spriteX": 128, "spriteY": 224}, {"variant": 2, "spriteX": 160, "spriteY": 224}, {"variant": 3, "spriteX": 192, "spriteY": 224}], "resource": "fantasy_world", "speed": {"hive": 0.75, "*": 1.4}}
 ]

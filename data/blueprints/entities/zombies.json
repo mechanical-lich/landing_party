@@ -7,8 +7,8 @@
             "B": 255,
             "Bounces": true,
             "Resource": "scifi_entities",
-            "SpriteX": 528,
-            "SpriteY": 432
+            "SpriteX": 704,
+            "SpriteY": 576
         },
         "Description": {
             "Name": "<zombie>",
@@ -66,8 +66,8 @@
             "B": 255,
             "Bounces": true,
             "Resource": "scifi_entities",
-            "SpriteX": 288,
-            "SpriteY": 432
+            "SpriteX": 384,
+            "SpriteY": 576
         },
         "Description": {
             "Name": "<zombie>",
@@ -125,8 +125,8 @@
             "B": 255,
             "Bounces": true,
             "Resource": "scifi_entities",
-            "SpriteX": 48,
-            "SpriteY": 432
+            "SpriteX": 64,
+            "SpriteY": 576
         },
         "Description": {
             "Name": "<zombie>",
@@ -184,8 +184,8 @@
             "B": 255,
             "Bounces": true,
             "Resource": "scifi_entities",
-            "SpriteX": 480,
-            "SpriteY": 432
+            "SpriteX": 640,
+            "SpriteY": 576
         },
         "Description": {
             "Name": "<zombie>",
@@ -243,8 +243,8 @@
             "B": 255,
             "Bounces": true,
             "Resource": "scifi_entities",
-            "SpriteX": 672,
-            "SpriteY": 432
+            "SpriteX": 896,
+            "SpriteY": 576
         },
         "Description": {
             "Name": "<zombie>",
@@ -302,8 +302,8 @@
             "B": 255,
             "Bounces": true,
             "Resource": "scifi_entities",
-            "SpriteX": 432,
-            "SpriteY": 432
+            "SpriteX": 576,
+            "SpriteY": 576
         },
         "Description": {
             "Name": "<zombie>",
@@ -361,8 +361,8 @@
             "B": 255,
             "Bounces": true,
             "Resource": "scifi_entities",
-            "SpriteX": 192,
-            "SpriteY": 432
+            "SpriteX": 256,
+            "SpriteY": 576
         },
         "Description": {
             "Name": "<zombie>",
@@ -420,8 +420,8 @@
             "B": 255,
             "Bounces": true,
             "Resource": "scifi_entities",
-            "SpriteX": 624,
-            "SpriteY": 432
+            "SpriteX": 832,
+            "SpriteY": 576
         },
         "Description": {
             "Name": "<zombie>",
@@ -479,8 +479,8 @@
             "B": 255,
             "Bounces": true,
             "Resource": "scifi_entities",
-            "SpriteX": 384,
-            "SpriteY": 432
+            "SpriteX": 512,
+            "SpriteY": 576
         },
         "Description": {
             "Name": "<zombie>",
@@ -538,8 +538,8 @@
             "B": 255,
             "Bounces": true,
             "Resource": "scifi_entities",
-            "SpriteX": 144,
-            "SpriteY": 432
+            "SpriteX": 192,
+            "SpriteY": 576
         },
         "Description": {
             "Name": "<zombie>",
@@ -597,8 +597,8 @@
             "B": 255,
             "Bounces": true,
             "Resource": "scifi_entities",
-            "SpriteX": 336,
-            "SpriteY": 432
+            "SpriteX": 448,
+            "SpriteY": 576
         },
         "Description": {
             "Name": "<zombie>",
@@ -656,8 +656,8 @@
             "B": 255,
             "Bounces": true,
             "Resource": "scifi_entities",
-            "SpriteX": 576,
-            "SpriteY": 432
+            "SpriteX": 768,
+            "SpriteY": 576
         },
         "Description": {
             "Name": "<zombie>",
@@ -715,8 +715,8 @@
             "B": 255,
             "Bounces": true,
             "Resource": "scifi_entities",
-            "SpriteX": 96,
-            "SpriteY": 432
+            "SpriteX": 128,
+            "SpriteY": 576
         },
         "Description": {
             "Name": "<zombie>",
@@ -774,8 +774,8 @@
             "B": 255,
             "Bounces": true,
             "Resource": "scifi_entities",
-            "SpriteX": 240,
-            "SpriteY": 432
+            "SpriteX": 320,
+            "SpriteY": 576
         },
         "Description": {
             "Name": "<zombie>",
@@ -834,7 +834,7 @@
             "Bounces": true,
             "Resource": "scifi_entities",
             "SpriteX": 0,
-            "SpriteY": 432
+            "SpriteY": 576
         },
         "Description": {
             "Name": "<zombie>",
@@ -891,8 +891,8 @@
             "B": 255,
             "Bounces": true,
             "Resource": "scifi_entities",
-            "SpriteX": 720,
-            "SpriteY": 432
+            "SpriteX": 960,
+            "SpriteY": 576
         },
         "Description": {
             "Name": "<zombie>",

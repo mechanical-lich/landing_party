@@ -2188,13 +2188,14 @@ func appearanceIcon(ac *components.AppearanceComponent) *minui.Icon {
 	if ac == nil || ac.Resource == "" {
 		return nil
 	}
+	tile := config.Global().SpriteSizeW
 	size := ac.SpriteSize
 	if size <= 0 {
-		size = 24
+		size = tile
 	}
 	// Scale up small item sprites so they're visible in the tooltip.
 	scale := 2.0
-	if size >= 24 {
+	if size >= tile {
 		scale = 1.5
 	}
 	icon := minui.NewIconWithScale(ac.Resource, ac.SpriteX, ac.SpriteY, size, size, scale)
@@ -2240,12 +2241,6 @@ func buildableTooltipIcon(key string, b construction.Buildable) *minui.Icon {
 	}
 	if h <= 0 {
 		h = config.Global().TileSizeH
-	}
-	if w <= 0 {
-		w = 24
-	}
-	if h <= 0 {
-		h = 24
 	}
 	v := def.Variants[0]
 	return minui.NewIconWithScale(def.Resource, v.SpriteX, v.SpriteY, w, h, 1.5)

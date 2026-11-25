@@ -89,7 +89,7 @@ func TestViewportSnapshot(t *testing.T) {
 // drives the tile size to 0, and repeated zoom-in never exceeds the max.
 func TestZoomClampsTileSize(t *testing.T) {
 	c := baseCamera()
-	c.TileW, c.TileH = 24, 24 // the game's base tile size
+	c.TileW, c.TileH = 32, 32 // the game's base tile size
 
 	for i := 0; i < 10; i++ {
 		c.ZoomAt(320, 176, false) // keep zooming out well past the bound
@@ -125,7 +125,7 @@ func TestZoomKeepsTileUnderCursor(t *testing.T) {
 		if in && c.TileW != wantTile {
 			t.Errorf("zoom in: TileW = %d, want %d", c.TileW, wantTile)
 		}
-		// 16 halves to 8, which the [MinTileSize=12] clamp floors to 12.
+		// 16 halves to 8, which the [MinTileSize=16] clamp holds at 16.
 		if !in && c.TileW != MinTileSize {
 			t.Errorf("zoom out: TileW = %d, want %d (clamped)", c.TileW, MinTileSize)
 		}

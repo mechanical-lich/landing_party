@@ -7,8 +7,8 @@
             "B": 255,
             "Bounces": true,
             "Resource": "scifi_entities",
-            "SpriteX": 240,
-            "SpriteY": 360
+            "SpriteX": 320,
+            "SpriteY": 480
         },
         "Description": {
             "Name": "<mutant>",
@@ -49,9 +49,9 @@
         },
         "EquipmentAppearance": {
             "Resource": "scifi_entities",
-            "SpriteSize": 24,
-            "BlockOriginX": 48,
-            "BlockOriginY": 360,
+            "SpriteSize": 32,
+            "BlockOriginX": 64,
+            "BlockOriginY": 480,
             "AnimationFrames": 2,
             "DefaultWeaponColumn": 0,
             "DefaultArmorRow": 0,
@@ -95,7 +95,7 @@
             "Bounces": true,
             "Resource": "scifi_entities",
             "SpriteX": 0,
-            "SpriteY": 360
+            "SpriteY": 480
         },
         "Description": {
             "Name": "<mutant>",

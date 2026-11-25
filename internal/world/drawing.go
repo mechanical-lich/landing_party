@@ -396,8 +396,8 @@ func drawSlot(screen *ebiten.Image, level *Level, tile *Tile, slot rllayered.Slo
 }
 
 // DrawRadiationOverlay draws a tinted checkerboard sprite over tiles with nonzero
-// Radiation. Two frames at (408,960) and (432,960) on the scifi_world sheet alternate
-// at ~2 Hz to give a shimmering hazard look without a solid color wash.
+// Radiation. Two frames at cells (4,40) and (5,40) on the scifi_world sheet
+// alternate at ~2 Hz to give a shimmering hazard look without a solid color wash.
 func DrawRadiationOverlay(level *Level, screen *ebiten.Image, cam view.Camera) {
 	cameraX, cameraY, cameraZ := cam.X, cam.Y, cam.Z
 	tileSizeW, tileSizeH := cam.TileW, cam.TileH
@@ -407,13 +407,13 @@ func DrawRadiationOverlay(level *Level, screen *ebiten.Image, cam view.Camera) {
 	if tex == nil {
 		return
 	}
-	const spriteSize = 24
+	spriteW, spriteH := cam.SpriteW, cam.SpriteH
 	frame := int(time.Now().UnixMilli()/500) % 2
-	fx := 96 + frame*spriteSize
-	src := tex.SubImage(image.Rect(fx, 960, fx+spriteSize, 960+spriteSize)).(*ebiten.Image)
+	fx, fy := (4+frame)*spriteW, 40*spriteH
+	src := tex.SubImage(image.Rect(fx, fy, fx+spriteW, fy+spriteH)).(*ebiten.Image)
 
-	scaleX := float64(tileSizeW) / spriteSize
-	scaleY := float64(tileSizeH) / spriteSize
+	scaleX := float64(tileSizeW) / float64(spriteW)
+	scaleY := float64(tileSizeH) / float64(spriteH)
 
 	op := &ebiten.DrawImageOptions{}
 	op.Blend = ebiten.BlendSourceOver

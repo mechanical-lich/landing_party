@@ -5,8 +5,8 @@
             "G": 255,
             "B": 255,
             "Resource": "fantasy_world",
-            "SpriteX": 1104,
-            "SpriteY": 72
+            "SpriteX": 1472,
+            "SpriteY": 96
         },
         "Choppable": {
             "Health": 1
@@ -28,8 +28,8 @@
             "G": 255,
             "B": 255,
             "Resource": "fantasy_world",
-            "SpriteX": 1176,
-            "SpriteY": 72
+            "SpriteX": 1568,
+            "SpriteY": 96
         },
         "Choppable": {
             "Health": 1
@@ -51,8 +51,8 @@
             "G": 255,
             "B": 255,
             "Resource": "fantasy_world",
-            "SpriteX": 1056,
-            "SpriteY": 72
+            "SpriteX": 1408,
+            "SpriteY": 96
         },
         "Choppable": {
             "Health": 1
@@ -74,8 +74,8 @@
             "G": 255,
             "B": 255,
             "Resource": "fantasy_world",
-            "SpriteX": 1080,
-            "SpriteY": 72
+            "SpriteX": 1440,
+            "SpriteY": 96
         },
         "Choppable": {
             "Health": 1
@@ -97,8 +97,8 @@
             "G": 255,
             "B": 255,
             "Resource": "fantasy_world",
-            "SpriteX": 1152,
-            "SpriteY": 72
+            "SpriteX": 1536,
+            "SpriteY": 96
         },
         "Choppable": {
             "Health": 1
@@ -120,8 +120,8 @@
             "G": 255,
             "B": 255,
             "Resource": "fantasy_world",
-            "SpriteX": 1032,
-            "SpriteY": 72
+            "SpriteX": 1376,
+            "SpriteY": 96
         },
         "Choppable": {
             "Health": 1
@@ -143,8 +143,8 @@
             "G": 255,
             "B": 255,
             "Resource": "fantasy_world",
-            "SpriteX": 1176,
-            "SpriteY": 48
+            "SpriteX": 1568,
+            "SpriteY": 64
         },
         "Choppable": {
             "Health": 1
@@ -166,8 +166,8 @@
             "G": 120,
             "B": 235,
             "Resource": "fantasy_world",
-            "SpriteX": 1104,
-            "SpriteY": 72
+            "SpriteX": 1472,
+            "SpriteY": 96
         },
         "Choppable": {
             "Health": 1

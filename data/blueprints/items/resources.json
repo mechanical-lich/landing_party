@@ -127,8 +127,8 @@
             "G": 255,
             "B": 255,
             "Resource": "scifi_entities",
-            "SpriteX": 336,
-            "SpriteY": 936
+            "SpriteX": 448,
+            "SpriteY": 1248
         },
         "Description": {
             "Name": "Ferrite",

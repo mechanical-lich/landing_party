@@ -25,7 +25,7 @@ A `TileDefinition` extends `rllayered.TileDefinition` with a `Space bool` flag. 
     "resource": "scifi_world",
     "variants": [
       { "variant": 0, "spriteX": 0,  "spriteY": 0 },
-      { "variant": 1, "spriteX": 24, "spriteY": 0 }
+      { "variant": 1, "spriteX": 32, "spriteY": 0 }
     ]
   }
 ]

@@ -8,8 +8,8 @@
             "B": 255,
             "Bounces": true,
             "Resource": "scifi_entities",
-            "SpriteX": 48,
-            "SpriteY": 936
+            "SpriteX": 64,
+            "SpriteY": 1248
         },
         "Description": {
             "Name": "WIRE PLACER",
@@ -55,8 +55,8 @@
             "B": 255,
             "Bounces": true,
             "Resource": "scifi_entities",
-            "SpriteX": 192,
-            "SpriteY": 936
+            "SpriteX": 256,
+            "SpriteY": 1248
         },
         "Description": {
             "Name": "ENFORCER",
@@ -105,7 +105,7 @@
             "Bounces": true,
             "Resource": "scifi_entities",
             "SpriteX": 0,
-            "SpriteY": 936
+            "SpriteY": 1248
         },
         "Description": {
             "Name": "RELAY DRONE",
@@ -152,8 +152,8 @@
             "B": 255,
             "Bounces": true,
             "Resource": "scifi_entities",
-            "SpriteX": 96,
-            "SpriteY": 936
+            "SpriteX": 128,
+            "SpriteY": 1248
         },
         "Description": {
             "Name": "SEEKER",
@@ -200,8 +200,8 @@
             "B": 255,
             "Bounces": true,
             "Resource": "scifi_entities",
-            "SpriteX": 288,
-            "SpriteY": 936
+            "SpriteX": 384,
+            "SpriteY": 1248
         },
         "Description": {
             "Name": "HARVESTER",
@@ -253,8 +253,8 @@
             "B": 255,
             "Bounces": true,
             "Resource": "scifi_entities",
-            "SpriteX": 240,
-            "SpriteY": 936
+            "SpriteX": 320,
+            "SpriteY": 1248
         },
         "Description": {
             "Name": "SENTINEL",
@@ -306,8 +306,8 @@
             "B": 255,
             "Bounces": true,
             "Resource": "scifi_entities",
-            "SpriteX": 216,
-            "SpriteY": 936
+            "SpriteX": 288,
+            "SpriteY": 1248
         },
         "Description": {
             "Name": "WARDEN",
@@ -352,8 +352,8 @@
             "G": 95,
             "B": 120,
             "Resource": "scifi_entities",
-            "SpriteX": 384,
-            "SpriteY": 936
+            "SpriteX": 512,
+            "SpriteY": 1248
         },
         "Description": {
             "Name": "DORMANT NODE",

@@ -608,7 +608,9 @@ func (v *viewer) drawPreview(screen, first, second *ebiten.Image) {
 			mlge_text.Draw(screen, label, 11, x, y+size*scale+4, colDim)
 		}
 	}
-	const big = 8
+	// The big previews fill a 160px square, leaving room for the 1x-3x row
+	// beside them, left of the lists.
+	big := max(1, 160/size)
 	put(first, 12, 60, big, "frame 1")
 	put(second, 12+size*big+12, 60, big, "frame 2 (made by the renderer)")
 
@@ -677,7 +679,7 @@ func main() {
 	}
 	m := paperdoll.Get()
 	if m == nil {
-		log.Fatalf("no manifest at %s; run from the project root, after go run ./cmd/gear-layers", paperdoll.ManifestPath)
+		log.Fatalf("no manifest at %s; run from the project root", paperdoll.ManifestPath)
 	}
 	for _, texture := range []string{m.Sheets.Bodies, m.Sheets.Heads, m.Sheets.Outfits, m.Sheets.Arms, m.Sheets.Items} {
 		if resource.Textures[texture] == nil {

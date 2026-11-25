@@ -6,8 +6,8 @@
             "B": 255,
             "Bounces": true,
             "Resource": "scifi_entities",
-            "SpriteX": 144,
-            "SpriteY": 744
+            "SpriteX": 192,
+            "SpriteY": 992
         },
         "Description": {
             "Name": "Wild Xeno Egg",
@@ -40,8 +40,8 @@
             "G": 255,
             "B": 255,
             "Resource": "scifi_entities",
-            "SpriteX": 240,
-            "SpriteY": 744
+            "SpriteX": 320,
+            "SpriteY": 992
         },
         "Description": {
             "Name": "Cracked Egg",
@@ -62,7 +62,7 @@
             "Bounces": true,
             "Resource": "scifi_entities",
             "SpriteX": 0,
-            "SpriteY": 696
+            "SpriteY": 928
         },
         "Description": {
             "Name": "Wild Xeno Hatchling",
@@ -103,8 +103,8 @@
             "B": 255,
             "Bounces": true,
             "Resource": "scifi_entities",
-            "SpriteX": 48,
-            "SpriteY": 696
+            "SpriteX": 64,
+            "SpriteY": 928
         },
         "Description": {
             "Name": "Wild Xeno",
@@ -144,8 +144,8 @@
             "B": 255,
             "Bounces": true,
             "Resource": "scifi_entities",
-            "SpriteX": 96,
-            "SpriteY": 696
+            "SpriteX": 128,
+            "SpriteY": 928
         },
         "Description": {
             "Name": "Wild Xeno Adult",
@@ -187,7 +187,7 @@
             "Bounces": true,
             "Resource": "scifi_entities",
             "SpriteX": 0,
-            "SpriteY": 768
+            "SpriteY": 1024
         },
         "Description": {
             "Name": "Wild Troid Egg",
@@ -220,8 +220,8 @@
             "G": 255,
             "B": 255,
             "Resource": "scifi_entities",
-            "SpriteX": 96,
-            "SpriteY": 768
+            "SpriteX": 128,
+            "SpriteY": 1024
         },
         "Description": {
             "Name": "Cracked Egg",
@@ -242,7 +242,7 @@
             "Bounces": true,
             "Resource": "scifi_entities",
             "SpriteX": 0,
-            "SpriteY": 720
+            "SpriteY": 960
         },
         "Description": {
             "Name": "Wild Troid Hatchling",
@@ -289,8 +289,8 @@
             "B": 255,
             "Bounces": true,
             "Resource": "scifi_entities",
-            "SpriteX": 48,
-            "SpriteY": 720
+            "SpriteX": 64,
+            "SpriteY": 960
         },
         "Description": {
             "Name": "Wild Troid",
@@ -336,8 +336,8 @@
             "B": 255,
             "Bounces": true,
             "Resource": "scifi_entities",
-            "SpriteX": 96,
-            "SpriteY": 720
+            "SpriteX": 128,
+            "SpriteY": 960
         },
         "Description": {
             "Name": "Wild Troid Adult",
@@ -383,8 +383,8 @@
             "G": 255,
             "B": 255,
             "Resource": "scifi_world",
-            "SpriteX": 384,
-            "SpriteY": 552
+            "SpriteX": 512,
+            "SpriteY": 736
         },
         "Description": {
             "Name": "Resin Spire",
@@ -423,8 +423,8 @@
             "B": 255,
             "Bounces": true,
             "Resource": "scifi_entities",
-            "SpriteX": 48,
-            "SpriteY": 696
+            "SpriteX": 64,
+            "SpriteY": 928
         },
         "Description": {
             "Name": "Xeno",
@@ -478,8 +478,8 @@
             "B": 255,
             "Bounces": true,
             "Resource": "scifi_entities",
-            "SpriteX": 48,
-            "SpriteY": 720
+            "SpriteX": 64,
+            "SpriteY": 960
         },
         "Description": {
             "Name": "Troid",
@@ -535,7 +535,7 @@
             "B": 255,
             "Resource": "scifi_entities",
             "SpriteX": 0,
-            "SpriteY": 744
+            "SpriteY": 992
         },
         "Description": {
             "Name": "Grey Egg",
@@ -574,8 +574,8 @@
             "G": 255,
             "B": 255,
             "Resource": "scifi_entities",
-            "SpriteX": 576,
-            "SpriteY": 744
+            "SpriteX": 768,
+            "SpriteY": 992
         },
         "Description": {
             "Name": "Brood Heart",
@@ -606,8 +606,8 @@
             "G": 255,
             "B": 255,
             "Resource": "scifi_entities",
-            "SpriteX": 624,
-            "SpriteY": 744
+            "SpriteX": 832,
+            "SpriteY": 992
         },
         "Description": {
             "Name": "Egg Cluster",
@@ -638,8 +638,8 @@
             "G": 255,
             "B": 255,
             "Resource": "scifi_entities",
-            "SpriteX": 720,
-            "SpriteY": 768
+            "SpriteX": 960,
+            "SpriteY": 1024
         },
         "Description": {
             "Name": "Evolution Chamber",

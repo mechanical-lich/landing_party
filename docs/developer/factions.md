@@ -1659,7 +1659,7 @@ nodes, two defence pylons; `signal`). Each stage's `mix` is by type (below).
 A locked type's share goes to its `fallback` (fighters to the enforcer,
 workers to the wire placer), so with nothing unlocked a node is Phase E's
 0.75 / 0.25 and a hub 0.6 / 0.4. **Tiers**: the doctrine's `tiers` (`steel`,
-`bronze`: `sprite_dy` 24, health ×1.5, str ×1.25). A unit is printed bronze
+`bronze`: `sprite_dy` 32, health ×1.5, str ×1.25). A unit is printed bronze
 once its type's bronze entry is known (`Doctrine.TierOfType`, from the
 tree's `assimilate.tier`), **at spawn only** (`Kin.Tier`; steel units stay
 steel), so a mixed army shows how recently the autonz assimilated. Wild

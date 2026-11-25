@@ -370,7 +370,7 @@ func TestHoodBringsItsCloak(t *testing.T) {
 	uniform.Head = "ranger"
 	hooded := m.Compose(sheets, uniform)
 	below := 0
-	for y := 15; y < m.CellSize; y++ {
+	for y := m.CellSize * 5 / 8; y < m.CellSize; y++ { // below the shoulders
 		for x := 0; x < m.CellSize; x++ {
 			if bare.At(x, y) != hooded.At(x, y) {
 				below++

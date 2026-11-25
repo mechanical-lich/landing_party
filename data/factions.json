@@ -137,19 +137,19 @@
         "scout":    { "morph": "flier",   "sprite_dx": 0,   "name": "Scout",    "seen_name": "Troid",
                       "cost": 2, "hatch_turns": 16, "health": 10, "str": 6,  "dex": 18, "ac": 8,  "attack": "1d4", "initiative": 6,
                       "role": "scout", "tasks": [] },
-        "warrior":  { "morph": "crawler", "sprite_dx": 144, "name": "Warrior",  "seen_name": "Red Xeno",
+        "warrior":  { "morph": "crawler", "sprite_dx": 192, "name": "Warrior",  "seen_name": "Red Xeno",
                       "unlock": "hive_warrior_brood", "cost": 4, "hatch_turns": 24,
                       "health": 32, "str": 16, "dex": 12, "ac": 12, "attack": "2d6", "initiative": 12,
                       "role": "guard", "tasks": ["attack"] },
-        "hunter":   { "morph": "flier",   "sprite_dx": 144, "name": "Hunter",   "seen_name": "Orange Troid",
+        "hunter":   { "morph": "flier",   "sprite_dx": 192, "name": "Hunter",   "seen_name": "Orange Troid",
                       "unlock": "hive_hunter_brood", "cost": 5, "hatch_turns": 24,
                       "health": 24, "str": 14, "dex": 16, "ac": 10, "attack": "1d8", "initiative": 8,
                       "role": "hunter", "tasks": ["attack"] },
-        "burrower": { "morph": "crawler", "sprite_dx": 288, "name": "Burrower", "seen_name": "Purple Xeno",
+        "burrower": { "morph": "crawler", "sprite_dx": 384, "name": "Burrower", "seen_name": "Purple Xeno",
                       "unlock": "hive_burrower_brood", "cost": 5, "hatch_turns": 30,
                       "health": 24, "str": 14, "dex": 10, "ac": 14, "attack": "1d8", "initiative": 14,
                       "role": "digger", "tasks": ["mine", "dig", "haul", "attack"] },
-        "spitter":  { "morph": "flier",   "sprite_dx": 288, "name": "Spitter",  "seen_name": "Green Troid",
+        "spitter":  { "morph": "flier",   "sprite_dx": 384, "name": "Spitter",  "seen_name": "Green Troid",
                       "unlock": "hive_spitter_brood", "cost": 6, "hatch_turns": 30,
                       "health": 18, "str": 10, "dex": 14, "ac": 8,  "attack": "1d4", "initiative": 10,
                       "equip": ["spit_gland"], "role": "spitter", "tasks": ["attack"] }
@@ -509,7 +509,7 @@
       "economy_types": ["wire_placer", "relay_drone"],
       "tiers": [
         { "id": "steel" },
-        { "id": "bronze", "sprite_dy": 24, "health": 1.5, "str": 1.25 }
+        { "id": "bronze", "sprite_dy": 32, "health": 1.5, "str": 1.25 }
       ],
       "stages": [
         { "pop": 0, "name": "node", "stamp": "autonz_node", "w": 9, "h": 9,

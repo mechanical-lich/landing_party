@@ -5,8 +5,8 @@
             "G": 255,
             "B": 255,
             "Resource": "scifi_world",
-            "SpriteX": 672,
-            "SpriteY": 432
+            "SpriteX": 896,
+            "SpriteY": 576
         },
         "Bed": {},
         "Description": {
@@ -25,8 +25,8 @@
             "G": 255,
             "B": 255,
             "Resource": "scifi_world",
-            "SpriteX": 576,
-            "SpriteY": 48
+            "SpriteX": 768,
+            "SpriteY": 64
         },
         "Description": {
             "Name": "Research Lab",
@@ -44,8 +44,8 @@
             "B": 255,
             "Bounces": false,
             "Resource": "scifi_world",
-            "SpriteX": 624,
-            "SpriteY": 504
+            "SpriteX": 832,
+            "SpriteY": 672
         },
         "Description": {
             "Name": "Storage Locker",
@@ -63,8 +63,8 @@
             "B": 255,
             "Bounces": false,
             "Resource": "scifi_world",
-            "SpriteX": 624,
-            "SpriteY": 504
+            "SpriteX": 832,
+            "SpriteY": 672
         },
         "Description": {
             "Name": "Teleporter Storage",
@@ -82,8 +82,8 @@
             "B": 150,
             "Bounces": false,
             "Resource": "scifi_world",
-            "SpriteX": 624,
-            "SpriteY": 504
+            "SpriteX": 832,
+            "SpriteY": 672
         },
         "Description": {
             "Name": "Mineral Bin",
@@ -107,8 +107,8 @@
             "B": 180,
             "Bounces": false,
             "Resource": "scifi_world",
-            "SpriteX": 624,
-            "SpriteY": 504
+            "SpriteX": 832,
+            "SpriteY": 672
         },
         "Description": {
             "Name": "Fuel Tank",
@@ -130,8 +130,8 @@
             "B": 174,
             "Bounces": false,
             "Resource": "scifi_world",
-            "SpriteX": 624,
-            "SpriteY": 504
+            "SpriteX": 832,
+            "SpriteY": 672
         },
         "Description": {
             "Name": "Bio Silo",
@@ -154,8 +154,8 @@
             "B": 80,
             "Bounces": false,
             "Resource": "scifi_world",
-            "SpriteX": 624,
-            "SpriteY": 504
+            "SpriteX": 832,
+            "SpriteY": 672
         },
         "Description": {
             "Name": "Hazmat Vault",
@@ -176,8 +176,8 @@
             "B": 180,
             "Bounces": true,
             "Resource": "fantasy_world",
-            "SpriteX": 960,
-            "SpriteY": 24
+            "SpriteX": 1280,
+            "SpriteY": 32
         },
         "Choppable": {
             "Health": 1
@@ -203,8 +203,8 @@
             "B": 255,
             "Bounces": true,
             "Resource": "fantasy_world",
-            "SpriteX": 960,
-            "SpriteY": 24
+            "SpriteX": 1280,
+            "SpriteY": 32
         },
         "Description": {
             "Name": "Station Light",
@@ -232,8 +232,8 @@
             "B": 100,
             "Bounces": false,
             "Resource": "scifi_world",
-            "SpriteX": 696,
-            "SpriteY": 24
+            "SpriteX": 928,
+            "SpriteY": 32
         },
         "Description": {
             "Name": "Main Generator (dead)",
@@ -253,8 +253,8 @@
             "B": 200,
             "Bounces": true,
             "Resource": "scifi_world",
-            "SpriteX": 696,
-            "SpriteY": 24
+            "SpriteX": 928,
+            "SpriteY": 32
         },
         "Description": {
             "Name": "Main Generator",
@@ -279,8 +279,8 @@
             "B": 255,
             "Bounces": false,
             "Resource": "scifi_world",
-            "SpriteX": 576,
-            "SpriteY": 48
+            "SpriteX": 768,
+            "SpriteY": 64
         },
         "Description": {
             "Name": "Station Console",
@@ -296,8 +296,8 @@
             "B": 255,
             "Bounces": false,
             "Resource": "scifi_entities",
-            "SpriteX": 720,
-            "SpriteY": 744
+            "SpriteX": 960,
+            "SpriteY": 992
         },
         "Description": {
             "Name": "Biomass Pool",

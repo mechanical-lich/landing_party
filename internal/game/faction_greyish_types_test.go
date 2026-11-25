@@ -18,11 +18,11 @@ import (
 	"github.com/mechanical-lich/mlge/ecs"
 )
 
-// greyTypeX is each greyish type's block on scifi_entities, row 408
-// (greyish_plan.md, "The art available").
+// greyTypeX is each greyish type's block on scifi_entities, row 544
+// (greyish_plan.md, "The art available", in 24px cells there).
 var greyTypeX = map[string]int{
-	"grey_worker": 0, "grey_technician": 96, "grey_soldier": 192, "grey_heavy": 336,
-	"grey_skimmer": 480, "grey_lancer": 624,
+	"grey_worker": 0, "grey_technician": 128, "grey_soldier": 256, "grey_heavy": 448,
+	"grey_skimmer": 640, "grey_lancer": 832,
 }
 
 func greyishDoctrineT(t *testing.T) *campaign.Doctrine {
@@ -91,8 +91,8 @@ func TestGreyishTypesSpawn(t *testing.T) {
 				t.Errorf("%s spawns armed: printed bodies wait for the armory", typ)
 			}
 		}
-		if sx, sy := ea.ResolveSprite(e, false); sx != x+col*48 || sy != 408 {
-			t.Errorf("%s: drawn at (%d,%d), want (%d,408)", typ, sx, sy, x+col*48)
+		if sx, sy := ea.ResolveSprite(e, false); sx != x+col*64 || sy != 544 {
+			t.Errorf("%s: drawn at (%d,%d), want (%d,544)", typ, sx, sy, x+col*64)
 		}
 		sk, _ := e.GetComponent(components.Skills).(*components.SkillsComponent)
 		flies := sk != nil && sk.Has("flying")
@@ -106,8 +106,8 @@ func TestGreyishTypesSpawn(t *testing.T) {
 			}
 			inv.AddItem(rifle)
 			inv.EquipAllBest()
-			if sx, _ := ea.ResolveSprite(e, false); sx != x+48 {
-				t.Errorf("a soldier with a beam rifle is drawn at x %d, want the gun column %d", sx, x+48)
+			if sx, _ := ea.ResolveSprite(e, false); sx != x+64 {
+				t.Errorf("a soldier with a beam rifle is drawn at x %d, want the gun column %d", sx, x+64)
 			}
 		}
 	}
@@ -129,17 +129,17 @@ func TestGreyishSheetCells(t *testing.T) {
 	for typ, x := range greyTypeX {
 		for c := 0; c < cols[typ]; c++ {
 			for fr := 0; fr < 2; fr++ {
-				cx := x + c*48 + fr*24
+				cx := x + c*64 + fr*32
 				n := 0
-				for dy := 0; dy < 24; dy++ {
-					for dx := 0; dx < 24; dx++ {
-						if _, _, _, a := im.At(cx+dx, 408+dy).RGBA(); a > 0 {
+				for dy := 0; dy < 32; dy++ {
+					for dx := 0; dx < 32; dx++ {
+						if _, _, _, a := im.At(cx+dx, 544+dy).RGBA(); a > 0 {
 							n++
 						}
 					}
 				}
 				if n < 20 {
-					t.Errorf("%s column %d frame %d at (%d,408): %d pixels", typ, c, fr, cx, n)
+					t.Errorf("%s column %d frame %d at (%d,544): %d pixels", typ, c, fr, cx, n)
 				}
 			}
 		}

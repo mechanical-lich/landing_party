@@ -201,9 +201,9 @@ An alternative to `Appearance` for entities whose sprite changes based on equipp
 ```json
 "EquipmentAppearance": {
     "Resource": "scifi_entities",
-    "SpriteSize": 24,
+    "SpriteSize": 32,
     "BlockOriginX": 0,
-    "BlockOriginY": 192,
+    "BlockOriginY": 256,
     "AnimationFrames": 2,
     "DefaultWeaponColumn": 0,
     "DefaultArmorRow": 0,

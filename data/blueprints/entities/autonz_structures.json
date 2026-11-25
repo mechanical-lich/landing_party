@@ -5,8 +5,8 @@
             "G": 255,
             "B": 255,
             "Resource": "scifi_entities",
-            "SpriteX": 384,
-            "SpriteY": 936
+            "SpriteX": 512,
+            "SpriteY": 1248
         },
         "Description": {
             "Name": "Signal Core",
@@ -37,8 +37,8 @@
             "G": 170,
             "B": 255,
             "Resource": "scifi_world",
-            "SpriteX": 576,
-            "SpriteY": 48
+            "SpriteX": 768,
+            "SpriteY": 64
         },
         "Description": {
             "Name": "Cogitator",
@@ -72,8 +72,8 @@
             "G": 190,
             "B": 255,
             "Resource": "scifi_world",
-            "SpriteX": 696,
-            "SpriteY": 24
+            "SpriteX": 928,
+            "SpriteY": 32
         },
         "Description": {
             "Name": "Converter Node",
@@ -108,8 +108,8 @@
             "G": 110,
             "B": 100,
             "Resource": "scifi_world",
-            "SpriteX": 696,
-            "SpriteY": 24
+            "SpriteX": 928,
+            "SpriteY": 32
         },
         "Description": {
             "Name": "Defence Pylon",
@@ -140,8 +140,8 @@
             "G": 255,
             "B": 170,
             "Resource": "scifi_world",
-            "SpriteX": 720,
-            "SpriteY": 24
+            "SpriteX": 960,
+            "SpriteY": 32
         },
         "Description": {
             "Name": "Relay Pylon",

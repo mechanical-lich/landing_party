@@ -7,8 +7,8 @@
         "variants": [
             {
                 "variant": 0,
-                "spriteX": 24,
-                "spriteY": 648
+                "spriteX": 32,
+                "spriteY": 864
             }
         ],
         "resource": "scifi_world",
@@ -22,8 +22,8 @@
         "variants": [
             {
                 "variant": 0,
-                "spriteX": 24,
-                "spriteY": 624
+                "spriteX": 32,
+                "spriteY": 832
             }
         ],
         "resource": "scifi_world",
@@ -37,8 +37,8 @@
         "variants": [
             {
                 "variant": 0,
-                "spriteX": 24,
-                "spriteY": 648
+                "spriteX": 32,
+                "spriteY": 864
             }
         ],
         "resource": "scifi_world",

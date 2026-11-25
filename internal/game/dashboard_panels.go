@@ -503,7 +503,7 @@ func (p *encyclopediaPanel) Draw(screen *ebiten.Image) {
 	if ac := factory.GetAppearance(bp); ac != nil && ac.Resource != "" {
 		size := ac.SpriteSize
 		if size <= 0 {
-			size = 24
+			size = config.Global().SpriteSizeW
 		}
 		scale := float64(portraitPx) / float64(size)
 		icon := minui.NewIconWithScale(ac.Resource, ac.SpriteX, ac.SpriteY, size, size, scale)

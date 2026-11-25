@@ -5,18 +5,18 @@
             "G": 255,
             "B": 255,
             "Resource": "scifi_world",
-            "SpriteX": 528,
-            "SpriteY": 48
+            "SpriteX": 704,
+            "SpriteY": 64
         },
         "Description": {
             "Name": "Airlock",
             "Faction": ""
         },
         "Door": {
-            "ClosedSpriteX": 480,
-            "ClosedSpriteY": 504,
-            "OpenedSpriteX": 504,
-            "OpenedSpriteY": 48,
+            "ClosedSpriteX": 640,
+            "ClosedSpriteY": 672,
+            "OpenedSpriteX": 672,
+            "OpenedSpriteY": 64,
             "OwnedBy": "",
             "AllowedFactions": []
         },
@@ -28,18 +28,18 @@
             "G": 255,
             "B": 255,
             "Resource": "scifi_world",
-            "SpriteX": 432,
-            "SpriteY": 336
+            "SpriteX": 576,
+            "SpriteY": 448
         },
         "Description": {
             "Name": "Blast Door",
             "Faction": ""
         },
         "Door": {
-            "ClosedSpriteX": 480,
-            "ClosedSpriteY": 528,
-            "OpenedSpriteX": 504,
-            "OpenedSpriteY": 528,
+            "ClosedSpriteX": 640,
+            "ClosedSpriteY": 704,
+            "OpenedSpriteX": 672,
+            "OpenedSpriteY": 704,
             "OwnedBy": "",
             "AllowedFactions": []
         },

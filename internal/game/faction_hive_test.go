@@ -88,7 +88,7 @@ func TestSettledEggGrowsAWorker(t *testing.T) {
 	hp := a.GetComponent(rlcomponents.Health).(*rlcomponents.HealthComponent)
 	ap := a.GetComponent(components.Appearance).(*components.AppearanceComponent)
 	k := components.KinOf(a)
-	if wc.Role != "guard" || len(wc.AllowedTasks) != 1 || hp.MaxHealth != w.Health || ap.SpriteX != 48+144 || k.Type != "warrior" || k.Presence != "fp1" {
+	if wc.Role != "guard" || len(wc.AllowedTasks) != 1 || hp.MaxHealth != w.Health || ap.SpriteX != 64+192 || k.Type != "warrior" || k.Presence != "fp1" {
 		t.Errorf("adult: role %s tasks %v hp %d sprite %d kin %+v", wc.Role, wc.AllowedTasks, hp.MaxHealth, ap.SpriteX, k)
 	}
 	if n := a.GetComponent(rlcomponents.Description).(*rlcomponents.DescriptionComponent).Name; n != "Red Xeno" {
@@ -184,12 +184,12 @@ func TestHiveUpgrades(t *testing.T) {
 		hp := e.GetComponent(rlcomponents.Health).(*rlcomponents.HealthComponent).MaxHealth
 		str := e.GetComponent(rlcomponents.Stats).(*rlcomponents.StatsComponent).Str
 		x := e.GetComponent(components.Appearance).(*components.AppearanceComponent).SpriteX
-		if hp != 50 || str != 19 || x != 96+144 {
-			t.Errorf("%s warrior: hp %d (want 32 x 1.5625 = 50), str %d (want 19), sprite x %d (want the red stage-3 frame 240)", name, hp, str, x)
+		if hp != 50 || str != 19 || x != 128+192 {
+			t.Errorf("%s warrior: hp %d (want 32 x 1.5625 = 50), str %d (want 19), sprite x %d (want the red stage-3 frame 320)", name, hp, str, x)
 		}
 	}
 	drone := spawnHiveAdult(t, lvl, "xeno_crew", "drone", 6)
-	if x := drone.GetComponent(components.Appearance).(*components.AppearanceComponent).SpriteX; x != 48 {
+	if x := drone.GetComponent(components.Appearance).(*components.AppearanceComponent).SpriteX; x != 64 {
 		t.Errorf("a drone took the warrior's evolution: sprite %d", x)
 	}
 	st.UnlockTech("hive_drone_vigour")

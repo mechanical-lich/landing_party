@@ -6,17 +6,17 @@
             {
                 "variant": 0,
                 "spriteX": 0,
-                "spriteY": 672
+                "spriteY": 896
             },
             {
                 "variant": 1,
-                "spriteX": 24,
-                "spriteY": 672
+                "spriteX": 32,
+                "spriteY": 896
             },
             {
                 "variant": 2,
-                "spriteX": 48,
-                "spriteY": 672
+                "spriteX": 64,
+                "spriteY": 896
             }
         ],
         "resource": "scifi_world"
@@ -27,28 +27,28 @@
         "variants": [
             {
                 "variant": 0,
-                "spriteX": 672,
-                "spriteY": 696
+                "spriteX": 896,
+                "spriteY": 928
             },
             {
                 "variant": 1,
-                "spriteX": 696,
-                "spriteY": 696
+                "spriteX": 928,
+                "spriteY": 928
             },
             {
                 "variant": 2,
-                "spriteX": 672,
-                "spriteY": 696
+                "spriteX": 896,
+                "spriteY": 928
             },
             {
                 "variant": 3,
-                "spriteX": 696,
-                "spriteY": 744
+                "spriteX": 928,
+                "spriteY": 992
             },
             {
                 "variant": 4,
-                "spriteX": 672,
-                "spriteY": 744
+                "spriteX": 896,
+                "spriteY": 992
             }
         ],
         "resource": "fantasy_world"
@@ -62,82 +62,82 @@
             {
                 "variant": 0,
                 "spriteX": 0,
-                "spriteY": 360
+                "spriteY": 480
             },
             {
                 "variant": 1,
-                "spriteX": 360,
-                "spriteY": 360
+                "spriteX": 480,
+                "spriteY": 480
             },
             {
                 "variant": 2,
-                "spriteX": 312,
-                "spriteY": 360
+                "spriteX": 416,
+                "spriteY": 480
             },
             {
                 "variant": 3,
-                "spriteX": 336,
-                "spriteY": 360
+                "spriteX": 448,
+                "spriteY": 480
             },
             {
                 "variant": 4,
-                "spriteX": 288,
-                "spriteY": 360
+                "spriteX": 384,
+                "spriteY": 480
             },
             {
                 "variant": 5,
-                "spriteX": 456,
-                "spriteY": 360
+                "spriteX": 608,
+                "spriteY": 480
             },
             {
                 "variant": 6,
-                "spriteX": 408,
-                "spriteY": 360
+                "spriteX": 544,
+                "spriteY": 480
             },
             {
                 "variant": 7,
-                "spriteX": 528,
-                "spriteY": 360
+                "spriteX": 704,
+                "spriteY": 480
             },
             {
                 "variant": 8,
-                "spriteX": 240,
-                "spriteY": 360
+                "spriteX": 320,
+                "spriteY": 480
             },
             {
                 "variant": 9,
-                "spriteX": 432,
-                "spriteY": 360
+                "spriteX": 576,
+                "spriteY": 480
             },
             {
                 "variant": 10,
-                "spriteX": 384,
-                "spriteY": 360
+                "spriteX": 512,
+                "spriteY": 480
             },
             {
                 "variant": 11,
-                "spriteX": 552,
-                "spriteY": 360
+                "spriteX": 736,
+                "spriteY": 480
             },
             {
                 "variant": 12,
-                "spriteX": 264,
-                "spriteY": 360
+                "spriteX": 352,
+                "spriteY": 480
             },
             {
                 "variant": 13,
-                "spriteX": 576,
-                "spriteY": 360
+                "spriteX": 768,
+                "spriteY": 480
             },
             {
                 "variant": 14,
-                "spriteX": 504,
-                "spriteY": 360
+                "spriteX": 672,
+                "spriteY": 480
             },
             {
                 "variant": 15,
-                "spriteX": 480,
-                "spriteY": 360
+                "spriteX": 640,
+                "spriteY": 480
             }
         ],
         "resource": "fantasy_world"
@@ -152,133 +152,133 @@
         "variants": [
             {
                 "variant": 0,
-                "spriteX": 72,
-                "spriteY": 72
+                "spriteX": 96,
+                "spriteY": 96
             },
             {
                 "variant": 1,
-                "spriteX": 72,
-                "spriteY": 48
+                "spriteX": 96,
+                "spriteY": 64
             },
             {
                 "variant": 2,
-                "spriteX": 72,
+                "spriteX": 96,
                 "spriteY": 0
             },
             {
                 "variant": 3,
-                "spriteX": 72,
-                "spriteY": 24
+                "spriteX": 96,
+                "spriteY": 32
             },
             {
                 "variant": 4,
-                "spriteX": 48,
-                "spriteY": 72
+                "spriteX": 64,
+                "spriteY": 96
             },
             {
                 "variant": 5,
-                "spriteX": 168,
-                "spriteY": 72
+                "spriteX": 224,
+                "spriteY": 96
             },
             {
                 "variant": 6,
-                "spriteX": 168,
+                "spriteX": 224,
                 "spriteY": 0
             },
             {
                 "variant": 7,
-                "spriteX": 168,
-                "spriteY": 96
+                "spriteX": 224,
+                "spriteY": 128
             },
             {
                 "variant": 8,
                 "spriteX": 0,
-                "spriteY": 72
+                "spriteY": 96
             },
             {
                 "variant": 9,
-                "spriteX": 96,
-                "spriteY": 72
+                "spriteX": 128,
+                "spriteY": 96
             },
             {
                 "variant": 10,
-                "spriteX": 96,
+                "spriteX": 128,
                 "spriteY": 0
             },
             {
                 "variant": 11,
-                "spriteX": 96,
-                "spriteY": 96
+                "spriteX": 128,
+                "spriteY": 128
             },
             {
                 "variant": 12,
-                "spriteX": 24,
-                "spriteY": 72
+                "spriteX": 32,
+                "spriteY": 96
             },
             {
                 "variant": 13,
-                "spriteX": 192,
-                "spriteY": 72
+                "spriteX": 256,
+                "spriteY": 96
             },
             {
                 "variant": 14,
-                "spriteX": 192,
+                "spriteX": 256,
                 "spriteY": 0
             },
             {
                 "variant": 15,
-                "spriteX": 192,
-                "spriteY": 96
+                "spriteX": 256,
+                "spriteY": 128
             },
             {
                 "variant": 25,
                 "spriteX": 0,
-                "spriteY": 48
+                "spriteY": 64
             },
             {
                 "variant": 27,
-                "spriteX": 96,
-                "spriteY": 24
+                "spriteX": 128,
+                "spriteY": 32
             },
             {
                 "variant": 29,
-                "spriteX": 144,
-                "spriteY": 72
+                "spriteX": 192,
+                "spriteY": 96
             },
             {
                 "variant": 31,
-                "spriteX": 216,
-                "spriteY": 72
+                "spriteX": 288,
+                "spriteY": 96
             },
             {
                 "variant": 37,
-                "spriteX": 48,
-                "spriteY": 48
+                "spriteX": 64,
+                "spriteY": 64
             },
             {
                 "variant": 39,
-                "spriteX": 168,
-                "spriteY": 24
+                "spriteX": 224,
+                "spriteY": 32
             },
             {
                 "variant": 45,
-                "spriteX": 120,
-                "spriteY": 72
+                "spriteX": 160,
+                "spriteY": 96
             },
             {
                 "variant": 47,
-                "spriteX": 240,
-                "spriteY": 72
+                "spriteX": 320,
+                "spriteY": 96
             },
             {
                 "variant": 61,
-                "spriteX": 24,
-                "spriteY": 48
+                "spriteX": 32,
+                "spriteY": 64
             },
             {
                 "variant": 63,
-                "spriteX": 192,
-                "spriteY": 24
+                "spriteX": 256,
+                "spriteY": 32
             },
             {
                 "variant": 74,
@@ -287,103 +287,103 @@
             },
             {
                 "variant": 75,
-                "spriteX": 96,
-                "spriteY": 48
+                "spriteX": 128,
+                "spriteY": 64
             },
             {
                 "variant": 78,
-                "spriteX": 144,
+                "spriteX": 192,
                 "spriteY": 0
             },
             {
                 "variant": 79,
-                "spriteX": 216,
-                "spriteY": 48
+                "spriteX": 288,
+                "spriteY": 64
             },
             {
                 "variant": 91,
                 "spriteX": 0,
-                "spriteY": 24
+                "spriteY": 32
             },
             {
                 "variant": 95,
-                "spriteX": 144,
-                "spriteY": 96
+                "spriteX": 192,
+                "spriteY": 128
             },
             {
                 "variant": 111,
-                "spriteX": 216,
+                "spriteX": 288,
                 "spriteY": 0
             },
             {
                 "variant": 127,
-                "spriteX": 144,
-                "spriteY": 24
+                "spriteX": 192,
+                "spriteY": 32
             },
             {
                 "variant": 134,
-                "spriteX": 48,
+                "spriteX": 64,
                 "spriteY": 0
             },
             {
                 "variant": 135,
-                "spriteX": 168,
-                "spriteY": 48
+                "spriteX": 224,
+                "spriteY": 64
             },
             {
                 "variant": 142,
-                "spriteX": 120,
+                "spriteX": 160,
                 "spriteY": 0
             },
             {
                 "variant": 143,
-                "spriteX": 240,
-                "spriteY": 48
+                "spriteX": 320,
+                "spriteY": 64
             },
             {
                 "variant": 159,
-                "spriteX": 216,
-                "spriteY": 24
+                "spriteX": 288,
+                "spriteY": 32
             },
             {
                 "variant": 167,
-                "spriteX": 48,
-                "spriteY": 24
+                "spriteX": 64,
+                "spriteY": 32
             },
             {
                 "variant": 175,
-                "spriteX": 120,
-                "spriteY": 96
+                "spriteX": 160,
+                "spriteY": 128
             },
             {
                 "variant": 191,
-                "spriteX": 120,
-                "spriteY": 24
+                "spriteX": 160,
+                "spriteY": 32
             },
             {
                 "variant": 206,
-                "spriteX": 24,
+                "spriteX": 32,
                 "spriteY": 0
             },
             {
                 "variant": 207,
-                "spriteX": 192,
-                "spriteY": 48
+                "spriteX": 256,
+                "spriteY": 64
             },
             {
                 "variant": 223,
-                "spriteX": 144,
-                "spriteY": 48
+                "spriteX": 192,
+                "spriteY": 64
             },
             {
                 "variant": 239,
-                "spriteX": 120,
-                "spriteY": 48
+                "spriteX": 160,
+                "spriteY": 64
             },
             {
                 "variant": 255,
-                "spriteX": 24,
-                "spriteY": 24
+                "spriteX": 32,
+                "spriteY": 32
             }
         ],
         "resource": "rock_blob47"
@@ -394,23 +394,23 @@
         "variants": [
             {
                 "variant": 0,
-                "spriteX": 72,
-                "spriteY": 360
+                "spriteX": 96,
+                "spriteY": 480
             },
             {
                 "variant": 1,
-                "spriteX": 96,
-                "spriteY": 360
+                "spriteX": 128,
+                "spriteY": 480
             },
             {
                 "variant": 2,
-                "spriteX": 120,
-                "spriteY": 360
+                "spriteX": 160,
+                "spriteY": 480
             },
             {
                 "variant": 3,
-                "spriteX": 144,
-                "spriteY": 360
+                "spriteX": 192,
+                "spriteY": 480
             }
         ],
         "resource": "fantasy_world"
@@ -423,7 +423,7 @@
             {
                 "variant": 0,
                 "spriteX": 0,
-                "spriteY": 48
+                "spriteY": 64
             }
         ],
         "resource": "fantasy_world"
@@ -434,13 +434,13 @@
         "variants": [
             {
                 "variant": 0,
-                "spriteX": 672,
-                "spriteY": 600
+                "spriteX": 896,
+                "spriteY": 800
             },
             {
                 "variant": 1,
-                "spriteX": 696,
-                "spriteY": 600
+                "spriteX": 928,
+                "spriteY": 800
             }
         ],
         "resource": "fantasy_world"
@@ -454,133 +454,133 @@
         "variants": [
             {
                 "variant": 0,
-                "spriteX": 72,
-                "spriteY": 72
+                "spriteX": 96,
+                "spriteY": 96
             },
             {
                 "variant": 1,
-                "spriteX": 72,
-                "spriteY": 48
+                "spriteX": 96,
+                "spriteY": 64
             },
             {
                 "variant": 2,
-                "spriteX": 72,
+                "spriteX": 96,
                 "spriteY": 0
             },
             {
                 "variant": 3,
-                "spriteX": 72,
-                "spriteY": 24
+                "spriteX": 96,
+                "spriteY": 32
             },
             {
                 "variant": 4,
-                "spriteX": 48,
-                "spriteY": 72
+                "spriteX": 64,
+                "spriteY": 96
             },
             {
                 "variant": 5,
-                "spriteX": 168,
-                "spriteY": 72
+                "spriteX": 224,
+                "spriteY": 96
             },
             {
                 "variant": 6,
-                "spriteX": 168,
+                "spriteX": 224,
                 "spriteY": 0
             },
             {
                 "variant": 7,
-                "spriteX": 168,
-                "spriteY": 96
+                "spriteX": 224,
+                "spriteY": 128
             },
             {
                 "variant": 8,
                 "spriteX": 0,
-                "spriteY": 72
+                "spriteY": 96
             },
             {
                 "variant": 9,
-                "spriteX": 96,
-                "spriteY": 72
+                "spriteX": 128,
+                "spriteY": 96
             },
             {
                 "variant": 10,
-                "spriteX": 96,
+                "spriteX": 128,
                 "spriteY": 0
             },
             {
                 "variant": 11,
-                "spriteX": 96,
-                "spriteY": 96
+                "spriteX": 128,
+                "spriteY": 128
             },
             {
                 "variant": 12,
-                "spriteX": 24,
-                "spriteY": 72
+                "spriteX": 32,
+                "spriteY": 96
             },
             {
                 "variant": 13,
-                "spriteX": 192,
-                "spriteY": 72
+                "spriteX": 256,
+                "spriteY": 96
             },
             {
                 "variant": 14,
-                "spriteX": 192,
+                "spriteX": 256,
                 "spriteY": 0
             },
             {
                 "variant": 15,
-                "spriteX": 192,
-                "spriteY": 96
+                "spriteX": 256,
+                "spriteY": 128
             },
             {
                 "variant": 25,
                 "spriteX": 0,
-                "spriteY": 48
+                "spriteY": 64
             },
             {
                 "variant": 27,
-                "spriteX": 96,
-                "spriteY": 24
+                "spriteX": 128,
+                "spriteY": 32
             },
             {
                 "variant": 29,
-                "spriteX": 144,
-                "spriteY": 72
+                "spriteX": 192,
+                "spriteY": 96
             },
             {
                 "variant": 31,
-                "spriteX": 216,
-                "spriteY": 72
+                "spriteX": 288,
+                "spriteY": 96
             },
             {
                 "variant": 37,
-                "spriteX": 48,
-                "spriteY": 48
+                "spriteX": 64,
+                "spriteY": 64
             },
             {
                 "variant": 39,
-                "spriteX": 168,
-                "spriteY": 24
+                "spriteX": 224,
+                "spriteY": 32
             },
             {
                 "variant": 45,
-                "spriteX": 120,
-                "spriteY": 72
+                "spriteX": 160,
+                "spriteY": 96
             },
             {
                 "variant": 47,
-                "spriteX": 240,
-                "spriteY": 72
+                "spriteX": 320,
+                "spriteY": 96
             },
             {
                 "variant": 61,
-                "spriteX": 24,
-                "spriteY": 48
+                "spriteX": 32,
+                "spriteY": 64
             },
             {
                 "variant": 63,
-                "spriteX": 192,
-                "spriteY": 24
+                "spriteX": 256,
+                "spriteY": 32
             },
             {
                 "variant": 74,
@@ -589,103 +589,103 @@
             },
             {
                 "variant": 75,
-                "spriteX": 96,
-                "spriteY": 48
+                "spriteX": 128,
+                "spriteY": 64
             },
             {
                 "variant": 78,
-                "spriteX": 144,
+                "spriteX": 192,
                 "spriteY": 0
             },
             {
                 "variant": 79,
-                "spriteX": 216,
-                "spriteY": 48
+                "spriteX": 288,
+                "spriteY": 64
             },
             {
                 "variant": 91,
                 "spriteX": 0,
-                "spriteY": 24
+                "spriteY": 32
             },
             {
                 "variant": 95,
-                "spriteX": 144,
-                "spriteY": 96
+                "spriteX": 192,
+                "spriteY": 128
             },
             {
                 "variant": 111,
-                "spriteX": 216,
+                "spriteX": 288,
                 "spriteY": 0
             },
             {
                 "variant": 127,
-                "spriteX": 144,
-                "spriteY": 24
+                "spriteX": 192,
+                "spriteY": 32
             },
             {
                 "variant": 134,
-                "spriteX": 48,
+                "spriteX": 64,
                 "spriteY": 0
             },
             {
                 "variant": 135,
-                "spriteX": 168,
-                "spriteY": 48
+                "spriteX": 224,
+                "spriteY": 64
             },
             {
                 "variant": 142,
-                "spriteX": 120,
+                "spriteX": 160,
                 "spriteY": 0
             },
             {
                 "variant": 143,
-                "spriteX": 240,
-                "spriteY": 48
+                "spriteX": 320,
+                "spriteY": 64
             },
             {
                 "variant": 159,
-                "spriteX": 216,
-                "spriteY": 24
+                "spriteX": 288,
+                "spriteY": 32
             },
             {
                 "variant": 167,
-                "spriteX": 48,
-                "spriteY": 24
+                "spriteX": 64,
+                "spriteY": 32
             },
             {
                 "variant": 175,
-                "spriteX": 120,
-                "spriteY": 96
+                "spriteX": 160,
+                "spriteY": 128
             },
             {
                 "variant": 191,
-                "spriteX": 120,
-                "spriteY": 24
+                "spriteX": 160,
+                "spriteY": 32
             },
             {
                 "variant": 206,
-                "spriteX": 24,
+                "spriteX": 32,
                 "spriteY": 0
             },
             {
                 "variant": 207,
-                "spriteX": 192,
-                "spriteY": 48
+                "spriteX": 256,
+                "spriteY": 64
             },
             {
                 "variant": 223,
-                "spriteX": 144,
-                "spriteY": 48
+                "spriteX": 192,
+                "spriteY": 64
             },
             {
                 "variant": 239,
-                "spriteX": 120,
-                "spriteY": 48
+                "spriteX": 160,
+                "spriteY": 64
             },
             {
                 "variant": 255,
-                "spriteX": 24,
-                "spriteY": 24
+                "spriteX": 32,
+                "spriteY": 32
             }
         ],
         "resource": "dirt_blob47"
@@ -696,13 +696,13 @@
         "variants": [
             {
                 "variant": 0,
-                "spriteX": 672,
-                "spriteY": 792
+                "spriteX": 896,
+                "spriteY": 1056
             },
             {
                 "variant": 1,
-                "spriteX": 696,
-                "spriteY": 792
+                "spriteX": 928,
+                "spriteY": 1056
             }
         ],
         "resource": "fantasy_world",
@@ -714,13 +714,13 @@
         "variants": [
             {
                 "variant": 0,
-                "spriteX": 696,
-                "spriteY": 504
+                "spriteX": 928,
+                "spriteY": 672
             },
             {
                 "variant": 1,
-                "spriteX": 672,
-                "spriteY": 504
+                "spriteX": 896,
+                "spriteY": 672
             }
         ],
         "resource": "fantasy_world"
@@ -731,13 +731,13 @@
         "variants": [
             {
                 "variant": 0,
-                "spriteX": 96,
-                "spriteY": 720
+                "spriteX": 128,
+                "spriteY": 960
             },
             {
                 "variant": 1,
-                "spriteX": 96,
-                "spriteY": 744
+                "spriteX": 128,
+                "spriteY": 992
             }
         ],
         "resource": "fantasy_world"
@@ -748,13 +748,13 @@
         "variants": [
             {
                 "variant": 0,
-                "spriteX": 672,
-                "spriteY": 648
+                "spriteX": 896,
+                "spriteY": 864
             },
             {
                 "variant": 1,
-                "spriteX": 696,
-                "spriteY": 648
+                "spriteX": 928,
+                "spriteY": 864
             }
         ],
         "resource": "fantasy_world",
@@ -769,133 +769,133 @@
         "variants": [
             {
                 "variant": 0,
-                "spriteX": 72,
-                "spriteY": 72
+                "spriteX": 96,
+                "spriteY": 96
             },
             {
                 "variant": 1,
-                "spriteX": 72,
-                "spriteY": 48
+                "spriteX": 96,
+                "spriteY": 64
             },
             {
                 "variant": 2,
-                "spriteX": 72,
+                "spriteX": 96,
                 "spriteY": 0
             },
             {
                 "variant": 3,
-                "spriteX": 72,
-                "spriteY": 24
+                "spriteX": 96,
+                "spriteY": 32
             },
             {
                 "variant": 4,
-                "spriteX": 48,
-                "spriteY": 72
+                "spriteX": 64,
+                "spriteY": 96
             },
             {
                 "variant": 5,
-                "spriteX": 168,
-                "spriteY": 72
+                "spriteX": 224,
+                "spriteY": 96
             },
             {
                 "variant": 6,
-                "spriteX": 168,
+                "spriteX": 224,
                 "spriteY": 0
             },
             {
                 "variant": 7,
-                "spriteX": 168,
-                "spriteY": 96
+                "spriteX": 224,
+                "spriteY": 128
             },
             {
                 "variant": 8,
                 "spriteX": 0,
-                "spriteY": 72
+                "spriteY": 96
             },
             {
                 "variant": 9,
-                "spriteX": 96,
-                "spriteY": 72
+                "spriteX": 128,
+                "spriteY": 96
             },
             {
                 "variant": 10,
-                "spriteX": 96,
+                "spriteX": 128,
                 "spriteY": 0
             },
             {
                 "variant": 11,
-                "spriteX": 96,
-                "spriteY": 96
+                "spriteX": 128,
+                "spriteY": 128
             },
             {
                 "variant": 12,
-                "spriteX": 24,
-                "spriteY": 72
+                "spriteX": 32,
+                "spriteY": 96
             },
             {
                 "variant": 13,
-                "spriteX": 192,
-                "spriteY": 72
+                "spriteX": 256,
+                "spriteY": 96
             },
             {
                 "variant": 14,
-                "spriteX": 192,
+                "spriteX": 256,
                 "spriteY": 0
             },
             {
                 "variant": 15,
-                "spriteX": 192,
-                "spriteY": 96
+                "spriteX": 256,
+                "spriteY": 128
             },
             {
                 "variant": 25,
                 "spriteX": 0,
-                "spriteY": 48
+                "spriteY": 64
             },
             {
                 "variant": 27,
-                "spriteX": 96,
-                "spriteY": 24
+                "spriteX": 128,
+                "spriteY": 32
             },
             {
                 "variant": 29,
-                "spriteX": 144,
-                "spriteY": 72
+                "spriteX": 192,
+                "spriteY": 96
             },
             {
                 "variant": 31,
-                "spriteX": 216,
-                "spriteY": 72
+                "spriteX": 288,
+                "spriteY": 96
             },
             {
                 "variant": 37,
-                "spriteX": 48,
-                "spriteY": 48
+                "spriteX": 64,
+                "spriteY": 64
             },
             {
                 "variant": 39,
-                "spriteX": 168,
-                "spriteY": 24
+                "spriteX": 224,
+                "spriteY": 32
             },
             {
                 "variant": 45,
-                "spriteX": 120,
-                "spriteY": 72
+                "spriteX": 160,
+                "spriteY": 96
             },
             {
                 "variant": 47,
-                "spriteX": 240,
-                "spriteY": 72
+                "spriteX": 320,
+                "spriteY": 96
             },
             {
                 "variant": 61,
-                "spriteX": 24,
-                "spriteY": 48
+                "spriteX": 32,
+                "spriteY": 64
             },
             {
                 "variant": 63,
-                "spriteX": 192,
-                "spriteY": 24
+                "spriteX": 256,
+                "spriteY": 32
             },
             {
                 "variant": 74,
@@ -904,103 +904,103 @@
             },
             {
                 "variant": 75,
-                "spriteX": 96,
-                "spriteY": 48
+                "spriteX": 128,
+                "spriteY": 64
             },
             {
                 "variant": 78,
-                "spriteX": 144,
+                "spriteX": 192,
                 "spriteY": 0
             },
             {
                 "variant": 79,
-                "spriteX": 216,
-                "spriteY": 48
+                "spriteX": 288,
+                "spriteY": 64
             },
             {
                 "variant": 91,
                 "spriteX": 0,
-                "spriteY": 24
+                "spriteY": 32
             },
             {
                 "variant": 95,
-                "spriteX": 144,
-                "spriteY": 96
+                "spriteX": 192,
+                "spriteY": 128
             },
             {
                 "variant": 111,
-                "spriteX": 216,
+                "spriteX": 288,
                 "spriteY": 0
             },
             {
                 "variant": 127,
-                "spriteX": 144,
-                "spriteY": 24
+                "spriteX": 192,
+                "spriteY": 32
             },
             {
                 "variant": 134,
-                "spriteX": 48,
+                "spriteX": 64,
                 "spriteY": 0
             },
             {
                 "variant": 135,
-                "spriteX": 168,
-                "spriteY": 48
+                "spriteX": 224,
+                "spriteY": 64
             },
             {
                 "variant": 142,
-                "spriteX": 120,
+                "spriteX": 160,
                 "spriteY": 0
             },
             {
                 "variant": 143,
-                "spriteX": 240,
-                "spriteY": 48
+                "spriteX": 320,
+                "spriteY": 64
             },
             {
                 "variant": 159,
-                "spriteX": 216,
-                "spriteY": 24
+                "spriteX": 288,
+                "spriteY": 32
             },
             {
                 "variant": 167,
-                "spriteX": 48,
-                "spriteY": 24
+                "spriteX": 64,
+                "spriteY": 32
             },
             {
                 "variant": 175,
-                "spriteX": 120,
-                "spriteY": 96
+                "spriteX": 160,
+                "spriteY": 128
             },
             {
                 "variant": 191,
-                "spriteX": 120,
-                "spriteY": 24
+                "spriteX": 160,
+                "spriteY": 32
             },
             {
                 "variant": 206,
-                "spriteX": 24,
+                "spriteX": 32,
                 "spriteY": 0
             },
             {
                 "variant": 207,
-                "spriteX": 192,
-                "spriteY": 48
+                "spriteX": 256,
+                "spriteY": 64
             },
             {
                 "variant": 223,
-                "spriteX": 144,
-                "spriteY": 48
+                "spriteX": 192,
+                "spriteY": 64
             },
             {
                 "variant": 239,
-                "spriteX": 120,
-                "spriteY": 48
+                "spriteX": 160,
+                "spriteY": 64
             },
             {
                 "variant": 255,
-                "spriteX": 24,
-                "spriteY": 24
+                "spriteX": 32,
+                "spriteY": 32
             }
         ],
         "resource": "ice_blob47"
@@ -1013,22 +1013,22 @@
             {
                 "variant": 0,
                 "spriteX": 0,
-                "spriteY": 720
+                "spriteY": 960
             },
             {
                 "variant": 1,
-                "spriteX": 24,
-                "spriteY": 720
+                "spriteX": 32,
+                "spriteY": 960
             },
             {
                 "variant": 2,
-                "spriteX": 48,
-                "spriteY": 720
+                "spriteX": 64,
+                "spriteY": 960
             },
             {
                 "variant": 3,
-                "spriteX": 72,
-                "spriteY": 720
+                "spriteX": 96,
+                "spriteY": 960
             }
         ],
         "resource": "scifi_world"
@@ -1039,23 +1039,23 @@
         "variants": [
             {
                 "variant": 0,
-                "spriteX": 48,
-                "spriteY": 696
+                "spriteX": 64,
+                "spriteY": 928
             },
             {
                 "variant": 1,
-                "spriteX": 24,
-                "spriteY": 696
+                "spriteX": 32,
+                "spriteY": 928
             },
             {
                 "variant": 2,
-                "spriteX": 48,
-                "spriteY": 696
+                "spriteX": 64,
+                "spriteY": 928
             },
             {
                 "variant": 3,
                 "spriteX": 0,
-                "spriteY": 696
+                "spriteY": 928
             }
         ],
         "resource": "scifi_world"
