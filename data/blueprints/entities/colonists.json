@@ -19,7 +19,7 @@
         "EquipmentAppearance": {
             "Layers": true,
             "Body": "man",
-            "DefaultOutfit": "crew ginger",
+            "DefaultOutfit": "crew blue",
             "Resource": "scifi_entities",
             "SpriteSize": 24,
             "BlockOriginX": 0,

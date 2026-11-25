@@ -14,13 +14,13 @@ func lookManifest() *paperdoll.Manifest {
 		Bodies:   map[string]paperdoll.Body{"man": {}},
 		Weapons:  map[string]paperdoll.Weapon{"rifle": {Col: 0}, "pistol": {Col: 1}},
 		Heads:    map[string]paperdoll.Head{"uniform": {}, "scout": {}, "marine": {}, "helm": {}},
-		// helm is a head with no outfit of its own.
-		Outfits: map[string]paperdoll.Outfit{
-			"uniform": {Row: 0},
-			"scout":   {Row: 1},
-			"marine":  {Row: 2},
-			"cloaked": {Row: 3, Back: true},
-		},
+		// helm is a head with no outfit of its own; cloaked is both a torso
+		// and a cape.
+		Torsos:  map[string]paperdoll.Torso{"uniform": {Row: 0}, "scout": {Row: 1}, "marine": {Row: 2}, "cloaked": {Row: 3}},
+		Legs:    map[string]paperdoll.Piece{"uniform": {Row: 0}, "scout": {Row: 1}, "marine": {Row: 2}},
+		Feet:    map[string]paperdoll.Piece{"uniform": {Row: 0}, "scout": {Row: 1}, "marine": {Row: 2}},
+		Backs:   map[string]paperdoll.Piece{"cloaked": {Row: 0}},
+		Presets: map[string]paperdoll.Preset{"uniform": {Torso: "uniform", Legs: "uniform", Feet: "uniform"}},
 	}
 }
 

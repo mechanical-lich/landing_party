@@ -1,6 +1,6 @@
 // doll-viewer is a stand-alone tool for trying out the layered character
-// pieces: pick a body, a head, a torso, legs, feet and a weapon, and see the
-// character exactly as the game draws it (it uses the game's own renderer,
+// pieces: pick a body, a head, a torso, legs, feet, a back piece and a weapon,
+// or a preset that picks them all, and see the character exactly as the game draws it (it uses the game's own renderer,
 // internal/paperdoll).
 //
 // Run from the project root (so data/ and assets/ are found):
@@ -9,8 +9,7 @@
 //
 // Controls
 //
-//	Click            pick a piece
-//	Shift+click      wear that set on the head, torso, legs, feet and back at once
+//	Click            pick a piece; a preset picks its head, torso, legs, feet and back
 //	Mouse wheel      scroll the list under the pointer
 //	1 2 3 4 5        show all pieces / scifi / fantasy / modern / alien
 //	R                random outfit from the sets shown
@@ -23,7 +22,7 @@
 //
 // To write one frame to a file and exit, without touching the window:
 //
-//	go run ./cmd/doll-viewer -shot out.png -look head=viking,torso=marine,weapon=rifle
+//	go run ./cmd/doll-viewer -shot out.png -look preset=viking,torso=marine,weapon=rifle
 package main
 
 import (
@@ -50,13 +49,13 @@ import (
 )
 
 const (
-	screenW = 1280
+	screenW = 1500
 	screenH = 800
 
 	// What a colonist is drawn with when nothing is equipped
 	// (data/blueprints/entities/colonists.json).
 	defaultBody   = "man"
-	defaultOutfit = "crew ginger"
+	defaultOutfit = "crew blue"
 
 	previewW  = 420
 	listTop   = 96
@@ -77,11 +76,13 @@ var (
 	colWarn       = color.RGBA{0xff, 0xc8, 0x60, 0xff}
 )
 
-// slot is one of the six things a look is made of.
+// slot is one of the lists: a preset, which picks pieces, and the seven
+// things a look is made of.
 type slot int
 
 const (
-	slotBody slot = iota
+	slotPreset slot = iota
+	slotBody
 	slotHead
 	slotTorso
 	slotLegs
@@ -91,13 +92,10 @@ const (
 	slotCount
 )
 
-var slotTitles = [slotCount]string{"Body", "Head", "Torso", "Legs", "Feet", "Back", "Weapon"}
+var slotTitles = [slotCount]string{"Preset", "Body", "Head", "Torso", "Legs", "Feet", "Back", "Weapon"}
 
 // What the empty choice is called in each list.
-var slotNone = [slotCount]string{"", "(bare head)", "(bare body)", "(bare body)", "(bare body)", "(nothing)", "(empty hands)"}
-
-// outfitSlots are the slots an outfit can be worn on.
-var outfitSlots = []slot{slotTorso, slotLegs, slotFeet}
+var slotNone = [slotCount]string{"", "", "(bare head)", "(bare body)", "(bare body)", "(bare body)", "(nothing)", "(empty hands)"}
 
 // entry is one row of a list. name is what goes in the look; "" is nothing.
 type entry struct {
@@ -162,23 +160,29 @@ func (v *viewer) setManifest(m *paperdoll.Manifest) {
 		v.all[slotHead] = append(v.all[slotHead], entry{name: name, kind: m.Heads[name].Kind})
 	}
 
-	outfits := make([]string, 0, len(m.Outfits))
-	for name := range m.Outfits {
-		outfits = append(outfits, name)
+	torsos := map[string]paperdoll.Piece{}
+	for name, t := range m.Torsos {
+		torsos[name] = paperdoll.Piece{Row: t.Row, Kind: t.Kind}
 	}
-	sort.Slice(outfits, func(i, j int) bool { return m.Outfits[outfits[i]].Row < m.Outfits[outfits[j]].Row })
-	for _, s := range outfitSlots {
+	for s, pieces := range map[slot]map[string]paperdoll.Piece{slotTorso: torsos, slotLegs: m.Legs, slotFeet: m.Feet, slotBack: m.Backs} {
+		names := make([]string, 0, len(pieces))
+		for name := range pieces {
+			names = append(names, name)
+		}
+		sort.Slice(names, func(i, j int) bool { return pieces[names[i]].Row < pieces[names[j]].Row })
 		v.all[s] = []entry{{}}
-		for _, name := range outfits {
-			v.all[s] = append(v.all[s], entry{name: name, kind: m.Outfits[name].Kind})
+		for _, name := range names {
+			v.all[s] = append(v.all[s], entry{name: name, kind: pieces[name].Kind})
 		}
 	}
-	// Only outfits with a cape or pack have something for the back.
-	v.all[slotBack] = []entry{{}}
-	for _, name := range outfits {
-		if m.Outfits[name].Back {
-			v.all[slotBack] = append(v.all[slotBack], entry{name: name, kind: m.Outfits[name].Kind})
-		}
+
+	presets := make([]string, 0, len(m.Presets))
+	for name := range m.Presets {
+		presets = append(presets, name)
+	}
+	sort.Strings(presets)
+	for _, name := range presets {
+		v.all[slotPreset] = append(v.all[slotPreset], entry{name: name, kind: m.Presets[name].Kind})
 	}
 
 	weapons := make([]string, 0, len(m.Weapons))
@@ -335,7 +339,20 @@ func (v *viewer) reload() {
 var reloadButton = image.Rect(120, 6, 220, 26)
 
 func (v *viewer) reset() {
-	v.pick = [slotCount]string{slotBody: defaultBody, slotTorso: defaultOutfit, slotLegs: defaultOutfit, slotFeet: defaultOutfit}
+	v.pick = [slotCount]string{slotBody: defaultBody}
+	v.wear(defaultOutfit)
+	v.pick[slotHead], v.pick[slotBack] = "", ""
+}
+
+// wear picks a preset's head, torso, legs, feet and back.
+func (v *viewer) wear(preset string) {
+	p, ok := v.m.Presets[preset]
+	if !ok {
+		return
+	}
+	v.pick[slotPreset] = preset
+	v.pick[slotHead], v.pick[slotTorso], v.pick[slotLegs] = p.Head, p.Torso, p.Legs
+	v.pick[slotFeet], v.pick[slotBack] = p.Feet, p.Back
 }
 
 // filter shows only the sets of one kind; "" shows them all.
@@ -359,7 +376,7 @@ func (v *viewer) look() paperdoll.Look {
 	}
 }
 
-// applyLook reads "head=viking,torso=marine" into the picks.
+// applyLook reads "preset=viking,torso=marine" into the picks, in order.
 func (v *viewer) applyLook(spec string) error {
 	if spec == "" {
 		return nil
@@ -386,6 +403,9 @@ func (v *viewer) applyLook(spec string) error {
 				return fmt.Errorf("look %q: no %s piece called %q", part, strings.ToLower(title), value)
 			}
 			v.pick[s] = value
+			if slot(s) == slotPreset {
+				v.wear(value)
+			}
 		}
 		if !found {
 			return fmt.Errorf("look %q: unknown slot %q", part, key)
@@ -396,14 +416,14 @@ func (v *viewer) applyLook(spec string) error {
 
 func (v *viewer) randomise() {
 	for s := range v.shown {
-		if slot(s) == slotBody || len(v.shown[s]) == 0 {
+		if slot(s) == slotBody || slot(s) == slotPreset || len(v.shown[s]) == 0 {
 			continue
 		}
 		v.pick[s] = v.shown[s][rand.Intn(len(v.shown[s]))].name
 	}
 }
 
-// Layout of the six lists, right of the preview.
+// Layout of the lists, right of the preview.
 
 func listRect(s slot) image.Rectangle {
 	w := (screenW - previewW - listPad) / int(slotCount)
@@ -458,21 +478,11 @@ func (v *viewer) Update() error {
 			}
 			name := v.shown[s][i].name
 			v.pick[s] = name
-			if ebiten.IsKeyPressed(ebiten.KeyShift) && s != slotBody && s != slotWeapon && s != slotBack {
-				// Wear the whole set: its head where it has one, and its
-				// outfit where it has one.
-				if _, ok := v.m.Heads[name]; ok || name == "" {
-					v.pick[slotHead] = name
-				}
-				if _, ok := v.m.Outfits[name]; ok || name == "" {
-					for _, w := range outfitSlots {
-						v.pick[w] = name
-					}
-					v.pick[slotBack] = ""
-					if v.m.Outfits[name].Back {
-						v.pick[slotBack] = name
-					}
-				}
+			if s == slotPreset {
+				v.wear(name)
+			} else if s != slotBody && s != slotWeapon {
+				// The pieces no longer match the preset.
+				v.pick[slotPreset] = ""
 			}
 		}
 	}
@@ -503,7 +513,7 @@ func (v *viewer) notes() []string {
 	var out []string
 	if w, ok := v.m.Weapons[v.pick[slotWeapon]]; ok && w.Grip >= 0 && w.Grip < len(v.m.Grips) {
 		note := "Held in the " + v.m.Grips[w.Grip] + " grip"
-		switch torso, worn := v.m.Outfits[v.pick[slotTorso]]; {
+		switch torso, worn := v.m.Torsos[v.pick[slotTorso]]; {
 		case !worn:
 			note += ", arms bare."
 		case torso.Gloved:
@@ -547,10 +557,10 @@ func (v *viewer) Draw(screen *ebiten.Image) {
 	if kind == "" {
 		kind = "all"
 	}
-	mlge_text.Draw(screen, fmt.Sprintf("Showing: %s   [1] all  [2] scifi  [3] fantasy  [4] modern  [5] alien   [R] random  [D] default  [Space] pause   Shift+click wears a whole set", kind),
+	mlge_text.Draw(screen, fmt.Sprintf("Showing: %s   [1] all  [2] scifi  [3] fantasy  [4] modern  [5] alien   [R] random  [D] default  [Space] pause", kind),
 		11, previewW, 14, colDim)
-	mlge_text.Draw(screen, fmt.Sprintf("head=%s  torso=%s  legs=%s  feet=%s  weapon=%s",
-		orDash(look.Head), orDash(look.Torso), orDash(look.Legs), orDash(look.Feet), orDash(look.Weapon)), 11, previewW, 36, colText)
+	mlge_text.Draw(screen, fmt.Sprintf("head=%s  torso=%s  legs=%s  feet=%s  back=%s  weapon=%s",
+		orDash(look.Head), orDash(look.Torso), orDash(look.Legs), orDash(look.Feet), orDash(look.Back), orDash(look.Weapon)), 11, previewW, 36, colText)
 	for i, n := range v.notes() {
 		mlge_text.Draw(screen, n, 11, previewW, 56+i*16, colWarn)
 	}

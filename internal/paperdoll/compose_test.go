@@ -19,7 +19,8 @@ func count(p *Pixels, c [3]uint8) int {
 func TestClothesTakeTheBodysSkin(t *testing.T) {
 	m := loadManifest(t)
 	sheets := loadSheets(t, m)
-	look := Look{Body: "man", Torso: "crew ginger", Legs: "crew ginger", Feet: "crew ginger", Weapon: "pistol"}
+	look := dressed(t, m, "crew blue")
+	look.Weapon = "pistol"
 
 	human := m.Compose(sheets, look)
 	if count(human, humanSkin[1]) == 0 {
@@ -135,16 +136,13 @@ func countCell(p *Pixels, size, col, row int, c [3]uint8) int {
 func TestHoldingAWeaponChangesTheArm(t *testing.T) {
 	m := loadManifest(t)
 	sheets := loadSheets(t, m)
-	for _, outfit := range []string{"scout", "crew ginger", "viking"} {
-		if _, ok := m.Outfits[outfit]; !ok {
-			t.Fatalf("no outfit called %q", outfit)
-		}
-		look := Look{Body: "man", Torso: outfit, Legs: outfit, Feet: outfit}
+	for _, outfit := range []string{"scout", "crew blue", "viking"} {
+		look := dressed(t, m, outfit)
 		rest := m.Compose(sheets, look)
 		look.Weapon = "rifle"
 		armed := m.Compose(sheets, look)
 
-		arm := cell{sheets.Outfits, m.OutfitColumns.Arm, m.Outfits[outfit].Row}
+		arm := cell{sheets.Outfits, m.OutfitColumns.Arm, m.Torsos[look.Torso].Arm}
 		gone := 0
 		for y := 0; y < m.CellSize; y++ {
 			for x := 0; x < m.CellSize; x++ {
@@ -172,12 +170,11 @@ func TestArmClothIsPainted(t *testing.T) {
 	sheets := loadSheets(t, m)
 	marker := func(p [4]byte) bool { return p[3] != 0 && p[0] > 0 && p[1] == 0 && p[2] == 0 }
 	marked := 0
-	for _, outfit := range []string{"crew ginger", "scout", "enviro", "heavy", "radiation"} {
-		if _, ok := m.Outfits[outfit]; !ok {
-			t.Fatalf("no outfit called %q", outfit)
-		}
+	for _, outfit := range []string{"crew blue", "scout", "enviro", "heavy", "radiation"} {
 		for weapon, w := range m.Weapons {
-			got := m.Compose(sheets, Look{Body: "man", Torso: outfit, Legs: outfit, Feet: outfit, Weapon: weapon})
+			look := dressed(t, m, outfit)
+			look.Weapon = weapon
+			got := m.Compose(sheets, look)
 			front := (2*w.Grip + 1) * m.CellSize
 			for y := 0; y < m.CellSize; y++ {
 				for x := 0; x < m.CellSize; x++ {
@@ -203,22 +200,21 @@ func TestGlovedOutfitsHideTheHands(t *testing.T) {
 	m := loadManifest(t)
 	sheets := loadSheets(t, m)
 	armed := func(outfit string) *Pixels {
-		if _, ok := m.Outfits[outfit]; !ok {
-			t.Fatalf("no outfit called %q", outfit)
-		}
 		if _, ok := m.Heads[outfit]; !ok {
 			t.Fatalf("no head called %q", outfit)
 		}
-		return m.Compose(sheets, Look{Body: "man", Head: outfit, Torso: outfit, Legs: outfit, Feet: outfit, Weapon: "rifle"})
+		look := dressed(t, m, outfit)
+		look.Head, look.Weapon = outfit, "rifle"
+		return m.Compose(sheets, look)
 	}
 	// Both wear closed helmets, so any skin showing is on the hands.
-	if !m.Outfits["enviro"].Gloved {
+	if !m.Torsos["enviro"].Gloved {
 		t.Error("the enviro suit is not marked gloved")
 	}
 	if n := count(armed("enviro"), humanSkin[1]); n != 0 {
 		t.Errorf("the gloved enviro suit shows %d pixels of skin holding a rifle", n)
 	}
-	if m.Outfits["scout"].Gloved {
+	if m.Torsos["scout"].Gloved {
 		t.Error("the scout armour is marked gloved")
 	}
 	if count(armed("scout"), humanSkin[1]) == 0 {
@@ -231,16 +227,18 @@ func TestGlovedOutfitsHideTheHands(t *testing.T) {
 func TestBackIsItsOwnPiece(t *testing.T) {
 	m := loadManifest(t)
 	sheets := loadSheets(t, m)
-	if !m.Outfits["viking"].Back {
+	viking := m.Presets["viking"]
+	cape, ok := m.Backs[viking.Back]
+	if !ok {
 		t.Fatal("the viking has no back piece")
 	}
-	back := cell{sheets.Outfits, m.OutfitColumns.Back, m.Outfits["viking"].Row}
-	clasp := cell{sheets.Outfits, m.OutfitColumns.Clasp, m.Outfits["viking"].Row}
-	torso := cell{sheets.Outfits, m.OutfitColumns.Torso, m.Outfits["viking"].Row}
+	back := cell{sheets.Outfits, m.OutfitColumns.Back, cape.Row}
+	clasp := cell{sheets.Outfits, m.OutfitColumns.Clasp, cape.Row}
+	torso := cell{sheets.Outfits, m.OutfitColumns.Torso, m.Torsos[viking.Torso].Row}
 
-	look := Look{Body: "man", Torso: "viking", Legs: "viking", Feet: "viking"}
+	look := dressed(t, m, "viking")
 	without := m.Compose(sheets, look)
-	look.Back = "viking"
+	look.Back = viking.Back
 	with := m.Compose(sheets, look)
 
 	changed, outside := 0, 0
@@ -289,8 +287,10 @@ func TestBackIsItsOwnPiece(t *testing.T) {
 		t.Errorf("the cape runs from row %d to %d; the torso ends at %d", top(back), bottom(back), bottom(torso))
 	}
 
-	onUniform := m.Compose(sheets, Look{Body: "man", Torso: "crew ginger", Legs: "crew ginger", Feet: "crew ginger", Back: "viking"})
-	plain := m.Compose(sheets, Look{Body: "man", Torso: "crew ginger", Legs: "crew ginger", Feet: "crew ginger"})
+	uniform := dressed(t, m, "crew blue")
+	plain := m.Compose(sheets, uniform)
+	uniform.Back = viking.Back
+	onUniform := m.Compose(sheets, uniform)
 	same := true
 	for i := range onUniform.Pix {
 		if onUniform.Pix[i] != plain.Pix[i] {
@@ -308,10 +308,10 @@ func TestBackIsItsOwnPiece(t *testing.T) {
 func TestRobesHangOverTheShoes(t *testing.T) {
 	m := loadManifest(t)
 	sheets := loadSheets(t, m)
-	lastRow := func(outfit string) int {
-		o, ok := m.Outfits[outfit]
+	lastRow := func(legs string) int {
+		o, ok := m.Legs[legs]
 		if !ok {
-			t.Fatalf("no outfit called %q", outfit)
+			t.Fatalf("no legs called %q", legs)
 		}
 		n := 0
 		for x := 0; x < m.CellSize; x++ {
@@ -321,7 +321,7 @@ func TestRobesHangOverTheShoes(t *testing.T) {
 		}
 		return n
 	}
-	if lastRow("wizard") == 0 {
+	if lastRow("blue robe skirt") == 0 {
 		t.Error("the wizard's robe stops short of the hem")
 	}
 	if lastRow("scout") != 0 {
@@ -342,7 +342,7 @@ func TestRobesHangOverTheShoes(t *testing.T) {
 		}
 		return n
 	}
-	trousers, robe := under("scout"), under("wizard")
+	trousers, robe := under("scout"), under("blue robe skirt")
 	if trousers == 0 {
 		t.Fatal("the scout's boots do not show under its own trousers")
 	}
@@ -361,11 +361,11 @@ func TestHoodBringsItsCloak(t *testing.T) {
 	if !ok || h.Cape == nil || h.Clasp == nil {
 		t.Fatal("the ranger's hood has no cape and clasp")
 	}
-	if m.Outfits["ranger"].Back {
+	if m.Presets["ranger"].Back != "" {
 		t.Error("the ranger's outfit still has a back piece of its own")
 	}
 	// Below the head, the hood must add something: cape or clasp.
-	uniform := Look{Body: "man", Torso: "crew ginger", Legs: "crew ginger", Feet: "crew ginger"}
+	uniform := dressed(t, m, "crew blue")
 	bare := m.Compose(sheets, uniform)
 	uniform.Head = "ranger"
 	hooded := m.Compose(sheets, uniform)
@@ -385,4 +385,15 @@ func TestHoodBringsItsCloak(t *testing.T) {
 			t.Errorf("the ranger's cloak has an empty cell at column %d row %d", c.Col, c.Row)
 		}
 	}
+}
+
+// dressed is a man in a preset's torso, legs and feet: no head, nothing on
+// the back.
+func dressed(t *testing.T, m *Manifest, preset string) Look {
+	t.Helper()
+	p, ok := m.Presets[preset]
+	if !ok {
+		t.Fatalf("no preset called %q", preset)
+	}
+	return Look{Body: "man", Torso: p.Torso, Legs: p.Legs, Feet: p.Feet}
 }

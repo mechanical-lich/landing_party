@@ -175,10 +175,10 @@ func (m *Manifest) Compose(sheets SheetPixels, look Look) *Pixels {
 		c.skin = humanSkin
 	}
 	bodyCell := func(col int) cell { return cell{sheets.Bodies, col, body.Row} }
-	outfitCell := func(o Outfit, col int) cell { return cell{sheets.Outfits, col, o.Row} }
+	outfitCell := func(col, row int) cell { return cell{sheets.Outfits, col, row} }
 	bc, oc := m.BodyColumns, m.OutfitColumns
 
-	torso, wearsTorso := m.Outfits[look.Torso]
+	torso, wearsTorso := m.Torsos[look.Torso]
 	weapon, armed := m.Weapons[look.Weapon]
 	armed = armed && weapon.Grip >= 0 && weapon.Grip < len(m.Grips)
 
@@ -192,8 +192,9 @@ func (m *Manifest) Compose(sheets SheetPixels, look Look) *Pixels {
 		c.arm(cell{sheets.Arms, 2*weapon.Grip + front, 0}, sleeve, gloved)
 	}
 
-	if b, ok := m.Outfits[look.Back]; ok {
-		c.over(outfitCell(b, oc.Back), false)
+	back, wearsBack := m.Backs[look.Back]
+	if wearsBack {
+		c.over(outfitCell(oc.Back, back.Row), false)
 	}
 	// A hooded cloak brings its own cape, and a clasp over the torso.
 	head, wearsHead := m.Heads[look.Head]
@@ -203,23 +204,27 @@ func (m *Manifest) Compose(sheets SheetPixels, look Look) *Pixels {
 	if armed {
 		gripArm(0)
 	}
-	// worn draws an outfit's piece, or the body's when nothing is worn there.
-	worn := func(name string, col, bodyCol int) {
-		if o, ok := m.Outfits[name]; ok {
-			c.over(outfitCell(o, col), true)
+	// worn draws a worn piece, or the body's when nothing is worn there.
+	worn := func(row int, wears bool, col, bodyCol int) {
+		if wears {
+			c.over(outfitCell(col, row), true)
 			return
 		}
 		c.over(bodyCell(bodyCol), false)
 	}
 	// Feet go under legs: a robe or dress hangs over the shoes, with a gap
 	// in its hem where they show.
-	worn(look.Feet, oc.Feet, bc.Feet)
-	worn(look.Legs, oc.Legs, bc.Legs)
-	worn(look.Torso, oc.Torso, bc.Torso)
+	feet, wearsFeet := m.Feet[look.Feet]
+	legs, wearsLegs := m.Legs[look.Legs]
+	if wearsFeet || !(wearsLegs && legs.HidesFeet) {
+		worn(feet.Row, wearsFeet, oc.Feet, bc.Feet)
+	}
+	worn(legs.Row, wearsLegs, oc.Legs, bc.Legs)
+	worn(torso.Row, wearsTorso, oc.Torso, bc.Torso)
 
 	// The front of what is on the back: a cape's band across the chest.
-	if b, ok := m.Outfits[look.Back]; ok {
-		c.over(outfitCell(b, oc.Clasp), false)
+	if wearsBack {
+		c.over(outfitCell(oc.Clasp, back.Row), false)
 	}
 	if wearsHead && head.Clasp != nil {
 		c.over(cell{sheets.Heads, head.Clasp.Col, head.Clasp.Row}, false)
@@ -241,7 +246,7 @@ func (m *Manifest) Compose(sheets SheetPixels, look Look) *Pixels {
 		c.over(cell{sheets.Items, weapon.Col, 0}, false)
 		gripArm(1)
 	case wearsTorso:
-		c.over(outfitCell(torso, oc.Arm), true)
+		c.over(outfitCell(oc.Arm, torso.Arm), true)
 	}
 	return c.dst
 }

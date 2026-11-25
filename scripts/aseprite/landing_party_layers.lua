@@ -6,7 +6,7 @@ Import opens one of the character sheets (outfits, heads, arms, bodies) as a
 part, stacked in the order the game draws them. Export writes the layers back
 to their cells on the sheet, in the layout the game reads.
 
-  Outfits   frames: outfits   layers: back, feet, legs, torso, clasp, arm
+  Outfits   frames: presets   layers: back, feet, legs, torso, clasp, arm
   Heads     frames: heads     layers: cape, clasp, head
   Arms      frames: grips     layers: back arm, front arm
   Bodies    frames: bodies    layers: feet, legs, torso, head
@@ -19,9 +19,18 @@ The sheet colours are markers the game reads, kept as they are here:
   pure red on an arm            sleeve cloth, painted in the outfit's colour
   the three skin colours        recoloured to the wearer's skin
 
-A new outfit: add a frame, tag it with the outfit's name, draw it, export.
-It gets a new row on the sheet and an entry in the manifest. New heads, arms
-and bodies are not added yet; edit the existing ones.
+The outfits sheet holds pieces, not whole outfits: a torso (with its resting
+arm), legs, feet and a back piece (with its clasp) each have a name of their
+own, and a preset names the pieces of one character. The outfits sprite has a
+frame per preset, so each piece is seen on a whole character. Presets share
+pieces: the same torso may be in several frames. Change it in one of them and
+export writes it for all; change it differently in two and export stops and
+says which, without writing anything.
+
+A new outfit: add a frame, tag it with a new name, draw it, export. Each
+layer drawn becomes a new piece of that name, at the end of its column, and
+the frame a new preset. New heads, arms and bodies are not added yet; edit
+the existing ones.
 
 From the menu: File > Scripts > landing_party_layers.
 
@@ -143,18 +152,38 @@ end
 -- in drawing order, bottom first. A layer named "ref..." is for reference.
 local KINDS = {}
 
+-- The cells of a preset's pieces. A torso brings its resting arm, and a back
+-- piece its clasp, the band of a cape across the chest.
+local function presetCells(m, preset)
+  local c = m.OutfitColumns
+  local cells = {}
+  local torso = preset.Torso and m.Torsos[preset.Torso]
+  if torso then
+    cells.torso = { c.Torso, torso.Row }
+    cells.arm = { c.Arm, torso.Arm }
+  end
+  local legs = preset.Legs and m.Legs[preset.Legs]
+  if legs then cells.legs = { c.Legs, legs.Row } end
+  local feet = preset.Feet and m.Feet[preset.Feet]
+  if feet then cells.feet = { c.Feet, feet.Row } end
+  local back = preset.Back and m.Backs[preset.Back]
+  if back then
+    cells.back = { c.Back, back.Row }
+    cells.clasp = { c.Clasp, back.Row }
+  end
+  return cells
+end
+
 KINDS.outfits = {
   sheet = "Outfits",
-  -- clasp is the front of the back piece: a cape's band across the chest.
   layers = { "ref body", "back", "feet", "legs", "torso", "clasp", "ref head", "arm" },
   frames = function(m)
-    local c = m.OutfitColumns
+    local names = {}
+    for name in pairs(m.Presets) do names[#names + 1] = name end
+    table.sort(names)
     local out = {}
-    for _, name in ipairs(sortedNames(m.Outfits, function(a, b) return a.Row < b.Row end)) do
-      local row = m.Outfits[name].Row
-      out[#out + 1] = { name = name, cells = {
-        back = { c.Back, row }, feet = { c.Feet, row }, legs = { c.Legs, row },
-        torso = { c.Torso, row }, arm = { c.Arm, row }, clasp = { c.Clasp, row } } }
+    for _, name in ipairs(names) do
+      out[#out + 1] = { name = name, cells = presetCells(m, m.Presets[name]) }
     end
     return out
   end,
@@ -230,9 +259,10 @@ local function references(repo, m)
     over(ref.body, cellImage(bodies, c.Torso, man.Row))
     ref.head = cellImage(bodies, c.Head, man.Row)
   end
-  local uniform = m.Outfits["crew ginger"]
-  if uniform then
-    ref.torso = cellImage(loadSheet(sheetPath(repo, m, "Outfits")), m.OutfitColumns.Torso, uniform.Row)
+  local uniform = m.Presets["crew blue"]
+  local torso = uniform and m.Torsos[uniform.Torso]
+  if torso then
+    ref.torso = cellImage(loadSheet(sheetPath(repo, m, "Outfits")), m.OutfitColumns.Torso, torso.Row)
   end
   local items = loadSheet(sheetPath(repo, m, "Items"))
   for _, name in ipairs(sortedNames(m.Weapons, function(a, b) return a.Col < b.Col end)) do
@@ -319,11 +349,11 @@ local function quoted(name)
   return '"' .. name:gsub('\\', '\\\\'):gsub('"', '\\"') .. '"'
 end
 
--- Adds an entry to the manifest's Outfits, as text, so the rest of the file
--- is left exactly as it was.
-local function addOutfitEntry(text, name, row, hasBack, r, g, b)
-  local start = text:find('"Outfits": {', 1, true)
-  if not start then error("the manifest has no Outfits") end
+-- Adds an entry to one of the manifest's top-level tables, as text, so the
+-- rest of the file is left exactly as it was. body is the entry's lines.
+local function addEntry(text, tbl, name, body)
+  local start = text:find('\n    "' .. tbl .. '": {', 1, true)
+  if not start then error("the manifest has no " .. tbl) end
   local depth, close = 0, nil
   for i = text:find("{", start, true), #text do
     local ch = text:sub(i, i)
@@ -335,12 +365,84 @@ local function addOutfitEntry(text, name, row, hasBack, r, g, b)
   end
   local last = close - 1
   while text:sub(last, last):match("%s") do last = last - 1 end
-  local entry = string.format(
-    ',\n        %s: {\n            "Row": %d,\n            "Kind": "custom",\n            "Back": %s,\n' ..
-    '            "Sleeve": [\n                %d,\n                %d,\n                %d\n            ],\n' ..
-    '            "Gloved": false\n        }',
-    quoted(name), row, tostring(hasBack), r, g, b)
+  local comma = (text:sub(last, last) == "{") and "" or ","
+  local entry = comma .. "\n        " .. quoted(name) .. ": {\n            " ..
+    table.concat(body, ",\n            ") .. "\n        }"
   return text:sub(1, last) .. entry .. text:sub(last + 1)
+end
+
+-- The pixels of a cel as they would land on its cell, as one string: two
+-- cels with the same string draw the same.
+local function celKey(cel)
+  local px = {}
+  for i = 1, CELL * CELL do px[i] = 0 end
+  if cel then
+    local pos = cel.position
+    for it in cel.image:pixels() do
+      local x, y = pos.x + it.x, pos.y + it.y
+      if x >= 0 and y >= 0 and x < CELL and y < CELL and app.pixelColor.rgbaA(it()) ~= 0 then
+        px[y * CELL + x + 1] = it()
+      end
+    end
+  end
+  return table.concat(px, ",")
+end
+
+local function hasPixels(cel)
+  return cel ~= nil and not isEmpty(cel.image)
+end
+
+-- The next free row of a column of pieces.
+local function nextRow(tbl, field)
+  local row = -1
+  for _, piece in pairs(tbl) do
+    if piece[field] > row then row = piece[field] end
+  end
+  -- Whole numbers: the manifest's rows are read as integers.
+  return math.floor(row) + 1
+end
+
+-- A new preset: each layer drawn becomes a new piece named after it, at the
+-- end of its column. Returns its cells and the manifest with them added.
+local function addPreset(m, text, name, layers, f)
+  local function cel(layer) return layers[layer] and layers[layer]:cel(f) end
+  local c = m.OutfitColumns
+  local cells, preset = {}, { '"Kind": "custom"' }
+  local function taken(tbl)
+    if m[tbl][name] then error("there is already a piece called " .. name .. " in " .. tbl) end
+  end
+  if hasPixels(cel("torso")) then
+    taken("Torsos")
+    local row, arm = nextRow(m.Torsos, "Row"), nextRow(m.Torsos, "Arm")
+    local r, g, b = sleeveColour(cel("torso"))
+    m.Torsos[name] = { Row = row, Arm = arm }
+    cells.torso, cells.arm = { c.Torso, row }, { c.Arm, arm }
+    text = addEntry(text, "Torsos", name, {
+      '"Row": ' .. row, '"Kind": "custom"', '"Arm": ' .. arm,
+      string.format('"Sleeve": [\n                %d,\n                %d,\n                %d\n            ]', r, g, b),
+      '"Gloved": false' })
+    preset[#preset + 1] = '"Torso": ' .. quoted(name)
+  end
+  for _, part in ipairs({ { "legs", "Legs", c.Legs }, { "feet", "Feet", c.Feet } }) do
+    if hasPixels(cel(part[1])) then
+      taken(part[2])
+      local row = nextRow(m[part[2]], "Row")
+      m[part[2]][name] = { Row = row }
+      cells[part[1]] = { part[3], row }
+      text = addEntry(text, part[2], name, { '"Row": ' .. row, '"Kind": "custom"' })
+      preset[#preset + 1] = '"' .. part[2] .. '": ' .. quoted(name)
+    end
+  end
+  if hasPixels(cel("back")) or hasPixels(cel("clasp")) then
+    taken("Backs")
+    local row = nextRow(m.Backs, "Row")
+    m.Backs[name] = { Row = row }
+    cells.back, cells.clasp = { c.Back, row }, { c.Clasp, row }
+    text = addEntry(text, "Backs", name, { '"Row": ' .. row, '"Kind": "custom"' })
+    preset[#preset + 1] = '"Back": ' .. quoted(name)
+  end
+  text = addEntry(text, "Presets", name, preset)
+  return { name = name, cells = cells }, text
 end
 
 local function export(repo, spr, sheetOut, manifestOut)
@@ -359,23 +461,16 @@ local function export(repo, spr, sheetOut, manifestOut)
   local layers = {}
   for _, layer in ipairs(spr.layers) do layers[layer.name] = layer end
 
-  local written, added, skipped = 0, {}, {}
+  -- What to write to each cell. A cell may be in several frames (presets
+  -- share pieces): the frames that still show what is on the sheet are left
+  -- out, and the ones that were changed must agree.
+  local changes, order = {}, {}
+  local written, added, skipped, clashes = 0, {}, {}, {}
   for _, tag in ipairs(spr.tags) do
     local f = tag.fromFrame.frameNumber
     local frame = known[tag.name]
     if not frame and kindName == "outfits" then
-      -- A new outfit: a new row at the bottom of the sheet.
-      local row = sheet.height // CELL
-      local taller = Image(sheet.width, sheet.height + CELL, ColorMode.RGB)
-      for it in sheet:pixels() do taller:drawPixel(it.x, it.y, it()) end
-      sheet = taller
-      local c = m.OutfitColumns
-      frame = { name = tag.name, cells = {
-        back = { c.Back, row }, feet = { c.Feet, row }, legs = { c.Legs, row },
-        torso = { c.Torso, row }, arm = { c.Arm, row }, clasp = { c.Clasp, row } } }
-      local backCel = layers["back"] and layers["back"]:cel(f)
-      local r, g, b = sleeveColour(layers["torso"] and layers["torso"]:cel(f))
-      manifestText = addOutfitEntry(manifestText, tag.name, row, backCel ~= nil and not isEmpty(backCel.image), r, g, b)
+      frame, manifestText = addPreset(m, manifestText, tag.name, layers, f)
       known[tag.name] = frame
       added[#added + 1] = tag.name
     end
@@ -383,7 +478,18 @@ local function export(repo, spr, sheetOut, manifestOut)
       for name, cell in pairs(frame.cells) do
         local layer = layers[name]
         if layer then
-          writeCell(sheet, cell[1], cell[2], layer:cel(f))
+          local cel = layer:cel(f)
+          local key, at = celKey(cel), cell[1] .. ":" .. cell[2]
+          local onSheet = celKey({ image = cellImage(sheet, cell[1], cell[2]), position = Point(0, 0) })
+          if key ~= onSheet then
+            local change = changes[at]
+            if not change then
+              changes[at] = { cell = cell, cel = cel, key = key, frame = tag.name, layer = name }
+              order[#order + 1] = at
+            elseif change.key ~= key then
+              clashes[#clashes + 1] = name .. " in " .. change.frame .. " and " .. tag.name
+            end
+          end
         end
       end
       written = written + 1
@@ -391,12 +497,27 @@ local function export(repo, spr, sheetOut, manifestOut)
       skipped[#skipped + 1] = tag.name
     end
   end
+  if #clashes > 0 then
+    error("nothing was written: these share a piece and were changed differently:\n" .. table.concat(clashes, "\n"))
+  end
+
+  for _, at in ipairs(order) do
+    local change = changes[at]
+    local need = (change.cell[2] + 1) * CELL
+    if need > sheet.height then
+      local taller = Image(sheet.width, need, ColorMode.RGB)
+      for it in sheet:pixels() do taller:drawPixel(it.x, it.y, it()) end
+      sheet = taller
+    end
+    writeCell(sheet, change.cell[1], change.cell[2], change.cel)
+  end
 
   sheet:saveAs(sheetOut ~= "" and sheetOut or path)
   if #added > 0 then
     writeAll(manifestOut ~= "" and manifestOut or manifestPath(repo), manifestText)
   end
-  local report = "exported " .. written .. " " .. kindName .. " to " .. (sheetOut ~= "" and sheetOut or path)
+  local report = "exported " .. written .. " " .. kindName .. " to " .. (sheetOut ~= "" and sheetOut or path) ..
+    " (" .. #order .. " cells changed)"
   if #added > 0 then report = report .. "\nadded: " .. table.concat(added, ", ") end
   if #skipped > 0 then
     report = report .. "\nnot on the sheet, and new " .. kindName .. " cannot be added yet: " .. table.concat(skipped, ", ")

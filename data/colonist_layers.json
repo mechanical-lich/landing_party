@@ -1361,110 +1361,11 @@
         0,
         255
     ],
-    "Outfits": {
-        "alien blue": {
-            "Row": 61,
-            "Kind": "modern",
-            "Back": false,
-            "Sleeve": [
-                217,
-                0,
-                22
-            ],
-            "Gloved": false
-        },
-        "alien ridged": {
-            "Row": 63,
-            "Kind": "modern",
-            "Back": false,
-            "Sleeve": [
-                217,
-                0,
-                22
-            ],
-            "Gloved": false
-        },
-        "alien tan": {
-            "Row": 65,
-            "Kind": "modern",
-            "Back": false,
-            "Sleeve": [
-                217,
-                0,
-                22
-            ],
-            "Gloved": false
-        },
-        "alien tan 2": {
-            "Row": 66,
-            "Kind": "modern",
-            "Back": false,
-            "Sleeve": [
-                217,
-                0,
-                22
-            ],
-            "Gloved": false
-        },
-        "amazon": {
-            "Row": 53,
+    "Torsos": {
+        "bare chest": {
+            "Row": 28,
             "Kind": "fantasy",
-            "Back": true,
-            "Sleeve": [
-                177,
-                83,
-                124
-            ],
-            "Gloved": false
-        },
-        "amazon f": {
-            "Row": 54,
-            "Kind": "fantasy",
-            "Back": true,
-            "Sleeve": [
-                177,
-                83,
-                124
-            ],
-            "Gloved": false
-        },
-        "bandit": {
-            "Row": 11,
-            "Kind": "fantasy",
-            "Back": true,
-            "Sleeve": [
-                136,
-                112,
-                0
-            ],
-            "Gloved": false
-        },
-        "barbarian": {
-            "Row": 29,
-            "Kind": "fantasy",
-            "Back": false,
-            "Sleeve": [
-                136,
-                112,
-                0
-            ],
-            "Gloved": false
-        },
-        "butcher": {
-            "Row": 30,
-            "Kind": "fantasy",
-            "Back": false,
-            "Sleeve": [
-                136,
-                112,
-                0
-            ],
-            "Gloved": false
-        },
-        "cleric": {
-            "Row": 20,
-            "Kind": "fantasy",
-            "Back": true,
+            "Arm": 20,
             "Sleeve": [
                 201,
                 201,
@@ -1472,65 +1373,87 @@
             ],
             "Gloved": false
         },
-        "cowboy": {
-            "Row": 67,
-            "Kind": "modern",
-            "Back": true,
+        "bearded blue robe top": {
+            "Row": 19,
+            "Kind": "fantasy",
+            "Arm": 13,
             "Sleeve": [
-                136,
-                112,
-                0
+                14,
+                124,
+                179
             ],
             "Gloved": false
         },
-        "crew bald": {
-            "Row": 60,
+        "black clerical shirt": {
+            "Row": 45,
             "Kind": "modern",
-            "Back": false,
+            "Arm": 33,
             "Sleeve": [
-                217,
-                0,
-                22
+                61,
+                61,
+                61
             ],
             "Gloved": false
         },
-        "crew black": {
-            "Row": 62,
+        "black coat top": {
+            "Row": 46,
             "Kind": "modern",
-            "Back": false,
+            "Arm": 34,
             "Sleeve": [
-                217,
-                0,
-                22
+                61,
+                61,
+                61
             ],
             "Gloved": false
         },
-        "crew brown": {
-            "Row": 55,
+        "black habit top": {
+            "Row": 44,
             "Kind": "modern",
-            "Back": false,
+            "Arm": 32,
             "Sleeve": [
-                217,
-                0,
-                22
+                61,
+                61,
+                61
             ],
             "Gloved": false
         },
-        "crew dark": {
-            "Row": 59,
-            "Kind": "modern",
-            "Back": false,
+        "blue doublet": {
+            "Row": 20,
+            "Kind": "fantasy",
+            "Arm": 14,
             "Sleeve": [
-                217,
-                0,
-                22
+                14,
+                124,
+                179
             ],
             "Gloved": false
         },
-        "crew ginger": {
-            "Row": 56,
+        "blue fur-trim top": {
+            "Row": 25,
+            "Kind": "fantasy",
+            "Arm": 17,
+            "Sleeve": [
+                145,
+                145,
+                145
+            ],
+            "Gloved": false
+        },
+        "blue guard tabard": {
+            "Row": 14,
+            "Kind": "fantasy",
+            "Arm": 11,
+            "Sleeve": [
+                14,
+                124,
+                179
+            ],
+            "Gloved": false
+        },
+        "blue police shirt": {
+            "Row": 42,
             "Kind": "modern",
-            "Back": false,
+            "Arm": 31,
             "Sleeve": [
                 62,
                 132,
@@ -1538,54 +1461,21 @@
             ],
             "Gloved": false
         },
-        "crew grey": {
-            "Row": 57,
-            "Kind": "modern",
-            "Back": false,
+        "blue robe top": {
+            "Row": 18,
+            "Kind": "fantasy",
+            "Arm": 13,
             "Sleeve": [
-                189,
-                137,
-                17
+                14,
+                124,
+                179
             ],
             "Gloved": false
         },
-        "crew red": {
-            "Row": 64,
-            "Kind": "modern",
-            "Back": false,
-            "Sleeve": [
-                217,
-                0,
-                22
-            ],
-            "Gloved": false
-        },
-        "crew white": {
-            "Row": 58,
-            "Kind": "modern",
-            "Back": false,
-            "Sleeve": [
-                217,
-                0,
-                22
-            ],
-            "Gloved": false
-        },
-        "detective": {
-            "Row": 70,
-            "Kind": "modern",
-            "Back": true,
-            "Sleeve": [
-                162,
-                130,
-                56
-            ],
-            "Gloved": false
-        },
-        "duellist": {
-            "Row": 75,
-            "Kind": "modern",
-            "Back": true,
+        "blue sash habit top": {
+            "Row": 22,
+            "Kind": "fantasy",
+            "Arm": 16,
             "Sleeve": [
                 145,
                 145,
@@ -1593,21 +1483,43 @@
             ],
             "Gloved": false
         },
-        "elder": {
-            "Row": 48,
-            "Kind": "fantasy",
-            "Back": true,
+        "blue uniform": {
+            "Row": 39,
+            "Kind": "modern",
+            "Arm": 28,
             "Sleeve": [
-                201,
-                201,
-                201
+                62,
+                132,
+                198
+            ],
+            "Gloved": false
+        },
+        "blue-and-green top": {
+            "Row": 51,
+            "Kind": "modern",
+            "Arm": 39,
+            "Sleeve": [
+                14,
+                124,
+                179
+            ],
+            "Gloved": false
+        },
+        "brown tunic": {
+            "Row": 11,
+            "Kind": "fantasy",
+            "Arm": 10,
+            "Sleeve": [
+                136,
+                112,
+                0
             ],
             "Gloved": false
         },
         "enviro": {
             "Row": 4,
             "Kind": "scifi",
-            "Back": false,
+            "Arm": 3,
             "Sleeve": [
                 180,
                 180,
@@ -1615,87 +1527,54 @@
             ],
             "Gloved": true
         },
-        "girl": {
-            "Row": 77,
-            "Kind": "modern",
-            "Back": false,
-            "Sleeve": [
-                14,
-                124,
-                179
-            ],
-            "Gloved": false
-        },
-        "granny": {
-            "Row": 71,
-            "Kind": "modern",
-            "Back": true,
-            "Sleeve": [
-                219,
-                22,
-                104
-            ],
-            "Gloved": false
-        },
-        "guard": {
-            "Row": 16,
-            "Kind": "fantasy",
-            "Back": true,
-            "Sleeve": [
-                255,
-                0,
-                0
-            ],
-            "Gloved": false
-        },
-        "guard blu f": {
-            "Row": 38,
-            "Kind": "fantasy",
-            "Back": true,
-            "Sleeve": [
-                14,
-                124,
-                179
-            ],
-            "Gloved": false
-        },
-        "guard blue": {
-            "Row": 37,
-            "Kind": "fantasy",
-            "Back": true,
-            "Sleeve": [
-                14,
-                124,
-                179
-            ],
-            "Gloved": false
-        },
-        "guard f": {
-            "Row": 36,
-            "Kind": "fantasy",
-            "Back": true,
-            "Sleeve": [
-                255,
-                0,
-                0
-            ],
-            "Gloved": false
-        },
-        "hat": {
+        "fur harness": {
             "Row": 15,
             "Kind": "fantasy",
-            "Back": true,
+            "Arm": 12,
             "Sleeve": [
-                145,
-                145,
-                145
+                136,
+                112,
+                0
+            ],
+            "Gloved": false
+        },
+        "gold collar top": {
+            "Row": 33,
+            "Kind": "fantasy",
+            "Arm": 13,
+            "Sleeve": [
+                201,
+                201,
+                201
+            ],
+            "Gloved": false
+        },
+        "gold uniform": {
+            "Row": 40,
+            "Kind": "modern",
+            "Arm": 29,
+            "Sleeve": [
+                189,
+                137,
+                17
+            ],
+            "Gloved": false
+        },
+        "green fatigue shirt": {
+            "Row": 43,
+            "Kind": "modern",
+            "Arm": 31,
+            "Sleeve": [
+                80,
+                125,
+                69
             ],
             "Gloved": false
         },
         "heat_resistant": {
             "Row": 5,
             "Kind": "scifi",
-            "Back": false,
+            "Arm": 4,
             "Sleeve": [
                 230,
                 44,
@@ -1706,7 +1585,7 @@
         "heavy": {
             "Row": 6,
             "Kind": "scifi",
-            "Back": false,
+            "Arm": 5,
             "Sleeve": [
                 168,
                 146,
@@ -1714,87 +1593,21 @@
             ],
             "Gloved": true
         },
-        "hood": {
-            "Row": 12,
-            "Kind": "fantasy",
-            "Back": false,
-            "Sleeve": [
-                136,
-                112,
-                0
-            ],
-            "Gloved": false
-        },
-        "hoplite": {
-            "Row": 51,
-            "Kind": "fantasy",
-            "Back": true,
-            "Sleeve": [
-                255,
-                0,
-                0
-            ],
-            "Gloved": false
-        },
-        "hoplite f": {
-            "Row": 52,
-            "Kind": "fantasy",
-            "Back": true,
-            "Sleeve": [
-                255,
-                0,
-                0
-            ],
-            "Gloved": false
-        },
-        "labourer": {
-            "Row": 44,
-            "Kind": "fantasy",
-            "Back": true,
-            "Sleeve": [
-                201,
-                201,
-                201
-            ],
-            "Gloved": false
-        },
-        "lady": {
-            "Row": 76,
+        "khaki jacket and tie": {
+            "Row": 49,
             "Kind": "modern",
-            "Back": false,
+            "Arm": 37,
             "Sleeve": [
-                219,
-                22,
-                104
+                255,
+                255,
+                255
             ],
             "Gloved": false
         },
-        "mage lilac": {
-            "Row": 24,
+        "leather harness": {
+            "Row": 26,
             "Kind": "fantasy",
-            "Back": false,
-            "Sleeve": [
-                124,
-                96,
-                152
-            ],
-            "Gloved": false
-        },
-        "mage red": {
-            "Row": 19,
-            "Kind": "fantasy",
-            "Back": false,
-            "Sleeve": [
-                61,
-                61,
-                61
-            ],
-            "Gloved": false
-        },
-        "maiden": {
-            "Row": 14,
-            "Kind": "fantasy",
-            "Back": true,
+            "Arm": 18,
             "Sleeve": [
                 136,
                 112,
@@ -1805,7 +1618,7 @@
         "marine": {
             "Row": 1,
             "Kind": "scifi",
-            "Back": false,
+            "Arm": 1,
             "Sleeve": [
                 38,
                 169,
@@ -1813,54 +1626,10 @@
             ],
             "Gloved": true
         },
-        "merchant": {
-            "Row": 43,
-            "Kind": "fantasy",
-            "Back": true,
-            "Sleeve": [
-                186,
-                26,
-                26
-            ],
-            "Gloved": false
-        },
-        "monk": {
-            "Row": 22,
-            "Kind": "fantasy",
-            "Back": true,
-            "Sleeve": [
-                145,
-                145,
-                145
-            ],
-            "Gloved": false
-        },
-        "monk plum": {
-            "Row": 28,
-            "Kind": "fantasy",
-            "Back": true,
-            "Sleeve": [
-                145,
-                145,
-                145
-            ],
-            "Gloved": false
-        },
-        "noble": {
-            "Row": 49,
-            "Kind": "fantasy",
-            "Back": true,
-            "Sleeve": [
-                201,
-                201,
-                201
-            ],
-            "Gloved": false
-        },
-        "nomad": {
-            "Row": 39,
-            "Kind": "fantasy",
-            "Back": false,
+        "neckerchief vest": {
+            "Row": 41,
+            "Kind": "modern",
+            "Arm": 30,
             "Sleeve": [
                 136,
                 112,
@@ -1868,142 +1637,87 @@
             ],
             "Gloved": false
         },
-        "nomad pale": {
-            "Row": 40,
-            "Kind": "fantasy",
-            "Back": false,
-            "Sleeve": [
-                136,
-                112,
-                0
-            ],
-            "Gloved": false
-        },
-        "nun": {
-            "Row": 69,
-            "Kind": "modern",
-            "Back": true,
-            "Sleeve": [
-                61,
-                61,
-                61
-            ],
-            "Gloved": false
-        },
-        "old man": {
-            "Row": 78,
-            "Kind": "modern",
-            "Back": true,
-            "Sleeve": [
-                61,
-                61,
-                61
-            ],
-            "Gloved": false
-        },
-        "peasant": {
-            "Row": 13,
-            "Kind": "fantasy",
-            "Back": true,
-            "Sleeve": [
-                30,
-                186,
-                74
-            ],
-            "Gloved": false
-        },
-        "pharaoh": {
-            "Row": 47,
-            "Kind": "fantasy",
-            "Back": true,
-            "Sleeve": [
-                201,
-                201,
-                201
-            ],
-            "Gloved": false
-        },
-        "police": {
-            "Row": 68,
-            "Kind": "modern",
-            "Back": true,
-            "Sleeve": [
-                62,
-                132,
-                198
-            ],
-            "Gloved": false
-        },
-        "priest": {
-            "Row": 31,
-            "Kind": "fantasy",
-            "Back": true,
-            "Sleeve": [
-                201,
-                201,
-                201
-            ],
-            "Gloved": false
-        },
-        "priestess": {
-            "Row": 46,
-            "Kind": "fantasy",
-            "Back": true,
-            "Sleeve": [
-                204,
-                193,
-                89
-            ],
-            "Gloved": false
-        },
-        "prince": {
+        "olive shawl top": {
             "Row": 34,
             "Kind": "fantasy",
-            "Back": true,
+            "Arm": 13,
             "Sleeve": [
-                14,
-                124,
-                179
+                201,
+                201,
+                201
             ],
             "Gloved": false
         },
-        "princess": {
-            "Row": 35,
-            "Kind": "fantasy",
-            "Back": true,
-            "Sleeve": [
-                14,
-                124,
-                179
-            ],
-            "Gloved": false
-        },
-        "professor": {
-            "Row": 72,
+        "pink cardigan": {
+            "Row": 48,
             "Kind": "modern",
-            "Back": true,
+            "Arm": 36,
             "Sleeve": [
-                255,
-                255,
-                255
+                219,
+                22,
+                104
             ],
             "Gloved": false
         },
-        "queen": {
-            "Row": 33,
-            "Kind": "fantasy",
-            "Back": true,
+        "pink dress top": {
+            "Row": 50,
+            "Kind": "modern",
+            "Arm": 38,
             "Sleeve": [
-                14,
-                124,
-                179
+                219,
+                22,
+                104
+            ],
+            "Gloved": false
+        },
+        "pink-and-gold top": {
+            "Row": 37,
+            "Kind": "fantasy",
+            "Arm": 26,
+            "Sleeve": [
+                177,
+                83,
+                124
+            ],
+            "Gloved": false
+        },
+        "plum fencing top": {
+            "Row": 24,
+            "Kind": "modern",
+            "Arm": 17,
+            "Sleeve": [
+                145,
+                145,
+                145
+            ],
+            "Gloved": false
+        },
+        "plum robe top": {
+            "Row": 17,
+            "Kind": "fantasy",
+            "Arm": 13,
+            "Sleeve": [
+                105,
+                48,
+                73
+            ],
+            "Gloved": false
+        },
+        "plum sash habit top": {
+            "Row": 23,
+            "Kind": "fantasy",
+            "Arm": 16,
+            "Sleeve": [
+                145,
+                145,
+                145
             ],
             "Gloved": false
         },
         "radiation": {
             "Row": 8,
             "Kind": "scifi",
-            "Back": false,
+            "Arm": 7,
             "Sleeve": [
                 106,
                 151,
@@ -2011,10 +1725,32 @@
             ],
             "Gloved": true
         },
-        "raider": {
-            "Row": 27,
+        "red bronze cuirass": {
+            "Row": 36,
             "Kind": "fantasy",
-            "Back": true,
+            "Arm": 25,
+            "Sleeve": [
+                255,
+                0,
+                0
+            ],
+            "Gloved": false
+        },
+        "red guard tabard": {
+            "Row": 13,
+            "Kind": "fantasy",
+            "Arm": 11,
+            "Sleeve": [
+                255,
+                0,
+                0
+            ],
+            "Gloved": false
+        },
+        "red tunic": {
+            "Row": 12,
+            "Kind": "fantasy",
+            "Arm": 10,
             "Sleeve": [
                 136,
                 112,
@@ -2022,32 +1758,32 @@
             ],
             "Gloved": false
         },
-        "ranger": {
-            "Row": 18,
-            "Kind": "fantasy",
-            "Back": false,
+        "red uniform": {
+            "Row": 38,
+            "Kind": "modern",
+            "Arm": 27,
             "Sleeve": [
-                30,
-                186,
-                74
+                217,
+                0,
+                22
             ],
             "Gloved": false
         },
-        "ranger teal": {
-            "Row": 23,
+        "red-and-gold vest": {
+            "Row": 31,
             "Kind": "fantasy",
-            "Back": false,
+            "Arm": 23,
             "Sleeve": [
-                50,
-                174,
-                147
+                186,
+                26,
+                26
             ],
             "Gloved": false
         },
         "scout": {
             "Row": 0,
             "Kind": "scifi",
-            "Back": false,
+            "Arm": 0,
             "Sleeve": [
                 80,
                 125,
@@ -2055,10 +1791,10 @@
             ],
             "Gloved": false
         },
-        "shaman": {
+        "shaman wrap": {
             "Row": 21,
             "Kind": "fantasy",
-            "Back": false,
+            "Arm": 15,
             "Sleeve": [
                 136,
                 112,
@@ -2066,21 +1802,10 @@
             ],
             "Gloved": false
         },
-        "soldier": {
-            "Row": 73,
-            "Kind": "modern",
-            "Back": true,
-            "Sleeve": [
-                80,
-                125,
-                69
-            ],
-            "Gloved": false
-        },
         "stealth": {
             "Row": 3,
             "Kind": "scifi",
-            "Back": false,
+            "Arm": 2,
             "Sleeve": [
                 111,
                 111,
@@ -2088,21 +1813,21 @@
             ],
             "Gloved": true
         },
-        "sun hat": {
-            "Row": 50,
+        "strapped bare chest": {
+            "Row": 27,
             "Kind": "fantasy",
-            "Back": true,
+            "Arm": 19,
             "Sleeve": [
-                201,
-                201,
-                201
+                136,
+                112,
+                0
             ],
             "Gloved": false
         },
         "super_heavy": {
             "Row": 7,
             "Kind": "scifi",
-            "Back": false,
+            "Arm": 6,
             "Sleeve": [
                 101,
                 111,
@@ -2113,7 +1838,7 @@
         "super_radiation": {
             "Row": 9,
             "Kind": "scifi",
-            "Back": false,
+            "Arm": 8,
             "Sleeve": [
                 191,
                 187,
@@ -2124,18 +1849,51 @@
         "tactical": {
             "Row": 2,
             "Kind": "scifi",
-            "Back": false,
+            "Arm": 0,
             "Sleeve": [
                 80,
                 125,
                 69
+            ],
+            "Gloved": false
+        },
+        "tan shirt": {
+            "Row": 30,
+            "Kind": "fantasy",
+            "Arm": 22,
+            "Sleeve": [
+                136,
+                112,
+                0
+            ],
+            "Gloved": false
+        },
+        "tan trench top": {
+            "Row": 47,
+            "Kind": "modern",
+            "Arm": 35,
+            "Sleeve": [
+                162,
+                130,
+                56
+            ],
+            "Gloved": false
+        },
+        "tan wrap": {
+            "Row": 29,
+            "Kind": "fantasy",
+            "Arm": 21,
+            "Sleeve": [
+                136,
+                112,
+                0
             ],
             "Gloved": false
         },
         "trooper": {
             "Row": 10,
             "Kind": "scifi",
-            "Back": false,
+            "Arm": 9,
             "Sleeve": [
                 80,
                 125,
@@ -2143,93 +1901,523 @@
             ],
             "Gloved": false
         },
-        "turban": {
-            "Row": 45,
+        "white robe top": {
+            "Row": 16,
             "Kind": "fantasy",
-            "Back": true,
+            "Arm": 13,
             "Sleeve": [
-                136,
-                112,
-                0
+                201,
+                201,
+                201
             ],
             "Gloved": false
         },
-        "vicar": {
-            "Row": 74,
-            "Kind": "modern",
-            "Back": true,
-            "Sleeve": [
-                61,
-                61,
-                61
-            ],
-            "Gloved": false
-        },
-        "viking": {
-            "Row": 17,
+        "white shirt": {
+            "Row": 35,
             "Kind": "fantasy",
-            "Back": true,
+            "Arm": 24,
             "Sleeve": [
-                136,
-                112,
-                0
+                201,
+                201,
+                201
             ],
             "Gloved": false
         },
-        "villager": {
-            "Row": 41,
-            "Kind": "fantasy",
-            "Back": true,
-            "Sleeve": [
-                136,
-                112,
-                0
-            ],
-            "Gloved": false
-        },
-        "villager f": {
-            "Row": 42,
-            "Kind": "fantasy",
-            "Back": true,
-            "Sleeve": [
-                136,
-                112,
-                0
-            ],
-            "Gloved": false
-        },
-        "witch": {
-            "Row": 25,
-            "Kind": "fantasy",
-            "Back": true,
-            "Sleeve": [
-                105,
-                48,
-                73
-            ],
-            "Gloved": false
-        },
-        "wizard": {
+        "yellow robe top": {
             "Row": 32,
             "Kind": "fantasy",
-            "Back": true,
+            "Arm": 13,
             "Sleeve": [
-                14,
-                124,
-                179
+                204,
+                193,
+                89
             ],
             "Gloved": false
+        }
+    },
+    "Legs": {
+        "apron": {
+            "Row": 29,
+            "Kind": "fantasy"
         },
-        "wolf hood": {
+        "black cassock": {
+            "Row": 50,
+            "Kind": "modern",
+            "HidesFeet": true
+        },
+        "black habit skirt": {
+            "Row": 49,
+            "Kind": "modern",
+            "HidesFeet": true
+        },
+        "black trousers": {
+            "Row": 43,
+            "Kind": "modern"
+        },
+        "blue fur kilt": {
+            "Row": 24,
+            "Kind": "fantasy"
+        },
+        "blue robe skirt": {
+            "Row": 22,
+            "Kind": "fantasy"
+        },
+        "blue striped trousers": {
+            "Row": 45,
+            "Kind": "modern"
+        },
+        "blue-sash habit skirt": {
+            "Row": 25,
+            "Kind": "fantasy"
+        },
+        "blue-stripe breeches": {
+            "Row": 17,
+            "Kind": "fantasy"
+        },
+        "bronze war skirt": {
+            "Row": 41,
+            "Kind": "fantasy"
+        },
+        "brown breeches": {
+            "Row": 18,
+            "Kind": "fantasy"
+        },
+        "brown trousers": {
+            "Row": 11,
+            "Kind": "fantasy"
+        },
+        "dark leggings": {
+            "Row": 14,
+            "Kind": "fantasy"
+        },
+        "dark robe skirt": {
+            "Row": 19,
+            "Kind": "fantasy"
+        },
+        "enviro": {
+            "Row": 4,
+            "Kind": "scifi"
+        },
+        "gold war skirt": {
+            "Row": 42,
+            "Kind": "fantasy"
+        },
+        "gold-trim white skirt": {
+            "Row": 37,
+            "Kind": "fantasy"
+        },
+        "green skirt": {
+            "Row": 44,
+            "Kind": "modern"
+        },
+        "green striped trousers": {
+            "Row": 46,
+            "Kind": "modern"
+        },
+        "heat_resistant": {
+            "Row": 5,
+            "Kind": "scifi"
+        },
+        "heavy": {
+            "Row": 6,
+            "Kind": "scifi"
+        },
+        "khaki trousers": {
+            "Row": 48,
+            "Kind": "modern"
+        },
+        "loincloth": {
+            "Row": 28,
+            "Kind": "fantasy"
+        },
+        "long white gown skirt": {
+            "Row": 40,
+            "Kind": "fantasy"
+        },
+        "marine": {
+            "Row": 1,
+            "Kind": "scifi"
+        },
+        "pale shorts": {
+            "Row": 35,
+            "Kind": "fantasy"
+        },
+        "pink gown skirt": {
+            "Row": 51,
+            "Kind": "modern"
+        },
+        "pink skirt": {
+            "Row": 38,
+            "Kind": "modern"
+        },
+        "plum fencing breeches": {
+            "Row": 27,
+            "Kind": "modern"
+        },
+        "plum robe skirt": {
+            "Row": 21,
+            "Kind": "fantasy"
+        },
+        "plum-sash habit skirt": {
             "Row": 26,
+            "Kind": "fantasy"
+        },
+        "radiation": {
+            "Row": 8,
+            "Kind": "scifi"
+        },
+        "raider leggings": {
+            "Row": 15,
+            "Kind": "fantasy"
+        },
+        "red gown skirt": {
+            "Row": 31,
             "Kind": "fantasy",
-            "Back": false,
-            "Sleeve": [
-                145,
-                145,
-                145
-            ],
-            "Gloved": false
+            "HidesFeet": true
+        },
+        "red hose": {
+            "Row": 30,
+            "Kind": "fantasy"
+        },
+        "red skirt": {
+            "Row": 13,
+            "Kind": "fantasy"
+        },
+        "red-and-gold trousers": {
+            "Row": 34,
+            "Kind": "fantasy"
+        },
+        "red-belt trousers": {
+            "Row": 12,
+            "Kind": "modern"
+        },
+        "red-stripe breeches": {
+            "Row": 16,
+            "Kind": "fantasy"
+        },
+        "scout": {
+            "Row": 0,
+            "Kind": "scifi"
+        },
+        "shaman kilt": {
+            "Row": 23,
+            "Kind": "fantasy"
+        },
+        "stealth": {
+            "Row": 3,
+            "Kind": "scifi"
+        },
+        "super_heavy": {
+            "Row": 7,
+            "Kind": "scifi"
+        },
+        "super_radiation": {
+            "Row": 9,
+            "Kind": "scifi"
+        },
+        "tactical": {
+            "Row": 2,
+            "Kind": "scifi"
+        },
+        "tan robe skirt": {
+            "Row": 32,
+            "Kind": "fantasy"
+        },
+        "tan trousers": {
+            "Row": 47,
+            "Kind": "modern"
+        },
+        "tan wrap skirt": {
+            "Row": 33,
+            "Kind": "fantasy"
+        },
+        "trooper": {
+            "Row": 10,
+            "Kind": "scifi"
+        },
+        "white gown skirt": {
+            "Row": 39,
+            "Kind": "fantasy"
+        },
+        "white robe skirt": {
+            "Row": 20,
+            "Kind": "fantasy"
+        },
+        "yellow skirt": {
+            "Row": 36,
+            "Kind": "fantasy"
+        }
+    },
+    "Feet": {
+        "bare feet": {
+            "Row": 27,
+            "Kind": "fantasy"
+        },
+        "black boots": {
+            "Row": 30,
+            "Kind": "modern"
+        },
+        "brown boots": {
+            "Row": 16,
+            "Kind": "fantasy"
+        },
+        "brown crew shoes": {
+            "Row": 33,
+            "Kind": "modern"
+        },
+        "brown fur wraps": {
+            "Row": 18,
+            "Kind": "fantasy"
+        },
+        "dark shoes": {
+            "Row": 11,
+            "Kind": "fantasy"
+        },
+        "dress shoes": {
+            "Row": 24,
+            "Kind": "modern"
+        },
+        "enviro": {
+            "Row": 4,
+            "Kind": "scifi"
+        },
+        "fur boots": {
+            "Row": 15,
+            "Kind": "fantasy"
+        },
+        "gold robe toe": {
+            "Row": 20,
+            "Kind": "fantasy"
+        },
+        "green-and-red shoes": {
+            "Row": 35,
+            "Kind": "modern"
+        },
+        "grey fur wraps": {
+            "Row": 19,
+            "Kind": "fantasy"
+        },
+        "grey sandals": {
+            "Row": 13,
+            "Kind": "fantasy"
+        },
+        "grey slippers": {
+            "Row": 12,
+            "Kind": "fantasy"
+        },
+        "heat_resistant": {
+            "Row": 5,
+            "Kind": "scifi"
+        },
+        "heavy": {
+            "Row": 6,
+            "Kind": "scifi"
+        },
+        "khaki shoes": {
+            "Row": 32,
+            "Kind": "modern"
+        },
+        "marine": {
+            "Row": 1,
+            "Kind": "scifi"
+        },
+        "pale bare feet": {
+            "Row": 29,
+            "Kind": "fantasy"
+        },
+        "plain bare feet": {
+            "Row": 28,
+            "Kind": "fantasy"
+        },
+        "radiation": {
+            "Row": 8,
+            "Kind": "scifi"
+        },
+        "red boots": {
+            "Row": 17,
+            "Kind": "fantasy"
+        },
+        "red crew shoes": {
+            "Row": 34,
+            "Kind": "modern"
+        },
+        "red robe toe": {
+            "Row": 21,
+            "Kind": "fantasy"
+        },
+        "red shoes": {
+            "Row": 26,
+            "Kind": "fantasy"
+        },
+        "red slippers": {
+            "Row": 22,
+            "Kind": "fantasy"
+        },
+        "scout": {
+            "Row": 0,
+            "Kind": "scifi"
+        },
+        "small dark shoes": {
+            "Row": 25,
+            "Kind": "fantasy"
+        },
+        "small grey slippers": {
+            "Row": 23,
+            "Kind": "modern"
+        },
+        "stealth": {
+            "Row": 3,
+            "Kind": "scifi"
+        },
+        "steel greaves": {
+            "Row": 14,
+            "Kind": "fantasy"
+        },
+        "super_heavy": {
+            "Row": 7,
+            "Kind": "scifi"
+        },
+        "super_radiation": {
+            "Row": 9,
+            "Kind": "scifi"
+        },
+        "tactical": {
+            "Row": 2,
+            "Kind": "scifi"
+        },
+        "tan shoes": {
+            "Row": 31,
+            "Kind": "modern"
+        },
+        "trooper": {
+            "Row": 10,
+            "Kind": "scifi"
+        }
+    },
+    "Backs": {
+        "bedroll pack": {
+            "Row": 25,
+            "Kind": "modern"
+        },
+        "black coat tail": {
+            "Row": 30,
+            "Kind": "modern"
+        },
+        "blue cape": {
+            "Row": 7,
+            "Kind": "fantasy"
+        },
+        "brown cape": {
+            "Row": 0,
+            "Kind": "fantasy"
+        },
+        "field pack": {
+            "Row": 26,
+            "Kind": "modern"
+        },
+        "fur cape": {
+            "Row": 10,
+            "Kind": "fantasy"
+        },
+        "gold-clasp red cape": {
+            "Row": 6,
+            "Kind": "fantasy"
+        },
+        "gold-trim white cape": {
+            "Row": 14,
+            "Kind": "fantasy"
+        },
+        "green cape": {
+            "Row": 1,
+            "Kind": "fantasy"
+        },
+        "grey cape": {
+            "Row": 2,
+            "Kind": "fantasy"
+        },
+        "grey travel cloak": {
+            "Row": 11,
+            "Kind": "fantasy"
+        },
+        "grey veil": {
+            "Row": 24,
+            "Kind": "modern"
+        },
+        "jacket tail": {
+            "Row": 29,
+            "Kind": "modern"
+        },
+        "light blue cape": {
+            "Row": 8,
+            "Kind": "fantasy"
+        },
+        "long light blue cape": {
+            "Row": 9,
+            "Kind": "fantasy"
+        },
+        "magenta cape": {
+            "Row": 18,
+            "Kind": "fantasy"
+        },
+        "merchant cape": {
+            "Row": 21,
+            "Kind": "fantasy"
+        },
+        "pink shawl": {
+            "Row": 23,
+            "Kind": "modern"
+        },
+        "plum cape": {
+            "Row": 16,
+            "Kind": "fantasy"
+        },
+        "plum half-cape": {
+            "Row": 19,
+            "Kind": "modern"
+        },
+        "police pack": {
+            "Row": 27,
+            "Kind": "modern"
+        },
+        "red cape": {
+            "Row": 3,
+            "Kind": "fantasy"
+        },
+        "red ceremonial cape": {
+            "Row": 17,
+            "Kind": "fantasy"
+        },
+        "red war cape": {
+            "Row": 4,
+            "Kind": "fantasy"
+        },
+        "red-and-gold cape": {
+            "Row": 20,
+            "Kind": "fantasy"
+        },
+        "royal cape": {
+            "Row": 15,
+            "Kind": "fantasy"
+        },
+        "short red cape": {
+            "Row": 5,
+            "Kind": "fantasy"
+        },
+        "small brown cape": {
+            "Row": 22,
+            "Kind": "fantasy"
+        },
+        "trench coat tail": {
+            "Row": 28,
+            "Kind": "modern"
+        },
+        "white cape": {
+            "Row": 12,
+            "Kind": "fantasy"
+        },
+        "white-and-gold cape": {
+            "Row": 13,
+            "Kind": "fantasy"
         }
     },
     "OutfitColumns": {
@@ -2239,6 +2427,515 @@
         "Back": 3,
         "Arm": 4,
         "Clasp": 5
+    },
+    "Presets": {
+        "amazon": {
+            "Kind": "fantasy",
+            "Head": "amazon",
+            "Torso": "pink-and-gold top",
+            "Legs": "gold war skirt",
+            "Feet": "grey slippers",
+            "Back": "magenta cape"
+        },
+        "amazon f": {
+            "Kind": "fantasy",
+            "Head": "amazon f",
+            "Torso": "pink-and-gold top",
+            "Legs": "gold war skirt",
+            "Feet": "grey slippers",
+            "Back": "magenta cape"
+        },
+        "bandit": {
+            "Kind": "fantasy",
+            "Head": "bandit",
+            "Torso": "brown tunic",
+            "Legs": "brown trousers",
+            "Feet": "dark shoes",
+            "Back": "brown cape"
+        },
+        "barbarian": {
+            "Kind": "fantasy",
+            "Torso": "strapped bare chest",
+            "Legs": "loincloth",
+            "Feet": "bare feet"
+        },
+        "butcher": {
+            "Kind": "fantasy",
+            "Torso": "strapped bare chest",
+            "Legs": "apron",
+            "Feet": "plain bare feet"
+        },
+        "cleric": {
+            "Kind": "fantasy",
+            "Head": "cleric",
+            "Torso": "white robe top",
+            "Legs": "white robe skirt",
+            "Feet": "red robe toe",
+            "Back": "white cape"
+        },
+        "cowboy": {
+            "Kind": "modern",
+            "Head": "cowboy",
+            "Torso": "neckerchief vest",
+            "Legs": "red-belt trousers",
+            "Feet": "black boots",
+            "Back": "bedroll pack"
+        },
+        "crew blue": {
+            "Kind": "modern",
+            "Torso": "blue uniform",
+            "Legs": "black trousers",
+            "Feet": "brown crew shoes"
+        },
+        "crew gold": {
+            "Kind": "modern",
+            "Torso": "gold uniform",
+            "Legs": "black trousers",
+            "Feet": "brown crew shoes"
+        },
+        "crew red": {
+            "Kind": "modern",
+            "Torso": "red uniform",
+            "Legs": "black trousers",
+            "Feet": "brown crew shoes"
+        },
+        "crew red shoes": {
+            "Kind": "modern",
+            "Torso": "red uniform",
+            "Legs": "black trousers",
+            "Feet": "red crew shoes"
+        },
+        "detective": {
+            "Kind": "modern",
+            "Head": "detective",
+            "Torso": "tan trench top",
+            "Legs": "tan trousers",
+            "Feet": "tan shoes",
+            "Back": "trench coat tail"
+        },
+        "duellist": {
+            "Kind": "modern",
+            "Torso": "plum fencing top",
+            "Legs": "plum fencing breeches",
+            "Feet": "small dark shoes",
+            "Back": "plum half-cape"
+        },
+        "elder": {
+            "Kind": "fantasy",
+            "Head": "elder",
+            "Torso": "olive shawl top",
+            "Legs": "gold-trim white skirt",
+            "Feet": "red slippers",
+            "Back": "gold-trim white cape"
+        },
+        "enviro": {
+            "Kind": "scifi",
+            "Head": "enviro",
+            "Torso": "enviro",
+            "Legs": "enviro",
+            "Feet": "enviro"
+        },
+        "girl": {
+            "Kind": "modern",
+            "Torso": "blue-and-green top",
+            "Legs": "green skirt",
+            "Feet": "green-and-red shoes"
+        },
+        "granny": {
+            "Kind": "modern",
+            "Torso": "pink cardigan",
+            "Legs": "pink skirt",
+            "Feet": "small grey slippers",
+            "Back": "pink shawl"
+        },
+        "guard": {
+            "Kind": "fantasy",
+            "Head": "guard",
+            "Torso": "red guard tabard",
+            "Legs": "red-stripe breeches",
+            "Feet": "steel greaves",
+            "Back": "red cape"
+        },
+        "guard blu f": {
+            "Kind": "fantasy",
+            "Head": "guard blu f",
+            "Torso": "blue guard tabard",
+            "Legs": "blue-stripe breeches",
+            "Feet": "steel greaves",
+            "Back": "blue cape"
+        },
+        "guard blue": {
+            "Kind": "fantasy",
+            "Head": "guard blue",
+            "Torso": "blue guard tabard",
+            "Legs": "blue-stripe breeches",
+            "Feet": "steel greaves",
+            "Back": "blue cape"
+        },
+        "guard f": {
+            "Kind": "fantasy",
+            "Head": "guard f",
+            "Torso": "red guard tabard",
+            "Legs": "red-stripe breeches",
+            "Feet": "steel greaves",
+            "Back": "red cape"
+        },
+        "hat": {
+            "Kind": "fantasy",
+            "Head": "hat",
+            "Torso": "brown tunic",
+            "Legs": "dark leggings",
+            "Feet": "grey slippers",
+            "Back": "grey cape"
+        },
+        "heat_resistant": {
+            "Kind": "scifi",
+            "Head": "heat_resistant",
+            "Torso": "heat_resistant",
+            "Legs": "heat_resistant",
+            "Feet": "heat_resistant"
+        },
+        "heavy": {
+            "Kind": "scifi",
+            "Head": "heavy",
+            "Torso": "heavy",
+            "Legs": "heavy",
+            "Feet": "heavy"
+        },
+        "hood": {
+            "Kind": "fantasy",
+            "Head": "hood",
+            "Torso": "brown tunic",
+            "Legs": "brown trousers",
+            "Feet": "dark shoes"
+        },
+        "hoplite": {
+            "Kind": "fantasy",
+            "Head": "hoplite",
+            "Torso": "red bronze cuirass",
+            "Legs": "bronze war skirt",
+            "Feet": "grey sandals",
+            "Back": "red war cape"
+        },
+        "hoplite f": {
+            "Kind": "fantasy",
+            "Head": "hoplite f",
+            "Torso": "red bronze cuirass",
+            "Legs": "bronze war skirt",
+            "Feet": "grey sandals",
+            "Back": "red war cape"
+        },
+        "labourer": {
+            "Kind": "fantasy",
+            "Torso": "bare chest",
+            "Legs": "pale shorts",
+            "Feet": "pale bare feet"
+        },
+        "lady": {
+            "Kind": "modern",
+            "Torso": "pink dress top",
+            "Legs": "pink gown skirt",
+            "Feet": "dress shoes"
+        },
+        "mage lilac": {
+            "Kind": "fantasy",
+            "Head": "mage lilac",
+            "Torso": "brown tunic",
+            "Legs": "dark robe skirt",
+            "Feet": "gold robe toe"
+        },
+        "mage red": {
+            "Kind": "fantasy",
+            "Head": "mage red",
+            "Torso": "brown tunic",
+            "Legs": "dark robe skirt",
+            "Feet": "gold robe toe"
+        },
+        "maiden": {
+            "Kind": "fantasy",
+            "Torso": "red tunic",
+            "Legs": "red skirt",
+            "Feet": "dark shoes",
+            "Back": "brown cape"
+        },
+        "marine": {
+            "Kind": "scifi",
+            "Head": "marine",
+            "Torso": "marine",
+            "Legs": "marine",
+            "Feet": "marine"
+        },
+        "merchant": {
+            "Kind": "fantasy",
+            "Head": "merchant",
+            "Torso": "red-and-gold vest",
+            "Legs": "red-and-gold trousers",
+            "Feet": "red boots",
+            "Back": "merchant cape"
+        },
+        "monk": {
+            "Kind": "fantasy",
+            "Torso": "blue sash habit top",
+            "Legs": "blue-sash habit skirt",
+            "Feet": "brown boots",
+            "Back": "grey travel cloak"
+        },
+        "monk plum": {
+            "Kind": "fantasy",
+            "Torso": "plum sash habit top",
+            "Legs": "plum-sash habit skirt",
+            "Feet": "brown boots",
+            "Back": "grey travel cloak"
+        },
+        "noble": {
+            "Kind": "fantasy",
+            "Head": "noble",
+            "Torso": "white shirt",
+            "Legs": "white gown skirt",
+            "Feet": "red slippers",
+            "Back": "short red cape"
+        },
+        "nomad": {
+            "Kind": "fantasy",
+            "Head": "nomad",
+            "Torso": "tan wrap",
+            "Legs": "tan wrap skirt",
+            "Feet": "small dark shoes"
+        },
+        "nomad pale": {
+            "Kind": "fantasy",
+            "Head": "nomad pale",
+            "Torso": "tan wrap",
+            "Legs": "tan wrap skirt",
+            "Feet": "small dark shoes"
+        },
+        "nun": {
+            "Kind": "modern",
+            "Head": "nun",
+            "Torso": "black habit top",
+            "Legs": "black habit skirt",
+            "Back": "grey veil"
+        },
+        "old man": {
+            "Kind": "modern",
+            "Torso": "black coat top",
+            "Legs": "black cassock",
+            "Back": "black coat tail"
+        },
+        "peasant": {
+            "Kind": "fantasy",
+            "Torso": "brown tunic",
+            "Legs": "brown trousers",
+            "Feet": "dark shoes",
+            "Back": "green cape"
+        },
+        "pharaoh": {
+            "Kind": "fantasy",
+            "Head": "pharaoh",
+            "Torso": "gold collar top",
+            "Legs": "gold-trim white skirt",
+            "Feet": "red slippers",
+            "Back": "white-and-gold cape"
+        },
+        "police": {
+            "Kind": "modern",
+            "Head": "police",
+            "Torso": "blue police shirt",
+            "Legs": "blue striped trousers",
+            "Feet": "black boots",
+            "Back": "police pack"
+        },
+        "priest": {
+            "Kind": "fantasy",
+            "Torso": "white robe top",
+            "Legs": "white robe skirt",
+            "Feet": "red robe toe",
+            "Back": "white cape"
+        },
+        "priestess": {
+            "Kind": "fantasy",
+            "Torso": "yellow robe top",
+            "Legs": "yellow skirt",
+            "Feet": "red slippers",
+            "Back": "red ceremonial cape"
+        },
+        "prince": {
+            "Kind": "fantasy",
+            "Head": "prince",
+            "Torso": "blue doublet",
+            "Legs": "red hose",
+            "Feet": "red shoes",
+            "Back": "light blue cape"
+        },
+        "princess": {
+            "Kind": "fantasy",
+            "Head": "princess",
+            "Torso": "blue doublet",
+            "Legs": "red gown skirt",
+            "Back": "long light blue cape"
+        },
+        "professor": {
+            "Kind": "modern",
+            "Head": "professor",
+            "Torso": "khaki jacket and tie",
+            "Legs": "khaki trousers",
+            "Feet": "khaki shoes",
+            "Back": "jacket tail"
+        },
+        "queen": {
+            "Kind": "fantasy",
+            "Head": "queen",
+            "Torso": "blue robe top",
+            "Legs": "blue robe skirt",
+            "Feet": "red robe toe",
+            "Back": "royal cape"
+        },
+        "radiation": {
+            "Kind": "scifi",
+            "Head": "radiation",
+            "Torso": "radiation",
+            "Legs": "radiation",
+            "Feet": "radiation"
+        },
+        "raider": {
+            "Kind": "fantasy",
+            "Head": "raider",
+            "Torso": "leather harness",
+            "Legs": "raider leggings",
+            "Feet": "grey slippers",
+            "Back": "red-and-gold cape"
+        },
+        "ranger": {
+            "Kind": "fantasy",
+            "Head": "ranger",
+            "Torso": "brown tunic",
+            "Legs": "dark leggings",
+            "Feet": "grey slippers"
+        },
+        "ranger teal": {
+            "Kind": "fantasy",
+            "Head": "ranger teal",
+            "Torso": "brown tunic",
+            "Legs": "dark leggings",
+            "Feet": "grey slippers"
+        },
+        "scout": {
+            "Kind": "scifi",
+            "Head": "scout",
+            "Torso": "scout",
+            "Legs": "scout",
+            "Feet": "scout"
+        },
+        "shaman": {
+            "Kind": "fantasy",
+            "Head": "shaman",
+            "Torso": "shaman wrap",
+            "Legs": "shaman kilt",
+            "Feet": "brown fur wraps"
+        },
+        "soldier": {
+            "Kind": "modern",
+            "Head": "soldier",
+            "Torso": "green fatigue shirt",
+            "Legs": "green striped trousers",
+            "Feet": "black boots",
+            "Back": "field pack"
+        },
+        "stealth": {
+            "Kind": "scifi",
+            "Head": "stealth",
+            "Torso": "stealth",
+            "Legs": "stealth",
+            "Feet": "stealth"
+        },
+        "sun hat": {
+            "Kind": "fantasy",
+            "Head": "sun hat",
+            "Torso": "white shirt",
+            "Legs": "long white gown skirt",
+            "Feet": "red slippers",
+            "Back": "gold-clasp red cape"
+        },
+        "super_heavy": {
+            "Kind": "scifi",
+            "Head": "super_heavy",
+            "Torso": "super_heavy",
+            "Legs": "super_heavy",
+            "Feet": "super_heavy"
+        },
+        "super_radiation": {
+            "Kind": "scifi",
+            "Head": "super_radiation",
+            "Torso": "super_radiation",
+            "Legs": "super_radiation",
+            "Feet": "super_radiation"
+        },
+        "tactical": {
+            "Kind": "scifi",
+            "Head": "tactical",
+            "Torso": "tactical",
+            "Legs": "tactical",
+            "Feet": "tactical"
+        },
+        "trooper": {
+            "Kind": "scifi",
+            "Head": "trooper",
+            "Torso": "trooper",
+            "Legs": "trooper",
+            "Feet": "trooper"
+        },
+        "turban": {
+            "Kind": "fantasy",
+            "Head": "turban",
+            "Torso": "tan shirt",
+            "Legs": "tan robe skirt",
+            "Feet": "small dark shoes",
+            "Back": "small brown cape"
+        },
+        "vicar": {
+            "Kind": "modern",
+            "Torso": "black clerical shirt",
+            "Legs": "black cassock",
+            "Back": "black coat tail"
+        },
+        "viking": {
+            "Kind": "fantasy",
+            "Head": "viking",
+            "Torso": "fur harness",
+            "Legs": "brown breeches",
+            "Feet": "fur boots",
+            "Back": "fur cape"
+        },
+        "villager": {
+            "Kind": "fantasy",
+            "Torso": "tan shirt",
+            "Legs": "tan robe skirt",
+            "Feet": "small dark shoes",
+            "Back": "small brown cape"
+        },
+        "witch": {
+            "Kind": "fantasy",
+            "Head": "witch",
+            "Torso": "plum robe top",
+            "Legs": "plum robe skirt",
+            "Feet": "red robe toe",
+            "Back": "plum cape"
+        },
+        "wizard": {
+            "Kind": "fantasy",
+            "Head": "wizard",
+            "Torso": "bearded blue robe top",
+            "Legs": "blue robe skirt",
+            "Feet": "red robe toe",
+            "Back": "royal cape"
+        },
+        "wolf hood": {
+            "Kind": "fantasy",
+            "Head": "wolf hood",
+            "Torso": "blue fur-trim top",
+            "Legs": "blue fur kilt",
+            "Feet": "grey fur wraps"
+        }
     },
     "Grips": [
         "rifle",

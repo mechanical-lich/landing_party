@@ -32,9 +32,20 @@ type Manifest struct {
 	Heads  map[string]Head
 	Window [3]uint8
 
-	// Outfits sheet: one row each, laid out by OutfitColumns.
-	Outfits       map[string]Outfit
+	// Outfits sheet: each column is a list of its own, one kind of piece
+	// per column (OutfitColumns), and a piece names its row in its column.
+	// A torso names its row in the Torso column and its resting arm's row
+	// in the Arm column; a back piece's clasp is on its own row in the
+	// Clasp column.
+	Torsos        map[string]Torso
+	Legs          map[string]Piece
+	Feet          map[string]Piece
+	Backs         map[string]Piece
 	OutfitColumns OutfitColumns
+
+	// Presets are whole outfits by name: the pieces a guard or a wizard
+	// wears.
+	Presets map[string]Preset
 
 	// Arms sheet: one row, the arms every outfit shares, two cells per grip
 	// in the order of Grips: the back arm, drawn behind the torso, then the
@@ -54,7 +65,7 @@ type Sheets struct{ Bodies, Heads, Outfits, Arms, Items string }
 // BodyColumns are the columns of a body's row.
 type BodyColumns struct{ Head, Torso, Legs, Feet int }
 
-// OutfitColumns are the columns of an outfit's row. The torso has no front
+// OutfitColumns are the columns of the outfits sheet. The torso has no front
 // arm; Arm is that arm at rest, drawn when nothing is held. Back is what is
 // worn on the back, drawn behind everything, and Clasp its front, the band
 // of a cape that crosses the chest, drawn over the torso.
@@ -90,17 +101,43 @@ type Head struct {
 // Cell is a cell of a sheet.
 type Cell struct{ Col, Row int }
 
-// Outfit is what is worn on the torso, legs and feet.
-type Outfit struct {
+// Piece is something worn on the legs, the feet or the back.
+type Piece struct {
 	Row  int
 	Kind string // scifi, fantasy or modern
-	// Back says the outfit has a back piece: a cape or a pack.
-	Back bool
+	// HidesFeet is for legs: a skirt down to the floor, with no gap in its
+	// hem. Bare feet do not show under it; shoes worn with it still do.
+	HidesFeet bool `json:",omitempty"`
+}
+
+// Torso is what is worn on the torso.
+type Torso struct {
+	Row  int
+	Kind string // scifi, fantasy or modern
+	// Arm is the row of its resting arm in the Arm column. Torsos share
+	// arms.
+	Arm int
 	// Sleeve is the colour the arms' cloth is painted while this is the
 	// torso. Gloved says the hands are covered: they are painted in the
 	// sleeve colour too, instead of the body's skin.
 	Sleeve [3]uint8
 	Gloved bool
+}
+
+// Preset is a whole outfit: the pieces that make up a named character. Any
+// of them may be empty.
+type Preset struct {
+	Kind  string // scifi, fantasy or modern
+	Head  string `json:",omitempty"`
+	Torso string `json:",omitempty"`
+	Legs  string `json:",omitempty"`
+	Feet  string `json:",omitempty"`
+	Back  string `json:",omitempty"`
+}
+
+// Look returns the preset's pieces on a body.
+func (p Preset) Look(body string) Look {
+	return Look{Body: body, Head: p.Head, Torso: p.Torso, Legs: p.Legs, Feet: p.Feet, Back: p.Back}
 }
 
 // Weapon is something held.
@@ -110,8 +147,8 @@ type Weapon struct {
 	Grip int
 }
 
-// Look names the pieces a character is drawn from. Head names a head; Torso,
-// Legs, Feet and Back name outfits. An empty Head, Torso, Legs or Feet shows
+// Look names the pieces a character is drawn from, each from its own table:
+// Heads, Torsos, Legs, Feet and Backs. An empty Head, Torso, Legs or Feet shows
 // the body there; an empty Back shows nothing on the back, and an empty
 // Weapon empty hands.
 type Look struct {

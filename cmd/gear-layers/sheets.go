@@ -601,7 +601,9 @@ func drained(d drainable, sleeve color.NRGBA) cell {
 func writeSheets(lib *library, dir, manifestPath string) ([]string, error) {
 	m := paperdoll.Manifest{CellSize: cellSize, Window: rgb(windowColour),
 		Bodies: map[string]paperdoll.Body{}, Heads: map[string]paperdoll.Head{},
-		Outfits: map[string]paperdoll.Outfit{}, Weapons: map[string]paperdoll.Weapon{}}
+		Torsos: map[string]paperdoll.Torso{}, Legs: map[string]paperdoll.Piece{}, Feet: map[string]paperdoll.Piece{},
+		Backs: map[string]paperdoll.Piece{}, Presets: map[string]paperdoll.Preset{},
+		Weapons: map[string]paperdoll.Weapon{}}
 	m.Sheets = paperdoll.Sheets{Bodies: texBodies, Heads: texHeads, Outfits: texOutfits, Arms: texArms, Items: texItems}
 	m.BodyColumns = paperdoll.BodyColumns{Head: bodyHead, Torso: bodyTorso, Legs: bodyLegs, Feet: bodyFeet}
 	m.OutfitColumns = paperdoll.OutfitColumns{Torso: colTorso, Legs: colLegs, Feet: colFeet, Back: colBack, Arm: colArm, Clasp: colClasp}
@@ -681,7 +683,11 @@ func writeSheets(lib *library, dir, manifestPath string) ([]string, error) {
 			continue
 		}
 		lostBefore := lost
-		o := paperdoll.Outfit{Row: row, Kind: s.kind(), Sleeve: rgb(lib.sleeve[si])}
+		// Each set is split into pieces of its own name on its own row, and
+		// a preset that puts them back together.
+		o := paperdoll.Torso{Row: row, Kind: s.kind(), Arm: row, Sleeve: rgb(lib.sleeve[si])}
+		piece := paperdoll.Piece{Row: row, Kind: s.kind()}
+		preset := paperdoll.Preset{Kind: s.kind(), Torso: s.name, Legs: s.name, Feet: s.name}
 		// Where this outfit's body goes on the frame: by its chin, then
 		// across to stand where the armour stands.
 		bodyX := s.chinX - bodyShift(s)
@@ -735,7 +741,10 @@ func writeSheets(lib *library, dir, manifestPath string) ([]string, error) {
 		}
 		outfits.put(colClasp, row, framed(clasp, bodyX, frameChinY, &lost))
 		outfits.put(colTorso, row, framed(torso, bodyX, frameChinY, &lost))
-		o.Back = opaqueCount(backPiece) > 0
+		if opaqueCount(backPiece) > 0 {
+			m.Backs[s.name] = piece
+			preset.Back = s.name
+		}
 		outfits.put(colLegs, row, framed(legsPiece, bodyX, frameChinY, &lost))
 		outfits.put(colFeet, row, framed(feetPiece, bodyX, frameChinY, &lost))
 		outfits.put(colBack, row, framed(backPiece, bodyX, frameChinY, &lost))
@@ -743,7 +752,11 @@ func writeSheets(lib *library, dir, manifestPath string) ([]string, error) {
 		if lost > lostBefore {
 			clipped = append(clipped, fmt.Sprintf("%s %d", s.name, lost-lostBefore))
 		}
-		m.Outfits[s.name] = o
+		m.Torsos[s.name], m.Legs[s.name], m.Feet[s.name] = o, piece, piece
+		if _, ok := m.Heads[s.name]; ok {
+			preset.Head = s.name
+		}
+		m.Presets[s.name] = preset
 		row++
 	}
 	if lost > 0 {

@@ -1,0 +1,380 @@
+{
+    "green_cape": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "fantasy_items",
+            "SpriteX": 32,
+            "SpriteY": 176,
+            "SpriteSize": 16
+        },
+        "Armor": {
+            "DefenseBonus": 0,
+            "StoppingPower": 0,
+            "Tags": [
+                "green cape"
+            ]
+        },
+        "Description": {
+            "Name": "Green Cape",
+            "Faction": ""
+        },
+        "Inanimate": {},
+        "Item": {
+            "Slot": "back",
+            "Value": 1
+        }
+    },
+    "red_cape": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "fantasy_items",
+            "SpriteX": 48,
+            "SpriteY": 176,
+            "SpriteSize": 16
+        },
+        "Armor": {
+            "DefenseBonus": 0,
+            "StoppingPower": 0,
+            "Tags": [
+                "red cape"
+            ]
+        },
+        "Description": {
+            "Name": "Red Cape",
+            "Faction": ""
+        },
+        "Inanimate": {},
+        "Item": {
+            "Slot": "back",
+            "Value": 1
+        }
+    },
+    "blue_cape": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "fantasy_items",
+            "SpriteX": 16,
+            "SpriteY": 176,
+            "SpriteSize": 16
+        },
+        "Armor": {
+            "DefenseBonus": 0,
+            "StoppingPower": 0,
+            "Tags": [
+                "blue cape"
+            ]
+        },
+        "Description": {
+            "Name": "Blue Cape",
+            "Faction": ""
+        },
+        "Inanimate": {},
+        "Item": {
+            "Slot": "back",
+            "Value": 1
+        }
+    },
+    "grey_cape": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "fantasy_items",
+            "SpriteX": 80,
+            "SpriteY": 176,
+            "SpriteSize": 16
+        },
+        "Armor": {
+            "DefenseBonus": 0,
+            "StoppingPower": 0,
+            "Tags": [
+                "grey cape"
+            ]
+        },
+        "Description": {
+            "Name": "Grey Cape",
+            "Faction": ""
+        },
+        "Inanimate": {},
+        "Item": {
+            "Slot": "back",
+            "Value": 1
+        }
+    },
+    "brown_cape": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "fantasy_items",
+            "SpriteX": 0,
+            "SpriteY": 176,
+            "SpriteSize": 16
+        },
+        "Armor": {
+            "DefenseBonus": 0,
+            "StoppingPower": 0,
+            "Tags": [
+                "brown cape"
+            ]
+        },
+        "Description": {
+            "Name": "Brown Cape",
+            "Faction": ""
+        },
+        "Inanimate": {},
+        "Item": {
+            "Slot": "back",
+            "Value": 1
+        }
+    },
+    "fur_cape": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "fantasy_items",
+            "SpriteX": 112,
+            "SpriteY": 176,
+            "SpriteSize": 16
+        },
+        "Armor": {
+            "DefenseBonus": 0,
+            "StoppingPower": 0,
+            "Tags": [
+                "fur cape"
+            ]
+        },
+        "Description": {
+            "Name": "Fur Cape",
+            "Faction": ""
+        },
+        "Inanimate": {},
+        "Item": {
+            "Slot": "back",
+            "Value": 1
+        }
+    },
+    "white_cape": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "fantasy_items",
+            "SpriteX": 64,
+            "SpriteY": 176,
+            "SpriteSize": 16
+        },
+        "Armor": {
+            "DefenseBonus": 0,
+            "StoppingPower": 0,
+            "Tags": [
+                "white cape"
+            ]
+        },
+        "Description": {
+            "Name": "White Cape",
+            "Faction": ""
+        },
+        "Inanimate": {},
+        "Item": {
+            "Slot": "back",
+            "Value": 1
+        }
+    },
+    "royal_cape": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "fantasy_items",
+            "SpriteX": 128,
+            "SpriteY": 176,
+            "SpriteSize": 16
+        },
+        "Armor": {
+            "DefenseBonus": 0,
+            "StoppingPower": 0,
+            "Tags": [
+                "royal cape"
+            ]
+        },
+        "Description": {
+            "Name": "Royal Cape",
+            "Faction": ""
+        },
+        "Inanimate": {},
+        "Item": {
+            "Slot": "back",
+            "Value": 1
+        }
+    },
+    "ceremonial_cape": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "fantasy_items",
+            "SpriteX": 176,
+            "SpriteY": 176,
+            "SpriteSize": 16
+        },
+        "Armor": {
+            "DefenseBonus": 0,
+            "StoppingPower": 0,
+            "Tags": [
+                "red ceremonial cape"
+            ]
+        },
+        "Description": {
+            "Name": "Ceremonial Cape",
+            "Faction": ""
+        },
+        "Inanimate": {},
+        "Item": {
+            "Slot": "back",
+            "Value": 1
+        }
+    },
+    "gilded_cape": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "fantasy_items",
+            "SpriteX": 96,
+            "SpriteY": 176,
+            "SpriteSize": 16
+        },
+        "Armor": {
+            "DefenseBonus": 0,
+            "StoppingPower": 0,
+            "Tags": [
+                "white-and-gold cape"
+            ]
+        },
+        "Description": {
+            "Name": "Gilded Cape",
+            "Faction": ""
+        },
+        "Inanimate": {},
+        "Item": {
+            "Slot": "back",
+            "Value": 1
+        }
+    },
+    "magenta_cape": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "fantasy_items",
+            "SpriteX": 208,
+            "SpriteY": 176,
+            "SpriteSize": 16
+        },
+        "Armor": {
+            "DefenseBonus": 0,
+            "StoppingPower": 0,
+            "Tags": [
+                "magenta cape"
+            ]
+        },
+        "Description": {
+            "Name": "Magenta Cape",
+            "Faction": ""
+        },
+        "Inanimate": {},
+        "Item": {
+            "Slot": "back",
+            "Value": 1
+        }
+    },
+    "witch_cape": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "fantasy_items",
+            "SpriteX": 224,
+            "SpriteY": 176,
+            "SpriteSize": 16
+        },
+        "Armor": {
+            "DefenseBonus": 0,
+            "StoppingPower": 0,
+            "Tags": [
+                "plum cape"
+            ]
+        },
+        "Description": {
+            "Name": "Witch's Cape",
+            "Faction": ""
+        },
+        "Inanimate": {},
+        "Item": {
+            "Slot": "back",
+            "Value": 1
+        }
+    },
+    "bedroll_pack": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "fantasy_items",
+            "SpriteX": 80,
+            "SpriteY": 48,
+            "SpriteSize": 16
+        },
+        "Armor": {
+            "DefenseBonus": 0,
+            "StoppingPower": 0,
+            "Tags": [
+                "bedroll pack"
+            ]
+        },
+        "Description": {
+            "Name": "Bedroll Pack",
+            "Faction": ""
+        },
+        "Inanimate": {},
+        "Item": {
+            "Slot": "back",
+            "Value": 1
+        }
+    },
+    "field_pack": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "fantasy_items",
+            "SpriteX": 80,
+            "SpriteY": 48,
+            "SpriteSize": 16
+        },
+        "Armor": {
+            "DefenseBonus": 0,
+            "StoppingPower": 0,
+            "Tags": [
+                "field pack"
+            ]
+        },
+        "Description": {
+            "Name": "Field Pack",
+            "Faction": ""
+        },
+        "Inanimate": {},
+        "Item": {
+            "Slot": "back",
+            "Value": 1
+        }
+    }
+}

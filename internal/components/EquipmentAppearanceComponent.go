@@ -28,7 +28,7 @@ type EquipmentAppearanceComponent struct {
 	Layers bool
 	// Body is the bare body under the clothes.
 	Body string
-	// DefaultOutfit is the outfit shown on the torso, legs and feet where
+	// DefaultOutfit is the preset whose torso, legs and feet show where
 	// nothing is equipped.
 	DefaultOutfit string
 }
@@ -104,8 +104,8 @@ func (e *EquipmentAppearanceComponent) ResolveSprite(entity *ecs.Entity, bounce 
 }
 
 // ResolveLook returns the pieces the entity is drawn from: each equipped
-// armour item shows the head or outfit its tag names, an empty torso, legs
-// or feet slot shows DefaultOutfit, an empty head slot the bare head and an
+// armour item shows the piece for its slot that its tag names, an empty
+// torso, legs or feet slot shows DefaultOutfit's, an empty head slot the bare head and an
 // empty back slot nothing, and the first held weapon shows by its Display. ok is false when the entity is not layered or the manifest is
 // missing; draw it with ResolveSprite then.
 func (e *EquipmentAppearanceComponent) ResolveLook(entity *ecs.Entity) (look paperdoll.Look, ok bool) {
@@ -113,11 +113,9 @@ func (e *EquipmentAppearanceComponent) ResolveLook(entity *ecs.Entity) (look pap
 	if !e.Layers || m == nil {
 		return look, false
 	}
-	outfit := ""
-	if _, found := m.Outfits[e.DefaultOutfit]; found {
-		outfit = e.DefaultOutfit
-	}
-	look = paperdoll.Look{Body: e.Body, Torso: outfit, Legs: outfit, Feet: outfit}
+	// The default outfit is a preset; only its torso, legs and feet show.
+	outfit := m.Presets[e.DefaultOutfit]
+	look = paperdoll.Look{Body: e.Body, Torso: outfit.Torso, Legs: outfit.Legs, Feet: outfit.Feet}
 	if !entity.HasComponent(rlcomponents.Inventory) {
 		return look, true
 	}
@@ -137,21 +135,23 @@ func (e *EquipmentAppearanceComponent) ResolveLook(entity *ecs.Entity) (look pap
 		return ""
 	}
 	isHead := func(tag string) bool { _, found := m.Heads[tag]; return found }
-	isOutfit := func(tag string) bool { _, found := m.Outfits[tag]; return found }
+	isTorso := func(tag string) bool { _, found := m.Torsos[tag]; return found }
+	isLegs := func(tag string) bool { _, found := m.Legs[tag]; return found }
+	isFeet := func(tag string) bool { _, found := m.Feet[tag]; return found }
 
 	look.Head = pieceOf(inv.Head, isHead)
-	if s := pieceOf(inv.Torso, isOutfit); s != "" {
+	if s := pieceOf(inv.Torso, isTorso); s != "" {
 		look.Torso = s
 	}
-	if s := pieceOf(inv.Legs, isOutfit); s != "" {
+	if s := pieceOf(inv.Legs, isLegs); s != "" {
 		look.Legs = s
 	}
-	if s := pieceOf(inv.Feet, isOutfit); s != "" {
+	if s := pieceOf(inv.Feet, isFeet); s != "" {
 		look.Feet = s
 	}
 	// A cape or pack is its own item, on the back slot: an empty back is
 	// bare, whatever the torso. (A hooded cloak's cape comes with its hood.)
-	isBack := func(tag string) bool { return m.Outfits[tag].Back }
+	isBack := func(tag string) bool { _, found := m.Backs[tag]; return found }
 	look.Back = pieceOf(inv.Back, isBack)
 
 	for _, hand := range []*ecs.Entity{inv.RightHand, inv.LeftHand} {

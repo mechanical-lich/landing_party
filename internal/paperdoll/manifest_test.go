@@ -6,6 +6,7 @@ import (
 	"image/draw"
 	_ "image/png"
 	"os"
+	"path/filepath"
 	"testing"
 )
 
@@ -95,8 +96,18 @@ func TestManifestFitsSheets(t *testing.T) {
 		}
 	}
 	oc := m.OutfitColumns
-	for name, o := range m.Outfits {
-		fits("outfit "+name, sheets.Outfits, max(oc.Torso, oc.Legs, oc.Feet, oc.Back, oc.Arm, oc.Clasp), o.Row)
+	for name, o := range m.Torsos {
+		fits("torso "+name, sheets.Outfits, oc.Torso, o.Row)
+		fits("arm of "+name, sheets.Outfits, oc.Arm, o.Arm)
+	}
+	for name, o := range m.Legs {
+		fits("legs "+name, sheets.Outfits, oc.Legs, o.Row)
+	}
+	for name, o := range m.Feet {
+		fits("feet "+name, sheets.Outfits, oc.Feet, o.Row)
+	}
+	for name, o := range m.Backs {
+		fits("back "+name, sheets.Outfits, max(oc.Back, oc.Clasp), o.Row)
 	}
 	fits("arms", sheets.Arms, 2*len(m.Grips)-1, 0)
 	for name, w := range m.Weapons {
@@ -110,42 +121,61 @@ func TestManifestFitsSheets(t *testing.T) {
 	}
 }
 
-// A colonist's armour is drawn by tag: a head item needs a tag that names a
-// head, and the rest a tag that names an outfit.
+// A colonist's armour is drawn by tag: an item needs a tag that names a
+// piece for its slot. This covers every item file.
 func TestEveryColonistArmourHasAPiece(t *testing.T) {
 	m := loadManifest(t)
-	var items map[string]struct {
-		Item  struct{ Slot string }
-		Armor *struct{ Tags []string }
+	files, err := filepath.Glob(dataDir + "blueprints/items/*.json")
+	if err != nil || len(files) == 0 {
+		t.Fatalf("no item files: %v", err)
 	}
-	readJSON(t, dataDir+"blueprints/items/armor.json", &items)
 
 	// Worn by the grey faction, which is not drawn in layers.
 	notColonist := map[string]bool{"grey_field_harness": true, "grey_field_cowl": true}
 
-	checked := 0
-	for name, it := range items {
-		if it.Armor == nil || notColonist[name] {
-			continue
+	checked, backs := 0, 0
+	for _, file := range files {
+		var items map[string]struct {
+			Item  struct{ Slot string }
+			Armor *struct{ Tags []string }
 		}
-		found := false
-		for _, tag := range it.Armor.Tags {
-			if it.Item.Slot == "head" {
-				_, found = m.Heads[tag]
-			} else {
-				_, found = m.Outfits[tag]
+		readJSON(t, file, &items)
+		for name, it := range items {
+			if it.Armor == nil || notColonist[name] {
+				continue
 			}
-			if found {
-				break
+			found := false
+			for _, tag := range it.Armor.Tags {
+				switch it.Item.Slot {
+				case "head":
+					_, found = m.Heads[tag]
+				case "back":
+					_, found = m.Backs[tag]
+				case "torso":
+					_, found = m.Torsos[tag]
+				case "legs":
+					_, found = m.Legs[tag]
+				case "feet":
+					_, found = m.Feet[tag]
+				}
+				if found {
+					break
+				}
+			}
+			if !found {
+				t.Errorf("%s (%s, tags %v) names no piece on the layer sheets", name, it.Item.Slot, it.Armor.Tags)
+			}
+			checked++
+			if it.Item.Slot == "back" {
+				backs++
 			}
 		}
-		if !found {
-			t.Errorf("%s (%s, tags %v) names no piece on the layer sheets", name, it.Item.Slot, it.Armor.Tags)
-		}
-		checked++
 	}
 	if checked == 0 {
 		t.Fatal("no armour items read")
+	}
+	if backs == 0 {
+		t.Error("there is nothing to wear on the back slot")
 	}
 }
 
@@ -168,8 +198,8 @@ func TestColonistBlueprintPiecesExist(t *testing.T) {
 	if _, ok := m.Bodies[ea.Body]; !ok {
 		t.Errorf("body %q is not on the bodies sheet", ea.Body)
 	}
-	if _, ok := m.Outfits[ea.DefaultOutfit]; !ok {
-		t.Errorf("default outfit %q is not on the outfits sheet", ea.DefaultOutfit)
+	if _, ok := m.Presets[ea.DefaultOutfit]; !ok {
+		t.Errorf("default outfit %q is not a preset", ea.DefaultOutfit)
 	}
 	for look := range ea.WeaponColumns {
 		if _, ok := m.Weapons[look]; !ok {
@@ -206,13 +236,13 @@ func TestCraftableWeaponsHaveALook(t *testing.T) {
 	}
 }
 
-// Arms are painted in the outfit's sleeve colour, so every outfit needs
-// one. Every body needs a skin.
+// Arms are painted in the torso's sleeve colour, so every torso needs one.
+// Every body needs a skin.
 func TestArmsCanBePainted(t *testing.T) {
 	m := loadManifest(t)
-	for name, o := range m.Outfits {
+	for name, o := range m.Torsos {
 		if o.Sleeve == ([3]uint8{}) {
-			t.Errorf("outfit %q has no sleeve colour", name)
+			t.Errorf("torso %q has no sleeve colour", name)
 		}
 	}
 	for name, b := range m.Bodies {
@@ -243,4 +273,49 @@ func opaque(p *Pixels, size, col, row int) int {
 		}
 	}
 	return n
+}
+
+// A preset must name pieces that exist, and no two pieces of a kind may sit
+// on the same row: that would be one drawing under two names.
+func TestPresetsNamePieces(t *testing.T) {
+	m := loadManifest(t)
+	if len(m.Presets) == 0 {
+		t.Fatal("the manifest has no presets")
+	}
+	for name, p := range m.Presets {
+		if _, ok := m.Heads[p.Head]; p.Head != "" && !ok {
+			t.Errorf("preset %q: no head %q", name, p.Head)
+		}
+		if _, ok := m.Torsos[p.Torso]; p.Torso != "" && !ok {
+			t.Errorf("preset %q: no torso %q", name, p.Torso)
+		}
+		if _, ok := m.Legs[p.Legs]; p.Legs != "" && !ok {
+			t.Errorf("preset %q: no legs %q", name, p.Legs)
+		}
+		if _, ok := m.Feet[p.Feet]; p.Feet != "" && !ok {
+			t.Errorf("preset %q: no feet %q", name, p.Feet)
+		}
+		if _, ok := m.Backs[p.Back]; p.Back != "" && !ok {
+			t.Errorf("preset %q: no back %q", name, p.Back)
+		}
+	}
+	rows := func(kind string, pieces map[string]Piece) {
+		seen := map[int]string{}
+		for name, p := range pieces {
+			if other, ok := seen[p.Row]; ok {
+				t.Errorf("%s %q and %q share row %d", kind, name, other, p.Row)
+			}
+			seen[p.Row] = name
+		}
+	}
+	rows("legs", m.Legs)
+	rows("feet", m.Feet)
+	rows("back", m.Backs)
+	seen := map[int]string{}
+	for name, p := range m.Torsos {
+		if other, ok := seen[p.Row]; ok {
+			t.Errorf("torso %q and %q share row %d", name, other, p.Row)
+		}
+		seen[p.Row] = name
+	}
 }
