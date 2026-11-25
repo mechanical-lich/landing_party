@@ -9,6 +9,7 @@
   "screenHeight": 800,
   "title": "Landing Party",
   "blueprintPath": "data/blueprints",
+  "colonistLayers": "data/crew_layers.json",
   "dpi": 72,
   "renderPathfindingSteps": false,
   "debugDisableLighting": false,

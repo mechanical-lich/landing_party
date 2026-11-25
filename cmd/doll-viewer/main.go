@@ -20,6 +20,11 @@
 // It also reloads by itself whenever a sheet or the manifest changes on disk,
 // so edits saved from Aseprite show up without touching the viewer.
 //
+// To view another set of sheets, such as the crew set made from the
+// Spaceplant people:
+//
+//	go run ./cmd/doll-viewer -manifest data/crew_layers.json
+//
 // To write one frame to a file and exit, without touching the window:
 //
 //	go run ./cmd/doll-viewer -shot out.png -look preset=viking,torso=marine,weapon=rifle
@@ -663,7 +668,9 @@ func main() {
 	shot := flag.String("shot", "", "write one frame to this PNG and exit")
 	shotAfter := flag.Int("shot-after", 2, "ticks (60 a second) to wait before writing the shot")
 	lookSpec := flag.String("look", "", "pieces to start with, e.g. head=viking,torso=marine,weapon=rifle")
+	manifest := flag.String("manifest", paperdoll.ManifestPath, "the layer manifest to view, e.g. data/crew_layers.json")
 	flag.Parse()
+	paperdoll.ManifestPath = *manifest
 
 	if err := resource.LoadAssetsFromJSON("data/assets.json"); err != nil {
 		log.Fatal(err)

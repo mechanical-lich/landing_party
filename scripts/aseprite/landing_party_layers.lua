@@ -42,7 +42,9 @@ From the command line (nothing is shown on screen):
   aseprite -b /path/to/outfits.aseprite --script-param action=export \
     --script-param repo=/path/to/landing_party --script landing_party_layers.lua
 Add sheetOut= and manifestOut= to an export to write copies instead of the
-game's own files.
+game's own files. Add manifest=crew_layers.json to either to work on another
+set of sheets; from the menu, pick that manifest in the dialog. A sprite
+remembers which set it was imported from.
 --]]
 
 local CELL = 24
@@ -70,8 +72,12 @@ local function writeAll(path, s)
   f:close()
 end
 
+-- The manifest's file name in <repo>/data. The game has more than one set of
+-- sheets, each with a manifest: colonist_layers.json, crew_layers.json.
+local MANIFEST = "colonist_layers.json"
+
 local function manifestPath(repo)
-  return app.fs.joinPath(repo, "data", "colonist_layers.json")
+  return app.fs.joinPath(repo, "data", MANIFEST)
 end
 
 local function loadManifest(repo)
@@ -282,7 +288,7 @@ local function import(repo, kindName, file)
   local ref = references(repo, m)
 
   local spr = Sprite(CELL, CELL, ColorMode.RGB)
-  spr.data = "landing_party:" .. kindName
+  spr.data = "landing_party:" .. kindName .. ":" .. MANIFEST
   for _ = 2, #frames do spr:newEmptyFrame() end
 
   local layers = {}
@@ -322,9 +328,11 @@ end
 
 -- Export ----------------------------------------------------------------------
 
+-- What a sprite was imported as: its kind, and the manifest it came from
+-- (sprites made before there was a choice have none).
 local function kindOf(spr)
-  local name = (spr.data or ""):match("^landing_party:(%w+)$")
-  return name
+  local name, manifest = (spr.data or ""):match("^landing_party:(%w+):?(.*)$")
+  return name, manifest
 end
 
 -- The commonest cloth colour on a torso: what the shared arms are painted for
@@ -446,11 +454,13 @@ local function addPreset(m, text, name, layers, f)
 end
 
 local function export(repo, spr, sheetOut, manifestOut)
-  local kindName = kindOf(spr)
+  local kindName, from = kindOf(spr)
   local kind = kindName and KINDS[kindName]
   if not kind then
     error("this sprite was not made by the Landing Party import (File > Scripts > landing_party_layers)")
   end
+  -- Export to the set of sheets the sprite came from.
+  if from and from ~= "" then MANIFEST = from end
   local m, manifestText = loadManifest(repo)
   local path = sheetPath(repo, m, kind.sheet)
   local sheet = loadSheet(path)
@@ -546,6 +556,7 @@ local p = app.params
 if p.action then
   -- From the command line.
   local repo = assert(p.repo, "repo= is needed: the Landing Party folder")
+  if p.manifest and p.manifest ~= "" then MANIFEST = p.manifest end
   if p.action == "import" then
     import(repo, p.sheet or "outfits", p.file)
   elseif p.action == "export" then
@@ -559,7 +570,7 @@ if p.action then
 end
 
 local dlg = Dialog("Landing Party layers")
-dlg:file{ id = "manifest", label = "Manifest", title = "data/colonist_layers.json", open = true,
+dlg:file{ id = "manifest", label = "Manifest", title = "data/colonist_layers.json or data/crew_layers.json", open = true,
   filename = (lastRepo() ~= "") and manifestPath(lastRepo()) or "", filetypes = { "json" } }
 dlg:combobox{ id = "sheet", label = "Sheet", option = "outfits", options = { "outfits", "heads", "arms", "bodies" } }
 dlg:button{ id = "import", text = "Import sheet" }
@@ -575,6 +586,7 @@ if data.import or data.export then
   end
   -- The manifest is in <repo>/data.
   local repo = app.fs.filePath(app.fs.filePath(data.manifest))
+  MANIFEST = app.fs.fileName(data.manifest)
   rememberRepo(repo)
   local ok, result
   if data.import then

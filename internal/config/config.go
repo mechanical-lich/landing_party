@@ -19,7 +19,11 @@ type Config struct {
 	// Starting Z lives on each level via its SurfaceZ (set by the terrain
 	// primer) — planet maps put it at the regolith surface, station maps put
 	// it at the top floor (0). No global default.
-	Title                  string `json:"title"`
+	Title string `json:"title"`
+	// ColonistLayers is the manifest of the sheets colonists are drawn
+	// from. Empty uses data/colonist_layers.json; data/crew_layers.json is
+	// the set made from the Spaceplant people.
+	ColonistLayers         string `json:"colonistLayers"`
 	DPI                    int    `json:"dpi"`
 	BlueprintPath          string `json:"blueprintPath"`
 	RenderPathfindingSteps bool   `json:"renderPathfindingSteps"`
