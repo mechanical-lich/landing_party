@@ -251,20 +251,22 @@ const resinTile = "hive_resin"
 func isHiveDoctrine(d *campaign.Doctrine) bool { return d.Broods() && d.Settlement != nil }
 
 // hiveBodies is a hive presence's living bodies on level: its typed workers,
-// hatchlings and eggs (by Kin presence or settlement), without its
-// structures, larvae and shells.
+// hatchlings, eggs and pods (by Kin presence or settlement; a pod counts as
+// the type it will be), without its structures, larvae and shells.
 func hiveBodies(level *world.Level, id, name string) []*ecs.Entity {
 	var out []*ecs.Entity
-	for _, e := range level.Entities {
-		if e == nil || e.HasComponent(rlcomponents.Dead) || e.HasComponent(rlcomponents.Inanimate) {
-			continue
-		}
-		k := components.KinOf(e)
-		if k == nil || k.Morph == structureMorph || k.Morph == larvaMorph {
-			continue
-		}
-		if (id != "" && k.Presence == id) || (name != "" && k.Settlement == name) {
-			out = append(out, e)
+	for _, list := range [][]*ecs.Entity{level.Entities, level.StaticEntities} {
+		for _, e := range list {
+			if e == nil || e.HasComponent(rlcomponents.Dead) || e.HasComponent(rlcomponents.Inanimate) && components.PodOf(e) == nil {
+				continue
+			}
+			k := components.KinOf(e)
+			if k == nil || k.Morph == structureMorph || k.Morph == larvaMorph {
+				continue
+			}
+			if (id != "" && k.Presence == id) || (name != "" && k.Settlement == name) {
+				out = append(out, e)
+			}
 		}
 	}
 	sort.SliceStable(out, func(i, j int) bool { return lessPos(out[i], out[j]) })
@@ -308,7 +310,9 @@ func hiveLarvae(level *world.Level, name string) []*ecs.Entity {
 func bodyType(d *campaign.Doctrine, e *ecs.Entity) string {
 	k := components.KinOf(e)
 	if k.Type != "" {
-		return k.Type
+		if t := d.TypeAlias(k.Type); d.Types[t] != nil {
+			return t // an old save's drone is a Viner
+		}
 	}
 	return d.FallbackType(k.Morph)
 }
@@ -366,6 +370,7 @@ func materialiseHive(level *world.Level, loc *campaign.Location, d *campaign.Doc
 	}
 	presenceSettlement[p.ID] = name
 	notePresenceTechs(p.ID, p.KnownTechs)
+	clearOldHive(level, d, p, name)
 	if first || p.LevelStage < stage {
 		buildHiveCamp(level, d, p, name, stage, cx, cy, cz)
 	}
@@ -382,10 +387,40 @@ func materialiseHive(level *world.Level, loc *campaign.Location, d *campaign.Doc
 		}
 	}
 	d.NormalizeUnits(p, loc)
+	d.EnsureKeep(p) // a nest always lands with its Mother Plant
 	adoptHiveBodies(level, d, p, name, hostile)
 	topUpHiveBodies(level, loc, d, p, name, cx, cy, cz, hostile)
 	topUpLarvae(level, d, p, name, cx, cy, cz)
 	p.Materialized = true
+}
+
+// oldHiveThings are the blueprints of Phase E2's hive that the rework took
+// away (the heart, the egg clusters and the grey eggs): the Mother Plant is
+// the centre and spawns the Crawlers (hive_rework_plan.md, e).
+var oldHiveThings = map[string]bool{"hive_heart": true, "egg_cluster": true, "hive_larva": true}
+
+// clearOldHive removes an old save's heart, clusters and larvae of the
+// presence from level, when its doctrine no longer has them (no larva
+// timer), and forgets its larvae.
+func clearOldHive(level *world.Level, d *campaign.Doctrine, p *campaign.FactionPresence, name string) {
+	if d.Settlement.Larvae != nil {
+		return
+	}
+	p.Larvae = 0
+	var gone []*ecs.Entity
+	for _, list := range [][]*ecs.Entity{level.Entities, level.StaticEntities} {
+		for _, e := range list {
+			if e == nil || !oldHiveThings[e.Blueprint] {
+				continue
+			}
+			if k := components.KinOf(e); k != nil && (k.Presence == p.ID || k.Settlement == name) {
+				gone = append(gone, e)
+			}
+		}
+	}
+	for _, e := range gone {
+		level.RemoveEntity(e)
+	}
 }
 
 // buildHiveCamp is the hive's staged camp: at the brood a resin patch round
@@ -536,8 +571,13 @@ func hiveSite(level *world.Level, cx, cy, cz, r int, seed int64) (int, int, bool
 func placeHiveStructures(level *world.Level, d *campaign.Doctrine, p *campaign.FactionPresence, name string, stage, cx, cy, cz int) {
 	r := hiveRadius(d)
 	want := map[string]int{}
-	for k, v := range d.Stages[stage].Structures {
-		want[k] = v
+	for k, v := range d.StageBuilt(stage, p.KnownTechs) {
+		want[k] = v // a structure behind research (plant walls) only once known
+	}
+	if sp := d.Settlement.Spawn; sp != nil && sp.Node != "" {
+		// Nodes enough for the bodies to fit under the cap (a hive that grew
+		// while frozen lands with the nodes its size implies).
+		want[sp.Node] = max(want[sp.Node], d.Settlement.NodesFor(p.Population))
 	}
 	if launcher := d.Level.Launcher; launcher != "" {
 		if !d.Stages[stage].Launcher || p.LauncherLost {
@@ -552,6 +592,10 @@ func placeHiveStructures(level *world.Level, d *campaign.Doctrine, p *campaign.F
 	}
 	sort.Strings(keys)
 	for i, bp := range keys {
+		if w := d.Settlement.Walls; w != nil && bp == w.Blueprint {
+			placeHiveWalls(level, d, p, name, want[bp], cx, cy, cz)
+			continue
+		}
 		for n := len(hiveStructures(level, bp, cx, cy, cz, r+2)); n < want[bp]; n++ {
 			x, y, ok := hiveSite(level, cx, cy, cz, r, p.Seed+int64(i*31+n))
 			if !ok {
@@ -576,9 +620,18 @@ func placeHiveStructures(level *world.Level, d *campaign.Doctrine, p *campaign.F
 // tile by its type's crew body; an egg or hatchling is marked the
 // settlement's, so it grows into one.
 func adoptHiveBodies(level *world.Level, d *campaign.Doctrine, p *campaign.FactionPresence, name string, hostile bool) {
-	for _, e := range hiveBodies(level, p.ID, "") {
+	for _, e := range hiveBodies(level, p.ID, name) {
 		k := components.KinOf(e)
 		if e.HasComponent(components.Worker) {
+			if k.Type != "" && d.Types[k.Type] == nil {
+				// An old save's body (a drone, a scout): replaced on its
+				// tile by a crew body of the type that took its place.
+				pc, _ := entityPos(e)
+				x, y, z := pc.GetX(), pc.GetY(), pc.GetZ()
+				typ := bodyType(d, e)
+				level.RemoveEntity(e)
+				spawnHiveCrew(level, d, p, name, typ, x, y, z, hostile)
+			}
 			continue
 		}
 		if strings.HasSuffix(e.Blueprint, "_stage2") || strings.HasSuffix(e.Blueprint, "_stage3") {
@@ -676,6 +729,11 @@ func topUpHiveBodies(level *world.Level, loc *campaign.Location, d *campaign.Doc
 				r = 11
 			}
 			x, y, z := hiveNear(level, cx, cy, cz, r, rng)
+			if t.Rooted && len(have[typ])+i == 0 {
+				// The first Mother Plant roots on the landing point, the
+				// centre (hive_rework_plan.md, f).
+				x, y, z = freeLandingTile(level, cx, cy, cz)
+			}
 			spawnHiveCrew(level, d, p, name, typ, x, y, z, hostile)
 		}
 	}
@@ -883,6 +941,18 @@ func hiveSiteFields(s *MainState, loc *campaign.Location, d *campaign.Doctrine, 
 		}
 	}
 	site.Launcher, site.ShotPop, site.Economy = d.Level.Launcher, d.Mobility.ShotPop, d.EconomyTypes()
+	// Maturing and the cap (hive_rework_plan.md, b, c).
+	site.Types, site.Unlocked = d.Types, d.TypesUnlocked(st.KnownTechs)
+	if d.Settlement.Pod != nil {
+		level, name := s.level, st.Name
+		techs := settlementKnows(d, name)
+		site.MatureOK = func(from, into string) bool {
+			return d.CanMature(from, into, techs, typeCount(level, name, into))
+		}
+		site.PodFloor = d.Settlement.Pod.Floor
+	}
+	site.SpawnCap = hiveSpawnCap(s.level, d, st, crewCap(s.campaign, loc, d, p))
+	site.Bodies = hivePopulation(s.level, p.ID, st.Name)
 	if s.campaign != nil && p.Stage >= 0 && p.Stage < len(d.Stages) && d.Stages[p.Stage].Launcher {
 		var loaded func(string) bool
 		if s.wm != nil {
@@ -1014,4 +1084,48 @@ func stampPresenceFaction(e *ecs.Entity, p *campaign.FactionPresence) {
 		return
 	}
 	e.GetComponent(rlcomponents.Description).(*rlcomponents.DescriptionComponent).Faction = p.Faction
+}
+
+// hiveWallRing is how far out from the centre a nest's plant walls stand:
+// the director's walls rung's ring, else 7.
+func hiveWallRing(d *campaign.Doctrine) int {
+	if dir := d.Settlement.Director; dir != nil && d.Settlement.Walls != nil {
+		for _, pr := range dir.Priorities {
+			if pr.Build == d.Settlement.Walls.Blueprint && pr.Ring > 0 {
+				return pr.Ring
+			}
+		}
+	}
+	return 7
+}
+
+// placeHiveWalls stands a nest's plant walls up to n on the ring round its
+// centre (as the director's walls rung builds them), every other free
+// standable tile, in a fixed order.
+func placeHiveWalls(level *world.Level, d *campaign.Doctrine, p *campaign.FactionPresence, name string, n, cx, cy, cz int) {
+	ring := hiveWallRing(d)
+	have := len(hiveStructures(level, d.Settlement.Walls.Blueprint, cx, cy, cz, ring))
+	i := 0
+	for dy := -ring; dy <= ring && have < n; dy++ {
+		for dx := -ring; dx <= ring && have < n; dx++ {
+			if max(absI(dx), absI(dy)) != ring {
+				continue
+			}
+			i++
+			x, y := cx+dx, cy+dy
+			if i%2 == 1 || !isStandable(level, x, y, cz) || level.GetSolidEntityAt(x, y, cz) != nil {
+				continue
+			}
+			e, err := factory.Create(d.Settlement.Walls.Blueprint, x, y, cz)
+			if err != nil {
+				return
+			}
+			if k := components.KinOf(e); k != nil {
+				k.Presence, k.Settlement = p.ID, name
+			}
+			stampSettlementFaction(e, name)
+			level.AddEntity(e)
+			have++
+		}
+	}
 }

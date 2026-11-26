@@ -72,7 +72,7 @@ func (d *Doctrine) ConvertCap(loc *Location, p *FactionPresence) int {
 func (d *Doctrine) ConversionRate(techs []string) float64 {
 	r := 1.0
 	for _, t := range d.Research {
-		if t.ConversionRate != 0 && hasStr(techs, t.ID) {
+		if t.ConversionRate != 0 && d.KnowsTech(techs, t.ID) {
 			r += t.ConversionRate
 		}
 	}

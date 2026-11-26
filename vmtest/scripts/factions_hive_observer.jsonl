@@ -4,8 +4,8 @@
 # hive is on its own landfall, Ashen Basin (sys_25), viewed from the
 # Factions tab (no jump). The
 # viewer sees every faction by its name and the hive's bodies by type: the
-# Factions tab lists Ashen Basin's hive with its drones, scouts, warriors and
-# larvae; viewing it shows the settlement at work. Frames: the Factions tab
+# Factions tab lists Ashen Basin's hive with its roster by type (the hive
+# rework); viewing it shows the settlement at work. Frames: the Factions tab
 # (type names), the hive viewed, and the hive a day on.
 {"op":"wait","ticks":10}
 {"op":"click","target":"title:new"}
@@ -28,7 +28,7 @@
 {"op":"wait_until","path":"state","eq":"site","max_ticks":120}
 {"op":"assert","path":"location","eq":"sys_25"}
 {"op":"assert","path":"faction.stage","eq":2}
-{"op":"assert","path":"faction.units.drone","gte":1}
+{"op":"assert","path":"faction.units.viner","gte":1}
 {"op":"debug","cmd":"faction"}
 {"op":"wait","ticks":60}
 {"op":"screenshot","name":"viewing_hive"}
@@ -37,18 +37,18 @@
 {"op":"assert","path":"faction.bodies","gte":12}
 {"op":"screenshot","name":"hive_a_day_on"}
 # The inspector (observer mode): a click on any entity opens it read-only.
-# Paused so the drone stays on its tile between the focus and the click.
+# Paused so the viner stays on its tile between the focus and the click.
 {"op":"key","key":"Space"}
-{"op":"debug","cmd":"focus kin:drone"}
+{"op":"debug","cmd":"focus kin:viner"}
 {"op":"wait","ticks":2}
 {"op":"click","target":"focused"}
 {"op":"wait","ticks":2}
 {"op":"assert","path":"modal","contains":"entity_inspector"}
-{"op":"assert","path":"entity_inspector.text","contains":"Unit: crawler drone"}
+{"op":"assert","path":"entity_inspector.text","contains":"Unit: crawler viner"}
 {"op":"assert","path":"context.title","contains":"Inspect: "}
 {"op":"assert","path":"entity_inspector.text","contains":"Health:"}
 {"op":"assert","path":"entity_inspector.text","contains":"Task:"}
-{"op":"screenshot","name":"inspect_drone"}
+{"op":"screenshot","name":"inspect_viner"}
 {"op":"click","target":"inspect:close"}
 {"op":"wait","ticks":2}
 {"op":"assert","path":"modal.#","eq":0}

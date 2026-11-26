@@ -55,6 +55,9 @@ type DeployRequest struct {
 	Floor    []string
 	Progress int
 	Required int
+	// Into: the structure is a pod and the worker matures into this type
+	// in it (hive_rework_plan.md, b); "" for a plain deploy.
+	Into string `json:",omitempty"`
 }
 
 // ReforgeRequest: the worker carries Cost to its print station at Station

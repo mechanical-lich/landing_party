@@ -9,9 +9,9 @@ func TestRequiredFloor(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = Load("") })
-	b := GetBuildable("egg_cluster")
+	b := GetBuildable("hive_node")
 	if len(b.RequiredFloor) != 1 || !b.RequiredFloor.Has("hive_resin") {
-		t.Fatalf("egg_cluster required floor %q", b.RequiredFloor)
+		t.Fatalf("hive_node required floor %q", b.RequiredFloor)
 	}
 	tiles := [][2]int{{0, 0}, {1, 0}}
 	resin := func(x, y int) string { return "hive_resin" }
@@ -24,7 +24,7 @@ func TestRequiredFloor(t *testing.T) {
 	if !b.FloorOK(tiles, resin) || b.FloorOK(tiles, half) {
 		t.Error("FloorOK: all resin passes, part resin is refused")
 	}
-	for _, k := range []string{"biomass_pool", "egg_cluster", "evolution_chamber", "egg_launcher"} {
+	for _, k := range []string{"biomass_pool", "hive_node", "evolution_chamber", "egg_launcher"} {
 		if !GetBuildable(k).RequiredFloor.Has("hive_resin") || GetBuildable(k).Category != "hive" {
 			t.Errorf("%s: %+v", k, GetBuildable(k))
 		}

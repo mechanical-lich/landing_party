@@ -18,20 +18,21 @@ import (
 	"github.com/mechanical-lich/mlge/ecs"
 )
 
-// The hive soak (phase E2, hive_plan.md "Balance"): ten New Expeditions,
-// each with a hive presence of eight at the nest stage (drones and scouts,
-// 30 biomass in its pool) put on the start system and one colonist beamed
+// The hive soak (phase E2, hive_plan.md "Balance"; rewritten for the hive
+// rework, hive_rework_plan.md): ten New Expeditions, each with a hive
+// presence of seven at the nest stage (the found list: a Mother Plant, four
+// Viners and two Crawlers, 30 biomass in its pool) put on the start system and one colonist beamed
 // down so the level is live, the stance forced neutral so it builds rather
 // than raids; its director runs the settlement for LP_SOAK_HIVE_TICKS
 // (30,000: 40 days) headless, stepped as the other soaks are. Runs with
 // LP_SOAK=1 (make soak) after the autonz soak.
 
 const (
-	hiveSoakPop = 8
-	// A seed misses when its resin rose by less than hiveSoakResin, its
-	// population ended below its start, it laid no egg, or more than one
-	// body starved. More than soakMaxMisses seeds missing fails; the other
-	// columns are measured, not required.
+	hiveSoakPop = 7
+	// A seed misses when its lichen rose by less than hiveSoakResin, its
+	// population ended below its start, no pod opened on a matured body, or
+	// more than one body starved. More than soakMaxMisses seeds missing
+	// fails; the other columns are measured, not required.
 	hiveSoakResin = 0.05
 )
 
@@ -41,8 +42,9 @@ type hiveRow struct {
 	Pop0, PopEnd, CapEnd            int
 	Tier1                           int
 	Units                           map[string]int
-	Laid                            map[string]int
-	PeakLarvae, Biomass             int
+	Matured                         map[string]int
+	Spawned, PeakPods, Biomass      int
+	Nodes, Walls                    int
 	Chops, Hunts, Hauls             int
 	FirstEvolve                     int
 	Techs                           []string
@@ -92,16 +94,16 @@ func hiveSoakCheck(t *testing.T, rows []hiveRow, ticks int) {
 	t.Log("\n" + hiveSoakTable(rows, ticks))
 	misses := 0
 	for _, r := range rows {
-		laid := 0
-		for _, n := range r.Laid {
-			laid += n
+		matured := 0
+		for _, n := range r.Matured {
+			matured += n
 		}
-		if r.Resin[3]-r.Resin[0] < hiveSoakResin || r.PopEnd < r.Pop0 || laid == 0 || r.Starved > 1 {
+		if r.Resin[3]-r.Resin[0] < hiveSoakResin || r.PopEnd < r.Pop0 || matured == 0 || r.Starved > 1 {
 			misses++
 		}
 	}
 	if misses > soakMaxMisses {
-		t.Errorf("%d of %d seeds missed (resin +%.2f, population held, an egg laid, at most one starved); at most %d may",
+		t.Errorf("%d of %d seeds missed (lichen +%.2f, population held, a pod opened, at most one starved); at most %d may",
 			misses, len(rows), hiveSoakResin, soakMaxMisses)
 	}
 }
@@ -144,7 +146,7 @@ func hiveSoakOne(t *testing.T, seed int64, ticks int) hiveRow {
 	loc := c.Locations[c.StartID]
 	loc.Factions = append(loc.Factions, campaign.FactionPresence{
 		ID: "fph", Faction: "hive", Doctrine: "hive", Population: hiveSoakPop, Stage: 1,
-		Units: map[string]int{"drone": 6, "scout": 2}, Larvae: 3,
+		Units:     map[string]int{"mother_plant": 1, "viner": 4, "crawler": 2},
 		Stockpile: map[string]int{"biomass": 30}, Seed: seed*131 + 11,
 		LastShotDay: campaign.NeverFired,
 	})
@@ -172,7 +174,7 @@ func hiveSoakOne(t *testing.T, seed int64, ticks int) hiveRow {
 		reconcileConversion(ms.level, d, &cp)
 		return cp.Conversion
 	}
-	r := hiveRow{Seed: seed, Pop0: len(hiveBodies(ms.level, "fph", name)), Units: map[string]int{}, Laid: map[string]int{},
+	r := hiveRow{Seed: seed, Pop0: len(hiveBodies(ms.level, "fph", name)), Units: map[string]int{}, Matured: map[string]int{},
 		FirstEvolve: -1, StageTick: -1, SpireTick: -1, ReadyTick: -1, LaunchTick: -1}
 	r.Resin[0] = resin()
 	startTechs := map[string]bool{}
@@ -181,11 +183,13 @@ func hiveSoakOne(t *testing.T, seed int64, ticks int) hiveRow {
 			startTechs[k] = true
 		}
 	}
-	seenEgg := map[*ecs.Entity]bool{}
+	// A pod is watched by its unit's stable id: when it is gone and a body
+	// of that id stands typed as the pod's target, the pod opened.
+	pods := map[string]string{}
+	everPod := map[string]bool{}
+	seen := map[*ecs.Entity]bool{}
 	for _, e := range hiveBodies(ms.level, "fph", name) {
-		if strings.HasSuffix(e.Blueprint, "_egg") {
-			seenEgg[e] = true // laid before the run
-		}
+		seen[e] = true // standing before the run
 	}
 	hunger := map[*ecs.Entity]int{}
 	fleets0 := len(c.Fleets)
@@ -201,11 +205,26 @@ func hiveSoakOne(t *testing.T, seed int64, ticks int) hiveRow {
 		ms.advanceClock()
 		if tick%30 == 0 {
 			live := map[*ecs.Entity]bool{}
+			ids := map[string]string{}
+			standing := map[string]bool{}
 			for _, e := range hiveBodies(ms.level, "fph", name) {
 				live[e] = true
-				if strings.HasSuffix(e.Blueprint, "_egg") && !seenEgg[e] {
-					seenEgg[e] = true
-					r.Laid[components.KinOf(e).Type]++
+				if pod := components.PodOf(e); pod != nil {
+					pods[pod.ID] = pod.Into
+					standing[pod.ID] = true
+					everPod[pod.ID] = true
+				} else if e.HasComponent(components.StableID) {
+					ids[e.GetComponent(components.StableID).(*components.StableIDComponent).ID] = components.KinOf(e).Type
+				}
+				if !seen[e] {
+					seen[e] = true
+					id := ""
+					if e.HasComponent(components.StableID) {
+						id = e.GetComponent(components.StableID).(*components.StableIDComponent).ID
+					}
+					if components.PodOf(e) == nil && components.KinOf(e).Type == d.Settlement.Spawn.Type && !everPod[id] {
+						r.Spawned++ // not a cancelled pod's unit back
+					}
 				}
 				if e.HasComponent(components.Needs) {
 					hunger[e] = e.GetComponent(components.Needs).(*components.NeedsComponent).Hunger
@@ -219,7 +238,15 @@ func hiveSoakOne(t *testing.T, seed int64, ticks int) hiveRow {
 					delete(hunger, e)
 				}
 			}
-			r.PeakLarvae = max(r.PeakLarvae, len(hiveLarvae(ms.level, name)))
+			for id, into := range pods {
+				if !standing[id] {
+					if ids[id] == into {
+						r.Matured[into]++
+					}
+					delete(pods, id)
+				}
+			}
+			r.PeakPods = max(r.PeakPods, len(hivePods(ms.level, name)))
 			if st := settlement.Settlements[name]; st != nil && r.FirstEvolve < 0 {
 				for _, k := range st.KnownTechs {
 					if !startTechs[k] {
@@ -266,8 +293,8 @@ func hiveSoakOne(t *testing.T, seed int64, ticks int) hiveRow {
 		}
 		if os.Getenv("LP_SOAK_DEBUG") != "" && tick%3000 == 0 {
 			if dir := ms.factionDirectors[name]; dir != nil {
-				t.Logf("seed %d tick %d resin %.3f bodies %d larvae %d ordered %v log %v", seed, tick, resin(),
-					len(hiveBodies(ms.level, "fph", name)), len(hiveLarvae(ms.level, name)), dir.Ordered, dir.Log)
+				t.Logf("seed %d tick %d lichen %.3f bodies %d pods %d ordered %v log %v", seed, tick, resin(),
+					len(hiveBodies(ms.level, "fph", name)), len(hivePods(ms.level, name)), dir.Ordered, dir.Log)
 			}
 		}
 	}
@@ -277,6 +304,10 @@ func hiveSoakOne(t *testing.T, seed int64, ticks int) hiveRow {
 		r.Units[bodyType(d, e)]++
 	}
 	r.Biomass = storage.Summarize(storage.LevelProvider{Level: ms.level}, []string{name})["biomass"]
+	if st := settlement.Settlements[name]; st != nil {
+		r.Nodes = hiveNodes(ms.level, d, st)
+		r.Walls = len(hiveStructures(ms.level, d.Settlement.Walls.Blueprint, st.CenterX, st.CenterY, st.CenterZ, hiveRadius(d)+2))
+	}
 	r.Tier1 = tier1Pop(d, loc, r.Pop0, int(math.Round(float64(ticks)/750)))
 	if q := loc.PresenceByID("fph"); q != nil {
 		r.CapEnd, r.Stage = crewCap(c, loc, d, q), q.Stage
@@ -319,12 +350,12 @@ func tickCol(t int) string {
 
 func hiveSoakTable(rows []hiveRow, ticks int) string {
 	var b strings.Builder
-	fmt.Fprintf(&b, "| Seed | Resin 0 / 10k / 20k / %d | Pop start / end (cap; Tier 1) | Stage | Units at the end | Eggs laid | Peak larvae | Biomass | Chops / hunts / hauls | First evolve | Techs | Hive stage / spire / launch-ready / first launch tick | Launches | Starved | Cancelled |\n", ticks)
-	b.WriteString("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n")
+	fmt.Fprintf(&b, "| Seed | Lichen 0 / 10k / 20k / %d | Pop start / end (cap; Tier 1) | Stage | Units at the end | Pods opened | Crawlers spawned | Peak pods | Nodes / walls | Biomass | Chops / hunts / hauls | First graft | Grafts | Great nest / spire / launch-ready / first launch tick | Launches | Starved | Cancelled |\n", ticks)
+	b.WriteString("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n")
 	for _, r := range rows {
-		fmt.Fprintf(&b, "| %d | %.2f / %.2f / %.2f / %.2f | %d / %d (%d; %d) | %d | %s | %s | %d | %d | %d / %d / %d | %s | %s | %s / %s / %s / %s | %d | %d | %d |\n",
+		fmt.Fprintf(&b, "| %d | %.2f / %.2f / %.2f / %.2f | %d / %d (%d; %d) | %d | %s | %s | %d | %d | %d / %d | %d | %d / %d / %d | %s | %s | %s / %s / %s / %s | %d | %d | %d |\n",
 			r.Seed, r.Resin[0], r.Resin[1], r.Resin[2], r.Resin[3], r.Pop0, r.PopEnd, r.CapEnd, r.Tier1, r.Stage,
-			countsLine(r.Units), countsLine(r.Laid), r.PeakLarvae, r.Biomass, r.Chops, r.Hunts, r.Hauls,
+			countsLine(r.Units), countsLine(r.Matured), r.Spawned, r.PeakPods, r.Nodes, r.Walls, r.Biomass, r.Chops, r.Hunts, r.Hauls,
 			tickCol(r.FirstEvolve), strings.Join(r.Techs, ", "), tickCol(r.StageTick), tickCol(r.SpireTick), tickCol(r.ReadyTick), tickCol(r.LaunchTick),
 			r.Launches, r.Starved, r.Cancelled)
 	}

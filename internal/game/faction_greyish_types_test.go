@@ -219,8 +219,13 @@ func TestGreyishIdentity(t *testing.T) {
 		t.Errorf("hauled units: greys %.0f-%.0f (mean %.1f), autonz %.0f-%.0f (mean %.1f)", gLo, gHi, gMean, aLo, aHi, aMean)
 	}
 	for _, k := range h.TypeKeys() {
+		// A body's biomass from a Crawler; the Mother Plant (a rooted
+		// nest, kept last) is the hive's heart, not one of its numbers.
+		if h.Types[k].Rooted {
+			continue
+		}
 		if c := float64(h.Types[k].Cost); c >= gLo {
-			t.Errorf("hive %s egg costs %.1f, the cheapest grey %.1f", k, c, gLo)
+			t.Errorf("hive %s costs %.1f, the cheapest grey %.1f", k, c, gLo)
 		}
 	}
 	cheapestGrey := gLo
@@ -342,7 +347,7 @@ func TestGearDrop(t *testing.T) {
 	if n := dropSurvivingGear(level, col, nil); n != 0 {
 		t.Errorf("a colonist's death dropped %d", n)
 	}
-	for _, bp := range []string{"grey_lance", "grey_emitter_beam", "tentacles", "laser_pistol", "spit_gland", "sentinel_emitter"} {
+	for _, bp := range []string{"grey_lance", "grey_emitter_beam", "tentacles", "laser_pistol", "spit_gland", "lob_gland", "sentinel_emitter"} {
 		e, err := factory.Create(bp, 0, 0, 0)
 		if err != nil {
 			t.Fatal(err)

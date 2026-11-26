@@ -1,0 +1,56 @@
+{"name":"hive_rework","seed":777,"config":{"rivalsByCount":true}}
+# The hive rework (docs/brainstorm/hive_rework_plan.md). A hive run on seed
+# 777: the brood starts as a Mother Plant on its landing point with four
+# Viners, two Crawlers and 30 biomass. The Mother Plant spawns Crawlers until
+# the bodies reach the cap of ten; a Hive Node raises it to twenty and the
+# spawning goes on. Then a Crawler matures into a Viner in a pod, and one
+# body of every type stands in a row, drawn in both of its frames (the game
+# paused, "hive frame" flipping them). Frames: the start, the brood at its
+# cap, the brood past it with a node, the pod, the roster in frame 1 and in
+# frame 2.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"Bloom"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"777"}
+{"op":"click","target":"title:race_next"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"site","max_ticks":300}
+{"op":"assert","path":"race","eq":"hive"}
+{"op":"assert","path":"faction.units.mother_plant","eq":1}
+{"op":"assert","path":"faction.units.viner","gte":3}
+{"op":"assert","path":"faction.cap","eq":10}
+{"op":"debug","cmd":"faction"}
+{"op":"wait","ticks":30}
+{"op":"screenshot","name":"start"}
+# The Mother Plant spawns to the cap (a Crawler every 250 ticks while the
+# bodies are under ten, a biomass each).
+{"op":"debug","cmd":"hive biomass 40"}
+{"op":"wait_until","path":"faction.bodies","gte":10,"max_ticks":3000}
+{"op":"wait","ticks":500}
+{"op":"assert","path":"faction.bodies","lte":10}
+{"op":"debug","cmd":"faction"}
+{"op":"screenshot","name":"at_cap"}
+# A Hive Node: the cap is twenty, and the spawning goes on.
+{"op":"debug","cmd":"hive node"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"faction.nodes","eq":1}
+{"op":"assert","path":"faction.cap","eq":20}
+{"op":"wait_until","path":"faction.bodies","gte":12,"max_ticks":1500}
+{"op":"debug","cmd":"faction"}
+{"op":"screenshot","name":"node"}
+# A Crawler goes into a pod to mature into a Viner.
+{"op":"debug","cmd":"hive mature viner"}
+{"op":"wait_until","path":"faction.pods","gte":1,"max_ticks":300}
+{"op":"wait","ticks":30}
+{"op":"screenshot","name":"pod"}
+# The roster: every type, both frames.
+{"op":"debug","cmd":"hive roster"}
+{"op":"wait","ticks":20}
+{"op":"key","key":"Space"}
+{"op":"wait","ticks":5}
+{"op":"screenshot","name":"roster_frame1"}
+{"op":"debug","cmd":"hive frame"}
+{"op":"wait","ticks":5}
+{"op":"screenshot","name":"roster_frame2"}

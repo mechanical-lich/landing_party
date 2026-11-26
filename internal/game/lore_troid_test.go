@@ -8,8 +8,9 @@ import (
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
 )
 
-// A troid_outbreak site is a hive of fliers (troids): their eggs fester in
-// the caves under the impact and the first adults stand around it.
+// A troid_outbreak site's wild brood (since the hive rework Spitters and
+// Lobbers, walking, one morph with the xenos): their pods fester in the
+// caves under the impact and the first adults stand around it.
 func TestLoreFliersGrowFromTheImpact(t *testing.T) {
 	ms, ox, oy, _ := loreBuild(t, loreSite{Map: "moon", Scenario: "troid_outbreak", Seed: 53, Chapter: "impact_colony"})
 	eggs, eggsFar := loreNear(ms.level, []string{"troid_egg"}, ox, oy, 21)
@@ -21,7 +22,7 @@ func TestLoreFliersGrowFromTheImpact(t *testing.T) {
 	if adults == 0 || adultsFar != 0 {
 		t.Errorf("%d adults around the impact, %d elsewhere", adults, adultsFar)
 	}
-	checkHiveMorph(t, ms.level, "flier", "troid_egg", "troid_stage2")
+	checkHiveMorph(t, ms.level, "crawler", "troid_egg", "troid_stage2")
 }
 
 func TestLoreFliersUnchangedWithoutHistory(t *testing.T) {

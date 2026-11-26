@@ -173,9 +173,9 @@
             "Health": 1
         },
         "Description": {
-            "Name": "Resin Bloom",
+            "Name": "Lichen Bloom",
             "Faction": "",
-            "LongDescription": "DRAFT. A soft violet growth that pushes up through hive resin. It is mostly water and sugar."
+            "LongDescription": "DRAFT. A soft violet growth that pushes up through the lichen. It is mostly water and sugar."
         },
         "Drops": {
             "Items": [

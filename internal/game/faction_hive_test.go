@@ -1,7 +1,6 @@
 package game
 
 import (
-	"github.com/mechanical-lich/landing_party/internal/config"
 	"testing"
 
 	"github.com/mechanical-lich/landing_party/internal/campaign"
@@ -60,7 +59,7 @@ func TestHiveBuildNeedsResin(t *testing.T) {
 // in its type's colour, stats, role and tasks. A wild egg's line stays wild.
 func TestSettledEggGrowsAWorker(t *testing.T) {
 	lvl, _ := hiveTestLevel(t)
-	egg, err := factory.CreateTyped("xeno_egg", 3, 3, 1, "warrior", "fp1")
+	egg, err := factory.CreateTyped("xeno_egg", 3, 3, 1, "hive_guard", "fp1")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -73,7 +72,7 @@ func TestSettledEggGrowsAWorker(t *testing.T) {
 	if sc := h.GetComponent(components.ScriptedAI).(*components.ScriptedAIComponent); sc.Script != nurseryScript || !h.HasComponent(rlcomponents.AIMemory) {
 		t.Errorf("settled hatchling runs %s", sc.Script)
 	}
-	if n := h.GetComponent(rlcomponents.Description).(*rlcomponents.DescriptionComponent).Name; n != "Red Xeno Hatchling" {
+	if n := h.GetComponent(rlcomponents.Description).(*rlcomponents.DescriptionComponent).Name; n != "Xeno Guard Hatchling" {
 		t.Errorf("hatchling named %q", n)
 	}
 	a := factory.SpawnKin(h, "stage2", 3, 3, 1)
@@ -84,15 +83,15 @@ func TestSettledEggGrowsAWorker(t *testing.T) {
 		t.Error("the adult is not a scriptless worker of its settlement")
 	}
 	d := campaign.LoadFactionData().Doctrine("hive")
-	w := d.Types["warrior"]
+	w := d.Types["hive_guard"]
 	wc := a.GetComponent(components.Worker).(*components.WorkerComponent)
 	hp := a.GetComponent(rlcomponents.Health).(*rlcomponents.HealthComponent)
 	ap := a.GetComponent(components.Appearance).(*components.AppearanceComponent)
 	k := components.KinOf(a)
-	if wc.Role != "guard" || len(wc.AllowedTasks) != 1 || hp.MaxHealth != w.Health || ap.SpriteX != hiveSpriteX(t, "xeno_crew")+d.Types["warrior"].SpriteDX || k.Type != "warrior" || k.Presence != "fp1" {
+	if wc.Role != "guard" || len(wc.AllowedTasks) != 1 || hp.MaxHealth != w.Health || ap.SpriteX != hiveSpriteX(t, "xeno_crew")+d.Types["hive_guard"].SpriteDX || k.Type != "hive_guard" || k.Presence != "fp1" {
 		t.Errorf("adult: role %s tasks %v hp %d sprite %d kin %+v", wc.Role, wc.AllowedTasks, hp.MaxHealth, ap.SpriteX, k)
 	}
-	if n := a.GetComponent(rlcomponents.Description).(*rlcomponents.DescriptionComponent).Name; n != "Red Xeno" {
+	if n := a.GetComponent(rlcomponents.Description).(*rlcomponents.DescriptionComponent).Name; n != "Xeno Guard" {
 		t.Errorf("adult named %q (hidden identity: the morph's seen name)", n)
 	}
 
@@ -104,7 +103,7 @@ func TestSettledEggGrowsAWorker(t *testing.T) {
 	if wa := factory.SpawnKin(wh, "stage2", 5, 5, 1); wa == nil || wa.Blueprint != "xeno_stage2" || wa.HasComponent(components.Worker) {
 		t.Errorf("a wild line grew %v", wa)
 	}
-	if n := wild.GetComponent(rlcomponents.Description).(*rlcomponents.DescriptionComponent).Name; n != "Wild Xeno Egg" {
+	if n := wild.GetComponent(rlcomponents.Description).(*rlcomponents.DescriptionComponent).Name; n != "Wild Seed Pod" {
 		t.Errorf("wild egg named %q", n)
 	}
 }
@@ -156,13 +155,13 @@ func spawnHiveAdult(t *testing.T, lvl *world.Level, bp, typ string, x int) *ecs.
 	return e
 }
 
-// Known upgrades reach new spawns (multipliers, and the evolved frame with
-// the type's second upgrade) and, when researched, the living: a settlement
-// that knows Warrior Carapace II draws its warriors in the stage-3 frame
-// with 1.56x health.
+// Known upgrades reach new spawns and, when researched, the living: a
+// settlement that knows Guard Bark II has 1.56x-health guards, drawn in
+// their own cell (the rework's sheet has no evolved frame). An old save's
+// entry ids reach the same upgrades through the doctrine's tech aliases.
 func TestHiveUpgrades(t *testing.T) {
 	lvl, st := hiveTestLevel(t)
-	if research.AllTechs()["hive_warrior_carapace_2"].Evolve == nil {
+	if research.AllTechs()["hive_guard_bark_2"].Evolve == nil {
 		if err := research.Load("data/research.json"); err != nil {
 			t.Fatal(err)
 		}
@@ -170,41 +169,46 @@ func TestHiveUpgrades(t *testing.T) {
 	presenceSettlement["fp1"] = st.Name
 	t.Cleanup(func() { delete(presenceSettlement, "fp1") })
 	d := campaign.LoadFactionData().Doctrine("hive")
-	w := d.Types["warrior"]
+	w := d.Types["hive_guard"]
 
-	old := spawnHiveAdult(t, lvl, "xeno_crew", "warrior", 2)
+	old := spawnHiveAdult(t, lvl, "xeno_crew", "hive_guard", 2)
 	if hp := old.GetComponent(rlcomponents.Health).(*rlcomponents.HealthComponent).MaxHealth; hp != w.Health {
-		t.Fatalf("fresh warrior hp %d", hp)
+		t.Fatalf("fresh guard hp %d", hp)
 	}
-	for _, k := range []string{"hive_warrior_brood", "hive_warrior_carapace_1", "hive_warrior_carapace_2"} {
+	// Bark I by its Phase E2 id (an old save), Bark II by its own.
+	for _, k := range []string{"hive_guard_graft", "hive_warrior_carapace_1", "hive_guard_bark_2"} {
 		st.UnlockTech(k)
 		retypeSettlement(lvl, st.Name, k)
 	}
-	fresh := spawnHiveAdult(t, lvl, "xeno_crew", "warrior", 4)
+	retypeSettlement(lvl, st.Name, "hive_guard_bark_1")
+	fresh := spawnHiveAdult(t, lvl, "xeno_crew", "hive_guard", 4)
 	for name, e := range map[string]*ecs.Entity{"living": old, "new": fresh} {
 		hp := e.GetComponent(rlcomponents.Health).(*rlcomponents.HealthComponent).MaxHealth
 		str := e.GetComponent(rlcomponents.Stats).(*rlcomponents.StatsComponent).Str
 		x := e.GetComponent(components.Appearance).(*components.AppearanceComponent).SpriteX
-		if want := hiveSpriteX(t, "xeno_stage3") + w.SpriteDX; hp != 50 || str != 19 || x != want {
-			t.Errorf("%s warrior: hp %d (want 32 x 1.5625 = 50), str %d (want 19), sprite x %d (want the stage-3 frame %d)", name, hp, str, x, want)
+		if want := hiveSpriteX(t, "xeno_crew") + w.SpriteDX; hp != 50 || str != 19 || x != want {
+			t.Errorf("%s guard: hp %d (want 32 x 1.5625 = 50), str %d (want 19), sprite x %d (want %d)", name, hp, str, x, want)
 		}
 	}
-	drone := spawnHiveAdult(t, lvl, "xeno_crew", "drone", 6)
-	if x := drone.GetComponent(components.Appearance).(*components.AppearanceComponent).SpriteX; x != hiveSpriteX(t, "xeno_crew") {
-		t.Errorf("a drone took the warrior's evolution: sprite %d", x)
+	viner := spawnHiveAdult(t, lvl, "xeno_crew", "viner", 6)
+	if x := viner.GetComponent(components.Appearance).(*components.AppearanceComponent).SpriteX; x != hiveSpriteX(t, "xeno_crew") {
+		t.Errorf("a viner took the guard's upgrade: sprite %d", x)
 	}
-	st.UnlockTech("hive_drone_vigour")
-	retypeSettlement(lvl, st.Name, "hive_drone_vigour")
-	wc := drone.GetComponent(components.Worker).(*components.WorkerComponent)
-	if hp := drone.GetComponent(rlcomponents.Health).(*rlcomponents.HealthComponent).MaxHealth; hp != 18 || wc.WorkMult != 1.25 {
-		t.Errorf("drone vigour: hp %d (want 18), work %.2f", hp, wc.WorkMult)
+	st.UnlockTech("hive_viner_vigour")
+	retypeSettlement(lvl, st.Name, "hive_viner_vigour")
+	wc := viner.GetComponent(components.Worker).(*components.WorkerComponent)
+	if hp := viner.GetComponent(rlcomponents.Health).(*rlcomponents.HealthComponent).MaxHealth; hp != 18 || wc.WorkMult != 1.25 {
+		t.Errorf("viner vigour: hp %d (want 18), work %.2f", hp, wc.WorkMult)
 	}
-	// Fliers get the wing membrane's speed.
-	scout := spawnHiveAdult(t, lvl, "troid_crew", "scout", 7)
-	st.UnlockTech("hive_wing_membrane")
-	retypeSettlement(lvl, st.Name, "hive_wing_membrane")
-	if ic := scout.GetComponent(rlcomponents.Initiative).(*rlcomponents.InitiativeComponent); ic.DefaultValue != 5 {
-		t.Errorf("scout initiative %d after the wing membrane, want 6 x 0.8 = 5", ic.DefaultValue)
+	// The Slasher works a tenth better than a Viner, and its sinew on top.
+	sl := spawnHiveAdult(t, lvl, "xeno_crew", "slasher", 7)
+	if wc := sl.GetComponent(components.Worker).(*components.WorkerComponent); wc.WorkMult != 1.1 {
+		t.Errorf("slasher work %.2f, want 1.1", wc.WorkMult)
+	}
+	st.UnlockTech("hive_slasher_sinew_1")
+	retypeSettlement(lvl, st.Name, "hive_slasher_sinew_1")
+	if wc := sl.GetComponent(components.Worker).(*components.WorkerComponent); wc.WorkMult < 1.374 || wc.WorkMult > 1.376 {
+		t.Errorf("slasher work %.3f with sinew, want 1.1 x 1.25", wc.WorkMult)
 	}
 }
 
@@ -213,16 +217,16 @@ func TestHiveUpgrades(t *testing.T) {
 // they are seen by (hidden identity).
 func TestHiveUnitsLine(t *testing.T) {
 	d := campaign.LoadFactionData().Doctrine("hive")
-	p := &campaign.FactionPresence{Units: map[string]int{"drone": 5, "warrior": 2, "scout": 3, "hunter": 1}, Larvae: 2}
+	p := &campaign.FactionPresence{Units: map[string]int{"viner": 5, "hive_guard": 2, "scythe": 3, "crawler": 1}, Larvae: 2}
 	xeno := &campaign.Location{ScenarioID: "earth_like"}
 	prev := observerRunActive
 	t.Cleanup(func() { observerRunActive = prev })
 	observerRunActive = false
-	if got := unitsLine(d, p, xeno); got != "Xeno 5, Red Xeno 2" {
+	if got := unitsLine(d, p, xeno); got != "Crawler 1, Xeno Guard 2, Scythe 3, Viner 5" {
 		t.Errorf("normal campaign: %q", got)
 	}
 	observerRunActive = true
-	if got := unitsLine(d, p, xeno); got != "5 drone, 1 hunter, 3 scout, 2 warrior, 2 larvae" {
+	if got := unitsLine(d, p, xeno); got != "1 crawler, 2 hive guard, 3 scythe, 5 viner, 2 larvae" {
 		t.Errorf("observer run: %q", got)
 	}
 }
@@ -235,18 +239,4 @@ func hiveSpriteX(t *testing.T, blueprint string) int {
 		t.Fatal(err)
 	}
 	return e.GetComponent(components.Appearance).(*components.AppearanceComponent).SpriteX
-}
-
-// The evolved frame is the stage-3 sprite two cells along from the stage-2
-// one (factory.ApplyType moves an evolved working adult there), so each
-// morph's stage 3 must sit right after its stage 2 on the sheet.
-func TestHiveStage3FollowsStage2(t *testing.T) {
-	hiveTestLevel(t)
-	cell := config.Global().SpriteSizeW
-	for _, morph := range []string{"xeno", "troid"} {
-		s2, s3 := hiveSpriteX(t, morph+"_stage2"), hiveSpriteX(t, morph+"_stage3")
-		if s3 != s2+2*cell {
-			t.Errorf("%s: stage 3 at x %d, want two cells after stage 2 (%d)", morph, s3, s2+2*cell)
-		}
-	}
 }

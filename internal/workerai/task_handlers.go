@@ -3,6 +3,7 @@ package workerai
 import (
 	"github.com/mechanical-lich/landing_party/internal/chatter"
 	"log"
+	"sort"
 	"strings"
 
 	"github.com/mechanical-lich/landing_party/internal/audio"
@@ -408,6 +409,15 @@ func handleCraftTask(level *world.Level, entity *ecs.Entity, wc *components.Work
 	}
 
 	t := wc.CurrentTask
+	if recipe.FeedStation && stationAt(level, recipe.Station, cr.WorkbenchX, cr.WorkbenchY, cr.WorkbenchZ) == nil {
+		// The pod is gone (it ripened, was cancelled or killed): what the
+		// worker carries stays in its bag, and what it delivered is put
+		// down where the pod stood for the haulers.
+		dropDelivered(level, cr.Delivered, cr.WorkbenchX, cr.WorkbenchY, cr.WorkbenchZ)
+		CompleteTaskWithMessage(entity, wc.CurrentTask, "Nothing left to feed")
+		aiMemory.State = "idle"
+		return
+	}
 	delivered, paid := deliverMaterials(level, entity, wc, aiMemory, recipe.Cost, cr.Delivered, cr.WorkbenchX, cr.WorkbenchY, cr.WorkbenchZ)
 	cr.Delivered = delivered
 	t.Data = cr
@@ -434,7 +444,7 @@ func handleCraftTask(level *world.Level, entity *ecs.Entity, wc *components.Work
 		return
 	}
 	var station *ecs.Entity
-	if recipe.ConsumeStation {
+	if recipe.ConsumeStation || recipe.FeedStation {
 		station = stationAt(level, recipe.Station, cr.WorkbenchX, cr.WorkbenchY, cr.WorkbenchZ)
 		if station == nil {
 			// The grey egg is gone (eaten by another order, killed): the
@@ -447,6 +457,17 @@ func handleCraftTask(level *world.Level, entity *ecs.Entity, wc *components.Work
 	cr.Progress += workStep(wc, entity, "Int")
 	wc.CurrentTask.Data = cr
 	if cr.Progress >= cr.Required {
+		if recipe.FeedStation {
+			// The cost is in the station now (a pod fed its biomass): the
+			// station is told and nothing is made.
+			if OnStationFed != nil {
+				OnStationFed(level, station, recipe)
+			}
+			progression.AwardXP(entity, "Int", progression.XPPerTask)
+			CompleteTaskWithMessage(entity, wc.CurrentTask, recipe.Name)
+			aiMemory.State = "idle"
+			return
+		}
 		if recipe.KinType != "" {
 			// A typed output (an egg of the crafter's hive): its type,
 			// presence and settlement, laid in the used-up station's place.
@@ -515,6 +536,39 @@ func handleCraftTask(level *world.Level, entity *ecs.Entity, wc *components.Work
 		aiMemory.State = "idle"
 	}
 }
+
+// dropDelivered puts materials delivered to a station that is gone down on
+// its tile as loose stacks (nothing made from nothing, nothing lost).
+func dropDelivered(level *world.Level, delivered map[string]int, x, y, z int) {
+	keys := make([]string, 0, len(delivered))
+	for k, n := range delivered {
+		if n > 0 {
+			keys = append(keys, k)
+		}
+	}
+	sort.Strings(keys)
+	for _, k := range keys {
+		it, err := factory.Create(k, x, y, z)
+		if err != nil {
+			continue
+		}
+		if it.HasComponent(components.Material) {
+			it.GetComponent(components.Material).(*components.MaterialComponent).Quantity = delivered[k]
+			level.AddEntity(it)
+			continue
+		}
+		level.AddEntity(it)
+		for i := 1; i < delivered[k]; i++ {
+			if more, err := factory.Create(k, x, y, z); err == nil {
+				level.AddEntity(more)
+			}
+		}
+	}
+}
+
+// OnStationFed, when set, is told when a feed_station craft finishes at
+// station (the game ripens a hive pod: hive_rework_plan.md, b).
+var OnStationFed func(level *world.Level, station *ecs.Entity, recipe crafting.Recipe)
 
 func handleResearchTask(level *world.Level, entity *ecs.Entity, wc *components.WorkerComponent, aiMemory *rlcomponents.AIMemoryComponent) {
 	rr, ok := wc.CurrentTask.Data.(*task_requests.ResearchRequest)
@@ -920,6 +974,12 @@ func handleAttackTask(level *world.Level, entity *ecs.Entity, wc *components.Wor
 			wc.CurrentTask = nil
 			aiMemory.State = "idle"
 		}
+	} else if IsRooted(entity) {
+		// A rooted body cannot close in: a target out of reach is let go
+		// (the guard rung sets it on the next one in range).
+		wc.CurrentTask.Complete()
+		wc.CurrentTask = nil
+		aiMemory.State = "idle"
 	} else {
 		wc.CurrentTask.X = targetPC.GetX()
 		wc.CurrentTask.Y = targetPC.GetY()
@@ -1034,6 +1094,15 @@ func handleBuildTask(level *world.Level, entity *ecs.Entity, wc *components.Work
 						}
 					}
 					if canPlace {
+						if k := components.KinOf(newEntity); k != nil {
+							// A Kin structure (a hive's) is its builder's
+							// settlement's and presence's: the plant wall
+							// regrows for it.
+							k.Settlement = sc.Name
+							if bk := components.KinOf(entity); bk != nil {
+								k.Presence = bk.Presence
+							}
+						}
 						if newEntity.HasComponent(components.Storage) {
 							storageC := newEntity.GetComponent(components.Storage).(*components.StorageComponent)
 							storageC.OwnedBy = sc.Name

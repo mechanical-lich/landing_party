@@ -151,6 +151,17 @@ func (o *fakeOrders) Deploy(worker *ecs.Entity, x, y, z int, as string, floor []
 	return t
 }
 
+func (o *fakeOrders) Mature(worker *ecs.Entity, into string, x, y, z int) *task.Task {
+	o.log = append(o.log, fmt.Sprintf("mature:%s:%d,%d", into, x, y))
+	t := &task.Task{Action: task_requests.DeployAction, X: x, Y: y, Z: z,
+		Data: task_requests.DeployRequest{X: x, Y: y, Z: z, As: "hive_pod", Into: into, Required: 1}}
+	t.Start()
+	if worker != nil && worker.HasComponent(components.Worker) {
+		worker.GetComponent(components.Worker).(*components.WorkerComponent).CurrentTask = t
+	}
+	return t
+}
+
 func (o *fakeOrders) Reforge(worker *ecs.Entity) *task.Task {
 	o.log = append(o.log, "reforge:"+worker.Blueprint)
 	t := &task.Task{Action: task_requests.ReforgeAction, Escalated: true}

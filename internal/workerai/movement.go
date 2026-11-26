@@ -47,6 +47,9 @@ func EmitFootstep(level *world.Level, entity *ecs.Entity, x, y, z int) {
 // scripted, and faction movement paths — rlentity.Move's own return reports
 // entity-blocked, not "did it move", so success is read from the position.
 func TryStep(level *world.Level, entity *ecs.Entity, dx, dy, dz int) bool {
+	if IsRooted(entity) {
+		return false
+	}
 	pc := entity.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent)
 	destX, destY, destZ := pc.GetX()+dx, pc.GetY()+dy, pc.GetZ()+dz
 	rlentity.Move(entity, level, dx, dy, dz)
@@ -58,6 +61,9 @@ func TryStep(level *world.Level, entity *ecs.Entity, dx, dy, dz int) bool {
 }
 
 func MoveTowardsTarget(level *world.Level, entity *ecs.Entity, targetX, targetY, targetZ int) (moved bool, pathFound bool) {
+	if IsRooted(entity) {
+		return false, false // a rooted body has no path anywhere
+	}
 	pc := entity.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent)
 	aiMemory := entity.GetComponent(rlcomponents.AIMemory).(*rlcomponents.AIMemoryComponent)
 
@@ -149,7 +155,7 @@ func tryColonistSwap(level *world.Level, entity *ecs.Entity, pc *rlcomponents.Po
 		return false
 	}
 	blockerWC := blocker.GetComponent(components.Worker).(*components.WorkerComponent)
-	if blockerWC.SwapCooldown > 0 {
+	if blockerWC.SwapCooldown > 0 || blockerWC.Rooted {
 		return false
 	}
 	myX, myY, myZ := pc.GetX(), pc.GetY(), pc.GetZ()
@@ -162,6 +168,14 @@ func tryColonistSwap(level *world.Level, entity *ecs.Entity, pc *rlcomponents.Po
 	}
 	rlentity.Face(entity, ntX-myX, ntY-myY)
 	return true
+}
+
+// IsRooted reports whether entity is a rooted worker (it never walks).
+func IsRooted(entity *ecs.Entity) bool {
+	if entity == nil || !entity.HasComponent(components.Worker) {
+		return false
+	}
+	return entity.GetComponent(components.Worker).(*components.WorkerComponent).Rooted
 }
 
 func isFlying(entity *ecs.Entity) bool {

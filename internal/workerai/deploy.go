@@ -50,6 +50,25 @@ func handleDeployTask(level *world.Level, entity *ecs.Entity, wc *components.Wor
 		aiMemory.State = "idle"
 		return
 	}
+	if req.Into != "" {
+		// A pod: the unit matures in it (hive_rework_plan.md, b). Its type,
+		// its stable id and its faction go in with it; the pod counts as a
+		// body of what it will be.
+		pod := components.PodOf(out)
+		if pod == nil {
+			pod = &components.PodComponent{}
+			out.AddComponent(pod)
+		}
+		pod.Into = req.Into
+		if k := components.KinOf(entity); k != nil {
+			pod.From = k.Type
+		}
+		pod.ID = components.EnsureStableID(entity)
+		if entity.HasComponent(rlcomponents.Description) && out.HasComponent(rlcomponents.Description) {
+			out.GetComponent(rlcomponents.Description).(*rlcomponents.DescriptionComponent).Faction =
+				entity.GetComponent(rlcomponents.Description).(*rlcomponents.DescriptionComponent).Faction
+		}
+	}
 	if k := components.KinOf(entity); k != nil {
 		ok := components.KinOf(out)
 		if ok == nil {
@@ -59,6 +78,9 @@ func handleDeployTask(level *world.Level, entity *ecs.Entity, wc *components.Wor
 		ok.Presence, ok.Settlement = k.Presence, k.Settlement
 		if ok.Settlement == "" && entity.HasComponent(components.Settlement) {
 			ok.Settlement = entity.GetComponent(components.Settlement).(*components.SettlementComponent).Name
+		}
+		if req.Into != "" {
+			ok.Type = req.Into
 		}
 	}
 	t.Complete()

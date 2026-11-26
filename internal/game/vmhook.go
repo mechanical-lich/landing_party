@@ -1229,6 +1229,8 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 			return "", err
 		}
 		return "frozen " + rest, nil
+	case "hive":
+		return vmHive(cur, rest)
 	case "stance":
 		// "stance <faction> <neutral|hostile>" sets a faction's stance toward
 		// the player (a script watching a hive build without its guards on
@@ -1711,13 +1713,18 @@ func vmFaction(s *MainState) map[string]any {
 		out["bodies"] = len(hiveBodies(s.level, p.ID, name))
 		out["launcher"] = hiveLauncher(s.level, d, &p) != nil
 		out["larvae"] = len(hiveLarvae(s.level, name))
+		out["pods"] = len(hivePods(s.level, name))
+		if st := settlement.Settlements[name]; st != nil {
+			out["nodes"] = hiveNodes(s.level, d, st)
+			out["cap"] = hiveSpawnCap(s.level, d, st, crewCap(s.campaign, loc, d, &p))
+		}
 		q := p
 		reconcileConversion(s.level, d, &q)
 		out["resin"] = q.Conversion
 		out["biomass"] = storage.Summarize(storage.LevelProvider{Level: s.level}, []string{name})["biomass"]
 		if cx, cy, cz, ok := generation.Origin(s.level, factionOriginKey(p.ID)); ok {
 			built := map[string]any{}
-			for _, bp := range []string{"hive_heart", "biomass_pool", "egg_cluster", "evolution_chamber", "egg_launcher", "resin_bloom"} {
+			for _, bp := range []string{"hive_node", "biomass_pool", "evolution_chamber", "egg_launcher", "plant_wall", "resin_bloom"} {
 				built[bp] = len(hiveStructures(s.level, bp, cx, cy, cz, hiveRadius(d)+2))
 			}
 			out["built"] = built

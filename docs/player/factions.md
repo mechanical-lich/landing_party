@@ -9,7 +9,7 @@ Each faction has a page of its own:
 
 | Faction | Page | Spreads by | Toward you |
 |---|---|---|---|
-| Xenos and troids | [Xenos and Troids](xenos_and_troids.md) | eggs fired from world to world | hostile |
+| Xenos | [Xenos](xenos_and_troids.md) | seeds fired from world to world | hostile |
 | Autonz | [Autonz](autonz.md) | signals that wake sleeping machines | hostile |
 | Greys | [Greys](greys.md) | saucers and a mothership | hostile |
 | Rival colonies | [Rival Colonies](rival_colonies.md) | a ship like yours | neutral until you land on their world |
@@ -23,7 +23,7 @@ Three of them can also be played: see [Playing another race](#playing-another-ra
 A faction holds worlds. On each world it holds it has a **presence**: a
 nest, a machine node, a grey camp or a rival colony. A presence grows
 toward what its world can support, researches, and, when it is big enough,
-spreads to another world. The xenos fire eggs, the autonz send signals,
+spreads to another world. The xenos fire seeds, the autonz send signals,
 and the greys and rival colonies fly ships.
 
 While you are not on a world, its factions grow there day by day. When you
@@ -44,7 +44,7 @@ You only see what your expedition has found. A presence is unseen until:
 - your ship is in **orbit** of its world (the game posts an alert such as
   "Xenos presence detected on Rust Tangle."),
 - a **ship scan** sweeps its world (see [Scanning](star_map.md#scanning-for-new-worlds)), or
-- for eggs and ships in flight, they come within your scanner's range of
+- for seeds and ships in flight, they come within your scanner's range of
   where your ship is.
 
 ### On the Star Map
@@ -53,7 +53,7 @@ Each faction has a colour. A world it holds gets a **badge** beside its icon:
 
 | Badge | Faction |
 |---|---|
-| Diamond, one pip per stage | xenos and troids |
+| Diamond, one pip per stage | xenos |
 | Square chip, one pip per stage; outlined while asleep | autonz |
 | Saucer (a larger saucer with a ring is a mothership) | greys |
 | Dart | rival colony |
@@ -80,17 +80,17 @@ Legends) shows every faction you have seen. Each gets a block in its colour
 with its total population, its research and its counts, then a row for
 each world it holds (stage, population, how much of the ground it has
 converted; an asleep autonz signal with its wake day) and for each ship or
-egg in flight (its class, crew and cargo, where it is or where it is going,
+seed in flight (its class, crew and cargo, where it is or where it is going,
 and when it arrives). Click a world row to select that world on the Star
 Map; click a ship row to select the world it is at or bound for. The tab
 updates once a star-date day.
 
-Xenos and troids appear as separate blocks, named by what you have seen.
+Xenos appear as one block, named by what you have seen.
 
 ### Legends
 
 What factions do is written into the [Legends](legends.md) chronicle:
-arrivals, nests growing, eggs fired, ships landing and lifting off, signals
+arrivals, nests growing, seeds fired, ships landing and lifting off, signals
 sent and nodes waking, a faction turning hostile, ships boarded and taken,
 presences wiped out. Things that happened where you could not see are
 recorded too, and appear once you find the faction they belong to.
@@ -180,7 +180,7 @@ A short description of the race sits under its name.
 | Race | Run | Page |
 |---|---|---|
 | Colony (the default, listed first) | The ship and the Star Map, as the rest of this guide describes | [Getting Started](README.md#getting-started) |
-| Hive | No ship. Spread a brood across six worlds. | [Playing the hive](xenos_and_troids.md#playing-the-hive) (a spoiler for the xenos and troids) |
+| Hive | No ship. Spread a brood across six worlds. | [Playing the hive](xenos_and_troids.md#playing-the-hive) (a spoiler for the xenos) |
 | Autonz | No ship. Wire six worlds and signal between them. | [Autonz: playing the autonz](autonz.md#playing-the-autonz) |
 | Greyish | A saucer that grows, a grey crew, the colony's open-ended run. | [Greys: playing the greys](greys.md#playing-the-greys) |
 
@@ -208,7 +208,7 @@ same group as you to have it as a friend; put two rivals in the same group
 to have them side with each other.
 
 More rival factions spread faster: each one shortens the time between the
-xenos' egg shots and the autonz' signals.
+xenos' seed shots and the autonz' signals.
 
 Each rival arrives from outside the galaxy at its own point on the rim, never yours. A grey rival
 also starts with a mothership in orbit of the world its first ship landed on.

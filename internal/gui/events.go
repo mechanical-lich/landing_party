@@ -151,3 +151,14 @@ const ExitRogueModeEventType event.EventType = "exit_rogue_mode"
 type ExitRogueModeEvent struct{}
 
 func (e ExitRogueModeEvent) GetType() event.EventType { return ExitRogueModeEventType }
+
+const UnitActionEventType event.EventType = "unit_action"
+
+// UnitActionEvent is a click on one of the unit modal's mature-section
+// buttons (UnitAction.ID: the hive's "mature:<type>").
+type UnitActionEvent struct {
+	Entity *ecs.Entity
+	ID     string
+}
+
+func (e UnitActionEvent) GetType() event.EventType { return UnitActionEventType }

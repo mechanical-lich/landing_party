@@ -37,7 +37,7 @@ func TestHiveEggHatchesKin(t *testing.T) {
 	}
 	for _, bp := range []string{"troid_egg_cracked", "troid_hatchling"} {
 		k := got[bp]
-		if k == nil || k.Type != "spitter" || k.Presence != "fp1" || k.Morph != "flier" {
+		if k == nil || k.Type != "spitter" || k.Presence != "fp1" || k.Morph != "crawler" {
 			t.Errorf("%s: kin %+v (level holds %v)", bp, k, got)
 		}
 	}

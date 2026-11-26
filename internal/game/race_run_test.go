@@ -70,7 +70,7 @@ func TestHiveRunStarts(t *testing.T) {
 	}
 	loc := c.Locations[c.StartID]
 	p := loc.Presence(campaign.PlayerFaction)
-	if p == nil || p.Doctrine != "hive" || p.Population != 8 || !p.Known || c.Player.Faction != campaign.PlayerFaction {
+	if p == nil || p.Doctrine != "hive" || p.Population != 7 || !p.Known || c.Player.Faction != campaign.PlayerFaction {
 		t.Fatalf("player presence %+v (player %+v)", p, c.Player)
 	}
 	name := playerSettlementName(loc.ID)
@@ -102,52 +102,54 @@ func TestHiveRunStarts(t *testing.T) {
 	}
 }
 
-// The player's orders go into the brood's queue: an egg queued from a
-// larva's crafting modal is laid by a drone, and a pool ordered by the
-// build cursor is placed on resin.
+// The player's orders go into the brood's queue: a Crawler of the brood
+// sent to mature into a Viner goes into a pod, the pod's feed is queued on
+// the brood and fed by its workers, and a Viner of the brood comes out
+// (hive_rework_plan.md, b; the unit modal's Mature section is step 8).
 func TestHiveRunOrdersBindToTheViewedSite(t *testing.T) {
 	_, wm, ms := hiveRun(t, 7, 0)
 	name := ms.MainSettlement.Name
-	var larva *ecs.Entity
-	for _, list := range [][]*ecs.Entity{ms.level.Entities, ms.level.StaticEntities} {
-		for _, e := range list {
-			if e != nil && e.Blueprint == "hive_larva" {
-				larva = e
-			}
+	var crawler *ecs.Entity
+	for _, e := range settlementWorkers(ms.level, name) {
+		if components.KinOf(e).Type == "crawler" {
+			crawler = e
 		}
 	}
-	if larva == nil {
-		t.Fatal("no larva at the start")
+	if crawler == nil {
+		t.Fatal("no crawler at the start")
 	}
-	if ms.foreignStation(larva) {
-		t.Fatalf("the brood's larva reads as %q's", ms.stationOwner(larva))
+	pc, _ := entityPos(crawler)
+	x, y, z := pc.GetX(), pc.GetY(), pc.GetZ()
+	if floorNameAt(ms.level, x, y, z) != resinTile {
+		t.Skip("the start's crawler stands off lichen")
 	}
-	if err := ms.HandleEvent(gui.StationClickedEvent{Station: larva}); err != nil {
-		t.Fatal(err)
+	id := components.EnsureStableID(crawler)
+	if orderMature(ms.level, crawler, "viner", x, y, z) == nil {
+		t.Fatal("the brood's crawler refused to mature")
 	}
-	ids := ms.guiManager.CraftingRecipeIDs()
-	found := false
-	for _, id := range ids {
-		found = found || id == "hive_egg_drone"
-	}
-	if !found {
-		t.Fatalf("larva rows %v, want hive_egg_drone", ids)
-	}
-	if err := ms.HandleEvent(gui.CraftRequestedEvent{RecipeID: "hive_egg_drone", Station: larva}); err != nil {
-		t.Fatal(err)
+	stepRun(wm, ms, 60)
+	if len(hivePods(ms.level, name)) == 0 {
+		t.Fatal("no pod of the brood")
 	}
 	queued := false
+	stepRun(wm, ms, 60)
 	for _, tk := range settlement.Settlements[name].Tasks.GetTasks() {
-		if cr, ok := tk.Data.(task_requests.CraftRequest); ok && cr.RecipeID == "hive_egg_drone" {
+		if cr, ok := tk.Data.(task_requests.CraftRequest); ok && cr.RecipeID == "hive_pod_viner" {
 			queued = true
 		}
 	}
-	if !queued {
-		t.Fatal("the egg was not queued on the brood")
+	if !queued && len(hivePods(ms.level, name)) > 0 && !components.PodOf(hivePods(ms.level, name)[0]).Fed {
+		t.Fatal("the pod's feed was not queued on the brood")
 	}
 	stepRun(wm, ms, 1500)
-	if !larva.HasComponent(rlcomponents.Dead) && hasEntity(ms.level, larva) {
-		t.Error("the larva was never laid on in 1500 ticks")
+	out := false
+	for _, e := range settlementWorkers(ms.level, name) {
+		if e.HasComponent(components.StableID) && e.GetComponent(components.StableID).(*components.StableIDComponent).ID == id {
+			out = components.KinOf(e).Type != "crawler"
+		}
+	}
+	if !out {
+		t.Errorf("the crawler did not come out of its pod matured in 1500 ticks: pods %d", len(hivePods(ms.level, name)))
 	}
 }
 
@@ -354,7 +356,7 @@ func TestTakeOverOnAnyWorld(t *testing.T) {
 		}
 		for _, list := range [][]*ecs.Entity{ms.level.Entities, ms.level.StaticEntities} {
 			for _, e := range list {
-				if e != nil && (e.Blueprint == "hive_heart" || e.Blueprint == "signal_core") {
+				if e != nil && (e.Blueprint == "hive_node" || e.Blueprint == "signal_core") {
 					ms.level.RemoveEntity(e) // no structure carrying the switches
 				}
 			}

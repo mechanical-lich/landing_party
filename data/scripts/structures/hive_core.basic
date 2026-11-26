@@ -1,7 +1,8 @@
 # hive_core — a campaign hive presence's hive stage (docs/developer/factions.md,
-# Tier 2): a wide resin chamber with two ways in and a hollow at its heart
-# where the presence's egg launcher stands. Terrain only; the world manager
-# spawns the launcher, eggs and creatures. Footprint 17x17 to 25x25.
+# Tier 2): a wide lichen-floored chamber walled in overgrown stone, with two
+# ways in and its Mother Plant at the heart (hive_rework_plan.md, e).
+# Terrain only; the world manager puts the plant, the seed spire, the bodies
+# and the structures in. Footprint 17x17 to 25x25.
 function generate(x, y, w, h)
     mirror(x, y, w, h, rnd_int(2), rnd_int(2))
     sz = get_surface_z(x + int(w / 2), y + int(h / 2))
@@ -14,7 +15,7 @@ function generate(x, y, w, h)
     if int(h / 2) - 1 < r then
         r = int(h / 2) - 1
     endif
-    carve_round_room(cx, cy, sz, r, "eldritch_wall", "hive_resin")
+    carve_round_room(cx, cy, sz, r, "overgrown_stone_wall", "hive_resin")
     clear_middle(cx, cy + r, sz)
     clear_middle(cx - r, cy, sz)
     # DRAFT room names (hidden identity: never "Hive").

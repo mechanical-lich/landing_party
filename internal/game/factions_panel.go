@@ -134,7 +134,7 @@ func (p *factionsPanel) rebuild() {
 			if pr.Dormant {
 				text = fmt.Sprintf("  %s  ·  signal, wakes day %d", where, int(pr.WakeDay))
 			} else if pr.Conversion > 0 && d.Broods() {
-				text += fmt.Sprintf("  ·  %.0f%% resin", 100*pr.Conversion)
+				text += fmt.Sprintf("  ·  %.0f%% lichen", 100*pr.Conversion) // DRAFT
 			} else if pr.Conversion > 0 {
 				text += fmt.Sprintf("  ·  %.0f%% converted", 100*pr.Conversion)
 			}
@@ -163,7 +163,7 @@ func (p *factionsPanel) rebuild() {
 		var text, at string
 		switch {
 		case f.Kind != campaign.FleetShip:
-			text = fmt.Sprintf("  egg  ·  %d aboard  ·  to %s, arrives day %d", f.Presence.Population, name(f.ToID), int(f.ArriveDay))
+			text = fmt.Sprintf("  %s  ·  %d aboard  ·  to %s, arrives day %d", campaign.LoadFactionData().Doctrine(f.Presence.Doctrine).PayloadWord(), f.Presence.Population, name(f.ToID), int(f.ArriveDay))
 			at = f.ToID
 		default:
 			kind := "ship"

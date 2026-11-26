@@ -64,12 +64,12 @@ func TestMaterialiseIsDeterministic(t *testing.T) {
 		if len(ms.level.StampFootprints) != stamps+1 || !p.Materialized || p.LevelStage != 2 {
 			t.Errorf("stamps %d -> %d, materialized %v stage %d", stamps, len(ms.level.StampFootprints), p.Materialized, p.LevelStage)
 		}
-		morphs := map[string]int{}
+		types := map[string]int{}
 		for _, e := range presenceBodies(ms.level, "fp1") {
-			morphs[components.KinOf(e).Morph]++
+			types[components.KinOf(e).Type]++
 		}
-		if morphs["crawler"] == 0 || morphs["flier"] == 0 || morphs["crawler"] < morphs["flier"] {
-			t.Errorf("morphs = %v, want mostly crawlers and some fliers", morphs)
+		if types["viner"] == 0 || len(types) < 3 {
+			t.Errorf("types = %v, want Viners among a mix", types)
 		}
 		materialiseFactions(nil, loc, ms.level, ms.scenario)
 		if again := presenceSnapshot(ms.level, "fp1"); fmt.Sprint(again) != fmt.Sprint(snap) {
@@ -133,8 +133,8 @@ func TestMaterialiseTopsUpAndTypes(t *testing.T) {
 			t.Errorf("%s %s drawn %d off its blueprint, want %d", k.Type, e.Blueprint, got, dt.SpriteDX)
 		}
 	}
-	if types["warrior"] == 0 || types["drone"] == 0 || types["hunter"] > 0 || types["burrower"] > 0 {
-		t.Errorf("types = %v, want drones and warriors, no locked hunters or burrowers", types)
+	if types["hive_guard"] == 0 || types["viner"] == 0 || types["scythe"] > 0 || types["spitter"] > 0 {
+		t.Errorf("types = %v, want viners and guards, no locked scythes or spitters", types)
 	}
 	if presenceLauncher(ms.level, "fp1") != nil {
 		t.Error("a nest has a launcher")
@@ -169,24 +169,11 @@ func TestMaterialiseOnAHiveWorldJoinsTheChapter(t *testing.T) {
 	if d := max(absI(x-ox), absI(y-oy)); d > presenceSiteRadius+12 {
 		t.Errorf("centre %d tiles from the chapter's origin", d)
 	}
-	fliers := 0
+	// One organism with the scenario's creatures: the same faction.
 	for _, e := range presenceBodies(ms.level, "fp1") {
-		if components.KinOf(e).Morph == "flier" {
-			fliers++
+		if f := e.GetComponent(rlcomponents.Description).(*rlcomponents.DescriptionComponent).Faction; f != "hive" {
+			t.Errorf("%s of faction %q", e.Blueprint, f)
 		}
-	}
-	// The fighting types swap to the site's morph; the drones stay the
-	// hive's workers, so a troid world's hive has more fliers than a xeno
-	// world's (hive_plan.md as built, step 1).
-	d := campaign.LoadFactionData().Doctrine("hive")
-	elsewhere := 0
-	for _, b := range presenceComposition(d, &campaign.Location{ScenarioID: "moon"}, 1, nil, 8, 0) {
-		if b.morph == "flier" {
-			elsewhere++
-		}
-	}
-	if fliers <= elsewhere {
-		t.Errorf("%d fliers of 8 on a troid world, %d elsewhere: want more", fliers, elsewhere)
 	}
 }
 

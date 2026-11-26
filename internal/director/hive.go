@@ -318,9 +318,13 @@ func (d *Director) guard(s *Site, snap *snapshot, g *campaign.DirectorGuard, tic
 	}
 	if target := hostileNear(s, radius); target != nil {
 		sent := 0
+		tx, ty, _, _ := pos(target)
 		for _, e := range guards {
 			if t := busy(e); t != nil && t.Action == task_requests.AttackAction && t.Data == target {
 				continue
+			}
+			if x, y, _, _ := pos(e); g.Reach > 0 && cheb(x-tx, y-ty) > g.Reach {
+				continue // out of its reach: it holds where it stands
 			}
 			if t := s.Orders.Send(e, target); t != nil {
 				d.guardTasks[t] = true

@@ -10,7 +10,7 @@
             "SpriteY": 0
         },
         "Description": {
-            "Name": "Wild Xeno Egg",
+            "Name": "Wild Seed Pod",
             "Faction": "hive",
             "Species": "xeno",
             "Classification": "egg"
@@ -44,7 +44,7 @@
             "SpriteY": 0
         },
         "Description": {
-            "Name": "Cracked Egg",
+            "Name": "Split Pod",
             "Faction": "hive",
             "Species": "xeno",
             "Classification": "cracked egg"
@@ -67,16 +67,16 @@
             "SpriteHeight": 48
         },
         "Description": {
-            "Name": "Wild Xeno Hatchling",
+            "Name": "Wild Crawler",
             "Faction": "hive",
             "Species": "xeno",
             "Classification": "hatchling"
         },
         "Health": {
-            "MaxHealth": 6
+            "MaxHealth": 8
         },
         "Initiative": {
-            "DefaultValue": 6,
+            "DefaultValue": 10,
             "Ticks": 1
         },
         "ScriptedAI": {
@@ -88,9 +88,9 @@
         "Emote": {},
         "Solid": {},
         "Stats": {
-            "Str": 5,
+            "Str": 6,
             "Int": 2,
-            "Dex": 16,
+            "Dex": 12,
             "AC": 5,
             "BasicAttackDice": "1d4"
         },
@@ -105,13 +105,13 @@
             "B": 255,
             "Bounces": true,
             "Resource": "hive_units",
-            "SpriteX": 0,
+            "SpriteX": 192,
             "SpriteY": 0,
             "SpriteWidth": 32,
             "SpriteHeight": 48
         },
         "Description": {
-            "Name": "Wild Xeno",
+            "Name": "Wild Scythe",
             "Faction": "hive",
             "Species": "xeno"
         },
@@ -119,7 +119,7 @@
             "MaxHealth": 16
         },
         "Initiative": {
-            "DefaultValue": 10,
+            "DefaultValue": 7,
             "Ticks": 1
         },
         "ScriptedAI": {
@@ -131,11 +131,11 @@
         "Emote": {},
         "Solid": {},
         "Stats": {
-            "Str": 10,
+            "Str": 14,
             "Int": 4,
-            "Dex": 14,
+            "Dex": 18,
             "AC": 8,
-            "BasicAttackDice": "1d6"
+            "BasicAttackDice": "1d10"
         },
         "Kin": {
             "Morph": "crawler"
@@ -148,13 +148,13 @@
             "B": 255,
             "Bounces": true,
             "Resource": "hive_units",
-            "SpriteX": 64,
+            "SpriteX": 128,
             "SpriteY": 0,
             "SpriteWidth": 32,
             "SpriteHeight": 48
         },
         "Description": {
-            "Name": "Wild Xeno Adult",
+            "Name": "Wild Xeno Guard",
             "Faction": "hive",
             "Species": "xeno",
             "Classification": "adult"
@@ -163,7 +163,7 @@
             "MaxHealth": 32
         },
         "Initiative": {
-            "DefaultValue": 14,
+            "DefaultValue": 12,
             "Ticks": 1
         },
         "ScriptedAI": {
@@ -196,7 +196,7 @@
             "SpriteY": 32
         },
         "Description": {
-            "Name": "Wild Troid Egg",
+            "Name": "Wild Blue Pod",
             "Faction": "hive",
             "Species": "troid",
             "Classification": "egg"
@@ -217,7 +217,7 @@
         "Emote": {},
         "Solid": {},
         "Kin": {
-            "Morph": "flier"
+            "Morph": "crawler"
         }
     },
     "troid_egg_cracked": {
@@ -230,17 +230,66 @@
             "SpriteY": 32
         },
         "Description": {
-            "Name": "Cracked Egg",
+            "Name": "Split Pod",
             "Faction": "hive",
             "Species": "troid",
             "Classification": "cracked egg"
         },
         "Inanimate": {},
         "Kin": {
-            "Morph": "flier"
+            "Morph": "crawler"
         }
     },
     "troid_hatchling": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": true,
+            "Resource": "hive_units",
+            "SpriteX": 256,
+            "SpriteY": 0,
+            "SpriteWidth": 32,
+            "SpriteHeight": 48
+        },
+        "Description": {
+            "Name": "Wild Crawler",
+            "Faction": "hive",
+            "Species": "troid",
+            "Classification": "hatchling"
+        },
+        "Health": {
+            "MaxHealth": 8
+        },
+        "Initiative": {
+            "DefaultValue": 10,
+            "Ticks": 1
+        },
+        "ScriptedAI": {
+            "script": "data/scripts/hive/hatchling.basic"
+        },
+        "Hearing": {
+            "sensitivity": 1.0
+        },
+        "Emote": {},
+        "Skills": {
+            "Skills": [
+                "vacuum_resist"
+            ]
+        },
+        "Solid": {},
+        "Stats": {
+            "Str": 6,
+            "Int": 2,
+            "Dex": 12,
+            "AC": 5,
+            "BasicAttackDice": "1d4"
+        },
+        "Kin": {
+            "Morph": "crawler"
+        }
+    },
+    "troid_stage2": {
         "Appearance": {
             "R": 255,
             "G": 255,
@@ -253,20 +302,19 @@
             "SpriteHeight": 48
         },
         "Description": {
-            "Name": "Wild Troid Hatchling",
+            "Name": "Wild Spitter",
             "Faction": "hive",
-            "Species": "troid",
-            "Classification": "hatchling"
+            "Species": "troid"
         },
         "Health": {
-            "MaxHealth": 6
+            "MaxHealth": 18
         },
         "Initiative": {
-            "DefaultValue": 6,
+            "DefaultValue": 14,
             "Ticks": 1
         },
         "ScriptedAI": {
-            "script": "data/scripts/hive/hatchling.basic"
+            "script": "data/scripts/hive/stage2.basic"
         },
         "Hearing": {
             "sensitivity": 1.0
@@ -274,23 +322,27 @@
         "Emote": {},
         "Skills": {
             "Skills": [
-                "spacefaring",
-                "flying"
+                "vacuum_resist"
             ]
         },
         "Solid": {},
         "Stats": {
-            "Str": 5,
-            "Int": 2,
-            "Dex": 16,
-            "AC": 5,
+            "Str": 10,
+            "Int": 4,
+            "Dex": 14,
+            "AC": 8,
             "BasicAttackDice": "1d4"
         },
         "Kin": {
-            "Morph": "flier"
+            "Morph": "crawler"
+        },
+        "Inventory": {
+            "StartingInventory": [
+                "spit_gland"
+            ]
         }
     },
-    "troid_stage2": {
+    "troid_stage3": {
         "Appearance": {
             "R": 255,
             "G": 255,
@@ -303,65 +355,16 @@
             "SpriteHeight": 48
         },
         "Description": {
-            "Name": "Wild Troid",
-            "Faction": "hive",
-            "Species": "troid"
-        },
-        "Health": {
-            "MaxHealth": 16
-        },
-        "Initiative": {
-            "DefaultValue": 10,
-            "Ticks": 1
-        },
-        "ScriptedAI": {
-            "script": "data/scripts/hive/stage2.basic"
-        },
-        "Hearing": {
-            "sensitivity": 1.0
-        },
-        "Emote": {},
-        "Skills": {
-            "Skills": [
-                "spacefaring",
-                "flying"
-            ]
-        },
-        "Solid": {},
-        "Stats": {
-            "Str": 10,
-            "Int": 4,
-            "Dex": 14,
-            "AC": 8,
-            "BasicAttackDice": "1d6"
-        },
-        "Kin": {
-            "Morph": "flier"
-        }
-    },
-    "troid_stage3": {
-        "Appearance": {
-            "R": 255,
-            "G": 255,
-            "B": 255,
-            "Bounces": true,
-            "Resource": "hive_units",
-            "SpriteX": 448,
-            "SpriteY": 0,
-            "SpriteWidth": 32,
-            "SpriteHeight": 48
-        },
-        "Description": {
-            "Name": "Wild Troid Adult",
+            "Name": "Wild Lobber",
             "Faction": "hive",
             "Species": "troid",
             "Classification": "adult"
         },
         "Health": {
-            "MaxHealth": 32
+            "MaxHealth": 26
         },
         "Initiative": {
-            "DefaultValue": 14,
+            "DefaultValue": 18,
             "Ticks": 1
         },
         "ScriptedAI": {
@@ -373,20 +376,24 @@
         "Emote": {},
         "Skills": {
             "Skills": [
-                "spacefaring",
-                "flying"
+                "vacuum_resist"
             ]
         },
         "Solid": {},
         "Stats": {
-            "Str": 16,
+            "Str": 12,
             "Int": 6,
-            "Dex": 12,
-            "AC": 12,
-            "BasicAttackDice": "2d6"
+            "Dex": 14,
+            "AC": 10,
+            "BasicAttackDice": "1d4"
         },
         "Kin": {
-            "Morph": "flier"
+            "Morph": "crawler"
+        },
+        "Inventory": {
+            "StartingInventory": [
+                "lob_gland"
+            ]
         }
     },
     "egg_launcher": {
@@ -399,11 +406,11 @@
             "SpriteY": 0
         },
         "Description": {
-            "Name": "Resin Spire",
+            "Name": "Seed Spire",
             "Faction": "hive",
-            "Species": "resin_spire",
+            "Species": "seed_spire",
             "Classification": "structure",
-            "LongDescription": "DRAFT. A cluster of violet resin spines grown taller than a person, hollow at the core and warm to the touch. Something inside it hums."
+            "LongDescription": "DRAFT. A cluster of pink crystal spines grown taller than a person, hollow at the core and warm to the touch. Seeds swell inside it."
         },
         "Health": {
             "MaxHealth": 60
@@ -519,10 +526,7 @@
         },
         "Emote": {},
         "Skills": {
-            "Skills": [
-                "spacefaring",
-                "flying"
-            ]
+            "Skills": []
         },
         "Solid": {},
         "Stats": {
@@ -541,7 +545,48 @@
             "HungerRate": 8
         },
         "Kin": {
-            "Morph": "flier"
+            "Morph": "crawler"
+        }
+    },
+    "hive_pod": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "hive_eggs",
+            "SpriteX": 0,
+            "SpriteY": 0
+        },
+        "Description": {
+            "Name": "Seed Pod",
+            "Faction": "hive",
+            "Species": "pod",
+            "Classification": "pod",
+            "LongDescription": "DRAFT. A swollen green pod rooted in the lichen. Something inside it is changing shape."
+        },
+        "Health": {
+            "MaxHealth": 20
+        },
+        "Stats": {
+            "Str": 1,
+            "Int": 1,
+            "Dex": 1,
+            "AC": 6,
+            "BasicAttackDice": "1d1"
+        },
+        "CraftingStation": {
+            "StationID": "hive_pod"
+        },
+        "Inanimate": {},
+        "Solid": {},
+        "Kin": {
+            "Morph": "pod"
+        },
+        "Pod": {},
+        "Skills": {
+            "Skills": [
+                "radiation_resist"
+            ]
         }
     },
     "hive_larva": {
@@ -648,6 +693,102 @@
             "Morph": "structure"
         }
     },
+    "hive_node": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "hive_structures",
+            "SpriteX": 32,
+            "SpriteY": 0
+        },
+        "Description": {
+            "Name": "Xeno Node",
+            "Faction": "hive",
+            "Species": "node",
+            "Classification": "structure",
+            "LongDescription": "DRAFT. A green swelling of roots and sap, warm to the touch. The plants round it grow thicker."
+        },
+        "Health": {
+            "MaxHealth": 50
+        },
+        "Stats": {
+            "Str": 1,
+            "Int": 1,
+            "Dex": 1,
+            "AC": 6,
+            "BasicAttackDice": "1d1"
+        },
+        "Inanimate": {},
+        "Solid": {},
+        "Kin": {
+            "Morph": "structure"
+        }
+    },
+    "plant_wall": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "flora",
+            "SpriteX": 192,
+            "SpriteY": 0
+        },
+        "Description": {
+            "Name": "Thornwall",
+            "Faction": "hive",
+            "Species": "thornwall",
+            "Classification": "structure",
+            "LongDescription": "DRAFT. A wall of woody green stems, thick with thorns. Cuts in it close up as you watch."
+        },
+        "Health": {
+            "MaxHealth": 40
+        },
+        "Stats": {
+            "Str": 1,
+            "Int": 1,
+            "Dex": 1,
+            "AC": 8,
+            "BasicAttackDice": "1d1"
+        },
+        "Inanimate": {},
+        "Solid": {},
+        "Kin": {
+            "Morph": "structure"
+        }
+    },
+    "plant_wall_stump": {
+        "Appearance": {
+            "R": 110,
+            "G": 90,
+            "B": 70,
+            "Resource": "flora",
+            "SpriteX": 192,
+            "SpriteY": 0
+        },
+        "Description": {
+            "Name": "Thornwall Stump",
+            "Faction": "hive",
+            "Species": "thornwall_stump",
+            "Classification": "structure",
+            "LongDescription": "DRAFT. The cut stump of a thornwall. Green shoots are already pushing up out of it."
+        },
+        "Health": {
+            "MaxHealth": 10
+        },
+        "Stats": {
+            "Str": 1,
+            "Int": 1,
+            "Dex": 1,
+            "AC": 4,
+            "BasicAttackDice": "1d1"
+        },
+        "Inanimate": {},
+        "Kin": {
+            "Morph": "structure"
+        },
+        "Regrow": {}
+    },
     "evolution_chamber": {
         "Appearance": {
             "R": 255,
@@ -658,11 +799,11 @@
             "SpriteY": 0
         },
         "Description": {
-            "Name": "Evolution Chamber",
+            "Name": "Grafting Bed",
             "Faction": "hive",
-            "Species": "evolution_chamber",
+            "Species": "grafting_bed",
             "Classification": "structure",
-            "LongDescription": "DRAFT. A crimson bladder that throbs when something works beside it."
+            "LongDescription": "DRAFT. A crimson swelling of root and sap that throbs when something works beside it."
         },
         "Health": {
             "MaxHealth": 60

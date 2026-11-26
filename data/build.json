@@ -282,7 +282,7 @@
     "biomass_pool": {
         "name": "Biomass Pool",
         "type": "biomass_pool",
-        "description": "DRAFT. A hive's store: holds biomass and nothing else. Grown on resin.",
+        "description": "DRAFT. A pool that holds biomass and nothing else. Grown on lichen.",
         "build_time": 10,
         "is_entity": true,
         "allow_multiple": true,
@@ -291,22 +291,24 @@
         "category": "hive",
         "order": 1
     },
-    "egg_cluster": {
-        "name": "Egg Cluster",
-        "type": "egg_cluster",
-        "description": "DRAFT. More grey eggs, laid beside it. Grown on resin.",
+    "hive_node": {
+        "name": "Xeno Node",
+        "_name": "DRAFT: the owner's Hive Node; seen as a Xeno Node (hidden identity: never \"hive\").",
+        "type": "hive_node",
+        "description": "DRAFT. A knot of roots that lets the Mother Plant raise ten more. Grown on lichen.",
         "build_time": 30,
         "is_entity": true,
         "allow_multiple": true,
         "required_floor": "hive_resin",
-        "cost": { "biomass": 8 },
+        "cost": { "biomass": 10 },
         "category": "hive",
         "order": 2
     },
     "evolution_chamber": {
-        "name": "Evolution Chamber",
+        "name": "Grafting Bed",
+        "_name": "DRAFT: the rework's research structure (the id stays: saves and every graft's required_building name it).",
         "type": "evolution_chamber",
-        "description": "DRAFT. Where a hive evolves. Grown on resin.",
+        "description": "DRAFT. A bed of tangled roots where new growths are grafted on. Grown on lichen.",
         "build_time": 40,
         "is_entity": true,
         "required_floor": "hive_resin",
@@ -315,15 +317,30 @@
         "order": 3
     },
     "egg_launcher": {
-        "name": "Resin Spire",
+        "name": "Seed Spire",
+        "_name": "DRAFT: the rework's seed launcher (the id stays: saves and the doctrine's launcher name it).",
         "type": "egg_launcher",
-        "description": "DRAFT. A spire that throws eggs to other worlds. Grown on resin.",
+        "description": "DRAFT. A crystal spire that flings seeds at other worlds. Grown on lichen.",
         "build_time": 60,
         "is_entity": true,
         "required_floor": "hive_resin",
         "cost": { "biomass": 20 },
         "category": "hive",
         "order": 4
+    },
+    "plant_wall": {
+        "name": "Thornwall",
+        "_name": "DRAFT: the owner's plant wall.",
+        "type": "plant_wall",
+        "description": "DRAFT. A wall of woody stems that slowly heals, and grows back from its stump if cut down. Grown on lichen.",
+        "build_time": 20,
+        "is_entity": true,
+        "allow_multiple": true,
+        "required_floor": "hive_resin",
+        "required_tech": "hive_plant_walls",
+        "cost": { "biomass": 3 },
+        "category": "hive",
+        "order": 5
     },
     "cogitator": {
         "name": "Cogitator",

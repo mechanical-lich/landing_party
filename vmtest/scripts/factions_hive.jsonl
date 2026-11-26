@@ -1,17 +1,16 @@
 {"name":"factions_hive","seed":777,"config":{"rivalsByCount":true}}
-# The hive as a settlement (hive_plan.md, phase E2). New Expedition seed 777
-# with Rival factions 3 (as factions_site): the brood lands on its landfall,
-# Ashen Basin (sys_25), 207 fuel from the player's, so debug travel jumps
-# there; the jump takes the star date to 69, so the brood has grown into a
-# hive by arrival. Beam one colonist down and land:
-# the presence is built as a settlement (the hive_core chamber laid with
-# resin, the heart with grey eggs, pools with its biomass, the stage's
-# clusters, chamber and spire, drones, scouts and warriors by type, coloured
-# eggs). The stance is set neutral so its guards leave the landing party be
-# while the frames are taken. Frames: the Star Map tag, the hive framed on
-# its heart, the hive three days on (its director laying resin, foraging,
-# laying eggs on the grey ones), and the Factions tab (morph names: hidden
-# identity).
+# The hive as a settlement (hive_plan.md, phase E2; the hive rework). New
+# Expedition seed 777 with Rival factions 3 (as factions_site): the brood
+# lands on its landfall, Ashen Basin (sys_25), 207 fuel from the player's,
+# so debug travel jumps there; the jump takes the star date to 69, so the
+# brood has grown into a great nest by arrival. Beam one colonist down and
+# land: the presence is built as a settlement (the hive_core chamber laid
+# with lichen, its Mother Plant at the centre, pools with its biomass, Hive
+# Nodes for its size, the Grafting Bed and the Seed Spire, the roster by
+# type). The stance is set neutral so its guards leave the landing party be
+# while the frames are taken. Frames: the Star Map tag, the nest framed on
+# its centre, the nest three days on (its director laying lichen, foraging,
+# maturing bodies in pods), and the Factions tab (the hidden name).
 {"op":"wait","ticks":10}
 {"op":"click","target":"title:new"}
 {"op":"click","target":"title:name"}
@@ -43,20 +42,20 @@
 {"op":"assert","path":"faction.stage","eq":2}
 {"op":"assert","path":"faction.launcher","eq":true}
 {"op":"assert","path":"faction.bodies","gte":12}
-{"op":"assert","path":"faction.units.drone","gte":1}
-{"op":"assert","path":"faction.larvae","gte":1}
-{"op":"assert","path":"faction.built.hive_heart","eq":1}
+{"op":"assert","path":"faction.units.viner","gte":1}
+{"op":"assert","path":"faction.units.mother_plant","eq":1}
+{"op":"assert","path":"faction.built.hive_node","gte":1}
 {"op":"assert","path":"faction.built.biomass_pool","gte":1}
-{"op":"assert","path":"faction.built.egg_cluster","gte":1}
 {"op":"assert","path":"faction.built.evolution_chamber","eq":1}
 {"op":"debug","cmd":"faction walk"}
 {"op":"wait","ticks":60}
 {"op":"screenshot","name":"hive"}
-# Three days live: the director lays resin, forages, lays eggs on the grey
-# ones; the eggs hatch and their young grow into workers.
+# Three days live: the director matures bodies in pods the Viners feed
+# (a nest built from its record already has more lichen than its lichen
+# rung wants: 60 + 15 a worker within its radius).
 {"op":"wait","ticks":2250}
 {"op":"debug","cmd":"faction"}
-{"op":"assert","path":"faction.ordered.convert:hive_resin","gte":1}
+{"op":"assert","path":"faction.ordered.mature:viner","gte":1}
 {"op":"assert","path":"faction.bodies","gte":12}
 {"op":"screenshot","name":"hive_3days"}
 {"op":"key","key":"O"}

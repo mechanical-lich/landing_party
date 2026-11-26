@@ -129,6 +129,11 @@ type HUDScreen struct {
 	// unitShown is the sections the unit modal drew last (tests, the vmtest
 	// sidecar).
 	unitShown []string
+	// unitLines and unitActions are the mature section's for the next unit
+	// modal (SetUnitExtras); unitActionShown the action IDs it drew.
+	unitLines       []string
+	unitActions     []UnitAction
+	unitActionShown []string
 	// structurePanel is a structure's panel (structure_panel.go), built on
 	// first use; panelShown its row kinds.
 	structurePanel *minui.Modal
@@ -1057,8 +1062,10 @@ func (h *HUDScreen) ShowUnitModal(colonist *ecs.Entity, storageItems []StorageIt
 	}
 	sec := h.unitSections()
 	h.unitShown = h.unitShown[:0]
+	lines, actions := h.unitLines, h.unitActions
+	h.unitLines, h.unitActions, h.unitActionShown = nil, nil, nil
 	for _, k := range UnitModalSections {
-		if sec[k] && (k != SectionTypeTier || typeLine != "") {
+		if sec[k] && (k != SectionTypeTier || typeLine != "") && (k != SectionMature || len(lines)+len(actions) > 0) {
 			h.unitShown = append(h.unitShown, k)
 		}
 	}
@@ -1163,6 +1170,31 @@ func (h *HUDScreen) ShowUnitModal(colonist *ecs.Entity, storageItems []StorageIt
 		typeLabel := minui.NewLabel("colonistType", typeLine)
 		typeLabel.GetStyle().FontSize = &smallSize
 		h.colonistScroll.AddContent(typeLabel)
+	}
+
+	if sec[SectionMature] {
+		for i, l := range lines {
+			lbl := minui.NewLabel(fmt.Sprintf("unitLine_%d", i), l)
+			lbl.GetStyle().FontSize = &smallSize
+			h.colonistScroll.AddContent(lbl)
+		}
+		for i, a := range actions {
+			if !a.Enabled {
+				lbl := minui.NewLabel(fmt.Sprintf("unitAction_%d", i), a.Label)
+				lbl.GetStyle().FontSize = &smallSize
+				h.colonistScroll.AddContent(lbl)
+				continue
+			}
+			btn := minui.NewMenuItem(fmt.Sprintf("unitAction_%d", i), "[ "+a.Label+" ]")
+			btn.SetBounds(minui.Rect{X: 0, Y: 0, Width: 290, Height: 22})
+			id := a.ID
+			btn.OnClick = func() {
+				event.GetQueuedInstance().QueueEvent(UnitActionEvent{Entity: capturedColonist, ID: id})
+				h.colonistModal.SetVisible(false)
+			}
+			h.colonistScroll.AddContent(btn)
+			h.unitActionShown = append(h.unitActionShown, id)
+		}
 	}
 
 	if sec[SectionStats] {

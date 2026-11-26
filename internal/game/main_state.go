@@ -92,6 +92,11 @@ type SettlementConfig struct {
 }
 
 type MainState struct {
+	// matureUnit and matureInto are the unit and type a Mature choice in the
+	// unit modal armed the pod placement for (CursorModeMature).
+	matureUnit *ecs.Entity
+	matureInto string
+
 	level *world.Level
 	// lore records live history for this level (see loreRecorder).
 	lore *loreRecorder
@@ -254,6 +259,7 @@ func (s *MainState) registerListeners() {
 	eq.RegisterListener(s, gui.PickupRequestedEventType)
 	eq.RegisterListener(s, gui.SetSelfDefendEventType)
 	eq.RegisterListener(s, gui.EnterRogueModeEventType)
+	eq.RegisterListener(s, gui.UnitActionEventType)
 	eq.RegisterListener(s, gui.ExitRogueModeEventType)
 	eq.RegisterListener(s, gui.StructurePanelActionEventType)
 	eq.RegisterListener(s, gui.StructurePanelToggleEventType)
@@ -363,6 +369,7 @@ func newMainStateBase(cfg SettlementConfig) (*MainState, error) {
 			if !entity.HasComponent(components.Choppable) {
 				grantKillDrops(level, entity) // the hive's corpses as biomass
 			}
+			plantWallFell(level, entity) // a hive's plant wall leaves its stump
 			if entity.HasComponent(components.Storage) {
 				pocketDoorLost(level, entity) // a grey locker: its slice to the others, or the spill
 			}
@@ -1263,6 +1270,8 @@ func (s *MainState) HandleEvent(e event.EventData) error {
 		s.applySelfDefend(ev.Colonist, ev.Enabled)
 	case gui.EnterRogueModeEvent:
 		s.enterRogueMode(ev.Entity)
+	case gui.UnitActionEvent:
+		s.onUnitAction(ev.Entity, ev.ID)
 	case gui.ExitRogueModeEvent:
 		s.exitRogueMode()
 	}
@@ -1438,6 +1447,7 @@ func (s *MainState) openColonistModal(colonist *ecs.Entity) {
 			})
 		}
 	}
+	s.guiManager.SetUnitExtras(s.unitExtras(colonist))
 	s.guiManager.ShowUnitModal(colonist, storageItems, unitTypeLine(s.campaign, colonist))
 }
 
@@ -1936,7 +1946,10 @@ func (s *MainState) handleMouseClick(e input.MouseClickEvent) {
 				s.startMarquee(tX, tY)
 			case gui.CursorModeMine:
 				s.startMarquee(tX, tY)
+			case gui.CursorModeMature:
+				s.matureAt(tX, tY, s.camera.Z)
 			case gui.CursorModeCancel:
+				s.cancelPodAt(tX, tY, s.camera.Z) // a pod's unit back as it was
 				for _, t := range s.MainSettlement.Tasks.GetTasks() {
 					if t.X == tX && t.Y == tY && t.Z == s.camera.Z {
 						t.Complete()
@@ -2273,7 +2286,7 @@ func (s *MainState) updateHovered() {
 		}
 		floorName := ""
 		if !t.Floor.IsEmpty() {
-			floorName = world.TileDefinitions[t.Floor.Type].Name
+			floorName = world.TileDefinitions[t.Floor.Type].DisplayName()
 		}
 		var smells []gui.TileSmell
 		for tag, tagMap := range s.level.SmellMap {

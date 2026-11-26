@@ -81,6 +81,10 @@ type WorkerComponent struct {
 	// SelfDefend causes the worker to counter-attack when struck, if they have
 	// not already used their turn this tick. Defaults to true.
 	SelfDefend bool
+	// Rooted: the worker never walks or is swapped aside (the hive's
+	// Mother Plant, a doctrine type's rooted); it fights what comes into
+	// range of where it stands.
+	Rooted bool `json:",omitempty"`
 	// RogueControlled is true while the player is directly puppeting this
 	// colonist in Rogue mode. The worker AI is skipped entirely; the colonist
 	// only acts in response to player input.

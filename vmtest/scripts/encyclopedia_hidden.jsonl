@@ -3,8 +3,8 @@
 # Ashen Basin (sys_25, reached by debug travel: the 69-day jump grows the
 # hive) beside a grown hive; the cursor rests on the Brood
 # Heart (catalogued on hover), then the Encyclopedia tab shows its card:
-# no "Faction: hive" line or sentence and no "id: hive_heart" footer.
-# Frames: the heart hovered, its Encyclopedia card (its row clicked by
+# no "Faction: hive" line or sentence and no "id:" footer (the Grafting Bed, since the hive rework took the heart).
+# Frames: the bed hovered, its Encyclopedia card (its row clicked by
 # position: the catalogue list has no named rows).
 {"op":"wait","ticks":10}
 {"op":"click","target":"title:new"}
@@ -32,7 +32,7 @@
 {"op":"wait_until","path":"state","eq":"site","max_ticks":60}
 {"op":"debug","cmd":"stance hive neutral"}
 {"op":"key","key":"Space"}
-{"op":"debug","cmd":"focus hive_heart"}
+{"op":"debug","cmd":"focus evolution_chamber"}
 {"op":"wait","ticks":5}
 {"op":"move","target":"focused"}
 {"op":"wait","ticks":10}

@@ -190,7 +190,8 @@ func raceRunSoakOne(t *testing.T, race string, seed int64, ticks, days int) hive
 		live := map[*ecs.Entity]bool{}
 		for _, e := range bodies() {
 			live[e] = true
-			if strings.HasSuffix(e.Blueprint, "_egg") && !seenEgg[e] {
+			// An egg laid, or (the hive rework) a pod a body went into.
+			if (strings.HasSuffix(e.Blueprint, "_egg") || components.PodOf(e) != nil) && !seenEgg[e] {
 				seenEgg[e] = true
 				r.Laid++
 			}
@@ -272,7 +273,7 @@ func raceRunSoakTable(race string, rows []hiveRunRow, ticks, days int) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "%s run soak:", race)
 	fmt.Fprintf(&b, " assist (the player only aims), Rival factions %d, %d live ticks then Tier 1 to day %d\n", envInt("LP_SOAK_RACE_FACTIONS", 1), ticks, days)
-	b.WriteString("| Seed | Bodies 0 / 10k / 20k / end | Units at the end | Eggs laid | Biomass | Starved | Died | Stage | Spire / first launch tick | Lost tick | Worlds live end / day 100 / end | Second world day | Lost / won day | Mirror hostile |\n")
+	b.WriteString("| Seed | Bodies 0 / 10k / 20k / end | Units at the end | Eggs laid or pods | Biomass | Starved | Died | Stage | Spire / first launch tick | Lost tick | Worlds live end / day 100 / end | Second world day | Lost / won day | Mirror hostile |\n")
 	b.WriteString("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n")
 	for _, r := range rows {
 		fmt.Fprintf(&b, "| %d | %d / %d / %d / %d | %s | %d | %d | %d | %d | %d | %s / %s | %s | %d / %d / %d | %s | %s / %s | %v |\n",

@@ -433,6 +433,9 @@ func (s *MainState) stepFactionDirectors() {
 		site := &director.Site{}
 		if isHiveDoctrine(d) {
 			stepHiveLarvae(s.level, d, p, st, s.tick)
+			stepHiveSpawn(s.level, d, p, st, s.tick, crewCap(s.campaign, loc, d, p))
+			stepHivePods(s.level, d, st, s.tick)
+			stepHiveWalls(s.level, d, st, s.tick)
 			stepHiveBloom(s.level, d, p, st, s.tick)
 			hiveSiteFields(s, loc, d, p, st, site)
 		}

@@ -1,14 +1,13 @@
 {"name":"race_hive","seed":777,"config":{"rivalsByCount":true}}
 # A hive run (phase F step 1, playable_races_plan.md). New Expedition seed
 # 777, the race row stepped to the hive: no ship, the run opens viewing the
-# brood on its landfall system (sys_55) (a nest of eight, the cursor bound to it). The
-# larva's crafting modal lists the egg types and queues a drone egg; the
-# evolution chamber opens the research modal over the evolve tree. Then the
+# brood on its landfall system (sys_55) (a Mother Plant, four Viners and two
+# Crawlers since the hive rework, the cursor bound to it); the Grafting Bed
+# opens the research modal over the graft tree. Then the
 # Star Map (no Travel, Beam or Scan; "Your worlds"), the brood aimed at the
 # nearest world (debug aim: the director never spreads by itself), frozen
 # and 60 days stepped by Tier 1: an egg has landed and founded a second world of
-# the player's, which View opens. Frames: the race row, the brood, the larva
-# modal, the evolve modal, the Star Map at day 0 and after, the second world.
+# the player's, which View opens. Frames: the race row, the brood, the graft modal, the Star Map at day 0 and after, the second world.
 {"op":"wait","ticks":10}
 {"op":"click","target":"title:new"}
 {"op":"click","target":"title:name"}
@@ -23,16 +22,12 @@
 {"op":"assert","path":"race","eq":"hive"}
 {"op":"assert","path":"location","eq":"sys_55"}
 {"op":"assert","path":"player_site_count","eq":1}
-{"op":"assert","path":"faction.units.drone","gte":1}
+{"op":"assert","path":"faction.units.viner","gte":1}
+{"op":"assert","path":"faction.units.mother_plant","eq":1}
 {"op":"assert","path":"settlement_stats.alive","gte":4}
 {"op":"wait","ticks":60}
 {"op":"screenshot","name":"brood"}
 {"op":"key","key":"Space"}
-{"op":"click","target":"entity:hive_larva"}
-{"op":"assert","path":"modal","contains":"craftingModal"}
-{"op":"screenshot","name":"larva_modal"}
-{"op":"click","target":"modal:craftingModal:item:craftRecipeList:drone egg"}
-{"op":"click","target":"modal:craftingModal:close"}
 {"op":"click","target":"entity:evolution_chamber"}
 {"op":"assert","path":"modal","contains":"researchModal"}
 {"op":"screenshot","name":"evolve_modal"}

@@ -732,6 +732,14 @@ func settlementRemains(level *world.Level, loc *campaign.Location, d *campaign.D
 	if b := d.Settlement.Bloom; b != nil {
 		keys[b.Blueprint] = true
 	}
+	if w := d.Settlement.Walls; w != nil {
+		keys[w.Blueprint], keys[w.Stump] = true, true
+	}
+	if isHiveDoctrine(d) {
+		for k := range oldHiveThings {
+			keys[k] = true // an old save's heart and clusters
+		}
+	}
 	if d.Level.Launcher != "" {
 		keys[d.Level.Launcher] = true
 	}

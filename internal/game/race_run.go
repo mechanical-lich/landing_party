@@ -163,7 +163,7 @@ func (p *starMapPanel) drawPlayerSites(screen *ebiten.Image, x, y int) {
 	}
 	for _, f := range c.Fleets {
 		if f.Presence.Faction == campaign.PlayerFaction {
-			lines = append(lines, fmt.Sprintf("egg to %s, day %d", p.locName(f.ToID), f.ArriveDay)) // DRAFT
+			lines = append(lines, fmt.Sprintf("%s to %s, day %d", campaign.LoadFactionData().Doctrine(f.Presence.Doctrine).PayloadWord(), p.locName(f.ToID), f.ArriveDay)) // DRAFT
 		}
 	}
 	if len(lines) == 0 {

@@ -73,9 +73,11 @@ func TestHiveTree(t *testing.T) {
 	if hive < 14 {
 		t.Errorf("%d hive entries", hive)
 	}
-	for _, k := range []string{"hive_drone_vigour", "hive_warrior_carapace_2", "hive_hunter_talons_2"} {
-		if tech, _ := GetTech(k); tech.Evolve == nil || !tech.Evolve.Evolved {
-			t.Errorf("%s: the type's second upgrade switches the frame", k)
+	// The rework's sheet has two frames per unit and no evolved frame: an
+	// upgrade marked evolved would draw the next unit's cell.
+	for k, tech := range AllTechs() {
+		if tech.Tree == "hive" && tech.Evolve != nil && tech.Evolve.Evolved {
+			t.Errorf("%s: marked evolved, but the hive's sheet has no evolved frame", k)
 		}
 	}
 }

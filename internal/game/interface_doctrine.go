@@ -52,7 +52,7 @@ func (s *MainState) unitWord() string {
 // blueprint in storage; food: edible items in storage; larvae: the player
 // settlement's larvae on the level; conversion: its converted share of the
 // patch, in percent.
-var resourceSources = map[string]bool{"storage": true, "food": true, "larvae": true, "conversion": true}
+var resourceSources = map[string]bool{"storage": true, "food": true, "larvae": true, "conversion": true, "brood": true, "cap": true}
 
 // colonyResourceSource is how the colony's (default) slots count: food by
 // edibles, every other slot by blueprint.
@@ -115,9 +115,25 @@ func (s *MainState) resourceValues() map[string]int {
 			out[r.ID] = len(hiveLarvae(s.level, s.colonyName()))
 		case "conversion":
 			out[r.ID] = s.conversionPercent()
+		case "brood", "cap":
+			b, c := s.broodHere()
+			out[r.ID] = map[bool]int{true: b, false: c}[src == "brood"]
 		}
 	}
 	return out
+}
+
+// broodHere is the player's hive's bodies on this level and its spawn cap
+// (hive_rework_plan.md, c), 0 and 0 without one.
+func (s *MainState) broodHere() (bodies, cap int) {
+	p := s.playerPresenceHere()
+	d := campaign.PlayerDoctrine(s.campaign)
+	st := s.MainSettlement
+	if p == nil || d == nil || st == nil || d.Settlement == nil || d.Settlement.Spawn == nil || s.level == nil {
+		return 0, 0
+	}
+	loc := s.campaign.Locations[s.locationID]
+	return hivePopulation(s.level, p.ID, st.Name), hiveSpawnCap(s.level, d, st, crewCap(s.campaign, loc, d, p))
 }
 
 // conversionPercent is the player's presence's converted share of its patch

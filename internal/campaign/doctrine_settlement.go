@@ -49,6 +49,14 @@ type DoctrineSettlement struct {
 	// Diet is the material tags its workers eat besides food, one item of
 	// a stack at a time (the hive: biomass). hive_plan.md.
 	Diet []string `json:"diet,omitempty"`
+	// Pod is how a typed body matures (the hive: hive_rework_plan.md, b);
+	// nil for a doctrine whose bodies do not.
+	Pod *DoctrinePod `json:"pod,omitempty"`
+	// Spawn is how its bodies are born (the hive's Mother Plants spawning
+	// Crawlers); nil for none.
+	Spawn *DoctrineSpawn `json:"spawn,omitempty"`
+	// Walls are its regrowing walls (the hive's plant walls); nil for none.
+	Walls *DoctrineWalls `json:"walls,omitempty"`
 	// Larvae is the larva timer (the hive's grey eggs); nil for none.
 	Larvae *DoctrineLarvae `json:"larvae,omitempty"`
 	// KillDrops are items a kill by one of its workers drops into the
@@ -100,6 +108,16 @@ type DoctrineBloom struct {
 	Blueprint  string `json:"blueprint"`
 	EveryTicks int    `json:"every_ticks"`
 	PerTiles   int    `json:"per_tiles"`
+}
+
+// DoctrinePod is how a body matures: it walks onto a tile whose floor is
+// one of Floor and, after Ticks there, becomes a Blueprint pod (a feed
+// station); fed, the pod's sprite moves FedDX along the sheet.
+type DoctrinePod struct {
+	Blueprint string   `json:"blueprint"`
+	Ticks     int      `json:"ticks"`
+	Floor     []string `json:"floor,omitempty"`
+	FedDX     int      `json:"fed_dx,omitempty"`
 }
 
 // DoctrineLarvae is a settlement's larva timer: a Blueprint larva appears
@@ -228,6 +246,9 @@ type DirectorGuard struct {
 	// Posts: one guard holds beside each standing structure of this
 	// blueprint instead of a ring (the autonz' sentinels at defence pylons).
 	Posts string `json:"posts,omitempty"`
+	// Reach: a guard is set only on a hostile within this many tiles of
+	// itself (the hive's ranged line holds its ring and shoots); 0: any.
+	Reach int `json:"reach,omitempty"`
 }
 
 // DirectorDeploy: while fewer of the As structure stand than the stage
@@ -326,6 +347,15 @@ type DirectorPriority struct {
 	Patrol   *DirectorPatrol   `json:"patrol,omitempty"`
 	Excavate *DirectorExcavate `json:"excavate,omitempty"`
 	Deploy   *DirectorDeploy   `json:"deploy,omitempty"`
+	// Mature matures bodies into a type in pods (the hive rework:
+	// hive_rework_plan.md, i; a pod orders its own feed: the game's pod
+	// step); WhenFull: a build rung builds only while the bodies stand at the
+	// spawn cap and the cap is under the site's capacity (the Hive Node).
+	Mature   *DirectorMature `json:"mature,omitempty"`
+	WhenFull bool            `json:"when_full,omitempty"`
+	// Ring: a build rung's sites lie on the ring this far out from the
+	// centre (the hive's plant walls round its Mother Plant).
+	Ring int `json:"ring,omitempty"`
 	// Reforge: the reforge rung (the autonz: autonz_materials_plan.md,
 	// "Reforging"): one body at a time, the fleshiest first, is sent to
 	// reforge one step toward metal when the free stock covers it with the
@@ -400,6 +430,30 @@ type DirectorGrow struct {
 	// place of Min + Share, printed over the crew cap (the crew is at its
 	// cap long before the posts stand).
 	Per string `json:"per,omitempty"`
+}
+
+// DirectorMature is a mature rung: with Type, mature a body into it while
+// that type is under Min + Share x bodies (None: only while none stands, a
+// Mother Plant to replace a lost one); without, the type most under the
+// stage's mix among Only (when set). The body is the idle one nearest the
+// centre of a type that matures into the target, when the stock covers the
+// pod's feed and leaves Reserve a body; the pod goes where Site says:
+// "here" (lichen where the body stands, else the nearest), "ring" (a free
+// lichen tile Ring out from the centre: the ranged line's posts) or
+// "centre" (the centre, else the nearest free tile to it).
+type DirectorMature struct {
+	Type    string   `json:"type,omitempty"`
+	Min     int      `json:"min,omitempty"`
+	Share   float64  `json:"share,omitempty"`
+	None    bool     `json:"none,omitempty"`
+	Only    []string `json:"only,omitempty"`
+	Reserve float64  `json:"reserve,omitempty"`
+	Site    string   `json:"site,omitempty"`
+	Ring    int      `json:"ring,omitempty"`
+	// Keep: a body of a role that feeds pods (a worker) goes into one only
+	// while at least this many others of its role stay out (pods are fed
+	// by workers: podding the last ones would starve every pod).
+	Keep int `json:"keep,omitempty"`
 }
 
 // UnmarshalJSON reads `true` (grow to the cap), `false` (no rung) or an
@@ -726,4 +780,54 @@ func (s *DoctrineSettlement) SaucerShip() *SaucerSpec {
 		return nil
 	}
 	return s.Ship.Saucer
+}
+
+// DoctrineSpawn is how a typed settlement's bodies are born (the hive's
+// Mother Plants: hive_rework_plan.md, c): every EveryTicks each standing
+// body of type From spawns a body of Type beside it, paying Cost from the
+// settlement's storage, while the settlement's bodies are under its cap:
+// Cap plus PerNode for each standing Node structure, never above the site's
+// capacity.
+type DoctrineSpawn struct {
+	Type       string         `json:"type"`
+	From       string         `json:"from"`
+	EveryTicks int            `json:"every_ticks"`
+	Cost       map[string]int `json:"cost,omitempty"`
+	Cap        int            `json:"cap"`
+	PerNode    int            `json:"per_node,omitempty"`
+	Node       string         `json:"node,omitempty"`
+}
+
+// SpawnCap is the population cap of a settlement with nodes Node
+// structures on a site of capacity (0: no bound), 0 without a spawn block.
+func (s *DoctrineSettlement) SpawnCap(nodes, capacity int) int {
+	if s == nil || s.Spawn == nil {
+		return 0
+	}
+	c := s.Spawn.Cap + s.Spawn.PerNode*nodes
+	if capacity > 0 {
+		c = min(c, capacity)
+	}
+	return c
+}
+
+// NodesFor is how many Node structures a settlement of pop bodies needs for
+// them to fit under its cap (materialise stands that many).
+func (s *DoctrineSettlement) NodesFor(pop int) int {
+	if s == nil || s.Spawn == nil || s.Spawn.PerNode <= 0 || pop <= s.Spawn.Cap {
+		return 0
+	}
+	return (pop - s.Spawn.Cap + s.Spawn.PerNode - 1) / s.Spawn.PerNode
+}
+
+// DoctrineWalls is a settlement's regrowing walls (the hive's plant walls:
+// hive_rework_plan.md, e): a standing Blueprint wall regains RegrowHP every
+// RegrowEvery ticks; one destroyed leaves a Stump, which grows back into the
+// wall at full health after StumpTicks.
+type DoctrineWalls struct {
+	Blueprint   string `json:"blueprint"`
+	Stump       string `json:"stump"`
+	RegrowEvery int    `json:"regrow_every"`
+	RegrowHP    int    `json:"regrow_hp"`
+	StumpTicks  int    `json:"stump_ticks"`
 }

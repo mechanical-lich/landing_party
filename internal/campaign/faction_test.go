@@ -528,16 +528,17 @@ func TestFactionPaceRivalOne(t *testing.T) {
 	}
 }
 
-// Until the hive's shared identity is learned, players see a morph, chosen in
-// Phase A by the site's scenario: troid_outbreak is fliers, the rest
-// crawlers. Legends lines carry the morph's name, never the faction's.
+// Until the hive's shared identity is learned, players see its morph: since
+// the hive rework one, the xeno (no fliers: hive_rework_plan.md, g), on a
+// troid world too. Legends lines carry the morph's name, never the
+// faction's.
 func TestFactionHiveMorphNames(t *testing.T) {
 	c := factionTestCampaign(t, map[string]string{"fly": "troid_outbreak", "crawl": "exterminate_xenos", "calm": "earth_like"})
 	d := hiveDoctrine(t)
-	if m := d.MorphAt(c.Locations["fly"]); m.Singular != "troid" || m.Tag != "TROID" {
-		t.Errorf("troid_outbreak morph = %+v", m)
+	if len(d.Morphs) != 1 {
+		t.Errorf("morphs %v: want the one hidden name", d.Morphs)
 	}
-	for _, id := range []string{"crawl", "calm"} {
+	for _, id := range []string{"fly", "crawl", "calm"} {
 		if m := d.MorphAt(c.Locations[id]); m.Singular != "xeno" || m.Tag != "XENO" {
 			t.Errorf("%s morph = %+v", id, m)
 		}
@@ -545,8 +546,8 @@ func TestFactionHiveMorphNames(t *testing.T) {
 	p := c.newPresence("hive", "hive", d, c.Locations["fly"], 3)
 	c.recordFaction("faction_arrived", c.Locations["fly"], p, d, nil)
 	ev := c.History.Events[len(c.History.Events)-1]
-	if ev.Vars["singular"] != "troid" || ev.Vars["faction"] != "Troids" {
-		t.Errorf("event vars %v: want the flier's names", ev.Vars)
+	if ev.Vars["singular"] != "xeno" || ev.Vars["faction"] != "Xenos" {
+		t.Errorf("event vars %v: want the morph's names", ev.Vars)
 	}
 	for _, v := range ev.Vars {
 		if v == d.Name || v == d.Singular {
@@ -556,20 +557,15 @@ func TestFactionHiveMorphNames(t *testing.T) {
 	// The player-facing alerts: no word of them is the faction's name. The
 	// orbit alert once ended "(hive)", the top stage's name. The raid alert
 	// (phase E2: the hive raids) names the morph.
-	if a := d.RaidAlert(c.Locations["fly"]); !strings.Contains(a, "Troids") {
+	if a := d.RaidAlert(c.Locations["fly"]); !strings.Contains(a, "Xenos") {
 		t.Errorf("raid alert %q does not name the morph", a)
 	}
-	// Unit names: a type's seen name is its morph's; its name never the
-	// faction's.
+	// Unit names: a type's seen name never names the faction (the rework's
+	// Hive Guard is seen as a "Xeno Guard"); its name (the owner's "Hive
+	// Guard") waits for the morph link (B+), which reveals the hive anyway.
 	for k, ty := range d.Types {
-		m := d.Morphs[ty.Morph]
-		if !strings.HasSuffix(strings.ToLower(ty.SeenName), m.Singular) {
-			t.Errorf("type %s seen as %q, not by its morph %s", k, ty.SeenName, m.Singular)
-		}
-		for _, n := range []string{ty.SeenName, ty.Name} {
-			if strings.Contains(strings.ToLower(n), strings.ToLower(d.Singular)) {
-				t.Errorf("type %s named %q: names the faction", k, n)
-			}
+		if strings.Contains(strings.ToLower(ty.SeenName), strings.ToLower(d.Singular)) {
+			t.Errorf("type %s seen as %q: names the faction", k, ty.SeenName)
 		}
 	}
 	for _, id := range []string{"fly", "crawl"} {
@@ -604,7 +600,7 @@ func TestFactionHiveHazardAndResearch(t *testing.T) {
 	}
 	// The spine keeps Phase A's order and costs: the brood unlocks where the
 	// tier entries stood, so the range entries land on the same day.
-	if want := []string{"hive_warrior_brood", "launcher_range_1", "hive_hunter_brood", "launcher_range_2"}; !reflect.DeepEqual(ids[:4], want) {
+	if want := []string{"hive_guard_graft", "launcher_range_1", "hive_scythe_graft", "launcher_range_2"}; !reflect.DeepEqual(ids[:4], want) {
 		t.Errorf("research spine %v, want %v", ids[:4], want)
 	}
 	if cum["launcher_range_1"] != 65 || cum["launcher_range_2"] != 205 {

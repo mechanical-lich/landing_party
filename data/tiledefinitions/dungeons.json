@@ -680,5 +680,5 @@
         ],
         "resource": "tiles_dungeons"
     },
-  {"name": "hive_resin", "layer": "floor", "variants": [{"variant": 0, "spriteX": 320, "spriteY": 192}, {"variant": 1, "spriteX": 352, "spriteY": 192}, {"variant": 2, "spriteX": 384, "spriteY": 192}, {"variant": 3, "spriteX": 416, "spriteY": 192}], "resource": "tiles_dungeons", "speed": {"hive": 0.75, "*": 1.4}}
+  {"name": "hive_resin", "label": "lichen", "layer": "floor", "variants": [{"variant": 0, "spriteX": 320, "spriteY": 192}, {"variant": 1, "spriteX": 352, "spriteY": 192}, {"variant": 2, "spriteX": 384, "spriteY": 192}, {"variant": 3, "spriteX": 416, "spriteY": 192}], "resource": "tiles_dungeons", "speed": {"hive": 0.75, "*": 1.4}}
 ]

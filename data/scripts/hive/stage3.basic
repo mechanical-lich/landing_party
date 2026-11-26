@@ -33,7 +33,15 @@ function on_turn()
         if d <= 1.5 then
             attack_at(nx, ny, nz)
         else
-            pathfind_step(nx, ny, nz)
+            # A ranged body (the wild Spitter and Lobber: the hive rework)
+            # shoots from where it stands when it can.
+            shot = 0
+            if has_ranged_weapon() = 1 then
+                shot = ranged_attack_at(nx, ny, nz)
+            endif
+            if shot = 0 then
+                pathfind_step(nx, ny, nz)
+            endif
         endif
     else
         dx = rnd_int(3) - 1

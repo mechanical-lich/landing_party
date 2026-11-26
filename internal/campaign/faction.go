@@ -341,6 +341,17 @@ type Doctrine struct {
 	Types         map[string]*DoctrineType `json:"types,omitempty"`
 	MorphFallback map[string]string        `json:"morph_fallback,omitempty"`
 	TechAliases   map[string]string        `json:"tech_aliases,omitempty"`
+	// TypeAliases map an old save's type to the one that replaced it (the
+	// hive rework: drone to viner); bodies and a presence's units are
+	// renamed on load (NormalizeTypes, the game's retyping).
+	TypeAliases map[string]string `json:"type_aliases,omitempty"`
+	// Found is the order a new presence's bodies take (the hive: its Mother
+	// Plant first, then Viners, then Crawlers): a brood that lands takes the
+	// head of the list for its population; nil for the economy type.
+	Found []string `json:"found,omitempty"`
+	// KeepTypes are lost last to starvation and never taken by a shot (the
+	// hive's Mother Plant: rooted, it never walks to a launcher).
+	KeepTypes []string `json:"keep_types,omitempty"`
 	// TypeFallback is the type a locked type's share goes to in a doctrine
 	// without morphs (the autonz' wire placer); EconomyTypeList the types a
 	// shot takes first (else the morphs' fallbacks); Tiers the print tiers
@@ -471,6 +482,9 @@ type DoctrineMorph struct {
 // DoctrineMobility is how a faction spreads. Only "launcher" is stepped.
 type DoctrineMobility struct {
 	Kind string `json:"kind"` // launcher | fleet | signal
+	// PayloadName is the player's word for what a launcher fires (the hive
+	// rework's "seed"), "egg" when unset.
+	PayloadName string `json:"payload_name,omitempty"`
 	// The hive fires at SpreadShare of its site's capacity, never below
 	// SpreadMin (and never above the capacity itself), so a cramped site
 	// fires rarely rather than never (FireThreshold).
@@ -1217,6 +1231,7 @@ func (c *Campaign) stepPresence(rng *rand.Rand, fd *FactionData, d *Doctrine, lo
 	var born map[string]int
 	if d.HasTypes() && p.Population > before {
 		// The types the new bodies went to (the growth rule), for the tally.
+		d.AliasUnits(p)
 		was := map[string]int{}
 		for k, v := range p.Units {
 			was[k] = v
@@ -1920,3 +1935,12 @@ func (fd *FactionData) Resolve(key string) string {
 
 // AddFactionRowFor gives a faction placed by hand (a debug command) its row.
 func (c *Campaign) AddFactionRowFor(key, doctrine string) { c.addFactionRow(key, doctrine, 0, 0) }
+
+// PayloadWord is the player's word for what d's launcher fires ("seed"),
+// "egg" by default.
+func (d *Doctrine) PayloadWord() string {
+	if d != nil && d.Mobility.PayloadName != "" {
+		return d.Mobility.PayloadName
+	}
+	return "egg"
+}

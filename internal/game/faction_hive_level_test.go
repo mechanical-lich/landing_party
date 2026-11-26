@@ -78,13 +78,13 @@ func TestHiveMaterialise(t *testing.T) {
 		}
 		d := campaign.LoadFactionData().Doctrine("hive")
 		cx, cy, cz, _ := presenceCentre(ms.level, loc, d, p)
-		for bp, n := range map[string]int{"hive_heart": 1, "egg_cluster": 2, "evolution_chamber": 1, "egg_launcher": 1} {
+		for bp, n := range map[string]int{"hive_node": d.Settlement.NodesFor(16), "evolution_chamber": 1, "egg_launcher": 1} {
 			got := hiveStructures(ms.level, bp, cx, cy, cz, hiveRadius(d)+2)
 			if len(got) != n {
 				t.Errorf("%d %s, want %d", len(got), bp, n)
 			}
 			for _, e := range got {
-				if pc, _ := entityPos(e); bp != "hive_heart" && floorNameAt(ms.level, pc.GetX(), pc.GetY(), pc.GetZ()) != resinTile {
+				if pc, _ := entityPos(e); floorNameAt(ms.level, pc.GetX(), pc.GetY(), pc.GetZ()) != resinTile {
 					t.Errorf("%s off resin at %d,%d", bp, pc.GetX(), pc.GetY())
 				}
 			}
@@ -96,11 +96,16 @@ func TestHiveMaterialise(t *testing.T) {
 		if fmt.Sprint(units) != fmt.Sprint(p.Units) || p.UnitsTotal() != 16 {
 			t.Errorf("bodies by type %v, record %v", units, p.Units)
 		}
-		if units["warrior"] == 0 || units["hunter"] == 0 || units["drone"] == 0 {
-			t.Errorf("types %v: want drones, warriors and hunters", units)
+		if units["hive_guard"] == 0 || units["scythe"] == 0 || units["viner"] == 0 || units["mother_plant"] != 1 {
+			t.Errorf("types %v: want viners, guards, scythes and a Mother Plant", units)
 		}
-		if n, cap := len(hiveLarvae(ms.level, name)), larvaCap(ms.level, d, cx, cy, cz); n != cap || cap != 3+2*2 {
-			t.Errorf("%d larvae, cap %d (want 3 + 2 per cluster)", n, cap)
+		if mp := hiveMothers(ms.level, name, "mother_plant"); len(mp) != 1 {
+			t.Errorf("%d Mother Plants", len(mp))
+		} else if pc, _ := entityPos(mp[0]); max(absI(pc.GetX()-cx), absI(pc.GetY()-cy)) > 1 {
+			t.Errorf("the Mother Plant at %d,%d, the centre %d,%d", pc.GetX(), pc.GetY(), cx, cy)
+		}
+		if n := len(hiveLarvae(ms.level, name)); n != 0 {
+			t.Errorf("%d larvae: the rework has none", n)
 		}
 		stock := storage.Summarize(storage.LevelProvider{Level: ms.level}, []string{name})
 		if stock["biomass"] != 150 || len(hivePools(ms.level, name)) < 2 {
@@ -131,11 +136,11 @@ func TestHiveAdoptsScriptedBodies(t *testing.T) {
 	p := &loc.Factions[0]
 	d := campaign.LoadFactionData().Doctrine("hive")
 	cx, cy, cz, _ := presenceCentre(ms.level, loc, d, p)
-	adult, _ := factory.CreateTyped("xeno_stage3", cx+3, cy, cz, "warrior", p.ID)
+	adult, _ := factory.CreateTyped("xeno_stage3", cx+3, cy, cz, "hive_guard", p.ID)
 	egg, _ := factory.CreateTyped("troid_egg", cx-3, cy, cz, "", p.ID)
 	ms.level.AddEntity(adult)
 	ms.level.AddEntity(egg)
-	p.Units = map[string]int{"warrior": 1, "scout": 1, "drone": 1}
+	p.Units = map[string]int{"hive_guard": 1, "scythe": 1, "viner": 1}
 	p.KnownTechs = []string{"hive_warrior_brood"}
 	materialiseFactions(nil, loc, ms.level, ms.scenario)
 	name := factionSettlementName(p, loc.ID)
@@ -144,14 +149,14 @@ func TestHiveAdoptsScriptedBodies(t *testing.T) {
 	}
 	var crew *ecs.Entity
 	for _, e := range settlementWorkers(ms.level, name) {
-		if components.KinOf(e).Type == "warrior" {
+		if components.KinOf(e).Type == "hive_guard" {
 			crew = e
 		}
 	}
 	if crew == nil || crew.Blueprint != "xeno_crew" {
 		t.Fatalf("no warrior crew body (workers %d)", len(settlementWorkers(ms.level, name)))
 	}
-	if k := components.KinOf(egg); k.Settlement != name || k.Type != "scout" {
+	if k := components.KinOf(egg); k.Settlement != name || k.Type != "viner" {
 		t.Errorf("adopted egg kin %+v", k)
 	}
 	before := hiveThings(ms.level, name)
@@ -183,29 +188,28 @@ func TestHiveReconcileRoundTrips(t *testing.T) {
 	settlement.Settlements[factionSettlementName(p, loc.ID)].UnlockTech("hive_drone_vigour")
 	reconcileFactions(c, loc, ms.level)
 	got := loc.PresenceByID("fp1")
-	if got == nil || fmt.Sprint(got.Units) != wantUnits || got.Population != want.Population || got.Larvae != 3 ||
+	if got == nil || fmt.Sprint(got.Units) != wantUnits || got.Population != want.Population || got.Larvae != 0 ||
 		got.Stockpile["biomass"] != 40 || got.Conversion < want.Conversion-0.05 || !containsStr(got.KnownTechs, "hive_drone_vigour") {
 		t.Fatalf("round trip: %+v, want units %s", got, wantUnits)
 	}
 	name := factionSettlementName(p, loc.ID)
 	for _, e := range hiveBodies(ms.level, p.ID, name) {
-		if components.KinOf(e).Type == "warrior" {
+		if components.KinOf(e).Type == "hive_guard" {
 			e.AddComponent(&rlcomponents.DeadComponent{})
 			break
 		}
 	}
-	hiveLarvae(ms.level, name)[0].AddComponent(&rlcomponents.DeadComponent{})
 	reconcileFactions(c, loc, ms.level)
 	got = loc.PresenceByID("fp1")
-	if got.Population != want.Population-1 || got.Units["warrior"] != want.Units["warrior"]-1 || got.Larvae != 2 {
+	if got.Population != want.Population-1 || got.Units["hive_guard"] != want.Units["hive_guard"]-1 || got.Larvae != 0 {
 		t.Errorf("after a kill: pop %d units %v larvae %d", got.Population, got.Units, got.Larvae)
 	}
 }
 
-// A live brood with stock: the heart lays larvae on its timer, the director
-// orders a drone egg on one, a drone carries the biomass and lays it, the egg
-// hatches, and its hatchling grows into a working drone of the settlement.
-func TestHiveLarvaBecomesADrone(t *testing.T) {
+// A live brood with stock: its Mother Plant spawns Crawlers, the director
+// matures one into a Viner in a pod, a Viner carries the pod its biomass,
+// and the pod opens on a working Viner of the settlement.
+func TestHiveCrawlerBecomesAViner(t *testing.T) {
 	if testing.Short() {
 		t.Skip("long")
 	}
@@ -219,31 +223,42 @@ func TestHiveLarvaBecomesADrone(t *testing.T) {
 	materialiseFactions(c, loc, ms.level, ms.scenario)
 	p := loc.PresenceByID("fp1")
 	name := factionSettlementName(p, loc.ID)
-	start := len(settlementWorkers(ms.level, name))
-	sawLarva, sawEgg := false, false
-	for tick := 1; tick <= 4000; tick++ {
+	if len(hiveMothers(ms.level, name, "mother_plant")) != 1 {
+		t.Fatal("no Mother Plant")
+	}
+	viners := func() int { return countTypeIn(ms.level, name, "viner") }
+	start := viners()
+	sawCrawler, sawPod := false, false
+	for tick := 1; tick <= 6000; tick++ {
 		fspath.ResetFrameCounter()
 		ms.stepWorld()
 		if ms.tick%30 == 0 {
 			ms.purgeCompletedTasks()
 		}
-		sawLarva = sawLarva || len(hiveLarvae(ms.level, name)) > 0
-		for _, e := range hiveBodies(ms.level, p.ID, name) {
-			if e.Blueprint == "xeno_egg" {
-				sawEgg = true
-			}
-		}
-		if len(settlementWorkers(ms.level, name)) > start {
+		sawCrawler = sawCrawler || countTypeIn(ms.level, name, "crawler") > 0
+		sawPod = sawPod || len(hivePods(ms.level, name)) > 0
+		if viners() > start {
 			break
 		}
 	}
 	dir := ms.factionDirectors[name]
-	if !sawLarva || !sawEgg || dir == nil || dir.Ordered["grow:drone"] == 0 {
-		t.Fatalf("larva %v egg %v director %v", sawLarva, sawEgg, dir)
+	if !sawCrawler || !sawPod || dir == nil || dir.Ordered["mature:viner"] == 0 {
+		t.Fatalf("crawler %v pod %v director %v", sawCrawler, sawPod, dir)
 	}
-	if n := len(settlementWorkers(ms.level, name)); n <= start {
-		t.Fatalf("workers %d, started %d: no egg grew into a drone", n, start)
+	if n := viners(); n <= start {
+		t.Fatalf("viners %d, started %d: no pod opened on a viner; things %v; log %v", n, start, hiveThings(ms.level, name), dir.Log)
 	}
+}
+
+// countTypeIn is settlement name's workers of type typ.
+func countTypeIn(level *world.Level, name, typ string) int {
+	n := 0
+	for _, e := range settlementWorkers(level, name) {
+		if k := components.KinOf(e); k != nil && k.Type == typ {
+			n++
+		}
+	}
+	return n
 }
 
 // exterminate_xenos is not won while a hive's drones or grey eggs live.
@@ -301,7 +316,7 @@ func TestHiveFreezeThaw(t *testing.T) {
 	name := factionSettlementName(p, loc.ID)
 	before := hiveThings(ms.level, name)
 	units, pop, larvae := fmt.Sprint(p.Units), p.Population, p.Larvae // Tier 1 stepped it while the ship flew
-	if len(hiveBodies(ms.level, "fph", name)) != pop || len(hiveLarvae(ms.level, name)) != larvae || larvae == 0 {
+	if len(hiveBodies(ms.level, "fph", name)) != pop || len(hiveLarvae(ms.level, name)) != 0 || larvae != 0 {
 		t.Fatalf("built %d bodies, %d larvae: %v units %v", len(hiveBodies(ms.level, "fph", name)), len(hiveLarvae(ms.level, name)), before, p.Units)
 	}
 	if err := wm.Freeze(loc, ms); err != nil {

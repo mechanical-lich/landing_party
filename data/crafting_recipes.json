@@ -628,76 +628,82 @@
         "station": "robot_workbench",
         "requires_tech": "construction_robotics"
     },
-    "hive_egg_drone": {
-        "name": "Drone Egg",
-        "description": "DRAFT. Lay a drone egg on a grey egg: the brood's biomass carried to it.",
-        "output": "xeno_egg",
-        "kin_type": "drone",
-        "build_time": 60,
+    "hive_pod_viner": {
+        "name": "Feed Viner Pod",
+        "description": "DRAFT. Carry the biomass a pod needs to its side and feed it: the unit inside ripens into a Viner.",
+        "output": "",
+        "kin_type": "viner",
+        "build_time": 20,
         "cost": { "biomass": 2 },
-        "station": "hive_larva",
-        "consume_station": true,
-        "deploy_on_craft": true
+        "station": "hive_pod",
+        "feed_station": true
     },
-    "hive_egg_scout": {
-        "name": "Scout Egg",
-        "description": "DRAFT. Lay a scout egg on a grey egg: the brood's biomass carried to it.",
-        "output": "troid_egg",
-        "kin_type": "scout",
-        "build_time": 60,
-        "cost": { "biomass": 2 },
-        "station": "hive_larva",
-        "consume_station": true,
-        "deploy_on_craft": true
-    },
-    "hive_egg_warrior": {
-        "name": "Warrior Egg",
-        "description": "DRAFT. Lay a warrior egg on a grey egg: the brood's biomass carried to it.",
-        "output": "xeno_egg",
-        "kin_type": "warrior",
-        "build_time": 90,
+    "hive_pod_slasher": {
+        "name": "Feed Slasher Pod",
+        "description": "DRAFT. Carry the biomass a pod needs to its side and feed it: the unit inside ripens into a Slasher.",
+        "output": "",
+        "kin_type": "slasher",
+        "build_time": 20,
         "cost": { "biomass": 4 },
-        "station": "hive_larva",
-        "consume_station": true,
-        "deploy_on_craft": true,
-        "requires_tech": "hive_warrior_brood"
+        "station": "hive_pod",
+        "feed_station": true
     },
-    "hive_egg_hunter": {
-        "name": "Hunter Egg",
-        "description": "DRAFT. Lay a hunter egg on a grey egg: the brood's biomass carried to it.",
-        "output": "troid_egg",
-        "kin_type": "hunter",
-        "build_time": 90,
-        "cost": { "biomass": 5 },
-        "station": "hive_larva",
-        "consume_station": true,
-        "deploy_on_craft": true,
-        "requires_tech": "hive_hunter_brood"
-    },
-    "hive_egg_burrower": {
-        "name": "Burrower Egg",
-        "description": "DRAFT. Lay a burrower egg on a grey egg: the brood's biomass carried to it.",
-        "output": "xeno_egg",
-        "kin_type": "burrower",
-        "build_time": 120,
-        "cost": { "biomass": 5 },
-        "station": "hive_larva",
-        "consume_station": true,
-        "deploy_on_craft": true,
-        "requires_tech": "hive_burrower_brood"
-    },
-    "hive_egg_spitter": {
-        "name": "Spitter Egg",
-        "description": "DRAFT. Lay a spitter egg on a grey egg: the brood's biomass carried to it.",
-        "output": "troid_egg",
-        "kin_type": "spitter",
-        "build_time": 120,
+    "hive_pod_hive_guard": {
+        "name": "Feed Guard Pod",
+        "description": "DRAFT. Carry the biomass a pod needs to its side and feed it: the unit inside ripens into a Guard.",
+        "output": "",
+        "kin_type": "hive_guard",
+        "build_time": 20,
         "cost": { "biomass": 6 },
-        "station": "hive_larva",
-        "consume_station": true,
-        "deploy_on_craft": true,
-        "requires_tech": "hive_spitter_brood"
+        "station": "hive_pod",
+        "feed_station": true
     },
+    "hive_pod_scythe": {
+        "name": "Feed Scythe Pod",
+        "description": "DRAFT. Carry the biomass a pod needs to its side and feed it: the unit inside ripens into a Scythe.",
+        "output": "",
+        "kin_type": "scythe",
+        "build_time": 20,
+        "cost": { "biomass": 5 },
+        "station": "hive_pod",
+        "feed_station": true
+    },
+    "hive_pod_spitter": {
+        "name": "Feed Spitter Pod",
+        "description": "DRAFT. Carry the biomass a pod needs to its side and feed it: the unit inside ripens into a Spitter.",
+        "output": "",
+        "kin_type": "spitter",
+        "build_time": 20,
+        "cost": { "biomass": 4 },
+        "station": "hive_pod",
+        "feed_station": true
+    },
+    "hive_pod_lobber": {
+        "name": "Feed Lobber Pod",
+        "description": "DRAFT. Carry the biomass a pod needs to its side and feed it: the unit inside ripens into a Lobber.",
+        "output": "",
+        "kin_type": "lobber",
+        "build_time": 20,
+        "cost": { "biomass": 8 },
+        "station": "hive_pod",
+        "feed_station": true
+    },
+    "hive_pod_mother_plant": {
+        "name": "Feed Mother Plant Pod",
+        "description": "DRAFT. Carry the biomass a pod needs to its side and feed it: the unit inside ripens into a Mother Plant.",
+        "output": "",
+        "kin_type": "mother_plant",
+        "build_time": 20,
+        "cost": { "biomass": 20 },
+        "station": "hive_pod",
+        "feed_station": true
+    },
+
+
+
+
+
+
     "print_relay_drone": {
         "name": "Print Relay Drone",
         "description": "_draft",

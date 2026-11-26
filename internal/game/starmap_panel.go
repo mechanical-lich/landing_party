@@ -1543,7 +1543,7 @@ func (p *starMapPanel) drawInboundTags(screen *ebiten.Image, loc *campaign.Locat
 		if days > 0 {
 			when = fmt.Sprintf("%d DAYS", days)
 		}
-		label := fmt.Sprintf("%s EGG INBOUND · %s", strings.ToUpper(fleetMorph(p.campaign, d, f).Tag), when)
+		label := fmt.Sprintf("%s %s INBOUND · %s", strings.ToUpper(fleetMorph(p.campaign, d, f).Tag), strings.ToUpper(d.PayloadWord()), when)
 		if f.Kind == campaign.FleetShip {
 			if f.Mothership || f.FromID == f.ToID {
 				continue // in orbit here: drawn by drawFactionTags

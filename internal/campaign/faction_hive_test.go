@@ -83,11 +83,11 @@ func TestHiveTallyDay(t *testing.T) {
 	loc := c.Locations["site"]
 	p := c.newPresence("hive", "hive", d, loc, 10)
 	p.Stage, p.Larvae = 1, 1
-	p.Units = map[string]int{"drone": 8, "scout": 2}
+	p.Units = map[string]int{"viner": 8, "crawler": 2}
 	p.Stockpile = map[string]int{"biomass": 40}
-	c.hiveTally(d, loc, p, map[string]int{"drone": 2})
-	if p.Larvae != 1+3-2 {
-		t.Errorf("larvae %d, want 1 + 3 - 2", p.Larvae)
+	c.hiveTally(d, loc, p, map[string]int{"viner": 2})
+	if p.Larvae != 1 {
+		t.Errorf("larvae %d: the rework has no larva tally, they stay as they were", p.Larvae)
 	}
 	tags := 1.0
 	for _, tg := range loc.CapacityTags() {
@@ -95,7 +95,7 @@ func TestHiveTallyDay(t *testing.T) {
 			tags += d.Biomass.Tag
 		}
 	}
-	want := int(math.Round(40 + 8*d.Biomass.PerDrone*tags - d.Biomass.Eat*10 - 2*float64(d.Types["drone"].Cost)))
+	want := int(math.Round(40 + 8*d.Biomass.PerDrone*tags - d.Biomass.Eat*10 - 2*float64(d.Types["viner"].Cost)))
 	if p.Stockpile["biomass"] != want {
 		t.Errorf("biomass %d, want %d", p.Stockpile["biomass"], want)
 	}

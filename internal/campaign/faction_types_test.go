@@ -7,22 +7,28 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/history"
 )
 
-// The hive's types are data: six of them, two morphs, each with its colour
-// block; the stage mixes name types; the fallbacks and aliases resolve.
+// The hive's types are data: eight of them (hive_rework_plan.md, a), one
+// morph, each at its cell of the sheet; the stage mixes name types; the
+// fallbacks, the maturing graph and the aliases resolve.
 func TestHiveTypesLoad(t *testing.T) {
 	useRepoData(t)
 	d := hiveDoctrine(t)
-	if len(d.Types) != 6 {
-		t.Fatalf("%d types, want 6", len(d.Types))
+	if len(d.Types) != 8 {
+		t.Fatalf("%d types, want 8", len(d.Types))
 	}
+	cells := map[int]bool{}
 	for k, ty := range d.Types {
-		if d.Morphs[ty.Morph] == nil || ty.SpriteDX%256 != 0 || ty.SeenName == "" || ty.Name == "" || ty.Health <= 0 || ty.HatchTurns <= 0 {
+		if d.Morphs[ty.Morph] == nil || ty.SpriteDX%64 != 0 || ty.SpriteDX > 448 || ty.SeenName == "" || ty.Name == "" || ty.Health <= 0 {
 			t.Errorf("type %s: %+v", k, ty)
 		}
+		if cells[ty.SpriteDX] {
+			t.Errorf("type %s shares cell %d", k, ty.SpriteDX)
+		}
+		cells[ty.SpriteDX] = true
 	}
 	for m, fb := range d.MorphFallback {
-		if ty := d.Types[fb]; ty == nil || ty.Morph != m || ty.Unlock != "" {
-			t.Errorf("fallback of %s is %s, want a starting type of that morph", m, fb)
+		if ty := d.Types[fb]; ty == nil || ty.Unlock != "" {
+			t.Errorf("fallback of %s is %s, want a starting type", m, fb)
 		}
 	}
 	for i, st := range d.Stages {
@@ -33,71 +39,140 @@ func TestHiveTypesLoad(t *testing.T) {
 		}
 	}
 	open := d.TypesUnlocked(nil)
-	if !open["drone"] || !open["scout"] || len(open) != 2 {
-		t.Errorf("unlocked at the start: %v, want drone and scout", open)
+	for _, k := range []string{"crawler", "viner", "slasher", "mother_plant"} {
+		if !open[k] {
+			t.Errorf("unlocked at the start: %v, want %s", open, k)
+		}
+	}
+	if len(open) != 4 {
+		t.Errorf("unlocked at the start: %v, want four", open)
 	}
 	open = d.TypesUnlocked([]string{"tier_advanced", "tier_elite"})
-	if !open["warrior"] || !open["hunter"] || open["burrower"] {
-		t.Errorf("an old save's tier techs unlock %v, want warrior and hunter", open)
+	if !open["hive_guard"] || !open["scythe"] || open["spitter"] {
+		t.Errorf("an old save's tier techs unlock %v, want the guard and the scythe", open)
+	}
+	// The graph: Crawler to Viner or Spitter, Viner to Slasher or Scythe,
+	// Slasher to Hive Guard, Spitter to Lobber, Lobber to Mother Plant.
+	want := map[string][]string{"crawler": {"viner", "spitter"}, "viner": {"slasher", "scythe"}, "slasher": {"hive_guard"},
+		"spitter": {"lobber"}, "lobber": {"mother_plant"}}
+	for k := range d.Types {
+		got := d.MatureEdges(k)
+		if len(got) != len(want[k]) {
+			t.Errorf("%s matures into %v, want %v", k, got, want[k])
+			continue
+		}
+		for i := range got {
+			if got[i] != want[k][i] {
+				t.Errorf("%s matures into %v, want %v", k, got, want[k])
+			}
+		}
+		for _, into := range got {
+			ty := d.Types[into]
+			if ty.MatureCost <= 0 || ty.MatureTicks <= 0 {
+				t.Errorf("%s: no maturing cost or time", into)
+			}
+			// A body's cost is its biomass from a Crawler.
+			if ty.Cost != d.Types[k].Cost+ty.MatureCost {
+				t.Errorf("%s cost %d, want %s's %d + %d", into, ty.Cost, k, d.Types[k].Cost, ty.MatureCost)
+			}
+		}
+	}
+	for old, n := range d.TypeAliases {
+		if d.Types[old] != nil || d.Types[n] == nil {
+			t.Errorf("type alias %s -> %s", old, n)
+		}
 	}
 }
 
-// Locked types give their share to their morph's fallback, so the
-// crawler/flier ratio per stage is Phase B's (nest 0.8/0.2, hive 0.6/0.4)
-// whatever is known.
-func TestTypeMixFallsBackByMorph(t *testing.T) {
+// Maturing: an edge needs its target's research, except a Mother Plant while
+// none stands.
+func TestCanMature(t *testing.T) {
+	useRepoData(t)
+	d := hiveDoctrine(t)
+	if !d.CanMature("crawler", "viner", nil, 0) || d.CanMature("crawler", "slasher", nil, 0) {
+		t.Error("crawler edges wrong")
+	}
+	if d.CanMature("slasher", "hive_guard", nil, 0) || !d.CanMature("slasher", "hive_guard", []string{"hive_guard_graft"}, 3) {
+		t.Error("the guard needs its graft")
+	}
+	if !d.CanMature("slasher", "hive_guard", []string{"hive_warrior_brood"}, 0) {
+		t.Error("an old save's warrior brood is the guard graft")
+	}
+	if !d.CanMature("lobber", "mother_plant", nil, 0) || d.CanMature("lobber", "mother_plant", nil, 1) ||
+		!d.CanMature("lobber", "mother_plant", []string{"hive_mother_graft"}, 1) {
+		t.Error("a Mother Plant: free while none stands, else its graft")
+	}
+}
+
+// Locked types give their share to their fallback, so a stage's mix always
+// sums to 1 over unlocked types.
+func TestTypeMixFallsBack(t *testing.T) {
 	useRepoData(t)
 	d := hiveDoctrine(t)
 	loc := &Location{ScenarioID: "earth_like"}
-	for _, techs := range [][]string{nil, {"tier_advanced"}, {"tier_advanced", "tier_elite"}} {
-		for stage, want := range map[int]float64{1: 0.8, 2: 0.6} {
+	for _, techs := range [][]string{nil, {"hive_guard_graft"}, {"hive_guard_graft", "hive_scythe_graft", "hive_spitter_graft", "hive_lobber_graft"}} {
+		for stage := range d.Stages {
 			mix := d.TypeMix(stage, loc, techs)
 			open := d.TypesUnlocked(techs)
-			crawl := 0.0
+			sum := 0.0
 			for k, v := range mix {
 				if !open[k] {
 					t.Errorf("techs %v stage %d: locked %s in the mix", techs, stage, k)
 				}
-				if d.Types[k].Morph == "crawler" {
-					crawl += v
-				}
+				sum += v
 			}
-			if math.Abs(crawl-want) > 1e-9 {
-				t.Errorf("techs %v stage %d: crawlers %.2f, want %.2f", techs, stage, crawl, want)
+			if math.Abs(sum-1) > 1e-9 {
+				t.Errorf("techs %v stage %d: mix sums to %.2f", techs, stage, sum)
 			}
 		}
 	}
-	if mix := d.TypeMix(1, loc, nil); math.Abs(mix["drone"]-0.8) > 1e-9 || math.Abs(mix["scout"]-0.2) > 1e-9 {
-		t.Errorf("a fresh nest's mix %v, want drone 0.8 scout 0.2", mix)
+	if mix := d.TypeMix(1, loc, nil); math.Abs(mix["viner"]-0.45) > 1e-9 || math.Abs(mix["slasher"]-0.3) > 1e-9 || math.Abs(mix["crawler"]-0.25) > 1e-9 {
+		t.Errorf("a fresh nest's mix %v, want viner 0.45 slasher 0.3 crawler 0.25", mix)
 	}
 }
 
 // Growth adds to the type most under the mix, starvation takes the type most
-// over it with the drones last, a shot takes drones first, a landed brood is
-// drones.
+// over it with the Crawlers and Viners late and the Mother Plant last, a shot
+// takes Crawlers first, a new presence is founded from the found list.
 func TestUnitsCompositionRules(t *testing.T) {
 	useRepoData(t)
 	d := hiveDoctrine(t)
 	loc := &Location{ScenarioID: "earth_like"}
-	p := &FactionPresence{Stage: 1, KnownTechs: []string{"tier_advanced"}}
-	d.AddUnits(p, loc, 10)
-	// nest with warriors: drone .6, warrior .2, scout .2
-	if p.Units["drone"] != 6 || p.Units["warrior"] != 2 || p.Units["scout"] != 2 {
-		t.Errorf("10 grown: %v, want 6 drones 2 warriors 2 scouts", p.Units)
+	p := &FactionPresence{Stage: 1, KnownTechs: []string{"hive_guard_graft"}}
+	d.AddUnits(p, loc, 20)
+	// nest with guards: viner .45, slasher .15, guard .15, crawler .25
+	if p.Units["viner"] != 9 || p.Units["slasher"] != 3 || p.Units["hive_guard"] != 3 || p.Units["crawler"] != 5 {
+		t.Errorf("20 grown: %v, want 9 viners, 3 slashers, 3 guards, 5 crawlers", p.Units)
 	}
-	d.StarveUnits(p, loc, 3)
-	if p.Units["drone"] != 6 || p.UnitsTotal() != 7 {
-		t.Errorf("3 starved: %v, want the drones kept", p.Units)
+	p.Units["mother_plant"] = 1
+	d.StarveUnits(p, loc, 6)
+	if p.Units["mother_plant"] != 1 || p.Units["viner"] != 9 || p.UnitsTotal() != 15 {
+		t.Errorf("6 starved: %v, want the Viners and the Mother Plant kept", p.Units)
 	}
-	p.Units = map[string]int{"drone": 3, "scout": 2, "warrior": 4}
+	p.Units = map[string]int{"crawler": 2, "viner": 3, "hive_guard": 4, "mother_plant": 1}
 	d.ShotUnits(p, loc, 4)
-	if p.Units["drone"] != 0 || p.Units["scout"] != 1 || p.Units["warrior"] != 4 {
-		t.Errorf("shot of 4: %v, want the 3 drones then a scout", p.Units)
+	if p.Units["crawler"] != 0 || p.Units["viner"] != 1 || p.Units["hive_guard"] != 4 || p.Units["mother_plant"] != 1 {
+		t.Errorf("shot of 4: %v, want the 2 crawlers then 2 viners", p.Units)
 	}
 	q := &FactionPresence{}
 	d.AddEconomyUnits(q, 2)
-	if q.Units["drone"] != 2 || len(q.Units) != 1 {
-		t.Errorf("landed brood: %v", q.Units)
+	if q.Units["mother_plant"] != 1 || q.Units["viner"] != 1 || len(q.Units) != 2 {
+		t.Errorf("a landed seed: %v, want a Mother Plant and a Viner", q.Units)
+	}
+	d.AddEconomyUnits(q, 2)
+	if q.Units["mother_plant"] != 1 || q.Units["viner"] != 3 {
+		t.Errorf("a reinforced nest: %v, want two more Viners and no second Mother Plant", q.Units)
+	}
+	r := &FactionPresence{}
+	d.AddEconomyUnits(r, 9)
+	if r.Units["mother_plant"] != 1 || r.Units["viner"] != 6 || r.Units["crawler"] != 2 {
+		t.Errorf("a nest of nine: %v, want the found list then Viners", r.Units)
+	}
+	// An old save's units are renamed.
+	o := &FactionPresence{Population: 5, Units: map[string]int{"drone": 3, "warrior": 1, "scout": 1}}
+	d.NormalizeUnits(o, loc)
+	if o.Units["viner"] != 3 || o.Units["hive_guard"] != 1 || o.Units["scythe"] != 1 || o.UnitsTotal() != 5 {
+		t.Errorf("an old save's units: %v", o.Units)
 	}
 }
 

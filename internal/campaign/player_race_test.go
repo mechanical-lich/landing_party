@@ -48,7 +48,7 @@ func TestPlayerBroodAndItsEggs(t *testing.T) {
 	c := hiveRunCampaign(t, 5)
 	loc := c.StartLocation()
 	p := loc.Presence(PlayerFaction)
-	if p == nil || p.Doctrine != "hive" || p.Population != 8 || p.Units["drone"] != 6 || p.Larvae != 3 ||
+	if p == nil || p.Doctrine != "hive" || p.Population != 7 || p.Units["viner"] != 4 || p.Units["mother_plant"] != 1 || p.Larvae != 0 ||
 		p.Stockpile["biomass"] != 30 || !p.Known || p.Stage != 1 || !loc.Visited {
 		t.Fatalf("brood %+v", p)
 	}

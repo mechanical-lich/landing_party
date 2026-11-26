@@ -249,7 +249,7 @@ func TestEveryWeaponHasALook(t *testing.T) {
 		Weapon *struct{ Display string }
 	}
 	readJSON(t, dataDir+"blueprints/items/weapons.json", &weapons)
-	notHeld := map[string]bool{"tentacles": true, "spit_gland": true, "sentinel_emitter": true,
+	notHeld := map[string]bool{"tentacles": true, "spit_gland": true, "lob_gland": true, "sentinel_emitter": true,
 		"grey_lance": true, "grey_emitter_beam": true}
 	for name, w := range weapons {
 		if w.Weapon == nil || notHeld[name] {

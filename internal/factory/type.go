@@ -60,6 +60,10 @@ type UnitType struct {
 	// many tiles straight through rock (the greys).
 	Dig  float64
 	Bore int
+	// Rooted: the worker never walks (WorkerComponent.Rooted); NoNeeds: it
+	// neither eats nor sleeps (its Needs component is removed).
+	Rooted  bool
+	NoNeeds bool
 }
 
 // TypeSource returns a faction's unit type typ for a body of presence (whose
@@ -230,10 +234,14 @@ func ApplyType(e *ecs.Entity, typ, presence string) {
 		if t.Bore > 0 {
 			wc.Bore = t.Bore
 		}
+		wc.Rooted = t.Rooted
 		if t.Tasks != nil {
 			wc.AvailableTasks = append([]task.TaskAction{}, t.Tasks...)
 			wc.AllowedTasks = append([]task.TaskAction{}, t.Tasks...)
 		}
+	}
+	if t.NoNeeds {
+		e.RemoveComponent(components.Needs)
 	}
 	// The type's kit (the spitter's gland, a natural weapon): into the bag
 	// and equipped. A body's bag is never dropped when it dies, so a natural

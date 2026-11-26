@@ -44,10 +44,25 @@ const (
 	SectionEquipment   = "equipment"
 	SectionTaskFilters = "task_filters"
 	SectionInventory   = "inventory"
+	// SectionMature: the unit's own lines and actions the game supplies
+	// (SetUnitExtras): the hive's maturing choices with their costs, a
+	// Mother Plant's spawn line (hive_rework_plan.md, j).
+	SectionMature = "mature"
 )
 
+// UnitAction is a button in the unit modal's mature section: ID goes back
+// to the game in a UnitActionEvent; a disabled one is drawn as a line.
+type UnitAction struct {
+	ID, Label string
+	Enabled   bool
+}
+
+// CursorModeMature places a pod: the unit chosen in the unit modal walks to
+// the clicked tile to mature there (the game holds the unit and the type).
+const CursorModeMature CursorModeType = "mature"
+
 // UnitModalSections is every section kind the unit modal draws.
-var UnitModalSections = []string{SectionIdentity, SectionTypeTier, SectionStats, SectionNeeds,
+var UnitModalSections = []string{SectionIdentity, SectionTypeTier, SectionMature, SectionStats, SectionNeeds,
 	SectionEquipment, SectionTaskFilters, SectionInventory}
 
 // defaultUnitModal is the colony's unit modal (the colonist modal as it was).
@@ -192,6 +207,21 @@ func setShown(e minui.Element, on bool) {
 		e.SetVisible(on)
 	}
 }
+
+// SetUnitExtras sets the mature section's lines and actions for the next
+// ShowUnitModal (cleared by it).
+func (h *HUDScreen) SetUnitExtras(lines []string, actions []UnitAction) {
+	h.unitLines, h.unitActions = lines, actions
+}
+
+// SetUnitExtras is the HUD's.
+func (gm *GUIManager) SetUnitExtras(lines []string, actions []UnitAction) {
+	gm.hud.SetUnitExtras(lines, actions)
+}
+
+// UnitActionIDs is the mature section's enabled actions the modal drew
+// last.
+func (gm *GUIManager) UnitActionIDs() []string { return append([]string(nil), gm.hud.unitActionShown...) }
 
 // UnitModalShown is the sections the unit modal drew last, in kind order.
 func (h *HUDScreen) UnitModalShown() []string { return append([]string(nil), h.unitShown...) }

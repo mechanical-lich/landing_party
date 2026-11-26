@@ -97,9 +97,22 @@ func doctrineType(faction, typ, presence string) *factory.UnitType {
 func upgradedType(d *campaign.Doctrine, typ string, techs []string) *factory.UnitType {
 	t := d.Types[typ]
 	hp, str, init, work, mine := 1.0, 1.0, 1.0, 1.0, 1.0
+	if t.Work > 0 {
+		work = t.Work
+	}
 	ac := 0
 	evolved := false
-	keys := append([]string(nil), techs...)
+	keys := make([]string, 0, len(techs))
+	seen := map[string]bool{}
+	for _, k := range techs {
+		if a, ok := d.TechAliases[k]; ok {
+			k = a // an old save's entry id (hive_warrior_carapace_1)
+		}
+		if !seen[k] {
+			seen[k] = true
+			keys = append(keys, k)
+		}
+	}
 	sort.Strings(keys)
 	for _, k := range keys {
 		r, ok := research.GetTech(k)
@@ -180,6 +193,7 @@ func upgradedType(d *campaign.Doctrine, typ string, techs []string) *factory.Uni
 		ut.Mine = mine
 	}
 	ut.Dig, ut.Bore = t.Dig, t.Bore
+	ut.Rooted, ut.NoNeeds = t.Rooted, t.NoNeeds
 	return ut
 }
 

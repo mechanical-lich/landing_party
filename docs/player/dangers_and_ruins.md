@@ -60,7 +60,7 @@ some are rubble.
 
 | What | Left by | What is there |
 |---|---|---|
-| **Husk** | a nest that died out on its own | an empty nest with cracked eggs ([Xenos and Troids](xenos_and_troids.md)) |
+| **Husk** | a nest that died out on its own | an empty nest with split pods ([Xenos](xenos_and_troids.md)) |
 | **Ruined camp** | a rival colony that lifted off | its camp, broken, with empty storage and a datapad saying where it went ([Rival Colonies](rival_colonies.md)) |
 | **Landing scar** | a grey ship that lifted off | scorched ground, empty unowned lockers, and wrecked armories, arrays and emitters to break for grey alloy and crystal ([Greys](greys.md)) |
 | **Dormant Node** | an autonz signal | a single dark machine that wakes 30 days after it landed; destroy it first and the world stays clean ([Autonz](autonz.md)) |

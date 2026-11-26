@@ -4,8 +4,8 @@
 # starting 200), so debug travel jumps there; the jump itself takes the star
 # date to 69, so the brood has grown into a hive (stage 2, pop 22) by
 # arrival. Beam one colonist down and land: the presence is built onto the level (the
-# hive_core resin chamber, crawlers and fliers at its tier, eggs, the Resin
-# Spire launcher). From orbit the hive is seen, and with it the egg it fired
+# hive_core lichen chamber, its Mother Plant and roster, the Seed Spire
+# launcher: the hive rework). From orbit the hive is seen, and with it the seed it fired
 # about day 57, drawn on the Star Map (Locate) in flight toward its target.
 # Frame the hive with debug faction walk and look.
 {"op":"wait","ticks":10}
@@ -40,7 +40,6 @@
 {"op":"assert","path":"faction.launcher","eq":true}
 {"op":"assert","path":"faction.bodies","gte":12}
 {"op":"assert","path":"faction.morphs.crawler","gte":1}
-{"op":"assert","path":"faction.morphs.flier","gte":1}
 {"op":"debug","cmd":"faction walk"}
 {"op":"wait","ticks":20}
 {"op":"assert","path":"view_room","eq":"Nest Heart"}

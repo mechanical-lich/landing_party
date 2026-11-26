@@ -50,7 +50,7 @@ func TestResinSpeed(t *testing.T) {
 	}{
 		{"xeno_crew", 1, 0.75}, // the hive, walking
 		{"colonist", 2, 1.4},   // everyone else
-		{"troid_crew", 3, 1},   // fliers ignore it
+		{"troid_crew", 3, 0.75}, // an old save's troid walks now (the hive rework: no fliers)
 		{"xeno_egg", 4, 1},     // eggs do not walk
 		{"colonist", 6, 1},     // off resin
 		{"xeno_stage3", 7, 1},  // off resin

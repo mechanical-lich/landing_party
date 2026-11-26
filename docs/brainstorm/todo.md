@@ -35,7 +35,10 @@ alone and need a play-test or a judgment call.
   factions 4 brings them in) and Phase E2 (the hive as a settlement
   faction: unit types instead of colour tiers, drones laying eggs on larvae,
   resin creep, an evolve tree, the hive director, Tier 1 bookkeeping, the
-  hive soak; [hive_plan.md](hive_plan.md)) and Phase E3 (the autonz as a
+  hive soak; [hive_plan.md](hive_plan.md); reworked 2026-11-26 around the
+  plant sprites: eight types maturing in pods, Mother Plants spawning
+  Crawlers to a cap raised by Hive Nodes, lichen, grafts, plant walls,
+  seeds; [hive_rework_plan.md](hive_rework_plan.md)) and Phase E3 (the autonz as a
   settlement faction: unit types with steel and bronze print tiers, the
   assimilation tree, structures on wire, relay pylons deployed by drones,
   the transmit walk into the Signal Core, the autonz director, the parallel
@@ -139,6 +142,16 @@ alone and need a play-test or a judgment call.
   (an autonz node of six signals on day 2; no hive run wins by day 150 at
   Rival factions 1 but two of ten do at 2; the hive's spire comes earlier in
   a race run than in E2's soak).
+
+- Hive rework leftovers ([hive_rework_plan.md](hive_rework_plan.md),
+  "Open questions" and "As built"): the owner's calls on the defaults (the
+  spawn cost, what the cap counts, the start numbers, the hidden name and
+  the seen names, the sheet order of the Hive Guard and the Scythe, the
+  Mother Plant's research); plant wall art (the flora cactus stands in);
+  every name is a draft; the Crawler starvation the hive run soak measures
+  (2 to 4 bodies on four seeds); old Phase E2 blueprints
+  (`hive_heart`, `egg_cluster`, `hive_larva`, `troid_crew`) are kept only
+  so old saves load.
 
 ## Verify
 

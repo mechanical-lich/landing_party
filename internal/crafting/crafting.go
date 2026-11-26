@@ -30,6 +30,12 @@ type Recipe struct {
 	// hive_plan.md, "Larvae and eggs".
 	KinType        string `json:"kin_type,omitempty"`
 	ConsumeStation bool   `json:"consume_station,omitempty"`
+	// FeedStation: the craft feeds its station (the hive's pod,
+	// hive_rework_plan.md, b): the cost is carried there and worked in, and
+	// the station is told (workerai.OnStationFed); nothing is output. One
+	// order a station, as for ConsumeStation. KinType names the type the
+	// station matures into (the director matches a pod to its recipe).
+	FeedStation bool `json:"feed_station,omitempty"`
 	// Count is how many of a material output one craft makes (the autonz'
 	// refine_ferrite: two); 0 or 1 is one.
 	Count int `json:"count,omitempty"`

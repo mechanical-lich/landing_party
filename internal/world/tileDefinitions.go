@@ -24,6 +24,18 @@ type TileDefinition struct {
 	// the tile, by its faction, "*" for every other (hive resin: the hive's
 	// walkers quicker, everyone else slower; internal/game/resin_speed.go).
 	Speed map[string]float64 `json:"speed,omitempty"`
+	// Label is what the player reads for the tile (the hover panel), "" for
+	// its id; the hive's floor reads "lichen", never its id hive_resin
+	// (hidden identity; hive_rework_plan.md, g).
+	Label string `json:"label,omitempty"`
+}
+
+// DisplayName is the tile's player-facing name: its Label, else its id.
+func (d TileDefinition) DisplayName() string {
+	if d.Label != "" {
+		return d.Label
+	}
+	return d.Name
 }
 
 // FloorMaterialAt returns the Material of the Floor tile at (x,y,z) — the surface

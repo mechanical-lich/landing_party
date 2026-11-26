@@ -37,8 +37,8 @@ func TestValidateFactionData(t *testing.T) {
 	if err := ValidateFactionData(func(string) bool { return true }); err != nil {
 		t.Errorf("data/factions.json: %v", err)
 	}
-	err := ValidateFactionData(func(k string) bool { return k != "egg_cluster" })
-	if err == nil || !strings.Contains(err.Error(), "egg_cluster") {
+	err := ValidateFactionData(func(k string) bool { return k != "evolution_chamber" })
+	if err == nil || !strings.Contains(err.Error(), "evolution_chamber") {
 		t.Errorf("an unknown stage structure: %v", err)
 	}
 }

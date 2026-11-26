@@ -215,8 +215,9 @@ func orderCraft(st *settlement.Settlement, ds *campaign.DoctrineSettlement, know
 		return false // refused until the settlement knows it
 	}
 	wbPC := station.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent)
-	if recipe.ConsumeStation {
-		// One egg per grey egg: a station the craft uses up takes one order.
+	if recipe.ConsumeStation || recipe.FeedStation {
+		// One egg per grey egg, one feed per pod: a station the craft uses
+		// up or feeds takes one order.
 		for _, t := range st.Tasks.GetTasks() {
 			if cr, ok := t.Data.(task_requests.CraftRequest); ok && !t.Completed &&
 				cr.WorkbenchX == wbPC.GetX() && cr.WorkbenchY == wbPC.GetY() && cr.WorkbenchZ == wbPC.GetZ() {
@@ -482,6 +483,10 @@ func orderDeploy(level *world.Level, worker *ecs.Entity, x, y, z int, as string,
 
 func (o settlementOrders) Deploy(worker *ecs.Entity, x, y, z int, as string, floor []string, ticks int) *task.Task {
 	return orderDeploy(o.level, worker, x, y, z, as, floor, ticks)
+}
+
+func (o settlementOrders) Mature(worker *ecs.Entity, into string, x, y, z int) *task.Task {
+	return orderMature(o.level, worker, into, x, y, z)
 }
 
 func (o settlementOrders) Hold(worker *ecs.Entity, x, y, z int) *task.Task {

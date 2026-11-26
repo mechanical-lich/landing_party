@@ -439,6 +439,26 @@
             "Ranged": true
         }
     },
+    "lob_gland": {
+        "Description": {
+            "Name": "Lob Gland",
+            "Faction": "",
+            "LongDescription": "DRAFT. A swollen bulb that flings a heavy gob of sap. Part of the plant that grew it."
+        },
+        "Inanimate": {},
+        "Item": {
+            "Slot": "hand",
+            "Value": 0
+        },
+        "Weapon": {
+            "Display": "tentacles",
+            "AttackBonus": 2,
+            "AttackDice": "2d8",
+            "DamageType": "acid",
+            "Range": 9,
+            "Ranged": true
+        }
+    },
     "sentinel_emitter": {
         "Description": {
             "Name": "Sentinel Emitter",

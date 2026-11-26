@@ -10,8 +10,11 @@ import (
 
 func loadHive(t *testing.T) {
 	t.Helper()
-	if err := FactoryLoad("../../data/blueprints/entities/hive.json"); err != nil {
-		t.Fatal(err)
+	for _, f := range []string{"../../data/blueprints/items/weapons.json", "../../data/blueprints/entities/hive.json"} {
+		// The wild Spitter and Lobber carry their glands (the hive rework).
+		if err := FactoryLoad(f); err != nil {
+			t.Fatal(err)
+		}
 	}
 	old := TypeSource
 	TypeSource = func(f, typ, presence string) *UnitType {
@@ -59,7 +62,9 @@ func TestApplyType(t *testing.T) {
 			s.Dex != ut.Dex || s.AC != ut.AC || s.BasicAttackDice != ut.Attack || ic.DefaultValue != ut.Initiative || name != ut.SeenName {
 			t.Errorf("%s adult: dx %d hp %d/%d str %d dex %d ac %d %s init %d %q", typ, a.SpriteX-ba, h.Health, h.MaxHealth, s.Str, s.Dex, s.AC, s.BasicAttackDice, ic.DefaultValue, name)
 		}
-		if k := components.KinOf(adult); k.Type != typ || k.Presence != "fp1" || k.Morph != ut.Morph {
+		// Every hive blueprint is morph crawler since the hive rework (no
+		// fliers); the troid blueprints still serve as a second body line.
+		if k := components.KinOf(adult); k.Type != typ || k.Presence != "fp1" || k.Morph != "crawler" {
 			t.Errorf("%s: kin %+v", typ, k)
 		}
 		egg, _ := CreateTyped(bp+"_egg", 0, 0, 0, typ, "fp1")
@@ -101,7 +106,7 @@ func TestSpawnKinCarriesTypeAndPresence(t *testing.T) {
 		t.Fatalf("hatchling = %+v", h)
 	}
 	k := components.KinOf(h)
-	if k.Type != "hunter" || k.Presence != "fp7" || k.Morph != "flier" {
+	if k.Type != "hunter" || k.Presence != "fp7" || k.Morph != "crawler" {
 		t.Errorf("kin = %+v", k)
 	}
 	base, _ := Create("troid_hatchling", 0, 0, 0)

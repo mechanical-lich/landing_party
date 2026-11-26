@@ -12,8 +12,8 @@ their mothership, interception in space and ruins on departure (see "Raids
 and hunts" onward). Phase E added the **autonz** (see "The autonz"), and
 Phase E2 made the hive a settlement faction (see "The hive as a
 settlement"). The
-factions are the **hive** (xenos and troids merged: one organism, two
-morphs), the **mirror** colony, the **greyish** and the **autonz**. A presence is a small record on a location, stepped once per
+factions are the **hive** (xenos: one organism in many bodies, plant-like
+since the hive rework), the **mirror** colony, the **greyish** and the **autonz**. A presence is a small record on a location, stepped once per
 star-date day (Tier 1); when its site's level is built it is materialised
 into its camp, workers and structures, and counted back into the record when
 the level is saved or frozen (Tier 2). Eggs it fires travel the Star Map as
@@ -55,7 +55,7 @@ there, workers fetch, haul, build and fight as the player's do.
 
 | Doctrine | Carrier | Mobility kind | Settlement director | Expedition director | Hostility default |
 |---|---|---|---|---|---|
-| [hive](#the-hive-as-a-settlement) | planet | `launcher` | yes (phase E2: drones, eggs on larvae, resin, the evolve tree) | no | hostile (no diplomacy) |
+| [hive](#the-hive-as-a-settlement) | planet | `launcher` | yes (phase E2; reworked: plants maturing in pods, Mother Plants, lichen, grafts) | no | hostile (no diplomacy) |
 | [rival colony](#the-mirror-colony) (`colony!rival`, faction key `mirror`) | ship | `fleet` | yes (the colony's) | yes (the colony's) | neutral until the player lands on its site |
 | [greyish](#the-greyish) | ship (and mothership) | `fleet` | yes | no (the stay and hold rhythm) | hostile |
 | [autonz](#the-autonz) | planet | `signal` | yes (phase E3: typed prints at the fabricator and foundry, structures on wire, the assimilation tree, the transmit walk) | no | hostile (no diplomacy) |
@@ -122,29 +122,33 @@ own, waiting to be stamped on the level.
                     "kinds": { "station": 2, "asteroid_field": -2, "moon": -2 } },
       "hazard": { "zombie_plague": 0.5, "crystalline_blight": -0.5,
                   "exterminate_xenos": 1.25, "troid_outbreak": 1.25 },
-      "stages": [ { "pop": 0, "name": "brood", "mix": { "drone": 1.0 } },
+      "stages": [ { "pop": 0, "name": "brood", "mix": { "viner": 0.7, "crawler": 0.3 } },
                   { "pop": 6, "share": 0.3, "name": "nest", "stamp": "hive_nest", "w": 13, "h": 13,
-                    "mix": { "drone": 0.5, "warrior": 0.2, "burrower": 0.1, "scout": 0.1, "hunter": 0.1 },
-                    "structures": { "egg_cluster": 1, "evolution_chamber": 1 } },
+                    "mix": { "viner": 0.35, "slasher": 0.15, "hive_guard": 0.15, "scythe": 0.1, "spitter": 0.1, "crawler": 0.15 },
+                    "structures": { "evolution_chamber": 1, "plant_wall": 8 } },
                   { "pop": 12, "share": 0.6, "name": "hive", "launcher": true, "stamp": "hive_core",
-                    "w": 21, "h": 21, "mix": { "drone": 0.35, "warrior": 0.15, "...": "..." },
-                    "structures": { "egg_cluster": 2, "evolution_chamber": 1, "egg_launcher": 1 } } ],
+                    "w": 21, "h": 21, "mix": { "viner": 0.25, "...": "..." },
+                    "structures": { "evolution_chamber": 1, "egg_launcher": 1, "plant_wall": 16 } } ],
       "research_per_day": 1,
-      "research": [ { "id": "hive_warrior_brood", "cost": 25 },
+      "research": [ { "id": "hive_guard_graft", "cost": 25 },
                     { "id": "launcher_range_1", "cost": 40, "range": 15 },
-                    { "id": "hive_hunter_brood", "cost": 60 },
+                    { "id": "hive_scythe_graft", "cost": 60 },
                     { "id": "launcher_range_2", "cost": 80, "range": 20 },
-                    { "id": "hive_resin_flow_1", "cost": 60, "conversion_rate": 0.5 }, "..." ],
+                    { "id": "hive_lichen_flow_1", "cost": 60, "conversion_rate": 0.5 }, "..." ],
       "aggression": 8,
-      "types": { "drone": { "morph": "crawler", "sprite_dx": 0, "name": "Drone", "seen_name": "Xeno", "cost": 2, "...": "..." },
-                 "...": "six in all: The hive's creatures" },
-      "morph_fallback": { "crawler": "drone", "flier": "scout" },
-      "tech_aliases": { "tier_advanced": "hive_warrior_brood", "tier_elite": "hive_hunter_brood" },
+      "types": { "viner": { "morph": "crawler", "sprite_dx": 0, "name": "Viner", "seen_name": "Viner", "cost": 3,
+                            "mature_cost": 2, "mature_ticks": 300, "matures_into": [ "slasher", "scythe" ], "...": "..." },
+                 "...": "eight in all: The hive's creatures" },
+      "morph_fallback": { "crawler": "viner" },
+      "economy_types": [ "crawler", "viner" ], "keep_types": [ "mother_plant" ],
+      "found": [ "mother_plant", "viner", "viner", "viner", "viner", "crawler", "crawler" ],
+      "tech_aliases": { "tier_advanced": "hive_guard_graft", "hive_warrior_brood": "hive_guard_graft", "...": "..." },
+      "type_aliases": { "drone": "viner", "scout": "scythe", "warrior": "hive_guard", "hunter": "scythe", "burrower": "slasher" },
       "body_skills": [ "radiation_resist" ],
       "settlement": { "...": "The hive as a settlement" },
       "biomass": { "per_drone": 3, "tag": 0.5, "eat": 0.5, "cap": 60, "per_pool": 10 },
       "conversion": { "tile": "hive_resin", "radius": 14, "per_day": 0.008, "cap": 0.8, "floor": 1.0 },
-      "level": { "egg_share": 0.3, "adult_share": 0.4, "launcher": "egg_launcher",
+      "level": { "egg_share": 0, "adult_share": 0.4, "launcher": "egg_launcher",
                  "husk": "nest", "husk_w": 11, "husk_h": 11 }
     }
   }
@@ -353,181 +357,204 @@ body, wild or settled, counts toward its `hostile_max`.
 
 ## The hive's creatures
 
-`data/blueprints/entities/hive.json`: one blueprint per morph and life stage
-plus each morph's egg and cracked shell, all faction `hive` (so xenos and
-troids never fight each other). Ids: crawlers `xeno_*`, fliers `troid_*`
-(kept from the two old files, so history evidence, quests, objectives and
-saves still name them); fliers carry `flying`. Each has a `Kin` component
-(`internal/components/KinComponent.go`): `morph`, `type`, `presence`,
-`settlement`. `egg_launcher` is the Resin Spire, morph `structure`.
+`data/blueprints/entities/hive.json`, faction `hive`, every body with a `Kin`
+component (`internal/components/KinComponent.go`: `morph`, `type`,
+`presence`, `settlement`). Since the hive rework
+([hive_rework_plan.md](../brainstorm/hive_rework_plan.md)) the hive is
+plant-like, drawn from `hive_units` (`assets/entities/hive_creatures_32x48.png`:
+eight units, two frames each, frame 2 at +32: an `Appearance` with `Bounces`
+draws its second frame at `SpriteX + width`), `hive_eggs` (pods) and
+`hive_structures`.
 
-**Wild and settled.** A scenario's and the GameMaster's creatures, and a
-husk's, are **wild**: scripted, ageing egg → hatchling → stage 2 → stage 3,
-olive or blue, named "Wild Xeno", "Wild Troid Egg" and so on (the blueprint
-names; the ids are unchanged). A presence's bodies are **settled**
-([The hive as a settlement](#the-hive-as-a-settlement)). `find_nearest_worker`
-skips workers of the caller's own faction, so a wild xeno never hunts the
-hive's drones.
+**Wild and settled.** A scenario's, the GameMaster's and a husk's creatures
+are **wild**: scripted, ageing pod (`xeno_egg`, `troid_egg`) → Crawler
+(`*_hatchling`) → stage 2 → stage 3. The ids are Phase B's, so history
+evidence, quests, objectives and saves still name them; the rework
+re-skinned them: a wild xeno grows Crawler → Scythe → Xeno Guard, a wild
+troid Crawler → Spitter → Lobber, the last two ranged (their bag holds the
+spit or lob gland; `stage2.basic` and `stage3.basic` shoot when the body has
+a ranged weapon). Nothing flies (the troids walk now, with `vacuum_resist`).
+Every wild body is morph `crawler`. A presence's bodies are **settled** (see
+"The hive as a settlement"). `find_nearest_worker` skips workers of the
+caller's own faction, so a wild body never hunts the hive's.
 
-The stage scripts are shared (`data/scripts/hive/egg`, `hatchling`,
-`stage2`, `stage3`, `nursery`, and `launcher`, which does nothing). They grow
-and lay through `spawn_kin(stage, x, y, z)`: the blueprint is the creature's
-own prefix plus `stage` (`xeno_egg` hatches `xeno_hatchling`), with its type,
-presence and settlement passed on (`factory.SpawnKin`). A typed egg hatches
-after its type's `hatch_turns` (seeded as the `hatch_turns` var at spawn), a
-wild one after 20.
+**Types** (the rework). One crew body, `xeno_crew`, draws every type at its
+`sprite_dx` (its cell on the sheet); `factory.ApplyType` gives an adult its
+absolute stats, initiative, skills, kit, role, tasks, `rooted` (the worker
+never walks: `WorkerComponent.Rooted`, checked by `MoveTowardsTarget`,
+`TryStep` and the colonist swap) and `no_needs` (no `Needs` component), with
+its presence's known grafts folded in (`factory.TypeSource`,
+`internal/game/faction_types.go`, reading old research ids through the
+doctrine's `tech_aliases`). The sheet has no evolved frame: no hive graft
+sets `evolved`.
 
-**Types** (phase E2; they replaced Phase B's research tiers). The colour block
-is a unit's type, not its strength: `factory.ApplyType(e, type, presence)`
-adds the type's `sprite_dx` to body, egg and shell alike, names it by its
-`seen_name` ("Red Xeno", "Red Xeno Egg"), seeds an egg's hatch time, and
-gives an adult its absolute stats, initiative, skills, kit (the spitter's
-gland), role and allowed tasks, with its presence's known upgrades folded in
-(`factory.TypeSource`, wired to the doctrine and research by
-`internal/game/faction_types.go`); a type whose second upgrade is known
-draws its working adults in the stage-3 frame. A wild creature has no type.
-Phase B saves map a body's `tier` to the type of that colour.
+| Type | Cell x | Role, tasks | Matures into | Feed (biomass), ripening | Unlocked by |
+|---|---|---|---|---|---|
+| viner | 0 | worker: chop, mine, dig, haul, convert, craft, research | slasher, scythe | 2, 300 | start |
+| slasher | 64 | worker: the Viner's plus build; work ×1.1 | hive_guard | 4, 450 | start |
+| hive_guard | 128 | guard: attack | — | 6, 600 | `hive_guard_graft` |
+| scythe | 192 | hunter: attack (patrols, raids) | — | 5, 450 | `hive_scythe_graft` |
+| crawler | 256 | crawler: none (self-defence) | viner, spitter | spawned | start |
+| spitter | 320 | spitter: attack (spit gland, range 6) | lobber | 4, 450 | `hive_spitter_graft` |
+| lobber | 384 | spitter: attack (lob gland, range 9) | mother_plant | 8, 600 | `hive_lobber_graft` |
+| mother_plant | 448 | mother: attack (lob gland); rooted, no needs | — | 20, 1500 | free while none stands, else `hive_mother_graft` |
 
-| Type | Morph | Colour (egg) | Role, tasks | Unlocked by |
-|---|---|---|---|---|
-| drone | crawler | olive | worker: chop, mine, haul, build, convert, craft, research | start |
-| scout | flier | blue | scout: none (patrols) | start |
-| warrior | crawler | red | guard: attack | `hive_warrior_brood` |
-| hunter | flier | orange | hunter: attack | `hive_hunter_brood` |
-| burrower | crawler | purple (pink egg) | digger: mine, dig, haul, attack | `hive_burrower_brood` |
-| spitter | flier | green | spitter: attack (the spit gland, range 6) | `hive_spitter_brood` |
-
-Every typed body also gets the doctrine's `body_skills` (`radiation_resist`:
-a moon's surface radiation killed every hive body in about 100 ticks).
+Every typed body also gets the doctrine's `body_skills` (`radiation_resist`).
+Old saves: `type_aliases` (drone → viner, scout → scythe, warrior →
+hive_guard, hunter → scythe, burrower → slasher) rename a presence's `units`
+(`Doctrine.AliasUnits`) and materialise replaces an old-typed body by a crew
+body of its new type on its tile.
 
 ## The hive as a settlement
 
-Phase E2 ([hive_plan.md](../brainstorm/hive_plan.md)). The hive runs on the
-same doctrine, settlement and director machinery as the mirror, the greyish
-and the autonz, so that F can hand it to the player with no new code paths.
+Phase E2 ([hive_plan.md](../brainstorm/hive_plan.md)), reworked
+([hive_rework_plan.md](../brainstorm/hive_rework_plan.md)). The hive runs on
+the same doctrine, settlement and director machinery as the mirror, the
+greyish and the autonz.
 
-**Doctrine** (`data/factions.json`, `hive`): `types` (above),
-`morph_fallback` (the type a locked type's share goes to: crawler → drone,
-flier → scout), `tech_aliases` (`tier_advanced`, `tier_elite` → the warrior
-and hunter broods; renamed in old saves on load), stage `mix` by type and
-the stage's `structures` (nest: an egg cluster and the evolution chamber;
-hive: two clusters, the chamber and the spire). On a troid world the
-fighting types swap with their other-morph counterparts (warrior ↔ hunter,
-burrower ↔ spitter); the drones and scouts keep their shares.
+**Doctrine** (`data/factions.json`, `hive`): `types` (above), one morph
+(`crawler`, the hidden name "Xenos"), `morph_fallback` (crawler → viner),
+`economy_types` (a shot takes Crawlers, then Viners), `keep_types` (the
+Mother Plant: lost last, never shot), `found` (a new presence's bodies:
+Mother Plant, four Viners, two Crawlers; a rival of population 3 or a seed
+of 2 takes the head of the list), `tech_aliases` (Phase B's tiers and every
+Phase E2 entry to its successor), `type_aliases`, stage `mix` by type and
+the stage's `structures` (nest: the Grafting Bed, 8 plant walls; great
+nest: the bed, the Seed Spire, 16 walls).
 
-**Settlement block.** Crew by type (drone 0.75, scout 0.25); `diet`
-`["biomass"]` (workers eat a unit of a biomass stack for 30 nutrition;
-`workerai.SettlementDiet`); build menu `Orders` and `Hive` (pool, egg
-cluster, evolution chamber, Resin Spire, each with `required_floor:
-hive_resin`, checked by the build order path the cursor and every director
-share and by the director's site pick); research, the 20 `hive_*` evolve
-entries; units, the six egg recipes; `larvae`; `kill_drops` (`biomass: 3`:
-every kill by a hive worker puts three into its bag); `bloom`; a staged camp
-with the heart as its station and the biomass pool as its storage.
+**Settlement block.** Crew (viner, crawler); `diet` `["biomass"]`; build menu
+`Orders` and `Hive` (pool, Hive Node, Grafting Bed, Seed Spire, Thornwall,
+each `required_floor: hive_resin`); research, the twenty hive grafts; units,
+the seven pod feed recipes; `pod`; `spawn`; `walls`; `kill_drops`
+(`biomass: 3`); `bloom`; a staged camp with the pool as its storage.
 
-**Larvae and eggs.** The heart and every egg cluster lay a grey egg
-(`hive_larva`, a crafting station) every 250 ticks on an open resin tile
-beside them while the settlement holds fewer than `cap` (3) + `per_cluster`
-(2) per cluster (`stepHiveLarvae`). An egg recipe (`hive_egg_drone` …) has
-the larva as its station, `consume_station` and `kin_type`: a drone carries
-its biomass there and works it, and the larva is replaced on its tile by the
-egg of that type, of the crafter's presence and settlement (`Kin.Settlement`).
-The egg hatches through the egg script; a settled hatchling runs
-`nursery.basic` (stays within 4 tiles, fights only when attacked) and grows
-into the morph's crew body (`xeno_crew`, `troid_crew`): a Worker of the
-settlement with no script, typed (`factory.KinStageOverride`, `KinPrepare`).
+**Maturing** (`internal/game/hive_pods.go`). `Orders.Mature` (`orderMature`)
+walks a unit onto a lichen tile: a deploy whose request names the type it
+matures into (`DeployRequest.Into`); after `pod.ticks` there it becomes a
+`hive_pod` (the olive egg, HP 20) with a `PodComponent` (from, into, the
+unit's stable id) and its Kin type set to the target, so it counts as a
+body of what it will be (`hiveBodies` includes pods). Refused when the type
+has no such edge, the target's research is unknown (`Doctrine.CanMature`)
+or the tile is not lichen. An unfed pod posts its own feed every 30 ticks
+(`orderPodFeed`: the `hive_pod_<type>` recipe, `feed_station`, at the pod),
+so a pod ripens whoever ordered it and whatever the player took over;
+workers carry the biomass and work it in; `workerai.OnStationFed` marks it
+fed, sets its ripening to the target's `mature_ticks` and moves its sprite
+to the cracked egg (`fed_dx`). `stepHivePods` ripens it; ripe, the unit
+emerges on its tile as the target (`emergeFromPod`). A killed pod loses the
+unit; `cancelPod` (the cancel order on a pod) brings it back as it was and
+drops what it was fed. A feed whose pod is gone hands back what the worker
+carries and puts down what it delivered.
 
-**Resin.** `hive_resin` (the stamps' floor art) has a tile `speed` map:
-`{ "hive": 0.75, "*": 1.4 }` multiplies the initiative refill of a walker
-standing on it (`internal/game/resin_speed.go`, a wrapper round the rogue
-library's initiative system; fliers, eggs and structures are untouched). The
-nest and hive stamps lay it; the director's resin rung lays it outward with
-`ConvertAction`s. The presence's `conversion` is its **creep**: the resin
-share of the radius-14 patch beyond its camp's own floor (the brood's 3×3
-patch, the chamber's circle), so a view or a stage stamp does not move the
-record (`campResinRadius`, `generation.ConversionCounts`). `floor: 1.0`: resin
-does not cap capacity.
+**The Mother Plant** (`internal/game/hive_mother.go`). `settlement.spawn`:
+every 250 ticks each standing Mother Plant spawns a Crawler beside it (out
+to three rings, lichen first) for 1 biomass from the pools, while the
+settlement's bodies (pods included) are under the cap: 10 + 10 per standing
+Hive Node, never above the site's capacity (`crewCap`, which Tier 1 grows
+the presence to). With no biomass it waits; with no Mother Plant nothing
+spawns and the nest lives on its bodies. Materialise places
+`NodesFor(population)` nodes, puts the first Mother Plant on the centre, and
+gives a presence that has none one of its economy bodies as a Mother Plant
+(`Doctrine.EnsureKeep`: an old save, or a nest that lost its plant while
+frozen).
 
-**The resin bloom** (the plan's open question 7, built after the soak found
-the hive starving: a tree drops one biomass): every 150 ticks a
-`resin_bloom` (a choppable dropping two biomass) grows on an open resin tile
-within the radius while fewer than one per 12 resin tiles stand
-(`stepHiveBloom`). Drones chop it like any flora.
+**Lichen.** `hive_resin` (id kept; it reads "lichen" through the tile's
+`label`) has a tile `speed` map `{ "hive": 0.75, "*": 1.4 }`
+(`internal/game/resin_speed.go`). The nest stamps lay it, walled in
+overgrown stone; the director's lichen rung lays it outward. The presence's
+`conversion` is its lichen share of the radius-14 patch beyond its camp's
+own floor (`floor: 1.0`: it caps nothing). The **lichen bloom**
+(`resin_bloom`) grows on lichen as before.
 
-**Materialise** (`materialiseHive`, the settlement path): the settlement
-record; the staged camp (`buildHiveCamp`: the brood's resin patch, or the
-stage's stamp with the hive's own things lifted out and put back; the heart
-at the centre, a pool); resin to the record's creep; the stage's structures
-on resin sites of the director's grid (the spire only at a launcher stage
-not lost); pools for the stock (one per 100 biomass); the stock into them;
-Phase B's scripted bodies adopted (an adult replaced by its type's crew body
-on its tile, an egg or hatchling marked the settlement's); bodies topped up
-or culled to `units` type by type (`egg_share` as eggs on resin by the
-heart, the rest as working adults); larvae to the record within the cap.
-Idempotent and deterministic.
+**Plant walls** (`internal/game/hive_walls.go`). `settlement.walls`: a
+standing Thornwall (`plant_wall`) regains 1 HP every 150 ticks; destroyed,
+it leaves a `plant_wall_stump` (not solid) that grows back into a whole
+wall after 3000 ticks, waiting while a body stands in it. Built behind
+`hive_plant_walls`, on the ring 7 out from the centre (a build rung's
+`ring`); materialise stands them there too. A built Kin structure carries
+its builder's settlement and presence.
 
-**Reconcile** (`reconcileHive`): `units` by type (eggs and young as their
-type), `population`, `larvae`, the pools' stock, the creep and the techs.
-**Live** (`stepLiveHive`, daily): the live counts become the record, and a
-stage reached has its chamber stamped at once; the stage's structures are
-the director's to build.
+**Materialise** (`materialiseHive`): the settlement record; old hearts,
+clusters and larvae removed (`clearOldHive`); the staged camp; lichen to
+the record's share; the stage's structures whose research is known
+(`Doctrine.StageBuilt`), walls on their ring, nodes for the size; pools for
+the stock; old bodies adopted or retyped; bodies topped up or culled to
+`units` type by type, the first Mother Plant on the centre. Idempotent and
+deterministic.
 
-**The director table** (in order; `max_open` 3, radius 14, reach 50):
+**Reconcile** (`reconcileHive`): `units` by type (pods as their target),
+`population`, the pools' stock, the lichen share and the techs; `larvae` is
+0. **Live** (`stepLiveHive`, daily): the live counts become the record.
+
+**The director table** (in order; `max_open` 3, radius 14, reach 50; a pod's
+own feed is not the director's order and does not use its budget):
 
 | Rung | What it orders |
 |---|---|
-| `drones` | a drone egg on the free larva nearest the heart while drones (adults, young, eggs) are under 2 + 0.35 × bodies, leaving 0.5 biomass a body |
-| `forage` | chop the nearest choppable dropping biomass (flora, bloom) while stock is under 40 |
-| `haul` | loose biomass into a pool (chopped drops get their own retrieve orders) |
-| `resin` | `ConvertAction`s outward from the heart until 60 + 15 per worker tiles within the radius are resin |
+| `viners` | a Crawler into a Viner where it stands while Viners are under 2 + 0.35 × bodies, leaving 0.5 biomass a body |
+| `forage`, `haul` | chop biomass flora and blooms while stock is under 40; loose biomass into a pool |
+| `lichen` | `ConvertAction`s outward until 60 + 15 per worker tiles are lichen |
 | `pools` | a pool (1 + 0.1 per worker) |
-| `clusters` | an egg cluster (0.08 per worker, at most the stage's count), from the nest |
-| `guard` | warrior eggs to a 0.2 share; guards hold posts 6 out round the heart, and every guard is set on a hostile inside 12 (the player's colonist when hostile, a scripted or faction mob of another faction), recalled once it is dead or gone |
-| `chamber` | the evolution chamber, from the nest |
-| `evolve` | the next evolve entry, at the chamber |
-| `brood` | the egg of the type most under the stage's mix, among unlocked types, up to the site's capacity |
-| `spire` | the Resin Spire, at the hive stage |
-| `launch` | on a day the launcher would fire (`Campaign.LaunchReady`: the Tier 1 check without its random draw), `shot_pop` workers, drones then scouts first, walk to the spire and hold there (`Orders.Hold`) |
-| `scouts` | idle scouts to waypoints on a ring 30 out every 600 ticks; a scout within 8 of the player's colonist or storage sets the level flag `contact:<settlement>` |
-| `excavate` | when the resin rung has no ground left to lay on, dig orders on the rock nearest the heart (burrowers dig) |
-| `raid` | the raid rung, only after contact (`scouted`), warriors, hunters, spitters and burrowers |
-| `hunt` | attack orders on the nearest creature not of the hive's faction while stock is under 10 + 1 per worker (`hunt: "biomass"`) |
+| `chamber`, `evolve` | the Grafting Bed from the nest; the next graft at it |
+| `slashers` | a Viner into a Slasher (the builder) to 1 + 0.1 × bodies, two workers kept out of pods |
+| `nodes` | a Hive Node while the bodies stand at the cap and the cap is under the site's capacity (`when_full`) |
+| `guard` | Hive Guards hold posts 6 out and are set on a hostile inside 12 |
+| `ranged` | Spitters, Lobbers and the Mother Plant shoot a hostile inside 12 that is within 9 of them, and hold where they stand (`reach`) |
+| `guards` | a Slasher into a Hive Guard to a 0.15 share |
+| `line` | a Crawler into a Spitter, or a Spitter into a Lobber, by the stage's mix, its pod on the ring 5 out |
+| `brood` | the rest of the mix (Viner, Slasher, Hive Guard, Scythe) where the body stands |
+| `walls` | Thornwalls on the ring 7 out, to the stage's count |
+| `mother` | a Lobber into a Mother Plant at the centre while none stands |
+| `spire`, `launch` | the Seed Spire at the great nest; on a ready day `shot_pop` bodies, Crawlers then Viners, walk to it and hold |
+| `scythes` | idle Scythes patrol a ring 30 out; one near the player sets the contact flag |
+| `excavate` | dig rock near the centre when the lichen rung has no ground left (Viners and Slashers) |
+| `raid` | after contact: Hive Guards and Scythes |
+| `hunt` | attack the nearest creature of another faction while stock is low |
 
-New director pieces: the typed grow rung (`grow` takes `true` or an object
-with `type`, `min`, `share`, `reserve`), `stage_min` on any rung, the build
-rung capped by `Site.Structures`, and `Orders.Move` / `Orders.Hold`
-(`task_requests.MoveAction`: a plain walk; with `HoldHere` the worker stays
-until released).
+The `mature` rung (`internal/director/mature.go`): with a `type`, mature
+into it while under `min + share × bodies` (`none`: only while none
+stands); without, the type most under the stage's mix among `only`. The
+body is the idle one nearest the centre of a type that may mature into the
+target (`Site.MatureOK`), when the stock covers the feed and every pod
+already owed and leaves `reserve` a body; `keep` holds that many others of
+its role out of pods (a live run once podded every Viner, leaving none to
+feed them); `site` is `here`, `ring` (with `ring`) or `centre`.
 
-**Evolution.** `data/research.json` entries with `"tree": "hive"` and an
-`evolve` block (`unlock`, `type` with `health` / `str` / `initiative` /
-`work` multipliers, `evolved` for a type's second upgrade, `range`,
-`resin_rate`, `flier_speed`), researched at the evolution chamber, durations
-in work steps (one per worker turn). The Tier 1 walk keeps Phase A's spine:
-`hive_warrior_brood` 25, `launcher_range_1` 40, `hive_hunter_brood` 60,
-`launcher_range_2` 80, then the rest, so the launcher range grows on the same
-day. A finished upgrade re-types the living (`factory.Retype`).
+**Grafts.** `data/research.json` entries with `"tree": "hive"`, researched at
+the Grafting Bed (`evolution_chamber`, id kept). The Tier 1 walk keeps
+Phase A's spine: `hive_guard_graft` 25, `launcher_range_1` 40,
+`hive_scythe_graft` 60, `launcher_range_2` 80, then the rest, twenty in all
+at the old costs and positions, so the seed range grows on the same day.
 
 **Tier 1 bookkeeping** (`internal/campaign/doctrine_types.go`,
 `faction_hive.go`): `units` (a new body to the type most under the stage's
-mix among unlocked; starvation from the type most over, drones last; a shot
-takes drones, then scouts; a landed brood is drones), `larvae` (+3 a day,
-held at the stage's cap, one spent per new body), the biomass stock (the
-`biomass` block: 3 per drone × 1.5 on a biomass site, less 0.5 a body and
-each egg's cost, held under 60 + 10 per pool), and resin (the convert
-formula, `per_day` 0.008). None draws a random number or touches
+mix among unlocked; starvation from the type most over, the economy types
+late and the Mother Plant last; a shot takes Crawlers, then Viners; a new
+presence from `found`); the biomass stock (`biomass`: 3 per Viner × 1.5 on
+a biomass site, less 0.5 a body and each new body's `cost`, its biomass from
+a Crawler: spawn plus every edge on its path); lichen (`per_day` 0.008).
+There is no larva tally. None draws a random number or touches
 `population`: `TestFactionPaceRivalOne` and the history-dump table are
-Phase A's.
+unchanged by the rework.
 
-**Scenarios.** `troid_outbreak` and `exterminate_xenos` stay wild; their
-`threat_blueprints` include `xeno_crew`, `troid_crew` and `hive_larva`, and
-the threat check counts static entities too, so a hive's grey eggs keep the
-threat alive.
+**Scenarios.** `troid_outbreak` and `exterminate_xenos` keep their wild
+cycle (re-skinned, above); their `threat_blueprints` include the crew body
+and `hive_pod`.
 
-**Hidden identity.** Bodies carry their type's `seen_name` (the morph with
-its colour); `name` ("Warrior") waits for B+. The raid alert names the
-morph. The Factions tab lists a hive's units by type: every type by name in
-an observer run, only the site's morph's by seen name in a normal campaign.
+**Hidden identity.** One morph, the seen name "Xenos" (draft); bodies carry
+their type's `seen_name`, which never says "hive" (the Hive Guard is seen as
+a "Xeno Guard", the Hive Node is named "Xeno Node"); the tile reads
+"lichen"; what the launcher fires is a "seed" (`mobility.payload_name`). The
+top stage's seen name is "great nest". The Factions tab lists a hive's units
+by type.
+
+**The playable hive** (the doctrine's `interface` block): resources biomass,
+brood and cap; the unit modal's `mature` section (`gui.SectionMature`,
+filled by `MainState.unitExtras`) lists the unit's edges with their feed
+(a locked one says what it needs) and a Mother Plant's spawn line; choosing
+one arms `CursorModeMature`, and the click orders the pod; the cancel order
+on a pod cancels it. The take-over switches are on the world's panel (the
+take_over order) and the Hive Node's.
 
 ## Factions and doctrines
 
@@ -952,11 +979,11 @@ interceptions; no tutorial and no quests (they pay fuel into a hold there is
 not). The player's people are **presences of faction `player`**
 (`campaign.PlayerFaction`) running the race's doctrine, planet-carried like
 a rival hive's: `Campaign.AddPlayerBrood` puts the first on the start
-system from the doctrine's `race.start` (stage, units by type, larvae,
-stockpile), Known, the start system Visited, `Diplomacy["player"]`
+system from the doctrine's `race.start` (stage, units by type, stockpile: since
+the hive rework a Mother Plant, four Viners and two Crawlers), Known, the start system Visited, `Diplomacy["player"]`
 neutral, `Campaign.Player.Faction` `player`. From there everything is the
 rival machinery: Tier 1 grows, researches and launches the frozen ones;
-materialise, the settlement director, larvae, bloom, the live launch and
+materialise, the settlement director, the Mother Plant's spawning, pods, bloom, the live launch and
 reconcile run the loaded ones; an egg lands as a new `player` presence
 (`landFleet` keeps the fleet's faction and doctrine; `newPresence` now takes
 both) and is Known.
@@ -1016,9 +1043,9 @@ neutral faction turns hostile everywhere when its ship lands on a world the
 player holds (`LandShip`) or when a body of the player's comes within 8 tiles
 of one of its workers on a loaded world (`WorldManager.raceContacts`, every
 30 ticks: a worker passing a camp is there for moments); the hostility marks
-are synced and its people take their hostile stance. Wild xenos and troids
+are synced and its people take their hostile stance. Wild xenos
 are strangers to a player hive (their faction `hive`, the brood's `player`):
-they hunt its drones and its guards fight them. The fog: a world at its
+they hunt its Viners and its guards fight them. The fog: a world at its
 launcher or signal stage charts every site within its reach once a day
 (`ChartRaceReach`, `InRaceReach`); View opens a held world, or one in reach,
 which it sees as a ship in orbit would (its presences revealed, the whole
@@ -1108,7 +1135,7 @@ sources, type lines, crew grouping, validation),
 
 ```json
 "interface": {
-  "resources": [ { "id": "biomass", "source": "storage" }, { "id": "larvae", "source": "larvae" } ],
+  "resources": [ { "id": "biomass", "source": "storage" }, { "id": "brood", "source": "brood" }, { "id": "cap", "source": "cap" } ],
   "unit_label": "Brood", "units_label": "Brood",
   "research_label": "Evolve",
   "orders": [ { "id": "default" }, { "id": "mine", "label": "Forage" }, { "id": "convert", "label": "Lay Resin", "description": "..." } ],
@@ -1121,14 +1148,14 @@ sources, type lines, crew grouping, validation),
 
 | Key | Meaning | Kinds (registry) |
 |---|---|---|
-| `resources` | the HUD resource bar's slots, in order; `id` names the slot | `source`: `storage` (the ID as a blueprint in storage), `food` (edible items), `larvae` (the player's larvae on the level), `conversion` (the converted share of the patch, percent); none: the colony's rule (food by edibles, the rest by blueprint). A race run counts only its own settlement's storage; the colony counts every storage on the level, as it did |
+| `resources` | the HUD resource bar's slots, in order; `id` names the slot | `source`: `storage` (the ID as a blueprint in storage), `food` (edible items), `larvae` (the player's larvae on the level; no doctrine uses it since the hive rework), `brood` and `cap` (the player's hive's bodies on the level and its spawn cap), `conversion` (the converted share of the patch, percent); none: the colony's rule (food by edibles, the rest by blueprint). A race run counts only its own settlement's storage; the colony counts every storage on the level, as it did |
 | `unit_label`, `units_label` | one of the player's people (the unit modal's title, a fallback name), many (the population tab, the hover hints: "Send brood to this location.") | words, draft |
 | `research_label` | the research modal's title | words, draft |
 | `orders` | the build menu's Orders category, in order; `label` and `description` override the defaults | `default`, `dig`, `mine`, `store`, `drop`, `cancel`, `attack`, `sleep`, `convert` (lays the doctrine's `conversion.tile` where clicked: the order is open to a doctrine with one, so the colony's stays gated on `terraforming`), `deploy` (the nearest idle unit whose type deploys folds into its structure there), `post` (the nearest idle unit with one of the entry's `roles` walks to the tile and holds it: the player's guard post), `take_over` (no cursor mode: opens the `world_panel`) |
 | `unit_modal` | the unit modal's sections; the crew panel's detail follows `needs`, `stats` and `equipment` too | `identity` (name, Take Control), `type_tier` (the type's name and print tier), `stats`, `needs` (an exhaustion limit out of reach is not drawn), `equipment` (the six slots and the storage column), `task_filters`, `inventory` (Carrying and Pickup) |
 | `crew_group` | the crew panel's grouping key; a race run's crew panel lists every loaded world's bodies and a row per frozen world | `""` (none: the colony), `type`, `type_tier` |
 | `panels` | a structure blueprint's panel (step 3): a click on one of the player's opens it | row `kind`: `readiness`, `target_list`, `action`, `text`, `group_toggles` (one toggle per group), `world_toggle` (one switch taking every group over: "I run this world"); `source`: `launcher`, `signal` (readiness), `launch_targets`, `signal_targets` (target_list); `action`: `launch_at`, `transmit_to`, `load_launcher` (the shot of the player's units, the launch rung's roles first, walks to hold round the structure: the launch rung's walk by hand) |
-| `world_panel` | the world's own panel, tied to no structure: the `take_over` order opens it on any world the player gives orders on, so the take-over switches do not depend on a structure standing (an autonz node has no Signal Core and its fabricator is a crafting station; a lost Brood Heart cannot be rebuilt). The hive and the autonz declare one: `world_toggle`, a `text` row and `group_toggles` | the `panels` row kinds, less `load_launcher` (it acts on the panel's structure); `take_over` without a `world_panel` is refused |
+| `world_panel` | the world's own panel, tied to no structure: the `take_over` order opens it on any world the player gives orders on, so the take-over switches do not depend on a structure standing (an autonz node has no Signal Core and its fabricator is a crafting station; the hive rework took the Brood Heart away). The hive and the autonz declare one: `world_toggle`, a `text` row and `group_toggles` | the `panels` row kinds, less `load_launcher` (it acts on the panel's structure); `take_over` without a `world_panel` is refused |
 | `hidden_research` | research entries of the doctrine's shared tree the player's research screen leaves out: they act only for a rival (the greys' Tractor Lock, Cloak, Mothership Bulwark and Armory Module); rival walks keep them | ids in the settlement's `research` |
 | `groups` | the director's rung groups the player may take over (step 3); rungs carry `group`, and every rung of a playable race has one, so the player can take the director's place entirely | ids and labels |
 

@@ -66,6 +66,84 @@ type DoctrineType struct {
 	// Deploy: the unit can be replaced by a structure on a floor it stands
 	// on (the relay drone into a relay pylon); nil for none.
 	Deploy *DoctrineDeploy `json:"deploy,omitempty"`
+	// Rooted: the body never walks (the hive's Mother Plant); it fights
+	// what comes into range. NoNeeds: it neither eats nor sleeps (a rooted
+	// body cannot walk to a pool).
+	Rooted bool `json:"rooted,omitempty"`
+	// Work multiplies a worker's work speed (the Slasher's tenth better).
+	Work    float64 `json:"work,omitempty"`
+	NoNeeds bool    `json:"no_needs,omitempty"`
+	// Maturing (hive_rework_plan.md, b): MaturesInto are the types a body
+	// of this type can mature into; a target's MatureCost is the biomass
+	// its pod is fed and MatureTicks how long the fed pod ripens.
+	// UnlockBeyond: the type's Unlock gates maturing into it only once
+	// that many stand (a lost Mother Plant can always be replaced).
+	MaturesInto  []string `json:"matures_into,omitempty"`
+	MatureCost   int      `json:"mature_cost,omitempty"`
+	MatureTicks  int      `json:"mature_ticks,omitempty"`
+	UnlockBeyond int      `json:"unlock_beyond,omitempty"`
+}
+
+// MatureEdges is the types t can mature into, in data order (nil for none).
+func (d *Doctrine) MatureEdges(typ string) []string {
+	if d == nil || d.Types[typ] == nil {
+		return nil
+	}
+	var out []string
+	for _, k := range d.Types[typ].MaturesInto {
+		if d.Types[k] != nil {
+			out = append(out, k)
+		}
+	}
+	return out
+}
+
+// MatureSources is the types that mature into typ, sorted.
+func (d *Doctrine) MatureSources(typ string) []string {
+	var out []string
+	for _, k := range d.TypeKeys() {
+		for _, t := range d.Types[k].MaturesInto {
+			if t == typ {
+				out = append(out, k)
+			}
+		}
+	}
+	return out
+}
+
+// CanMature reports whether a presence knowing techs, with standing bodies
+// of the target already, may mature a body of from into into: the edge
+// exists and the target's unlock is known (or fewer than its
+// UnlockBeyond stand).
+func (d *Doctrine) CanMature(from, into string, techs []string, standing int) bool {
+	ok := false
+	for _, k := range d.MatureEdges(from) {
+		if k == into {
+			ok = true
+		}
+	}
+	if !ok {
+		return false
+	}
+	t := d.Types[into]
+	if t.Unlock == "" || d.KnowsTech(techs, t.Unlock) {
+		return true
+	}
+	return t.UnlockBeyond > 0 && standing < t.UnlockBeyond
+}
+
+// TypeAlias is the type an old save's typ became ("drone" to "viner"),
+// typ itself when it is current or unknown.
+func (d *Doctrine) TypeAlias(typ string) string {
+	if d == nil {
+		return typ
+	}
+	if d.Types[typ] == nil {
+		if a, ok := d.TypeAliases[typ]; ok {
+			return a
+		}
+	}
+	return typ
 }
 
 // DoctrineDeploy is a type's deploy: after Ticks of work on a tile whose
@@ -180,7 +258,9 @@ func (d *Doctrine) TypesUnlocked(techs []string) map[string]bool {
 	known := d.knownWithAliases(techs)
 	out := map[string]bool{}
 	for k, t := range d.Types {
-		if t.Unlock == "" || known[t.Unlock] {
+		// A type with unlock_beyond is raisable before its unlock (the
+		// first Mother Plant): only a further one needs the research.
+		if t.Unlock == "" || known[t.Unlock] || t.UnlockBeyond > 0 {
 			out[k] = true
 		}
 	}
@@ -355,16 +435,71 @@ func (d *Doctrine) AddUnits(p *FactionPresence, loc *Location, n int) {
 }
 
 // AddEconomyUnits adds n bodies of the default morph's fallback type (a
-// landed brood is all drones).
+// landed brood is all drones). A doctrine with a Found list founds a new
+// presence (one with no units yet) from its head instead (the hive's
+// Mother Plant, then Viners, then Crawlers); past the list's end, and for
+// reinforcement, the fallback type.
 func (d *Doctrine) AddEconomyUnits(p *FactionPresence, n int) {
 	t := d.FallbackType(d.DefaultMorph)
 	if !d.HasTypes() || n <= 0 || t == "" {
 		return
 	}
+	found := len(p.Units) == 0
 	if p.Units == nil {
 		p.Units = map[string]int{}
 	}
-	p.Units[t] += n
+	for i := 0; i < n; i++ {
+		k := t
+		if found && i < len(d.Found) && d.Types[d.Found[i]] != nil {
+			k = d.Found[i]
+		}
+		p.Units[k]++
+	}
+}
+
+// EnsureKeep gives p one body of each of d's KeepTypes it lacks (the hive's
+// Mother Plant), taken from its economy types (the most numerous first),
+// else from any other type: a presence built onto its level always has its
+// heart (an old save's nest, or one that lost its plant while away, where a
+// Lobber would have rooted a new one). A presence with no bodies gets none.
+func (d *Doctrine) EnsureKeep(p *FactionPresence) {
+	for _, k := range d.KeepTypes {
+		if d.Types[k] == nil || p.Units[k] > 0 || p.UnitsTotal() == 0 {
+			continue
+		}
+		from := ""
+		for _, t := range d.EconomyTypes() {
+			if p.Units[t] > 0 && (from == "" || p.Units[t] > p.Units[from]) {
+				from = t
+			}
+		}
+		if from == "" {
+			for _, t := range sortedUnitKeys(p.Units) {
+				if p.Units[t] > 0 && !d.keeps(t) {
+					from = t
+					break
+				}
+			}
+		}
+		if from == "" {
+			continue
+		}
+		p.Units[from]--
+		if p.Units[from] == 0 {
+			delete(p.Units, from)
+		}
+		p.Units[k]++
+	}
+}
+
+// keeps reports whether k is one of d's KeepTypes (lost last).
+func (d *Doctrine) keeps(k string) bool {
+	for _, v := range d.KeepTypes {
+		if v == k {
+			return true
+		}
+	}
+	return false
 }
 
 // StarveUnits removes n bodies from p's Units: each from the type most over
@@ -383,7 +518,7 @@ func (d *Doctrine) StarveUnits(p *FactionPresence, loc *Location, n int) {
 		total := float64(p.UnitsTotal())
 		best, bestK := math.Inf(-1), ""
 		for _, k := range sortedUnitKeys(p.Units) {
-			if p.Units[k] <= 0 || isEcon[k] {
+			if p.Units[k] <= 0 || isEcon[k] || d.keeps(k) {
 				continue
 			}
 			if ex := float64(p.Units[k]) - shares[k]*total; ex > best {
@@ -395,6 +530,14 @@ func (d *Doctrine) StarveUnits(p *FactionPresence, loc *Location, n int) {
 			for i := len(econ) - 1; i >= 0; i-- {
 				if p.Units[econ[i]] > 0 {
 					bestK = econ[i]
+					break
+				}
+			}
+		}
+		if bestK == "" {
+			for _, k := range sortedUnitKeys(p.Units) {
+				if p.Units[k] > 0 && !d.keeps(k) {
+					bestK = k
 					break
 				}
 			}
@@ -440,6 +583,7 @@ func (d *Doctrine) NormalizeUnits(p *FactionPresence, loc *Location) {
 		p.Units = nil
 		return
 	}
+	d.AliasUnits(p)
 	switch n := p.Population - p.UnitsTotal(); {
 	case n > 0:
 		d.AddUnits(p, loc, n)
@@ -448,6 +592,38 @@ func (d *Doctrine) NormalizeUnits(p *FactionPresence, loc *Location) {
 	}
 	if len(p.Units) == 0 {
 		p.Units = nil
+	}
+}
+
+// AliasUnits renames an old save's types in p's Units to the ones that
+// replaced them (TypeAliases: the hive's drones are Viners); a type that
+// is neither current nor aliased goes to the default morph's fallback.
+func (d *Doctrine) AliasUnits(p *FactionPresence) {
+	if len(p.Units) == 0 {
+		return
+	}
+	var out map[string]int
+	for _, k := range sortedUnitKeys(p.Units) {
+		n := d.TypeAlias(k)
+		if d.Types[n] == nil {
+			n = d.FallbackType(d.DefaultMorph)
+		}
+		if n == k && out == nil {
+			continue
+		}
+		if out == nil {
+			out = map[string]int{}
+			for _, j := range sortedUnitKeys(p.Units) {
+				if j == k {
+					break
+				}
+				out[j] = p.Units[j]
+			}
+		}
+		out[n] += p.Units[k]
+	}
+	if out != nil {
+		p.Units = out
 	}
 }
 

@@ -66,6 +66,10 @@ type Orders interface {
 	// structure after ticks there, when the floor is one of floor (the
 	// autonz' relay drone into a relay pylon); the task, or nil.
 	Deploy(worker *ecs.Entity, x, y, z int, as string, floor []string, ticks int) *task.Task
+	// Mature walks worker onto (x, y, z) to go into a pod there and emerge
+	// as type into once the pod is fed and ripe (hive_rework_plan.md, b);
+	// the task, or nil when the edge, the research or the tile refuses.
+	Mature(worker *ecs.Entity, into string, x, y, z int) *task.Task
 	// Reforge sends worker to reforge itself one step toward metal at its
 	// print station now (the autonz); the task, or nil.
 	Reforge(worker *ecs.Entity) *task.Task
@@ -126,6 +130,15 @@ type Site struct {
 	// Skip is the rung groups the player took over (a race run, phase F):
 	// their rungs are not walked.
 	Skip map[string]bool
+	// MatureOK reports whether a body of from may mature into into now
+	// (the edge, its research, a Mother Plant's count); nil: none may.
+	// PodFloor is the floors a pod may stand on. SpawnCap is the hive's
+	// population cap on this level (its Mother Plants spawn up to it) and
+	// Bodies its bodies; a when_full build rung reads them.
+	MatureOK func(from, into string) bool
+	PodFloor []string
+	SpawnCap int
+	Bodies   int
 }
 
 // Director plans for one settlement. Its choices are deterministic given the
@@ -314,6 +327,10 @@ func (d *Director) Plan(s *Site, tick int) {
 			d.guard(s, snap, p.Guard, tick) // a structure's guards (the autonz' sentries)
 		}
 		switch {
+		case p.Mature != nil:
+			if budget > 0 && d.mature(s, cfg, snap, p.Mature, tick) {
+				budget--
+			}
 		case p.Reforge:
 			if budget > 0 && d.reforge(s, snap, tick) {
 				budget--
@@ -386,6 +403,12 @@ func (d *Director) Plan(s *Site, tick int) {
 				continue
 			}
 			want := p.Want(n)
+			if p.WhenFull {
+				if s.SpawnCap <= 0 || s.Bodies < s.SpawnCap || s.CrewCap > 0 && s.SpawnCap >= s.CrewCap {
+					continue // not at the cap, or the cap is the site's capacity already
+				}
+				want = snap.built[p.Build] + 1
+			}
 			if c, ok := s.Structures[p.Build]; ok && s.Structures != nil && c < want {
 				want = c // the stage's count (the hive's egg clusters)
 			}
@@ -395,7 +418,7 @@ func (d *Director) Plan(s *Site, tick int) {
 			if snap.built[p.Build]+snap.openBuild[p.Build] >= want {
 				continue
 			}
-			if d.build(s, cfg, snap, p.Build, rng, tick) {
+			if d.buildRing(s, cfg, snap, p.Build, p.Ring, rng, tick) {
 				budget--
 				unmet = true
 			}
@@ -519,8 +542,11 @@ func (d *Director) look(s *Site, cfg *campaign.DoctrineDirector) *snapshot {
 			promise(construction.GetBuildable(r.Type).Cost, r.Delivered)
 		case task_requests.CraftRequest:
 			snap.openCraft[r.RecipeID]++
-			snap.consuming++
-			if rc, ok := crafting.GetRecipe(r.RecipeID); ok {
+			rc, ok := crafting.GetRecipe(r.RecipeID)
+			if !ok || !rc.FeedStation {
+				snap.consuming++ // a pod's own feed (the hive) is not the director's order
+			}
+			if ok {
 				promise(rc.Cost, r.Delivered)
 			}
 		case *task_requests.ResearchRequest:
@@ -633,6 +659,12 @@ func progressOf(t *task.Task) int {
 // ---- the ladder's orders ----
 
 func (d *Director) build(s *Site, cfg *campaign.DoctrineDirector, snap *snapshot, kind string, rng *rand.Rand, tick int) bool {
+	return d.buildRing(s, cfg, snap, kind, 0, rng, tick)
+}
+
+// buildRing is build with the site on the ring ring out from the centre
+// (a hive's plant walls round its Mother Plant); 0 is build's site.
+func (d *Director) buildRing(s *Site, cfg *campaign.DoctrineDirector, snap *snapshot, kind string, ring int, rng *rand.Rand, tick int) bool {
 	b := construction.GetBuildable(kind)
 	if b.Name == "" || !s.Doctrine.CanBuild(kind) {
 		return false
@@ -640,7 +672,12 @@ func (d *Director) build(s *Site, cfg *campaign.DoctrineDirector, snap *snapshot
 	if b.RequiredTech != "" && !has(s.Known, b.RequiredTech) {
 		return false
 	}
-	x, y, ok := d.siteFor(s, cfg, snap, kind, b.IsEntity, rng)
+	x, y, ok := 0, 0, false
+	if ring > 0 {
+		x, y, ok = d.ringSite(s, snap, kind, b.IsEntity, ring)
+	} else {
+		x, y, ok = d.siteFor(s, cfg, snap, kind, b.IsEntity, rng)
+	}
 	if !ok || !snap.afford(b.Cost) {
 		return false
 	}
@@ -849,6 +886,26 @@ func (d *Director) haul(s *Site, cfg *campaign.DoctrineDirector, snap *snapshot,
 // columns two apart and rows three apart around the centre, so every
 // structure (a bed is two tall) keeps a walkway beside it. The seed picks
 // where in each ring the search starts.
+// ringSite is the first free site on the ring ring out from the centre, in
+// a fixed order (from the north side, west to east, then on round), never
+// one that would cut the colonists off (free).
+func (d *Director) ringSite(s *Site, snap *snapshot, kind string, entity bool, ring int) (int, int, bool) {
+	var tiles [][2]int
+	for dy := -ring; dy <= ring; dy++ {
+		for dx := -ring; dx <= ring; dx++ {
+			if max(abs(dx), abs(dy)) == ring {
+				tiles = append(tiles, [2]int{s.CX + dx, s.CY + dy})
+			}
+		}
+	}
+	for _, t := range tiles {
+		if d.free(s, snap, kind, entity, t[0], t[1]) {
+			return t[0], t[1], true
+		}
+	}
+	return 0, 0, false
+}
+
 func (d *Director) siteFor(s *Site, cfg *campaign.DoctrineDirector, snap *snapshot, kind string, entity bool, rng *rand.Rand) (int, int, bool) {
 	start := rng.Intn(8)
 	for r := 1; r*2 <= cfg.Radius; r++ {

@@ -76,12 +76,12 @@ func TestColonyInterfaceIsTheOldOne(t *testing.T) {
 func TestHiveRunInterface(t *testing.T) {
 	_, wm, ms := hiveRun(t, 7, 0)
 	gm := ms.guiManager
-	if got := gm.ResourceSlots(); !reflect.DeepEqual(got, []string{"biomass", "larvae"}) {
+	if got := gm.ResourceSlots(); !reflect.DeepEqual(got, []string{"biomass", "brood", "cap"}) {
 		t.Errorf("resource slots %v", got)
 	}
 	ms.refreshHUD()
-	if gm.ResourceValue("biomass") <= 0 || gm.ResourceValue("larvae") <= 0 {
-		t.Errorf("biomass %d, larvae %d at the start", gm.ResourceValue("biomass"), gm.ResourceValue("larvae"))
+	if gm.ResourceValue("biomass") <= 0 || gm.ResourceValue("brood") <= 0 || gm.ResourceValue("cap") != 10 {
+		t.Errorf("biomass %d, brood %d, cap %d at the start", gm.ResourceValue("biomass"), gm.ResourceValue("brood"), gm.ResourceValue("cap"))
 	}
 	orders := gm.OrderIDs()
 	if !contains(orders, "convert") || contains(orders, "sleep") {
@@ -186,13 +186,9 @@ func contains(list []string, s string) bool { return containsStr(list, s) }
 // alone keeps ordering.
 func TestTakenOverGroupsSkipTheirRungs(t *testing.T) {
 	_, wm, ms := hiveRun(t, 7, 0)
-	heart := firstOf(ms.level.Entities, ms.level.StaticEntities, "hive_heart")
-	if heart == nil {
-		t.Fatal("no heart")
-	}
-	ms.openStructurePanel(heart)
-	if got := ms.guiManager.StructurePanelShown(); !reflect.DeepEqual(got, []string{"world_toggle", "text", "group_toggles"}) || ms.guiManager.StructurePanelTitle() != "Brood Heart" {
-		t.Fatalf("heart panel %q %v", ms.guiManager.StructurePanelTitle(), got)
+	ms.openWorldPanel() // the take_over order (the heart is gone: hive_rework_plan.md, j)
+	if got := ms.guiManager.StructurePanelShown(); !reflect.DeepEqual(got, []string{"world_toggle", "text", "group_toggles"}) || ms.guiManager.StructurePanelTitle() != "This World" {
+		t.Fatalf("world panel %q %v", ms.guiManager.StructurePanelTitle(), got)
 	}
 	for _, g := range ms.doctrineSettlement().UI().Groups {
 		ms.panelToggle(g.ID, true)
@@ -206,7 +202,7 @@ func TestTakenOverGroupsSkipTheirRungs(t *testing.T) {
 	}
 	stepRun(wm, ms, 1500)
 	for k, v := range dir.Ordered {
-		for _, pre := range []string{"grow:", "build:", "convert:", "research:", "mine:", "haul:"} {
+		for _, pre := range []string{"grow:", "mature:", "build:", "convert:", "research:", "mine:", "haul:"} {
 			if strings.HasPrefix(k, pre) && v > before[k] {
 				t.Errorf("taken over, the director still ordered %s (%d → %d)", k, before[k], v)
 			}
@@ -216,12 +212,12 @@ func TestTakenOverGroupsSkipTheirRungs(t *testing.T) {
 	stepRun(wm, ms, 1500)
 	grew := 0
 	for k, v := range dir.Ordered {
-		if strings.HasPrefix(k, "grow:") {
+		if strings.HasPrefix(k, "mature:") {
 			grew += v - before[k]
 		}
 	}
 	if grew == 0 {
-		t.Error("given breeding back, the director laid no egg")
+		t.Error("given breeding back, the director matured nothing")
 	}
 }
 
@@ -236,7 +232,7 @@ func TestSpirePanelAims(t *testing.T) {
 	}
 	ms.level.AddEntity(spire)
 	ms.openStructurePanel(spire)
-	if got := ms.guiManager.StructurePanelShown(); !reflect.DeepEqual(got, []string{"readiness", "target_list", "action", "action"}) || ms.guiManager.StructurePanelTitle() != "Resin Spire" {
+	if got := ms.guiManager.StructurePanelShown(); !reflect.DeepEqual(got, []string{"readiness", "target_list", "action", "action"}) || ms.guiManager.StructurePanelTitle() != "Seed Spire" {
 		t.Fatalf("spire panel %q %v", ms.guiManager.StructurePanelTitle(), got)
 	}
 	pr := ms.playerPresenceHere()
@@ -288,10 +284,9 @@ func firstOf(a, b []*ecs.Entity, bp string) *ecs.Entity {
 // takes up its rungs again.
 func TestRunThisWorld(t *testing.T) {
 	_, wm, ms := hiveRun(t, 7, 0)
-	heart := firstOf(ms.level.Entities, ms.level.StaticEntities, "hive_heart")
-	ms.openStructurePanel(heart)
+	ms.openWorldPanel()
 	if got := ms.guiManager.StructurePanelShown(); len(got) == 0 || got[0] != "world_toggle" {
-		t.Fatalf("heart panel rows %v", got)
+		t.Fatalf("world panel rows %v", got)
 	}
 	d := campaign.PlayerDoctrine(ms.campaign)
 	for _, p := range d.Settlement.Director.Priorities {
