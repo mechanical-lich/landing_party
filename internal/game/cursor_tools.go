@@ -59,6 +59,13 @@ func (s *MainState) SetContext(title, body, bp string) {
 	s.contextTitle, s.contextBody = title, body
 	s.guiManager.SetDefaultContext(title, body, bp)
 }
+
+// SetContextEntity is SetContext with the icon drawn from the entity itself,
+// so a colonist shows in their own look.
+func (s *MainState) SetContextEntity(title, body string, e *ecs.Entity) {
+	s.contextTitle, s.contextBody = title, body
+	s.guiManager.SetDefaultContextEntity(title, body, e)
+}
 func (s *MainState) OpenColonistModal(c *ecs.Entity) { s.openColonistModal(c) }
 func (s *MainState) TileWalkable(x, y, z int) bool   { return s.tileWalkable(x, y, z) }
 

@@ -7,9 +7,9 @@
             "B": 255,
             "Bounces": true,
             "BounceAxis": "y",
-            "Resource": "fantasy_entities",
-            "SpriteX": 144,
-            "SpriteY": 432
+            "Resource": "critters",
+            "SpriteX": 0,
+            "SpriteY": 0
         },
         "Description": {
             "Name": "Ancient Worm",
@@ -60,9 +60,9 @@
             "B": 255,
             "Bounces": true,
             "BounceAxis": "y",
-            "Resource": "fantasy_entities",
-            "SpriteX": 168,
-            "SpriteY": 288
+            "Resource": "critters",
+            "SpriteX": 32,
+            "SpriteY": 0
         },
         "Description": {
             "Name": "Critter",
@@ -102,9 +102,9 @@
             "B": 255,
             "Bounces": true,
             "BounceAxis": "y",
-            "Resource": "fantasy_entities",
-            "SpriteX": 168,
-            "SpriteY": 432
+            "Resource": "critters",
+            "SpriteX": 64,
+            "SpriteY": 0
         },
         "Description": {
             "Name": "Worm",

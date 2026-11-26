@@ -1,6 +1,9 @@
 package components
 
 import (
+	"sort"
+
+	"github.com/mechanical-lich/landing_party/internal/paperdoll"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
 	"github.com/mechanical-lich/mlge/ecs"
 )
@@ -20,7 +23,23 @@ type EquipmentAppearanceComponent struct {
 	DefaultArmorRow     int
 	WeaponColumns       map[string]int
 	ArmorRows           []ArmorRowConfig
+
+	// Layers draws the entity from stacked pieces (see ResolveLook) instead
+	// of one cell picked by ResolveSprite, when the layer sheets' manifest
+	// is available. Build, Body and Hair name the bare person, and Outfit
+	// the clothes that show where no armour is worn; each is a name from
+	// the manifest, or Random to be rolled when the entity is made (see
+	// RollLook).
+	Layers bool
+	Build  string
+	Body   string
+	Hair   string
+	Outfit string
 }
+
+// Random in a blueprint's Build, Body, Hair or Outfit asks for one rolled
+// from the manifest when the entity is made.
+const Random = "*"
 
 func (e *EquipmentAppearanceComponent) GetType() ecs.ComponentType { return EquipmentAppearance }
 
@@ -90,4 +109,94 @@ func (e *EquipmentAppearanceComponent) ResolveSprite(entity *ecs.Entity, bounce 
 	}
 	spriteY = e.BlockOriginY + row*size
 	return
+}
+
+// RollLook replaces each Random among Build, Body, Hair and Outfit with a
+// name picked from the manifest by intn (rand.Intn). Without a manifest it
+// leaves them as they are.
+func (e *EquipmentAppearanceComponent) RollLook(intn func(int) int) {
+	m := paperdoll.Get()
+	if !e.Layers || m == nil {
+		return
+	}
+	roll := func(field *string, names []string) {
+		if *field == Random && len(names) > 0 {
+			*field = names[intn(len(names))]
+		}
+	}
+	roll(&e.Build, sortedKeys(m.Builds))
+	roll(&e.Body, sortedKeys(m.Bodies))
+	roll(&e.Hair, sortedKeys(m.Hair))
+	roll(&e.Outfit, sortedKeys(m.Outfits))
+}
+
+// SampleLook is the look of a fresh entity made from this component, for a
+// picture of the kind rather than of one entity (a blueprint's icon): each
+// Random is the first name in the manifest, and nothing is equipped. ok is
+// false when the entity is not layered or the manifest is missing.
+func (e *EquipmentAppearanceComponent) SampleLook() (look paperdoll.Look, ok bool) {
+	c := *e
+	c.RollLook(func(int) int { return 0 })
+	return c.ResolveLook(&ecs.Entity{})
+}
+
+// sortedKeys returns a map's keys in order, so a seeded roll repeats.
+func sortedKeys[V any](table map[string]V) []string {
+	keys := make([]string, 0, len(table))
+	for k := range table {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	return keys
+}
+
+// ResolveLook returns the pieces the entity is drawn from: the person and
+// their outfit, each equipped armour item as the set its tags name, an
+// equipped back item likewise, and the first held weapon by its blueprint
+// or, failing that, its Display. ok is false when the entity is not layered
+// or the manifest is missing; draw it with ResolveSprite then.
+func (e *EquipmentAppearanceComponent) ResolveLook(entity *ecs.Entity) (look paperdoll.Look, ok bool) {
+	m := paperdoll.Get()
+	if !e.Layers || m == nil {
+		return look, false
+	}
+	look = paperdoll.Look{Build: e.Build, Body: e.Body, Hair: e.Hair}.Wear(m.Outfits[e.Outfit])
+	if !entity.HasComponent(rlcomponents.Inventory) {
+		return look, true
+	}
+	inv := entity.GetComponent(rlcomponents.Inventory).(*rlcomponents.InventoryComponent)
+
+	// tagIn finds what an armour item shows as: the first of its tags that
+	// names an entry in table.
+	tagIn := func(item *ecs.Entity, table map[string]int) string {
+		if item == nil || !item.HasComponent(rlcomponents.Armor) {
+			return ""
+		}
+		for _, tag := range item.GetComponent(rlcomponents.Armor).(*rlcomponents.ArmorComponent).Tags {
+			if _, found := table[tag]; found {
+				return tag
+			}
+		}
+		return ""
+	}
+	look.Head = tagIn(inv.Head, m.Armour)
+	look.Torso = tagIn(inv.Torso, m.Armour)
+	look.Legs = tagIn(inv.Legs, m.Armour)
+	look.Feet = tagIn(inv.Feet, m.Armour)
+	look.Back = tagIn(inv.Back, m.Backs)
+
+	for _, hand := range []*ecs.Entity{inv.RightHand, inv.LeftHand} {
+		if hand == nil || !hand.HasComponent(rlcomponents.Weapon) {
+			continue
+		}
+		if _, found := m.Weapons[hand.Blueprint]; found {
+			look.Weapon = hand.Blueprint
+		} else if d := hand.GetComponent(rlcomponents.Weapon).(*rlcomponents.WeaponComponent).Display; d != "" {
+			if _, found := m.Weapons[d]; found {
+				look.Weapon = d
+			}
+		}
+		break
+	}
+	return look, true
 }

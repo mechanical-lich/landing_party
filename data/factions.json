@@ -129,7 +129,7 @@
         { "id": "hive_spitter_acid_2", "cost": 140 }
       ],
       "aggression": 8,
-      "_types": "Unit types (hive_plan.md): the colour block is the type, applied at spawn by the factory (factory.ApplyType): sprite_dx on body and egg, the adult's absolute stats, role and tasks on a worker, skills and kit, the egg's hatch_turns, and seen_name as the body's name until the morph link is known (name after; B+). A type with unlock is raised only once that research is known; its share of a stage's mix goes to its morph's morph_fallback. tech_aliases map an old save's tier techs to the entries that replaced them.",
+      "_types": "Unit types (hive_plan.md): sprite_dx picks the type's block of life-stage sprites (all 0 for now: every type draws the same creatures until each has art of its own), applied at spawn by the factory (factory.ApplyType) to body and egg, the adult's absolute stats, role and tasks on a worker, skills and kit, the egg's hatch_turns, and seen_name as the body's name until the morph link is known (name after; B+). A type with unlock is raised only once that research is known; its share of a stage's mix goes to its morph's morph_fallback. tech_aliases map an old save's tier techs to the entries that replaced them.",
       "types": {
         "drone":    { "morph": "crawler", "sprite_dx": 0,   "name": "Drone",    "seen_name": "Xeno",
                       "cost": 2, "hatch_turns": 20, "health": 14, "str": 8,  "dex": 12, "ac": 6,  "attack": "1d4", "initiative": 10,
@@ -137,19 +137,19 @@
         "scout":    { "morph": "flier",   "sprite_dx": 0,   "name": "Scout",    "seen_name": "Troid",
                       "cost": 2, "hatch_turns": 16, "health": 10, "str": 6,  "dex": 18, "ac": 8,  "attack": "1d4", "initiative": 6,
                       "role": "scout", "tasks": [] },
-        "warrior":  { "morph": "crawler", "sprite_dx": 144, "name": "Warrior",  "seen_name": "Red Xeno",
+        "warrior":  { "morph": "crawler", "sprite_dx": 0,   "name": "Warrior",  "seen_name": "Red Xeno",
                       "unlock": "hive_warrior_brood", "cost": 4, "hatch_turns": 24,
                       "health": 32, "str": 16, "dex": 12, "ac": 12, "attack": "2d6", "initiative": 12,
                       "role": "guard", "tasks": ["attack"] },
-        "hunter":   { "morph": "flier",   "sprite_dx": 144, "name": "Hunter",   "seen_name": "Orange Troid",
+        "hunter":   { "morph": "flier",   "sprite_dx": 0,   "name": "Hunter",   "seen_name": "Orange Troid",
                       "unlock": "hive_hunter_brood", "cost": 5, "hatch_turns": 24,
                       "health": 24, "str": 14, "dex": 16, "ac": 10, "attack": "1d8", "initiative": 8,
                       "role": "hunter", "tasks": ["attack"] },
-        "burrower": { "morph": "crawler", "sprite_dx": 288, "name": "Burrower", "seen_name": "Purple Xeno",
+        "burrower": { "morph": "crawler", "sprite_dx": 0,   "name": "Burrower", "seen_name": "Purple Xeno",
                       "unlock": "hive_burrower_brood", "cost": 5, "hatch_turns": 30,
                       "health": 24, "str": 14, "dex": 10, "ac": 14, "attack": "1d8", "initiative": 14,
                       "role": "digger", "tasks": ["mine", "dig", "haul", "attack"] },
-        "spitter":  { "morph": "flier",   "sprite_dx": 288, "name": "Spitter",  "seen_name": "Green Troid",
+        "spitter":  { "morph": "flier",   "sprite_dx": 0,   "name": "Spitter",  "seen_name": "Green Troid",
                       "unlock": "hive_spitter_brood", "cost": 6, "hatch_turns": 30,
                       "health": 18, "str": 10, "dex": 14, "ac": 8,  "attack": "1d4", "initiative": 10,
                       "equip": ["spit_gland"], "role": "spitter", "tasks": ["attack"] }
@@ -509,7 +509,7 @@
       "economy_types": ["wire_placer", "relay_drone"],
       "tiers": [
         { "id": "steel" },
-        { "id": "bronze", "sprite_dy": 24, "health": 1.5, "str": 1.25 }
+        { "id": "bronze", "sprite_dy": 96, "health": 1.5, "str": 1.25 }
       ],
       "stages": [
         { "pop": 0, "name": "node", "stamp": "autonz_node", "w": 9, "h": 9,
@@ -769,7 +769,7 @@
           "refine_fuel", "medkit", "sleeping_bag", "protein_press",
           "knife", "stun_baton", "laser_pistol", "pistol_shield", "flag_rifle_red", "flag_rifle_blue",
           "rifle", "shotgun", "plasma_cutter", "energy_sword", "autorifle", "flamethrower", "laser_sword", "rocket_launcher",
-          "enviro_helmet", "enviro_suit", "enviro_boots",
+          "enviro_helmet", "enviro_suit", "enviro_legs", "enviro_boots",
           "scout_head", "scout_torso", "scout_legs", "scout_feet",
           "marine_head", "marine_torso", "marine_legs", "marine_feet",
           "tactical_head", "tactical_torso", "tactical_legs", "tactical_feet",

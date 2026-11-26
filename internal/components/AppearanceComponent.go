@@ -18,3 +18,20 @@ type AppearanceComponent struct {
 }
 
 func (a *AppearanceComponent) GetType() ecs.ComponentType { return Appearance }
+
+// Size is the sprite's width and height on its sheet: SpriteWidth and
+// SpriteHeight where set, else SpriteSize, else tile (the configured sprite
+// size).
+func (a *AppearanceComponent) Size(tile int) (w, h int) {
+	w, h = tile, tile
+	if a.SpriteSize > 0 {
+		w, h = a.SpriteSize, a.SpriteSize
+	}
+	if a.SpriteWidth > 0 {
+		w = a.SpriteWidth
+	}
+	if a.SpriteHeight > 0 {
+		h = a.SpriteHeight
+	}
+	return w, h
+}

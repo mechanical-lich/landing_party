@@ -10,6 +10,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/campaign"
 	"github.com/mechanical-lich/landing_party/internal/config"
 	"github.com/mechanical-lich/landing_party/internal/factory"
+	"github.com/mechanical-lich/landing_party/internal/gui"
 	"github.com/mechanical-lich/landing_party/internal/storage"
 	"github.com/mechanical-lich/landing_party/internal/tutorial"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
@@ -500,17 +501,8 @@ func (p *encyclopediaPanel) Draw(screen *ebiten.Image) {
 	desc := p.lookupDescription(bp)
 
 	const portraitPx = 72
-	if ac := factory.GetAppearance(bp); ac != nil && ac.Resource != "" {
-		size := ac.SpriteSize
-		if size <= 0 {
-			size = 24
-		}
-		scale := float64(portraitPx) / float64(size)
-		icon := minui.NewIconWithScale(ac.Resource, ac.SpriteX, ac.SpriteY, size, size, scale)
-		if ac.R != 0 || ac.G != 0 || ac.B != 0 {
-			icon.Tint = color.RGBA{R: ac.R, G: ac.G, B: ac.B, A: 255}
-		}
-		icon.Draw(screen, detailX, detailY-4)
+	if icon := gui.BlueprintPortrait(bp, portraitPx); icon != nil {
+		icon.Draw(screen, detailX+(portraitPx-icon.ScaledWidth())/2, detailY-4)
 	}
 
 	titleX := detailX + portraitPx + 16

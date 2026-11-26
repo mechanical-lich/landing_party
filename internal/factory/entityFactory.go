@@ -2,6 +2,7 @@ package factory
 
 import (
 	"fmt"
+	"math/rand"
 
 	"github.com/mechanical-lich/landing_party/internal/components"
 	"github.com/mechanical-lich/landing_party/internal/lore"
@@ -67,6 +68,14 @@ func Create(name string, x, y, z int) (*ecs.Entity, error) {
 	if err != nil {
 		return nil, err
 	}
+	// "*" in a layered look's build, body, hair or outfit is a request to
+	// roll one, like a name. It is rolled here, after the callback, not in
+	// it: the callback visits the components in map order, which changes
+	// from run to run, and the name and the look draw from the same random
+	// numbers, so rolling both there would make a seeded run unrepeatable.
+	if entity.HasComponent(components.EquipmentAppearance) {
+		entity.GetComponent(components.EquipmentAppearance).(*components.EquipmentAppearanceComponent).RollLook(rand.Intn)
+	}
 
 	pc := &rlcomponents.PositionComponent{}
 	pc.SetPosition(x, y, z)
@@ -92,6 +101,17 @@ func GetAppearance(name string) *components.AppearanceComponent {
 		return nil
 	}
 	return entity.GetComponent(components.Appearance).(*components.AppearanceComponent)
+}
+
+// GetEquipmentAppearance returns the blueprint's raw
+// EquipmentAppearanceComponent, without the Create callback (so a "*" in it
+// is not rolled). Nil when the blueprint has none.
+func GetEquipmentAppearance(name string) *components.EquipmentAppearanceComponent {
+	entity, err := jsonFactory.Create(name)
+	if err != nil || !entity.HasComponent(components.EquipmentAppearance) {
+		return nil
+	}
+	return entity.GetComponent(components.EquipmentAppearance).(*components.EquipmentAppearanceComponent)
 }
 
 // GetDescription returns the blueprint's raw DescriptionComponent without

@@ -4,9 +4,9 @@
             "R": 200,
             "G": 240,
             "B": 255,
-            "Resource": "scifi_world",
-            "SpriteX": 336,
-            "SpriteY": 552
+            "Resource": "props",
+            "SpriteX": 80,
+            "SpriteY": 0
         },
         "Choppable": {
             "Health": 3
@@ -37,9 +37,9 @@
             "R": 200,
             "G": 240,
             "B": 255,
-            "Resource": "fantasy_world",
-            "SpriteX": 1080,
-            "SpriteY": 48
+            "Resource": "props",
+            "SpriteX": 112,
+            "SpriteY": 0
         },
         "Choppable": {
             "Health": 3

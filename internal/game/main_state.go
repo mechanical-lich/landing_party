@@ -394,7 +394,7 @@ func newMainStateBase(cfg SettlementConfig) (*MainState, error) {
 									X: pc.GetX(), Y: pc.GetY(), Z: pc.GetZ(),
 									Action:  task_requests.RetrieveAction,
 									Data:    task_requests.RetrieveRequest{Item: dropEntity},
-									Created: time.Now(),
+									Created: task.Now(),
 								})
 							}
 						}
@@ -2342,7 +2342,7 @@ func (s *MainState) updateDefaultContext(tX, tY int) {
 			if entity.HasComponent(rlcomponents.Description) {
 				name = entity.GetComponent(rlcomponents.Description).(*rlcomponents.DescriptionComponent).Name
 			}
-			s.SetContext("Attack: "+name, "Order "+s.unitsWord()+" to attack this target.", entity.Blueprint)
+			s.SetContextEntity("Attack: "+name, "Order "+s.unitsWord()+" to attack this target.", entity)
 			return
 		}
 		if entity.HasComponent(components.Choppable) {
@@ -2374,7 +2374,7 @@ func (s *MainState) updateDefaultContext(tX, tY int) {
 			if entity.HasComponent(rlcomponents.Description) {
 				name = entity.GetComponent(rlcomponents.Description).(*rlcomponents.DescriptionComponent).Name
 			}
-			s.SetContext("Inspect: "+name, "View equipment, inventory, and task filters.", entity.Blueprint)
+			s.SetContextEntity("Inspect: "+name, "View equipment, inventory, and task filters.", entity)
 			return
 		}
 	}
@@ -2530,11 +2530,8 @@ func (s *MainState) refreshCraftQueue() {
 		var sprite *ebiten.Image
 		if ac := factory.GetAppearance(recipe.Output); ac != nil {
 			if tex := resource.Textures[ac.Resource]; tex != nil {
-				size := ac.SpriteSize
-				if size <= 0 {
-					size = 24
-				}
-				sprite = tex.SubImage(image.Rect(ac.SpriteX, ac.SpriteY, ac.SpriteX+size, ac.SpriteY+size)).(*ebiten.Image)
+				w, h := ac.Size(s.camera.SpriteW)
+				sprite = tex.SubImage(image.Rect(ac.SpriteX, ac.SpriteY, ac.SpriteX+w, ac.SpriteY+h)).(*ebiten.Image)
 			}
 		}
 		delivered, required := workerai.TaskDeliveryTotals(t)
@@ -3078,6 +3075,6 @@ func (s *MainState) observerContext(tX, tY int) {
 	case e.HasComponent(components.Datapad):
 		s.SetContext("Read: "+entityDisplayLabel(e), "Click to read it.", e.Blueprint)
 	default:
-		s.SetContext("Inspect: "+entityDisplayLabel(e), "Click to see its stats and inventory.", e.Blueprint)
+		s.SetContextEntity("Inspect: "+entityDisplayLabel(e), "Click to see its stats and inventory.", e)
 	}
 }

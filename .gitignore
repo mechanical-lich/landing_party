@@ -20,3 +20,4 @@ cmd/*/game
 cmd/*/tile-editor
 cmd/*/structure-viewer
 cmd/*/entity-editor
+art/gear_layers/extracted/

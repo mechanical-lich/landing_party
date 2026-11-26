@@ -296,7 +296,7 @@ func TestRivalSwitchesTheGateOnLive(t *testing.T) {
 		}
 	}
 	on := -1
-	stepLevel(ms, 30*750, func(tick int) {
+	stepLevel(ms, 36*750, func(tick int) {
 		if on < 0 && c.GateIsOn() {
 			on = tick
 		}

@@ -4,9 +4,9 @@
             "R": 255,
             "G": 255,
             "B": 255,
-            "Resource": "scifi_items",
-            "SpriteX": 176,
-            "SpriteY": 64,
+            "Resource": "items",
+            "SpriteX": 144,
+            "SpriteY": 16,
             "SpriteSize": 16
         },
         "Description": {
@@ -25,9 +25,9 @@
             "R": 200,
             "G": 150,
             "B": 60,
-            "Resource": "scifi_items",
-            "SpriteX": 208,
-            "SpriteY": 64,
+            "Resource": "items",
+            "SpriteX": 160,
+            "SpriteY": 16,
             "SpriteSize": 16
         },
         "Description": {
@@ -46,9 +46,9 @@
             "R": 255,
             "G": 255,
             "B": 255,
-            "Resource": "scifi_items",
-            "SpriteX": 128,
-            "SpriteY": 64,
+            "Resource": "items",
+            "SpriteX": 176,
+            "SpriteY": 16,
             "SpriteSize": 16
         },
         "Description": {
@@ -68,9 +68,9 @@
             "R": 120,
             "G": 90,
             "B": 200,
-            "Resource": "scifi_items",
-            "SpriteX": 144,
-            "SpriteY": 64,
+            "Resource": "items",
+            "SpriteX": 192,
+            "SpriteY": 16,
             "SpriteSize": 16
         },
         "Description": {
@@ -88,9 +88,9 @@
             "R": 100,
             "G": 200,
             "B": 240,
-            "Resource": "scifi_items",
-            "SpriteX": 176,
-            "SpriteY": 0,
+            "Resource": "items",
+            "SpriteX": 208,
+            "SpriteY": 16,
             "SpriteSize": 16
         },
         "Description": {

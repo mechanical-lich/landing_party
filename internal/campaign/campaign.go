@@ -17,8 +17,10 @@ import (
 // Version 3 added enemy faction presences, version 4 moved the player's known
 // techs onto the player's own presence (Player). Version 5 is the
 // pregenerated galaxy (Galaxy): every older save was charted as it went and
-// is refused (MigrateCampaign).
-const CampaignVersion = 5
+// is refused (MigrateCampaign). Version 6 is the move from 24px to 32px
+// tiles: level saves hold each entity's sprite coordinates in pixels, so an
+// older save would draw the wrong sprites, and is refused.
+const CampaignVersion = 6
 
 type Campaign struct {
 	// Version is the save-schema version (see CampaignVersion).

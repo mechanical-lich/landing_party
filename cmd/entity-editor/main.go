@@ -2,10 +2,11 @@ package main
 
 import (
 	"encoding/json"
+	"flag"
 	"fmt"
 	"image"
 	"image/color"
-	_ "image/png"
+	"image/png"
 	"log"
 	"math"
 	"os"
@@ -22,7 +23,7 @@ import (
 const (
 	screenW    = 1400
 	screenH    = 900
-	tileSize   = 24
+	tileSize   = 32
 	zoom       = 2
 	panelList  = 260
 	panelProps = 300
@@ -41,6 +42,53 @@ type Appearance struct {
 	SpriteX    int    `json:"SpriteX"`
 	SpriteY    int    `json:"SpriteY"`
 	SpriteSize int    `json:"SpriteSize,omitempty"`
+	// SpriteWidth and SpriteHeight are a sprite that is not one square
+	// cell: a 32x48 creature standing on its tile.
+	SpriteWidth  int `json:"SpriteWidth,omitempty"`
+	SpriteHeight int `json:"SpriteHeight,omitempty"`
+}
+
+// size is the sprite's width and height on its sheet: SpriteWidth and
+// SpriteHeight where set, else SpriteSize, else the sheet's square cell.
+func (a *Appearance) size() (w, h int) {
+	w = spriteSize(a.Resource)
+	if a.SpriteSize > 0 {
+		w = a.SpriteSize
+	}
+	h = w
+	if a.SpriteWidth > 0 {
+		w = a.SpriteWidth
+	}
+	if a.SpriteHeight > 0 {
+		h = a.SpriteHeight
+	}
+	return w, h
+}
+
+// setSize gives the appearance a sprite size of w by h: SpriteSize for a
+// square that is not a tile (16px items), SpriteWidth and SpriteHeight for
+// anything else that is not a tile.
+func (a *Appearance) setSize(w, h int) {
+	a.SpriteSize, a.SpriteWidth, a.SpriteHeight = 0, 0, 0
+	switch {
+	case w == h && w == tileSize:
+	case w == h:
+		a.SpriteSize = w
+	default:
+		a.SpriteWidth, a.SpriteHeight = w, h
+	}
+}
+
+// fit is the size w by h drawn as large as fits a box of bw by bh, keeping
+// its proportions, and where it goes in the box (centred across, at the
+// bottom, as it stands on a tile).
+func fit(w, h, bw, bh int) (dx, dy, dw, dh int) {
+	if w <= 0 || h <= 0 {
+		return 0, 0, bw, bh
+	}
+	scale := min(float64(bw)/float64(w), float64(bh)/float64(h))
+	dw, dh = int(float64(w)*scale), int(float64(h)*scale)
+	return (bw - dw) / 2, bh - dh, dw, dh
 }
 
 type EquipmentAppearanceData struct {
@@ -80,6 +128,7 @@ type ArmorData struct {
 }
 
 var itemSheets = map[string]int{
+	"items":         16,
 	"scifi_items":   16,
 	"fantasy_items": 16,
 }
@@ -190,6 +239,11 @@ func repoRelPath(abs string) string {
 // ── Editor ────────────────────────────────────────────────────────────────────
 
 type Editor struct {
+	// shot is a file to write one frame to and then exit (-shot); shotDone
+	// is set once it is written.
+	shot     string
+	shotDone bool
+
 	blueprints map[string]Blueprint
 	bpPath     string
 	assetsPath string
@@ -720,15 +774,34 @@ func (e *Editor) currentSheet() *ebiten.Image {
 	return e.sheets[e.sheetKeys[e.activeSheet]]
 }
 
-func (e *Editor) currentSpriteSize() int {
+// currentSpriteSize is the width and height of the selected blueprint's
+// sprite: its block's square cell for an equipment appearance.
+func (e *Editor) currentSpriteSize() (w, h int) {
 	if eac := e.getEquipmentAppearance(); eac != nil && eac.SpriteSize > 0 {
-		return eac.SpriteSize
+		return eac.SpriteSize, eac.SpriteSize
 	}
-	ap := e.getAppearance()
-	if ap != nil {
-		return spriteSize(ap.Resource)
+	if ap := e.getAppearance(); ap != nil {
+		return ap.size()
 	}
-	return tileSize
+	return tileSize, tileSize
+}
+
+// sheetCell is the size of a sprite on a sheet, as the blueprints already
+// on it draw them (the first in name order), else the sheet's square cell:
+// so picking on the hive's 32x48 sheet takes 32x48 sprites.
+func (e *Editor) sheetCell(resource string) (w, h int) {
+	names := make([]string, 0, len(e.blueprints))
+	for name := range e.blueprints {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	for _, name := range names {
+		if ap := e.blueprintAppearance(name); ap != nil && ap.Resource == resource {
+			return ap.size()
+		}
+	}
+	s := spriteSize(resource)
+	return s, s
 }
 
 func (e *Editor) currentResource() string {
@@ -1034,6 +1107,15 @@ func (e *Editor) sheetPanelW() int { return screenW - panelList - panelProps }
 // ── Update ────────────────────────────────────────────────────────────────────
 
 func (e *Editor) Update() error {
+	if e.shot != "" {
+		// A shot ignores the mouse and keys; it waits for the frame to be
+		// written, then ends.
+		e.tick++
+		if e.shotDone {
+			return ebiten.Termination
+		}
+		return nil
+	}
 	e.tick++
 	if e.tick%30 == 0 {
 		e.bounce = !e.bounce
@@ -1203,9 +1285,9 @@ func (e *Editor) Update() error {
 				}
 			}
 
-			ss := e.currentSpriteSize()
-			e.hoverSX = ((mx - spx + e.sheetScrollX) / (ss * zoom)) * ss
-			e.hoverSY = ((my - sheetAreaY + e.sheetScrollY) / (ss * zoom)) * ss
+			cw, ch := e.currentSpriteSize()
+			e.hoverSX = ((mx - spx + e.sheetScrollX) / (cw * zoom)) * cw
+			e.hoverSY = ((my - sheetAreaY + e.sheetScrollY) / (ch * zoom)) * ch
 			e.hoverValid = true
 
 			if inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) {
@@ -1226,10 +1308,7 @@ func (e *Editor) Update() error {
 					}
 					ap.SpriteX = e.hoverSX
 					ap.SpriteY = e.hoverSY
-					ap.SpriteSize = 0
-					if s, ok := itemSheets[ap.Resource]; ok {
-						ap.SpriteSize = s
-					}
+					ap.setSize(e.sheetCell(ap.Resource))
 					e.setAppearance(*ap)
 				}
 			}
@@ -1250,10 +1329,7 @@ func (e *Editor) Update() error {
 						e.setEquipmentAppearance(*eac)
 					} else if ap := e.getAppearance(); ap != nil {
 						ap.Resource = k
-						ap.SpriteSize = 0
-						if s, ok := itemSheets[k]; ok {
-							ap.SpriteSize = s
-						}
+						ap.setSize(e.sheetCell(k))
 						e.setAppearance(*ap)
 					}
 					e.sheetScrollX = 0
@@ -1564,6 +1640,40 @@ func (e *Editor) Draw(screen *ebiten.Image) {
 	e.drawPropsPanel(screen)
 	e.drawOverlay(screen)
 	e.gui.Draw(screen) // file/script pickers render on top of overlays
+	if e.shot != "" && !e.shotDone && e.tick > 2 {
+		if err := writeFrame(screen, e.shot); err != nil {
+			log.Fatal(err)
+		}
+		e.shotDone = true
+	}
+}
+
+// writeFrame writes the screen to a PNG file.
+func writeFrame(screen *ebiten.Image, path string) error {
+	b := screen.Bounds()
+	img := image.NewRGBA(b)
+	screen.ReadPixels(img.Pix)
+	f, err := os.Create(path)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	return png.Encode(f, img)
+}
+
+// selectBlueprint selects a blueprint and scrolls the sheet to its sprite,
+// as clicking it in the list does.
+func (e *Editor) selectBlueprint(name string) {
+	e.selectedBP = name
+	e.sheetScrollX, e.sheetScrollY = 0, 0
+	if eac := e.getEquipmentAppearance(); eac != nil {
+		e.sheetScrollX = eac.BlockOriginX*zoom - e.sheetPanelW()/2 + tileSize*zoom/2
+		e.sheetScrollY = eac.BlockOriginY*zoom - (screenH-sheetAreaY)/2 + tileSize*zoom/2
+	} else if ap := e.getAppearance(); ap != nil {
+		e.sheetScrollX = ap.SpriteX*zoom - e.sheetPanelW()/2 + tileSize*zoom/2
+		e.sheetScrollY = ap.SpriteY*zoom - (screenH-sheetAreaY)/2 + tileSize*zoom/2
+	}
+	e.sheetScrollX, e.sheetScrollY = max(e.sheetScrollX, 0), max(e.sheetScrollY, 0)
 }
 
 const listTop = 54
@@ -1613,14 +1723,16 @@ func (e *Editor) drawList(screen *ebiten.Image) {
 		drawn := false
 		if eac := e.blueprintEAC(name); eac != nil && eac.Resource != "" {
 			if sheet, ok := e.sheets[eac.Resource]; ok {
-				e.drawSpriteSized(screen, sheet, eac.BlockOriginX, eac.BlockOriginY, eac.SpriteSize, 2, y, 20, 20, 255, 255, 255)
+				e.drawSpriteSized(screen, sheet, eac.BlockOriginX, eac.BlockOriginY, eac.SpriteSize, eac.SpriteSize, 2, y, 20, 20, 255, 255, 255)
 				drawn = true
 			}
 		}
 		if !drawn {
 			if ap := e.blueprintAppearance(name); ap != nil {
 				if sheet, ok := e.sheets[ap.Resource]; ok {
-					e.drawSpriteTinted(screen, sheet, ap.SpriteX, ap.SpriteY, 2, y, 20, 20, ap.R, ap.G, ap.B)
+					aw, ah := ap.size()
+					ox, oy, dw, dh := fit(aw, ah, 20, 20)
+					e.drawSpriteSized(screen, sheet, ap.SpriteX, ap.SpriteY, aw, ah, 2+ox, y+oy, dw, dh, ap.R, ap.G, ap.B)
 				}
 			}
 		}
@@ -1681,8 +1793,9 @@ func (e *Editor) drawSheetPanel(screen *ebiten.Image) {
 	e.op.GeoM.Translate(float64(spx-e.sheetScrollX), float64(sheetAreaY-e.sheetScrollY))
 	subScreen.DrawImage(sheet, e.op)
 
-	ss := e.currentSpriteSize()
-	cellPx := ss * zoom
+	cw, ch := e.currentSpriteSize()
+	ss := cw // an equipment block's cells are square
+	cellPx, cellPy := cw*zoom, ch*zoom
 	gridCol := color.RGBA{60, 60, 80, 150}
 	for gx := 0; gx*cellPx < spw+e.sheetScrollX; gx++ {
 		px := spx + gx*cellPx - e.sheetScrollX
@@ -1690,8 +1803,8 @@ func (e *Editor) drawSheetPanel(screen *ebiten.Image) {
 			drawRect(screen, px, sheetAreaY, 1, areaH, gridCol)
 		}
 	}
-	for gy := 0; gy*cellPx < areaH+e.sheetScrollY; gy++ {
-		py := sheetAreaY + gy*cellPx - e.sheetScrollY
+	for gy := 0; gy*cellPy < areaH+e.sheetScrollY; gy++ {
+		py := sheetAreaY + gy*cellPy - e.sheetScrollY
 		if py >= sheetAreaY && py < screenH {
 			drawRect(screen, spx, py, spw, 1, gridCol)
 		}
@@ -1733,16 +1846,15 @@ func (e *Editor) drawSheetPanel(screen *ebiten.Image) {
 		if _, ok := e.sheets[ap.Resource]; ok {
 			hx := spx + ap.SpriteX*zoom - e.sheetScrollX
 			hy := sheetAreaY + ap.SpriteY*zoom - e.sheetScrollY
-			hw := spriteSize(ap.Resource) * zoom
-			drawOutlineRect(screen, hx, hy, hw, hw, color.RGBA{80, 220, 255, 220})
+			aw, ah := ap.size()
+			drawOutlineRect(screen, hx, hy, aw*zoom, ah*zoom, color.RGBA{80, 220, 255, 220})
 		}
 	}
 
 	if e.hoverValid {
 		hx := spx + e.hoverSX*zoom - e.sheetScrollX
 		hy := sheetAreaY + e.hoverSY*zoom - e.sheetScrollY
-		hw := cellPx
-		drawOutlineRect(screen, hx, hy, hw, hw, color.RGBA{255, 220, 60, 200})
+		drawOutlineRect(screen, hx, hy, cellPx, cellPy, color.RGBA{255, 220, 60, 200})
 		mlge_text.Draw(screen, fmt.Sprintf("(%d, %d)", e.hoverSX, e.hoverSY), 10, hx, hy-14, color.RGBA{255, 220, 60, 255})
 	}
 
@@ -1801,38 +1913,36 @@ func (e *Editor) drawPropsPanel(screen *ebiten.Image) {
 
 	sheet := e.currentSheet()
 	if sheet != nil {
-		drawRect(screen, px1-2, py-2, previewSize+4, previewSize+4, color.RGBA{40, 44, 58, 255})
-		e.drawSpriteTinted(screen, sheet, ap.SpriteX, ap.SpriteY, px1, py, previewSize, previewSize, ap.R, ap.G, ap.B)
-		mlge_text.Draw(screen, "frame 1", 15, px1, py+previewSize+2, color.RGBA{120, 140, 160, 255})
-
+		aw, ah := ap.size()
+		// The second walk frame is beside the first (or below it).
+		frame2 := func(x, y int) (int, int) {
+			if ap.BounceAxis == "y" {
+				return x, y + ah
+			}
+			return x + aw, y
+		}
+		preview := func(x, sx, sy int, bg color.RGBA, label string, labelCol color.RGBA) {
+			drawRect(screen, x-2, py-2, previewSize+4, previewSize+4, bg)
+			ox, oy, dw, dh := fit(aw, ah, previewSize, previewSize)
+			e.drawSpriteSized(screen, sheet, sx, sy, aw, ah, x+ox, py+oy, dw, dh, ap.R, ap.G, ap.B)
+			mlge_text.Draw(screen, label, 15, x, py+previewSize+2, labelCol)
+		}
+		preview(px1, ap.SpriteX, ap.SpriteY, color.RGBA{40, 44, 58, 255}, "frame 1", color.RGBA{120, 140, 160, 255})
 		bsx, bsy := ap.SpriteX, ap.SpriteY
 		if ap.Bounces {
-			if ap.BounceAxis == "y" {
-				bsy += tileSize
-			} else {
-				bsx += tileSize
-			}
+			bsx, bsy = frame2(bsx, bsy)
 		}
-		drawRect(screen, px2-2, py-2, previewSize+4, previewSize+4, color.RGBA{40, 44, 58, 255})
-		e.drawSpriteTinted(screen, sheet, bsx, bsy, px2, py, previewSize, previewSize, ap.R, ap.G, ap.B)
-		mlge_text.Draw(screen, "frame 2", 15, px2, py+previewSize+2, color.RGBA{120, 140, 160, 255})
-
-		pxa := px2 + previewSize + 16
-		drawRect(screen, pxa-2, py-2, previewSize+4, previewSize+4, color.RGBA{50, 54, 70, 255})
+		preview(px2, bsx, bsy, color.RGBA{40, 44, 58, 255}, "frame 2", color.RGBA{120, 140, 160, 255})
 		animSX, animSY := ap.SpriteX, ap.SpriteY
 		if ap.Bounces && e.bounce {
-			if ap.BounceAxis == "y" {
-				animSY += tileSize
-			} else {
-				animSX += tileSize
-			}
+			animSX, animSY = frame2(animSX, animSY)
 		}
-		e.drawSpriteTinted(screen, sheet, animSX, animSY, pxa, py, previewSize, previewSize, ap.R, ap.G, ap.B)
-		mlge_text.Draw(screen, "live", 15, pxa, py+previewSize+2, color.RGBA{180, 220, 180, 255})
+		preview(px2+previewSize+16, animSX, animSY, color.RGBA{50, 54, 70, 255}, "live", color.RGBA{180, 220, 180, 255})
 	}
 
+	aw, ah := ap.size()
 	mlge_text.Draw(screen, "Sprite:", 15, ppx+8, 130, color.RGBA{160, 180, 210, 255})
-	mlge_text.Draw(screen, fmt.Sprintf("X=%d  Y=%d  Resource: %s", ap.SpriteX, ap.SpriteY, ap.Resource), 11, ppx+8, 144, color.RGBA{220, 220, 255, 255})
+	mlge_text.Draw(screen, fmt.Sprintf("X=%d  Y=%d  %dx%d  Resource: %s", ap.SpriteX, ap.SpriteY, aw, ah, ap.Resource), 11, ppx+8, 144, color.RGBA{220, 220, 255, 255})
 
 	bouncesY := 160
 	bLabel := "[ ] Bounces"
@@ -1896,6 +2006,9 @@ func (e *Editor) drawPropsPanel(screen *ebiten.Image) {
 	y += 34
 	mlge_text.Draw(screen, "Other blueprints on this sheet:", 14, ppx+8, y, color.RGBA{140, 160, 180, 255})
 	y += 14
+	// Each cell is a tile wide and half again as tall, so a 32x48 sprite
+	// shows whole and a square one stands at its foot.
+	gw, gh := tileSize, tileSize*3/2
 	gx, gy := ppx+8, y
 	for _, name := range e.bpNames {
 		other := e.blueprintAppearance(name)
@@ -1903,17 +2016,19 @@ func (e *Editor) drawPropsPanel(screen *ebiten.Image) {
 			continue
 		}
 		if sheet != nil {
-			drawRect(screen, gx-1, gy-1, tileSize+2, tileSize+2, color.RGBA{40, 44, 58, 255})
-			e.drawSpriteTinted(screen, sheet, other.SpriteX, other.SpriteY, gx, gy, tileSize, tileSize, other.R, other.G, other.B)
+			drawRect(screen, gx-1, gy-1, gw+2, gh+2, color.RGBA{40, 44, 58, 255})
+			ow, oh := other.size()
+			ox, oy, dw, dh := fit(ow, oh, gw, gh)
+			e.drawSpriteSized(screen, sheet, other.SpriteX, other.SpriteY, ow, oh, gx+ox, gy+oy, dw, dh, other.R, other.G, other.B)
 		}
 		cmx, cmy := ebiten.CursorPosition()
-		if cmx >= gx && cmx < gx+tileSize && cmy >= gy && cmy < gy+tileSize {
+		if cmx >= gx && cmx < gx+gw && cmy >= gy && cmy < gy+gh {
 			mlge_text.Draw(screen, name, 14, gx, gy-12, color.RGBA{255, 240, 160, 255})
 		}
-		gx += tileSize + 4
-		if gx+tileSize > screenW-4 {
+		gx += gw + 4
+		if gx+gw > screenW-4 {
 			gx = ppx + 8
-			gy += tileSize + 4
+			gy += gh + 4
 		}
 		if gy > screenH-20 {
 			break
@@ -1946,13 +2061,13 @@ func (e *Editor) drawEACPropsPanel(screen *ebiten.Image) {
 	if sheet != nil {
 		px1 := ppx + 8
 		drawRect(screen, px1-1, 49, previewSize+2, previewSize+2, color.RGBA{40, 44, 58, 255})
-		e.drawSpriteSized(screen, sheet, eac.BlockOriginX, eac.BlockOriginY, ss, px1, 50, previewSize, previewSize, 255, 255, 255)
+		e.drawSpriteSized(screen, sheet, eac.BlockOriginX, eac.BlockOriginY, ss, ss, px1, 50, previewSize, previewSize, 255, 255, 255)
 		mlge_text.Draw(screen, "origin", 15, px1, 50+previewSize+2, color.RGBA{120, 140, 160, 255})
 
 		if af > 1 {
 			px2 := px1 + previewSize + 10
 			drawRect(screen, px2-1, 49, previewSize+2, previewSize+2, color.RGBA{40, 44, 58, 255})
-			e.drawSpriteSized(screen, sheet, eac.BlockOriginX+ss, eac.BlockOriginY, ss, px2, 50, previewSize, previewSize, 255, 255, 255)
+			e.drawSpriteSized(screen, sheet, eac.BlockOriginX+ss, eac.BlockOriginY, ss, ss, px2, 50, previewSize, previewSize, 255, 255, 255)
 			mlge_text.Draw(screen, "frame 2", 15, px2, 50+previewSize+2, color.RGBA{120, 140, 160, 255})
 		}
 	}
@@ -2748,33 +2863,26 @@ func (e *Editor) updateJSONEditInput() {
 
 // ── Sprite drawing helpers ────────────────────────────────────────────────────
 
-func (e *Editor) drawSpriteTinted(dst, sheet *ebiten.Image, sx, sy, dx, dy, dw, dh int, r, g, b uint8) {
-	sheetKey := ""
-	for k, img := range e.sheets {
-		if img == sheet {
-			sheetKey = k
-			break
-		}
+// drawSpriteSized draws the sw by sh sprite at (sx, sy) on sheet scaled to
+// dw by dh at (dx, dy).
+func (e *Editor) drawSpriteSized(dst, sheet *ebiten.Image, sx, sy, sw, sh, dx, dy, dw, dh int, r, g, b uint8) {
+	if sw <= 0 {
+		sw = tileSize
 	}
-	ss := spriteSize(sheetKey)
-	e.drawSpriteSized(dst, sheet, sx, sy, ss, dx, dy, dw, dh, r, g, b)
-}
-
-func (e *Editor) drawSpriteSized(dst, sheet *ebiten.Image, sx, sy, ss, dx, dy, dw, dh int, r, g, b uint8) {
-	if ss <= 0 {
-		ss = tileSize
+	if sh <= 0 {
+		sh = sw
 	}
 	bounds := sheet.Bounds()
-	if sx+ss > bounds.Dx() || sy+ss > bounds.Dy() || sx < 0 || sy < 0 {
+	if sx+sw > bounds.Dx() || sy+sh > bounds.Dy() || sx < 0 || sy < 0 {
 		return
 	}
-	src := sheet.SubImage(image.Rect(sx, sy, sx+ss, sy+ss)).(*ebiten.Image)
+	src := sheet.SubImage(image.Rect(sx, sy, sx+sw, sy+sh)).(*ebiten.Image)
 	e.op.GeoM.Reset()
 	e.op.ColorScale.Reset()
 	e.op.ColorScale.SetR(float32(r) / 255.0)
 	e.op.ColorScale.SetG(float32(g) / 255.0)
 	e.op.ColorScale.SetB(float32(b) / 255.0)
-	e.op.GeoM.Scale(float64(dw)/float64(ss), float64(dh)/float64(ss))
+	e.op.GeoM.Scale(float64(dw)/float64(sw), float64(dh)/float64(sh))
 	e.op.GeoM.Translate(float64(dx), float64(dy))
 	dst.DrawImage(src, e.op)
 }
@@ -2824,10 +2932,21 @@ func (e *Editor) Layout(ow, oh int) (int, int) { return screenW, screenH }
 // ── Main ──────────────────────────────────────────────────────────────────────
 
 func main() {
-	ed, err := NewEditor("data/blueprints/entities/colonists.json", "data/assets.json")
+	file := flag.String("file", "data/blueprints/entities/colonists.json", "the blueprint file to open")
+	pick := flag.String("select", "", "the blueprint to select")
+	shot := flag.String("shot", "", "write one frame to this PNG and exit, without touching the window")
+	flag.Parse()
+	ed, err := NewEditor(*file, "data/assets.json")
 	if err != nil {
 		log.Fatalf("init: %v", err)
 	}
+	if *pick != "" {
+		if _, ok := ed.blueprints[*pick]; !ok {
+			log.Fatalf("no blueprint %q in %s", *pick, *file)
+		}
+		ed.selectBlueprint(*pick)
+	}
+	ed.shot = *shot
 	ebiten.SetWindowSize(screenW, screenH)
 	ebiten.SetWindowTitle("Entity Blueprint Editor")
 	ebiten.SetWindowResizingMode(ebiten.WindowResizingModeEnabled)

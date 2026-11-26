@@ -12,25 +12,25 @@
             {
                 "variant": 0,
                 "spriteX": 0,
-                "spriteY": 768
+                "spriteY": 0
             },
             {
                 "variant": 1,
-                "spriteX": 24,
-                "spriteY": 768
+                "spriteX": 32,
+                "spriteY": 0
             },
             {
                 "variant": 2,
-                "spriteX": 48,
-                "spriteY": 768
+                "spriteX": 64,
+                "spriteY": 0
             },
             {
                 "variant": 3,
-                "spriteX": 72,
-                "spriteY": 768
+                "spriteX": 96,
+                "spriteY": 0
             }
         ],
-        "resource": "scifi_world"
+        "resource": "tiles_system"
     },
     {
         "name": "air",
@@ -39,10 +39,10 @@
             {
                 "variant": 0,
                 "spriteX": 0,
-                "spriteY": 768
+                "spriteY": 0
             }
         ],
-        "resource": "scifi_world"
+        "resource": "tiles_system"
     },
     {
         "name": "stairs_up",
@@ -50,11 +50,11 @@
         "variants": [
             {
                 "variant": 0,
-                "spriteX": 384,
-                "spriteY": 120
+                "spriteX": 128,
+                "spriteY": 0
             }
         ],
-        "resource": "scifi_world"
+        "resource": "tiles_system"
     },
     {
         "name": "stairs_down",
@@ -62,10 +62,10 @@
         "variants": [
             {
                 "variant": 0,
-                "spriteX": 408,
-                "spriteY": 120
+                "spriteX": 160,
+                "spriteY": 0
             }
         ],
-        "resource": "scifi_world"
+        "resource": "tiles_system"
     }
 ]

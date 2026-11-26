@@ -28,10 +28,10 @@ func loadHive(t *testing.T) {
 var testTypes = map[string]*UnitType{
 	"drone":    {ID: "drone", Morph: "crawler", SpriteDX: 0, SeenName: "Xeno", HatchTurns: 20, Health: 14, Str: 8, Dex: 12, AC: 6, Attack: "1d4", Initiative: 10},
 	"scout":    {ID: "scout", Morph: "flier", SpriteDX: 0, SeenName: "Troid", HatchTurns: 16, Health: 10, Str: 6, Dex: 18, AC: 8, Attack: "1d4", Initiative: 6},
-	"warrior":  {ID: "warrior", Morph: "crawler", SpriteDX: 144, SeenName: "Red Xeno", HatchTurns: 24, Health: 32, Str: 16, Dex: 12, AC: 12, Attack: "2d6", Initiative: 12},
-	"hunter":   {ID: "hunter", Morph: "flier", SpriteDX: 144, SeenName: "Orange Troid", HatchTurns: 24, Health: 24, Str: 14, Dex: 16, AC: 10, Attack: "1d8", Initiative: 8},
-	"burrower": {ID: "burrower", Morph: "crawler", SpriteDX: 288, SeenName: "Purple Xeno", HatchTurns: 30, Health: 24, Str: 14, Dex: 10, AC: 14, Attack: "1d8", Initiative: 14},
-	"spitter":  {ID: "spitter", Morph: "flier", SpriteDX: 288, SeenName: "Green Troid", HatchTurns: 30, Health: 18, Str: 10, Dex: 14, AC: 8, Attack: "1d4", Initiative: 10},
+	"warrior":  {ID: "warrior", Morph: "crawler", SpriteDX: 256, SeenName: "Red Xeno", HatchTurns: 24, Health: 32, Str: 16, Dex: 12, AC: 12, Attack: "2d6", Initiative: 12},
+	"hunter":   {ID: "hunter", Morph: "flier", SpriteDX: 256, SeenName: "Orange Troid", HatchTurns: 24, Health: 24, Str: 14, Dex: 16, AC: 10, Attack: "1d8", Initiative: 8},
+	"burrower": {ID: "burrower", Morph: "crawler", SpriteDX: 512, SeenName: "Purple Xeno", HatchTurns: 30, Health: 24, Str: 14, Dex: 10, AC: 14, Attack: "1d8", Initiative: 14},
+	"spitter":  {ID: "spitter", Morph: "flier", SpriteDX: 512, SeenName: "Green Troid", HatchTurns: 30, Health: 18, Str: 10, Dex: 14, AC: 8, Attack: "1d4", Initiative: 10},
 }
 
 // Every type shifts body, egg and shell by its colour block, names them, gives
@@ -73,9 +73,9 @@ func TestApplyType(t *testing.T) {
 			t.Errorf("%s egg took adult stats: hp %d", typ, eh.MaxHealth)
 		}
 	}
-	// The egg colours the plan names: olive (144,744), red (288,744), pink
-	// (432,744); blue (0,768), orange (144,768), green (288,768).
-	for typ, x := range map[string]int{"drone": 144, "warrior": 288, "burrower": 432, "scout": 0, "hunter": 144, "spitter": 288} {
+	// Each type's egg is its type block (sprite_dx) along from the morph's
+	// egg; the test types' blocks are 256px apart.
+	for typ, x := range map[string]int{"drone": 0, "warrior": 256, "burrower": 512, "scout": 0, "hunter": 256, "spitter": 512} {
 		bp := map[string]string{"crawler": "xeno", "flier": "troid"}[testTypes[typ].Morph]
 		e, _ := CreateTyped(bp+"_egg", 0, 0, 0, typ, "")
 		if a := e.GetComponent(components.Appearance).(*components.AppearanceComponent); a.SpriteX != x {
@@ -104,8 +104,10 @@ func TestSpawnKinCarriesTypeAndPresence(t *testing.T) {
 	if k.Type != "hunter" || k.Presence != "fp7" || k.Morph != "flier" {
 		t.Errorf("kin = %+v", k)
 	}
-	if a := h.GetComponent(components.Appearance).(*components.AppearanceComponent); a.SpriteX != 144 {
-		t.Errorf("sprite x = %d, want the orange block", a.SpriteX)
+	base, _ := Create("troid_hatchling", 0, 0, 0)
+	want := base.GetComponent(components.Appearance).(*components.AppearanceComponent).SpriteX + testTypes["hunter"].SpriteDX
+	if a := h.GetComponent(components.Appearance).(*components.AppearanceComponent); a.SpriteX != want {
+		t.Errorf("sprite x = %d, want the hunter's block at %d", a.SpriteX, want)
 	}
 	if SpawnKin(egg, "stage9", 0, 0, 0) != nil {
 		t.Error("a stage with no blueprint spawned something")

@@ -1684,8 +1684,10 @@ func (c *Campaign) RevealPresencesWithin(x, y, r float64) []*FactionPresence {
 // ---- save migration ----
 
 // MigrateCampaign brings a loaded campaign up to CampaignVersion. Every save
-// from before the pregenerated galaxy (version 5) charted its map as it went
-// and is refused: no migration (pregenerated_galaxy_plan.md, Saves).
+// from before the pregenerated galaxy (version 5) charted its map as it went,
+// and every save from before 32px tiles (version 6) stores 24px sprite
+// coordinates; both are refused: no migration (pregenerated_galaxy_plan.md,
+// Saves).
 func MigrateCampaign(c *Campaign) error {
 	if c.Version < CampaignVersion {
 		return fmt.Errorf("save version %d, need %d", c.Version, CampaignVersion)

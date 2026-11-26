@@ -4,6 +4,7 @@ import (
 	"strings"
 
 	"github.com/mechanical-lich/landing_party/internal/components"
+	"github.com/mechanical-lich/landing_party/internal/config"
 	"github.com/mechanical-lich/landing_party/internal/task_requests"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
 	"github.com/mechanical-lich/mlge/ecs"
@@ -155,7 +156,7 @@ func ApplyType(e *ecs.Entity, typ, presence string) {
 		a.SpriteX += t.SpriteDX
 		a.SpriteY += t.SpriteDY
 		if t.Evolved && stage == "adult" && e.HasComponent(components.Worker) {
-			a.SpriteX += 48 // the stage-3 frame beside the stage-2 one
+			a.SpriteX += 2 * config.Global().SpriteSizeW // the stage-3 frame beside the stage-2 one
 		}
 	}
 	if e.HasComponent(rlcomponents.Description) && t.SeenName != "" {
@@ -287,7 +288,7 @@ func Retype(e *ecs.Entity) {
 			a := e.GetComponent(components.Appearance).(*components.AppearanceComponent)
 			a.SpriteX = base.GetComponent(components.Appearance).(*components.AppearanceComponent).SpriteX + t.SpriteDX
 			if t.Evolved && e.HasComponent(components.Worker) {
-				a.SpriteX += 48
+				a.SpriteX += 2 * config.Global().SpriteSizeW
 			}
 		}
 	}

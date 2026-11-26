@@ -908,9 +908,11 @@ scheduler skips a stopped task until then), so a headless run faster than
 real time depended on CPU load: the director re-queues a task it takes a
 worker off (`ReQueue`, no delay), and a worker's own stops go through
 `workerai.StopTask`, which the soaks and `TestHiveSoakDeterministic` swap
-for `ReQueue` (`deterministicTaskStops`). The wall-clock gate itself is an
-mlge issue: a tick-based cooldown belongs in its scheduler. The same seed
-twice now gives the same row. The observer soak (`TestObserverSoak`) is
+for `ReQueue` (`deterministicTaskStops`). In the running game the delay is
+on game time: `NewGame` gives mlge's task clock (`task.SetClock`) the game's
+start plus 1/60 s per update, so a stopped task waits 300 updates every run;
+the tests above do not run the game loop, so they keep `ReQueue`. The same
+seed twice now gives the same row. The observer soak (`TestObserverSoak`) is
 the lock on a normal campaign: ten New Expeditions (seeds 1 to 10), each
 landing four colonists and an opening kit of 30 metal and 15 crystal on its
 start system, the settlement director running them headless for 20,000
@@ -1659,7 +1661,7 @@ nodes, two defence pylons; `signal`). Each stage's `mix` is by type (below).
 A locked type's share goes to its `fallback` (fighters to the enforcer,
 workers to the wire placer), so with nothing unlocked a node is Phase E's
 0.75 / 0.25 and a hub 0.6 / 0.4. **Tiers**: the doctrine's `tiers` (`steel`,
-`bronze`: `sprite_dy` 24, health ×1.5, str ×1.25). A unit is printed bronze
+`bronze`: `sprite_dy` 32, health ×1.5, str ×1.25). A unit is printed bronze
 once its type's bronze entry is known (`Doctrine.TierOfType`, from the
 tree's `assimilate.tier`), **at spawn only** (`Kin.Tier`; steel units stay
 steel), so a mixed army shows how recently the autonz assimilated. Wild

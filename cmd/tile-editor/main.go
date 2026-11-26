@@ -20,7 +20,7 @@ import (
 const (
 	screenW   = 1400
 	screenH   = 900
-	tileSize  = 24 // source sprite size
+	tileSize  = 32 // source sprite size
 	zoom      = 2  // spritesheet display zoom
 	previewZ  = 3  // preview tile display zoom
 	panelTile = 280 // width of tile-list panel

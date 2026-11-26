@@ -5,9 +5,9 @@
             "G": 110,
             "B": 140,
             "Bounces": false,
-            "Resource": "scifi_world",
-            "SpriteX": 696,
-            "SpriteY": 24
+            "Resource": "colony_structures",
+            "SpriteX": 96,
+            "SpriteY": 64
         },
         "Description": {
             "Name": "Gate Controls (dark)",
@@ -26,9 +26,9 @@
             "G": 220,
             "B": 130,
             "Bounces": true,
-            "Resource": "scifi_world",
-            "SpriteX": 696,
-            "SpriteY": 24
+            "Resource": "colony_structures",
+            "SpriteX": 128,
+            "SpriteY": 64
         },
         "Description": {
             "Name": "Gate Controls",

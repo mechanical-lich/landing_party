@@ -316,7 +316,7 @@ func inspectCarried(e *ecs.Entity, add func(string, ...any), section func(string
 		item  *ecs.Entity
 	}{
 		{"Right hand", inv.RightHand}, {"Left hand", inv.LeftHand}, {"Head", inv.Head},
-		{"Torso", inv.Torso}, {"Legs", inv.Legs}, {"Feet", inv.Feet},
+		{"Torso", inv.Torso}, {"Legs", inv.Legs}, {"Feet", inv.Feet}, {"Back", inv.Back},
 	} {
 		if sl.item != nil {
 			add("%s: %s", sl.label, itemLabel(sl.item))

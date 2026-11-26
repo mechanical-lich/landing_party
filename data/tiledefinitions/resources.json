@@ -7,11 +7,11 @@
         "variants": [
             {
                 "variant": 0,
-                "spriteX": 24,
-                "spriteY": 648
+                "spriteX": 0,
+                "spriteY": 0
             }
         ],
-        "resource": "scifi_world",
+        "resource": "tiles_resources",
         "material": "metal"
     },
     {
@@ -22,11 +22,11 @@
         "variants": [
             {
                 "variant": 0,
-                "spriteX": 24,
-                "spriteY": 624
+                "spriteX": 32,
+                "spriteY": 0
             }
         ],
-        "resource": "scifi_world",
+        "resource": "tiles_resources",
         "material": "glass"
     },
     {
@@ -37,11 +37,11 @@
         "variants": [
             {
                 "variant": 0,
-                "spriteX": 24,
-                "spriteY": 648
+                "spriteX": 0,
+                "spriteY": 0
             }
         ],
-        "resource": "scifi_world",
+        "resource": "tiles_resources",
         "material": "metal"
     }
 ]

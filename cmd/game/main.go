@@ -37,7 +37,6 @@ func main() {
 	chdirToExecutableIfBundled()
 
 	cfg := config.Global()
-
 	if cfg.ProfileCPU {
 		f, err := os.Create("cpu.pprof")
 		if err != nil {

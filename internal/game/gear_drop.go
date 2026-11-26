@@ -35,7 +35,7 @@ func gearSurvives(item *ecs.Entity) bool {
 func wornGear(inv *rlcomponents.InventoryComponent) []*ecs.Entity {
 	var out []*ecs.Entity
 	seen := map[*ecs.Entity]bool{}
-	for _, it := range []*ecs.Entity{inv.RightHand, inv.LeftHand, inv.Head, inv.Torso, inv.Legs, inv.Feet} {
+	for _, it := range []*ecs.Entity{inv.RightHand, inv.LeftHand, inv.Head, inv.Torso, inv.Legs, inv.Feet, inv.Back} {
 		if it != nil && !seen[it] {
 			seen[it] = true
 			out = append(out, it)
@@ -73,7 +73,7 @@ func dropSurvivingGear(level *world.Level, body, killer *ecs.Entity) int {
 
 // unslot takes it out of every slot of inv.
 func unslot(inv *rlcomponents.InventoryComponent, it *ecs.Entity) {
-	for _, s := range []**ecs.Entity{&inv.RightHand, &inv.LeftHand, &inv.Head, &inv.Torso, &inv.Legs, &inv.Feet} {
+	for _, s := range []**ecs.Entity{&inv.RightHand, &inv.LeftHand, &inv.Head, &inv.Torso, &inv.Legs, &inv.Feet, &inv.Back} {
 		if *s == it {
 			*s = nil
 		}

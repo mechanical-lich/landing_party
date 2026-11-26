@@ -1,0 +1,203 @@
+{
+    "CellW": 32,
+    "CellH": 48,
+    "Builds": {
+        "mid": {
+            "Body": "people_mid_body",
+            "Hair": "people_mid_hair",
+            "Hats": "people_mid_headwear",
+            "Shirts": "people_mid_shirt",
+            "Pants": "people_mid_pants",
+            "Shoes": "people_mid_shoes",
+            "ArmourHead": "people_mid_armor_head",
+            "ArmourTorso": "people_mid_armor_torso",
+            "ArmourLegs": "people_mid_armor_legs",
+            "ArmourFeet": "people_mid_armor_feet",
+            "Back": "people_mid_back",
+            "BackFront": "people_mid_backfront",
+            "Weapons": "people_mid_weapons"
+        },
+        "slim": {
+            "Body": "people_slim_body",
+            "Hair": "people_slim_hair",
+            "Hats": "people_slim_headwear",
+            "Shirts": "people_slim_shirt",
+            "Pants": "people_slim_pants",
+            "Shoes": "people_slim_shoes",
+            "ArmourHead": "people_slim_armor_head",
+            "ArmourTorso": "people_slim_armor_torso",
+            "ArmourLegs": "people_slim_armor_legs",
+            "ArmourFeet": "people_slim_armor_feet",
+            "Back": "people_slim_back",
+            "BackFront": "people_slim_backfront",
+            "Weapons": "people_slim_weapons"
+        }
+    },
+    "Bodies": {
+        "pale": 0,
+        "tan": 1,
+        "brown": 2,
+        "dark": 3,
+        "olive": 4
+    },
+    "Hair": {
+        "hair 1": 0,
+        "hair 2": 1,
+        "hair 3": 2,
+        "hair 4": 3,
+        "hair 5": 4,
+        "hair 6": 5,
+        "hair 7": 6,
+        "hair 8": 7,
+        "hair 9": 8,
+        "hair 10": 9
+    },
+    "Hats": {
+        "scrub cap": {
+            "Col": 0
+        },
+        "crew hat": {
+            "Col": 1
+        },
+        "officer cap": {
+            "Col": 2
+        },
+        "hardhat": {
+            "Col": 3
+        },
+        "security hat": {
+            "Col": 4
+        },
+        "marine helmet": {
+            "Col": 5,
+            "HidesHair": true
+        },
+        "eva helmet": {
+            "Col": 6,
+            "HidesHair": true
+        }
+    },
+    "Shirts": {
+        "lab coat": 0,
+        "crew shirt": 1,
+        "officer shirt": 2,
+        "engineer shirt": 3,
+        "security shirt": 4,
+        "combat armour": 5,
+        "tactical vest": 6,
+        "marine armour": 7
+    },
+    "Pants": {
+        "scrubs": 0,
+        "uniform trousers": 1,
+        "pressed trousers": 2,
+        "work trousers": 3,
+        "security trousers": 4,
+        "combat trousers": 5
+    },
+    "Shoes": {
+        "scrub shoes": 0,
+        "crew shoes": 1,
+        "officer shoes": 2,
+        "work boots": 3,
+        "security boots": 4,
+        "combat boots": 5
+    },
+    "Armour": {
+        "enviro": 0,
+        "heat_resistant": 1,
+        "heavy": 2,
+        "marine": 3,
+        "radiation": 4,
+        "scout": 5,
+        "stealth": 6,
+        "super_heavy": 7,
+        "super_radiation": 8,
+        "tactical": 9,
+        "grey_field": 10
+    },
+    "Backs": {
+        "blue cape": 0,
+        "brown cape": 1,
+        "fur cape": 2,
+        "green cape": 3,
+        "grey cape": 4,
+        "magenta cape": 5,
+        "plum cape": 6,
+        "red cape": 7,
+        "red ceremonial cape": 8,
+        "royal cape": 9,
+        "white cape": 10,
+        "white-and-gold cape": 11,
+        "bedroll pack": 12,
+        "field pack": 13
+    },
+    "Weapons": {
+        "laser_pistol": 0,
+        "stun_baton": 1,
+        "plasma_cutter": 2,
+        "knife": 3,
+        "pistol_shield": 4,
+        "energy_sword": 5,
+        "laser_sword": 6,
+        "flag_rifle_red": 7,
+        "flag_rifle_blue": 8,
+        "rifle": 9,
+        "shotgun": 10,
+        "autorifle": 11,
+        "rocket_launcher": 12,
+        "flamethrower": 13,
+        "grey_beam_pistol": 14,
+        "grey_beam_rifle": 15,
+        "grey_disruptor": 16
+    },
+    "Outfits": {
+        "uniform": {
+            "Shirt": "crew shirt",
+            "Pants": "uniform trousers",
+            "Shoes": "crew shoes"
+        },
+        "crew": {
+            "Hat": "crew hat",
+            "Shirt": "crew shirt",
+            "Pants": "uniform trousers",
+            "Shoes": "crew shoes"
+        },
+        "engineer": {
+            "Hat": "hardhat",
+            "Shirt": "engineer shirt",
+            "Pants": "work trousers",
+            "Shoes": "work boots"
+        },
+        "officer": {
+            "Hat": "officer cap",
+            "Shirt": "officer shirt",
+            "Pants": "pressed trousers",
+            "Shoes": "officer shoes"
+        },
+        "scientist": {
+            "Hat": "scrub cap",
+            "Shirt": "lab coat",
+            "Pants": "scrubs",
+            "Shoes": "scrub shoes"
+        },
+        "security": {
+            "Hat": "security hat",
+            "Shirt": "security shirt",
+            "Pants": "security trousers",
+            "Shoes": "security boots"
+        },
+        "soldier": {
+            "Hat": "marine helmet",
+            "Shirt": "combat armour",
+            "Pants": "combat trousers",
+            "Shoes": "combat boots"
+        },
+        "spacewalker": {
+            "Hat": "eva helmet",
+            "Shirt": "marine armour",
+            "Pants": "combat trousers",
+            "Shoes": "combat boots"
+        }
+    }
+}

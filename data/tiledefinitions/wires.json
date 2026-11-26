@@ -5,86 +5,86 @@
         "variants": [
             {
                 "variant": 0,
-                "spriteX": 120,
-                "spriteY": 768
+                "spriteX": 0,
+                "spriteY": 0
             },
             {
                 "variant": 1,
-                "spriteX": 264,
-                "spriteY": 768
+                "spriteX": 32,
+                "spriteY": 0
             },
             {
                 "variant": 2,
-                "spriteX": 216,
-                "spriteY": 768
+                "spriteX": 64,
+                "spriteY": 0
             },
             {
                 "variant": 3,
-                "spriteX": 240,
-                "spriteY": 768
+                "spriteX": 96,
+                "spriteY": 0
             },
             {
                 "variant": 4,
-                "spriteX": 192,
-                "spriteY": 768
+                "spriteX": 128,
+                "spriteY": 0
             },
             {
                 "variant": 5,
-                "spriteX": 360,
-                "spriteY": 768
+                "spriteX": 160,
+                "spriteY": 0
             },
             {
                 "variant": 6,
-                "spriteX": 312,
-                "spriteY": 768
+                "spriteX": 192,
+                "spriteY": 0
             },
             {
                 "variant": 7,
-                "spriteX": 432,
-                "spriteY": 768
+                "spriteX": 224,
+                "spriteY": 0
             },
             {
                 "variant": 8,
-                "spriteX": 144,
-                "spriteY": 768
+                "spriteX": 256,
+                "spriteY": 0
             },
             {
                 "variant": 9,
-                "spriteX": 336,
-                "spriteY": 768
+                "spriteX": 288,
+                "spriteY": 0
             },
             {
                 "variant": 10,
-                "spriteX": 288,
-                "spriteY": 768
+                "spriteX": 320,
+                "spriteY": 0
             },
             {
                 "variant": 11,
-                "spriteX": 456,
-                "spriteY": 768
+                "spriteX": 352,
+                "spriteY": 0
             },
             {
                 "variant": 12,
-                "spriteX": 168,
-                "spriteY": 768
+                "spriteX": 384,
+                "spriteY": 0
             },
             {
                 "variant": 13,
-                "spriteX": 480,
-                "spriteY": 768
+                "spriteX": 416,
+                "spriteY": 0
             },
             {
                 "variant": 14,
-                "spriteX": 408,
-                "spriteY": 768
+                "spriteX": 448,
+                "spriteY": 0
             },
             {
                 "variant": 15,
-                "spriteX": 384,
-                "spriteY": 768
+                "spriteX": 480,
+                "spriteY": 0
             }
         ],
-        "resource": "scifi_world"
+        "resource": "tiles_wires"
     },
     {
         "name": "red_wires",
@@ -92,85 +92,85 @@
         "variants": [
             {
                 "variant": 0,
-                "spriteX": 120,
-                "spriteY": 792
+                "spriteX": 0,
+                "spriteY": 32
             },
             {
                 "variant": 1,
-                "spriteX": 264,
-                "spriteY": 792
+                "spriteX": 32,
+                "spriteY": 32
             },
             {
                 "variant": 2,
-                "spriteX": 216,
-                "spriteY": 792
+                "spriteX": 64,
+                "spriteY": 32
             },
             {
                 "variant": 3,
-                "spriteX": 240,
-                "spriteY": 792
+                "spriteX": 96,
+                "spriteY": 32
             },
             {
                 "variant": 4,
-                "spriteX": 192,
-                "spriteY": 792
+                "spriteX": 128,
+                "spriteY": 32
             },
             {
                 "variant": 5,
-                "spriteX": 360,
-                "spriteY": 792
+                "spriteX": 160,
+                "spriteY": 32
             },
             {
                 "variant": 6,
-                "spriteX": 312,
-                "spriteY": 792
+                "spriteX": 192,
+                "spriteY": 32
             },
             {
                 "variant": 7,
-                "spriteX": 432,
-                "spriteY": 792
+                "spriteX": 224,
+                "spriteY": 32
             },
             {
                 "variant": 8,
-                "spriteX": 144,
-                "spriteY": 792
+                "spriteX": 256,
+                "spriteY": 32
             },
             {
                 "variant": 9,
-                "spriteX": 336,
-                "spriteY": 792
+                "spriteX": 288,
+                "spriteY": 32
             },
             {
                 "variant": 10,
-                "spriteX": 288,
-                "spriteY": 792
+                "spriteX": 320,
+                "spriteY": 32
             },
             {
                 "variant": 11,
-                "spriteX": 456,
-                "spriteY": 792
+                "spriteX": 352,
+                "spriteY": 32
             },
             {
                 "variant": 12,
-                "spriteX": 168,
-                "spriteY": 792
+                "spriteX": 384,
+                "spriteY": 32
             },
             {
                 "variant": 13,
-                "spriteX": 480,
-                "spriteY": 792
+                "spriteX": 416,
+                "spriteY": 32
             },
             {
                 "variant": 14,
-                "spriteX": 408,
-                "spriteY": 792
+                "spriteX": 448,
+                "spriteY": 32
             },
             {
                 "variant": 15,
-                "spriteX": 384,
-                "spriteY": 792
+                "spriteX": 480,
+                "spriteY": 32
             }
         ],
-        "resource": "scifi_world"
+        "resource": "tiles_wires"
     }
 ]

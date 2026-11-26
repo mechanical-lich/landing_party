@@ -248,6 +248,14 @@
         "cost": { "metal_ore": 2, "crystal": 2 },
         "station": "basic_armor_bench"
     },
+    "enviro_legs": {
+        "name": "Enviro Pants",
+        "description": "Sealed trousers that close the gap between suit and boots.",
+        "output": "enviro_legs",
+        "build_time": 10,
+        "cost": { "metal_ore": 1, "crystal": 1 },
+        "station": "basic_armor_bench"
+    },
     "enviro_boots": {
         "name": "Enviro Boots",
         "description": "Sealed boots rated for corrosive and toxic terrain.",

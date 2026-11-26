@@ -4,9 +4,9 @@
             "R": 255,
             "G": 255,
             "B": 255,
-            "Resource": "scifi_world",
-            "SpriteX": 744,
-            "SpriteY": 48
+            "Resource": "grey_structures",
+            "SpriteX": 0,
+            "SpriteY": 0
         },
         "Description": {
             "Name": "Grey Vat",
@@ -39,9 +39,9 @@
             "R": 150,
             "G": 255,
             "B": 170,
-            "Resource": "scifi_world",
-            "SpriteX": 552,
-            "SpriteY": 48
+            "Resource": "grey_structures",
+            "SpriteX": 32,
+            "SpriteY": 0
         },
         "Description": {
             "Name": "Grey Console",
@@ -74,9 +74,9 @@
             "R": 150,
             "G": 255,
             "B": 170,
-            "Resource": "scifi_world",
-            "SpriteX": 168,
-            "SpriteY": 120
+            "Resource": "grey_structures",
+            "SpriteX": 64,
+            "SpriteY": 0
         },
         "Description": {
             "Name": "Grey Armory",
@@ -109,9 +109,9 @@
             "R": 110,
             "G": 230,
             "B": 220,
-            "Resource": "scifi_world",
-            "SpriteX": 624,
-            "SpriteY": 48
+            "Resource": "grey_structures",
+            "SpriteX": 96,
+            "SpriteY": 0
         },
         "Description": {
             "Name": "Research Array",
@@ -144,9 +144,9 @@
             "R": 110,
             "G": 140,
             "B": 120,
-            "Resource": "scifi_world",
-            "SpriteX": 168,
-            "SpriteY": 120
+            "Resource": "grey_structures",
+            "SpriteX": 64,
+            "SpriteY": 0
         },
         "Description": {
             "Name": "Wrecked Armory",
@@ -182,9 +182,9 @@
             "R": 180,
             "G": 200,
             "B": 200,
-            "Resource": "scifi_world",
-            "SpriteX": 768,
-            "SpriteY": 48
+            "Resource": "grey_structures",
+            "SpriteX": 128,
+            "SpriteY": 0
         },
         "Description": {
             "Name": "Wrecked Array",
@@ -222,9 +222,9 @@
             "R": 110,
             "G": 140,
             "B": 120,
-            "Resource": "scifi_entities",
-            "SpriteX": 240,
-            "SpriteY": 936
+            "Resource": "grey_structures",
+            "SpriteX": 160,
+            "SpriteY": 0
         },
         "Description": {
             "Name": "Wrecked Emitter",
@@ -261,9 +261,9 @@
             "R": 150,
             "G": 255,
             "B": 170,
-            "Resource": "scifi_entities",
-            "SpriteX": 240,
-            "SpriteY": 936
+            "Resource": "grey_structures",
+            "SpriteX": 160,
+            "SpriteY": 0
         },
         "Description": {
             "Name": "Field Emitter",

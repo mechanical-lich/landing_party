@@ -19,7 +19,7 @@ type Config struct {
 	// Starting Z lives on each level via its SurfaceZ (set by the terrain
 	// primer) — planet maps put it at the regolith surface, station maps put
 	// it at the top floor (0). No global default.
-	Title                  string `json:"title"`
+	Title string `json:"title"`
 	DPI                    int    `json:"dpi"`
 	BlueprintPath          string `json:"blueprintPath"`
 	RenderPathfindingSteps bool   `json:"renderPathfindingSteps"`

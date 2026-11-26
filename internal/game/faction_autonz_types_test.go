@@ -15,12 +15,12 @@ import (
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
 )
 
-// autonzTypeX is each autonz type's column on scifi_entities
-// (docs/brainstorm/autonz_plan.md, "The sheet"): steel in row 936, bronze
-// one row down.
+// autonzTypeX is each autonz type's first frame on autonz_units
+// (assets/entities/autonz_creatures_32x48.png): 32x48 cells, steel in the
+// top row, bronze in the copper row (y 96).
 var autonzTypeX = map[string]int{
-	"wire_placer": 48, "enforcer": 192, "relay_drone": 0, "seeker": 96,
-	"harvester": 288, "sentinel": 240, "warden": 216,
+	"wire_placer": 192, "enforcer": 256, "relay_drone": 0, "seeker": 64,
+	"harvester": 384, "sentinel": 320, "warden": 448,
 }
 
 // Every autonz type spawns from its own blueprint with its column, the
@@ -76,9 +76,9 @@ func TestAutonzTypesSpawn(t *testing.T) {
 			h := e.GetComponent(rlcomponents.Health).(*rlcomponents.HealthComponent)
 			s := e.GetComponent(rlcomponents.Stats).(*rlcomponents.StatsComponent)
 			k := components.KinOf(e)
-			wantY, wantHP, wantStr, wantTier := 936, dt.Health, dt.Str, "steel"
+			wantY, wantHP, wantStr, wantTier := 0, dt.Health, dt.Str, "steel"
 			if bronze {
-				wantY, wantTier = 960, "bronze"
+				wantY, wantTier = 96, "bronze"
 				wantHP = int(float64(dt.Health)*1.5 + 0.5)
 				wantStr = int(float64(dt.Str)*1.25 + 0.5)
 			}
@@ -97,7 +97,7 @@ func TestAutonzTypesSpawn(t *testing.T) {
 
 // Every autonz type's sprite cell is drawn on the sheet in both rows.
 func TestAutonzSheetCells(t *testing.T) {
-	f, err := os.Open("assets/entities/oryx_16bit_scifi_creatures.png")
+	f, err := os.Open("assets/entities/autonz_creatures_32x48.png")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -106,15 +106,15 @@ func TestAutonzSheetCells(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	cells := map[string]int{"sleeper (dark tripod)": 144, "core block": 384, "ferrite": 336}
+	cells := map[string]int{"dormant enforcer": 512}
 	for typ, x := range autonzTypeX {
 		cells[typ] = x
 	}
 	for what, x := range cells {
-		for _, y := range []int{936, 960} {
+		for _, y := range []int{0, 96} {
 			n := 0
-			for dy := 0; dy < 24; dy++ {
-				for dx := 0; dx < 24; dx++ {
+			for dy := 0; dy < 48; dy++ {
+				for dx := 0; dx < 32; dx++ {
 					if _, _, _, a := im.At(x+dx, y+dy).RGBA(); a > 0 {
 						n++
 					}

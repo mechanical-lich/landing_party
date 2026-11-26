@@ -6,9 +6,9 @@
             "G": 255,
             "B": 255,
             "Bounces": true,
-            "Resource": "scifi_entities",
-            "SpriteX": 288,
-            "SpriteY": 960
+            "Resource": "robots",
+            "SpriteX": 0,
+            "SpriteY": 0
         },
         "Description": {
             "Name": "Construction Robot",
@@ -63,9 +63,9 @@
             "G": 255,
             "B": 255,
             "Bounces": true,
-            "Resource": "scifi_entities",
-            "SpriteX": 48,
-            "SpriteY": 960
+            "Resource": "robots",
+            "SpriteX": 64,
+            "SpriteY": 0
         },
         "Description": {
             "Name": "Excavator Robot",
@@ -121,9 +121,9 @@
             "G": 255,
             "B": 255,
             "Bounces": true,
-            "Resource": "scifi_entities",
-            "SpriteX": 144,
-            "SpriteY": 960
+            "Resource": "robots",
+            "SpriteX": 128,
+            "SpriteY": 0
         },
         "Description": {
             "Name": "Hauler Robot",
@@ -179,9 +179,9 @@
             "G": 255,
             "B": 255,
             "Bounces": true,
-            "Resource": "scifi_entities",
-            "SpriteX": 96,
-            "SpriteY": 960
+            "Resource": "robots",
+            "SpriteX": 192,
+            "SpriteY": 0
         },
         "Description": {
             "Name": "Security Robot",
