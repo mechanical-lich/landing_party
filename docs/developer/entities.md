@@ -258,15 +258,29 @@ walk frame sits beside it (or below, with `"BounceAxis": "y"`), and an
 | Texture | File | What |
 |---|---|---|
 | `zombies`, `mutants`, `yetis`, `robots`, `critters`, `greyish` | `assets/entities/<name>.png` | creatures and crews |
+| `hive_units` | `assets/entities/hive_creatures_32x48.png` | hive creatures, 32x48 |
+| `hive_eggs` | `assets/entities/hive_eggs.png` | hive eggs, shells and the larva |
+| `autonz_units` | `assets/entities/autonz_creatures_32x48.png` | autonz creatures, 32x48 |
 | `colony_structures` | `assets/structures/colony_structures.png` | the colony's buildings: doors, furniture, workbenches, the gate |
 | `grey_structures`, `hive_structures`, `autonz_structures` | `assets/structures/<name>.png` | each faction's structures |
 | `flora`, `props` | `assets/structures/<name>.png` | plants; hazards and world objects |
 | `items` | `assets/items/items.png` | every item icon (16px) |
 
-Colonists are layered (see [Colonist Layers](colonist_layers.md)). The hive
-and autonz creatures still draw from the Oryx creatures sheet
-(`scifi_entities`): their unit types are colour blocks a fixed offset apart
-on it (`sprite_dx`/`sprite_dy` in `data/factions.json`). Tiles have sheets
+Colonists are layered (see [Colonist Layers](colonist_layers.md)). Hive and
+autonz unit types are blocks a fixed offset apart (`sprite_dx`/`sprite_dy` in
+`data/factions.json`, applied by `factory.ApplyType`):
+
+- **Hive:** `hive_creatures_32x48.png` as drawn, two walk frames per
+  creature. Each morph's stage 3 sits right after its stage 2: an evolved
+  working adult moves from its stage-2 sprite two cells along
+  (`factory.ApplyType`). Every type's `sprite_dx` is 0 for now, so all of a
+  morph's types draw the same creatures; to give a type creatures of its
+  own, draw its stages further along the sheet in the same order and set
+  its `sprite_dx` to the distance. Its egg moves by the same `sprite_dx` on
+  `hive_eggs.png`, which has one egg and shell per morph and the larva.
+- **Autonz:** `autonz_creatures_32x48.png` as drawn: two frames per kind
+  along the row, the steel tier on the top row and bronze on the copper row
+  (`sprite_dy` 96). Tiles have sheets
 of their own too (see [Tile Definitions](tile_definitions.md)).
 
 ## Adding a New Entity

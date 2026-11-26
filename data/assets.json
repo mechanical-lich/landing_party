@@ -68,5 +68,8 @@
     "tiles_wires": "assets/tilesets/tiles_wires.png",
     "tiles_world": "assets/tilesets/tiles_world.png",
     "tiles_greyish": "assets/tilesets/tiles_greyish.png",
-    "overlays": "assets/tilesets/overlays.png"
+    "overlays": "assets/tilesets/overlays.png",
+    "hive_units": "assets/entities/hive_creatures_32x48.png",
+    "hive_eggs": "assets/entities/hive_eggs.png",
+    "autonz_units": "assets/entities/autonz_creatures_32x48.png"
 }

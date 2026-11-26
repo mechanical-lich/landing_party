@@ -3,6 +3,7 @@ package game
 import (
 	_ "image/png"
 	"log"
+	"time"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/mechanical-lich/landing_party/internal/audio"
@@ -11,10 +12,16 @@ import (
 	"github.com/mechanical-lich/mlge/input"
 	"github.com/mechanical-lich/mlge/resource"
 	"github.com/mechanical-lich/mlge/state"
+	"github.com/mechanical-lich/mlge/task"
 	"github.com/mechanical-lich/mlge/vmtest/guest"
 )
 
 type Game struct {
+	// frames counts updates: the task clock is game time, start plus one
+	// TPS-th of a second per update (see gameTime).
+	frames int64
+	start  time.Time
+
 	title        string
 	StateMachine state.StateMachine
 	InputManager *input.InputManager
@@ -25,7 +32,14 @@ func NewGame(title string) (*Game, error) {
 	g := &Game{title: title, InputManager: input.NewInputManager(event.GetQueuedInstance())}
 	ebiten.SetWindowSize(config.Global().ScreenWidth, config.Global().ScreenHeight)
 	ebiten.SetWindowTitle(title)
-	ebiten.SetTPS(60)
+	ebiten.SetTPS(tps)
+
+	// Tasks are stamped and a stopped task's restart delay timed on game
+	// time, not the wall clock, so a run faster than real time (vmtest)
+	// plays the same every time. Starting from the wall clock keeps a saved
+	// task's stamp in the past when it is loaded.
+	g.start = time.Now()
+	task.SetClock(g.gameTime)
 
 	if err := resource.LoadAssetsFromJSON("data/assets.json"); err != nil {
 		return nil, err
@@ -60,7 +74,17 @@ func (g *Game) Run() error {
 	return ebiten.RunGame(guest.Wrap(g, h))
 }
 
+// tps is the game's updates a second.
+const tps = 60
+
+// gameTime is the task clock: the game's start plus the time its updates
+// stand for, which is real time in normal play.
+func (g *Game) gameTime() time.Time {
+	return g.start.Add(time.Duration(g.frames) * time.Second / tps)
+}
+
 func (g *Game) Update() error {
+	g.frames++
 	g.InputManager.HandleInput()
 	event.GetQueuedInstance().HandleQueue()
 	g.Audio.Update() // drain finished voices; safe on a nil System

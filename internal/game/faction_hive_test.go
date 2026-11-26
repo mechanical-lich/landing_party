@@ -1,6 +1,7 @@
 package game
 
 import (
+	"github.com/mechanical-lich/landing_party/internal/config"
 	"testing"
 
 	"github.com/mechanical-lich/landing_party/internal/campaign"
@@ -88,7 +89,7 @@ func TestSettledEggGrowsAWorker(t *testing.T) {
 	hp := a.GetComponent(rlcomponents.Health).(*rlcomponents.HealthComponent)
 	ap := a.GetComponent(components.Appearance).(*components.AppearanceComponent)
 	k := components.KinOf(a)
-	if wc.Role != "guard" || len(wc.AllowedTasks) != 1 || hp.MaxHealth != w.Health || ap.SpriteX != 64+192 || k.Type != "warrior" || k.Presence != "fp1" {
+	if wc.Role != "guard" || len(wc.AllowedTasks) != 1 || hp.MaxHealth != w.Health || ap.SpriteX != hiveSpriteX(t, "xeno_crew")+d.Types["warrior"].SpriteDX || k.Type != "warrior" || k.Presence != "fp1" {
 		t.Errorf("adult: role %s tasks %v hp %d sprite %d kin %+v", wc.Role, wc.AllowedTasks, hp.MaxHealth, ap.SpriteX, k)
 	}
 	if n := a.GetComponent(rlcomponents.Description).(*rlcomponents.DescriptionComponent).Name; n != "Red Xeno" {
@@ -184,12 +185,12 @@ func TestHiveUpgrades(t *testing.T) {
 		hp := e.GetComponent(rlcomponents.Health).(*rlcomponents.HealthComponent).MaxHealth
 		str := e.GetComponent(rlcomponents.Stats).(*rlcomponents.StatsComponent).Str
 		x := e.GetComponent(components.Appearance).(*components.AppearanceComponent).SpriteX
-		if hp != 50 || str != 19 || x != 128+192 {
-			t.Errorf("%s warrior: hp %d (want 32 x 1.5625 = 50), str %d (want 19), sprite x %d (want the red stage-3 frame 320)", name, hp, str, x)
+		if want := hiveSpriteX(t, "xeno_stage3") + w.SpriteDX; hp != 50 || str != 19 || x != want {
+			t.Errorf("%s warrior: hp %d (want 32 x 1.5625 = 50), str %d (want 19), sprite x %d (want the stage-3 frame %d)", name, hp, str, x, want)
 		}
 	}
 	drone := spawnHiveAdult(t, lvl, "xeno_crew", "drone", 6)
-	if x := drone.GetComponent(components.Appearance).(*components.AppearanceComponent).SpriteX; x != 64 {
+	if x := drone.GetComponent(components.Appearance).(*components.AppearanceComponent).SpriteX; x != hiveSpriteX(t, "xeno_crew") {
 		t.Errorf("a drone took the warrior's evolution: sprite %d", x)
 	}
 	st.UnlockTech("hive_drone_vigour")
@@ -223,5 +224,29 @@ func TestHiveUnitsLine(t *testing.T) {
 	observerRunActive = true
 	if got := unitsLine(d, p, xeno); got != "5 drone, 1 hunter, 3 scout, 2 warrior, 2 larvae" {
 		t.Errorf("observer run: %q", got)
+	}
+}
+
+// hiveSpriteX is a hive blueprint's sprite x, before any type block.
+func hiveSpriteX(t *testing.T, blueprint string) int {
+	t.Helper()
+	e, err := factory.Create(blueprint, 0, 0, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return e.GetComponent(components.Appearance).(*components.AppearanceComponent).SpriteX
+}
+
+// The evolved frame is the stage-3 sprite two cells along from the stage-2
+// one (factory.ApplyType moves an evolved working adult there), so each
+// morph's stage 3 must sit right after its stage 2 on the sheet.
+func TestHiveStage3FollowsStage2(t *testing.T) {
+	hiveTestLevel(t)
+	cell := config.Global().SpriteSizeW
+	for _, morph := range []string{"xeno", "troid"} {
+		s2, s3 := hiveSpriteX(t, morph+"_stage2"), hiveSpriteX(t, morph+"_stage3")
+		if s3 != s2+2*cell {
+			t.Errorf("%s: stage 3 at x %d, want two cells after stage 2 (%d)", morph, s3, s2+2*cell)
+		}
 	}
 }

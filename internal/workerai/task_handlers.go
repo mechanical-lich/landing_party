@@ -4,7 +4,6 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/chatter"
 	"log"
 	"strings"
-	"time"
 
 	"github.com/mechanical-lich/landing_party/internal/audio"
 	"github.com/mechanical-lich/landing_party/internal/combat"
@@ -167,7 +166,7 @@ func queueRetrieveTask(entity *ecs.Entity, item *ecs.Entity, x, y, z int) {
 		X: x, Y: y, Z: z,
 		Action:  task_requests.RetrieveAction,
 		Data:    task_requests.RetrieveRequest{Item: item},
-		Created: time.Now(),
+		Created: task.Now(),
 	})
 }
 

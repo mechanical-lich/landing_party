@@ -220,8 +220,9 @@ func flyMove(entity *ecs.Entity, level *world.Level, dx, dy, dz int) {
 
 // StopTask puts a task the worker cannot finish back in its queue with
 // mlge's restart delay (task.Stop: the scheduler refuses a stopped task for
-// five real seconds). That delay is wall-clock, so a headless run faster than
-// real time depends on CPU load; soaks and determinism tests swap in
-// ReQueue (deterministicTaskStops). The real fix is a tick-based cooldown in
-// mlge's scheduler (docs/developer/factions.md, "Determinism").
+// task.StopDelay, five seconds, on the task clock). The running game sets
+// that clock to game time (NewGame), so the delay is the same number of
+// updates every run. Tests that do not run the game loop are on the wall
+// clock, so the soaks and determinism tests swap in ReQueue
+// (deterministicTaskStops; docs/developer/factions.md, "Determinism").
 var StopTask = (*task.Task).Stop

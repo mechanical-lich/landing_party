@@ -44,9 +44,15 @@ every session.
 
 Expected noise between identical runs: up to about 0.2% of pixels from
 wall-clock tile animation (the tutorial's later frames sit closest to that
-line). State should match exactly. Known game-side noise: the research and
-crafting lists print multi-resource costs in map order, so those rows can swap
-between runs.
+line), and more on a frame where a wall-clock effect covers much of the
+screen (the radiation overlay's shimmer, emote bubbles' bob). State should
+match exactly. Known game-side noise: the research and crafting lists print
+multi-resource costs in map order, so those rows can swap between runs.
+
+A script runs many times faster than real time, so nothing in the
+simulation may read the wall clock: mlge's stopped-task delay runs on game
+time (`task.SetClock`, set in `NewGame`), and the same script plays the same
+way every run.
 
 ## Configuration
 

@@ -394,7 +394,7 @@ func newMainStateBase(cfg SettlementConfig) (*MainState, error) {
 									X: pc.GetX(), Y: pc.GetY(), Z: pc.GetZ(),
 									Action:  task_requests.RetrieveAction,
 									Data:    task_requests.RetrieveRequest{Item: dropEntity},
-									Created: time.Now(),
+									Created: task.Now(),
 								})
 							}
 						}
@@ -2530,11 +2530,8 @@ func (s *MainState) refreshCraftQueue() {
 		var sprite *ebiten.Image
 		if ac := factory.GetAppearance(recipe.Output); ac != nil {
 			if tex := resource.Textures[ac.Resource]; tex != nil {
-				size := ac.SpriteSize
-				if size <= 0 {
-					size = s.camera.SpriteW
-				}
-				sprite = tex.SubImage(image.Rect(ac.SpriteX, ac.SpriteY, ac.SpriteX+size, ac.SpriteY+size)).(*ebiten.Image)
+				w, h := ac.Size(s.camera.SpriteW)
+				sprite = tex.SubImage(image.Rect(ac.SpriteX, ac.SpriteY, ac.SpriteX+w, ac.SpriteY+h)).(*ebiten.Image)
 			}
 		}
 		delivered, required := workerai.TaskDeliveryTotals(t)

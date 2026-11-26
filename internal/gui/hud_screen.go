@@ -2196,16 +2196,14 @@ func appearanceIcon(ac *components.AppearanceComponent) *minui.Icon {
 		return nil
 	}
 	tile := config.Global().SpriteSizeW
-	size := ac.SpriteSize
-	if size <= 0 {
-		size = tile
-	}
-	// Scale up small item sprites so they're visible in the tooltip.
+	w, h := ac.Size(tile)
+	// Scale up small item sprites so they're visible in the tooltip; a
+	// sprite taller than a tile is shrunk to a tile's height.
 	scale := 2.0
-	if size >= tile {
-		scale = 1.5
+	if w >= tile {
+		scale = tooltipIconScale * float64(tile) / float64(max(h, tile))
 	}
-	icon := minui.NewIconWithScale(ac.Resource, ac.SpriteX, ac.SpriteY, size, size, scale)
+	icon := minui.NewIconWithScale(ac.Resource, ac.SpriteX, ac.SpriteY, w, h, scale)
 	if ac.R != 0 || ac.G != 0 || ac.B != 0 {
 		icon.Tint = color.RGBA{R: ac.R, G: ac.G, B: ac.B, A: 255}
 	}
@@ -2259,11 +2257,8 @@ func BlueprintPortrait(blueprint string, px int) *minui.Icon {
 	if ac == nil || ac.Resource == "" {
 		return nil
 	}
-	size := ac.SpriteSize
-	if size <= 0 {
-		size = config.Global().SpriteSizeW
-	}
-	icon := minui.NewIconWithScale(ac.Resource, ac.SpriteX, ac.SpriteY, size, size, float64(px)/float64(size))
+	w, h := ac.Size(config.Global().SpriteSizeW)
+	icon := minui.NewIconWithScale(ac.Resource, ac.SpriteX, ac.SpriteY, w, h, float64(px)/float64(max(w, h)))
 	if ac.R != 0 || ac.G != 0 || ac.B != 0 {
 		icon.Tint = color.RGBA{R: ac.R, G: ac.G, B: ac.B, A: 255}
 	}

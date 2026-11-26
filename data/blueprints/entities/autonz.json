@@ -6,9 +6,11 @@
             "G": 255,
             "B": 255,
             "Bounces": true,
-            "Resource": "scifi_entities",
+            "Resource": "autonz_units",
             "SpriteX": 256,
-            "SpriteY": 1248
+            "SpriteY": 0,
+            "SpriteWidth": 32,
+            "SpriteHeight": 48
         },
         "Description": {
             "Name": "ENFORCER",
@@ -62,9 +64,11 @@
             "G": 255,
             "B": 255,
             "Bounces": true,
-            "Resource": "scifi_entities",
-            "SpriteX": 64,
-            "SpriteY": 1248
+            "Resource": "autonz_units",
+            "SpriteX": 192,
+            "SpriteY": 0,
+            "SpriteWidth": 32,
+            "SpriteHeight": 48
         },
         "Description": {
             "Name": "WIRE PLACER",
@@ -109,9 +113,11 @@
             "G": 255,
             "B": 255,
             "Bounces": true,
-            "Resource": "scifi_entities",
-            "SpriteX": 192,
-            "SpriteY": 1248
+            "Resource": "autonz_units",
+            "SpriteX": 512,
+            "SpriteY": 0,
+            "SpriteWidth": 32,
+            "SpriteHeight": 48
         },
         "Description": {
             "Name": "DORMANT ENFORCER",
