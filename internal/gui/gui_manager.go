@@ -105,6 +105,9 @@ func (gm *GUIManager) ClearHover()                         { gm.hud.ClearHover()
 func (gm *GUIManager) SetDefaultContext(title, desc, blueprint string) {
 	gm.hud.SetDefaultContext(title, desc, blueprint)
 }
+func (gm *GUIManager) SetDefaultContextEntity(title, desc string, e *ecs.Entity) {
+	gm.hud.SetDefaultContextEntity(title, desc, e)
+}
 func (gm *GUIManager) SetSelectionLabel(title, desc string) { gm.hud.SetSelectionLabel(title, desc) }
 func (gm *GUIManager) SetSidebarVisible(v bool)             { gm.hud.SetSidebarVisible(v) }
 func (gm *GUIManager) ShowRogueExit()                       { gm.hud.ShowRogueExit() }

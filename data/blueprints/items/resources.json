@@ -4,9 +4,9 @@
             "R": 255,
             "G": 172,
             "B": 174,
-            "Resource": "scifi_items",
-            "SpriteX": 0,
-            "SpriteY": 0,
+            "Resource": "items",
+            "SpriteX": 240,
+            "SpriteY": 16,
             "SpriteSize": 16
         },
         "Description": {
@@ -25,9 +25,9 @@
             "G": 200,
             "B": 255,
             "Bounces": false,
-            "Resource": "scifi_items",
-            "SpriteX": 224,
-            "SpriteY": 0,
+            "Resource": "items",
+            "SpriteX": 48,
+            "SpriteY": 32,
             "SpriteSize": 16
         },
         "Description": {
@@ -45,9 +45,9 @@
             "R": 120,
             "G": 230,
             "B": 180,
-            "Resource": "scifi_items",
-            "SpriteX": 224,
-            "SpriteY": 0,
+            "Resource": "items",
+            "SpriteX": 48,
+            "SpriteY": 32,
             "SpriteSize": 16
         },
         "Description": {
@@ -65,9 +65,9 @@
             "R": 255,
             "G": 255,
             "B": 255,
-            "Resource": "scifi_items",
-            "SpriteX": 320,
-            "SpriteY": 16,
+            "Resource": "items",
+            "SpriteX": 16,
+            "SpriteY": 32,
             "SpriteSize": 16
         },
         "Description": {
@@ -85,9 +85,9 @@
             "R": 255,
             "G": 255,
             "B": 255,
-            "Resource": "scifi_items",
-            "SpriteX": 320,
-            "SpriteY": 80,
+            "Resource": "items",
+            "SpriteX": 32,
+            "SpriteY": 32,
             "SpriteSize": 16
         },
         "Description": {
@@ -106,9 +106,9 @@
             "G": 170,
             "B": 160,
             "Bounces": false,
-            "Resource": "scifi_items",
-            "SpriteX": 0,
-            "SpriteY": 0,
+            "Resource": "items",
+            "SpriteX": 240,
+            "SpriteY": 16,
             "SpriteSize": 16
         },
         "Description": {
@@ -126,9 +126,9 @@
             "R": 255,
             "G": 255,
             "B": 255,
-            "Resource": "scifi_entities",
-            "SpriteX": 448,
-            "SpriteY": 1248
+            "Resource": "items",
+            "SpriteX": 64,
+            "SpriteY": 32
         },
         "Description": {
             "Name": "Ferrite",
@@ -146,9 +146,9 @@
             "R": 110,
             "G": 230,
             "B": 220,
-            "Resource": "scifi_items",
-            "SpriteX": 320,
-            "SpriteY": 16,
+            "Resource": "items",
+            "SpriteX": 16,
+            "SpriteY": 32,
             "SpriteSize": 16
         },
         "Description": {
@@ -171,8 +171,8 @@
             "R": 255,
             "G": 255,
             "B": 255,
-            "Resource": "scifi_items",
-            "SpriteX": 16,
+            "Resource": "items",
+            "SpriteX": 96,
             "SpriteY": 32,
             "SpriteSize": 16
         },
@@ -195,9 +195,9 @@
             "R": 235,
             "G": 235,
             "B": 245,
-            "Resource": "scifi_items",
-            "SpriteX": 48,
-            "SpriteY": 48,
+            "Resource": "items",
+            "SpriteX": 112,
+            "SpriteY": 32,
             "SpriteSize": 16
         },
         "Description": {

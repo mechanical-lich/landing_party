@@ -19,7 +19,7 @@
                 "spriteY": 0
             }
         ],
-        "resource": "scifi_world"
+        "resource": "tiles_hull"
     },
     {
         "name": "hull_wall",
@@ -28,86 +28,86 @@
         "variants": [
             {
                 "variant": 0,
-                "spriteX": 192,
-                "spriteY": 0
+                "spriteX": 0,
+                "spriteY": 32
             },
             {
                 "variant": 1,
-                "spriteX": 384,
-                "spriteY": 0
+                "spriteX": 32,
+                "spriteY": 32
             },
             {
                 "variant": 2,
-                "spriteX": 320,
-                "spriteY": 0
+                "spriteX": 64,
+                "spriteY": 32
             },
             {
                 "variant": 3,
-                "spriteX": 352,
-                "spriteY": 0
+                "spriteX": 96,
+                "spriteY": 32
             },
             {
                 "variant": 4,
-                "spriteX": 288,
-                "spriteY": 0
+                "spriteX": 128,
+                "spriteY": 32
             },
             {
                 "variant": 5,
-                "spriteX": 512,
-                "spriteY": 0
+                "spriteX": 160,
+                "spriteY": 32
             },
             {
                 "variant": 6,
-                "spriteX": 448,
-                "spriteY": 0
+                "spriteX": 192,
+                "spriteY": 32
             },
             {
                 "variant": 7,
-                "spriteX": 608,
-                "spriteY": 0
+                "spriteX": 224,
+                "spriteY": 32
             },
             {
                 "variant": 8,
-                "spriteX": 224,
-                "spriteY": 0
+                "spriteX": 256,
+                "spriteY": 32
             },
             {
                 "variant": 9,
-                "spriteX": 480,
-                "spriteY": 0
+                "spriteX": 288,
+                "spriteY": 32
             },
             {
                 "variant": 10,
-                "spriteX": 416,
-                "spriteY": 0
+                "spriteX": 320,
+                "spriteY": 32
             },
             {
                 "variant": 11,
-                "spriteX": 640,
-                "spriteY": 0
+                "spriteX": 352,
+                "spriteY": 32
             },
             {
                 "variant": 12,
-                "spriteX": 256,
-                "spriteY": 0
+                "spriteX": 384,
+                "spriteY": 32
             },
             {
                 "variant": 13,
-                "spriteX": 672,
-                "spriteY": 0
+                "spriteX": 416,
+                "spriteY": 32
             },
             {
                 "variant": 14,
-                "spriteX": 576,
-                "spriteY": 0
+                "spriteX": 448,
+                "spriteY": 32
             },
             {
                 "variant": 15,
-                "spriteX": 544,
-                "spriteY": 0
+                "spriteX": 480,
+                "spriteY": 32
             }
         ],
-        "resource": "scifi_world",
+        "resource": "tiles_hull",
         "material": "metal"
     }
 ]

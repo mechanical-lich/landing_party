@@ -4,19 +4,19 @@
             "R": 255,
             "G": 255,
             "B": 255,
-            "Resource": "scifi_world",
-            "SpriteX": 704,
-            "SpriteY": 64
+            "Resource": "colony_structures",
+            "SpriteX": 0,
+            "SpriteY": 0
         },
         "Description": {
             "Name": "Airlock",
             "Faction": ""
         },
         "Door": {
-            "ClosedSpriteX": 640,
-            "ClosedSpriteY": 672,
-            "OpenedSpriteX": 672,
-            "OpenedSpriteY": 64,
+            "ClosedSpriteX": 32,
+            "ClosedSpriteY": 0,
+            "OpenedSpriteX": 64,
+            "OpenedSpriteY": 0,
             "OwnedBy": "",
             "AllowedFactions": []
         },
@@ -27,19 +27,19 @@
             "R": 255,
             "G": 255,
             "B": 255,
-            "Resource": "scifi_world",
-            "SpriteX": 576,
-            "SpriteY": 448
+            "Resource": "colony_structures",
+            "SpriteX": 96,
+            "SpriteY": 0
         },
         "Description": {
             "Name": "Blast Door",
             "Faction": ""
         },
         "Door": {
-            "ClosedSpriteX": 640,
-            "ClosedSpriteY": 704,
-            "OpenedSpriteX": 672,
-            "OpenedSpriteY": 704,
+            "ClosedSpriteX": 128,
+            "ClosedSpriteY": 0,
+            "OpenedSpriteX": 160,
+            "OpenedSpriteY": 0,
             "OwnedBy": "",
             "AllowedFactions": []
         },

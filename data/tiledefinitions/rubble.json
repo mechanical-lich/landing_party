@@ -5,21 +5,21 @@
         "variants": [
             {
                 "variant": 0,
-                "spriteX": 960,
-                "spriteY": 96
+                "spriteX": 0,
+                "spriteY": 0
             },
             {
                 "variant": 1,
-                "spriteX": 992,
-                "spriteY": 96
+                "spriteX": 32,
+                "spriteY": 0
             },
             {
                 "variant": 2,
-                "spriteX": 1024,
-                "spriteY": 96
+                "spriteX": 64,
+                "spriteY": 0
             }
         ],
-        "resource": "scifi_world"
+        "resource": "tiles_rubble"
     },
     {
         "name": "rubble_wall_h",
@@ -27,26 +27,26 @@
         "variants": [
             {
                 "variant": 0,
-                "spriteX": 576,
-                "spriteY": 96
+                "spriteX": 96,
+                "spriteY": 0
             },
             {
                 "variant": 1,
-                "spriteX": 608,
-                "spriteY": 96
+                "spriteX": 128,
+                "spriteY": 0
             },
             {
                 "variant": 2,
-                "spriteX": 640,
-                "spriteY": 96
+                "spriteX": 160,
+                "spriteY": 0
             },
             {
                 "variant": 3,
-                "spriteX": 672,
-                "spriteY": 96
+                "spriteX": 192,
+                "spriteY": 0
             }
         ],
-        "resource": "scifi_world"
+        "resource": "tiles_rubble"
     },
     {
         "name": "rubble_wall_vl",
@@ -54,26 +54,26 @@
         "variants": [
             {
                 "variant": 0,
-                "spriteX": 704,
-                "spriteY": 96
+                "spriteX": 224,
+                "spriteY": 0
             },
             {
                 "variant": 1,
-                "spriteX": 736,
-                "spriteY": 96
+                "spriteX": 256,
+                "spriteY": 0
             },
             {
                 "variant": 2,
-                "spriteX": 768,
-                "spriteY": 96
+                "spriteX": 288,
+                "spriteY": 0
             },
             {
                 "variant": 3,
-                "spriteX": 800,
-                "spriteY": 96
+                "spriteX": 320,
+                "spriteY": 0
             }
         ],
-        "resource": "scifi_world"
+        "resource": "tiles_rubble"
     },
     {
         "name": "rubble_wall_vr",
@@ -81,25 +81,25 @@
         "variants": [
             {
                 "variant": 0,
-                "spriteX": 832,
-                "spriteY": 96
+                "spriteX": 352,
+                "spriteY": 0
             },
             {
                 "variant": 1,
-                "spriteX": 864,
-                "spriteY": 96
+                "spriteX": 384,
+                "spriteY": 0
             },
             {
                 "variant": 2,
-                "spriteX": 896,
-                "spriteY": 96
+                "spriteX": 416,
+                "spriteY": 0
             },
             {
                 "variant": 3,
-                "spriteX": 928,
-                "spriteY": 96
+                "spriteX": 448,
+                "spriteY": 0
             }
         ],
-        "resource": "scifi_world"
+        "resource": "tiles_rubble"
     }
 ]

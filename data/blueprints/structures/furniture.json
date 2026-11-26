@@ -4,9 +4,9 @@
             "R": 255,
             "G": 255,
             "B": 255,
-            "Resource": "scifi_world",
-            "SpriteX": 896,
-            "SpriteY": 576
+            "Resource": "colony_structures",
+            "SpriteX": 192,
+            "SpriteY": 0
         },
         "Bed": {},
         "Description": {
@@ -24,9 +24,9 @@
             "R": 255,
             "G": 255,
             "B": 255,
-            "Resource": "scifi_world",
-            "SpriteX": 768,
-            "SpriteY": 64
+            "Resource": "colony_structures",
+            "SpriteX": 224,
+            "SpriteY": 0
         },
         "Description": {
             "Name": "Research Lab",
@@ -43,9 +43,9 @@
             "G": 255,
             "B": 255,
             "Bounces": false,
-            "Resource": "scifi_world",
-            "SpriteX": 832,
-            "SpriteY": 672
+            "Resource": "colony_structures",
+            "SpriteX": 0,
+            "SpriteY": 64
         },
         "Description": {
             "Name": "Storage Locker",
@@ -62,9 +62,9 @@
             "G": 200,
             "B": 255,
             "Bounces": false,
-            "Resource": "scifi_world",
-            "SpriteX": 832,
-            "SpriteY": 672
+            "Resource": "colony_structures",
+            "SpriteX": 0,
+            "SpriteY": 64
         },
         "Description": {
             "Name": "Teleporter Storage",
@@ -81,9 +81,9 @@
             "G": 180,
             "B": 150,
             "Bounces": false,
-            "Resource": "scifi_world",
-            "SpriteX": 832,
-            "SpriteY": 672
+            "Resource": "colony_structures",
+            "SpriteX": 0,
+            "SpriteY": 64
         },
         "Description": {
             "Name": "Mineral Bin",
@@ -106,9 +106,9 @@
             "G": 230,
             "B": 180,
             "Bounces": false,
-            "Resource": "scifi_world",
-            "SpriteX": 832,
-            "SpriteY": 672
+            "Resource": "colony_structures",
+            "SpriteX": 0,
+            "SpriteY": 64
         },
         "Description": {
             "Name": "Fuel Tank",
@@ -129,9 +129,9 @@
             "G": 172,
             "B": 174,
             "Bounces": false,
-            "Resource": "scifi_world",
-            "SpriteX": 832,
-            "SpriteY": 672
+            "Resource": "colony_structures",
+            "SpriteX": 0,
+            "SpriteY": 64
         },
         "Description": {
             "Name": "Bio Silo",
@@ -153,9 +153,9 @@
             "G": 220,
             "B": 80,
             "Bounces": false,
-            "Resource": "scifi_world",
-            "SpriteX": 832,
-            "SpriteY": 672
+            "Resource": "colony_structures",
+            "SpriteX": 0,
+            "SpriteY": 64
         },
         "Description": {
             "Name": "Hazmat Vault",
@@ -175,9 +175,9 @@
             "G": 240,
             "B": 180,
             "Bounces": true,
-            "Resource": "fantasy_world",
-            "SpriteX": 1280,
-            "SpriteY": 32
+            "Resource": "colony_structures",
+            "SpriteX": 32,
+            "SpriteY": 64
         },
         "Choppable": {
             "Health": 1
@@ -202,9 +202,9 @@
             "G": 230,
             "B": 255,
             "Bounces": true,
-            "Resource": "fantasy_world",
-            "SpriteX": 1280,
-            "SpriteY": 32
+            "Resource": "colony_structures",
+            "SpriteX": 32,
+            "SpriteY": 64
         },
         "Description": {
             "Name": "Station Light",
@@ -231,9 +231,9 @@
             "G": 110,
             "B": 100,
             "Bounces": false,
-            "Resource": "scifi_world",
-            "SpriteX": 928,
-            "SpriteY": 32
+            "Resource": "colony_structures",
+            "SpriteX": 96,
+            "SpriteY": 64
         },
         "Description": {
             "Name": "Main Generator (dead)",
@@ -252,9 +252,9 @@
             "G": 255,
             "B": 200,
             "Bounces": true,
-            "Resource": "scifi_world",
-            "SpriteX": 928,
-            "SpriteY": 32
+            "Resource": "colony_structures",
+            "SpriteX": 128,
+            "SpriteY": 64
         },
         "Description": {
             "Name": "Main Generator",
@@ -278,9 +278,9 @@
             "G": 210,
             "B": 255,
             "Bounces": false,
-            "Resource": "scifi_world",
-            "SpriteX": 768,
-            "SpriteY": 64
+            "Resource": "colony_structures",
+            "SpriteX": 224,
+            "SpriteY": 0
         },
         "Description": {
             "Name": "Station Console",
@@ -295,9 +295,9 @@
             "G": 255,
             "B": 255,
             "Bounces": false,
-            "Resource": "scifi_entities",
-            "SpriteX": 960,
-            "SpriteY": 992
+            "Resource": "colony_structures",
+            "SpriteX": 192,
+            "SpriteY": 64
         },
         "Description": {
             "Name": "Biomass Pool",

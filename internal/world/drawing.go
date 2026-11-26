@@ -40,6 +40,8 @@ type pendingEntityDraw struct {
 	entity         *ecs.Entity
 	tX, tY         float64
 	worldX, worldY int
+	// top is how far above the tile the drawn sprite reaches (0 or less).
+	top float64
 }
 
 var pendingEntities []pendingEntityDraw
@@ -169,9 +171,12 @@ func DrawLevel(level *Level, screen *ebiten.Image, cam view.Camera) {
 	}
 
 	// Second pass: draw all entities on top of every tile so an entity with a
-	// movement offset never gets clipped by tiles drawn after it.
-	for _, p := range pendingEntities {
-		drawEntity(screen, p.entity, p.tX, p.tY, p.worldX, p.worldY, cameraZ, tileSizeW, tileSizeH, spriteSizeW, spriteSizeH)
+	// movement offset never gets clipped by tiles drawn after it. They are in
+	// column order, top to bottom, so a tall sprite's head is drawn over
+	// whatever stands on the tile above it.
+	for i := range pendingEntities {
+		p := &pendingEntities[i]
+		p.top = drawEntity(screen, p.entity, p.tX, p.tY, p.worldX, p.worldY, cameraZ, tileSizeW, tileSizeH, spriteSizeW, spriteSizeH)
 	}
 
 	// Third pass: emote bubbles above entities.
@@ -396,20 +401,20 @@ func drawSlot(screen *ebiten.Image, level *Level, tile *Tile, slot rllayered.Slo
 }
 
 // DrawRadiationOverlay draws a tinted checkerboard sprite over tiles with nonzero
-// Radiation. Two frames at cells (4,40) and (5,40) on the scifi_world sheet
-// alternate at ~2 Hz to give a shimmering hazard look without a solid color wash.
+// Radiation. Its two frames, side by side on the overlays sheet, alternate at
+// ~2 Hz to give a shimmering hazard look without a solid color wash.
 func DrawRadiationOverlay(level *Level, screen *ebiten.Image, cam view.Camera) {
 	cameraX, cameraY, cameraZ := cam.X, cam.Y, cam.Z
 	tileSizeW, tileSizeH := cam.TileW, cam.TileH
 	viewW, viewH := cam.ViewW(), cam.ViewH()
 
-	tex := resource.Textures["scifi_world"]
+	tex := resource.Textures["overlays"]
 	if tex == nil {
 		return
 	}
 	spriteW, spriteH := cam.SpriteW, cam.SpriteH
 	frame := int(time.Now().UnixMilli()/500) % 2
-	fx, fy := (4+frame)*spriteW, 40*spriteH
+	fx, fy := frame*spriteW, 0
 	src := tex.SubImage(image.Rect(fx, fy, fx+spriteW, fy+spriteH)).(*ebiten.Image)
 
 	scaleX := float64(tileSizeW) / float64(spriteW)
@@ -437,7 +442,10 @@ func DrawRadiationOverlay(level *Level, screen *ebiten.Image, cam view.Camera) {
 	}
 }
 
-func drawEntity(screen *ebiten.Image, entity *ecs.Entity, tX, tY float64, tileWorldX, tileWorldY, cameraZ, tileSizeW, tileSizeH, spriteSizeW, spriteSizeH int) {
+// drawEntity draws the entity on its tile and returns how far above the tile's
+// top its sprite reaches (0 or less), so what is drawn over its head can sit
+// above it.
+func drawEntity(screen *ebiten.Image, entity *ecs.Entity, tX, tY float64, tileWorldX, tileWorldY, cameraZ, tileSizeW, tileSizeH, spriteSizeW, spriteSizeH int) float64 {
 	var resourceName string
 	var spriteX, spriteY, srcW, srcH int
 
@@ -511,14 +519,14 @@ func drawEntity(screen *ebiten.Image, entity *ecs.Entity, tX, tY float64, tileWo
 		}
 
 	default:
-		return
+		return 0
 	}
 
 	src := layered
 	if src == nil {
 		tex := resource.Textures[resourceName]
 		if tex == nil {
-			return
+			return 0
 		}
 		src = tex.SubImage(image.Rect(spriteX, spriteY, spriteX+srcW, spriteY+srcH)).(*ebiten.Image)
 	}
@@ -556,19 +564,28 @@ func drawEntity(screen *ebiten.Image, entity *ecs.Entity, tX, tY float64, tileWo
 		drawOp.ColorScale.SetA(0.4)
 	}
 
-	// Scale sprite to its natural tile size, then center within the tile
+	// A sprite taller than it is wide (a 32x48 person) keeps the tile's
+	// width and stands on the tile, its head rising into the tile above.
+	// Anything else is scaled to fit the tile and centred in it.
+	bounds := src.Bounds()
+	srcW, srcH = bounds.Dx(), bounds.Dy()
 	scale := float64(tileSizeW) / float64(srcW)
-	if float64(tileSizeH)/float64(srcH) < scale {
+	tall := srcH > srcW
+	if !tall && float64(tileSizeH)/float64(srcH) < scale {
 		scale = float64(tileSizeH) / float64(srcH)
 	}
 	drawW := float64(srcW) * scale
 	drawH := float64(srcH) * scale
 	offsetX := (float64(tileSizeW) - drawW) / 2
 	offsetY := (float64(tileSizeH) - drawH) / 2
+	if tall {
+		offsetY = float64(tileSizeH) - drawH
+	}
 	wx, wy := workingOffset(entity, float64(tileSizeW), float64(tileSizeH))
 	drawOp.GeoM.Scale(scale, scale)
 	drawOp.GeoM.Translate(tX+offsetX+wx, tY+offsetY+wy)
 	screen.DrawImage(src, drawOp)
+	return min(offsetY, 0)
 }
 
 // workingOffset returns a small in-place sway toward whatever the entity is

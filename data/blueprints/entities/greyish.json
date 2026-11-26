@@ -8,10 +8,10 @@
             "Classification": "green"
         },
         "EquipmentAppearance": {
-            "Resource": "scifi_entities",
+            "Resource": "greyish",
             "SpriteSize": 32,
-            "BlockOriginX": 448,
-            "BlockOriginY": 544,
+            "BlockOriginX": 0,
+            "BlockOriginY": 0,
             "AnimationFrames": 2,
             "DefaultWeaponColumn": 0,
             "DefaultArmorRow": 0,
@@ -61,10 +61,10 @@
             "Species": "greyish"
         },
         "EquipmentAppearance": {
-            "Resource": "scifi_entities",
+            "Resource": "greyish",
             "SpriteSize": 32,
             "BlockOriginX": 0,
-            "BlockOriginY": 544,
+            "BlockOriginY": 32,
             "AnimationFrames": 2,
             "DefaultWeaponColumn": 0,
             "DefaultArmorRow": 0,
@@ -110,10 +110,10 @@
             "Classification": "pink"
         },
         "EquipmentAppearance": {
-            "Resource": "scifi_entities",
+            "Resource": "greyish",
             "SpriteSize": 32,
-            "BlockOriginX": 256,
-            "BlockOriginY": 544,
+            "BlockOriginX": 0,
+            "BlockOriginY": 64,
             "AnimationFrames": 2,
             "DefaultWeaponColumn": 0,
             "DefaultArmorRow": 0,
@@ -164,10 +164,10 @@
             "Classification": "white"
         },
         "EquipmentAppearance": {
-            "Resource": "scifi_entities",
+            "Resource": "greyish",
             "SpriteSize": 32,
-            "BlockOriginX": 128,
-            "BlockOriginY": 544,
+            "BlockOriginX": 0,
+            "BlockOriginY": 96,
             "AnimationFrames": 2,
             "DefaultWeaponColumn": 0,
             "DefaultArmorRow": 0,

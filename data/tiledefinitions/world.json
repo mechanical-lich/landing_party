@@ -6,20 +6,20 @@
             {
                 "variant": 0,
                 "spriteX": 0,
-                "spriteY": 896
+                "spriteY": 0
             },
             {
                 "variant": 1,
                 "spriteX": 32,
-                "spriteY": 896
+                "spriteY": 0
             },
             {
                 "variant": 2,
                 "spriteX": 64,
-                "spriteY": 896
+                "spriteY": 0
             }
         ],
-        "resource": "scifi_world"
+        "resource": "tiles_world"
     },
     {
         "name": "sand",
@@ -27,31 +27,31 @@
         "variants": [
             {
                 "variant": 0,
-                "spriteX": 896,
-                "spriteY": 928
+                "spriteX": 96,
+                "spriteY": 0
             },
             {
                 "variant": 1,
-                "spriteX": 928,
-                "spriteY": 928
+                "spriteX": 128,
+                "spriteY": 0
             },
             {
                 "variant": 2,
-                "spriteX": 896,
-                "spriteY": 928
+                "spriteX": 96,
+                "spriteY": 0
             },
             {
                 "variant": 3,
-                "spriteX": 928,
-                "spriteY": 992
+                "spriteX": 160,
+                "spriteY": 0
             },
             {
                 "variant": 4,
-                "spriteX": 896,
-                "spriteY": 992
+                "spriteX": 192,
+                "spriteY": 0
             }
         ],
-        "resource": "fantasy_world"
+        "resource": "tiles_world"
     },
     {
         "name": "rock_old",
@@ -62,85 +62,85 @@
             {
                 "variant": 0,
                 "spriteX": 0,
-                "spriteY": 480
+                "spriteY": 32
             },
             {
                 "variant": 1,
-                "spriteX": 480,
-                "spriteY": 480
+                "spriteX": 32,
+                "spriteY": 32
             },
             {
                 "variant": 2,
-                "spriteX": 416,
-                "spriteY": 480
+                "spriteX": 64,
+                "spriteY": 32
             },
             {
                 "variant": 3,
-                "spriteX": 448,
-                "spriteY": 480
+                "spriteX": 96,
+                "spriteY": 32
             },
             {
                 "variant": 4,
-                "spriteX": 384,
-                "spriteY": 480
+                "spriteX": 128,
+                "spriteY": 32
             },
             {
                 "variant": 5,
-                "spriteX": 608,
-                "spriteY": 480
+                "spriteX": 160,
+                "spriteY": 32
             },
             {
                 "variant": 6,
-                "spriteX": 544,
-                "spriteY": 480
+                "spriteX": 192,
+                "spriteY": 32
             },
             {
                 "variant": 7,
-                "spriteX": 704,
-                "spriteY": 480
+                "spriteX": 224,
+                "spriteY": 32
             },
             {
                 "variant": 8,
-                "spriteX": 320,
-                "spriteY": 480
+                "spriteX": 256,
+                "spriteY": 32
             },
             {
                 "variant": 9,
-                "spriteX": 576,
-                "spriteY": 480
+                "spriteX": 288,
+                "spriteY": 32
             },
             {
                 "variant": 10,
-                "spriteX": 512,
-                "spriteY": 480
+                "spriteX": 320,
+                "spriteY": 32
             },
             {
                 "variant": 11,
-                "spriteX": 736,
-                "spriteY": 480
+                "spriteX": 352,
+                "spriteY": 32
             },
             {
                 "variant": 12,
-                "spriteX": 352,
-                "spriteY": 480
+                "spriteX": 384,
+                "spriteY": 32
             },
             {
                 "variant": 13,
-                "spriteX": 768,
-                "spriteY": 480
+                "spriteX": 416,
+                "spriteY": 32
             },
             {
                 "variant": 14,
-                "spriteX": 672,
-                "spriteY": 480
+                "spriteX": 448,
+                "spriteY": 32
             },
             {
                 "variant": 15,
-                "spriteX": 640,
-                "spriteY": 480
+                "spriteX": 480,
+                "spriteY": 32
             }
         ],
-        "resource": "fantasy_world"
+        "resource": "tiles_world"
     },
     {
         "name": "rock",
@@ -394,26 +394,26 @@
         "variants": [
             {
                 "variant": 0,
-                "spriteX": 96,
-                "spriteY": 480
+                "spriteX": 0,
+                "spriteY": 64
             },
             {
                 "variant": 1,
-                "spriteX": 128,
-                "spriteY": 480
+                "spriteX": 32,
+                "spriteY": 64
             },
             {
                 "variant": 2,
-                "spriteX": 160,
-                "spriteY": 480
+                "spriteX": 64,
+                "spriteY": 64
             },
             {
                 "variant": 3,
-                "spriteX": 192,
-                "spriteY": 480
+                "spriteX": 96,
+                "spriteY": 64
             }
         ],
-        "resource": "fantasy_world"
+        "resource": "tiles_world"
     },
     {
         "name": "bedrock",
@@ -422,11 +422,11 @@
         "variants": [
             {
                 "variant": 0,
-                "spriteX": 0,
+                "spriteX": 128,
                 "spriteY": 64
             }
         ],
-        "resource": "fantasy_world"
+        "resource": "tiles_world"
     },
     {
         "name": "dirt_floor",
@@ -434,16 +434,16 @@
         "variants": [
             {
                 "variant": 0,
-                "spriteX": 896,
-                "spriteY": 800
+                "spriteX": 160,
+                "spriteY": 64
             },
             {
                 "variant": 1,
-                "spriteX": 928,
-                "spriteY": 800
+                "spriteX": 192,
+                "spriteY": 64
             }
         ],
-        "resource": "fantasy_world"
+        "resource": "tiles_world"
     },
     {
         "name": "dirt",
@@ -696,16 +696,16 @@
         "variants": [
             {
                 "variant": 0,
-                "spriteX": 896,
-                "spriteY": 1056
+                "spriteX": 224,
+                "spriteY": 64
             },
             {
                 "variant": 1,
-                "spriteX": 928,
-                "spriteY": 1056
+                "spriteX": 256,
+                "spriteY": 64
             }
         ],
-        "resource": "fantasy_world",
+        "resource": "tiles_world",
         "material": "grass"
     },
     {
@@ -714,16 +714,16 @@
         "variants": [
             {
                 "variant": 0,
-                "spriteX": 928,
-                "spriteY": 672
+                "spriteX": 288,
+                "spriteY": 64
             },
             {
                 "variant": 1,
-                "spriteX": 896,
-                "spriteY": 672
+                "spriteX": 320,
+                "spriteY": 64
             }
         ],
-        "resource": "fantasy_world"
+        "resource": "tiles_world"
     },
     {
         "name": "water",
@@ -731,16 +731,16 @@
         "variants": [
             {
                 "variant": 0,
-                "spriteX": 128,
-                "spriteY": 960
+                "spriteX": 352,
+                "spriteY": 64
             },
             {
                 "variant": 1,
-                "spriteX": 128,
-                "spriteY": 992
+                "spriteX": 384,
+                "spriteY": 64
             }
         ],
-        "resource": "fantasy_world"
+        "resource": "tiles_world"
     },
     {
         "name": "ice_floor",
@@ -748,16 +748,16 @@
         "variants": [
             {
                 "variant": 0,
-                "spriteX": 896,
-                "spriteY": 864
+                "spriteX": 416,
+                "spriteY": 64
             },
             {
                 "variant": 1,
-                "spriteX": 928,
-                "spriteY": 864
+                "spriteX": 448,
+                "spriteY": 64
             }
         ],
-        "resource": "fantasy_world",
+        "resource": "tiles_world",
         "material": "snow"
     },
     {
@@ -1013,25 +1013,25 @@
             {
                 "variant": 0,
                 "spriteX": 0,
-                "spriteY": 960
+                "spriteY": 96
             },
             {
                 "variant": 1,
                 "spriteX": 32,
-                "spriteY": 960
+                "spriteY": 96
             },
             {
                 "variant": 2,
                 "spriteX": 64,
-                "spriteY": 960
+                "spriteY": 96
             },
             {
                 "variant": 3,
                 "spriteX": 96,
-                "spriteY": 960
+                "spriteY": 96
             }
         ],
-        "resource": "scifi_world"
+        "resource": "tiles_world"
     },
     {
         "name": "crater_ground",
@@ -1039,25 +1039,25 @@
         "variants": [
             {
                 "variant": 0,
-                "spriteX": 64,
-                "spriteY": 928
+                "spriteX": 128,
+                "spriteY": 96
             },
             {
                 "variant": 1,
-                "spriteX": 32,
-                "spriteY": 928
+                "spriteX": 160,
+                "spriteY": 96
             },
             {
                 "variant": 2,
-                "spriteX": 64,
-                "spriteY": 928
+                "spriteX": 128,
+                "spriteY": 96
             },
             {
                 "variant": 3,
-                "spriteX": 0,
-                "spriteY": 928
+                "spriteX": 192,
+                "spriteY": 96
             }
         ],
-        "resource": "scifi_world"
+        "resource": "tiles_world"
     }
 ]

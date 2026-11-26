@@ -1,7 +1,7 @@
 // doll-viewer is a stand-alone tool for trying out the layered character
-// pieces: pick a body, a head, a torso, legs, feet, a back piece and a weapon,
-// or a preset that picks them all, and see the character exactly as the game draws it (it uses the game's own renderer,
-// internal/paperdoll).
+// pieces: pick a build, a body, hair, clothes, an armour set and a weapon, or
+// an outfit that picks the clothes, and see the character exactly as the game
+// draws it (it uses the game's own renderer, internal/paperdoll).
 //
 // Run from the project root (so data/ and assets/ are found):
 //
@@ -9,10 +9,9 @@
 //
 // Controls
 //
-//	Click            pick a piece; a preset picks its head, torso, legs, feet and back
+//	Click            pick a piece; an outfit picks its hat, shirt, pants and shoes
 //	Mouse wheel      scroll the list under the pointer
-//	1 2 3 4 5        show all pieces / scifi / fantasy / modern / alien
-//	R                random outfit from the sets shown
+//	R                random person, clothes and weapon
 //	D                back to the colonist default
 //	Space            pause the walk animation
 //	F5               reload the sheets and manifest from disk
@@ -20,14 +19,17 @@
 // It also reloads by itself whenever a sheet or the manifest changes on disk,
 // so edits saved from Aseprite show up without touching the viewer.
 //
-// To view another set of sheets, such as the crew set made from the
-// Spaceplant people:
+// The Head, Torso, Legs and Feet lists hold the clothes for that slot and,
+// below them, the armour sets with a piece for it, as the game's slots do:
+// armour is worn over the clothes, so picking armour covers them and picking
+// clothes takes the armour off. Pieces of different sets mix freely.
 //
-//	go run ./cmd/doll-viewer -manifest data/crew_layers.json
+// -look takes any of: outfit, build, body, hair, hat, shirt, pants, shoes
+// (clothes), head, torso, legs, feet (armour, one set's piece each), armour (a
+// whole set), back and weapon. To write one frame to a file and exit, without
+// touching the window:
 //
-// To write one frame to a file and exit, without touching the window:
-//
-//	go run ./cmd/doll-viewer -shot out.png -look preset=viking,torso=marine,weapon=rifle
+//	go run ./cmd/doll-viewer -shot out.png -look build=slim,body=dark,armour=marine,weapon=rifle
 package main
 
 import (
@@ -57,10 +59,10 @@ const (
 	screenW = 1500
 	screenH = 800
 
-	// What a colonist is drawn with when nothing is equipped
-	// (data/blueprints/entities/colonists.json).
-	defaultBody   = "man"
-	defaultOutfit = "crew blue"
+	// What a colonist wears when nothing is equipped
+	// (data/blueprints/entities/colonists.json); its build, body and hair
+	// are rolled, so the viewer starts on the first of each.
+	defaultOutfit = "uniform"
 
 	previewW  = 420
 	listTop   = 96
@@ -73,48 +75,84 @@ var (
 	colBackground = color.RGBA{0x1b, 0x1d, 0x26, 0xff}
 	colPanel      = color.RGBA{0x26, 0x29, 0x36, 0xff}
 	colTile       = color.RGBA{0x3a, 0x4a, 0x3c, 0xff}
+	colAbove      = color.RGBA{0x2c, 0x33, 0x2e, 0xff}
 	colTitle      = color.RGBA{0xa0, 0xc8, 0xff, 0xff}
 	colText       = color.RGBA{0xdc, 0xe2, 0xf0, 0xff}
 	colDim        = color.RGBA{0x8a, 0x92, 0xa8, 0xff}
 	colSelected   = color.RGBA{0x3d, 0x5a, 0x8c, 0xff}
 	colHover      = color.RGBA{0x32, 0x37, 0x48, 0xff}
 	colWarn       = color.RGBA{0xff, 0xc8, 0x60, 0xff}
+	colArmour     = color.RGBA{0xb8, 0xd8, 0xb0, 0xff}
 )
 
-// slot is one of the lists: a preset, which picks pieces, and the seven
-// things a look is made of.
+// slot is one of the lists: an outfit, which picks clothes, and the things a
+// look is made of. The four body slots hold clothes and armour both.
 type slot int
 
 const (
-	slotPreset slot = iota
+	slotOutfit slot = iota
+	slotBuild
 	slotBody
-	slotHead
-	slotTorso
-	slotLegs
-	slotFeet
+	slotHair
+	slotHat
+	slotShirt
+	slotPants
+	slotShoes
 	slotBack
 	slotWeapon
 	slotCount
 )
 
-var slotTitles = [slotCount]string{"Preset", "Body", "Head", "Torso", "Legs", "Feet", "Back", "Weapon"}
+var slotTitles = [slotCount]string{"Outfit", "Build", "Body", "Hair", "Head", "Torso", "Legs", "Feet", "Back", "Weapon"}
+
+// slotKeys are what -look calls each list; a body slot's key picks its
+// clothes.
+var slotKeys = [slotCount]string{"outfit", "build", "body", "hair", "hat", "shirt", "pants", "shoes", "back", "weapon"}
 
 // What the empty choice is called in each list.
-var slotNone = [slotCount]string{"", "", "(bare head)", "(bare body)", "(bare body)", "(bare body)", "(nothing)", "(empty hands)"}
+var slotNone = [slotCount]string{"", "", "", "(bald)", "(no hat)", "(no shirt)", "(no pants)", "(barefoot)", "(nothing)", "(empty hands)"}
+
+// The armour pieces, one per slot, which the armour list sets together.
+const (
+	pieceHead = iota
+	pieceTorso
+	pieceLegs
+	pieceFeet
+	pieceCount
+)
+
+var pieceNames = [pieceCount]string{"head", "torso", "legs", "feet"}
+
+// pieceOf is the armour piece a body slot's list holds, and -1 for the
+// other lists.
+func pieceOf(s slot) int {
+	switch s {
+	case slotHat:
+		return pieceHead
+	case slotShirt:
+		return pieceTorso
+	case slotPants:
+		return pieceLegs
+	case slotShoes:
+		return pieceFeet
+	}
+	return -1
+}
 
 // entry is one row of a list. name is what goes in the look; "" is nothing.
+// An armour row names a set; a heading row is a label, not a choice.
 type entry struct {
-	name string
-	kind string // scifi, fantasy, modern, alien; "" for rows that are always shown
+	name    string
+	armour  bool
+	heading bool
 }
 
 type viewer struct {
 	m      *paperdoll.Manifest
 	all    [slotCount][]entry // every choice, in sheet order
-	shown  [slotCount][]entry // those passing the kind filter
 	pick   [slotCount]string
+	armour [pieceCount]string // the armour worn, piece by piece
 	scroll [slotCount]int
-	kind   string // "" shows every set
 	ticks  int
 	paused bool
 
@@ -131,74 +169,122 @@ func newViewer(m *paperdoll.Manifest) *viewer {
 	v := &viewer{}
 	v.setManifest(m)
 	v.reset()
-	v.filter("")
 	v.loaded = modTimes(watched(m))
 	v.status = "Loaded " + time.Now().Format("15:04:05")
 	return v
+}
+
+// byColumn lists a table's names in sheet order.
+func byColumn(table map[string]int) []string {
+	names := make([]string, 0, len(table))
+	for name := range table {
+		names = append(names, name)
+	}
+	sort.Slice(names, func(i, j int) bool {
+		a, b := table[names[i]], table[names[j]]
+		return a < b || (a == b && names[i] < names[j])
+	})
+	return names
 }
 
 // setManifest builds the lists of choices from a manifest.
 func (v *viewer) setManifest(m *paperdoll.Manifest) {
 	v.m = m
 	v.all = [slotCount][]entry{}
-
-	// Each list is in sheet order.
-	bodies := make([]string, 0, len(m.Bodies))
-	for name := range m.Bodies {
-		bodies = append(bodies, name)
-	}
-	sort.Slice(bodies, func(i, j int) bool { return m.Bodies[bodies[i]].Row < m.Bodies[bodies[j]].Row })
-	for _, b := range bodies {
-		v.all[slotBody] = append(v.all[slotBody], entry{name: b})
-	}
-
-	heads := make([]string, 0, len(m.Heads))
-	for name := range m.Heads {
-		heads = append(heads, name)
-	}
-	sort.Slice(heads, func(i, j int) bool {
-		a, b := m.Heads[heads[i]], m.Heads[heads[j]]
-		return a.Row < b.Row || (a.Row == b.Row && a.Col < b.Col)
-	})
-	v.all[slotHead] = []entry{{}}
-	for _, name := range heads {
-		v.all[slotHead] = append(v.all[slotHead], entry{name: name, kind: m.Heads[name].Kind})
-	}
-
-	torsos := map[string]paperdoll.Piece{}
-	for name, t := range m.Torsos {
-		torsos[name] = paperdoll.Piece{Row: t.Row, Kind: t.Kind}
-	}
-	for s, pieces := range map[slot]map[string]paperdoll.Piece{slotTorso: torsos, slotLegs: m.Legs, slotFeet: m.Feet, slotBack: m.Backs} {
-		names := make([]string, 0, len(pieces))
-		for name := range pieces {
-			names = append(names, name)
+	list := func(s slot, names []string, none bool) {
+		if none {
+			v.all[s] = append(v.all[s], entry{})
 		}
-		sort.Slice(names, func(i, j int) bool { return pieces[names[i]].Row < pieces[names[j]].Row })
-		v.all[s] = []entry{{}}
-		for _, name := range names {
-			v.all[s] = append(v.all[s], entry{name: name, kind: pieces[name].Kind})
+		for _, n := range names {
+			v.all[s] = append(v.all[s], entry{name: n})
 		}
 	}
+	sorted := func(names []string) []string { sort.Strings(names); return names }
 
-	presets := make([]string, 0, len(m.Presets))
-	for name := range m.Presets {
-		presets = append(presets, name)
+	outfits := make([]string, 0, len(m.Outfits))
+	for name := range m.Outfits {
+		outfits = append(outfits, name)
 	}
-	sort.Strings(presets)
-	for _, name := range presets {
-		v.all[slotPreset] = append(v.all[slotPreset], entry{name: name, kind: m.Presets[name].Kind})
+	list(slotOutfit, sorted(outfits), false)
+	builds := make([]string, 0, len(m.Builds))
+	for name := range m.Builds {
+		builds = append(builds, name)
 	}
+	list(slotBuild, sorted(builds), false)
+	list(slotBody, byColumn(m.Bodies), false)
+	list(slotHair, byColumn(m.Hair), true)
+	hats := map[string]int{}
+	for name, h := range m.Hats {
+		hats[name] = h.Col
+	}
+	list(slotHat, byColumn(hats), true)
+	list(slotShirt, byColumn(m.Shirts), true)
+	list(slotPants, byColumn(m.Pants), true)
+	list(slotShoes, byColumn(m.Shoes), true)
+	list(slotBack, byColumn(m.Backs), true)
+	list(slotWeapon, byColumn(m.Weapons), true)
 
-	weapons := make([]string, 0, len(m.Weapons))
-	for name := range m.Weapons {
-		weapons = append(weapons, name)
+	// Below the clothes, the armour sets with a piece for that slot.
+	drawn := armourDrawn(m)
+	for _, s := range []slot{slotHat, slotShirt, slotPants, slotShoes} {
+		piece := pieceOf(s)
+		v.all[s] = append(v.all[s], entry{name: "armour", heading: true})
+		for _, set := range byColumn(m.Armour) {
+			if drawn[piece][set] {
+				v.all[s] = append(v.all[s], entry{name: set, armour: true})
+			}
+		}
 	}
-	sort.Slice(weapons, func(i, j int) bool { return m.Weapons[weapons[i]].Col < m.Weapons[weapons[j]].Col })
-	v.all[slotWeapon] = []entry{{}}
-	for _, w := range weapons {
-		v.all[slotWeapon] = append(v.all[slotWeapon], entry{name: w})
+}
+
+// armourDrawn says, for each armour piece, which sets have it drawn: a set
+// may leave a slot empty (a harness with no greaves). It reads one build's
+// sheets from disk; if they cannot be read, every set counts as drawn.
+func armourDrawn(m *paperdoll.Manifest) [pieceCount]map[string]bool {
+	var out [pieceCount]map[string]bool
+	for i := range out {
+		out[i] = map[string]bool{}
+		for set := range m.Armour {
+			out[i][set] = true
+		}
 	}
+	files, err := sheetFiles(m)
+	if err != nil {
+		return out
+	}
+	var sheets paperdoll.Sheets
+	for _, b := range m.Builds {
+		sheets = b
+		break
+	}
+	for i, texture := range []string{sheets.ArmourHead, sheets.ArmourTorso, sheets.ArmourLegs, sheets.ArmourFeet} {
+		f, err := os.Open(files[texture])
+		if err != nil {
+			continue
+		}
+		img, _, err := image.Decode(f)
+		f.Close()
+		if err != nil {
+			continue
+		}
+		for set, col := range m.Armour {
+			out[i][set] = drawnCell(img, col*m.CellW, m.CellW, m.CellH)
+		}
+	}
+	return out
+}
+
+// drawnCell reports whether a cell of img has any pixel drawn.
+func drawnCell(img image.Image, x0, w, h int) bool {
+	b := img.Bounds()
+	for y := b.Min.Y; y < b.Min.Y+h && y < b.Max.Y; y++ {
+		for x := b.Min.X + x0; x < b.Min.X+x0+w && x < b.Max.X; x++ {
+			if _, _, _, a := img.At(x, y).RGBA(); a > 0 {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // Reloading -------------------------------------------------------------------
@@ -219,7 +305,7 @@ func sheetFiles(m *paperdoll.Manifest) (map[string]string, error) {
 		return nil, fmt.Errorf("%s: %w", assetsPath, err)
 	}
 	files := map[string]string{}
-	for _, texture := range []string{m.Sheets.Bodies, m.Sheets.Heads, m.Sheets.Outfits, m.Sheets.Arms, m.Sheets.Items} {
+	for _, texture := range textures(m) {
 		path, ok := assets[texture].(string)
 		if !ok {
 			return nil, fmt.Errorf("texture %q is not in %s", texture, assetsPath)
@@ -227,6 +313,21 @@ func sheetFiles(m *paperdoll.Manifest) (map[string]string, error) {
 		files[texture] = path
 	}
 	return files, nil
+}
+
+// textures lists every sheet texture the manifest names, in every build.
+func textures(m *paperdoll.Manifest) []string {
+	var out []string
+	for _, b := range m.Builds {
+		for _, t := range []string{b.Body, b.Hair, b.Hats, b.Shirts, b.Pants, b.Shoes,
+			b.ArmourHead, b.ArmourTorso, b.ArmourLegs, b.ArmourFeet, b.Back, b.BackFront, b.Weapons} {
+			if t != "" {
+				out = append(out, t)
+			}
+		}
+	}
+	sort.Strings(out)
+	return out
 }
 
 // watched lists the files a reload reads: the manifest, the asset list and
@@ -318,23 +419,15 @@ func (v *viewer) reload() {
 	// Keep what was picked where it still exists.
 	v.setManifest(m)
 	for s := range v.pick {
-		found := false
-		for _, e := range v.all[s] {
-			if e.name == v.pick[s] {
-				found = true
-			}
+		if !v.has(slot(s), v.pick[s], false) {
+			v.pick[s] = v.first(slot(s))
 		}
-		if !found {
-			v.pick[s] = ""
-			if slot(s) == slotBody && len(v.all[s]) > 0 {
-				v.pick[s] = v.all[s][0].name
-			}
-		}
+		v.scroll[s] = max(0, min(v.scroll[s], len(v.all[s])-rowsVisible()))
 	}
-	scroll := v.scroll
-	v.filter(v.kind)
-	for s := range scroll {
-		v.scroll[s] = max(0, min(scroll[s], len(v.shown[s])-rowsVisible()))
+	for i, a := range v.armour {
+		if _, ok := m.Armour[a]; !ok {
+			v.armour[i] = ""
+		}
 	}
 	v.loaded = times
 	v.status, v.failed = "Reloaded "+time.Now().Format("15:04:05"), false
@@ -343,45 +436,70 @@ func (v *viewer) reload() {
 // The reload button, beside the title.
 var reloadButton = image.Rect(120, 6, 220, 26)
 
-func (v *viewer) reset() {
-	v.pick = [slotCount]string{slotBody: defaultBody}
-	v.wear(defaultOutfit)
-	v.pick[slotHead], v.pick[slotBack] = "", ""
+// has reports whether name is a choice in slot s; armour says whether it is
+// asked for as an armour set.
+func (v *viewer) has(s slot, name string, armour bool) bool {
+	for _, e := range v.all[s] {
+		if e.name == name && e.armour == armour && !e.heading {
+			return true
+		}
+	}
+	return false
 }
 
-// wear picks a preset's head, torso, legs, feet and back.
-func (v *viewer) wear(preset string) {
-	p, ok := v.m.Presets[preset]
+// first is what a list falls back to: nothing where nothing is a choice, and
+// the first entry where it is not (a build, a body, an outfit).
+func (v *viewer) first(s slot) string {
+	if len(v.all[s]) == 0 {
+		return ""
+	}
+	return v.all[s][0].name
+}
+
+func (v *viewer) reset() {
+	for s := range v.pick {
+		v.pick[s] = v.first(slot(s))
+	}
+	v.armour = [pieceCount]string{}
+	if len(v.all[slotHair]) > 1 {
+		v.pick[slotHair] = v.all[slotHair][1].name
+	}
+	v.wear(defaultOutfit)
+}
+
+// wear picks an outfit's hat, shirt, pants and shoes.
+func (v *viewer) wear(outfit string) {
+	o, ok := v.m.Outfits[outfit]
 	if !ok {
 		return
 	}
-	v.pick[slotPreset] = preset
-	v.pick[slotHead], v.pick[slotTorso], v.pick[slotLegs] = p.Head, p.Torso, p.Legs
-	v.pick[slotFeet], v.pick[slotBack] = p.Feet, p.Back
+	v.pick[slotOutfit] = outfit
+	v.pick[slotHat], v.pick[slotShirt], v.pick[slotPants], v.pick[slotShoes] = o.Hat, o.Shirt, o.Pants, o.Shoes
 }
 
-// filter shows only the sets of one kind; "" shows them all.
-func (v *viewer) filter(kind string) {
-	v.kind = kind
-	for s := range v.all {
-		v.shown[s] = v.shown[s][:0]
-		for _, e := range v.all[s] {
-			if kind == "" || e.kind == "" || e.kind == kind {
-				v.shown[s] = append(v.shown[s], e)
-			}
+// putOn wears a whole armour set's pieces, where it has them; "" takes all
+// armour off.
+func (v *viewer) putOn(set string) {
+	for _, s := range []slot{slotHat, slotShirt, slotPants, slotShoes} {
+		piece := pieceOf(s)
+		v.armour[piece] = ""
+		if set != "" && v.has(s, set, true) {
+			v.armour[piece] = set
 		}
-		v.scroll[s] = 0
 	}
 }
 
 func (v *viewer) look() paperdoll.Look {
 	return paperdoll.Look{
-		Body: v.pick[slotBody], Head: v.pick[slotHead], Torso: v.pick[slotTorso],
-		Legs: v.pick[slotLegs], Feet: v.pick[slotFeet], Back: v.pick[slotBack], Weapon: v.pick[slotWeapon],
+		Build: v.pick[slotBuild], Body: v.pick[slotBody], Hair: v.pick[slotHair],
+		Hat: v.pick[slotHat], Shirt: v.pick[slotShirt], Pants: v.pick[slotPants], Shoes: v.pick[slotShoes],
+		Head: v.armour[pieceHead], Torso: v.armour[pieceTorso], Legs: v.armour[pieceLegs], Feet: v.armour[pieceFeet],
+		Back: v.pick[slotBack], Weapon: v.pick[slotWeapon],
 	}
 }
 
-// applyLook reads "preset=viking,torso=marine" into the picks, in order.
+// applyLook reads "build=slim,armour=marine,head=enviro" into the picks, in
+// order.
 func (v *viewer) applyLook(spec string) error {
 	if spec == "" {
 		return nil
@@ -391,26 +509,35 @@ func (v *viewer) applyLook(spec string) error {
 		if !ok {
 			return fmt.Errorf("look %q: want slot=name", part)
 		}
+		key, value = strings.ToLower(strings.TrimSpace(key)), strings.TrimSpace(value)
+		if key == "armour" {
+			if _, ok := v.m.Armour[value]; !ok && value != "" {
+				return fmt.Errorf("look %q: no armour set called %q", part, value)
+			}
+			v.putOn(value)
+			continue
+		}
 		found := false
-		for s, title := range slotTitles {
-			if !strings.EqualFold(title, strings.TrimSpace(key)) {
+		for i, n := range pieceNames {
+			for s := slot(0); s < slotCount; s++ {
+				if n == key && pieceOf(s) == i {
+					found = true
+					if value != "" && !v.has(s, value, true) {
+						return fmt.Errorf("look %q: no armour set with a %s piece called %q", part, key, value)
+					}
+					v.armour[i] = value
+				}
+			}
+		}
+		for s, k := range slotKeys {
+			if k != key {
 				continue
 			}
 			found = true
-			value = strings.TrimSpace(value)
-			known := false
-			for _, e := range v.all[s] {
-				if e.name == value {
-					known = true
-				}
+			if !v.has(slot(s), value, false) {
+				return fmt.Errorf("look %q: no %s called %q", part, key, value)
 			}
-			if !known {
-				return fmt.Errorf("look %q: no %s piece called %q", part, strings.ToLower(title), value)
-			}
-			v.pick[s] = value
-			if slot(s) == slotPreset {
-				v.wear(value)
-			}
+			v.choose(slot(s), entry{name: value})
 		}
 		if !found {
 			return fmt.Errorf("look %q: unknown slot %q", part, key)
@@ -419,12 +546,62 @@ func (v *viewer) applyLook(spec string) error {
 	return nil
 }
 
-func (v *viewer) randomise() {
-	for s := range v.shown {
-		if slot(s) == slotBody || slot(s) == slotPreset || len(v.shown[s]) == 0 {
-			continue
+// choose picks a row of slot s, as a click does. Armour goes on over the
+// clothes; clothes take the slot's armour off, as does an outfit.
+func (v *viewer) choose(s slot, e entry) {
+	piece := pieceOf(s)
+	switch {
+	case e.heading:
+	case e.armour:
+		v.armour[piece] = e.name
+	case s == slotOutfit:
+		v.wear(e.name)
+		v.armour = [pieceCount]string{}
+	default:
+		v.pick[s] = e.name
+		if piece >= 0 {
+			v.armour[piece] = ""
+			v.pick[slotOutfit] = "" // the clothes no longer match the outfit
 		}
-		v.pick[s] = v.shown[s][rand.Intn(len(v.shown[s]))].name
+	}
+}
+
+// selected reports whether row e of slot s is what is worn.
+func (v *viewer) selected(s slot, e entry) bool {
+	piece := pieceOf(s)
+	switch {
+	case e.heading:
+		return false
+	case e.armour:
+		return v.armour[piece] == e.name
+	case piece >= 0 && v.armour[piece] != "":
+		return false // armour covers the clothes
+	}
+	return e.name == v.pick[s]
+}
+
+// randomise picks a random person and outfit, and for each body slot armour
+// from a random set half the time.
+func (v *viewer) randomise() {
+	pick := func(s slot, keep func(entry) bool) {
+		var rows []entry
+		for _, e := range v.all[s] {
+			if keep(e) {
+				rows = append(rows, e)
+			}
+		}
+		if len(rows) > 0 {
+			v.choose(s, rows[rand.Intn(len(rows))])
+		}
+	}
+	clothes := func(e entry) bool { return !e.armour && !e.heading }
+	for _, s := range []slot{slotBuild, slotBody, slotHair, slotOutfit, slotBack, slotWeapon} {
+		pick(s, clothes)
+	}
+	for _, s := range []slot{slotHat, slotShirt, slotPants, slotShoes} {
+		if rand.Intn(2) == 0 {
+			pick(s, func(e entry) bool { return e.armour })
+		}
 	}
 }
 
@@ -446,7 +623,7 @@ func (v *viewer) rowAt(s slot, mx, my int) (int, bool) {
 		return 0, false
 	}
 	i := (my-r.Min.Y-22)/rowH + v.scroll[s]
-	return i, i < len(v.shown[s])
+	return i, i < len(v.all[s])
 }
 
 func (v *viewer) Layout(_, _ int) (int, int) { return screenW, screenH }
@@ -472,7 +649,7 @@ func (v *viewer) Update() error {
 				continue
 			}
 			v.scroll[s] -= int(wheel * 3)
-			v.scroll[s] = max(0, min(v.scroll[s], len(v.shown[s])-rowsVisible()))
+			v.scroll[s] = max(0, min(v.scroll[s], len(v.all[s])-rowsVisible()))
 		}
 	}
 	if inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) {
@@ -481,19 +658,7 @@ func (v *viewer) Update() error {
 			if !ok {
 				continue
 			}
-			name := v.shown[s][i].name
-			v.pick[s] = name
-			if s == slotPreset {
-				v.wear(name)
-			} else if s != slotBody && s != slotWeapon {
-				// The pieces no longer match the preset.
-				v.pick[slotPreset] = ""
-			}
-		}
-	}
-	for key, kind := range map[ebiten.Key]string{ebiten.Key1: "", ebiten.Key2: "scifi", ebiten.Key3: "fantasy", ebiten.Key4: "modern", ebiten.Key5: "alien"} {
-		if inpututil.IsKeyJustPressed(key) {
-			v.filter(kind)
+			v.choose(s, v.all[s][i])
 		}
 	}
 	if inpututil.IsKeyJustPressed(ebiten.KeyR) {
@@ -512,24 +677,15 @@ func (v *viewer) Update() error {
 	return nil
 }
 
-// notes says what the picked pieces cannot do, so a rough result is not a
+// notes says what the picked pieces hide, so a missing piece is not a
 // surprise.
 func (v *viewer) notes() []string {
 	var out []string
-	if w, ok := v.m.Weapons[v.pick[slotWeapon]]; ok && w.Grip >= 0 && w.Grip < len(v.m.Grips) {
-		note := "Held in the " + v.m.Grips[w.Grip] + " grip"
-		switch torso, worn := v.m.Torsos[v.pick[slotTorso]]; {
-		case !worn:
-			note += ", arms bare."
-		case torso.Gloved:
-			note += ", arms and gloves painted in the outfit's sleeve colour."
-		default:
-			note += ", sleeves painted in the outfit's sleeve colour, hands bare."
-		}
-		out = append(out, note)
-	}
-	if head, ok := v.m.Heads[v.pick[slotHead]]; ok && head.Ornament {
-		out = append(out, "This head piece is an ornament: it sits on the body's own head and hair.")
+	l := v.look()
+	if l.Head != "" && (l.Hair != "" || l.Hat != "") {
+		out = append(out, "The helmet hides the hair and hat.")
+	} else if h, ok := v.m.Hats[l.Hat]; ok && h.HidesHair && l.Hair != "" {
+		out = append(out, "This hat covers the head: the hair does not show.")
 	}
 	return out
 }
@@ -558,16 +714,13 @@ func (v *viewer) Draw(screen *ebiten.Image) {
 		line = v.status + "  (see the terminal)"
 	}
 	mlge_text.Draw(screen, line, 10, 12, 34, status)
-	kind := v.kind
-	if kind == "" {
-		kind = "all"
-	}
-	mlge_text.Draw(screen, fmt.Sprintf("Showing: %s   [1] all  [2] scifi  [3] fantasy  [4] modern  [5] alien   [R] random  [D] default  [Space] pause", kind),
-		11, previewW, 14, colDim)
-	mlge_text.Draw(screen, fmt.Sprintf("head=%s  torso=%s  legs=%s  feet=%s  back=%s  weapon=%s",
-		orDash(look.Head), orDash(look.Torso), orDash(look.Legs), orDash(look.Feet), orDash(look.Back), orDash(look.Weapon)), 11, previewW, 36, colText)
+	mlge_text.Draw(screen, "[R] random  [D] default  [Space] pause", 11, previewW, 14, colDim)
+	mlge_text.Draw(screen, fmt.Sprintf("build=%s  body=%s  hair=%s  hat=%s  shirt=%s  pants=%s  shoes=%s",
+		look.Build, look.Body, orDash(look.Hair), orDash(look.Hat), orDash(look.Shirt), orDash(look.Pants), orDash(look.Shoes)), 11, previewW, 36, colText)
+	mlge_text.Draw(screen, fmt.Sprintf("armour: head=%s  torso=%s  legs=%s  feet=%s    back=%s  weapon=%s",
+		orDash(look.Head), orDash(look.Torso), orDash(look.Legs), orDash(look.Feet), orDash(look.Back), orDash(look.Weapon)), 11, previewW, 52, colText)
 	for i, n := range v.notes() {
-		mlge_text.Draw(screen, n, 11, previewW, 56+i*16, colWarn)
+		mlge_text.Draw(screen, n, 11, previewW, 70+i*16, colWarn)
 	}
 
 	if first == nil || second == nil {
@@ -596,60 +749,74 @@ func orDash(s string) string {
 }
 
 func (v *viewer) drawPreview(screen, first, second *ebiten.Image) {
-	size := v.m.CellSize
+	w, h := v.m.CellW, v.m.CellH
+	// put draws a frame with the tile it stands on marked: the bottom w
+	// pixels are the tile, and anything above rises into the tile above.
 	put := func(img *ebiten.Image, x, y, scale int, label string) {
-		w := float32(size * scale)
-		vector.DrawFilledRect(screen, float32(x), float32(y), w, w, colTile, false)
+		sw, sh := float32(w*scale), float32(h*scale)
+		vector.DrawFilledRect(screen, float32(x), float32(y), sw, sh-sw, colAbove, false)
+		vector.DrawFilledRect(screen, float32(x), float32(y)+sh-sw, sw, sw, colTile, false)
 		op := &ebiten.DrawImageOptions{}
 		op.GeoM.Scale(float64(scale), float64(scale))
 		op.GeoM.Translate(float64(x), float64(y))
 		screen.DrawImage(img, op)
 		if label != "" {
-			mlge_text.Draw(screen, label, 11, x, y+size*scale+4, colDim)
+			mlge_text.Draw(screen, label, 11, x, y+h*scale+4, colDim)
 		}
 	}
-	// The big previews fill a 160px square, leaving room for the 1x-3x row
-	// beside them, left of the lists.
-	big := max(1, 160/size)
+	// The big previews are as tall as fits 240px, leaving room for the
+	// 1x-3x row beside them, left of the lists.
+	big := max(1, 240/h)
 	put(first, 12, 60, big, "frame 1")
-	put(second, 12+size*big+12, 60, big, "frame 2 (made by the renderer)")
+	put(second, 12+w*big+12, 60, big, "frame 2 (made by the renderer)")
 
 	walking := first
 	if !v.paused && (v.ticks/walkTicks)%2 == 1 {
 		walking = second
 	}
-	y := 60 + size*big + 40
+	y := 60 + h*big + 40
 	put(walking, 12, y, big, "walking")
 	// The sizes it is seen at in play.
-	x := 12 + size*big + 12
+	x := 12 + w*big + 12
 	for _, scale := range []int{1, 2, 3} {
 		put(walking, x, y, scale, fmt.Sprintf("%dx", scale))
-		x += size*scale + 12
+		x += w*scale + 12
 	}
 }
 
 func (v *viewer) drawList(screen *ebiten.Image, s slot, mx, my int) {
 	r := listRect(s)
 	vector.DrawFilledRect(screen, float32(r.Min.X), float32(r.Min.Y), float32(r.Dx()), float32(r.Dy()), colPanel, false)
-	mlge_text.Draw(screen, fmt.Sprintf("%s (%d)", slotTitles[s], len(v.shown[s])), 12, r.Min.X+6, r.Min.Y+4, colTitle)
+	choices := 0
+	for _, e := range v.all[s] {
+		if !e.heading {
+			choices++
+		}
+	}
+	mlge_text.Draw(screen, fmt.Sprintf("%s (%d)", slotTitles[s], choices), 12, r.Min.X+6, r.Min.Y+4, colTitle)
 
 	hover, hovering := v.rowAt(s, mx, my)
-	for i := v.scroll[s]; i < len(v.shown[s]) && i < v.scroll[s]+rowsVisible(); i++ {
-		e := v.shown[s][i]
+	for i := v.scroll[s]; i < len(v.all[s]) && i < v.scroll[s]+rowsVisible(); i++ {
+		e := v.all[s][i]
 		y := r.Min.Y + 22 + (i-v.scroll[s])*rowH
 		switch {
-		case e.name == v.pick[s]:
+		case v.selected(s, e):
 			vector.DrawFilledRect(screen, float32(r.Min.X), float32(y), float32(r.Dx()), rowH, colSelected, false)
 		case hovering && hover == i:
 			vector.DrawFilledRect(screen, float32(r.Min.X), float32(y), float32(r.Dx()), rowH, colHover, false)
 		}
 		label, col := e.name, colText
-		if e.name == "" {
+		switch {
+		case e.heading:
+			label, col = "— "+e.name+" —", colTitle
+		case e.armour:
+			col = colArmour
+		case e.name == "":
 			label, col = slotNone[s], colDim
 		}
 		mlge_text.Draw(screen, label, 11, r.Min.X+6, y+2, col)
 	}
-	if len(v.shown[s]) > rowsVisible() {
+	if len(v.all[s]) > rowsVisible() {
 		mlge_text.Draw(screen, "scroll for more", 9, r.Min.X+6, r.Max.Y-12, colDim)
 	}
 }
@@ -669,10 +836,8 @@ func writeFrame(screen *ebiten.Image, path string) error {
 func main() {
 	shot := flag.String("shot", "", "write one frame to this PNG and exit")
 	shotAfter := flag.Int("shot-after", 2, "ticks (60 a second) to wait before writing the shot")
-	lookSpec := flag.String("look", "", "pieces to start with, e.g. head=viking,torso=marine,weapon=rifle")
-	manifest := flag.String("manifest", paperdoll.ManifestPath, "the layer manifest to view, e.g. data/crew_layers.json")
+	lookSpec := flag.String("look", "", "pieces to start with, e.g. build=slim,armour=marine,weapon=rifle")
 	flag.Parse()
-	paperdoll.ManifestPath = *manifest
 
 	if err := resource.LoadAssetsFromJSON("data/assets.json"); err != nil {
 		log.Fatal(err)
@@ -681,7 +846,7 @@ func main() {
 	if m == nil {
 		log.Fatalf("no manifest at %s; run from the project root", paperdoll.ManifestPath)
 	}
-	for _, texture := range []string{m.Sheets.Bodies, m.Sheets.Heads, m.Sheets.Outfits, m.Sheets.Arms, m.Sheets.Items} {
+	for _, texture := range textures(m) {
 		if resource.Textures[texture] == nil {
 			log.Fatalf("texture %q is not in data/assets.json", texture)
 		}

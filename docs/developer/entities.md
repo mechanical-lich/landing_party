@@ -248,6 +248,27 @@ Empty marker component. Makes the entity impassable — other entities cannot mo
 
 ---
 
+## Sprite Sheets
+
+Entities draw from sheets of their own, one per group, each a texture in
+`data/assets.json` named as below. Cells are 32px (items 16px); a sprite's
+walk frame sits beside it (or below, with `"BounceAxis": "y"`), and an
+`EquipmentAppearance` block keeps its frames by weapon column in one row.
+
+| Texture | File | What |
+|---|---|---|
+| `zombies`, `mutants`, `yetis`, `robots`, `critters`, `greyish` | `assets/entities/<name>.png` | creatures and crews |
+| `colony_structures` | `assets/structures/colony_structures.png` | the colony's buildings: doors, furniture, workbenches, the gate |
+| `grey_structures`, `hive_structures`, `autonz_structures` | `assets/structures/<name>.png` | each faction's structures |
+| `flora`, `props` | `assets/structures/<name>.png` | plants; hazards and world objects |
+| `items` | `assets/items/items.png` | every item icon (16px) |
+
+Colonists are layered (see [Colonist Layers](colonist_layers.md)). The hive
+and autonz creatures still draw from the Oryx creatures sheet
+(`scifi_entities`): their unit types are colour blocks a fixed offset apart
+on it (`sprite_dx`/`sprite_dy` in `data/factions.json`). Tiles have sheets
+of their own too (see [Tile Definitions](tile_definitions.md)).
+
 ## Adding a New Entity
 
 1. Pick the appropriate file under `data/blueprints/` (or create a new `.json` file in the relevant subdirectory). The subdirectory is convention; the loader merges all files.

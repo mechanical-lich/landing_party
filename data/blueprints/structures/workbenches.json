@@ -4,9 +4,9 @@
             "R": 180,
             "G": 180,
             "B": 255,
-            "Resource": "scifi_world",
+            "Resource": "colony_structures",
             "SpriteX": 224,
-            "SpriteY": 160
+            "SpriteY": 64
         },
         "CraftingStation": {
             "StationID": "advanced_armor_bench"
@@ -23,9 +23,9 @@
             "R": 180,
             "G": 220,
             "B": 255,
-            "Resource": "scifi_world",
+            "Resource": "colony_structures",
             "SpriteX": 224,
-            "SpriteY": 160
+            "SpriteY": 64
         },
         "CraftingStation": {
             "StationID": "basic_armor_bench"
@@ -42,9 +42,9 @@
             "R": 255,
             "G": 255,
             "B": 255,
-            "Resource": "scifi_world",
+            "Resource": "colony_structures",
             "SpriteX": 224,
-            "SpriteY": 160
+            "SpriteY": 64
         },
         "CraftingStation": {
             "StationID": "basic_workbench"
@@ -61,9 +61,9 @@
             "R": 255,
             "G": 255,
             "B": 255,
-            "Resource": "scifi_world",
-            "SpriteX": 896,
-            "SpriteY": 32
+            "Resource": "colony_structures",
+            "SpriteX": 0,
+            "SpriteY": 96
         },
         "CraftingStation": {
             "StationID": "bio_printer"
@@ -80,9 +80,9 @@
             "R": 120,
             "G": 190,
             "B": 255,
-            "Resource": "scifi_world",
+            "Resource": "colony_structures",
             "SpriteX": 224,
-            "SpriteY": 160
+            "SpriteY": 64
         },
         "CraftingStation": {
             "StationID": "autonz_fabricator"
@@ -100,9 +100,9 @@
             "G": 255,
             "B": 255,
             "Bounces": true,
-            "Resource": "scifi_world",
-            "SpriteX": 928,
-            "SpriteY": 32
+            "Resource": "colony_structures",
+            "SpriteX": 128,
+            "SpriteY": 64
         },
         "CraftingStation": {
             "StationID": "fuel_refiner"
@@ -119,9 +119,9 @@
             "R": 200,
             "G": 200,
             "B": 220,
-            "Resource": "scifi_world",
+            "Resource": "colony_structures",
             "SpriteX": 224,
-            "SpriteY": 160
+            "SpriteY": 64
         },
         "CraftingStation": {
             "StationID": "robot_workbench"
@@ -138,9 +138,9 @@
             "R": 255,
             "G": 220,
             "B": 180,
-            "Resource": "scifi_world",
+            "Resource": "colony_structures",
             "SpriteX": 224,
-            "SpriteY": 160
+            "SpriteY": 64
         },
         "CraftingStation": {
             "StationID": "gun_bench"
@@ -157,9 +157,9 @@
             "R": 220,
             "G": 160,
             "B": 90,
-            "Resource": "scifi_world",
+            "Resource": "colony_structures",
             "SpriteX": 224,
-            "SpriteY": 160
+            "SpriteY": 64
         },
         "CraftingStation": {
             "StationID": "autonz_foundry"

@@ -10,17 +10,16 @@ import (
 
 func lookManifest() *paperdoll.Manifest {
 	return &paperdoll.Manifest{
-		CellSize: 24,
-		Bodies:   map[string]paperdoll.Body{"man": {}},
-		Weapons:  map[string]paperdoll.Weapon{"rifle": {Col: 0}, "pistol": {Col: 1}},
-		Heads:    map[string]paperdoll.Head{"uniform": {}, "scout": {}, "marine": {}, "helm": {}},
-		// helm is a head with no outfit of its own; cloaked is both a torso
-		// and a cape.
-		Torsos:  map[string]paperdoll.Torso{"uniform": {Row: 0}, "scout": {Row: 1}, "marine": {Row: 2}, "cloaked": {Row: 3}},
-		Legs:    map[string]paperdoll.Piece{"uniform": {Row: 0}, "scout": {Row: 1}, "marine": {Row: 2}},
-		Feet:    map[string]paperdoll.Piece{"uniform": {Row: 0}, "scout": {Row: 1}, "marine": {Row: 2}},
-		Backs:   map[string]paperdoll.Piece{"cloaked": {Row: 0}},
-		Presets: map[string]paperdoll.Preset{"uniform": {Torso: "uniform", Legs: "uniform", Feet: "uniform"}},
+		Builds:  map[string]paperdoll.Sheets{"mid": {}, "slim": {}},
+		Bodies:  map[string]int{"pale": 0, "dark": 1},
+		Hair:    map[string]int{"short": 0, "long": 1},
+		Armour:  map[string]int{"scout": 0, "marine": 1, "harness": 2},
+		Backs:   map[string]int{"cloak": 0},
+		Weapons: map[string]int{"rifle": 0, "laser_pistol": 1, "grey_beam_pistol": 2},
+		Outfits: map[string]paperdoll.Outfit{
+			"uniform": {Shirt: "crew shirt", Pants: "trousers", Shoes: "boots"},
+			"crew":    {Hat: "cap", Shirt: "crew shirt", Pants: "trousers", Shoes: "boots"},
+		},
 	}
 }
 
@@ -41,7 +40,7 @@ func colonist(inv *rlcomponents.InventoryComponent) (*ecs.Entity, *EquipmentAppe
 	if inv != nil {
 		e.AddComponent(inv)
 	}
-	return e, &EquipmentAppearanceComponent{Layers: true, Body: "man", DefaultOutfit: "uniform"}
+	return e, &EquipmentAppearanceComponent{Layers: true, Build: "mid", Body: "pale", Hair: "short", Outfit: "uniform"}
 }
 
 func TestResolveLook(t *testing.T) {
@@ -53,40 +52,26 @@ func TestResolveLook(t *testing.T) {
 		inv  *rlcomponents.InventoryComponent
 		want paperdoll.Look
 	}{
-		{"no inventory wears the default outfit", nil,
-			paperdoll.Look{Body: "man", Torso: "uniform", Legs: "uniform", Feet: "uniform"}},
-		{"nothing equipped wears the default outfit, bare head", &rlcomponents.InventoryComponent{},
-			paperdoll.Look{Body: "man", Torso: "uniform", Legs: "uniform", Feet: "uniform"}},
-		{"each slot shows its own set",
-			&rlcomponents.InventoryComponent{Head: armour("marine"), Torso: armour("scout"), Feet: armour("marine")},
-			paperdoll.Look{Body: "man", Head: "marine", Torso: "scout", Legs: "uniform", Feet: "marine"}},
-		{"a head with no outfit shows on the head but not the body",
-			&rlcomponents.InventoryComponent{Head: armour("helm"), Torso: armour("helm")},
-			paperdoll.Look{Body: "man", Head: "helm", Torso: "uniform", Legs: "uniform", Feet: "uniform"}},
-		{"an unknown tag falls back to the default",
-			&rlcomponents.InventoryComponent{Legs: armour("mystery")},
-			paperdoll.Look{Body: "man", Torso: "uniform", Legs: "uniform", Feet: "uniform"}},
-		{"the first tag that names a set wins",
-			&rlcomponents.InventoryComponent{Torso: armour("mystery", "marine")},
-			paperdoll.Look{Body: "man", Torso: "marine", Legs: "uniform", Feet: "uniform"}},
-		{"a cape on the back slot shows, whatever the torso",
-			&rlcomponents.InventoryComponent{Back: armour("cloaked"), Torso: armour("scout")},
-			paperdoll.Look{Body: "man", Torso: "scout", Legs: "uniform", Feet: "uniform", Back: "cloaked"}},
-		{"an outfit with no back piece does not show on the back",
-			&rlcomponents.InventoryComponent{Back: armour("scout")},
-			paperdoll.Look{Body: "man", Torso: "uniform", Legs: "uniform", Feet: "uniform"}},
-		{"a torso does not bring a cape with it",
-			&rlcomponents.InventoryComponent{Torso: armour("cloaked")},
-			paperdoll.Look{Body: "man", Torso: "cloaked", Legs: "uniform", Feet: "uniform"}},
-		{"a weapon shows by its display",
-			&rlcomponents.InventoryComponent{RightHand: weaponItem("laser_pistol", "pistol")},
-			paperdoll.Look{Body: "man", Torso: "uniform", Legs: "uniform", Feet: "uniform", Weapon: "pistol"}},
-		{"a weapon with no display shows by its blueprint",
-			&rlcomponents.InventoryComponent{LeftHand: weaponItem("rifle", "")},
-			paperdoll.Look{Body: "man", Torso: "uniform", Legs: "uniform", Feet: "uniform", Weapon: "rifle"}},
-		{"a weapon with no piece shows empty hands",
-			&rlcomponents.InventoryComponent{RightHand: weaponItem("stun_baton", "")},
-			paperdoll.Look{Body: "man", Torso: "uniform", Legs: "uniform", Feet: "uniform"}},
+		{"no inventory wears the outfit", nil,
+			paperdoll.Look{Build: "mid", Body: "pale", Hair: "short", Shirt: "crew shirt", Pants: "trousers", Shoes: "boots"}},
+		{"nothing equipped wears the outfit", &rlcomponents.InventoryComponent{},
+			paperdoll.Look{Build: "mid", Body: "pale", Hair: "short", Shirt: "crew shirt", Pants: "trousers", Shoes: "boots"}},
+		{"each slot shows its own set", &rlcomponents.InventoryComponent{Head: armour("marine"), Torso: armour("scout"), Feet: armour("marine")},
+			paperdoll.Look{Build: "mid", Body: "pale", Hair: "short", Shirt: "crew shirt", Pants: "trousers", Shoes: "boots", Head: "marine", Torso: "scout", Feet: "marine"}},
+		{"an unknown tag shows nothing there", &rlcomponents.InventoryComponent{Legs: armour("mystery")},
+			paperdoll.Look{Build: "mid", Body: "pale", Hair: "short", Shirt: "crew shirt", Pants: "trousers", Shoes: "boots"}},
+		{"the first tag that names a set wins", &rlcomponents.InventoryComponent{Torso: armour("mystery", "marine")},
+			paperdoll.Look{Build: "mid", Body: "pale", Hair: "short", Shirt: "crew shirt", Pants: "trousers", Shoes: "boots", Torso: "marine"}},
+		{"a back item shows by its tag", &rlcomponents.InventoryComponent{Back: armour("cloak"), Torso: armour("scout")},
+			paperdoll.Look{Build: "mid", Body: "pale", Hair: "short", Shirt: "crew shirt", Pants: "trousers", Shoes: "boots", Torso: "scout", Back: "cloak"}},
+		{"armour on the back slot does not show there", &rlcomponents.InventoryComponent{Back: armour("scout")},
+			paperdoll.Look{Build: "mid", Body: "pale", Hair: "short", Shirt: "crew shirt", Pants: "trousers", Shoes: "boots"}},
+		{"a weapon shows by its blueprint first", &rlcomponents.InventoryComponent{RightHand: weaponItem("grey_beam_pistol", "pistol")},
+			paperdoll.Look{Build: "mid", Body: "pale", Hair: "short", Shirt: "crew shirt", Pants: "trousers", Shoes: "boots", Weapon: "grey_beam_pistol"}},
+		{"a weapon with no piece of its own shows by its display", &rlcomponents.InventoryComponent{LeftHand: weaponItem("old_rifle", "rifle")},
+			paperdoll.Look{Build: "mid", Body: "pale", Hair: "short", Shirt: "crew shirt", Pants: "trousers", Shoes: "boots", Weapon: "rifle"}},
+		{"a weapon with no piece shows empty hands", &rlcomponents.InventoryComponent{RightHand: weaponItem("tentacles", "tentacles")},
+			paperdoll.Look{Build: "mid", Body: "pale", Hair: "short", Shirt: "crew shirt", Pants: "trousers", Shoes: "boots"}},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -115,5 +100,25 @@ func TestResolveLookFallsBack(t *testing.T) {
 	ea.Layers = false
 	if _, ok := ea.ResolveLook(e); ok {
 		t.Error("layered though the blueprint does not ask for it")
+	}
+}
+
+// Random fields are rolled from the manifest; named ones are kept.
+func TestRollLook(t *testing.T) {
+	paperdoll.Use(lookManifest())
+	t.Cleanup(func() { paperdoll.Use(nil) })
+
+	ea := &EquipmentAppearanceComponent{Layers: true, Build: Random, Body: Random, Hair: "long", Outfit: Random}
+	ea.RollLook(func(n int) int { return n - 1 }) // always the last, in name order
+	got := [4]string{ea.Build, ea.Body, ea.Hair, ea.Outfit}
+	if want := [4]string{"slim", "pale", "long", "uniform"}; got != want {
+		t.Errorf("rolled %v, want %v", got, want)
+	}
+
+	paperdoll.Use(nil)
+	ea = &EquipmentAppearanceComponent{Layers: true, Build: Random}
+	ea.RollLook(func(int) int { return 0 })
+	if ea.Build != Random {
+		t.Error("rolled with no manifest")
 	}
 }

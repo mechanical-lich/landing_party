@@ -18,11 +18,11 @@ import (
 	"github.com/mechanical-lich/mlge/ecs"
 )
 
-// greyTypeX is each greyish type's block on scifi_entities, row 544
-// (greyish_plan.md, "The art available", in 24px cells there).
-var greyTypeX = map[string]int{
-	"grey_worker": 0, "grey_technician": 128, "grey_soldier": 256, "grey_heavy": 448,
-	"grey_skimmer": 640, "grey_lancer": 832,
+// greyTypeBlock is the top left of each greyish type's block on greyish.png:
+// its frames, two per weapon column, across one row.
+var greyTypeBlock = map[string][2]int{
+	"grey_worker": {0, 32}, "grey_technician": {0, 96}, "grey_soldier": {0, 64}, "grey_heavy": {0, 0},
+	"grey_skimmer": {0, 128}, "grey_lancer": {0, 160},
 }
 
 func greyishDoctrineT(t *testing.T) *campaign.Doctrine {
@@ -40,7 +40,7 @@ func greyishDoctrineT(t *testing.T) *campaign.Doctrine {
 // in the tentacle pose; the fliers fly.
 func TestGreyishTypesSpawn(t *testing.T) {
 	d := greyishDoctrineT(t)
-	if len(d.Types) != len(greyTypeX) {
+	if len(d.Types) != len(greyTypeBlock) {
 		t.Fatalf("greyish types %v", d.TypeKeys())
 	}
 	if hd := campaign.LoadFactionData().Doctrine("hive"); !hd.Broods() {
@@ -49,7 +49,8 @@ func TestGreyishTypesSpawn(t *testing.T) {
 	if ad := campaign.LoadFactionData().Doctrine("autonz"); !ad.Builds() || ad.ShipSettles() {
 		t.Error("the autonz no longer build, or ship-settle")
 	}
-	for typ, x := range greyTypeX {
+	for typ, block := range greyTypeBlock {
+		x, y := block[0], block[1]
 		dt := d.Types[typ]
 		if dt.Blueprint == "" || !factory.BlueprintExists(dt.Blueprint) {
 			t.Fatalf("%s: blueprint %q", typ, dt.Blueprint)
@@ -91,8 +92,8 @@ func TestGreyishTypesSpawn(t *testing.T) {
 				t.Errorf("%s spawns armed: printed bodies wait for the armory", typ)
 			}
 		}
-		if sx, sy := ea.ResolveSprite(e, false); sx != x+col*64 || sy != 544 {
-			t.Errorf("%s: drawn at (%d,%d), want (%d,544)", typ, sx, sy, x+col*64)
+		if sx, sy := ea.ResolveSprite(e, false); sx != x+col*64 || sy != y {
+			t.Errorf("%s: drawn at (%d,%d), want (%d,%d)", typ, sx, sy, x+col*64, y)
 		}
 		sk, _ := e.GetComponent(components.Skills).(*components.SkillsComponent)
 		flies := sk != nil && sk.Has("flying")
@@ -116,7 +117,7 @@ func TestGreyishTypesSpawn(t *testing.T) {
 // Every grey type's cells (its two frames in each column it uses) are drawn
 // on the sheet.
 func TestGreyishSheetCells(t *testing.T) {
-	f, err := os.Open("assets/entities/oryx_16bit_scifi_creatures.png")
+	f, err := os.Open("assets/entities/greyish.png")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -126,20 +127,21 @@ func TestGreyishSheetCells(t *testing.T) {
 		t.Fatal(err)
 	}
 	cols := map[string]int{"grey_worker": 2, "grey_technician": 2, "grey_soldier": 3, "grey_heavy": 3, "grey_skimmer": 3, "grey_lancer": 3}
-	for typ, x := range greyTypeX {
+	for typ, block := range greyTypeBlock {
+		x, y := block[0], block[1]
 		for c := 0; c < cols[typ]; c++ {
 			for fr := 0; fr < 2; fr++ {
 				cx := x + c*64 + fr*32
 				n := 0
 				for dy := 0; dy < 32; dy++ {
 					for dx := 0; dx < 32; dx++ {
-						if _, _, _, a := im.At(cx+dx, 544+dy).RGBA(); a > 0 {
+						if _, _, _, a := im.At(cx+dx, y+dy).RGBA(); a > 0 {
 							n++
 						}
 					}
 				}
 				if n < 20 {
-					t.Errorf("%s column %d frame %d at (%d,544): %d pixels", typ, c, fr, cx, n)
+					t.Errorf("%s column %d frame %d at (%d,%d): %d pixels", typ, c, fr, cx, y, n)
 				}
 			}
 		}

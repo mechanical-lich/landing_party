@@ -9,10 +9,10 @@
             "Classification": "green"
         },
         "EquipmentAppearance": {
-            "Resource": "scifi_entities",
+            "Resource": "greyish",
             "SpriteSize": 32,
-            "BlockOriginX": 448,
-            "BlockOriginY": 544,
+            "BlockOriginX": 0,
+            "BlockOriginY": 0,
             "AnimationFrames": 2,
             "DefaultWeaponColumn": 0,
             "DefaultArmorRow": 0,
@@ -56,10 +56,10 @@
             "Species": "greyish"
         },
         "EquipmentAppearance": {
-            "Resource": "scifi_entities",
+            "Resource": "greyish",
             "SpriteSize": 32,
             "BlockOriginX": 0,
-            "BlockOriginY": 544,
+            "BlockOriginY": 32,
             "AnimationFrames": 2,
             "DefaultWeaponColumn": 0,
             "DefaultArmorRow": 0,
@@ -103,10 +103,10 @@
             "Classification": "pink"
         },
         "EquipmentAppearance": {
-            "Resource": "scifi_entities",
+            "Resource": "greyish",
             "SpriteSize": 32,
-            "BlockOriginX": 256,
-            "BlockOriginY": 544,
+            "BlockOriginX": 0,
+            "BlockOriginY": 64,
             "AnimationFrames": 2,
             "DefaultWeaponColumn": 0,
             "DefaultArmorRow": 0,
@@ -151,10 +151,10 @@
             "Classification": "white"
         },
         "EquipmentAppearance": {
-            "Resource": "scifi_entities",
+            "Resource": "greyish",
             "SpriteSize": 32,
-            "BlockOriginX": 128,
-            "BlockOriginY": 544,
+            "BlockOriginX": 0,
+            "BlockOriginY": 96,
             "AnimationFrames": 2,
             "DefaultWeaponColumn": 0,
             "DefaultArmorRow": 0,
@@ -199,10 +199,10 @@
             "LongDescription": "DRAFT. A green-winged construct the greys print to fly their errands."
         },
         "EquipmentAppearance": {
-            "Resource": "scifi_entities",
+            "Resource": "greyish",
             "SpriteSize": 32,
-            "BlockOriginX": 640,
-            "BlockOriginY": 544,
+            "BlockOriginX": 0,
+            "BlockOriginY": 128,
             "AnimationFrames": 2,
             "DefaultWeaponColumn": 1,
             "DefaultArmorRow": 0,
@@ -248,10 +248,10 @@
             "LongDescription": "DRAFT. A purple-winged construct the greys print to fight from the air."
         },
         "EquipmentAppearance": {
-            "Resource": "scifi_entities",
+            "Resource": "greyish",
             "SpriteSize": 32,
-            "BlockOriginX": 832,
-            "BlockOriginY": 544,
+            "BlockOriginX": 0,
+            "BlockOriginY": 160,
             "AnimationFrames": 2,
             "DefaultWeaponColumn": 1,
             "DefaultArmorRow": 0,

@@ -382,9 +382,9 @@
             "R": 255,
             "G": 255,
             "B": 255,
-            "Resource": "scifi_world",
-            "SpriteX": 512,
-            "SpriteY": 736
+            "Resource": "hive_structures",
+            "SpriteX": 0,
+            "SpriteY": 0
         },
         "Description": {
             "Name": "Resin Spire",
@@ -573,9 +573,9 @@
             "R": 255,
             "G": 255,
             "B": 255,
-            "Resource": "scifi_entities",
-            "SpriteX": 768,
-            "SpriteY": 992
+            "Resource": "hive_structures",
+            "SpriteX": 32,
+            "SpriteY": 0
         },
         "Description": {
             "Name": "Brood Heart",
@@ -605,9 +605,9 @@
             "R": 255,
             "G": 255,
             "B": 255,
-            "Resource": "scifi_entities",
-            "SpriteX": 832,
-            "SpriteY": 992
+            "Resource": "hive_structures",
+            "SpriteX": 64,
+            "SpriteY": 0
         },
         "Description": {
             "Name": "Egg Cluster",
@@ -637,9 +637,9 @@
             "R": 255,
             "G": 255,
             "B": 255,
-            "Resource": "scifi_entities",
-            "SpriteX": 960,
-            "SpriteY": 1024
+            "Resource": "hive_structures",
+            "SpriteX": 96,
+            "SpriteY": 0
         },
         "Description": {
             "Name": "Evolution Chamber",

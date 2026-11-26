@@ -10,7 +10,6 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/config"
 	"github.com/mechanical-lich/landing_party/internal/factory"
 	"github.com/mechanical-lich/landing_party/internal/game"
-	"github.com/mechanical-lich/landing_party/internal/paperdoll"
 	"github.com/mechanical-lich/landing_party/internal/world"
 )
 
@@ -38,10 +37,6 @@ func main() {
 	chdirToExecutableIfBundled()
 
 	cfg := config.Global()
-	if cfg.ColonistLayers != "" {
-		paperdoll.ManifestPath = cfg.ColonistLayers
-	}
-
 	if cfg.ProfileCPU {
 		f, err := os.Create("cpu.pprof")
 		if err != nil {

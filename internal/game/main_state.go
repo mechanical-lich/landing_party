@@ -2342,7 +2342,7 @@ func (s *MainState) updateDefaultContext(tX, tY int) {
 			if entity.HasComponent(rlcomponents.Description) {
 				name = entity.GetComponent(rlcomponents.Description).(*rlcomponents.DescriptionComponent).Name
 			}
-			s.SetContext("Attack: "+name, "Order "+s.unitsWord()+" to attack this target.", entity.Blueprint)
+			s.SetContextEntity("Attack: "+name, "Order "+s.unitsWord()+" to attack this target.", entity)
 			return
 		}
 		if entity.HasComponent(components.Choppable) {
@@ -2374,7 +2374,7 @@ func (s *MainState) updateDefaultContext(tX, tY int) {
 			if entity.HasComponent(rlcomponents.Description) {
 				name = entity.GetComponent(rlcomponents.Description).(*rlcomponents.DescriptionComponent).Name
 			}
-			s.SetContext("Inspect: "+name, "View equipment, inventory, and task filters.", entity.Blueprint)
+			s.SetContextEntity("Inspect: "+name, "View equipment, inventory, and task filters.", entity)
 			return
 		}
 	}
@@ -3078,6 +3078,6 @@ func (s *MainState) observerContext(tX, tY int) {
 	case e.HasComponent(components.Datapad):
 		s.SetContext("Read: "+entityDisplayLabel(e), "Click to read it.", e.Blueprint)
 	default:
-		s.SetContext("Inspect: "+entityDisplayLabel(e), "Click to see its stats and inventory.", e.Blueprint)
+		s.SetContextEntity("Inspect: "+entityDisplayLabel(e), "Click to see its stats and inventory.", e)
 	}
 }

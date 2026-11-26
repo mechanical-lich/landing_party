@@ -351,9 +351,9 @@
             "R": 90,
             "G": 95,
             "B": 120,
-            "Resource": "scifi_entities",
-            "SpriteX": 512,
-            "SpriteY": 1248
+            "Resource": "autonz_structures",
+            "SpriteX": 0,
+            "SpriteY": 0
         },
         "Description": {
             "Name": "DORMANT NODE",

@@ -5,6 +5,7 @@ Architecture notes, system references, and guides for extending the game.
 ## Guides
 
 - [Entities & Blueprints](entities.md) — adding and configuring entities via JSON
+- [Colonist Layers](colonist_layers.md) — the 32x48 layered colonist sheets, the manifest, drawing order and the doll viewer
 - [AI Systems](ai.md) — worker AI states and faction hostile behavior
 - [Buildings](buildings.md) — adding buildable structures
 - [Crafting](crafting.md) — workbenches, recipes, and items

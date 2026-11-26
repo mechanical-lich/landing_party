@@ -80,6 +80,7 @@ type ArmorData struct {
 }
 
 var itemSheets = map[string]int{
+	"items":         16,
 	"scifi_items":   16,
 	"fantasy_items": 16,
 }

@@ -22,7 +22,7 @@ A `TileDefinition` extends `rllayered.TileDefinition` with a `Space bool` flag. 
   {
     "name": "hull_floor",
     "layer": "floor",
-    "resource": "scifi_world",
+    "resource": "tiles_hull",
     "variants": [
       { "variant": 0, "spriteX": 0,  "spriteY": 0 },
       { "variant": 1, "spriteX": 32, "spriteY": 0 }
@@ -30,6 +30,16 @@ A `TileDefinition` extends `rllayered.TileDefinition` with a `Space bool` flag. 
   }
 ]
 ```
+
+### Tile sheets
+
+Each tile file has a sheet of its own, `assets/tilesets/tiles_<file>.png`
+(texture `tiles_<file>` in `data/assets.json`; `zz_greyish.json` is
+`tiles_greyish`). Cells are 32px, 16 to a row, and each definition's
+variants sit together on a row, so an autotile set is one strip of 16
+pieces. The rock, dirt and ice blob47 sets have their own sheets under
+`assets/tilesets/autotile_source/`. The radiation overlay's two frames are
+on `assets/tilesets/overlays.png`.
 
 ---
 

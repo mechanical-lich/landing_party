@@ -14,6 +14,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/construction"
 	"github.com/mechanical-lich/landing_party/internal/crafting"
 	"github.com/mechanical-lich/landing_party/internal/factory"
+	"github.com/mechanical-lich/landing_party/internal/paperdoll"
 	"github.com/mechanical-lich/landing_party/internal/research"
 	"github.com/mechanical-lich/landing_party/internal/task_requests"
 	"github.com/mechanical-lich/landing_party/internal/world"
@@ -676,6 +677,12 @@ func (h *HUDScreen) SetDefaultContext(title, desc, blueprint string) {
 		icon = blueprintTooltipIcon(blueprint)
 	}
 	h.setSelectionLabel(title, desc, icon)
+}
+
+// SetDefaultContextEntity is SetDefaultContext with the icon drawn from the
+// entity itself (a colonist in its own look) instead of its blueprint.
+func (h *HUDScreen) SetDefaultContextEntity(title, desc string, e *ecs.Entity) {
+	h.setSelectionLabel(title, desc, EntityIcon(e))
 }
 
 func (h *HUDScreen) setSelectionLabel(title, desc string, icon *minui.Icon) {
@@ -2205,11 +2212,97 @@ func appearanceIcon(ac *components.AppearanceComponent) *minui.Icon {
 	return icon
 }
 
-// blueprintTooltipIcon builds a tooltip Icon from a blueprint's Appearance,
-// without instantiating the entity. Returns nil if the blueprint has no
-// Appearance.
+// blueprintTooltipIcon builds a tooltip Icon from a blueprint, without
+// instantiating the entity: a layered blueprint (a colonist) as a sample
+// person, anything else from its Appearance. Returns nil if the blueprint
+// has neither.
 func blueprintTooltipIcon(blueprint string) *minui.Icon {
-	return appearanceIcon(factory.GetAppearance(blueprint))
+	return BlueprintIcon(blueprint, tooltipIconScale)
+}
+
+// tooltipIconScale is how much a tile-sized sprite is enlarged in a tooltip.
+const tooltipIconScale = 1.5
+
+// BlueprintIcon is a blueprint's picture at scale for a tile-sized sprite
+// (smaller item sprites are scaled up to match): a layered blueprint (a
+// colonist) as a sample person, anything else from its Appearance. Nil if
+// the blueprint has neither.
+func BlueprintIcon(blueprint string, scale float64) *minui.Icon {
+	if ea := factory.GetEquipmentAppearance(blueprint); ea != nil {
+		if look, ok := ea.SampleLook(); ok {
+			if icon := layeredIcon(look, scale); icon != nil {
+				return icon
+			}
+		}
+	}
+	icon := appearanceIcon(factory.GetAppearance(blueprint))
+	if icon != nil && scale != tooltipIconScale {
+		icon.Scale *= scale / tooltipIconScale
+	}
+	return icon
+}
+
+// BlueprintPortrait is a blueprint's picture fitted in a px square: a
+// layered blueprint as a sample person, as tall as the square; anything
+// else from its Appearance, as wide. Nil if there is nothing to show.
+func BlueprintPortrait(blueprint string, px int) *minui.Icon {
+	if ea := factory.GetEquipmentAppearance(blueprint); ea != nil {
+		if look, ok := ea.SampleLook(); ok {
+			if m := paperdoll.Get(); m != nil {
+				if icon := layeredIcon(look, float64(px)/float64(m.CellW)); icon != nil {
+					return icon
+				}
+			}
+		}
+	}
+	ac := factory.GetAppearance(blueprint)
+	if ac == nil || ac.Resource == "" {
+		return nil
+	}
+	size := ac.SpriteSize
+	if size <= 0 {
+		size = config.Global().SpriteSizeW
+	}
+	icon := minui.NewIconWithScale(ac.Resource, ac.SpriteX, ac.SpriteY, size, size, float64(px)/float64(size))
+	if ac.R != 0 || ac.G != 0 || ac.B != 0 {
+		icon.Tint = color.RGBA{R: ac.R, G: ac.G, B: ac.B, A: 255}
+	}
+	return icon
+}
+
+// EntityIcon is a tooltip Icon of the entity as it is drawn: a layered
+// entity (a colonist) in its own look, anything else from its own
+// Appearance, falling back to its blueprint's. Nil if there is nothing to
+// show.
+func EntityIcon(e *ecs.Entity) *minui.Icon {
+	if e == nil {
+		return nil
+	}
+	if e.HasComponent(components.EquipmentAppearance) {
+		ea := e.GetComponent(components.EquipmentAppearance).(*components.EquipmentAppearanceComponent)
+		if look, ok := ea.ResolveLook(e); ok {
+			if icon := layeredIcon(look, tooltipIconScale); icon != nil {
+				return icon
+			}
+		}
+	}
+	if e.HasComponent(components.Appearance) {
+		return appearanceIcon(e.GetComponent(components.Appearance).(*components.AppearanceComponent))
+	}
+	return blueprintTooltipIcon(e.Blueprint)
+}
+
+// layeredIcon is an Icon of a layered look, one cell, as tall as a
+// tile-sized sprite at scale would be: a person (taller than a tile) is
+// shrunk to that height, so it fits where other icons do. Nil when the look
+// cannot be drawn.
+func layeredIcon(look paperdoll.Look, scale float64) *minui.Icon {
+	m := paperdoll.Get()
+	name := paperdoll.Texture(look)
+	if m == nil || name == "" {
+		return nil
+	}
+	return minui.NewIconWithScale(name, 0, 0, m.CellW, m.CellH, scale*float64(m.CellW)/float64(m.CellH))
 }
 
 // buildableTooltipIcon builds a preview Icon for a build menu entry. Entity

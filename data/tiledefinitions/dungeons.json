@@ -8,85 +8,85 @@
             {
                 "variant": 0,
                 "spriteX": 0,
-                "spriteY": 352
+                "spriteY": 0
             },
             {
                 "variant": 1,
-                "spriteX": 480,
-                "spriteY": 352
+                "spriteX": 32,
+                "spriteY": 0
             },
             {
                 "variant": 2,
-                "spriteX": 416,
-                "spriteY": 352
+                "spriteX": 64,
+                "spriteY": 0
             },
             {
                 "variant": 3,
-                "spriteX": 448,
-                "spriteY": 352
+                "spriteX": 96,
+                "spriteY": 0
             },
             {
                 "variant": 4,
-                "spriteX": 384,
-                "spriteY": 352
+                "spriteX": 128,
+                "spriteY": 0
             },
             {
                 "variant": 5,
-                "spriteX": 608,
-                "spriteY": 352
+                "spriteX": 160,
+                "spriteY": 0
             },
             {
                 "variant": 6,
-                "spriteX": 544,
-                "spriteY": 352
+                "spriteX": 192,
+                "spriteY": 0
             },
             {
                 "variant": 7,
-                "spriteX": 704,
-                "spriteY": 352
+                "spriteX": 224,
+                "spriteY": 0
             },
             {
                 "variant": 8,
-                "spriteX": 320,
-                "spriteY": 352
+                "spriteX": 256,
+                "spriteY": 0
             },
             {
                 "variant": 9,
-                "spriteX": 576,
-                "spriteY": 352
+                "spriteX": 288,
+                "spriteY": 0
             },
             {
                 "variant": 10,
-                "spriteX": 512,
-                "spriteY": 352
+                "spriteX": 320,
+                "spriteY": 0
             },
             {
                 "variant": 11,
-                "spriteX": 736,
-                "spriteY": 352
+                "spriteX": 352,
+                "spriteY": 0
             },
             {
                 "variant": 12,
-                "spriteX": 352,
-                "spriteY": 352
+                "spriteX": 384,
+                "spriteY": 0
             },
             {
                 "variant": 13,
-                "spriteX": 768,
-                "spriteY": 352
+                "spriteX": 416,
+                "spriteY": 0
             },
             {
                 "variant": 14,
-                "spriteX": 672,
-                "spriteY": 352
+                "spriteX": 448,
+                "spriteY": 0
             },
             {
                 "variant": 15,
-                "spriteX": 640,
-                "spriteY": 352
+                "spriteX": 480,
+                "spriteY": 0
             }
         ],
-        "resource": "fantasy_world"
+        "resource": "tiles_dungeons"
     },
     {
         "name": "overgrown_stone_wall",
@@ -97,85 +97,85 @@
             {
                 "variant": 0,
                 "spriteX": 0,
-                "spriteY": 384
+                "spriteY": 32
             },
             {
                 "variant": 1,
-                "spriteX": 480,
-                "spriteY": 384
+                "spriteX": 32,
+                "spriteY": 32
             },
             {
                 "variant": 2,
-                "spriteX": 416,
-                "spriteY": 384
+                "spriteX": 64,
+                "spriteY": 32
             },
             {
                 "variant": 3,
-                "spriteX": 448,
-                "spriteY": 384
+                "spriteX": 96,
+                "spriteY": 32
             },
             {
                 "variant": 4,
-                "spriteX": 384,
-                "spriteY": 384
+                "spriteX": 128,
+                "spriteY": 32
             },
             {
                 "variant": 5,
-                "spriteX": 608,
-                "spriteY": 384
+                "spriteX": 160,
+                "spriteY": 32
             },
             {
                 "variant": 6,
-                "spriteX": 544,
-                "spriteY": 384
+                "spriteX": 192,
+                "spriteY": 32
             },
             {
                 "variant": 7,
-                "spriteX": 704,
-                "spriteY": 384
+                "spriteX": 224,
+                "spriteY": 32
             },
             {
                 "variant": 8,
-                "spriteX": 320,
-                "spriteY": 384
+                "spriteX": 256,
+                "spriteY": 32
             },
             {
                 "variant": 9,
-                "spriteX": 576,
-                "spriteY": 384
+                "spriteX": 288,
+                "spriteY": 32
             },
             {
                 "variant": 10,
-                "spriteX": 512,
-                "spriteY": 384
+                "spriteX": 320,
+                "spriteY": 32
             },
             {
                 "variant": 11,
-                "spriteX": 736,
-                "spriteY": 384
+                "spriteX": 352,
+                "spriteY": 32
             },
             {
                 "variant": 12,
-                "spriteX": 352,
-                "spriteY": 384
+                "spriteX": 384,
+                "spriteY": 32
             },
             {
                 "variant": 13,
-                "spriteX": 768,
-                "spriteY": 384
+                "spriteX": 416,
+                "spriteY": 32
             },
             {
                 "variant": 14,
-                "spriteX": 672,
-                "spriteY": 384
+                "spriteX": 448,
+                "spriteY": 32
             },
             {
                 "variant": 15,
-                "spriteX": 640,
-                "spriteY": 384
+                "spriteX": 480,
+                "spriteY": 32
             }
         ],
-        "resource": "fantasy_world"
+        "resource": "tiles_dungeons"
     },
     {
         "name": "dungeon_wall",
@@ -186,85 +186,85 @@
             {
                 "variant": 0,
                 "spriteX": 0,
-                "spriteY": 320
+                "spriteY": 64
             },
             {
                 "variant": 1,
-                "spriteX": 480,
-                "spriteY": 320
+                "spriteX": 32,
+                "spriteY": 64
             },
             {
                 "variant": 2,
-                "spriteX": 416,
-                "spriteY": 320
+                "spriteX": 64,
+                "spriteY": 64
             },
             {
                 "variant": 3,
-                "spriteX": 448,
-                "spriteY": 320
+                "spriteX": 96,
+                "spriteY": 64
             },
             {
                 "variant": 4,
-                "spriteX": 384,
-                "spriteY": 320
+                "spriteX": 128,
+                "spriteY": 64
             },
             {
                 "variant": 5,
-                "spriteX": 608,
-                "spriteY": 320
+                "spriteX": 160,
+                "spriteY": 64
             },
             {
                 "variant": 6,
-                "spriteX": 544,
-                "spriteY": 320
+                "spriteX": 192,
+                "spriteY": 64
             },
             {
                 "variant": 7,
-                "spriteX": 704,
-                "spriteY": 320
+                "spriteX": 224,
+                "spriteY": 64
             },
             {
                 "variant": 8,
-                "spriteX": 320,
-                "spriteY": 320
+                "spriteX": 256,
+                "spriteY": 64
             },
             {
                 "variant": 9,
-                "spriteX": 576,
-                "spriteY": 320
+                "spriteX": 288,
+                "spriteY": 64
             },
             {
                 "variant": 10,
-                "spriteX": 512,
-                "spriteY": 320
+                "spriteX": 320,
+                "spriteY": 64
             },
             {
                 "variant": 11,
-                "spriteX": 736,
-                "spriteY": 320
+                "spriteX": 352,
+                "spriteY": 64
             },
             {
                 "variant": 12,
-                "spriteX": 352,
-                "spriteY": 320
+                "spriteX": 384,
+                "spriteY": 64
             },
             {
                 "variant": 13,
-                "spriteX": 768,
-                "spriteY": 320
+                "spriteX": 416,
+                "spriteY": 64
             },
             {
                 "variant": 14,
-                "spriteX": 672,
-                "spriteY": 320
+                "spriteX": 448,
+                "spriteY": 64
             },
             {
                 "variant": 15,
-                "spriteX": 640,
-                "spriteY": 320
+                "spriteX": 480,
+                "spriteY": 64
             }
         ],
-        "resource": "fantasy_world"
+        "resource": "tiles_dungeons"
     },
     {
         "name": "temple_wall",
@@ -275,85 +275,85 @@
             {
                 "variant": 0,
                 "spriteX": 0,
-                "spriteY": 160
+                "spriteY": 96
             },
             {
                 "variant": 1,
-                "spriteX": 480,
-                "spriteY": 160
+                "spriteX": 32,
+                "spriteY": 96
             },
             {
                 "variant": 2,
-                "spriteX": 416,
-                "spriteY": 160
+                "spriteX": 64,
+                "spriteY": 96
             },
             {
                 "variant": 3,
-                "spriteX": 448,
-                "spriteY": 160
+                "spriteX": 96,
+                "spriteY": 96
             },
             {
                 "variant": 4,
-                "spriteX": 384,
-                "spriteY": 160
+                "spriteX": 128,
+                "spriteY": 96
             },
             {
                 "variant": 5,
-                "spriteX": 608,
-                "spriteY": 160
+                "spriteX": 160,
+                "spriteY": 96
             },
             {
                 "variant": 6,
-                "spriteX": 544,
-                "spriteY": 160
+                "spriteX": 192,
+                "spriteY": 96
             },
             {
                 "variant": 7,
-                "spriteX": 704,
-                "spriteY": 160
+                "spriteX": 224,
+                "spriteY": 96
             },
             {
                 "variant": 8,
-                "spriteX": 320,
-                "spriteY": 160
+                "spriteX": 256,
+                "spriteY": 96
             },
             {
                 "variant": 9,
-                "spriteX": 576,
-                "spriteY": 160
+                "spriteX": 288,
+                "spriteY": 96
             },
             {
                 "variant": 10,
-                "spriteX": 512,
-                "spriteY": 160
+                "spriteX": 320,
+                "spriteY": 96
             },
             {
                 "variant": 11,
-                "spriteX": 736,
-                "spriteY": 160
+                "spriteX": 352,
+                "spriteY": 96
             },
             {
                 "variant": 12,
-                "spriteX": 352,
-                "spriteY": 160
+                "spriteX": 384,
+                "spriteY": 96
             },
             {
                 "variant": 13,
-                "spriteX": 768,
-                "spriteY": 160
+                "spriteX": 416,
+                "spriteY": 96
             },
             {
                 "variant": 14,
-                "spriteX": 672,
-                "spriteY": 160
+                "spriteX": 448,
+                "spriteY": 96
             },
             {
                 "variant": 15,
-                "spriteX": 640,
-                "spriteY": 160
+                "spriteX": 480,
+                "spriteY": 96
             }
         ],
-        "resource": "fantasy_world"
+        "resource": "tiles_dungeons"
     },
     {
         "name": "ancient_temple_wall",
@@ -364,85 +364,85 @@
             {
                 "variant": 0,
                 "spriteX": 0,
-                "spriteY": 192
+                "spriteY": 128
             },
             {
                 "variant": 1,
-                "spriteX": 480,
-                "spriteY": 192
+                "spriteX": 32,
+                "spriteY": 128
             },
             {
                 "variant": 2,
-                "spriteX": 416,
-                "spriteY": 192
+                "spriteX": 64,
+                "spriteY": 128
             },
             {
                 "variant": 3,
-                "spriteX": 448,
-                "spriteY": 192
+                "spriteX": 96,
+                "spriteY": 128
             },
             {
                 "variant": 4,
-                "spriteX": 384,
-                "spriteY": 192
+                "spriteX": 128,
+                "spriteY": 128
             },
             {
                 "variant": 5,
-                "spriteX": 608,
-                "spriteY": 192
+                "spriteX": 160,
+                "spriteY": 128
             },
             {
                 "variant": 6,
-                "spriteX": 544,
-                "spriteY": 192
+                "spriteX": 192,
+                "spriteY": 128
             },
             {
                 "variant": 7,
-                "spriteX": 704,
-                "spriteY": 192
+                "spriteX": 224,
+                "spriteY": 128
             },
             {
                 "variant": 8,
-                "spriteX": 320,
-                "spriteY": 192
+                "spriteX": 256,
+                "spriteY": 128
             },
             {
                 "variant": 9,
-                "spriteX": 576,
-                "spriteY": 192
+                "spriteX": 288,
+                "spriteY": 128
             },
             {
                 "variant": 10,
-                "spriteX": 512,
-                "spriteY": 192
+                "spriteX": 320,
+                "spriteY": 128
             },
             {
                 "variant": 11,
-                "spriteX": 736,
-                "spriteY": 192
+                "spriteX": 352,
+                "spriteY": 128
             },
             {
                 "variant": 12,
-                "spriteX": 352,
-                "spriteY": 192
+                "spriteX": 384,
+                "spriteY": 128
             },
             {
                 "variant": 13,
-                "spriteX": 768,
-                "spriteY": 192
+                "spriteX": 416,
+                "spriteY": 128
             },
             {
                 "variant": 14,
-                "spriteX": 672,
-                "spriteY": 192
+                "spriteX": 448,
+                "spriteY": 128
             },
             {
                 "variant": 15,
-                "spriteX": 640,
-                "spriteY": 192
+                "spriteX": 480,
+                "spriteY": 128
             }
         ],
-        "resource": "fantasy_world"
+        "resource": "tiles_dungeons"
     },
     {
         "name": "eldritch_wall",
@@ -453,85 +453,85 @@
             {
                 "variant": 0,
                 "spriteX": 0,
-                "spriteY": 224
+                "spriteY": 160
             },
             {
                 "variant": 1,
-                "spriteX": 480,
-                "spriteY": 224
+                "spriteX": 32,
+                "spriteY": 160
             },
             {
                 "variant": 2,
-                "spriteX": 416,
-                "spriteY": 224
+                "spriteX": 64,
+                "spriteY": 160
             },
             {
                 "variant": 3,
-                "spriteX": 448,
-                "spriteY": 224
+                "spriteX": 96,
+                "spriteY": 160
             },
             {
                 "variant": 4,
-                "spriteX": 384,
-                "spriteY": 224
+                "spriteX": 128,
+                "spriteY": 160
             },
             {
                 "variant": 5,
-                "spriteX": 608,
-                "spriteY": 224
+                "spriteX": 160,
+                "spriteY": 160
             },
             {
                 "variant": 6,
-                "spriteX": 544,
-                "spriteY": 224
+                "spriteX": 192,
+                "spriteY": 160
             },
             {
                 "variant": 7,
-                "spriteX": 704,
-                "spriteY": 224
+                "spriteX": 224,
+                "spriteY": 160
             },
             {
                 "variant": 8,
-                "spriteX": 320,
-                "spriteY": 224
+                "spriteX": 256,
+                "spriteY": 160
             },
             {
                 "variant": 9,
-                "spriteX": 576,
-                "spriteY": 224
+                "spriteX": 288,
+                "spriteY": 160
             },
             {
                 "variant": 10,
-                "spriteX": 512,
-                "spriteY": 224
+                "spriteX": 320,
+                "spriteY": 160
             },
             {
                 "variant": 11,
-                "spriteX": 736,
-                "spriteY": 224
+                "spriteX": 352,
+                "spriteY": 160
             },
             {
                 "variant": 12,
-                "spriteX": 352,
-                "spriteY": 224
+                "spriteX": 384,
+                "spriteY": 160
             },
             {
                 "variant": 13,
-                "spriteX": 768,
-                "spriteY": 224
+                "spriteX": 416,
+                "spriteY": 160
             },
             {
                 "variant": 14,
-                "spriteX": 672,
-                "spriteY": 224
+                "spriteX": 448,
+                "spriteY": 160
             },
             {
                 "variant": 15,
-                "spriteX": 640,
-                "spriteY": 224
+                "spriteX": 480,
+                "spriteY": 160
             }
         ],
-        "resource": "fantasy_world"
+        "resource": "tiles_dungeons"
     },
     {
         "name": "stone_floor",
@@ -539,21 +539,21 @@
         "variants": [
             {
                 "variant": 0,
-                "spriteX": 96,
-                "spriteY": 352
+                "spriteX": 0,
+                "spriteY": 192
             },
             {
                 "variant": 1,
-                "spriteX": 96,
-                "spriteY": 352
+                "spriteX": 0,
+                "spriteY": 192
             },
             {
                 "variant": 2,
-                "spriteX": 96,
-                "spriteY": 352
+                "spriteX": 0,
+                "spriteY": 192
             }
         ],
-        "resource": "fantasy_world"
+        "resource": "tiles_dungeons"
     },
     {
         "name": "overgrown_stone_floor",
@@ -561,21 +561,21 @@
         "variants": [
             {
                 "variant": 0,
-                "spriteX": 96,
-                "spriteY": 384
+                "spriteX": 32,
+                "spriteY": 192
             },
             {
                 "variant": 1,
-                "spriteX": 128,
-                "spriteY": 384
+                "spriteX": 64,
+                "spriteY": 192
             },
             {
                 "variant": 2,
-                "spriteX": 96,
-                "spriteY": 352
+                "spriteX": 0,
+                "spriteY": 192
             }
         ],
-        "resource": "fantasy_world"
+        "resource": "tiles_dungeons"
     },
     {
         "name": "temple_floor",
@@ -584,25 +584,25 @@
             {
                 "variant": 0,
                 "spriteX": 96,
-                "spriteY": 288
+                "spriteY": 192
             },
             {
                 "variant": 1,
                 "spriteX": 128,
-                "spriteY": 288
+                "spriteY": 192
             },
             {
                 "variant": 2,
-                "spriteX": 192,
-                "spriteY": 288
+                "spriteX": 160,
+                "spriteY": 192
             },
             {
                 "variant": 3,
-                "spriteX": 160,
-                "spriteY": 288
+                "spriteX": 192,
+                "spriteY": 192
             }
         ],
-        "resource": "fantasy_world"
+        "resource": "tiles_dungeons"
     },
     {
         "name": "ancient_temple_floor",
@@ -610,21 +610,21 @@
         "variants": [
             {
                 "variant": 0,
-                "spriteX": 96,
+                "spriteX": 224,
                 "spriteY": 192
             },
             {
                 "variant": 1,
-                "spriteX": 160,
+                "spriteX": 256,
                 "spriteY": 192
             },
             {
                 "variant": 2,
-                "spriteX": 192,
+                "spriteX": 288,
                 "spriteY": 192
             }
         ],
-        "resource": "fantasy_world"
+        "resource": "tiles_dungeons"
     },
     {
         "name": "eldritch_floor",
@@ -632,26 +632,26 @@
         "variants": [
             {
                 "variant": 0,
-                "spriteX": 96,
-                "spriteY": 224
+                "spriteX": 320,
+                "spriteY": 192
             },
             {
                 "variant": 1,
-                "spriteX": 128,
-                "spriteY": 224
+                "spriteX": 352,
+                "spriteY": 192
             },
             {
                 "variant": 2,
-                "spriteX": 160,
-                "spriteY": 224
+                "spriteX": 384,
+                "spriteY": 192
             },
             {
                 "variant": 3,
-                "spriteX": 192,
-                "spriteY": 224
+                "spriteX": 416,
+                "spriteY": 192
             }
         ],
-        "resource": "fantasy_world"
+        "resource": "tiles_dungeons"
     },
     {
         "name": "dungeon_floor",
@@ -659,26 +659,26 @@
         "variants": [
             {
                 "variant": 0,
-                "spriteX": 96,
-                "spriteY": 224
+                "spriteX": 320,
+                "spriteY": 192
             },
             {
                 "variant": 1,
-                "spriteX": 128,
-                "spriteY": 224
+                "spriteX": 352,
+                "spriteY": 192
             },
             {
                 "variant": 2,
-                "spriteX": 160,
-                "spriteY": 224
+                "spriteX": 384,
+                "spriteY": 192
             },
             {
                 "variant": 3,
-                "spriteX": 192,
-                "spriteY": 224
+                "spriteX": 416,
+                "spriteY": 192
             }
         ],
-        "resource": "fantasy_world"
+        "resource": "tiles_dungeons"
     },
-  {"name": "hive_resin", "layer": "floor", "variants": [{"variant": 0, "spriteX": 96, "spriteY": 224}, {"variant": 1, "spriteX": 128, "spriteY": 224}, {"variant": 2, "spriteX": 160, "spriteY": 224}, {"variant": 3, "spriteX": 192, "spriteY": 224}], "resource": "fantasy_world", "speed": {"hive": 0.75, "*": 1.4}}
+  {"name": "hive_resin", "layer": "floor", "variants": [{"variant": 0, "spriteX": 320, "spriteY": 192}, {"variant": 1, "spriteX": 352, "spriteY": 192}, {"variant": 2, "spriteX": 384, "spriteY": 192}, {"variant": 3, "spriteX": 416, "spriteY": 192}], "resource": "tiles_dungeons", "speed": {"hive": 0.75, "*": 1.4}}
 ]

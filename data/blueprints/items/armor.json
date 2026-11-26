@@ -4,9 +4,9 @@
             "R": 255,
             "G": 255,
             "B": 255,
-            "Resource": "scifi_items",
-            "SpriteX": 112,
-            "SpriteY": 96,
+            "Resource": "items",
+            "SpriteX": 0,
+            "SpriteY": 0,
             "SpriteSize": 16
         },
         "Armor": {
@@ -37,9 +37,9 @@
             "R": 255,
             "G": 255,
             "B": 255,
-            "Resource": "scifi_items",
-            "SpriteX": 32,
-            "SpriteY": 96,
+            "Resource": "items",
+            "SpriteX": 16,
+            "SpriteY": 0,
             "SpriteSize": 16
         },
         "Armor": {
@@ -70,9 +70,9 @@
             "R": 255,
             "G": 255,
             "B": 255,
-            "Resource": "scifi_items",
-            "SpriteX": 16,
-            "SpriteY": 112,
+            "Resource": "items",
+            "SpriteX": 32,
+            "SpriteY": 0,
             "SpriteSize": 16
         },
         "Armor": {
@@ -103,9 +103,9 @@
             "R": 255,
             "G": 255,
             "B": 255,
-            "Resource": "scifi_items",
-            "SpriteX": 16,
-            "SpriteY": 96,
+            "Resource": "items",
+            "SpriteX": 48,
+            "SpriteY": 0,
             "SpriteSize": 16
         },
         "Armor": {
@@ -136,9 +136,9 @@
             "R": 255,
             "G": 255,
             "B": 255,
-            "Resource": "scifi_items",
-            "SpriteX": 176,
-            "SpriteY": 96,
+            "Resource": "items",
+            "SpriteX": 64,
+            "SpriteY": 0,
             "SpriteSize": 16
         },
         "Armor": {
@@ -163,9 +163,9 @@
             "R": 255,
             "G": 255,
             "B": 255,
-            "Resource": "scifi_items",
+            "Resource": "items",
             "SpriteX": 80,
-            "SpriteY": 112,
+            "SpriteY": 0,
             "SpriteSize": 16
         },
         "Armor": {
@@ -190,9 +190,9 @@
             "R": 255,
             "G": 255,
             "B": 255,
-            "Resource": "scifi_items",
-            "SpriteX": 80,
-            "SpriteY": 128,
+            "Resource": "items",
+            "SpriteX": 96,
+            "SpriteY": 0,
             "SpriteSize": 16
         },
         "Armor": {
@@ -217,9 +217,9 @@
             "R": 255,
             "G": 255,
             "B": 255,
-            "Resource": "scifi_items",
-            "SpriteX": 80,
-            "SpriteY": 96,
+            "Resource": "items",
+            "SpriteX": 112,
+            "SpriteY": 0,
             "SpriteSize": 16
         },
         "Armor": {
@@ -244,9 +244,9 @@
             "R": 255,
             "G": 255,
             "B": 255,
-            "Resource": "scifi_items",
-            "SpriteX": 48,
-            "SpriteY": 96,
+            "Resource": "items",
+            "SpriteX": 128,
+            "SpriteY": 0,
             "SpriteSize": 16
         },
         "Armor": {
@@ -271,9 +271,9 @@
             "R": 255,
             "G": 255,
             "B": 255,
-            "Resource": "scifi_items",
-            "SpriteX": 48,
-            "SpriteY": 112,
+            "Resource": "items",
+            "SpriteX": 144,
+            "SpriteY": 0,
             "SpriteSize": 16
         },
         "Armor": {
@@ -298,9 +298,9 @@
             "R": 255,
             "G": 255,
             "B": 255,
-            "Resource": "scifi_items",
-            "SpriteX": 48,
-            "SpriteY": 128,
+            "Resource": "items",
+            "SpriteX": 160,
+            "SpriteY": 0,
             "SpriteSize": 16
         },
         "Armor": {
@@ -325,9 +325,9 @@
             "R": 255,
             "G": 255,
             "B": 255,
-            "Resource": "scifi_items",
-            "SpriteX": 48,
-            "SpriteY": 96,
+            "Resource": "items",
+            "SpriteX": 128,
+            "SpriteY": 0,
             "SpriteSize": 16
         },
         "Armor": {
@@ -352,9 +352,9 @@
             "R": 255,
             "G": 255,
             "B": 255,
-            "Resource": "scifi_items",
-            "SpriteX": 48,
-            "SpriteY": 96,
+            "Resource": "items",
+            "SpriteX": 128,
+            "SpriteY": 0,
             "SpriteSize": 16
         },
         "Armor": {
@@ -379,9 +379,9 @@
             "R": 255,
             "G": 255,
             "B": 255,
-            "Resource": "scifi_items",
-            "SpriteX": 0,
-            "SpriteY": 96,
+            "Resource": "items",
+            "SpriteX": 176,
+            "SpriteY": 0,
             "SpriteSize": 16
         },
         "Armor": {
@@ -406,9 +406,9 @@
             "R": 255,
             "G": 255,
             "B": 255,
-            "Resource": "scifi_items",
-            "SpriteX": 32,
-            "SpriteY": 96,
+            "Resource": "items",
+            "SpriteX": 16,
+            "SpriteY": 0,
             "SpriteSize": 16
         },
         "Armor": {
@@ -433,9 +433,9 @@
             "R": 255,
             "G": 255,
             "B": 255,
-            "Resource": "scifi_items",
-            "SpriteX": 16,
-            "SpriteY": 96,
+            "Resource": "items",
+            "SpriteX": 48,
+            "SpriteY": 0,
             "SpriteSize": 16
         },
         "Armor": {
@@ -460,9 +460,9 @@
             "R": 255,
             "G": 255,
             "B": 255,
-            "Resource": "scifi_items",
-            "SpriteX": 48,
-            "SpriteY": 96,
+            "Resource": "items",
+            "SpriteX": 128,
+            "SpriteY": 0,
             "SpriteSize": 16
         },
         "Armor": {
@@ -492,9 +492,9 @@
             "R": 255,
             "G": 255,
             "B": 255,
-            "Resource": "scifi_items",
-            "SpriteX": 0,
-            "SpriteY": 96,
+            "Resource": "items",
+            "SpriteX": 176,
+            "SpriteY": 0,
             "SpriteSize": 16
         },
         "Armor": {
@@ -524,9 +524,9 @@
             "R": 255,
             "G": 255,
             "B": 255,
-            "Resource": "scifi_items",
-            "SpriteX": 32,
-            "SpriteY": 96,
+            "Resource": "items",
+            "SpriteX": 16,
+            "SpriteY": 0,
             "SpriteSize": 16
         },
         "Armor": {
@@ -556,9 +556,9 @@
             "R": 255,
             "G": 255,
             "B": 255,
-            "Resource": "scifi_items",
-            "SpriteX": 16,
-            "SpriteY": 96,
+            "Resource": "items",
+            "SpriteX": 48,
+            "SpriteY": 0,
             "SpriteSize": 16
         },
         "Armor": {
@@ -588,9 +588,9 @@
             "R": 255,
             "G": 255,
             "B": 255,
-            "Resource": "scifi_items",
-            "SpriteX": 48,
-            "SpriteY": 96,
+            "Resource": "items",
+            "SpriteX": 128,
+            "SpriteY": 0,
             "SpriteSize": 16
         },
         "Armor": {
@@ -615,9 +615,9 @@
             "R": 255,
             "G": 255,
             "B": 255,
-            "Resource": "scifi_items",
-            "SpriteX": 0,
-            "SpriteY": 96,
+            "Resource": "items",
+            "SpriteX": 176,
+            "SpriteY": 0,
             "SpriteSize": 16
         },
         "Armor": {
@@ -642,9 +642,9 @@
             "R": 255,
             "G": 255,
             "B": 255,
-            "Resource": "scifi_items",
-            "SpriteX": 32,
-            "SpriteY": 96,
+            "Resource": "items",
+            "SpriteX": 16,
+            "SpriteY": 0,
             "SpriteSize": 16
         },
         "Armor": {
@@ -669,9 +669,9 @@
             "R": 255,
             "G": 255,
             "B": 255,
-            "Resource": "scifi_items",
-            "SpriteX": 16,
-            "SpriteY": 96,
+            "Resource": "items",
+            "SpriteX": 48,
+            "SpriteY": 0,
             "SpriteSize": 16
         },
         "Armor": {
@@ -696,9 +696,9 @@
             "R": 255,
             "G": 255,
             "B": 255,
-            "Resource": "scifi_items",
-            "SpriteX": 48,
-            "SpriteY": 96,
+            "Resource": "items",
+            "SpriteX": 128,
+            "SpriteY": 0,
             "SpriteSize": 16
         },
         "Armor": {
@@ -723,9 +723,9 @@
             "R": 255,
             "G": 255,
             "B": 255,
-            "Resource": "scifi_items",
-            "SpriteX": 0,
-            "SpriteY": 96,
+            "Resource": "items",
+            "SpriteX": 176,
+            "SpriteY": 0,
             "SpriteSize": 16
         },
         "Armor": {
@@ -750,9 +750,9 @@
             "R": 255,
             "G": 255,
             "B": 255,
-            "Resource": "scifi_items",
-            "SpriteX": 32,
-            "SpriteY": 96,
+            "Resource": "items",
+            "SpriteX": 16,
+            "SpriteY": 0,
             "SpriteSize": 16
         },
         "Armor": {
@@ -777,9 +777,9 @@
             "R": 255,
             "G": 255,
             "B": 255,
-            "Resource": "scifi_items",
-            "SpriteX": 16,
-            "SpriteY": 96,
+            "Resource": "items",
+            "SpriteX": 48,
+            "SpriteY": 0,
             "SpriteSize": 16
         },
         "Armor": {
@@ -804,9 +804,9 @@
             "R": 255,
             "G": 255,
             "B": 255,
-            "Resource": "scifi_items",
-            "SpriteX": 48,
-            "SpriteY": 96,
+            "Resource": "items",
+            "SpriteX": 128,
+            "SpriteY": 0,
             "SpriteSize": 16
         },
         "Armor": {
@@ -831,9 +831,9 @@
             "R": 255,
             "G": 255,
             "B": 255,
-            "Resource": "scifi_items",
-            "SpriteX": 0,
-            "SpriteY": 96,
+            "Resource": "items",
+            "SpriteX": 176,
+            "SpriteY": 0,
             "SpriteSize": 16
         },
         "Armor": {
@@ -858,9 +858,9 @@
             "R": 255,
             "G": 255,
             "B": 255,
-            "Resource": "scifi_items",
-            "SpriteX": 32,
-            "SpriteY": 96,
+            "Resource": "items",
+            "SpriteX": 16,
+            "SpriteY": 0,
             "SpriteSize": 16
         },
         "Armor": {
@@ -885,9 +885,9 @@
             "R": 255,
             "G": 255,
             "B": 255,
-            "Resource": "scifi_items",
-            "SpriteX": 16,
-            "SpriteY": 96,
+            "Resource": "items",
+            "SpriteX": 48,
+            "SpriteY": 0,
             "SpriteSize": 16
         },
         "Armor": {
@@ -912,9 +912,9 @@
             "R": 255,
             "G": 255,
             "B": 255,
-            "Resource": "scifi_items",
-            "SpriteX": 48,
-            "SpriteY": 96,
+            "Resource": "items",
+            "SpriteX": 128,
+            "SpriteY": 0,
             "SpriteSize": 16
         },
         "Armor": {
@@ -944,9 +944,9 @@
             "R": 255,
             "G": 255,
             "B": 255,
-            "Resource": "scifi_items",
-            "SpriteX": 0,
-            "SpriteY": 96,
+            "Resource": "items",
+            "SpriteX": 176,
+            "SpriteY": 0,
             "SpriteSize": 16
         },
         "Armor": {
@@ -976,9 +976,9 @@
             "R": 255,
             "G": 255,
             "B": 255,
-            "Resource": "scifi_items",
-            "SpriteX": 32,
-            "SpriteY": 96,
+            "Resource": "items",
+            "SpriteX": 16,
+            "SpriteY": 0,
             "SpriteSize": 16
         },
         "Armor": {
@@ -1008,9 +1008,9 @@
             "R": 255,
             "G": 255,
             "B": 255,
-            "Resource": "scifi_items",
-            "SpriteX": 16,
-            "SpriteY": 96,
+            "Resource": "items",
+            "SpriteX": 48,
+            "SpriteY": 0,
             "SpriteSize": 16
         },
         "Armor": {
@@ -1040,9 +1040,9 @@
             "R": 255,
             "G": 255,
             "B": 255,
-            "Resource": "scifi_items",
-            "SpriteX": 48,
-            "SpriteY": 96,
+            "Resource": "items",
+            "SpriteX": 128,
+            "SpriteY": 0,
             "SpriteSize": 16
         },
         "Armor": {
@@ -1067,9 +1067,9 @@
             "R": 255,
             "G": 255,
             "B": 255,
-            "Resource": "scifi_items",
-            "SpriteX": 0,
-            "SpriteY": 96,
+            "Resource": "items",
+            "SpriteX": 176,
+            "SpriteY": 0,
             "SpriteSize": 16
         },
         "Armor": {
@@ -1094,9 +1094,9 @@
             "R": 255,
             "G": 255,
             "B": 255,
-            "Resource": "scifi_items",
-            "SpriteX": 32,
-            "SpriteY": 96,
+            "Resource": "items",
+            "SpriteX": 16,
+            "SpriteY": 0,
             "SpriteSize": 16
         },
         "Armor": {
@@ -1121,9 +1121,9 @@
             "R": 255,
             "G": 255,
             "B": 255,
-            "Resource": "scifi_items",
-            "SpriteX": 16,
-            "SpriteY": 96,
+            "Resource": "items",
+            "SpriteX": 48,
+            "SpriteY": 0,
             "SpriteSize": 16
         },
         "Armor": {
@@ -1148,9 +1148,9 @@
             "R": 150,
             "G": 255,
             "B": 170,
-            "Resource": "scifi_items",
-            "SpriteX": 16,
-            "SpriteY": 96,
+            "Resource": "items",
+            "SpriteX": 48,
+            "SpriteY": 0,
             "SpriteSize": 16
         },
         "Armor": {
@@ -1179,9 +1179,9 @@
             "R": 150,
             "G": 255,
             "B": 170,
-            "Resource": "scifi_items",
-            "SpriteX": 0,
-            "SpriteY": 96,
+            "Resource": "items",
+            "SpriteX": 176,
+            "SpriteY": 0,
             "SpriteSize": 16
         },
         "Armor": {
