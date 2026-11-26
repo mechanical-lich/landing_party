@@ -14,8 +14,11 @@ type ArmorRowConfig struct {
 }
 
 type EquipmentAppearanceComponent struct {
-	Resource            string
-	SpriteSize          int
+	Resource   string
+	SpriteSize int
+	// SpriteHeight is a cell's height where it is not SpriteSize: 48 for a
+	// sheet of 32x48 people. 0 means square.
+	SpriteHeight        int
 	BlockOriginX        int
 	BlockOriginY        int
 	AnimationFrames     int
@@ -101,13 +104,27 @@ func (e *EquipmentAppearanceComponent) ResolveSprite(entity *ecs.Entity, bounce 
 	if frames < 1 {
 		frames = 1
 	}
-	size := e.SpriteSize
+	w, h := e.CellSize(0)
 
-	spriteX = e.BlockOriginX + col*frames*size
+	spriteX = e.BlockOriginX + col*frames*w
 	if bounce && frames > 1 {
-		spriteX += size
+		spriteX += w
 	}
-	spriteY = e.BlockOriginY + row*size
+	spriteY = e.BlockOriginY + row*h
+	return
+}
+
+// CellSize is the width and height of one cell on the sheet: SpriteSize
+// (tile when unset) wide, and SpriteHeight tall where set.
+func (e *EquipmentAppearanceComponent) CellSize(tile int) (w, h int) {
+	w = e.SpriteSize
+	if w <= 0 {
+		w = tile
+	}
+	h = w
+	if e.SpriteHeight > 0 {
+		h = e.SpriteHeight
+	}
 	return
 }
 

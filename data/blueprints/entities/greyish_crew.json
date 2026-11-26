@@ -11,6 +11,7 @@
         "EquipmentAppearance": {
             "Resource": "greyish",
             "SpriteSize": 32,
+            "SpriteHeight": 48,
             "BlockOriginX": 0,
             "BlockOriginY": 0,
             "AnimationFrames": 2,
@@ -58,8 +59,9 @@
         "EquipmentAppearance": {
             "Resource": "greyish",
             "SpriteSize": 32,
+            "SpriteHeight": 48,
             "BlockOriginX": 0,
-            "BlockOriginY": 32,
+            "BlockOriginY": 48,
             "AnimationFrames": 2,
             "DefaultWeaponColumn": 0,
             "DefaultArmorRow": 0,
@@ -105,8 +107,9 @@
         "EquipmentAppearance": {
             "Resource": "greyish",
             "SpriteSize": 32,
+            "SpriteHeight": 48,
             "BlockOriginX": 0,
-            "BlockOriginY": 64,
+            "BlockOriginY": 96,
             "AnimationFrames": 2,
             "DefaultWeaponColumn": 0,
             "DefaultArmorRow": 0,
@@ -153,8 +156,9 @@
         "EquipmentAppearance": {
             "Resource": "greyish",
             "SpriteSize": 32,
+            "SpriteHeight": 48,
             "BlockOriginX": 0,
-            "BlockOriginY": 96,
+            "BlockOriginY": 144,
             "AnimationFrames": 2,
             "DefaultWeaponColumn": 0,
             "DefaultArmorRow": 0,
@@ -201,8 +205,9 @@
         "EquipmentAppearance": {
             "Resource": "greyish",
             "SpriteSize": 32,
+            "SpriteHeight": 48,
             "BlockOriginX": 0,
-            "BlockOriginY": 128,
+            "BlockOriginY": 192,
             "AnimationFrames": 2,
             "DefaultWeaponColumn": 1,
             "DefaultArmorRow": 0,
@@ -250,8 +255,9 @@
         "EquipmentAppearance": {
             "Resource": "greyish",
             "SpriteSize": 32,
+            "SpriteHeight": 48,
             "BlockOriginX": 0,
-            "BlockOriginY": 160,
+            "BlockOriginY": 240,
             "AnimationFrames": 2,
             "DefaultWeaponColumn": 1,
             "DefaultArmorRow": 0,

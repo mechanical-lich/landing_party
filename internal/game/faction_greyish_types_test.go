@@ -18,11 +18,12 @@ import (
 	"github.com/mechanical-lich/mlge/ecs"
 )
 
-// greyTypeBlock is the top left of each greyish type's block on greyish.png:
+// greyTypeBlock is the top left of each greyish type's block on
+// greyish_32x48.png (32x48 cells):
 // its frames, two per weapon column, across one row.
 var greyTypeBlock = map[string][2]int{
-	"grey_worker": {0, 32}, "grey_technician": {0, 96}, "grey_soldier": {0, 64}, "grey_heavy": {0, 0},
-	"grey_skimmer": {0, 128}, "grey_lancer": {0, 160},
+	"grey_worker": {0, 48}, "grey_technician": {0, 144}, "grey_soldier": {0, 96}, "grey_heavy": {0, 0},
+	"grey_skimmer": {0, 192}, "grey_lancer": {0, 240},
 }
 
 func greyishDoctrineT(t *testing.T) *campaign.Doctrine {
@@ -117,7 +118,7 @@ func TestGreyishTypesSpawn(t *testing.T) {
 // Every grey type's cells (its two frames in each column it uses) are drawn
 // on the sheet.
 func TestGreyishSheetCells(t *testing.T) {
-	f, err := os.Open("assets/entities/greyish.png")
+	f, err := os.Open("assets/entities/greyish_32x48.png")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -133,7 +134,7 @@ func TestGreyishSheetCells(t *testing.T) {
 			for fr := 0; fr < 2; fr++ {
 				cx := x + c*64 + fr*32
 				n := 0
-				for dy := 0; dy < 32; dy++ {
+				for dy := 0; dy < 48; dy++ {
 					for dx := 0; dx < 32; dx++ {
 						if _, _, _, a := im.At(cx+dx, y+dy).RGBA(); a > 0 {
 							n++

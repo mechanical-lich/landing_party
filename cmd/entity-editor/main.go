@@ -94,6 +94,7 @@ func fit(w, h, bw, bh int) (dx, dy, dw, dh int) {
 type EquipmentAppearanceData struct {
 	Resource            string         `json:"Resource"`
 	SpriteSize          int            `json:"SpriteSize"`
+	SpriteHeight        int            `json:"SpriteHeight,omitempty"`
 	BlockOriginX        int            `json:"BlockOriginX"`
 	BlockOriginY        int            `json:"BlockOriginY"`
 	AnimationFrames     int            `json:"AnimationFrames"`
@@ -775,9 +776,13 @@ func (e *Editor) currentSheet() *ebiten.Image {
 }
 
 // currentSpriteSize is the width and height of the selected blueprint's
-// sprite: its block's square cell for an equipment appearance.
+// sprite: its block's cell for an equipment appearance (square unless it
+// names a SpriteHeight).
 func (e *Editor) currentSpriteSize() (w, h int) {
 	if eac := e.getEquipmentAppearance(); eac != nil && eac.SpriteSize > 0 {
+		if eac.SpriteHeight > 0 {
+			return eac.SpriteSize, eac.SpriteHeight
+		}
 		return eac.SpriteSize, eac.SpriteSize
 	}
 	if ap := e.getAppearance(); ap != nil {
@@ -2954,4 +2959,3 @@ func main() {
 		log.Fatal(err)
 	}
 }
-

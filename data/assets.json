@@ -47,7 +47,7 @@
     "people_slim_backfront": "assets/entities/slim/BackFront.png",
     "critters": "assets/entities/critters.png",
     "flora": "assets/structures/flora.png",
-    "greyish": "assets/entities/greyish.png",
+    "greyish": "assets/entities/greyish_32x48.png",
     "props": "assets/structures/props.png",
     "mutants": "assets/entities/mutants.png",
     "robots": "assets/entities/robots.png",

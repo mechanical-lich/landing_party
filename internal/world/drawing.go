@@ -457,11 +457,7 @@ func drawEntity(screen *ebiten.Image, entity *ecs.Entity, tX, tY float64, tileWo
 	switch {
 	case entity.HasComponent(components.EquipmentAppearance):
 		eac := entity.GetComponent(components.EquipmentAppearance).(*components.EquipmentAppearanceComponent)
-		size := eac.SpriteSize
-		if size <= 0 {
-			size = spriteSizeW
-		}
-		srcW, srcH = size, size
+		srcW, srcH = eac.CellSize(spriteSizeW)
 		resourceName = eac.Resource
 		bounce := false
 		if entity.HasComponent(components.Appearance) {
