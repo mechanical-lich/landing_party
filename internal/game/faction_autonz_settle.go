@@ -23,7 +23,7 @@ import (
 
 // The autonz as a settlement faction (Phase E3; docs/brainstorm/autonz_plan.md,
 // "Materialise and reconcile"). An autonz presence is a settlement of typed
-// prints (one blueprint per type, steel or bronze at spawn) that builds its
+// prints (one blueprint per type, of metal, mixed or flesh: autonz_materials_plan.md) that builds its
 // stage's structures on its wire: the cogitator, the Signal Core, relay and
 // defence pylons, the foundry, converter nodes. Materialise lays the staged
 // camp, the wire, then the structures the record holds (Built), the stock
@@ -108,8 +108,12 @@ func materialiseAutonz(level *world.Level, loc *campaign.Location, d *campaign.D
 	if first {
 		stock := p.Stockpile
 		if len(stock) == 0 {
-			// The floor (autonz_plan.md, step 4): a fresh node's feedstock.
-			stock = map[string]int{"metal_ore": 20, "crystal": 4}
+			// The floor (autonz_plan.md, step 4): a fresh node's feedstock,
+			// the doctrine's start_stock (autonz_materials_plan.md).
+			stock = map[string]int{}
+			for k, v := range d.Settlement.StartStock {
+				stock[k] = v
+			}
 			if foundry {
 				stock["ferrite"] = 10
 			}
@@ -322,14 +326,72 @@ func spawnAutonzUnit(level *world.Level, d *campaign.Doctrine, p *campaign.Facti
 		return nil
 	}
 	x, y, z = freeLandingTile(level, x, y, z)
+	material := autonzSpawnMaterial(level, d, p, name) // before it stands among them
 	e, err := spawnFactionWorker(level, dt.Blueprint, name, p.Faction, x, y, z)
 	if err != nil {
 		log.Printf("[faction] %s print %s: %v", p.ID, dt.Blueprint, err)
 		return nil
 	}
 	factory.ApplyType(e, typ, p.ID)
+	factory.ApplyMaterial(e, material)
 	seedHostility(e, d, hostile)
 	return e
+}
+
+// bodyMaterial is a print's material: its Kin's, else d's first.
+func bodyMaterial(d *campaign.Doctrine, e *ecs.Entity) string {
+	if k := components.KinOf(e); k != nil && k.Material != "" {
+		return k.Material
+	}
+	return d.BaseMaterial()
+}
+
+// autonzMaterials is workers by print material, nil without any (or for a
+// doctrine without materials): the presence's remembered mix.
+func autonzMaterials(d *campaign.Doctrine, workers []*ecs.Entity) map[string]int {
+	if d.Materials == nil || len(workers) == 0 {
+		return nil
+	}
+	out := map[string]int{}
+	for _, e := range workers {
+		out[bodyMaterial(d, e)]++
+	}
+	return out
+}
+
+// autonzSpawnMaterial is the material a body materialised for p is printed
+// from: the one most under its share of p's remembered mix among the
+// settlement's bodies on the level (ties in the doctrine's order); the
+// doctrine's start material with no mix remembered (a new node, a woken
+// sleeper: the autonz start fragile).
+func autonzSpawnMaterial(level *world.Level, d *campaign.Doctrine, p *campaign.FactionPresence, name string) string {
+	if d.Materials == nil {
+		return ""
+	}
+	if len(p.Materials) == 0 {
+		return d.StartMaterial()
+	}
+	total := 0
+	for _, v := range p.Materials {
+		total += v
+	}
+	if total <= 0 {
+		return ""
+	}
+	have := map[string]int{}
+	n := 0
+	for _, e := range settlementWorkers(level, name) {
+		have[bodyMaterial(d, e)]++
+		n++
+	}
+	best, pick := math.Inf(-1), ""
+	for _, k := range d.Materials.Kinds {
+		def := float64(p.Materials[k.ID])/float64(total)*float64(n+1) - float64(have[k.ID])
+		if def > best+1e-9 {
+			best, pick = def, k.ID
+		}
+	}
+	return pick
 }
 
 // topUpAutonzBodies tops the level's prints up (or culls them) to the
@@ -395,6 +457,7 @@ func reconcileAutonz(level *world.Level, loc *campaign.Location, d *campaign.Doc
 	if len(p.Units) == 0 {
 		p.Units = nil
 	}
+	p.Materials = autonzMaterials(d, workers)
 	p.Population = len(workers)
 	if cx, cy, cz, ok := originOf(level, p.ID); ok {
 		p.Built = autonzBuilt(level, d, cx, cy, cz)

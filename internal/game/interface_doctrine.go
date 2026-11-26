@@ -148,13 +148,32 @@ func unitTypeLine(c *campaign.Campaign, e *ecs.Entity) string {
 		return ""
 	}
 	name := k.Type
-	if d := campaign.PlayerDoctrine(c); d != nil && d.Types[k.Type] != nil && d.Types[k.Type].Name != "" {
+	d := campaign.PlayerDoctrine(c)
+	if d != nil && d.Types[k.Type] != nil && d.Types[k.Type].Name != "" {
 		name = d.Types[k.Type].Name
 	}
-	if k.Tier != "" {
-		return name + " · " + k.Tier
+	if k.Tier != "" && d.Tier(k.Tier) != nil { // an old save's bronze reads as a plain unit
+		name += " · " + k.Tier
+	}
+	if m := materialName(d, k.Material); m != "" {
+		name += " · " + m
 	}
 	return name
+}
+
+// materialName is a print material's word for the unit modal and the crew
+// groups: its doctrine name, else its id ("" for no material).
+func materialName(d *campaign.Doctrine, id string) string {
+	if d == nil || d.Materials == nil {
+		return ""
+	}
+	if id == "" {
+		id = d.BaseMaterial()
+	}
+	if m := d.MaterialKind(id); m != nil && m.Name != "" {
+		return m.Name
+	}
+	return id
 }
 
 // crewGroups are the crew panel's grouping keys.
@@ -167,11 +186,15 @@ func crewGroupKey(c *campaign.Campaign, key string, e *ecs.Entity) string {
 		return ""
 	}
 	name := k.Type
-	if d := campaign.PlayerDoctrine(c); d != nil && d.Types[k.Type] != nil && d.Types[k.Type].Name != "" {
+	d := campaign.PlayerDoctrine(c)
+	if d != nil && d.Types[k.Type] != nil && d.Types[k.Type].Name != "" {
 		name = d.Types[k.Type].Name
 	}
-	if key == "type_tier" && k.Tier != "" {
+	if key == "type_tier" && k.Tier != "" && d.Tier(k.Tier) != nil {
 		name += " · " + k.Tier
+	}
+	if m := materialName(d, k.Material); key == "type_tier" && m != "" {
+		name += " · " + m
 	}
 	return name
 }

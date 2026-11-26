@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
+	"github.com/mechanical-lich/landing_party/internal/crafting"
 	"github.com/mechanical-lich/landing_party/internal/history"
 	"github.com/mechanical-lich/landing_party/internal/research"
 )
@@ -87,7 +88,7 @@ func TestAutonzTreeTwoWalks(t *testing.T) {
 			t.Errorf("spine %s: %+v", e.ID, tech)
 		}
 	}
-	// Every unlock and bronze entry names a type the doctrine has, and the
+	// Every unlock entry names a type the doctrine has, and the
 	// settlement's list is both walks.
 	for _, e := range append(append([]DoctrineTech{}, d.Research...), d.Assimilation...) {
 		a := research.AllTechs()[e.ID].Assimilate
@@ -101,9 +102,8 @@ func TestAutonzTreeTwoWalks(t *testing.T) {
 	if len(d.Settlement.Research) != len(d.Research)+len(d.Assimilation) {
 		t.Errorf("settlement research %d, walks %d", len(d.Settlement.Research), len(d.Research)+len(d.Assimilation))
 	}
-	if d.TierOfType("enforcer", nil) != "steel" || d.TierOfType("enforcer", []string{"autonz_bronze_enforcer"}) != "bronze" ||
-		d.TierOfType("wire_placer", []string{"autonz_bronze_enforcer"}) != "steel" {
-		t.Error("TierOfType")
+	if len(d.Tiers) != 0 || d.TierOfType("enforcer", nil) != "" {
+		t.Error("the autonz have tiers again (bronze went with print materials)")
 	}
 	if u := d.TypesUnlocked([]string{"autonz_relay_pattern"}); !u["relay_drone"] || u["seeker"] || !u["wire_placer"] {
 		t.Errorf("unlocked %v", u)
@@ -118,5 +118,26 @@ func TestAutonzTreeOldSave(t *testing.T) {
 	}
 	if p.AssimPoints != 0 || len(p.KnownTechs) != 1 {
 		t.Errorf("%+v", p)
+	}
+}
+
+// Reforging one step: a wire placer (4 ore of body) flesh to mixed and
+// mixed to metal each costs 2 metal ore and gives back 2 biomass, half its
+// print's work, at the fabricator; metal goes no further.
+func TestAutonzReforgeCost(t *testing.T) {
+	useRepoData(t)
+	if err := crafting.Load("../../data/crafting_recipes.json"); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = crafting.Load("") })
+	d := autonzDoctrine(t)
+	if d.NextMaterial("flesh") != "mixed" || d.NextMaterial("mixed") != "metal" || d.NextMaterial("metal") != "" || d.NextMaterial("") != "" {
+		t.Fatalf("next %q %q %q", d.NextMaterial("flesh"), d.NextMaterial("mixed"), d.NextMaterial("metal"))
+	}
+	for _, step := range [][2]string{{"flesh", "mixed"}, {"mixed", "metal"}} {
+		cost, refund, work, station, ok := d.Reforge("wire_placer", step[0], step[1])
+		if !ok || len(cost) != 1 || cost["metal_ore"] != 2 || len(refund) != 1 || refund["biomass"] != 2 || work != 60 || station != "autonz_fabricator" {
+			t.Errorf("%v: cost %v refund %v work %d station %s", step, cost, refund, work, station)
+		}
 	}
 }

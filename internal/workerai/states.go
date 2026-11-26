@@ -231,6 +231,8 @@ func HandleTaskState(level *world.Level, entity *ecs.Entity) {
 		handleConvertTask(level, entity, wc, aiMemory)
 	case task_requests.DeployAction:
 		handleDeployTask(level, entity, wc, aiMemory)
+	case task_requests.ReforgeAction:
+		handleReforgeTask(level, entity, wc, aiMemory)
 	case task_requests.MineAction:
 		handleMineTask(level, entity, wc, aiMemory)
 	case task_requests.PickupAction:

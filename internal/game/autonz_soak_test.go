@@ -23,9 +23,11 @@ import (
 // director runs the settlement for LP_SOAK_AUTONZ_TICKS (30,000: forty
 // days) headless, stepped as the observer soak is. Neutral, so it is
 // measured building its economy, not raiding. Two starts: the node (Phase
-// E's: four, 20 metal and 4 crystal in its hold; LP_SOAK_SEEDS seeds) and
-// the hub (nine, 40 metal, 8 crystal, 10 ferrite, the relay and foundry
-// patterns known; LP_SOAK_HUB_SEEDS seeds, default half). Runs with LP_SOAK=1
+// E's four, landing with the doctrine's start_stock and as its start
+// material, flesh, as a rival node arrives: autonz_materials_plan.md;
+// LP_SOAK_SEEDS seeds) and the hub (nine, 40 metal, 8 crystal, 10 ferrite,
+// the relay and foundry patterns known, materialised flesh too: a presence
+// with no remembered mix; LP_SOAK_HUB_SEEDS seeds, default half). Runs with LP_SOAK=1
 // (make soak, make soak-autonz). One seed alone: LP_SOAK_ONLY=node:3 (the
 // soak-autonz target runs the seeds as separate processes and joins their
 // rows; see soakRows).
@@ -36,10 +38,21 @@ const (
 	// Thresholds (the plan's "Balance"): a seed misses when the converted
 	// share rose by less than autonzSoakConvert by the end, it never worked
 	// toward ore (no mine, stairs or tunnel order), or no cogitator stood
-	// by tick 15,000. More than soakMaxMisses seeds missing fails. The
-	// other columns are measured, not required.
+	// by tick 15,000. Print materials (autonz_materials_plan.md, rewritten
+	// with the flesh start) add two: a node misses when it learned no
+	// assimilation entry by autonzPatternBy (its start ore is the director's
+	// reserve, which unit prints must not spend: dev's nodes learn the relay
+	// pattern by about 6,200, and a node that printed its ore away would
+	// never learn one), and a hub misses when it printed no metal or mixed
+	// body (it starts with 40 ore and the foundry pattern: ore beyond the
+	// reserve must go into better bodies, the autonz' only upgrade). More
+	// than soakMaxMisses seeds missing fails. A neutral settlement wiped
+	// inside the forty days fails outright (a flesh start must still
+	// survive the wildlife). The other columns, the bodies killed among
+	// them, are measured, not required.
 	autonzSoakConvert = 0.05
 	autonzCogitatorBy = 15000
+	autonzPatternBy   = 10000
 )
 
 type autonzRow struct {
@@ -49,7 +62,10 @@ type autonzRow struct {
 	Converts, Mines           int
 	Stairs, Tunnel            int
 	Prints                    map[string]int
-	Bronze                    int
+	PrintMat                  map[string]int // prints by material
+	Died                      int            // bodies killed (not walked into the core)
+	Biomass                   int            // biomass mine orders
+	Wiped                     bool
 	Workers0, WorkersEnd      int
 	CapEnd, Stage             int
 	CogTick                   int
@@ -143,8 +159,13 @@ func autonzSoakCheck(t *testing.T, rows []autonzRow, ticks int) {
 	misses := map[string]int{}
 	for _, r := range rows {
 		cogLate := r.CogTick < 0 || r.CogTick > autonzCogitatorBy
-		if r.Share[3]-r.Share[0] < autonzSoakConvert || r.Mines+r.Stairs+r.Tunnel == 0 || cogLate {
+		patternLate := r.Start == "node" && (len(r.TechTick) == 0 || r.TechTick[0] > autonzPatternBy)
+		noUpgrade := r.Start == "hub" && r.PrintMat["metal"]+r.PrintMat["mixed"] == 0
+		if r.Share[3]-r.Share[0] < autonzSoakConvert || r.Mines+r.Stairs+r.Tunnel == 0 || cogLate || patternLate || noUpgrade {
 			misses[r.Start]++
+		}
+		if r.Wiped {
+			t.Errorf("seed %d %s wiped in a neutral soak", r.Seed, r.Start)
 		}
 		if r.Raids > 0 {
 			t.Errorf("seed %d %s raided in a neutral soak", r.Seed, r.Start)
@@ -152,7 +173,7 @@ func autonzSoakCheck(t *testing.T, rows []autonzRow, ticks int) {
 	}
 	for start, n := range misses {
 		if n > soakMaxMisses {
-			t.Errorf("%d %s seeds missed (conversion +%.2f, an order toward ore, a cogitator by %d); at most %d may", n, start, autonzSoakConvert, autonzCogitatorBy, soakMaxMisses)
+			t.Errorf("%d %s seeds missed (conversion +%.2f, an order toward ore, a cogitator by %d, a node's first pattern by %d, a hub's metal or mixed print); at most %d may", n, start, autonzSoakConvert, autonzCogitatorBy, autonzPatternBy, soakMaxMisses)
 		}
 	}
 	t.Logf("misses by start: %v", misses)
@@ -169,7 +190,7 @@ func autonzSoakOne(t *testing.T, seed int64, start string, ticks int) autonzRow 
 	loc := c.Locations[c.StartID]
 	fp := campaign.FactionPresence{
 		ID: "fpz", Faction: "autonz", Doctrine: "autonz", Population: autonzSoakPop,
-		Stockpile: map[string]int{"metal_ore": 20, "crystal": 4}, Seed: seed*131 + 9,
+		Seed: seed*131 + 9, // no stockpile: it lands with the doctrine's start_stock
 		LastShotDay: campaign.NeverFired,
 	}
 	if start == "hub" {
@@ -212,7 +233,7 @@ func autonzSoakOne(t *testing.T, seed int64, start string, ticks int) autonzRow 
 		return generation.ConversionShare(ms.level, cx, cy, cz, doc.Conversion.Radius, doc.Conversion.Tile)
 	}
 	r := autonzRow{Seed: seed, Start: start, Workers0: len(settlementWorkers(ms.level, name)), CogTick: -1,
-		DeployTick: -1, FoundryTick: -1, RelayTick: -1, FoundryPatTick: -1, Units: map[string]int{}}
+		DeployTick: -1, FoundryTick: -1, RelayTick: -1, FoundryPatTick: -1, Units: map[string]int{}, PrintMat: map[string]int{}}
 	r.Share[0] = share()
 	if os.Getenv("LP_SOAK_DEBUG") != "" {
 		t.Logf("%s %d start units %v record %v", start, seed, func() map[string]int {
@@ -235,8 +256,10 @@ func autonzSoakOne(t *testing.T, seed int64, start string, ticks int) autonzRow 
 		}
 	}
 	seen := map[*ecs.Entity]bool{}
+	alive := map[*ecs.Entity]bool{}
 	for _, e := range settlementWorkers(ms.level, name) {
 		seen[e] = true
+		alive[e] = true
 	}
 	var lastSignal campaign.FactionPresence
 	lastSignal.LastShotDay = p.LastShotDay
@@ -261,8 +284,10 @@ func autonzSoakOne(t *testing.T, seed int64, start string, ticks int) autonzRow 
 		}
 		p = loc.PresenceByID("fpz")
 		if p == nil {
+			r.Wiped = true
 			break
 		}
+		r.Died += soakDied(alive, settlementWorkers(ms.level, name))
 		if p.LastShotDay != lastSignal.LastShotDay {
 			r.Signals++
 			lastSignal.LastShotDay = p.LastShotDay
@@ -295,9 +320,7 @@ func autonzSoakOne(t *testing.T, seed int64, start string, ticks int) autonzRow 
 				continue
 			}
 			seen[e] = true
-			if k := components.KinOf(e); k != nil && k.Tier == "bronze" {
-				r.Bronze++
-			}
+			r.PrintMat[bodyMaterial(doc, e)]++
 		}
 		if os.Getenv("LP_SOAK_DEBUG") == "research" && tick%300 == 0 {
 			if st := settlement.Settlements[name]; st != nil {
@@ -341,11 +364,7 @@ func autonzSoakOne(t *testing.T, seed int64, start string, ticks int) autonzRow 
 	r.WorkersEnd = len(settlementWorkers(ms.level, name))
 	for _, e := range settlementWorkers(ms.level, name) {
 		if k := components.KinOf(e); k != nil {
-			key := k.Type
-			if k.Tier == "bronze" {
-				key += "*"
-			}
-			r.Units[key]++
+			r.Units[k.Type+" "+bodyMaterial(doc, e)]++
 		}
 	}
 	if p := loc.PresenceByID("fpz"); p != nil {
@@ -358,6 +377,8 @@ func autonzSoakOne(t *testing.T, seed int64, start string, ticks int) autonzRow 
 			switch {
 			case strings.HasPrefix(k, "convert:"):
 				r.Converts += v
+			case k == "mine:biomass":
+				r.Biomass += v
 			case strings.HasPrefix(k, "mine:"):
 				r.Mines += v
 			case strings.HasPrefix(k, "grow:"):
@@ -395,19 +416,47 @@ func tickOr(t int) string {
 
 func autonzSoakTable(rows []autonzRow, ticks int) string {
 	var b strings.Builder
-	fmt.Fprintf(&b, "| Seed | Start | Share 0 / 10k / 20k / %d | Converts | Mines | Prints by type | Bronze prints | Units at the end (* bronze) | Crew start / end (cap) | Stage | Cogitator tick | Techs (first tick) | Core / pylons / foundry / converters / defence | Pylon / foundry tick | Ferrite refined | Signals | Cancelled |\n", ticks)
-	b.WriteString("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n")
+	fmt.Fprintf(&b, "| Seed | Start | Share 0 / 10k / 20k / %d | Converts | Ore mines | Biomass mines | Prints by type | Prints by material | Units at the end | Crew start / end (cap) | Died | Wiped | Stage | Cogitator tick | Techs (first tick) | Core / pylons / foundry / converters / defence | Pylon / foundry tick | Ferrite refined | Signals | Cancelled |\n", ticks)
+	b.WriteString("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n")
 	for _, r := range rows {
 		var techs []string
 		for i, k := range r.Techs {
 			techs = append(techs, fmt.Sprintf("%s %d", strings.TrimPrefix(k, "autonz_"), r.TechTick[i]))
 		}
 		bl := r.Built
-		fmt.Fprintf(&b, "| %d | %s | %.2f / %.2f / %.2f / %.2f | %d | %d | %s | %d | %s | %d / %d (%d) | %d | %s | %s | %d / %d / %d / %d / %d | %s / %s | %d | %d | %d |\n",
-			r.Seed, r.Start, r.Share[0], r.Share[1], r.Share[2], r.Share[3], r.Converts, r.Mines, countLine(r.Prints), r.Bronze,
-			countLine(r.Units), r.Workers0, r.WorkersEnd, r.CapEnd, r.Stage, tickOr(r.CogTick), strings.Join(techs, ", "),
+		fmt.Fprintf(&b, "| %d | %s | %.2f / %.2f / %.2f / %.2f | %d | %d | %d | %s | %s | %s | %d / %d (%d) | %d | %v | %d | %s | %s | %d / %d / %d / %d / %d | %s / %s | %d | %d | %d |\n",
+			r.Seed, r.Start, r.Share[0], r.Share[1], r.Share[2], r.Share[3], r.Converts, r.Mines, r.Biomass, countLine(r.Prints), countLine(r.PrintMat),
+			countLine(r.Units), r.Workers0, r.WorkersEnd, r.CapEnd, r.Died, r.Wiped, r.Stage, tickOr(r.CogTick), strings.Join(techs, ", "),
 			bl[autonzCore], bl[campaign.PylonKey], bl["foundry"], bl["converter_node"], bl["defence_pylon"],
 			tickOr(r.DeployTick), tickOr(r.FoundryTick), r.Ferrite, r.Signals, r.Cancelled)
 	}
 	return b.String()
+}
+
+// soakDied counts the bodies in alive that are gone from now and died (a
+// Dead component or no health left: killed, not walked into a core), and
+// makes alive now.
+func soakDied(alive map[*ecs.Entity]bool, now []*ecs.Entity) int {
+	cur := map[*ecs.Entity]bool{}
+	for _, e := range now {
+		cur[e] = true
+	}
+	n := 0
+	for e := range alive {
+		if cur[e] {
+			continue
+		}
+		dead := e.HasComponent(rlcomponents.Dead)
+		if e.HasComponent(rlcomponents.Health) && e.GetComponent(rlcomponents.Health).(*rlcomponents.HealthComponent).Health <= 0 {
+			dead = true
+		}
+		if dead {
+			n++
+		}
+		delete(alive, e)
+	}
+	for e := range cur {
+		alive[e] = true
+	}
+	return n
 }

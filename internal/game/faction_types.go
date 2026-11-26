@@ -18,7 +18,28 @@ import (
 // types (data/factions.json), with the upgrades its presence knows (the
 // evolve entries of data/research.json); a creature's faction string is its
 // doctrine key.
-func init() { factory.TypeSource = doctrineType }
+func init() {
+	factory.TypeSource = doctrineType
+	factory.MaterialSource = doctrineMaterial
+}
+
+// doctrineMaterial is faction's print material id ("" its first), nil for a
+// doctrine without materials or an unknown id.
+func doctrineMaterial(faction, material string) *factory.UnitMaterial {
+	d := campaign.LoadFactionData().Doctrine(doctrineOfFaction(faction))
+	if material == "" {
+		material = d.BaseMaterial()
+	}
+	m := d.MaterialKind(material)
+	if m == nil {
+		return nil
+	}
+	um := &factory.UnitMaterial{ID: m.ID, SpriteDY: m.SpriteDY, AC: m.AC, Initiative: m.Initiative}
+	if m.Wreck != nil {
+		um.WreckFrom, um.WreckTo, um.WreckShare = m.Wreck.From, m.Wreck.To, m.Wreck.Share
+	}
+	return um
+}
 
 // presenceTechs is what each presence on a built level knows, by ID: set
 // when it materialises and when its settlement researches, read when a body

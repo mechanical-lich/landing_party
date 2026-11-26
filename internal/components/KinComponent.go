@@ -30,6 +30,11 @@ type KinComponent struct {
 	// autonz_plan.md), "" for a doctrine without tiers. It never changes
 	// after spawn.
 	Tier string `json:"tier_name,omitempty"`
+	// Material is the print material it was made of ("metal", "mixed",
+	// "flesh"; the autonz: autonz_materials_plan.md), "" for none (an old
+	// save's print, a wild one: its doctrine's first material). It never
+	// changes after spawn.
+	Material string `json:"material,omitempty"`
 }
 
 func (k *KinComponent) GetType() ecs.ComponentType { return Kin }

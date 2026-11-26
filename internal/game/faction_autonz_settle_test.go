@@ -24,10 +24,10 @@ func autonzHubSite(t *testing.T, techs ...string) (*MainState, *campaign.Locatio
 
 // A hub materialises with its Signal Core, cogitator, relay pylon and (its
 // pattern known) foundry, every structure on wire within the radius, its
-// bodies by type with bronze enforcers once that tier is known; a second
-// materialise adds nothing.
+// bodies by type, untiered and of the start material (no mix remembered); a
+// second materialise adds nothing.
 func TestAutonzMaterialiseHub(t *testing.T) {
-	ms, loc, c, p := autonzHubSite(t, "autonz_relay_pattern", "autonz_foundry_pattern", "autonz_bronze_enforcer")
+	ms, loc, c, p := autonzHubSite(t, "autonz_relay_pattern", "autonz_foundry_pattern")
 	d := autonzDoc(t)
 	cx, cy, cz, ok := originOf(ms.level, p.ID)
 	if !ok {
@@ -61,8 +61,8 @@ func TestAutonzMaterialiseHub(t *testing.T) {
 		if k == nil || k.Type == "" {
 			t.Fatalf("untyped worker %s", e.Blueprint)
 		}
-		if wantTier := map[bool]string{true: "bronze", false: "steel"}[k.Type == "enforcer"]; k.Tier != wantTier {
-			t.Errorf("%s tier %q, want %q", k.Type, k.Tier, wantTier)
+		if k.Tier != "" || k.Material != d.StartMaterial() {
+			t.Errorf("%s tier %q material %q", k.Type, k.Tier, k.Material)
 		}
 	}
 	units := map[string]int{}

@@ -123,7 +123,7 @@ func (h *HUDScreen) OpenStructurePanel(v PanelView) {
 			}
 			m.AddChild(b)
 			y += 36
-		case "group_toggles", "world_toggle":
+		case "group_toggles", "world_toggle", "material_select":
 			for _, tg := range r.Toggles {
 				group := tg.ID
 				t := minui.NewToggle("panel_group_"+group, tg.Label)
@@ -165,3 +165,13 @@ func (gm *GUIManager) StructurePanelTitle() string {
 	}
 	return gm.hud.structurePanel.Title
 }
+
+// CloseStructurePanel hides the panel (its open_station action hands over
+// to the crafting modal).
+func (h *HUDScreen) CloseStructurePanel() {
+	if h.structurePanel != nil {
+		h.structurePanel.SetVisible(false)
+	}
+}
+
+func (gm *GUIManager) CloseStructurePanel() { gm.hud.CloseStructurePanel() }

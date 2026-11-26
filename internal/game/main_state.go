@@ -35,6 +35,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/research"
 	"github.com/mechanical-lich/landing_party/internal/scenario"
 	"github.com/mechanical-lich/landing_party/internal/settlement"
+	"github.com/mechanical-lich/landing_party/internal/storage"
 	"github.com/mechanical-lich/landing_party/internal/systems"
 	"github.com/mechanical-lich/landing_party/internal/task_requests"
 	"github.com/mechanical-lich/landing_party/internal/view"
@@ -1186,7 +1187,8 @@ func (s *MainState) HandleEvent(e event.EventData) error {
 			for _, k := range s.knownTechs() {
 				knownTechs[k] = true
 			}
-			allRecipes := craftableAt(s.doctrineSettlement(), cs.StationID)
+			stock := storage.Summarize(storage.LevelProvider{Level: s.level}, []string{s.colonyName()})
+			allRecipes := printVariants(craftableAt(s.doctrineSettlement(), cs.StationID), ev.Station, stock)
 			var recipes, lockedRecipes []crafting.Recipe
 			for _, r := range allRecipes {
 				if r.RequiresTech == "" || knownTechs[r.RequiresTech] {
@@ -1947,6 +1949,8 @@ func (s *MainState) handleMouseClick(e input.MouseClickEvent) {
 				s.deployAt(tX, tY, s.camera.Z)
 			case gui.CursorModePost:
 				s.postAt(tX, tY, s.camera.Z)
+			case gui.CursorModeReforge:
+				s.reforgeAt(tX, tY, s.camera.Z)
 			case gui.CursorModeExpandHull:
 				s.hullOrder(s.expandHull(s.camera.Z), "The hull of deck %d begins to grow.", s.camera.Z+1) // DRAFT
 				s.CursorMode = gui.CursorModeDefault

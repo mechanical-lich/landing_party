@@ -33,7 +33,16 @@ type Recipe struct {
 	// Count is how many of a material output one craft makes (the autonz'
 	// refine_ferrite: two); 0 or 1 is one.
 	Count int `json:"count,omitempty"`
+	// Material is a derived print's material ("" for a plain recipe; the
+	// autonz' "print_enforcer@flesh" is "flesh"): the body is made of it
+	// (factory.ApplyMaterial). Set by Derive, never in the file.
+	Material string `json:"-"`
 }
+
+// Derive, when set, answers a key the table lacks (a derived print:
+// "print_enforcer@flesh", its cost split by the material). The campaign
+// package wires it from the doctrines.
+var Derive func(key string) (Recipe, bool)
 
 var recipes map[string]Recipe
 
@@ -72,6 +81,9 @@ func Load(path string) error {
 
 func GetRecipe(key string) (Recipe, bool) {
 	r, ok := recipes[key]
+	if !ok && Derive != nil {
+		return Derive(key)
+	}
 	return r, ok
 }
 

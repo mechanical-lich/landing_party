@@ -173,6 +173,12 @@ func vmState(cur state.StateInterface) map[string]any {
 				res[id] = s.guiManager.ResourceValue(id)
 			}
 			out["panel"] = map[string]any{"title": s.guiManager.StructurePanelTitle(), "rows": vmList(s.guiManager.StructurePanelShown())}
+			if prints := vmPrints(s); len(prints) > 0 {
+				out["prints"] = prints
+			}
+			if ids := s.guiManager.CraftingRecipeIDs(); len(ids) > 0 {
+				out["craft_recipes"] = vmList(ids) // the crafting modal's rows' recipe keys ("" locked)
+			}
 			if pr := s.playerPresenceHere(); pr != nil {
 				out["taken_over"] = vmList(append([]string(nil), pr.TakenOver...))
 				out["launch_target"] = pr.LaunchTarget
@@ -1090,6 +1096,58 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 		wm.Campaign.AdvanceDays(n)
 		wm.Campaign.StepFactions(wm.IsLoaded)
 		return fmt.Sprintf("day %d", wm.Campaign.Day()), nil
+	case "bounce":
+		// "bounce": flips every body's animation frame on the site on screen
+		// (a script showing the second frame of every sprite at once).
+		s, ok := cur.(*MainState)
+		if !ok || s.level == nil {
+			return "", fmt.Errorf("usage: bounce (needs a site)")
+		}
+		n := 0
+		for _, e := range s.level.Entities {
+			if e != nil && e.HasComponent(components.Appearance) {
+				if ac := e.GetComponent(components.Appearance).(*components.AppearanceComponent); ac.Bounces {
+					ac.Bounce = !ac.Bounce
+					n++
+				}
+			}
+		}
+		return fmt.Sprintf("%d flipped", n), nil
+	case "unit":
+		// "unit <type> <material> <dx> <dy> [tech]": print a unit of the
+		// player's doctrine at the free tile nearest the settlement's centre
+		// plus (dx, dy), of that material, the settlement first learning
+		// tech when given (autonz_materials_plan.md: a script
+		// lining the variants up).
+		s, ok := cur.(*MainState)
+		f := strings.Fields(rest)
+		if !ok || s.level == nil || s.MainSettlement == nil || len(f) < 4 || len(f) > 5 {
+			return "", fmt.Errorf("usage: unit <type> <material> <dx> <dy> [tech] (needs a race run's site)")
+		}
+		dx, e1 := strconv.Atoi(f[2])
+		dy, e2 := strconv.Atoi(f[3])
+		wm := vmWorld(cur)
+		if wm == nil {
+			return "", fmt.Errorf("unit: needs a campaign")
+		}
+		d := campaign.PlayerDoctrine(wm.Campaign)
+		pr := s.playerPresenceHere()
+		if e1 != nil || e2 != nil || d == nil || d.Types[f[0]] == nil || pr == nil {
+			return "", fmt.Errorf("unit: unknown type, bad offset, or no presence here")
+		}
+		st := s.MainSettlement
+		if len(f) == 5 {
+			st.UnlockTech(f[4])
+		}
+		x, y, z := freeLandingTile(s.level, st.CenterX+dx, st.CenterY+dy, st.CenterZ)
+		e, err := spawnFactionWorker(s.level, d.Types[f[0]].Blueprint, st.Name, campaign.PlayerFaction, x, y, z)
+		if err != nil {
+			return "", err
+		}
+		factory.ApplyType(e, f[0], pr.ID)
+		factory.ApplyMaterial(e, f[1])
+		k := components.KinOf(e)
+		return fmt.Sprintf("%s %s %s at %d,%d", f[0], k.Material, k.Tier, x, y), nil
 	case "place":
 		// "place <blueprint> <dx> <dy>": put a structure at the player
 		// settlement's centre plus (dx, dy), as built (a script showing a
@@ -1689,7 +1747,7 @@ func vmAutonz(s *MainState) map[string]any {
 		return nil
 	}
 	name := factionSettlementName(p, loc.ID)
-	units, tiers := map[string]any{}, map[string]any{}
+	units, tiers, materials := map[string]any{}, map[string]any{}, map[string]any{}
 	for _, e := range settlementWorkers(s.level, name) {
 		k := components.KinOf(e)
 		if k == nil {
@@ -1700,8 +1758,11 @@ func vmAutonz(s *MainState) map[string]any {
 		key := k.Type + " " + k.Tier
 		m, _ := tiers[key].(int)
 		tiers[key] = m + 1
+		key = k.Type + " " + bodyMaterial(d, e)
+		m, _ = materials[key].(int)
+		materials[key] = m + 1
 	}
-	out := map[string]any{"id": p.ID, "stage": p.Stage, "units": units, "tiers": tiers, "techs": p.KnownTechs}
+	out := map[string]any{"id": p.ID, "stage": p.Stage, "units": units, "tiers": tiers, "materials": materials, "techs": p.KnownTechs}
 	if st := settlement.Settlements[name]; st != nil {
 		out["techs"] = st.KnownTechs
 	}
@@ -1924,6 +1985,28 @@ func vmFactionTable(c *campaign.Campaign) map[string]any {
 	out := map[string]any{}
 	for _, f := range c.Factions() {
 		out[f.Key] = map[string]any{"doctrine": f.Doctrine, "group": f.Group, "slot": f.Slot, "name": f.Name}
+	}
+	return out
+}
+
+// vmPrints is the player's typed bodies on the site by "type material tier"
+// (autonz_materials_plan.md), nil without any.
+func vmPrints(s *MainState) map[string]any {
+	if s.level == nil {
+		return nil
+	}
+	out := map[string]any{}
+	for _, e := range settlementWorkers(s.level, s.colonyName()) {
+		k := components.KinOf(e)
+		if k == nil || k.Material == "" {
+			continue
+		}
+		key := strings.TrimSpace(k.Type + " " + k.Material + " " + k.Tier)
+		n, _ := out[key].(int)
+		out[key] = n + 1
+	}
+	if len(out) == 0 {
+		return nil
 	}
 	return out
 }

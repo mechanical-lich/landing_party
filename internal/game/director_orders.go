@@ -178,6 +178,9 @@ func (o directorOrders) Move(worker *ecs.Entity, x, y, z int) *task.Task {
 func (o directorOrders) Deploy(worker *ecs.Entity, x, y, z int, as string, floor []string, ticks int) *task.Task {
 	return orderDeploy(o.s.level, worker, x, y, z, as, floor, ticks)
 }
+func (o directorOrders) Reforge(worker *ecs.Entity) *task.Task {
+	return orderReforge(o.s.level, worker)
+}
 func (o directorOrders) Hold(worker *ecs.Entity, x, y, z int) *task.Task {
 	return settlementOrders{}.Hold(worker, x, y, z)
 }

@@ -172,6 +172,9 @@ func inspectEntity(c *campaign.Campaign, level *world.Level, e *ecs.Entity) (str
 		if k.Tier != "" {
 			add("Tier: %s", k.Tier)
 		}
+		if k.Material != "" {
+			add("Made of: %s", k.Material) // DRAFT
+		}
 		if k.Settlement != "" && !e.HasComponent(components.Settlement) && !hidden {
 			add("Laid by: %s", k.Settlement)
 		}

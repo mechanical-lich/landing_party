@@ -236,7 +236,7 @@ func TestAutonzRunStarts(t *testing.T) {
 		t.Fatalf("cursor bound to %q", ms.colonyName())
 	}
 	gm := ms.guiManager
-	if got := gm.ResourceSlots(); !reflect.DeepEqual(got, []string{"metal_ore", "crystal", "ferrite", "conversion"}) {
+	if got := gm.ResourceSlots(); !reflect.DeepEqual(got, []string{"metal_ore", "crystal", "ferrite", "biomass", "conversion"}) {
 		t.Errorf("slots %v", got)
 	}
 	ms.refreshHUD()

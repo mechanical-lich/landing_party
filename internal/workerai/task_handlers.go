@@ -482,6 +482,7 @@ func handleCraftTask(level *world.Level, entity *ecs.Entity, wc *components.Work
 					}
 				}
 				factory.ApplyType(out, recipe.KinType, presence)
+				factory.ApplyMaterial(out, recipe.Material) // what the print was made of ("": its first)
 				components.KinOf(out).Settlement = sc.Name
 				level.AddEntity(out)
 			}

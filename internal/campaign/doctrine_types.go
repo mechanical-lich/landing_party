@@ -79,7 +79,9 @@ type DoctrineDeploy struct {
 // DoctrineTier is a print tier (the autonz' steel and bronze): a unit
 // printed once its type's tier entry is known (TierOfType) is drawn
 // SpriteDY lower on the sheet and has its health and str multiplied.
-// Tiers[0] is the standard tier.
+// Tiers[0] is the standard tier. No doctrine has tiers now (the autonz'
+// bronze went with print materials: autonz_materials_plan.md); the
+// mechanism is kept, unused.
 type DoctrineTier struct {
 	ID       string  `json:"id"`
 	SpriteDY int     `json:"sprite_dy,omitempty"`

@@ -43,7 +43,13 @@ func useRealCosts(t *testing.T) (map[string]construction.Buildable, map[string]c
 	load("data/research.json", &techs)
 	t.Cleanup(workerai.SetCostLookups(
 		func(k string) construction.Buildable { return builds[k] },
-		func(k string) (crafting.Recipe, bool) { r, ok := recipes[k]; return r, ok },
+		func(k string) (crafting.Recipe, bool) {
+			r, ok := recipes[k]
+			if !ok && crafting.Derive != nil {
+				return crafting.Derive(k) // a print from a material, as the real table answers it
+			}
+			return r, ok
+		},
 		func(k string) (research.Tech, bool) { r, ok := techs[k]; return r, ok },
 	))
 	return builds, recipes

@@ -3,10 +3,14 @@ package game
 import (
 	"fmt"
 	"math"
+	"strings"
 
 	"github.com/mechanical-lich/landing_party/internal/campaign"
+	"github.com/mechanical-lich/landing_party/internal/components"
+	"github.com/mechanical-lich/landing_party/internal/crafting"
 	"github.com/mechanical-lich/landing_party/internal/gui"
 	"github.com/mechanical-lich/mlge/ecs"
+	"github.com/mechanical-lich/mlge/event"
 	"github.com/mechanical-lich/mlge/message"
 )
 
@@ -19,7 +23,9 @@ import (
 // panelRowKinds is every panel row kind: readiness (a source's status
 // lines), target_list (a source's selectable sites), action (a button that
 // runs an action on the selected target), text (the row's label).
-var panelRowKinds = map[string]bool{"readiness": true, "target_list": true, "action": true, "text": true, "group_toggles": true, "world_toggle": true}
+// material_select is one toggle per print material, the one the structure's
+// prints are made of on (the autonz' fabricator).
+var panelRowKinds = map[string]bool{"readiness": true, "target_list": true, "action": true, "text": true, "group_toggles": true, "world_toggle": true, "material_select": true}
 
 // panelSources is every value source a row may read: kind → the sources it
 // accepts.
@@ -29,7 +35,9 @@ var panelSources = map[string]map[string]bool{
 }
 
 // panelActions is every action an action row may run.
-var panelActions = map[string]bool{"launch_at": true, "transmit_to": true, "load_launcher": true}
+// open_station opens the structure's crafting modal (the fabricator's
+// prints, by the material chosen).
+var panelActions = map[string]bool{"launch_at": true, "transmit_to": true, "load_launcher": true, "open_station": true}
 
 // validateWorldPanel checks the world's panel: a panel's rows, none of
 // them an action on the structure it stands for (it stands for none).
@@ -38,7 +46,7 @@ func validateWorldPanel(p *campaign.InterfacePanel) error {
 		return err
 	}
 	for i, r := range p.Rows {
-		if r.Kind == "action" && r.Action == "load_launcher" {
+		if r.Kind == "action" && (r.Action == "load_launcher" || r.Action == "open_station") || r.Kind == "material_select" {
 			return fmt.Errorf("row %d: %q needs a structure", i, r.Action)
 		}
 	}
@@ -143,6 +151,8 @@ func (s *MainState) panelView(p *campaign.InterfacePanel) gui.PanelView {
 				all = all && pr.Manual(g.ID)
 			}
 			row.Toggles = []gui.PanelToggle{{ID: worldToggle, Label: r.Label, On: all}}
+		case "material_select":
+			row.Toggles = s.materialToggles(s.panelStructure)
 		case "group_toggles":
 			for _, g := range s.doctrineSettlement().UI().Groups {
 				row.Toggles = append(row.Toggles, gui.PanelToggle{ID: g.ID, Label: g.Label, On: pr != nil && pr.Manual(g.ID)})
@@ -241,6 +251,12 @@ func (s *MainState) panelAction(action, target string) {
 		}
 		pr.LaunchTarget = target
 		message.PostMessage("Orders", "Aimed at "+s.locName(target)+".") // DRAFT
+	case "open_station":
+		if st := s.panelStructure; st != nil && st.HasComponent(components.CraftingStation) {
+			s.guiManager.CloseStructurePanel()
+			event.GetQueuedInstance().QueueEvent(gui.StationClickedEvent{Station: st})
+		}
+		return
 	case "load_launcher":
 		// Loading is the launch rung's walk by hand: it takes the launch over.
 		pr.SetManual(campaign.GroupLaunch, true)
@@ -255,6 +271,13 @@ func (s *MainState) panelAction(action, target string) {
 func (s *MainState) panelToggle(group string, on bool) {
 	pr := s.playerPresenceHere()
 	if pr == nil || !s.ordersHere() {
+		return
+	}
+	if m, ok := strings.CutPrefix(group, materialToggle); ok {
+		if on {
+			setStationMaterial(s.panelStructure, m) // "" is As available
+		}
+		s.refreshStructurePanel()
 		return
 	}
 	if group == worldToggle {
@@ -284,3 +307,65 @@ func directorSkip(p *campaign.FactionPresence) map[string]bool {
 
 // worldToggle is the world_toggle row's id: every group at once.
 const worldToggle = "*"
+
+// materialToggle prefixes a material_select toggle's id ("material_flesh").
+const materialToggle = "material_"
+
+// materialToggles are the material_select row's toggles for station: one per
+// print material of the player's doctrine, on for the station's.
+func (s *MainState) materialToggles(station *ecs.Entity) []gui.PanelToggle {
+	d := campaign.PlayerDoctrine(s.campaign)
+	if d == nil || d.Materials == nil {
+		return nil
+	}
+	cur := stationMaterial(station)
+	var out []gui.PanelToggle
+	if d.Settlement != nil && d.Settlement.Director != nil && d.Settlement.Director.PrintMaterials != nil {
+		// As available: the director's rule, the default ("").
+		out = append(out, gui.PanelToggle{ID: materialToggle, Label: "As available", On: cur == ""}) // DRAFT
+	} else if cur == "" {
+		cur = d.BaseMaterial()
+	}
+	for _, m := range d.Materials.Kinds {
+		out = append(out, gui.PanelToggle{ID: materialToggle + m.ID, Label: materialName(d, m.ID), On: m.ID == cur})
+	}
+	return out
+}
+
+// stationMaterial is a crafting station's chosen print material ("" none).
+func stationMaterial(station *ecs.Entity) string {
+	if station == nil || !station.HasComponent(components.CraftingStation) {
+		return ""
+	}
+	return station.GetComponent(components.CraftingStation).(*components.CraftingStationComponent).Material
+}
+
+// setStationMaterial chooses what station's prints are made of.
+func setStationMaterial(station *ecs.Entity, material string) {
+	if station == nil || !station.HasComponent(components.CraftingStation) {
+		return
+	}
+	station.GetComponent(components.CraftingStation).(*components.CraftingStationComponent).Material = material
+}
+
+// printVariants is recipes with each print of a doctrine with materials
+// replaced by its variant made of the station's material, or with none
+// chosen (As available) the director's rule over stock: one entry a type,
+// costed by what the station prints from.
+func printVariants(recipes []crafting.Recipe, station *ecs.Entity, stock map[string]int) []crafting.Recipe {
+	mat := stationMaterial(station)
+	out := make([]crafting.Recipe, 0, len(recipes))
+	for _, r := range recipes {
+		if d := campaign.MaterialDoctrineOfRecipe(r.Key); d != nil {
+			key := d.PrintVariant(r.Key, mat)
+			if mat == "" {
+				key = d.AvailablePrint(r.Key, stock)
+			}
+			if v, ok := crafting.GetRecipe(key); ok {
+				r = v
+			}
+		}
+		out = append(out, r)
+	}
+	return out
+}

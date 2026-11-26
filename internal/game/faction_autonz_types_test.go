@@ -4,98 +4,64 @@ import (
 	"image"
 	_ "image/png"
 	"os"
-	"path/filepath"
 	"testing"
 
 	"github.com/mechanical-lich/landing_party/internal/campaign"
 	"github.com/mechanical-lich/landing_party/internal/components"
 	"github.com/mechanical-lich/landing_party/internal/crafting"
 	"github.com/mechanical-lich/landing_party/internal/factory"
-	"github.com/mechanical-lich/landing_party/internal/research"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
 )
 
 // autonzTypeX is each autonz type's first frame on autonz_units
-// (assets/entities/autonz_creatures_32x48.png): 32x48 cells, steel in the
-// top row, bronze in the copper row (y 96).
+// (assets/entities/autonz_creatures_32x48.png): 32x48 cells, two frames
+// each, the metal row at y 0, mixed at 48, flesh at 96 (the rows are print
+// materials; bronze is a tint: autonz_materials_plan.md).
 var autonzTypeX = map[string]int{
 	"wire_placer": 192, "enforcer": 256, "relay_drone": 0, "seeker": 64,
 	"harvester": 384, "sentinel": 320, "warden": 448,
 }
 
 // Every autonz type spawns from its own blueprint with its column, the
-// steel row, its stats and role; once its bronze entry is known a print is
-// one row down with health x1.5 and str x1.25, and records its tier.
+// first row, its type's stats and role, and no tier (bronze went with print
+// materials: autonz_materials_plan.md).
 func TestAutonzTypesSpawn(t *testing.T) {
 	d := campaign.LoadFactionData().Doctrine("autonz")
 	if d == nil || !d.HasTypes() || d.Broods() {
 		t.Fatalf("autonz doctrine typed %v, broods %v", d.HasTypes(), d.Broods())
 	}
-	if len(d.Types) != len(autonzTypeX) {
-		t.Fatalf("autonz types %v", d.TypeKeys())
+	if len(d.Types) != len(autonzTypeX) || len(d.Tiers) != 0 {
+		t.Fatalf("autonz types %v, tiers %v", d.TypeKeys(), d.Tiers)
 	}
-	// A bronze entry for every type (the tree's own come with step 3).
-	dir := t.TempDir()
-	tree := `{`
-	first := true
-	for typ := range autonzTypeX {
-		if !first {
-			tree += ","
-		}
-		first = false
-		tree += `"test_bronze_` + typ + `": {"name": "x", "tree": "autonz", "assimilate": {"tier": {"type": "` + typ + `", "tier": "bronze"}}}`
-	}
-	tree += `}`
-	path := filepath.Join(dir, "research.json")
-	if err := os.WriteFile(path, []byte(tree), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	if err := research.Load(path); err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { _ = loadContentTables() })
-
 	for typ, x := range autonzTypeX {
 		dt := d.Types[typ]
 		if dt.Blueprint == "" || !factory.BlueprintExists(dt.Blueprint) {
 			t.Fatalf("%s: blueprint %q", typ, dt.Blueprint)
 		}
-		for _, bronze := range []bool{false, true} {
-			id := "fp_steel_" + typ
-			var techs []string
-			if bronze {
-				id = "fp_bronze_" + typ
-				techs = []string{"test_bronze_" + typ}
-			}
-			notePresenceTechs(id, techs)
-			e, err := factory.CreateTyped(dt.Blueprint, 0, 0, 0, typ, id)
-			if err != nil {
-				t.Fatal(err)
-			}
-			a := e.GetComponent(components.Appearance).(*components.AppearanceComponent)
-			h := e.GetComponent(rlcomponents.Health).(*rlcomponents.HealthComponent)
-			s := e.GetComponent(rlcomponents.Stats).(*rlcomponents.StatsComponent)
-			k := components.KinOf(e)
-			wantY, wantHP, wantStr, wantTier := 0, dt.Health, dt.Str, "steel"
-			if bronze {
-				wantY, wantTier = 96, "bronze"
-				wantHP = int(float64(dt.Health)*1.5 + 0.5)
-				wantStr = int(float64(dt.Str)*1.25 + 0.5)
-			}
-			if a.SpriteX != x || a.SpriteY != wantY {
-				t.Errorf("%s bronze=%v: sprite (%d,%d), want (%d,%d)", typ, bronze, a.SpriteX, a.SpriteY, x, wantY)
-			}
-			if h.MaxHealth != wantHP || s.Str != wantStr || s.Dex != dt.Dex || s.AC != dt.AC || s.BasicAttackDice != dt.Attack {
-				t.Errorf("%s bronze=%v: hp %d str %d dex %d ac %d %s", typ, bronze, h.MaxHealth, s.Str, s.Dex, s.AC, s.BasicAttackDice)
-			}
-			if k == nil || k.Type != typ || k.Tier != wantTier {
-				t.Errorf("%s bronze=%v: kin %+v", typ, bronze, k)
-			}
+		id := "fp_type_" + typ
+		notePresenceTechs(id, nil)
+		e, err := factory.CreateTyped(dt.Blueprint, 0, 0, 0, typ, id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		a := e.GetComponent(components.Appearance).(*components.AppearanceComponent)
+		h := e.GetComponent(rlcomponents.Health).(*rlcomponents.HealthComponent)
+		s := e.GetComponent(rlcomponents.Stats).(*rlcomponents.StatsComponent)
+		k := components.KinOf(e)
+		if a.SpriteX != x || a.SpriteY != 0 {
+			t.Errorf("%s: sprite (%d,%d), want (%d,0)", typ, a.SpriteX, a.SpriteY, x)
+		}
+		if h.MaxHealth != dt.Health || s.Str != dt.Str || s.Dex != dt.Dex || s.AC != dt.AC || s.BasicAttackDice != dt.Attack {
+			t.Errorf("%s: hp %d str %d dex %d ac %d %s", typ, h.MaxHealth, s.Str, s.Dex, s.AC, s.BasicAttackDice)
+		}
+		if k == nil || k.Type != typ || k.Tier != "" {
+			t.Errorf("%s: kin %+v", typ, k)
 		}
 	}
 }
 
-// Every autonz type's sprite cell is drawn on the sheet in both rows.
+// Every autonz type's sprite cells are drawn on the sheet in all three
+// material rows, both frames.
 func TestAutonzSheetCells(t *testing.T) {
 	f, err := os.Open("assets/entities/autonz_creatures_32x48.png")
 	if err != nil {
@@ -110,8 +76,9 @@ func TestAutonzSheetCells(t *testing.T) {
 	for typ, x := range autonzTypeX {
 		cells[typ] = x
 	}
-	for what, x := range cells {
-		for _, y := range []int{0, 96} {
+	for what, x0 := range cells {
+		for _, c := range [][2]int{{x0, 0}, {x0, 48}, {x0, 96}, {x0 + 32, 0}, {x0 + 32, 48}, {x0 + 32, 96}} {
+			x, y := c[0], c[1]
 			n := 0
 			for dy := 0; dy < 48; dy++ {
 				for dx := 0; dx < 32; dx++ {

@@ -78,7 +78,7 @@ galaxy, or chosen per run as an objective. See "What stays generated".
 |---|---|---|
 | Nature | Machines that are not the point. One living electricity puppeteers them. | Owner, confirmed 2026-11-19 |
 | | It can branch across distance by signal booster, becoming copies that work independently and sync when needed. Branching and driving bodies both cost it energy, which it must generate first. | Owner |
-| | Bodies are interchangeable prints: steel, and bronze for upgraded types. A destroyed body is ferrite. | Game |
+| | Bodies are interchangeable prints of metal, flesh, or both (the owner, 2026-11-25): they start as flesh and upgrade to metal as they find ore. A destroyed body is ferrite, or biomass for its flesh. | Game |
 | Needs | Wire and ore. It needs no food, air or sleep. | Game |
 | How it continues | It prints bodies from ore at a fabricator. It reaches other worlds by signal, not by travel: a signal arrives at once and lies dormant as a sleeper node, then wakes. | Game |
 | What it makes | Wire. It threads a world's ground, and the more is wired the more of itself the world holds. Everything it builds stands on wire. | Game |

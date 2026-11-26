@@ -57,6 +57,17 @@ type DeployRequest struct {
 	Required int
 }
 
+// ReforgeRequest: the worker carries Cost to its print station at Station
+// X, Y, Z, works Required steps there, and comes out made of To (one step
+// more metal: autonz_materials_plan.md, "Reforging"); Refund (the biomass
+// replaced) goes into its bag.
+type ReforgeRequest struct {
+	StationX, StationY, StationZ int
+	To                           string
+	Cost, Refund, Delivered      map[string]int
+	Progress, Required           int
+}
+
 type DigRequest struct {
 	X        int
 	Y        int
@@ -199,6 +210,9 @@ const (
 	// DeployAction: a unit becomes a structure where it stands
 	// (DeployRequest).
 	DeployAction task.TaskAction = "deploy"
+	// ReforgeAction: a unit has its biomass replaced with metal at its
+	// print station (ReforgeRequest).
+	ReforgeAction task.TaskAction = "reforge"
 	// MoveAction walks a worker to the task's tile (the default handler):
 	// a director's post, patrol waypoint or the walk to the hive's spire.
 	MoveAction task.TaskAction = "move"

@@ -70,14 +70,14 @@ it machines it does not replace.
   hall with four ways out and the **Signal Core** at its heart, an **Autonz
   Foundry**, **Converter Nodes**, **Defence Pylons** with sentinels beside
   them, and a **Relay Pylon** at the wire's edge.
-- Machines in two finishes: **steel**, and **bronze** for types the autonz
-  have upgraded. Bronze machines are tougher. A mixed group shows how
-  recently they upgraded, since older machines stay steel.
+- Machines of **flesh**, **grafted** (metal with flesh) or **metal**. A new
+  node's machines are flesh; metal ones mean it has found ore and printed
+  or reforged them.
 - A sleeper world holds only a **Dormant Node** at its centre.
 
 Some worlds' own stories have autonz on them already (an incursion, or a
-**Dormant Enforcer** left in an old hull). Those are the same faction and
-work alongside a node.
+**Dormant Enforcer** left in an old hull). Those are old metal machines of
+the same faction and work alongside a node.
 
 ### When they come for you
 
@@ -113,9 +113,28 @@ numbers act more often.
 | Sentinel | flies; sentry with a beam emitter (1d8, range 6), posted at Defence Pylons | Foundry | 6 metal ore, 1 crystal, 3 ferrite | 200 | 14 | 6 | 14 | 10 | 1d4 | 10 | Sentinel Pattern |
 | Warden | heavy guard; carries a laser pistol, leads raids | Foundry | 10 metal ore, 2 crystal, 4 ferrite | 240 | 30 | 14 | 10 | 12 | 2d6 | 14 | Warden Pattern |
 
-**Bronze.** Once a type's bronze research is done, new prints of that type
-come out bronze: health ×1.5, strength ×1.25. Machines already standing stay
-steel.
+**Metal, grafted and flesh.** A machine's body is printed from metal ore,
+from biomass, or from both; crystal and ferrite stay as they are. The body
+shows what it is made of. The table above is a grafted machine:
+
+| Body | Printed from | Looks | Armour | Speed |
+|---|---|---|---|---|
+| Metal | all metal ore | all metal | +2 | ×1.2 (slower) |
+| Grafted | half metal ore, half biomass | metal with flesh | as listed | as listed |
+| Flesh | all biomass | flesh | −2 | ×0.8 (faster) |
+
+Health and strength do not change. This is how the autonz upgrade: a node
+starts with little metal and much biomass, so its first machines are flesh,
+and it prints grafted and then metal machines as it mines ore, always
+keeping some ore back for wire and structures. A machine already standing
+can be **reforged**: it carries the metal ore its biomass gives way to to the
+Fabricator or Foundry that prints its kind, works there for half its print
+time, and comes out one step more metal (flesh to grafted, grafted to
+metal), bringing the biomass home. A grafted wire placer's step costs 2
+metal ore and gives back 2 biomass. A rival reforges with ore it can
+spare, its fleshiest machines first. A grafted or flesh machine leaves biomass in place of some or all
+of its ferrite when destroyed. The autonz cut plants for biomass, and their
+kills yield it.
 
 ## Structures
 
@@ -158,13 +177,6 @@ Researched at the Cogitator, paid in materials.
 | Carrier Gain II | 16 metal ore, 4 crystal | 1800 | Carrier Gain I | signal range +12 |
 | Lattice Weave I | 12 metal ore, 2 crystal | 1200 | — | wire is laid and spreads 50% faster |
 | Lattice Weave II | 20 metal ore, 4 crystal, 4 ferrite | 2400 | Lattice Weave I | another 50% faster |
-| Bronze Placer | 12 metal ore, 4 ferrite | 1200 | Foundry Pattern | wire placers print bronze |
-| Bronze Enforcer | 14 metal ore, 6 ferrite | 1500 | Foundry Pattern | enforcers print bronze |
-| Bronze Relay | 12 metal ore, 4 ferrite | 1200 | Relay Pattern | relay drones print bronze |
-| Bronze Seeker | 14 metal ore, 4 ferrite | 1200 | Seeker Pattern | seekers print bronze |
-| Bronze Harvester | 16 metal ore, 6 ferrite | 1500 | Foundry Pattern | harvesters print bronze |
-| Bronze Sentinel | 18 metal ore, 6 ferrite | 1500 | Sentinel Pattern | sentinels print bronze |
-| Bronze Warden | 20 metal ore, 8 ferrite | 1800 | Warden Pattern | wardens print bronze |
 
 ---
 
@@ -177,12 +189,12 @@ how viewing worlds and the end of the run work.
 
 ### The start
 
-You begin as a node on the start system: 4 wire placers, 2 enforcers, 30
-metal ore and 6 crystal.
+You begin as a node on the start system: 4 wire placers and 2 enforcers,
+all flesh, with 12 metal ore, 30 biomass and 6 crystal.
 
 ### Ordering
 
-The HUD shows **metal ore**, **crystal**, **ferrite** and your **conversion**
+The HUD shows **metal ore**, **crystal**, **ferrite**, **biomass** and your **conversion**
 (how much of the patch round your centre is wired). Your people are
 **Units**, grouped in the crew panel by type and finish. The research
 screen is **Assimilation**. Units have no needs, so their panel has none.
@@ -193,12 +205,16 @@ screen is **Assimilation**. Units have no needs, so their panel has none.
 | Attack | order your units to attack a target |
 | Lay Wire | click ground to have a wire placer lay wire; autonz structures stand only on wire, and wire raises how many units the world can hold |
 | Deploy Relay | click wired ground to send the nearest idle relay drone there to fold into a Relay Pylon; refused once a pylon stands or one is on its way ("No more of those would add anything here.") |
+| Reforge | click one of your units to send it to have its biomass replaced with metal, one step |
 | Take Over | open the This World panel: choose what you run on this world yourself |
 | Post Guard | click ground to post the nearest idle enforcer, warden or sentinel there |
 
 The build menu's **Autonz** category holds the Cogitator, Signal Core,
 Foundry, Converter Node and Defence Pylon. Click the Fabricator or the
-Foundry to print; click the Cogitator to assimilate.
+Foundry to choose what its machines are printed from (**As available**,
+the default, prints as much metal as your stock can spare, keeping 12 metal
+ore back; or **Metal**, **Grafted** or **Flesh**), then **Print...** for its
+list, costed by that choice; click the Cogitator to assimilate.
 
 ### The director, and taking over
 

@@ -30,6 +30,7 @@ type hiveRunRow struct {
 	Laid                  int
 	Biomass               int
 	Starved               int
+	Died                  int // bodies killed (soakDied)
 	Stage                 int
 	SpireTick, LaunchTick int // first (live), -1 never
 	LostTick              int // inside the live run, -1 never
@@ -129,6 +130,10 @@ func raceRunSoakOne(t *testing.T, race string, seed int64, ticks, days int) hive
 		return n
 	}
 	r.Pop[0] = len(bodies())
+	alive := map[*ecs.Entity]bool{}
+	for _, e := range bodies() {
+		alive[e] = true
+	}
 	seenEgg := map[*ecs.Entity]bool{}
 	for _, e := range bodies() {
 		if strings.HasSuffix(e.Blueprint, "_egg") {
@@ -181,6 +186,7 @@ func raceRunSoakOne(t *testing.T, race string, seed int64, ticks, days int) hive
 		if tick%30 != 0 {
 			continue
 		}
+		r.Died += soakDied(alive, bodies())
 		live := map[*ecs.Entity]bool{}
 		for _, e := range bodies() {
 			live[e] = true
@@ -217,7 +223,11 @@ func raceRunSoakOne(t *testing.T, race string, seed int64, ticks, days int) hive
 	r.Pop[3] = len(bodies())
 	for _, e := range bodies() {
 		if k := components.KinOf(e); k != nil && k.Type != "" && !strings.HasSuffix(e.Blueprint, "_egg") {
-			r.Units[k.Type]++
+			key := k.Type
+			if k.Material != "" {
+				key += " " + k.Material
+			}
+			r.Units[key]++
 		}
 	}
 	if p := loc.Presence(campaign.PlayerFaction); p != nil {
@@ -262,11 +272,11 @@ func raceRunSoakTable(race string, rows []hiveRunRow, ticks, days int) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "%s run soak:", race)
 	fmt.Fprintf(&b, " assist (the player only aims), Rival factions %d, %d live ticks then Tier 1 to day %d\n", envInt("LP_SOAK_RACE_FACTIONS", 1), ticks, days)
-	b.WriteString("| Seed | Bodies 0 / 10k / 20k / end | Units at the end | Eggs laid | Biomass | Starved | Stage | Spire / first launch tick | Lost tick | Worlds live end / day 100 / end | Second world day | Lost / won day | Mirror hostile |\n")
-	b.WriteString("|---|---|---|---|---|---|---|---|---|---|---|---|---|\n")
+	b.WriteString("| Seed | Bodies 0 / 10k / 20k / end | Units at the end | Eggs laid | Biomass | Starved | Died | Stage | Spire / first launch tick | Lost tick | Worlds live end / day 100 / end | Second world day | Lost / won day | Mirror hostile |\n")
+	b.WriteString("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n")
 	for _, r := range rows {
-		fmt.Fprintf(&b, "| %d | %d / %d / %d / %d | %s | %d | %d | %d | %d | %s / %s | %s | %d / %d / %d | %s | %s / %s | %v |\n",
-			r.Seed, r.Pop[0], r.Pop[1], r.Pop[2], r.Pop[3], countsLine(r.Units), r.Laid, r.Biomass, r.Starved, r.Stage,
+		fmt.Fprintf(&b, "| %d | %d / %d / %d / %d | %s | %d | %d | %d | %d | %d | %s / %s | %s | %d / %d / %d | %s | %s / %s | %v |\n",
+			r.Seed, r.Pop[0], r.Pop[1], r.Pop[2], r.Pop[3], countsLine(r.Units), r.Laid, r.Biomass, r.Starved, r.Died, r.Stage,
 			tickCol(r.SpireTick), tickCol(r.LaunchTick), tickCol(r.LostTick), r.SitesLive, r.Sites100, r.SitesEnd,
 			tickCol(r.FirstLandDay), tickCol(r.LostDay), tickCol(r.WonDay), r.MirrorHostile)
 	}

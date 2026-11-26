@@ -1,0 +1,71 @@
+{"name":"autonz_materials","seed":777,"config":{"rivalsByCount":true}}
+# Autonz print materials (autonz_materials_plan.md): an autonz run (seed
+# 777, the Race row stepped twice). The node starts fragile: its own wire
+# placers and enforcers are flesh. Wire placers, enforcers, wardens and
+# seekers are printed in each material, side by side (debug unit), metal in
+# the left column, grafted in the middle, flesh on the right, below the node
+# (top to bottom). Then every body's frame flipped (debug bounce) shows the
+# second animation frame of each. Then the fabricator's panel: the material
+# selector (As available, Metal, Grafted, Flesh) and Print..., flesh chosen,
+# and the print list costed in biomass. Then the Reforge order on the flesh
+# seeker: it carries its ore to the fabricator and comes back grafted.
+# Frames: the node's flesh start, the variants (twice), the panel, flesh
+# chosen, the print list, the seeker reforged.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"Node"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"777"}
+{"op":"click","target":"title:race_next"}
+{"op":"click","target":"title:race_next"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"site","max_ticks":300}
+{"op":"assert","path":"race","eq":"autonz"}
+{"op":"key","key":"Space"}
+{"op":"assert","path":"prints.wire_placer flesh","eq":4}
+{"op":"assert","path":"prints.enforcer flesh","eq":2}
+{"op":"screenshot","name":"flesh_start"}
+{"op":"debug","cmd":"unit wire_placer metal -2 5"}
+{"op":"debug","cmd":"unit wire_placer mixed 0 5"}
+{"op":"debug","cmd":"unit wire_placer flesh 2 5"}
+{"op":"debug","cmd":"unit enforcer metal -2 7"}
+{"op":"debug","cmd":"unit enforcer mixed 0 7"}
+{"op":"debug","cmd":"unit enforcer flesh 2 7"}
+{"op":"debug","cmd":"unit warden metal -2 9"}
+{"op":"debug","cmd":"unit warden mixed 0 9"}
+{"op":"debug","cmd":"unit warden flesh 2 9"}
+{"op":"debug","cmd":"unit seeker metal -2 11"}
+{"op":"debug","cmd":"unit seeker mixed 0 11"}
+{"op":"debug","cmd":"unit seeker flesh 2 11"}
+{"op":"assert","path":"prints.wire_placer mixed","eq":1}
+{"op":"assert","path":"prints.warden flesh","eq":1}
+{"op":"assert","path":"prints.seeker metal","eq":1}
+{"op":"assert","path":"prints.enforcer flesh","eq":3}
+{"op":"debug","cmd":"focus kin:warden"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"variants"}
+{"op":"debug","cmd":"bounce"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"variants_next_frame"}
+{"op":"click","target":"entity:autonz_fabricator"}
+{"op":"assert","path":"panel.title","eq":"Autonz Fabricator"}
+{"op":"assert","path":"panel.rows","eq":["text","material_select","action"]}
+{"op":"screenshot","name":"fabricator_panel"}
+{"op":"click","target":"modal:structurePanel:panel_group_material_flesh"}
+{"op":"screenshot","name":"flesh_chosen"}
+{"op":"click","target":"modal:structurePanel:panel_action_open_station"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"modal","contains":"craftingModal"}
+{"op":"assert","path":"craft_recipes","contains":"print_wire_placer@flesh"}
+{"op":"screenshot","name":"print_list_flesh"}
+{"op":"click","target":"modal:craftingModal:close"}
+{"op":"key","key":"Space"}
+{"op":"click","target":"hud:cat_orders"}
+{"op":"click","target":"hud:order_reforge"}
+{"op":"click","target":"entity:seeker_crew:2"}
+{"op":"click","target":"hud:order_default"}
+{"op":"wait_until","path":"prints.seeker mixed","eq":2,"max_ticks":4000}
+{"op":"debug","cmd":"focus kin:warden"}
+{"op":"key","key":"Space"}
+{"op":"screenshot","name":"seeker_reforged"}

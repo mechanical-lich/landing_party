@@ -42,6 +42,12 @@ type FactionPresence struct {
 	// warriors, ...), summing to Population: Tier 1 bookkeeping the live
 	// level is reconciled into (doctrine_types.go). nil for an untyped one.
 	Units map[string]int `json:"units,omitempty"`
+	// Materials is a printing doctrine's last living bodies by print
+	// material (the autonz' mixed and flesh; autonz_materials_plan.md),
+	// written at reconcile, read by materialise to print the same mix
+	// again. nil while every body is its doctrine's first material (metal).
+	// Live bookkeeping only: Tier 1 never reads it.
+	Materials map[string]int `json:"materials,omitempty"`
 	// Built is a structure-building settlement's standing structures by
 	// blueprint (the autonz' cogitator, foundry, pylons; autonz_plan.md):
 	// Tier 1 keeps it at the stage's structures its techs allow, reconcile
@@ -312,7 +318,7 @@ type Doctrine struct {
 	ResearchPerDay float64        `json:"research_per_day"`
 	Research       []DoctrineTech `json:"research"`
 	// Assimilation is a second abstract walk beside Research (the autonz'
-	// unit patterns and bronze tiers; autonz_plan.md), with its own points,
+	// unit patterns and structures; autonz_plan.md), with its own points,
 	// AssimilationPerDay per stage, so the spine's days do not move. Its
 	// entries have no range or rate.
 	AssimilationPerDay []float64      `json:"assimilation_per_day,omitempty"`
@@ -338,10 +344,13 @@ type Doctrine struct {
 	// TypeFallback is the type a locked type's share goes to in a doctrine
 	// without morphs (the autonz' wire placer); EconomyTypeList the types a
 	// shot takes first (else the morphs' fallbacks); Tiers the print tiers
-	// (steel, bronze), applied per type at spawn (TierOfType).
+	// (none now: the autonz' bronze went with print materials), applied per type at spawn (TierOfType).
 	TypeFallback    string         `json:"type_fallback,omitempty"`
 	EconomyTypeList []string       `json:"economy_types,omitempty"`
 	Tiers           []DoctrineTier `json:"tiers,omitempty"`
+	// Materials are the print materials (the autonz' metal, mixed and
+	// flesh; doctrine_materials.go), nil for none.
+	Materials *DoctrineMaterials `json:"materials,omitempty"`
 	// BodySkills are given to every typed body at every life stage (the
 	// hive's radiation_resist: it lives on moons).
 	BodySkills []string `json:"body_skills,omitempty"`

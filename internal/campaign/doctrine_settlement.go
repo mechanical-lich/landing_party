@@ -2,6 +2,7 @@ package campaign
 
 import (
 	"encoding/json"
+	"github.com/mechanical-lich/landing_party/internal/crafting"
 	"math"
 
 	"github.com/mechanical-lich/landing_party/internal/construction"
@@ -53,6 +54,10 @@ type DoctrineSettlement struct {
 	// KillDrops are items a kill by one of its workers drops into the
 	// killer's bag, on top of the victim's own drops (corpses as biomass).
 	KillDrops map[string]int `json:"kill_drops,omitempty"`
+	// StartStock is a settlement's feedstock when it first materialises and
+	// its record holds none (the autonz' node: little metal, much biomass;
+	// autonz_materials_plan.md); nil for none.
+	StartStock map[string]int `json:"start_stock,omitempty"`
 	// Bloom is a choppable that grows on the settlement's floor (the
 	// hive's resin bloom: open question 7's farm), nil for none.
 	Bloom *DoctrineBloom `json:"bloom,omitempty"`
@@ -159,10 +164,24 @@ type DoctrineDirector struct {
 	// 2); HuntTicks how long one may run before it is called off (default
 	// 750); HuntReach how far from the centre it hunts (default twice
 	// Reach: game wanders).
-	MaxHunts   int                `json:"max_hunts,omitempty"`
-	HuntTicks  int                `json:"hunt_ticks,omitempty"`
-	HuntReach  int                `json:"hunt_reach,omitempty"`
-	Priorities []DirectorPriority `json:"priorities"`
+	MaxHunts  int `json:"max_hunts,omitempty"`
+	HuntTicks int `json:"hunt_ticks,omitempty"`
+	HuntReach int `json:"hunt_reach,omitempty"`
+	// PrintMaterials is how a printing doctrine with materials chooses a
+	// print's (the autonz), nil: every print its first material.
+	PrintMaterials *DirectorPrintMaterials `json:"print_materials,omitempty"`
+	Priorities     []DirectorPriority      `json:"priorities"`
+}
+
+// DirectorPrintMaterials: a print is the first material in Order whose cost
+// the free stock covers with Reserve left of every resource it spends (metal
+// ore kept for wire, structures and research), else the last
+// (Doctrine.AvailablePrint; autonz_materials_plan.md, "The director"). A
+// station whose material was chosen on its panel (a player's) prints that
+// instead.
+type DirectorPrintMaterials struct {
+	Order   []string       `json:"order"`
+	Reserve map[string]int `json:"reserve,omitempty"`
 }
 
 // DirectorRaid is a raid rung (phase D): a hostile faction settlement sends
@@ -307,6 +326,11 @@ type DirectorPriority struct {
 	Patrol   *DirectorPatrol   `json:"patrol,omitempty"`
 	Excavate *DirectorExcavate `json:"excavate,omitempty"`
 	Deploy   *DirectorDeploy   `json:"deploy,omitempty"`
+	// Reforge: the reforge rung (the autonz: autonz_materials_plan.md,
+	// "Reforging"): one body at a time, the fleshiest first, is sent to
+	// reforge one step toward metal when the free stock covers it with the
+	// print_materials reserve left.
+	Reforge bool `json:"reforge,omitempty"`
 	// ConvertOrigins: the convert rung works outward from the centre and
 	// from each standing structure of these blueprints (the autonz'
 	// converter nodes).
@@ -451,7 +475,15 @@ func (s *DoctrineSettlement) CanResearch(key string) bool {
 // CanCraft reports whether crafting recipe key is offered (a unit or a
 // recipe).
 func (s *DoctrineSettlement) CanCraft(key string) bool {
-	return s != nil && (contains(s.Units, key) || contains(s.Recipes, key))
+	if s == nil {
+		return false
+	}
+	if base, m := SplitPrintVariant(key); m != "" {
+		// A unit printed from a material (print_enforcer@flesh): the unit's.
+		_, ok := crafting.GetRecipe(key)
+		return ok && contains(s.Units, base)
+	}
+	return contains(s.Units, key) || contains(s.Recipes, key)
 }
 
 // CrewBlueprints is n crew members' blueprints: n split by share, the

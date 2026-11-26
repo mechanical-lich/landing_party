@@ -66,6 +66,9 @@ type Orders interface {
 	// structure after ticks there, when the floor is one of floor (the
 	// autonz' relay drone into a relay pylon); the task, or nil.
 	Deploy(worker *ecs.Entity, x, y, z int, as string, floor []string, ticks int) *task.Task
+	// Reforge sends worker to reforge itself one step toward metal at its
+	// print station now (the autonz); the task, or nil.
+	Reforge(worker *ecs.Entity) *task.Task
 }
 
 // Site is what the director plans for: one settlement on one level.
@@ -154,8 +157,10 @@ type Director struct {
 	guardTasks map[*task.Task]bool
 	lastPatrol int
 	holds      []*task.Task
-	// The autonz' deploy orders out (a relay drone walking to its site).
-	deploys []*task.Task
+	// The autonz' deploy orders out (a relay drone walking to its site),
+	// and its reforge orders out.
+	deploys  []*task.Task
+	reforges []*task.Task
 
 	watch   map[*task.Task]*watched
 	avoid   map[[3]int]bool
@@ -309,6 +314,10 @@ func (d *Director) Plan(s *Site, tick int) {
 			d.guard(s, snap, p.Guard, tick) // a structure's guards (the autonz' sentries)
 		}
 		switch {
+		case p.Reforge:
+			if budget > 0 && d.reforge(s, snap, tick) {
+				budget--
+			}
 		case p.Deploy != nil:
 			if d.deploy(s, cfg, snap, p.Deploy, budget > 0, tick) {
 				budget--

@@ -151,6 +151,13 @@ func (o *fakeOrders) Deploy(worker *ecs.Entity, x, y, z int, as string, floor []
 	return t
 }
 
+func (o *fakeOrders) Reforge(worker *ecs.Entity) *task.Task {
+	o.log = append(o.log, "reforge:"+worker.Blueprint)
+	t := &task.Task{Action: task_requests.ReforgeAction, Escalated: true}
+	t.Start()
+	return t
+}
+
 func (o *fakeOrders) Cancel(t *task.Task) {
 	o.log = append(o.log, "cancel")
 	t.Complete()

@@ -22,7 +22,7 @@
             "MaxHealth": 12
         },
         "Initiative": {
-            "DefaultValue": 12,
+            "DefaultValue": 14,
             "Ticks": 1
         },
         "Inventory": {
@@ -48,7 +48,7 @@
             "Str": 8,
             "Int": 4,
             "Dex": 12,
-            "AC": 8,
+            "AC": 10,
             "BasicAttackDice": "1d6"
         },
         "Drops": {
@@ -80,7 +80,7 @@
             "MaxHealth": 8
         },
         "Initiative": {
-            "DefaultValue": 10,
+            "DefaultValue": 12,
             "Ticks": 1
         },
         "ScriptedAI": {
@@ -97,7 +97,7 @@
             "Str": 6,
             "Int": 4,
             "Dex": 8,
-            "AC": 4,
+            "AC": 6,
             "BasicAttackDice": "1d4"
         },
         "Drops": {
@@ -130,7 +130,7 @@
             "MaxHealth": 12
         },
         "Initiative": {
-            "DefaultValue": 12,
+            "DefaultValue": 14,
             "Ticks": 1
         },
         "Inventory": {
@@ -156,7 +156,7 @@
             "Str": 8,
             "Int": 4,
             "Dex": 12,
-            "AC": 8,
+            "AC": 10,
             "BasicAttackDice": "1d6"
         },
         "Drops": {

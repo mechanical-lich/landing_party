@@ -1633,8 +1633,8 @@ Pace (seeds 1 to 6, Rival factions 4, opening map, no player; awake + dormant
 autonz : mean conversion of the awake): day 40 one node at 12–20%, day 100
 1–2 presences at 40–80%, day 200 3–5 + 1 at about 30%, day 300 6–9 at 40–70%.
 `make history-dump HFACTIONS=4` prints the autonz row under each seed;
-`HFDETAIL=1` adds a line per presence: units by type (bronze where the
-type's tier is known), structures, conversion and the assimilation walk.
+`HFDETAIL=1` adds a line per presence: units by type, structures,
+conversion and the assimilation walk.
 
 **Stages**: `node` (pop 0; stamp `autonz_node` 9×9, a small wired chamber
 open on four sides with a red-wired centre; structures: a cogitator) and
@@ -1644,8 +1644,9 @@ structures: cogitator, Signal Core, a relay pylon, the foundry, two converter
 nodes, two defence pylons; `signal`). Each stage's `mix` is by type (below).
 
 **Types and tiers** (Phase E3, [autonz_plan.md](../brainstorm/autonz_plan.md)).
-`types` keyed by unit, one silhouette each on `scifi_entities` (steel row
-936, bronze row 960), each with its own crew `blueprint` in
+`types` keyed by unit, one silhouette each on `autonz_units`
+(`autonz_creatures_32x48.png`, 32×48 cells, two frames each; the three rows
+are print materials, below), each with its own crew `blueprint` in
 `autonz_crew.json` and a `print_cost` its print recipe matches:
 
 | Type | x | Role, tasks | Unlocked by | Made at |
@@ -1660,25 +1661,97 @@ nodes, two defence pylons; `signal`). Each stage's `mix` is by type (below).
 
 A locked type's share goes to its `fallback` (fighters to the enforcer,
 workers to the wire placer), so with nothing unlocked a node is Phase E's
-0.75 / 0.25 and a hub 0.6 / 0.4. **Tiers**: the doctrine's `tiers` (`steel`,
-`bronze`: `sprite_dy` 32, health ×1.5, str ×1.25). A unit is printed bronze
-once its type's bronze entry is known (`Doctrine.TierOfType`, from the
-tree's `assimilate.tier`), **at spawn only** (`Kin.Tier`; steel units stay
-steel), so a mixed army shows how recently the autonz assimilated. Wild
-autonz (no presence) are always steel. Every body drops ferrite (two for the
+0.75 / 0.25 and a hub 0.6 / 0.4. **No tiers**: the steel and bronze print
+tiers were removed with print materials (the owner, 2026-11-25: the
+autonz upgrade by building with more metal, not by research). The generic
+tier mechanism (`tiers`, `Doctrine.TierOfType`, `Kin.Tier`, the tree's
+`assimilate.tier`) is kept in the code, unused by any doctrine; an old
+save's bronze body loads as a plain unit (its line shows no tier). Every
+body drops ferrite (two for the
 foundry units). Crew bodies carry `NeverSleep`: machines work through the
 night.
 
+**Print materials** ([autonz_materials_plan.md](../brainstorm/autonz_materials_plan.md)).
+The autonz' upgrade path: economic, not researched. The doctrine's
+`materials` block: `body` (the part of a `print_cost` that is the body,
+`metal_ore`), `substitute` (`biomass`), `ratio` (substitute per body unit,
+1), `start` (the kind a presence with no remembered mix prints: `flesh`)
+and `kinds`, in order of rising substitute share. Each kind has a
+`sprite_dy` (its row: metal 0, mixed 48, flesh 96), a `share_max` (a print
+whose substitute share of the body is at or below it, and above the last
+kind's, is this kind: metal 0, mixed 0.75, flesh 1), a `print_share` (what a
+print of it pays in the substitute: mixed half, rounded, at least one;
+flesh all), an `ac` change and an `initiative` factor (metal +2, ×1.2;
+mixed the type's own stats; flesh −2, ×0.8; floored at AC 0 and
+initiative 1), and a `wreck` swap (that share of the body's ferrite drops
+is biomass). Fittings (crystal, ferrite) never change. A body changes
+material only by reforging (below).
+
+- **Recipes.** A print of a material is the key `<recipe>@<material>`
+  (`print_enforcer@flesh`). `crafting.Derive`, wired by the campaign
+  package (`doctrine_materials.go`), answers such a key with the base
+  recipe, its cost split by `Doctrine.PrintCost`, its name with the
+  material's, and `Recipe.Material` set; `DoctrineSettlement.CanCraft`
+  accepts it when the base is a unit. The plain key is the metal print.
+  Nothing is generated or written per material. On completion
+  `handleCraftTask` calls `factory.ApplyMaterial` after `ApplyType`:
+  `Kin.Material` (saved), the row, AC, initiative and the wreck's drops
+  (`factory.MaterialSource`, wired in `faction_types.go`). `Retype` keeps a
+  body's material on its stats.
+- **The director.** `print_materials` on the director table
+  (`{"order": ["metal", "mixed", "flesh"], "reserve": {"metal_ore": 12}}`):
+  a print is the first kind in `order` whose cost the free stock covers
+  with the reserve left of every resource that kind spends, else the last
+  kind (`Doctrine.AvailablePrint`): as much metal as the network can spare,
+  biomass for the rest, and never the ore that wire, structures and
+  research need. A station whose material was chosen on its panel prints
+  that one. The `forage` rung (`mine: {"biomass": 16}`, chopping flora) and
+  a `biomass` haul rung run under the ore rung; `kill_drops:
+  {"biomass": 2}` on the settlement block, as the hive's.
+- **Reforging.** `materials.reforge_work` (0.5): a body steps one kind
+  toward metal (flesh to mixed, mixed to metal; `Doctrine.NextMaterial`)
+  at the station that prints its type. `Doctrine.Reforge` gives the cost
+  (what a print of the new kind spends beyond the old: the body ore), the
+  refund (the biomass that comes out), the work (half the print's) and the
+  station. The unit does it itself: a bound `ReforgeAction` task
+  (`orderReforge`, `handleReforgeTask`) fetches the ore, works at the
+  station, then `factory.Rematerial` sets its row, AC, initiative and
+  wreck afresh from its type and the new kind (health and kit kept) and
+  the biomass goes into its bag, then storage. The player's **Reforge**
+  order (`CursorModeReforge`) sends the clicked unit; the director's
+  `reforge` rung (after `grow`) sends one at a time, the fleshiest first,
+  only from ore beyond the `print_materials` reserve, never a unit at a
+  deploy, an attack, a print or another reforge.
+- **The selector.** `interface.panels` has `autonz_fabricator` and
+  `foundry` with a `material_select` row (As available, the default and
+  the director's rule over the stored stock, then a toggle per kind; the
+  choice on `CraftingStation.Material`, "" for As available) and an
+  `open_station` action (the crafting modal, each print listed once as the
+  chosen material's variant: `printVariants`).
+- **The start.** A rival node's first stock is the settlement's
+  `start_stock` (12 metal ore, the director's reserve, so it goes to the
+  first pattern and structures; 4 crystal; 24 biomass), plus 10 ferrite
+  with a foundry; a player's (`race.start`) is 12 metal ore, 6 crystal and
+  30 biomass. Every presence with no remembered mix (a landing, a world a
+  signal founded, a woken sleeper, the player's start) prints the `start`
+  kind, flesh. Scenario autonz (`autonz.json`) are old metal hardware:
+  untyped, they carry metal's stats in their blueprints.
+- **Freeze and thaw.** `FactionPresence.Materials`, bodies by kind, written
+  by `reconcileAutonz` whenever there are bodies, read by
+  `spawnAutonzUnit` (each new body the kind most under its share). Tier 1
+  never reads it: no cost, yield, capacity or pace number depends on a
+  material. Old saves' prints have no material and read as metal.
+
 **The assimilation tree.** `research.json` entries with `tree: "autonz"` and
-an `assimilate` block (`unlock` a type, `tier` a type's bronze, `build` a
+an `assimilate` block (`unlock` a type, `tier` (unused now), `build` a
 structure for the effect line, `range`, `conversion_rate`), researched at
 the cogitator; durations in work steps. Tier 1 walks two lists: the
 `research` spine (the four Phase E entries, unchanged: their days and the
 pace do not move) on `research_per_day` × stage, and the `assimilation`
-list (unit patterns and bronze tiers, no range or rate) on its own points,
+list (unit patterns and structures, no range or rate) on its own points,
 `assimilation_per_day` per stage (node 1, hub 2; `AssimPoints`). Known techs
 are the union. Rough abstract arc: relay pattern by day 20, seeker by 50,
-foundry about 75 at a hub, bronze enforcer about 100. Live, the settlement's
+foundry about 75 at a hub. Live, the settlement's
 `research` list interleaves both walks and the assimilate rung works it one
 entry at a time (about 300 ticks of one placer per abstract point).
 
@@ -1743,8 +1816,8 @@ Tier 1 rule (`LiveSignal`) only with the Signal Core standing and the
 transmit rung's bodies held at it (those bodies leave the level; an alert on
 the planet in orbit); its range counts the relay pylons standing.
 
-**The Factions tab** lists an autonz presence's units by type (a type
-printing bronze marked so) and its structures under its row, in both modes
+**The Factions tab** lists an autonz presence's units by type and its
+structures under its row, in both modes
 (no hidden identity). The cheat console's `faction tech <faction> <tech>`
 teaches the presence on the site on screen a tech (its next prints take it).
 
@@ -1945,15 +2018,19 @@ vmtest script.
 **The autonz soak** (`TestAutonzSoak`, `make soak-autonz`; extended in
 Phase E3): New Expeditions with an autonz presence put on the start system,
 neutral, one colonist beamed down so the level is live, 30,000 ticks
-(`AUTONZTICKS`) headless. Two starts: ten node seeds (Phase E's: four, 20
-metal and 4 crystal) and five hub seeds (up to nine, 40 metal, 8 crystal,
-10 ferrite, the relay and foundry patterns; the start system read as an
-ore and salvage world so a hub has room). A seed misses when the converted
-share rose by less than 0.05, it never worked toward ore (no mine, stairs or
-tunnel order) or no cogitator stood by 15,000; more than two misses of one
-start fails, and any raid fails. The table has prints by type, bronze
-prints, units at the end, techs with their first tick, the structures
-standing and ferrite refined. Numbers in the plan's "Phase E as built" and
+(`AUTONZTICKS`) headless. Two starts: ten node seeds (four, landing with
+the doctrine's `start_stock`, flesh) and five hub seeds (up to nine, 40
+metal, 8 crystal, 10 ferrite, the relay and foundry patterns, flesh too;
+the start system read as an ore and salvage world so a hub has room). A
+seed misses when the converted share rose by less than 0.05, it never
+worked toward ore (no ore mine, stairs or tunnel order), no cogitator stood
+by 15,000, a node learned no assimilation entry by 10,000 (the reserve rule
+must leave its ore to research), or a hub printed no metal or mixed body
+(the upgrade path); more than two misses of one start fails, and any raid
+or a wiped settlement fails. The table has prints by type and by material,
+units at the end by type and material, bodies killed, ore and biomass mine
+orders, techs with their first tick, the structures standing and ferrite
+refined. Numbers in the plan's "Phase E as built" and
 [autonz_plan.md](../brainstorm/autonz_plan.md) "As built".
 
 Tests, Phase D: `internal/director/raid_test.go` (a raid only when

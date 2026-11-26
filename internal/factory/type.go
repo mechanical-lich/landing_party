@@ -1,6 +1,7 @@
 package factory
 
 import (
+	"math"
 	"strings"
 
 	"github.com/mechanical-lich/landing_party/internal/components"
@@ -306,10 +307,17 @@ func Retype(e *ecs.Entity) {
 		}
 		if t.AC > 0 {
 			sc.AC = t.AC // a develop upgrade's armour (the greys' hull plating)
+			if m := MaterialOf(faction, k.Material); m != nil && k.Material != "" {
+				sc.AC = max(0, sc.AC+m.AC) // its print material's on top
+			}
 		}
 	}
 	if e.HasComponent(rlcomponents.Initiative) && t.Initiative > 0 {
-		e.GetComponent(rlcomponents.Initiative).(*rlcomponents.InitiativeComponent).DefaultValue = t.Initiative
+		ic := e.GetComponent(rlcomponents.Initiative).(*rlcomponents.InitiativeComponent)
+		ic.DefaultValue = t.Initiative
+		if m := MaterialOf(faction, k.Material); m != nil && k.Material != "" && m.Initiative > 0 {
+			ic.DefaultValue = max(1, int(math.Round(float64(ic.DefaultValue)*m.Initiative)))
+		}
 	}
 	if e.HasComponent(components.Worker) {
 		wc := e.GetComponent(components.Worker).(*components.WorkerComponent)

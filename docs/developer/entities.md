@@ -279,8 +279,9 @@ autonz unit types are blocks a fixed offset apart (`sprite_dx`/`sprite_dy` in
   its `sprite_dx` to the distance. Its egg moves by the same `sprite_dx` on
   `hive_eggs.png`, which has one egg and shell per morph and the larva.
 - **Autonz:** `autonz_creatures_32x48.png` as drawn: two frames per kind
-  along the row, the steel tier on the top row and bronze on the copper row
-  (`sprite_dy` 96). Tiles have sheets
+  along the row, three rows by print material: metal at y 0, mixed at 48,
+  flesh at 96 (the doctrine's `materials` kinds' `sprite_dy`;
+  autonz_materials_plan.md). Tiles have sheets
 of their own too (see [Tile Definitions](tile_definitions.md)).
 
 ## Adding a New Entity

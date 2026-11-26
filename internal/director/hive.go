@@ -179,6 +179,7 @@ func (d *Director) growTyped(s *Site, snap *snapshot, g campaign.DirectorGrow, t
 			return false
 		}
 	}
+	r = d.printMaterial(s, snap, r, station)
 	if g.Reserve > 0 {
 		// Feed before breeding: the egg must leave Reserve a body behind.
 		for k, v := range r.Cost {
@@ -627,4 +628,28 @@ func (d *Director) holdPosts(s *Site, guards []*ecs.Entity, bp string, tick int)
 			}
 		}
 	}
+}
+
+// printMaterial is the print r made of the material this print is to be:
+// the station's chosen one (a player's, on its panel), else the doctrine's
+// print_materials rule over the free stock (Doctrine.AvailablePrint), else
+// r.
+func (d *Director) printMaterial(s *Site, snap *snapshot, r crafting.Recipe, station *ecs.Entity) crafting.Recipe {
+	dc := campaign.MaterialDoctrineOfRecipe(r.Key)
+	if dc == nil {
+		return r
+	}
+	key := ""
+	if station != nil && station.HasComponent(components.CraftingStation) {
+		if m := station.GetComponent(components.CraftingStation).(*components.CraftingStationComponent).Material; m != "" {
+			key = dc.PrintVariant(r.Key, m) // the player's choice on the station's panel
+		}
+	}
+	if key == "" {
+		key = dc.AvailablePrint(r.Key, snap.free)
+	}
+	if v, ok := crafting.GetRecipe(key); ok {
+		return v
+	}
+	return r
 }

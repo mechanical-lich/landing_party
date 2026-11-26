@@ -98,6 +98,20 @@ alone and need a play-test or a judgment call.
   at its cap; research is slow live: two or three entries in forty days, no
   bronze yet at a hub started with the relay and foundry patterns; a node's
   relay pylon comes 6 to 10 days after its pattern, not within 2).
+- Autonz print materials (2026-11-25, branch `claude/autonz-materials-3fc24b`,
+  [autonz_materials_plan.md](autonz_materials_plan.md)): metal, grafted and
+  flesh bodies (the sheet's three rows); metal is the buffed body and the
+  autonz' only upgrade (bronze removed); nodes start flesh on a
+  biomass-heavy stock; the director prints the most metal a 12-ore reserve
+  spares; the fabricator's material selector (As available by default).
+  Owner's calls left open (the plan's "Open questions"): the stat numbers,
+  the names (draft), fittings by material, reforging
+  (built 2026-11-26: the Reforge order and a director rung; price, rivals
+  and work time decided), the
+  ore reserve, the start kits, old saves' unmaterialled prints. Balance:
+  four of ten autonz run soaks no longer signal inside the live forty days
+  (second world day 71–101, was 51–52); a hostile raid on a flesh node was
+  not measured. Not played by hand.
 - Observer mode v2 leftovers: take over the expedition mid-run (an
   observer run cannot be switched off yet); the expedition never scans for
   new systems; a fleet does not refuel while its site is loaded; crew keep
