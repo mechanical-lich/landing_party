@@ -8,7 +8,9 @@
             "Bounces": true,
             "Resource": "mutants",
             "SpriteX": 0,
-            "SpriteY": 0
+            "SpriteY": 0,
+            "SpriteWidth": 32,
+            "SpriteHeight": 48
         },
         "Description": {
             "Name": "<mutant>",
@@ -50,8 +52,9 @@
         "EquipmentAppearance": {
             "Resource": "mutants",
             "SpriteSize": 32,
+            "SpriteHeight": 48,
             "BlockOriginX": 0,
-            "BlockOriginY": 32,
+            "BlockOriginY": 48,
             "AnimationFrames": 2,
             "DefaultWeaponColumn": 0,
             "DefaultArmorRow": 0,
@@ -95,7 +98,9 @@
             "Bounces": true,
             "Resource": "mutants",
             "SpriteX": 0,
-            "SpriteY": 64
+            "SpriteY": 96,
+            "SpriteWidth": 32,
+            "SpriteHeight": 48
         },
         "Description": {
             "Name": "<mutant>",

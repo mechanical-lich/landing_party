@@ -2,11 +2,11 @@
     "biomass": {
         "Appearance": {
             "R": 255,
-            "G": 172,
-            "B": 174,
+            "G": 255,
+            "B": 255,
             "Resource": "items",
-            "SpriteX": 240,
-            "SpriteY": 16,
+            "SpriteX": 224,
+            "SpriteY": 48,
             "SpriteSize": 16
         },
         "Description": {
@@ -21,13 +21,13 @@
     },
     "crystal": {
         "Appearance": {
-            "R": 100,
-            "G": 200,
+            "R": 255,
+            "G": 255,
             "B": 255,
             "Bounces": false,
             "Resource": "items",
-            "SpriteX": 48,
-            "SpriteY": 32,
+            "SpriteX": 112,
+            "SpriteY": 64,
             "SpriteSize": 16
         },
         "Description": {
@@ -42,12 +42,12 @@
     },
     "fuel": {
         "Appearance": {
-            "R": 120,
-            "G": 230,
-            "B": 180,
+            "R": 255,
+            "G": 255,
+            "B": 255,
             "Resource": "items",
-            "SpriteX": 48,
-            "SpriteY": 32,
+            "SpriteX": 128,
+            "SpriteY": 64,
             "SpriteSize": 16
         },
         "Description": {
@@ -67,7 +67,7 @@
             "B": 255,
             "Resource": "items",
             "SpriteX": 16,
-            "SpriteY": 32,
+            "SpriteY": 64,
             "SpriteSize": 16
         },
         "Description": {
@@ -86,8 +86,8 @@
             "G": 255,
             "B": 255,
             "Resource": "items",
-            "SpriteX": 32,
-            "SpriteY": 32,
+            "SpriteX": 80,
+            "SpriteY": 64,
             "SpriteSize": 16
         },
         "Description": {
@@ -102,13 +102,13 @@
     },
     "stone": {
         "Appearance": {
-            "R": 180,
-            "G": 170,
-            "B": 160,
+            "R": 255,
+            "G": 255,
+            "B": 255,
             "Bounces": false,
             "Resource": "items",
             "SpriteX": 240,
-            "SpriteY": 16,
+            "SpriteY": 48,
             "SpriteSize": 16
         },
         "Description": {
@@ -127,8 +127,9 @@
             "G": 255,
             "B": 255,
             "Resource": "items",
-            "SpriteX": 64,
-            "SpriteY": 32
+            "SpriteX": 240,
+            "SpriteY": 80,
+            "SpriteSize": 16
         },
         "Description": {
             "Name": "Ferrite",
@@ -143,12 +144,12 @@
     },
     "grey_alloy": {
         "Appearance": {
-            "R": 110,
-            "G": 230,
-            "B": 220,
+            "R": 255,
+            "G": 255,
+            "B": 255,
             "Resource": "items",
-            "SpriteX": 16,
-            "SpriteY": 32,
+            "SpriteX": 32,
+            "SpriteY": 64,
             "SpriteSize": 16
         },
         "Description": {
@@ -172,8 +173,8 @@
             "G": 255,
             "B": 255,
             "Resource": "items",
-            "SpriteX": 96,
-            "SpriteY": 32,
+            "SpriteX": 176,
+            "SpriteY": 64,
             "SpriteSize": 16
         },
         "Description": {
@@ -192,12 +193,12 @@
     },
     "plastic": {
         "Appearance": {
-            "R": 235,
-            "G": 235,
-            "B": 245,
+            "R": 255,
+            "G": 255,
+            "B": 255,
             "Resource": "items",
-            "SpriteX": 112,
-            "SpriteY": 32,
+            "SpriteX": 192,
+            "SpriteY": 64,
             "SpriteSize": 16
         },
         "Description": {

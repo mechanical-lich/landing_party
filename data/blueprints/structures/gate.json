@@ -1,13 +1,13 @@
 {
     "gate_controls_dormant": {
         "Appearance": {
-            "R": 120,
-            "G": 110,
-            "B": 140,
+            "R": 255,
+            "G": 255,
+            "B": 255,
             "Bounces": false,
             "Resource": "colony_structures",
             "SpriteX": 96,
-            "SpriteY": 64
+            "SpriteY": 96
         },
         "Description": {
             "Name": "Gate Controls (dark)",
@@ -23,12 +23,12 @@
     "gate_controls": {
         "Appearance": {
             "R": 255,
-            "G": 220,
-            "B": 130,
+            "G": 255,
+            "B": 255,
             "Bounces": true,
             "Resource": "colony_structures",
             "SpriteX": 128,
-            "SpriteY": 64
+            "SpriteY": 96
         },
         "Description": {
             "Name": "Gate Controls",

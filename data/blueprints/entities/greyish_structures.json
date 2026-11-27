@@ -145,7 +145,7 @@
             "G": 140,
             "B": 120,
             "Resource": "grey_structures",
-            "SpriteX": 64,
+            "SpriteX": 192,
             "SpriteY": 0
         },
         "Description": {
@@ -223,7 +223,7 @@
             "G": 140,
             "B": 120,
             "Resource": "grey_structures",
-            "SpriteX": 160,
+            "SpriteX": 224,
             "SpriteY": 0
         },
         "Description": {

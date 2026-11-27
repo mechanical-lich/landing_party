@@ -8,7 +8,9 @@
             "Bounces": true,
             "Resource": "robots",
             "SpriteX": 0,
-            "SpriteY": 0
+            "SpriteY": 0,
+            "SpriteWidth": 32,
+            "SpriteHeight": 48
         },
         "Description": {
             "Name": "Construction Robot",
@@ -65,7 +67,9 @@
             "Bounces": true,
             "Resource": "robots",
             "SpriteX": 64,
-            "SpriteY": 0
+            "SpriteY": 0,
+            "SpriteWidth": 32,
+            "SpriteHeight": 48
         },
         "Description": {
             "Name": "Excavator Robot",
@@ -123,7 +127,9 @@
             "Bounces": true,
             "Resource": "robots",
             "SpriteX": 128,
-            "SpriteY": 0
+            "SpriteY": 0,
+            "SpriteWidth": 32,
+            "SpriteHeight": 48
         },
         "Description": {
             "Name": "Hauler Robot",
@@ -181,7 +187,9 @@
             "Bounces": true,
             "Resource": "robots",
             "SpriteX": 192,
-            "SpriteY": 0
+            "SpriteY": 0,
+            "SpriteWidth": 32,
+            "SpriteHeight": 48
         },
         "Description": {
             "Name": "Security Robot",

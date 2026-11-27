@@ -5,8 +5,8 @@
             "G": 255,
             "B": 255,
             "Resource": "items",
-            "SpriteX": 192,
-            "SpriteY": 0,
+            "SpriteX": 160,
+            "SpriteY": 32,
             "SpriteSize": 16
         },
         "Armor": {
@@ -32,8 +32,8 @@
             "G": 255,
             "B": 255,
             "Resource": "items",
-            "SpriteX": 208,
-            "SpriteY": 0,
+            "SpriteX": 176,
+            "SpriteY": 32,
             "SpriteSize": 16
         },
         "Armor": {
@@ -59,8 +59,8 @@
             "G": 255,
             "B": 255,
             "Resource": "items",
-            "SpriteX": 224,
-            "SpriteY": 0,
+            "SpriteX": 192,
+            "SpriteY": 32,
             "SpriteSize": 16
         },
         "Armor": {
@@ -86,8 +86,8 @@
             "G": 255,
             "B": 255,
             "Resource": "items",
-            "SpriteX": 240,
-            "SpriteY": 0,
+            "SpriteX": 208,
+            "SpriteY": 32,
             "SpriteSize": 16
         },
         "Armor": {
@@ -113,8 +113,8 @@
             "G": 255,
             "B": 255,
             "Resource": "items",
-            "SpriteX": 0,
-            "SpriteY": 16,
+            "SpriteX": 224,
+            "SpriteY": 32,
             "SpriteSize": 16
         },
         "Armor": {
@@ -140,8 +140,8 @@
             "G": 255,
             "B": 255,
             "Resource": "items",
-            "SpriteX": 16,
-            "SpriteY": 16,
+            "SpriteX": 240,
+            "SpriteY": 32,
             "SpriteSize": 16
         },
         "Armor": {
@@ -167,8 +167,8 @@
             "G": 255,
             "B": 255,
             "Resource": "items",
-            "SpriteX": 32,
-            "SpriteY": 16,
+            "SpriteX": 0,
+            "SpriteY": 48,
             "SpriteSize": 16
         },
         "Armor": {
@@ -194,8 +194,8 @@
             "G": 255,
             "B": 255,
             "Resource": "items",
-            "SpriteX": 48,
-            "SpriteY": 16,
+            "SpriteX": 16,
+            "SpriteY": 48,
             "SpriteSize": 16
         },
         "Armor": {
@@ -221,8 +221,8 @@
             "G": 255,
             "B": 255,
             "Resource": "items",
-            "SpriteX": 64,
-            "SpriteY": 16,
+            "SpriteX": 32,
+            "SpriteY": 48,
             "SpriteSize": 16
         },
         "Armor": {
@@ -248,8 +248,8 @@
             "G": 255,
             "B": 255,
             "Resource": "items",
-            "SpriteX": 80,
-            "SpriteY": 16,
+            "SpriteX": 48,
+            "SpriteY": 48,
             "SpriteSize": 16
         },
         "Armor": {
@@ -275,8 +275,8 @@
             "G": 255,
             "B": 255,
             "Resource": "items",
-            "SpriteX": 96,
-            "SpriteY": 16,
+            "SpriteX": 64,
+            "SpriteY": 48,
             "SpriteSize": 16
         },
         "Armor": {
@@ -302,8 +302,8 @@
             "G": 255,
             "B": 255,
             "Resource": "items",
-            "SpriteX": 112,
-            "SpriteY": 16,
+            "SpriteX": 80,
+            "SpriteY": 48,
             "SpriteSize": 16
         },
         "Armor": {
@@ -329,8 +329,8 @@
             "G": 255,
             "B": 255,
             "Resource": "items",
-            "SpriteX": 128,
-            "SpriteY": 16,
+            "SpriteX": 96,
+            "SpriteY": 48,
             "SpriteSize": 16
         },
         "Armor": {
@@ -356,8 +356,8 @@
             "G": 255,
             "B": 255,
             "Resource": "items",
-            "SpriteX": 128,
-            "SpriteY": 16,
+            "SpriteX": 112,
+            "SpriteY": 48,
             "SpriteSize": 16
         },
         "Armor": {

@@ -5,8 +5,8 @@
             "G": 255,
             "B": 255,
             "Resource": "items",
-            "SpriteX": 144,
-            "SpriteY": 16,
+            "SpriteX": 128,
+            "SpriteY": 48,
             "SpriteSize": 16
         },
         "Description": {
@@ -22,12 +22,12 @@
     },
     "protein_bar": {
         "Appearance": {
-            "R": 200,
-            "G": 150,
-            "B": 60,
+            "R": 255,
+            "G": 255,
+            "B": 255,
             "Resource": "items",
-            "SpriteX": 160,
-            "SpriteY": 16,
+            "SpriteX": 144,
+            "SpriteY": 48,
             "SpriteSize": 16
         },
         "Description": {
@@ -47,8 +47,8 @@
             "G": 255,
             "B": 255,
             "Resource": "items",
-            "SpriteX": 176,
-            "SpriteY": 16,
+            "SpriteX": 160,
+            "SpriteY": 48,
             "SpriteSize": 16
         },
         "Description": {
@@ -65,12 +65,12 @@
     },
     "sleeping_bag": {
         "Appearance": {
-            "R": 120,
-            "G": 90,
-            "B": 200,
+            "R": 255,
+            "G": 255,
+            "B": 255,
             "Resource": "items",
-            "SpriteX": 192,
-            "SpriteY": 16,
+            "SpriteX": 176,
+            "SpriteY": 48,
             "SpriteSize": 16
         },
         "Description": {
@@ -85,12 +85,12 @@
     },
     "hydration_gel": {
         "Appearance": {
-            "R": 100,
-            "G": 200,
-            "B": 240,
+            "R": 255,
+            "G": 255,
+            "B": 255,
             "Resource": "items",
-            "SpriteX": 208,
-            "SpriteY": 16,
+            "SpriteX": 192,
+            "SpriteY": 48,
             "SpriteSize": 16
         },
         "Description": {

@@ -5,8 +5,8 @@
             "G": 255,
             "B": 255,
             "Resource": "items",
-            "SpriteX": 128,
-            "SpriteY": 32,
+            "SpriteX": 240,
+            "SpriteY": 64,
             "SpriteSize": 16
         },
         "Description": {
@@ -35,12 +35,12 @@
     },
     "stun_baton": {
         "Appearance": {
-            "R": 2,
-            "G": 13,
-            "B": 4,
+            "R": 255,
+            "G": 255,
+            "B": 255,
             "Resource": "items",
-            "SpriteX": 144,
-            "SpriteY": 32,
+            "SpriteX": 32,
+            "SpriteY": 80,
             "SpriteSize": 16
         },
         "Description": {
@@ -66,8 +66,8 @@
             "G": 255,
             "B": 255,
             "Resource": "items",
-            "SpriteX": 160,
-            "SpriteY": 32,
+            "SpriteX": 48,
+            "SpriteY": 80,
             "SpriteSize": 16
         },
         "Description": {
@@ -93,8 +93,8 @@
             "G": 255,
             "B": 255,
             "Resource": "items",
-            "SpriteX": 0,
-            "SpriteY": 32,
+            "SpriteX": 208,
+            "SpriteY": 64,
             "SpriteSize": 16
         },
         "Description": {
@@ -121,8 +121,8 @@
             "G": 255,
             "B": 255,
             "Resource": "items",
-            "SpriteX": 128,
-            "SpriteY": 32,
+            "SpriteX": 0,
+            "SpriteY": 80,
             "SpriteSize": 16
         },
         "Description": {
@@ -149,8 +149,8 @@
             "G": 255,
             "B": 255,
             "Resource": "items",
-            "SpriteX": 160,
-            "SpriteY": 32,
+            "SpriteX": 64,
+            "SpriteY": 80,
             "SpriteSize": 16
         },
         "Description": {
@@ -177,8 +177,8 @@
             "G": 255,
             "B": 255,
             "Resource": "items",
-            "SpriteX": 240,
-            "SpriteY": 16,
+            "SpriteX": 80,
+            "SpriteY": 80,
             "SpriteSize": 16
         },
         "Description": {
@@ -205,8 +205,8 @@
             "G": 255,
             "B": 255,
             "Resource": "items",
-            "SpriteX": 176,
-            "SpriteY": 32,
+            "SpriteX": 96,
+            "SpriteY": 80,
             "SpriteSize": 16
         },
         "Description": {
@@ -233,8 +233,8 @@
             "G": 255,
             "B": 255,
             "Resource": "items",
-            "SpriteX": 192,
-            "SpriteY": 32,
+            "SpriteX": 112,
+            "SpriteY": 80,
             "SpriteSize": 16
         },
         "Description": {
@@ -261,8 +261,8 @@
             "G": 255,
             "B": 255,
             "Resource": "items",
-            "SpriteX": 208,
-            "SpriteY": 32,
+            "SpriteX": 128,
+            "SpriteY": 80,
             "SpriteSize": 16
         },
         "Description": {
@@ -290,8 +290,8 @@
             "G": 255,
             "B": 255,
             "Resource": "items",
-            "SpriteX": 224,
-            "SpriteY": 32,
+            "SpriteX": 160,
+            "SpriteY": 80,
             "SpriteSize": 16
         },
         "Description": {
@@ -319,8 +319,8 @@
             "G": 255,
             "B": 255,
             "Resource": "items",
-            "SpriteX": 240,
-            "SpriteY": 32,
+            "SpriteX": 176,
+            "SpriteY": 80,
             "SpriteSize": 16
         },
         "Description": {
@@ -348,8 +348,8 @@
             "G": 255,
             "B": 255,
             "Resource": "items",
-            "SpriteX": 0,
-            "SpriteY": 64,
+            "SpriteX": 192,
+            "SpriteY": 80,
             "SpriteSize": 16
         },
         "Description": {
@@ -396,8 +396,8 @@
             "G": 255,
             "B": 255,
             "Resource": "items",
-            "SpriteX": 16,
-            "SpriteY": 64,
+            "SpriteX": 224,
+            "SpriteY": 80,
             "SpriteSize": 16
         },
         "Description": {
@@ -481,12 +481,12 @@
     },
     "grey_beam_pistol": {
         "Appearance": {
-            "R": 150,
+            "R": 255,
             "G": 255,
-            "B": 170,
+            "B": 255,
             "Resource": "items",
-            "SpriteX": 128,
-            "SpriteY": 32,
+            "SpriteX": 16,
+            "SpriteY": 80,
             "SpriteSize": 16
         },
         "Description": {
@@ -519,12 +519,12 @@
     },
     "grey_beam_rifle": {
         "Appearance": {
-            "R": 150,
+            "R": 255,
             "G": 255,
-            "B": 170,
+            "B": 255,
             "Resource": "items",
-            "SpriteX": 208,
-            "SpriteY": 32,
+            "SpriteX": 144,
+            "SpriteY": 80,
             "SpriteSize": 16
         },
         "Description": {
@@ -558,12 +558,12 @@
     },
     "grey_disruptor": {
         "Appearance": {
-            "R": 150,
+            "R": 255,
             "G": 255,
-            "B": 170,
+            "B": 255,
             "Resource": "items",
-            "SpriteX": 0,
-            "SpriteY": 64,
+            "SpriteX": 208,
+            "SpriteY": 80,
             "SpriteSize": 16
         },
         "Description": {

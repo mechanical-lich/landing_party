@@ -1,13 +1,13 @@
 {
     "carved_idol": {
         "Appearance": {
-            "R": 180,
-            "G": 170,
-            "B": 160,
+            "R": 255,
+            "G": 255,
+            "B": 255,
             "Bounces": false,
             "Resource": "items",
-            "SpriteX": 240,
-            "SpriteY": 16,
+            "SpriteX": 0,
+            "SpriteY": 64,
             "SpriteSize": 16
         },
         "Description": {
@@ -31,8 +31,8 @@
             "G": 255,
             "B": 255,
             "Resource": "items",
-            "SpriteX": 0,
-            "SpriteY": 32,
+            "SpriteX": 224,
+            "SpriteY": 64,
             "SpriteSize": 16
         },
         "Description": {
@@ -56,8 +56,8 @@
             "G": 255,
             "B": 255,
             "Resource": "items",
-            "SpriteX": 16,
-            "SpriteY": 32,
+            "SpriteX": 48,
+            "SpriteY": 64,
             "SpriteSize": 16
         },
         "Description": {
@@ -81,8 +81,8 @@
             "G": 255,
             "B": 255,
             "Resource": "items",
-            "SpriteX": 32,
-            "SpriteY": 32,
+            "SpriteX": 96,
+            "SpriteY": 64,
             "SpriteSize": 16
         },
         "Description": {
@@ -102,13 +102,13 @@
     },
     "tech_fragment": {
         "Appearance": {
-            "R": 100,
-            "G": 200,
+            "R": 255,
+            "G": 255,
             "B": 255,
             "Bounces": false,
             "Resource": "items",
-            "SpriteX": 48,
-            "SpriteY": 32,
+            "SpriteX": 144,
+            "SpriteY": 64,
             "SpriteSize": 16
         },
         "Description": {
@@ -132,8 +132,8 @@
             "G": 255,
             "B": 255,
             "Resource": "items",
-            "SpriteX": 16,
-            "SpriteY": 32,
+            "SpriteX": 64,
+            "SpriteY": 64,
             "SpriteSize": 16
         },
         "Description": {
@@ -153,13 +153,13 @@
     },
     "station_keycard": {
         "Appearance": {
-            "R": 120,
-            "G": 200,
+            "R": 255,
+            "G": 255,
             "B": 255,
             "Bounces": false,
             "Resource": "items",
-            "SpriteX": 48,
-            "SpriteY": 32,
+            "SpriteX": 160,
+            "SpriteY": 64,
             "SpriteSize": 16
         },
         "Description": {

@@ -8,7 +8,9 @@
             "Bounces": true,
             "Resource": "zombies",
             "SpriteX": 0,
-            "SpriteY": 0
+            "SpriteY": 0,
+            "SpriteWidth": 32,
+            "SpriteHeight": 48
         },
         "Description": {
             "Name": "<zombie>",
@@ -67,7 +69,9 @@
             "Bounces": true,
             "Resource": "zombies",
             "SpriteX": 64,
-            "SpriteY": 0
+            "SpriteY": 0,
+            "SpriteWidth": 32,
+            "SpriteHeight": 48
         },
         "Description": {
             "Name": "<zombie>",
@@ -126,7 +130,9 @@
             "Bounces": true,
             "Resource": "zombies",
             "SpriteX": 128,
-            "SpriteY": 0
+            "SpriteY": 0,
+            "SpriteWidth": 32,
+            "SpriteHeight": 48
         },
         "Description": {
             "Name": "<zombie>",
@@ -185,7 +191,9 @@
             "Bounces": true,
             "Resource": "zombies",
             "SpriteX": 192,
-            "SpriteY": 0
+            "SpriteY": 0,
+            "SpriteWidth": 32,
+            "SpriteHeight": 48
         },
         "Description": {
             "Name": "<zombie>",
@@ -244,7 +252,9 @@
             "Bounces": true,
             "Resource": "zombies",
             "SpriteX": 0,
-            "SpriteY": 32
+            "SpriteY": 48,
+            "SpriteWidth": 32,
+            "SpriteHeight": 48
         },
         "Description": {
             "Name": "<zombie>",
@@ -303,7 +313,9 @@
             "Bounces": true,
             "Resource": "zombies",
             "SpriteX": 64,
-            "SpriteY": 32
+            "SpriteY": 48,
+            "SpriteWidth": 32,
+            "SpriteHeight": 48
         },
         "Description": {
             "Name": "<zombie>",
@@ -362,7 +374,9 @@
             "Bounces": true,
             "Resource": "zombies",
             "SpriteX": 128,
-            "SpriteY": 32
+            "SpriteY": 48,
+            "SpriteWidth": 32,
+            "SpriteHeight": 48
         },
         "Description": {
             "Name": "<zombie>",
@@ -421,7 +435,9 @@
             "Bounces": true,
             "Resource": "zombies",
             "SpriteX": 192,
-            "SpriteY": 32
+            "SpriteY": 48,
+            "SpriteWidth": 32,
+            "SpriteHeight": 48
         },
         "Description": {
             "Name": "<zombie>",
@@ -480,7 +496,9 @@
             "Bounces": true,
             "Resource": "zombies",
             "SpriteX": 0,
-            "SpriteY": 64
+            "SpriteY": 96,
+            "SpriteWidth": 32,
+            "SpriteHeight": 48
         },
         "Description": {
             "Name": "<zombie>",
@@ -539,7 +557,9 @@
             "Bounces": true,
             "Resource": "zombies",
             "SpriteX": 64,
-            "SpriteY": 64
+            "SpriteY": 96,
+            "SpriteWidth": 32,
+            "SpriteHeight": 48
         },
         "Description": {
             "Name": "<zombie>",
@@ -598,7 +618,9 @@
             "Bounces": true,
             "Resource": "zombies",
             "SpriteX": 128,
-            "SpriteY": 64
+            "SpriteY": 96,
+            "SpriteWidth": 32,
+            "SpriteHeight": 48
         },
         "Description": {
             "Name": "<zombie>",
@@ -657,7 +679,9 @@
             "Bounces": true,
             "Resource": "zombies",
             "SpriteX": 192,
-            "SpriteY": 64
+            "SpriteY": 96,
+            "SpriteWidth": 32,
+            "SpriteHeight": 48
         },
         "Description": {
             "Name": "<zombie>",
@@ -716,7 +740,9 @@
             "Bounces": true,
             "Resource": "zombies",
             "SpriteX": 0,
-            "SpriteY": 96
+            "SpriteY": 144,
+            "SpriteWidth": 32,
+            "SpriteHeight": 48
         },
         "Description": {
             "Name": "<zombie>",
@@ -775,7 +801,9 @@
             "Bounces": true,
             "Resource": "zombies",
             "SpriteX": 64,
-            "SpriteY": 96
+            "SpriteY": 144,
+            "SpriteWidth": 32,
+            "SpriteHeight": 48
         },
         "Description": {
             "Name": "<zombie>",
@@ -834,7 +862,9 @@
             "Bounces": true,
             "Resource": "zombies",
             "SpriteX": 128,
-            "SpriteY": 96
+            "SpriteY": 144,
+            "SpriteWidth": 32,
+            "SpriteHeight": 48
         },
         "Description": {
             "Name": "<zombie>",
@@ -892,7 +922,9 @@
             "Bounces": true,
             "Resource": "zombies",
             "SpriteX": 192,
-            "SpriteY": 96
+            "SpriteY": 144,
+            "SpriteWidth": 32,
+            "SpriteHeight": 48
         },
         "Description": {
             "Name": "<zombie>",

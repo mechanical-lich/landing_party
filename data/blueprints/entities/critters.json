@@ -6,10 +6,11 @@
             "G": 255,
             "B": 255,
             "Bounces": true,
-            "BounceAxis": "y",
             "Resource": "critters",
             "SpriteX": 0,
-            "SpriteY": 0
+            "SpriteY": 0,
+            "SpriteWidth": 32,
+            "SpriteHeight": 48
         },
         "Description": {
             "Name": "Ancient Worm",
@@ -59,10 +60,11 @@
             "G": 255,
             "B": 255,
             "Bounces": true,
-            "BounceAxis": "y",
             "Resource": "critters",
-            "SpriteX": 32,
-            "SpriteY": 0
+            "SpriteX": 64,
+            "SpriteY": 0,
+            "SpriteWidth": 32,
+            "SpriteHeight": 48
         },
         "Description": {
             "Name": "Critter",
@@ -101,10 +103,11 @@
             "G": 255,
             "B": 255,
             "Bounces": true,
-            "BounceAxis": "y",
             "Resource": "critters",
-            "SpriteX": 64,
-            "SpriteY": 0
+            "SpriteX": 128,
+            "SpriteY": 0,
+            "SpriteWidth": 32,
+            "SpriteHeight": 48
         },
         "Description": {
             "Name": "Worm",

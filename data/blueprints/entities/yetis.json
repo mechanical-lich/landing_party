@@ -7,7 +7,9 @@
             "Bounces": true,
             "Resource": "yetis",
             "SpriteX": 0,
-            "SpriteY": 0
+            "SpriteY": 0,
+            "SpriteWidth": 32,
+            "SpriteHeight": 48
         },
         "Description": {
             "Name": "Ancient Yeti",
@@ -47,7 +49,9 @@
             "Bounces": true,
             "Resource": "yetis",
             "SpriteX": 64,
-            "SpriteY": 0
+            "SpriteY": 0,
+            "SpriteWidth": 32,
+            "SpriteHeight": 48
         },
         "Description": {
             "Name": "Elder Yeti",
@@ -87,7 +91,9 @@
             "Bounces": true,
             "Resource": "yetis",
             "SpriteX": 128,
-            "SpriteY": 0
+            "SpriteY": 0,
+            "SpriteWidth": 32,
+            "SpriteHeight": 48
         },
         "Description": {
             "Name": "Yeti",

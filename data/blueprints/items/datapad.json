@@ -5,8 +5,8 @@
             "G": 255,
             "B": 255,
             "Resource": "items",
-            "SpriteX": 224,
-            "SpriteY": 16,
+            "SpriteX": 208,
+            "SpriteY": 48,
             "SpriteSize": 16
         },
         "Description": {

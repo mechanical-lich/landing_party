@@ -1,12 +1,12 @@
 {
     "advanced_armor_bench": {
         "Appearance": {
-            "R": 180,
-            "G": 180,
+            "R": 255,
+            "G": 255,
             "B": 255,
             "Resource": "colony_structures",
-            "SpriteX": 224,
-            "SpriteY": 64
+            "SpriteX": 192,
+            "SpriteY": 96
         },
         "CraftingStation": {
             "StationID": "advanced_armor_bench"
@@ -20,12 +20,12 @@
     },
     "basic_armor_bench": {
         "Appearance": {
-            "R": 180,
-            "G": 220,
+            "R": 255,
+            "G": 255,
             "B": 255,
             "Resource": "colony_structures",
             "SpriteX": 224,
-            "SpriteY": 64
+            "SpriteY": 96
         },
         "CraftingStation": {
             "StationID": "basic_armor_bench"
@@ -77,12 +77,12 @@
     },
     "autonz_fabricator": {
         "Appearance": {
-            "R": 120,
-            "G": 190,
+            "R": 255,
+            "G": 255,
             "B": 255,
             "Resource": "colony_structures",
-            "SpriteX": 224,
-            "SpriteY": 64
+            "SpriteX": 96,
+            "SpriteY": 128
         },
         "CraftingStation": {
             "StationID": "autonz_fabricator"
@@ -116,12 +116,12 @@
     },
     "robot_workbench": {
         "Appearance": {
-            "R": 200,
-            "G": 200,
-            "B": 220,
+            "R": 255,
+            "G": 255,
+            "B": 255,
             "Resource": "colony_structures",
-            "SpriteX": 224,
-            "SpriteY": 64
+            "SpriteX": 128,
+            "SpriteY": 128
         },
         "CraftingStation": {
             "StationID": "robot_workbench"
@@ -136,11 +136,11 @@
     "gun_bench": {
         "Appearance": {
             "R": 255,
-            "G": 220,
-            "B": 180,
+            "G": 255,
+            "B": 255,
             "Resource": "colony_structures",
-            "SpriteX": 224,
-            "SpriteY": 64
+            "SpriteX": 160,
+            "SpriteY": 128
         },
         "CraftingStation": {
             "StationID": "gun_bench"
@@ -154,12 +154,12 @@
     },
     "foundry": {
         "Appearance": {
-            "R": 220,
-            "G": 160,
-            "B": 90,
+            "R": 255,
+            "G": 255,
+            "B": 255,
             "Resource": "colony_structures",
-            "SpriteX": 224,
-            "SpriteY": 64
+            "SpriteX": 192,
+            "SpriteY": 128
         },
         "CraftingStation": {
             "StationID": "autonz_foundry"

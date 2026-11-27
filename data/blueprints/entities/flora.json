@@ -162,11 +162,11 @@
     },
     "resin_bloom": {
         "Appearance": {
-            "R": 215,
-            "G": 120,
-            "B": 235,
+            "R": 255,
+            "G": 255,
+            "B": 255,
             "Resource": "flora",
-            "SpriteX": 0,
+            "SpriteX": 224,
             "SpriteY": 0
         },
         "Choppable": {

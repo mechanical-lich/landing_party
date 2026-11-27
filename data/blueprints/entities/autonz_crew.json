@@ -366,7 +366,7 @@
             "G": 95,
             "B": 120,
             "Resource": "autonz_structures",
-            "SpriteX": 0,
+            "SpriteX": 128,
             "SpriteY": 0
         },
         "Description": {
