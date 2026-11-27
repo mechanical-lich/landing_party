@@ -1,9 +1,11 @@
 package effect
 
 import (
+	"image/color"
 	"math"
 
 	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/hajimehoshi/ebiten/v2/vector"
 	"github.com/mechanical-lich/landing_party/internal/config"
 	"github.com/mechanical-lich/landing_party/internal/view"
 	"github.com/mechanical-lich/mlge/resource"
@@ -38,14 +40,38 @@ func (ae *ArrowEffect) Update() {
 }
 
 func (ae *ArrowEffect) Draw(screen *ebiten.Image, cam view.Camera) {
-	cfg := config.Global()
-	frame := ae.getFrame()
-	img := resource.GetSubImage(ae.Resource, ae.SX+frame*cfg.SpriteSizeW, ae.SY, cfg.SpriteSizeW, cfg.SpriteSizeH)
 	screenX, screenY := cam.WorldToScreenFloat(ae.X, ae.Y)
+	// No weapon names a projectile sprite yet, and GetSubImage returns nil for
+	// an unknown texture, so a shot without one draws as a short tracer.
+	var img *ebiten.Image
+	if ae.Resource != "" {
+		cfg := config.Global()
+		img = resource.GetSubImage(ae.Resource, ae.SX+ae.getFrame()*cfg.SpriteSizeW, ae.SY, cfg.SpriteSizeW, cfg.SpriteSizeH)
+	}
+	if img == nil {
+		ae.drawTracer(screen, cam, screenX, screenY)
+		return
+	}
 	ae.op.GeoM.Reset()
 	ae.op.GeoM.Scale(float64(cam.TileW)/float64(cam.SpriteW), float64(cam.TileH)/float64(cam.SpriteH))
 	ae.op.GeoM.Translate(screenX, screenY)
 	screen.DrawImage(img, &ae.op)
+}
+
+// drawTracer draws the shot as a short line along its flight.
+func (ae *ArrowEffect) drawTracer(screen *ebiten.Image, cam view.Camera, screenX, screenY float64) {
+	dx, dy := ae.TargetX-ae.X, ae.TargetY-ae.Y
+	length := math.Hypot(dx, dy)
+	if length == 0 {
+		return
+	}
+	half := float64(cam.TileW) / 2
+	cx, cy := screenX+half, screenY+half
+	tail := float64(cam.TileW) * 0.35
+	vector.StrokeLine(screen,
+		float32(cx-dx/length*tail), float32(cy-dy/length*tail),
+		float32(cx), float32(cy),
+		2, color.RGBA{255, 240, 180, 255}, false)
 }
 
 func (ae *ArrowEffect) getFrame() int {
