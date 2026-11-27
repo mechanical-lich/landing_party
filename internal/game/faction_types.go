@@ -83,10 +83,9 @@ func doctrineType(faction, typ, presence string) *factory.UnitType {
 	}
 	ut := upgradedType(d, typ, techsOf(presence))
 	if (faction == campaign.PlayerFaction || strings.HasPrefix(presenceSettlement[presence], campaign.PlayerFaction+":")) && d.Types[typ].Name != "" {
-		// Hidden identity inverted (phase F): a race knows what it is, so
-		// its own bodies carry their type's name ("Drone"), never the seen
-		// one a colony player would give them ("Xeno").
-		ut.SeenName = d.Types[typ].Name
+		// A race's own bodies carry their type's name ("Worker"), whatever
+		// their blueprint is called.
+		ut.Name = d.Types[typ].Name
 	}
 	return ut
 }
@@ -180,7 +179,8 @@ func upgradedType(d *campaign.Doctrine, typ string, techs []string) *factory.Uni
 		}
 	}
 	ut := &factory.UnitType{
-		ID: typ, Morph: t.Morph, SpriteDX: t.SpriteDX, SpriteDY: dy, Tier: tierID, SeenName: t.SeenName, HatchTurns: t.HatchTurns,
+		ID: typ, Morph: t.Morph, SpriteDX: t.SpriteDX, SpriteDY: dy, Tier: tierID, Name: bodyName(d, t), HatchTurns: t.HatchTurns,
+
 		Health: scale(t.Health, hp), Str: scale(t.Str, str), Dex: t.Dex, Int: t.Int, AC: t.AC + ac, Attack: t.Attack,
 		Initiative: scale(t.Initiative, init),
 		Role:       t.Role, Tasks: factory.TaskActions(t.Tasks), Skills: t.Skills, Equip: t.Equip,
@@ -238,4 +238,15 @@ func hiveAdults(level *world.Level, name string) []*ecs.Entity {
 		}
 	}
 	return out
+}
+
+// bodyName is the name a body of type t carries: the type's own for the
+// hive ("Hive Guard"), whose one crew body draws every type; "" keeps the
+// blueprint's name (the greys' and the autonz' bodies are their own
+// blueprints).
+func bodyName(d *campaign.Doctrine, t *campaign.DoctrineType) string {
+	if d.Broods() {
+		return t.Name
+	}
+	return ""
 }

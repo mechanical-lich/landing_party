@@ -29,12 +29,12 @@ func loadHive(t *testing.T) {
 // testTypes mirror data/factions.json's hive types (the content test in
 // internal/game checks the file itself).
 var testTypes = map[string]*UnitType{
-	"drone":    {ID: "drone", Morph: "crawler", SpriteDX: 0, SeenName: "Xeno", HatchTurns: 20, Health: 14, Str: 8, Dex: 12, AC: 6, Attack: "1d4", Initiative: 10},
-	"scout":    {ID: "scout", Morph: "flier", SpriteDX: 0, SeenName: "Troid", HatchTurns: 16, Health: 10, Str: 6, Dex: 18, AC: 8, Attack: "1d4", Initiative: 6},
-	"warrior":  {ID: "warrior", Morph: "crawler", SpriteDX: 256, SeenName: "Red Xeno", HatchTurns: 24, Health: 32, Str: 16, Dex: 12, AC: 12, Attack: "2d6", Initiative: 12},
-	"hunter":   {ID: "hunter", Morph: "flier", SpriteDX: 256, SeenName: "Orange Troid", HatchTurns: 24, Health: 24, Str: 14, Dex: 16, AC: 10, Attack: "1d8", Initiative: 8},
-	"burrower": {ID: "burrower", Morph: "crawler", SpriteDX: 512, SeenName: "Purple Xeno", HatchTurns: 30, Health: 24, Str: 14, Dex: 10, AC: 14, Attack: "1d8", Initiative: 14},
-	"spitter":  {ID: "spitter", Morph: "flier", SpriteDX: 512, SeenName: "Green Troid", HatchTurns: 30, Health: 18, Str: 10, Dex: 14, AC: 8, Attack: "1d4", Initiative: 10},
+	"drone":    {ID: "drone", Morph: "crawler", SpriteDX: 0, Name: "Xeno", HatchTurns: 20, Health: 14, Str: 8, Dex: 12, AC: 6, Attack: "1d4", Initiative: 10},
+	"scout":    {ID: "scout", Morph: "flier", SpriteDX: 0, Name: "Troid", HatchTurns: 16, Health: 10, Str: 6, Dex: 18, AC: 8, Attack: "1d4", Initiative: 6},
+	"warrior":  {ID: "warrior", Morph: "crawler", SpriteDX: 256, Name: "Red Xeno", HatchTurns: 24, Health: 32, Str: 16, Dex: 12, AC: 12, Attack: "2d6", Initiative: 12},
+	"hunter":   {ID: "hunter", Morph: "flier", SpriteDX: 256, Name: "Orange Troid", HatchTurns: 24, Health: 24, Str: 14, Dex: 16, AC: 10, Attack: "1d8", Initiative: 8},
+	"burrower": {ID: "burrower", Morph: "crawler", SpriteDX: 512, Name: "Purple Xeno", HatchTurns: 30, Health: 24, Str: 14, Dex: 10, AC: 14, Attack: "1d8", Initiative: 14},
+	"spitter":  {ID: "spitter", Morph: "flier", SpriteDX: 512, Name: "Green Troid", HatchTurns: 30, Health: 18, Str: 10, Dex: 14, AC: 8, Attack: "1d4", Initiative: 10},
 }
 
 // Every type shifts body, egg and shell by its colour block, names them, gives
@@ -59,7 +59,7 @@ func TestApplyType(t *testing.T) {
 		ic := adult.GetComponent(rlcomponents.Initiative).(*rlcomponents.InitiativeComponent)
 		name := adult.GetComponent(rlcomponents.Description).(*rlcomponents.DescriptionComponent).Name
 		if a.SpriteX-ba != ut.SpriteDX || h.MaxHealth != ut.Health || h.Health != ut.Health || s.Str != ut.Str ||
-			s.Dex != ut.Dex || s.AC != ut.AC || s.BasicAttackDice != ut.Attack || ic.DefaultValue != ut.Initiative || name != ut.SeenName {
+			s.Dex != ut.Dex || s.AC != ut.AC || s.BasicAttackDice != ut.Attack || ic.DefaultValue != ut.Initiative || name != ut.Name {
 			t.Errorf("%s adult: dx %d hp %d/%d str %d dex %d ac %d %s init %d %q", typ, a.SpriteX-ba, h.Health, h.MaxHealth, s.Str, s.Dex, s.AC, s.BasicAttackDice, ic.DefaultValue, name)
 		}
 		// Every hive blueprint is morph crawler since the hive rework (no
@@ -71,7 +71,7 @@ func TestApplyType(t *testing.T) {
 		ea := egg.GetComponent(components.Appearance).(*components.AppearanceComponent).SpriteX
 		ai := egg.GetComponent(components.ScriptedAI).(*components.ScriptedAIComponent)
 		ename := egg.GetComponent(rlcomponents.Description).(*rlcomponents.DescriptionComponent).Name
-		if ea-be != ut.SpriteDX || ai.Vars["hatch_turns"] != float64(ut.HatchTurns) || ename != ut.SeenName+" Egg" {
+		if ea-be != ut.SpriteDX || ai.Vars["hatch_turns"] != float64(ut.HatchTurns) || ename != ut.Name+" Pod" {
 			t.Errorf("%s egg: dx %d hatch %v %q", typ, ea-be, ai.Vars["hatch_turns"], ename)
 		}
 		if eh := egg.GetComponent(rlcomponents.Health).(*rlcomponents.HealthComponent); eh.MaxHealth != 8 {

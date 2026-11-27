@@ -22,7 +22,7 @@ mode v2 (after E): observer runs with no player ship (the expedition a
 colony-doctrine fleet on the expedition table, like the mirror), View any
 planet, and the console lock. See "Phase A as built" through "Phase E as built" and "Observer
 mode v2 as built" below and
-[factions.md](../developer/factions.md). B+ and F not started. Planned 2026-10-31; code-reviewed the same day;
+[factions.md](../developer/factions.md). B+ was dropped (2026-11-27: the hive is named openly; see the Phasing table). Planned 2026-10-31; code-reviewed the same day;
 see "Code review findings" below for what the audit changed. Updated
 2026-11-05 with the design chat: faction order (xenos → greyish → autonz),
 presences that live on a fleet rather than a planet, the **mirror colony**
@@ -327,6 +327,11 @@ research) and add nothing structurally new.
 > Phase E2 changed this: the colour blocks are unit **types** (drone,
 > warrior, burrower; scout, hunter, spitter), not research tiers. See
 > [hive_plan.md](hive_plan.md) and "Phase E2 as built".
+>
+> **Hidden identity dropped (2026-11-27).** The hive rework made the hive
+> a plant (hive_rework_plan.md), and the owner dropped the hidden identity
+> and its phase B+: the hive is a weed that spreads by seed and is named
+> openly. What follows is the history of the design.
 
 Decided 2026-11-08. Xenos and troids are **one faction** with two body
 plans. The code already treats them as one species: the troid and xeno
@@ -690,7 +695,7 @@ flagship once both exist. Autonz combine the two.
 | **E** ✅ | Autonz doctrine: convert economy on a planet carrier, signal spread. Built 2026-11-08, with D's crew-wipe-while-loaded and mirror-boarder gaps closed. | Pure data plus `ConvertAction` once C2 exists. |
 | **E2** ✅ | The hive as a settlement faction ([hive_plan.md](hive_plan.md)): unit types replace colour tiers; drones, eggs laid on larvae, resin creep, an evolve tree, a hive director; Tier 1 bookkeeping. Built 2026-11-08. | Puts the hive on the machinery F hands the player. |
 | **E3** ✅ | The autonz as a settlement faction ([autonz_plan.md](autonz_plan.md)): unit types with steel and bronze print tiers, an assimilation tree (a second Tier 1 walk), structures on wire (cogitator, Signal Core, relay and defence pylons, foundry, converter nodes), the deploy order, the transmit walk, an autonz director. Built 2026-11-08. | The second faction on F's machinery; Tier 1 unchanged. |
-| **B+** | Hidden identity: `LoreLinks`, per-morph bestiary/badge/quest/log naming, the four discovery paths. | Presentation only; can land any time after B, best before D so greyish badges reuse it. |
+| **B+** ❌ | Dropped 2026-11-27, never built. Hidden identity: `LoreLinks`, per-morph bestiary/badge/quest/log naming, the four discovery paths. Dropped on the owner's decision, 2026-11-27: "it's now less about finding out that these different but similar species are the same hive. Now they are a literally aggressive weed that spreads from planet to planet by launching their seeds (formerly eggs)." The hive is called the hive everywhere; the hiding machinery (seen names, `hiddenFaction`, the morph's hidden names) was taken out. | — |
 | **F** ✅ | Playable races ([playable_races_plan.md](playable_races_plan.md), every open question decided 2026-11-09): the title screen's Race row; a spreading race (hive, autonz) is a no-ship run whose people are presences of faction `player`, viewed to give orders, run by their director in assist; win holding six worlds, lose with nothing left. Steps 1 to 5 built 2026-11-09 (a playable hive run; the hive's interface from the doctrine's `interface` block; rung-group toggles and the launch as an action; the world from the hive's side; an autonz run); step 6 built 2026-11-13 on the greys' landed content: a ship race with a grey crew, linked lockers and a saucer grown in rings and decks. | Everything it needs exists by E; F is content plus the no-ship Star Map. |
 
 Phase A ships without B being visible, and C1 is useful with no enemy

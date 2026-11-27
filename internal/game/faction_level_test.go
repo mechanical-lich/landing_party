@@ -2,6 +2,7 @@ package game
 
 import (
 	"fmt"
+	"github.com/mechanical-lich/mlge/ecs"
 	"sort"
 	"testing"
 
@@ -221,7 +222,8 @@ func TestReconcileRoundTrips(t *testing.T) {
 	}
 }
 
-// A husk stamps once where its presence lived, and its creatures die out.
+// A husk stamps once where its presence lived (dead growth: dry stems and
+// dead pods), and its creatures die out.
 func TestHuskStampsOnce(t *testing.T) {
 	ms, loc := factionTestSite(t, "moon", 6, 10, 1)
 	materialiseFactions(nil, loc, ms.level, ms.scenario)
@@ -235,14 +237,19 @@ func TestHuskStampsOnce(t *testing.T) {
 	if !loc.Husks[0].Stamped || len(ms.level.StampFootprints) != stamps+1 {
 		t.Fatalf("husk stamped %v, stamps %d -> %d", loc.Husks[0].Stamped, stamps, len(ms.level.StampFootprints))
 	}
-	cracked := 0
-	for _, e := range ms.level.StaticEntities {
-		if e.Blueprint == "xeno_egg_cracked" {
-			cracked++
+	pods, stems := 0, 0
+	for _, list := range [][]*ecs.Entity{ms.level.Entities, ms.level.StaticEntities} {
+		for _, e := range list {
+			switch e.Blueprint {
+			case "dead_pod":
+				pods++
+			case "dry_stems":
+				stems++
+			}
 		}
 	}
-	if cracked == 0 {
-		t.Error("the husk shows no cracked eggs")
+	if pods == 0 || stems == 0 {
+		t.Errorf("the husk shows %d dead pods and %d dry stems: want dead growth", pods, stems)
 	}
 	materialiseFactions(nil, loc, ms.level, ms.scenario)
 	if len(ms.level.StampFootprints) != stamps+1 {

@@ -12,8 +12,8 @@
         "Description": {
             "Name": "Wild Seed Pod",
             "Faction": "hive",
-            "Species": "xeno",
-            "Classification": "egg"
+            "Species": "hive",
+            "Classification": "seed pod"
         },
         "Health": {
             "MaxHealth": 8
@@ -29,6 +29,12 @@
             "sensitivity": 1.0
         },
         "Emote": {},
+        "Skills": {
+            "Skills": [
+                "vacuum_resist",
+                "radiation_resist"
+            ]
+        },
         "Solid": {},
         "Kin": {
             "Morph": "crawler"
@@ -46,8 +52,8 @@
         "Description": {
             "Name": "Split Pod",
             "Faction": "hive",
-            "Species": "xeno",
-            "Classification": "cracked egg"
+            "Species": "hive",
+            "Classification": "split pod"
         },
         "Inanimate": {},
         "Kin": {
@@ -69,8 +75,8 @@
         "Description": {
             "Name": "Wild Crawler",
             "Faction": "hive",
-            "Species": "xeno",
-            "Classification": "hatchling"
+            "Species": "hive",
+            "Classification": "sprout"
         },
         "Health": {
             "MaxHealth": 8
@@ -86,6 +92,12 @@
             "sensitivity": 1.0
         },
         "Emote": {},
+        "Skills": {
+            "Skills": [
+                "vacuum_resist",
+                "radiation_resist"
+            ]
+        },
         "Solid": {},
         "Stats": {
             "Str": 6,
@@ -113,7 +125,7 @@
         "Description": {
             "Name": "Wild Scythe",
             "Faction": "hive",
-            "Species": "xeno"
+            "Species": "hive"
         },
         "Health": {
             "MaxHealth": 16
@@ -129,6 +141,12 @@
             "sensitivity": 1.0
         },
         "Emote": {},
+        "Skills": {
+            "Skills": [
+                "vacuum_resist",
+                "radiation_resist"
+            ]
+        },
         "Solid": {},
         "Stats": {
             "Str": 14,
@@ -154,9 +172,9 @@
             "SpriteHeight": 48
         },
         "Description": {
-            "Name": "Wild Xeno Guard",
+            "Name": "Wild Hive Guard",
             "Faction": "hive",
-            "Species": "xeno",
+            "Species": "hive",
             "Classification": "adult"
         },
         "Health": {
@@ -173,6 +191,12 @@
             "sensitivity": 1.0
         },
         "Emote": {},
+        "Skills": {
+            "Skills": [
+                "vacuum_resist",
+                "radiation_resist"
+            ]
+        },
         "Solid": {},
         "Stats": {
             "Str": 16,
@@ -183,6 +207,62 @@
         },
         "Kin": {
             "Morph": "crawler"
+        }
+    },
+    "xeno_mother": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": true,
+            "Resource": "hive_units",
+            "SpriteX": 448,
+            "SpriteY": 0,
+            "SpriteWidth": 32,
+            "SpriteHeight": 48
+        },
+        "Description": {
+            "Name": "Wild Mother Plant",
+            "Faction": "hive",
+            "Species": "hive",
+            "Classification": "mother plant",
+            "LongDescription": "DRAFT. A wild Mother Plant, rooted in its own lichen. It buds Crawlers that grow into Scythes and Hive Guards and go hunting. Kill it and no more will come."
+        },
+        "Health": {
+            "MaxHealth": 90
+        },
+        "Initiative": {
+            "DefaultValue": 14,
+            "Ticks": 1
+        },
+        "ScriptedAI": {
+            "script": "data/scripts/hive/wild_mother.basic"
+        },
+        "Hearing": {
+            "sensitivity": 1.0
+        },
+        "Emote": {},
+        "Skills": {
+            "Skills": [
+                "vacuum_resist",
+                "radiation_resist"
+            ]
+        },
+        "Solid": {},
+        "Stats": {
+            "Str": 12,
+            "Int": 4,
+            "Dex": 10,
+            "AC": 11,
+            "BasicAttackDice": "1d8"
+        },
+        "Kin": {
+            "Morph": "crawler"
+        },
+        "Inventory": {
+            "StartingInventory": [
+                "lob_gland"
+            ]
         }
     },
     "troid_egg": {
@@ -198,8 +278,8 @@
         "Description": {
             "Name": "Wild Blue Pod",
             "Faction": "hive",
-            "Species": "troid",
-            "Classification": "egg"
+            "Species": "hive",
+            "Classification": "seed pod"
         },
         "Health": {
             "MaxHealth": 8
@@ -215,6 +295,12 @@
             "sensitivity": 1.0
         },
         "Emote": {},
+        "Skills": {
+            "Skills": [
+                "vacuum_resist",
+                "radiation_resist"
+            ]
+        },
         "Solid": {},
         "Kin": {
             "Morph": "crawler"
@@ -232,8 +318,8 @@
         "Description": {
             "Name": "Split Pod",
             "Faction": "hive",
-            "Species": "troid",
-            "Classification": "cracked egg"
+            "Species": "hive",
+            "Classification": "split pod"
         },
         "Inanimate": {},
         "Kin": {
@@ -255,8 +341,8 @@
         "Description": {
             "Name": "Wild Crawler",
             "Faction": "hive",
-            "Species": "troid",
-            "Classification": "hatchling"
+            "Species": "hive",
+            "Classification": "sprout"
         },
         "Health": {
             "MaxHealth": 8
@@ -266,7 +352,10 @@
             "Ticks": 1
         },
         "ScriptedAI": {
-            "script": "data/scripts/hive/hatchling.basic"
+            "script": "data/scripts/hive/hatchling.basic",
+            "vars": {
+                "hold": 1
+            }
         },
         "Hearing": {
             "sensitivity": 1.0
@@ -274,7 +363,8 @@
         "Emote": {},
         "Skills": {
             "Skills": [
-                "vacuum_resist"
+                "vacuum_resist",
+                "radiation_resist"
             ]
         },
         "Solid": {},
@@ -304,7 +394,7 @@
         "Description": {
             "Name": "Wild Spitter",
             "Faction": "hive",
-            "Species": "troid"
+            "Species": "hive"
         },
         "Health": {
             "MaxHealth": 18
@@ -314,7 +404,10 @@
             "Ticks": 1
         },
         "ScriptedAI": {
-            "script": "data/scripts/hive/stage2.basic"
+            "script": "data/scripts/hive/stage2.basic",
+            "vars": {
+                "hold": 1
+            }
         },
         "Hearing": {
             "sensitivity": 1.0
@@ -322,7 +415,8 @@
         "Emote": {},
         "Skills": {
             "Skills": [
-                "vacuum_resist"
+                "vacuum_resist",
+                "radiation_resist"
             ]
         },
         "Solid": {},
@@ -357,7 +451,7 @@
         "Description": {
             "Name": "Wild Lobber",
             "Faction": "hive",
-            "Species": "troid",
+            "Species": "hive",
             "Classification": "adult"
         },
         "Health": {
@@ -368,7 +462,10 @@
             "Ticks": 1
         },
         "ScriptedAI": {
-            "script": "data/scripts/hive/stage3.basic"
+            "script": "data/scripts/hive/stage3.basic",
+            "vars": {
+                "hold": 1
+            }
         },
         "Hearing": {
             "sensitivity": 1.0
@@ -376,7 +473,8 @@
         "Emote": {},
         "Skills": {
             "Skills": [
-                "vacuum_resist"
+                "vacuum_resist",
+                "radiation_resist"
             ]
         },
         "Solid": {},
@@ -386,6 +484,62 @@
             "Dex": 14,
             "AC": 10,
             "BasicAttackDice": "1d4"
+        },
+        "Kin": {
+            "Morph": "crawler"
+        },
+        "Inventory": {
+            "StartingInventory": [
+                "lob_gland"
+            ]
+        }
+    },
+    "troid_mother": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": true,
+            "Resource": "hive_units",
+            "SpriteX": 448,
+            "SpriteY": 0,
+            "SpriteWidth": 32,
+            "SpriteHeight": 48
+        },
+        "Description": {
+            "Name": "Wild Mother Plant",
+            "Faction": "hive",
+            "Species": "hive",
+            "Classification": "mother plant",
+            "LongDescription": "DRAFT. A wild Mother Plant, rooted in its own lichen. It buds Crawlers that root beside it as Spitters and Lobbers. Kill it and no more will come."
+        },
+        "Health": {
+            "MaxHealth": 90
+        },
+        "Initiative": {
+            "DefaultValue": 14,
+            "Ticks": 1
+        },
+        "ScriptedAI": {
+            "script": "data/scripts/hive/wild_mother.basic"
+        },
+        "Hearing": {
+            "sensitivity": 1.0
+        },
+        "Emote": {},
+        "Skills": {
+            "Skills": [
+                "vacuum_resist",
+                "radiation_resist"
+            ]
+        },
+        "Solid": {},
+        "Stats": {
+            "Str": 12,
+            "Int": 4,
+            "Dex": 10,
+            "AC": 11,
+            "BasicAttackDice": "1d8"
         },
         "Kin": {
             "Morph": "crawler"
@@ -448,11 +602,11 @@
             "SpriteHeight": 48
         },
         "Description": {
-            "Name": "Xeno",
+            "Name": "Hive Plant",
             "Faction": "hive",
-            "Species": "xeno",
-            "Classification": "brood",
-            "LongDescription": "DRAFT. One of a brood's working adults."
+            "Species": "hive",
+            "Classification": "body",
+            "LongDescription": "DRAFT. One of a hive's working plants."
         },
         "Health": {
             "MaxHealth": 14
@@ -505,11 +659,11 @@
             "SpriteHeight": 48
         },
         "Description": {
-            "Name": "Troid",
+            "Name": "Hive Plant",
             "Faction": "hive",
-            "Species": "troid",
-            "Classification": "brood",
-            "LongDescription": "DRAFT. One of a brood's working adults."
+            "Species": "hive",
+            "Classification": "body",
+            "LongDescription": "DRAFT. One of a hive's working plants."
         },
         "Health": {
             "MaxHealth": 14
@@ -703,7 +857,7 @@
             "SpriteY": 0
         },
         "Description": {
-            "Name": "Xeno Node",
+            "Name": "Hive Node",
             "Faction": "hive",
             "Species": "node",
             "Classification": "structure",
@@ -823,5 +977,41 @@
         "Kin": {
             "Morph": "structure"
         }
+    },
+    "dry_stems": {
+        "Appearance": {
+            "R": 150,
+            "G": 150,
+            "B": 145,
+            "Resource": "flora",
+            "SpriteX": 32,
+            "SpriteY": 32
+        },
+        "Description": {
+            "Name": "Dry Stems",
+            "Faction": "",
+            "Species": "dead growth",
+            "Classification": "remains",
+            "LongDescription": "DRAFT. Grey, brittle stems where a hive once grew. They snap at a touch."
+        },
+        "Inanimate": {}
+    },
+    "dead_pod": {
+        "Appearance": {
+            "R": 140,
+            "G": 140,
+            "B": 132,
+            "Resource": "hive_eggs",
+            "SpriteX": 64,
+            "SpriteY": 0
+        },
+        "Description": {
+            "Name": "Dead Pod",
+            "Faction": "",
+            "Species": "dead growth",
+            "Classification": "remains",
+            "LongDescription": "DRAFT. A split seed pod gone grey and papery. Whatever grew in it is long gone."
+        },
+        "Inanimate": {}
     }
 }

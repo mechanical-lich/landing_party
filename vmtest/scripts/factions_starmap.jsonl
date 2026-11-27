@@ -5,8 +5,8 @@
 # row is an "Unidentified system — fuel 207"). Jump there (debug travel: 207
 # is beyond the starting 200 fuel; the jump takes the star date to 69): from
 # orbit the presence is revealed, the Star Map (Locate) badges it under its
-# morph's name (XENO GREAT NEST by then, the hive's identity is hidden) and
-# its arrival reaches Legends as a xeno egg.
+# own name (HIVE OVERGROWTH by then: the faction's tag and its top stage) and
+# its arrival reaches Legends as a hive seed.
 {"op":"wait","ticks":10}
 {"op":"click","target":"title:new"}
 {"op":"click","target":"title:name"}
@@ -38,5 +38,5 @@
 {"op":"screenshot","name":"badged"}
 {"op":"click","target":"tab:legends"}
 {"op":"assert","path":"dash_tab","eq":"legends"}
-{"op":"assert","path":"legends_text","contains":"a xeno egg came down on Ashen Basin"}
+{"op":"assert","path":"legends_text","contains":"a hive seed came down on Ashen Basin"}
 {"op":"screenshot","name":"legends"}

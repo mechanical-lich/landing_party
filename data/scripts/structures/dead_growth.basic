@@ -1,0 +1,50 @@
+# dead_growth — what a dead hive leaves (the hive doctrine's level.husk):
+# a disc of grey ground where its lichen died (regolith: the nearest grey
+# floor there is), dry stems standing in it, and its split pods in the
+# middle. DRAFT room name.
+#
+# Params: pod (the dead pod's blueprint, default dead_pod: the split pod
+# gone grey), eggs (count, default 5), stems (count, default 10). The
+# husk's old "egg" param is ignored.
+# Footprint 9x9 to 15x15.
+function generate(x, y, w, h)
+    mirror(x, y, w, h, rnd_int(2), rnd_int(2))
+    cx = x + int(w / 2)
+    cy = y + int(h / 2)
+    sz = get_surface_z(cx, cy)
+    if sz < 0 then
+        return
+    endif
+    r = int(w / 2) - 1
+    if int(h / 2) - 1 < r then
+        r = int(h / 2) - 1
+    endif
+    # The dead lichen: grey ground over the disc.
+    carve_circle(cx, cy, sz, r, "regolith")
+    name_room(cx - r, cy - r, sz, r * 2 + 1, r * 2 + 1, "Dead Growth")
+    pod = get_param("pod")
+    if pod = "" then
+        pod = "dead_pod"
+    endif
+    n = get_param("eggs")
+    if n = "" then
+        n = 5
+    endif
+    for k = 0 to n - 1
+        ex = cx - 1 + k - int(k / 3) * 3
+        ey = cy - 1 + int(k / 3) * 2
+        spawn_entity(pod, ex, ey, sz)
+    next k
+    m = get_param("stems")
+    if m = "" then
+        m = 10
+    endif
+    for k = 1 to m
+        sx = cx + rnd_int(r * 2 + 1) - r
+        sy = cy + rnd_int(r * 2 + 1) - r
+        if dist(cx, cy, sx, sy) >= 2 and dist(cx, cy, sx, sy) <= r then
+            spawn_entity("dry_stems", sx, sy, sz)
+        endif
+    next k
+    spawn_lore_datapad(cx, cy + 2, sz)
+endfunction

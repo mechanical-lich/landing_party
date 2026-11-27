@@ -418,6 +418,32 @@ no one to negotiate with; a body is a tool built to a task (worker,
 technician, soldier, heavy), which is the same indifference that ruined
 them; and "grey" stays the humans' word because the greys have none.
 
+## The hive after its rework (owner, 2026-11-27)
+
+The hive was rebuilt round new plant sprites (hive_rework_plan.md): Viners,
+Slashers, Hive Guards, Scythes, Crawlers, Spitters, Lobbers and Mother
+Plants; lichen in place of resin; seeds in place of eggs.
+
+**Owner:** it is now less about finding out that different but similar
+species are the same hive. They are a literally aggressive weed that
+spreads from planet to planet by launching its seeds.
+
+What that changes in the sheet above:
+
+- **Nature:** an invasive plant. Still one organism in many bodies, still
+  consuming a world's life, still never negotiating.
+- **How it continues:** a Mother Plant where a seed landed; Crawlers that
+  mature in pods; seeds launched at other worlds.
+- **What it makes:** lichen.
+- **The hidden identity is no longer the point.** There are no longer two
+  look-alike species to connect, so there is nothing to reveal. What it is
+  can be plain from the first sighting.
+- **What it does not know** and **where it is from** still stand: each
+  hive's origin is generated with its starting site (an experiment, a
+  smuggled seedling, a crashed ship's specimen, a stowaway spore).
+- **What stays unknown to a new arrival** is not what it is but how far it
+  has got: which worlds it holds, and where the next seed is going.
+
 ## Where this sheet disagrees with the game or with itself
 
 1. **"Every faction comes from outside the galaxy" against the history

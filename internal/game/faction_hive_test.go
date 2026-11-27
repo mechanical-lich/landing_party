@@ -72,7 +72,7 @@ func TestSettledEggGrowsAWorker(t *testing.T) {
 	if sc := h.GetComponent(components.ScriptedAI).(*components.ScriptedAIComponent); sc.Script != nurseryScript || !h.HasComponent(rlcomponents.AIMemory) {
 		t.Errorf("settled hatchling runs %s", sc.Script)
 	}
-	if n := h.GetComponent(rlcomponents.Description).(*rlcomponents.DescriptionComponent).Name; n != "Xeno Guard Hatchling" {
+	if n := h.GetComponent(rlcomponents.Description).(*rlcomponents.DescriptionComponent).Name; n != "Hive Guard Sprout" {
 		t.Errorf("hatchling named %q", n)
 	}
 	a := factory.SpawnKin(h, "stage2", 3, 3, 1)
@@ -91,8 +91,8 @@ func TestSettledEggGrowsAWorker(t *testing.T) {
 	if wc.Role != "guard" || len(wc.AllowedTasks) != 1 || hp.MaxHealth != w.Health || ap.SpriteX != hiveSpriteX(t, "xeno_crew")+d.Types["hive_guard"].SpriteDX || k.Type != "hive_guard" || k.Presence != "fp1" {
 		t.Errorf("adult: role %s tasks %v hp %d sprite %d kin %+v", wc.Role, wc.AllowedTasks, hp.MaxHealth, ap.SpriteX, k)
 	}
-	if n := a.GetComponent(rlcomponents.Description).(*rlcomponents.DescriptionComponent).Name; n != "Xeno Guard" {
-		t.Errorf("adult named %q (hidden identity: the morph's seen name)", n)
+	if n := a.GetComponent(rlcomponents.Description).(*rlcomponents.DescriptionComponent).Name; n != "Hive Guard" {
+		t.Errorf("adult named %q, want its type's name", n)
 	}
 
 	wild, _ := factory.Create("xeno_egg", 5, 5, 1)
@@ -212,9 +212,8 @@ func TestHiveUpgrades(t *testing.T) {
 	}
 }
 
-// The Factions tab's hive row lists units by type: every type by its name in
-// an observer run; in a normal campaign only the site's morph's, by the names
-// they are seen by (hidden identity).
+// The Factions tab's hive row lists units by type, by name, in a normal
+// campaign as in an observer run.
 func TestHiveUnitsLine(t *testing.T) {
 	d := campaign.LoadFactionData().Doctrine("hive")
 	p := &campaign.FactionPresence{Units: map[string]int{"viner": 5, "hive_guard": 2, "scythe": 3, "crawler": 1}, Larvae: 2}
@@ -222,7 +221,7 @@ func TestHiveUnitsLine(t *testing.T) {
 	prev := observerRunActive
 	t.Cleanup(func() { observerRunActive = prev })
 	observerRunActive = false
-	if got := unitsLine(d, p, xeno); got != "Crawler 1, Xeno Guard 2, Scythe 3, Viner 5" {
+	if got := unitsLine(d, p, xeno); got != "1 crawler, 2 hive guard, 3 scythe, 5 viner, 2 larvae" {
 		t.Errorf("normal campaign: %q", got)
 	}
 	observerRunActive = true

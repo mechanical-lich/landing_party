@@ -292,8 +292,8 @@
         "order": 1
     },
     "hive_node": {
-        "name": "Xeno Node",
-        "_name": "DRAFT: the owner's Hive Node; seen as a Xeno Node (hidden identity: never \"hive\").",
+        "name": "Hive Node",
+        "_name": "DRAFT: the owner's Hive Node.",
         "type": "hive_node",
         "description": "DRAFT. A knot of roots that lets the Mother Plant raise ten more. Grown on lichen.",
         "build_time": 30,

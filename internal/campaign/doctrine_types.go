@@ -21,11 +21,11 @@ import (
 type DoctrineType struct {
 	Morph    string `json:"morph"`
 	SpriteDX int    `json:"sprite_dx"`
-	// Name is what the type is called once its morph link is known (phase
-	// B+); SeenName before (the morph with its colour: "Red Xeno"). The
-	// simulation reads neither.
-	Name     string `json:"name"`
-	SeenName string `json:"seen_name"`
+	// Name is what the type is called ("Hive Guard"): the hive's bodies
+	// carry it, a race run's own bodies of any doctrine too. The
+	// simulation never reads it.
+	Name string `json:"name"`
+
 	// Unlock is the research entry that unlocks the type ("" known from the
 	// start).
 	Unlock string `json:"unlock,omitempty"`

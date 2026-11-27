@@ -1696,12 +1696,20 @@
       "origin": true,
       "evidence": [
         {
-          "kind": "lore_datapad",
+          "kind": "stamp",
           "count": 1,
+          "params": {
+            "script": "dead_growth",
+            "w": 13,
+            "h": 13,
+            "occupants": "none"
+          },
           "at": "origin"
         }
       ],
-      "text": "{date}: a hive spread across {site} and ate everything that lived there."
+      "_evidence": "What the hive left when it died back: grey ground, dry stems and split pods, with the datapad (data/scripts/structures/dead_growth.basic).",
+      "text": "{date}: a hive took root on {site} and grew over everything that lived there.",
+      "_text": "DRAFT: the hive is an invasive plant (2026-11-27)."
     },
     {
       "id": "ice_age",
@@ -3119,8 +3127,9 @@
           "at": "origin"
         }
       ],
-      "text": "{date}: a meteor fell on {site} carrying xeno spores.",
-      "omen": "A recent impact carried xeno spores."
+      "text": "{date}: a meteor fell on {site} with hive seeds in its cracks.",
+      "omen": "A recent impact carried hive seeds.",
+      "_text": "DRAFT: text and omen."
     },
     {
       "id": "infested_colonists",
@@ -3188,8 +3197,9 @@
           "at": "origin"
         }
       ],
-      "text": "{date}{during_war}: the {civ} seeded {site} with xenos to deny it to the {enemy}.",
-      "omen": "Xenos were seeded here on purpose.",
+      "text": "{date}{during_war}: the {civ} sowed {site} with hive seed to deny it to the {enemy}.",
+      "omen": "The hive was sown here on purpose.",
+      "_text": "DRAFT: text and omen.",
       "requires": {
         "tech_min": "spacefaring"
       }
@@ -3226,8 +3236,9 @@
           "at": "origin"
         }
       ],
-      "text": "{date}: the eggs in the hold of the old {civ} wreck on {site} hatched.",
-      "omen": "Eggs in an old wreck have hatched."
+      "text": "{date}: the seeds in the hold of the old {civ} wreck on {site} sprouted.",
+      "omen": "Seeds in an old wreck have sprouted.",
+      "_text": "DRAFT: text and omen. The id wreck_eggs_hatch stays (saves and scripts name it)."
     },
     {
       "id": "impact_colony",
@@ -3259,8 +3270,9 @@
           "at": "origin"
         }
       ],
-      "text": "{date}: troids crawled out of the old impact craters on {site}.",
-      "omen": "Troids crawl from the craters."
+      "text": "{date}: a hive took root in the old impact craters on {site}.",
+      "omen": "Something has rooted in the craters.",
+      "_text": "DRAFT: text and omen."
     },
     {
       "id": "swarm_landing",
@@ -3636,12 +3648,13 @@
           "at": "origin"
         }
       ],
-      "text": "{date}: something laid its eggs in the shelter of the {civ} wreck on {site}. They have not hatched yet.",
-      "omen": "Something has nested here. The eggs have not hatched.",
+      "text": "{date}: seed pods took root in the shelter of the {civ} wreck on {site}. They have not opened yet.",
+      "omen": "Seed pods have rooted here. They have not opened.",
+      "_text": "DRAFT: text, omen and place. The id dormant_nest stays.",
       "flags": {
         "hazard": "dormant_nest"
       },
-      "place": "the nest"
+      "place": "the pods"
     },
     {
       "id": "troid_clutch",
@@ -3676,12 +3689,13 @@
           "at": "origin"
         }
       ],
-      "text": "{date}: troids laid a clutch in the old impact crater on {site}.",
-      "omen": "A troid clutch sits in an old crater.",
+      "text": "{date}: blue seed pods took root in the old impact crater on {site}.",
+      "omen": "Blue seed pods sit in an old crater.",
+      "_text": "DRAFT: text, omen and place. The id troid_clutch stays.",
       "flags": {
         "hazard": "troid_clutch"
       },
-      "place": "the clutch"
+      "place": "the crater pods"
     },
     {
       "id": "hostile_fauna",
@@ -4264,7 +4278,8 @@
         "faction",
         "singular"
       ],
-      "text": "{date}: a {singular} egg came down on {site}. Something has begun to grow there."
+      "text": "{date}: a {singular} seed came down on {site}. Something has begun to grow there.",
+      "_text": "DRAFT."
     },
     {
       "id": "faction_grew",
@@ -4283,7 +4298,8 @@
         "faction",
         "singular"
       ],
-      "text": "{date}: the {faction} on {site} fired an egg into space."
+      "text": "{date}: the {faction} on {site} flung a seed into space.",
+      "_text": "DRAFT."
     },
     {
       "id": "faction_wiped",
@@ -4292,7 +4308,8 @@
         "faction",
         "singular"
       ],
-      "text": "{date}: the {faction} on {site} were wiped out."
+      "text": "{date}: {site} was cleared of the {faction}.",
+      "_text": "DRAFT: reads for a plural name (the Greys) and a singular one (the Hive)."
     },
     {
       "id": "faction_exhausted",
@@ -4301,7 +4318,8 @@
         "faction",
         "singular"
       ],
-      "text": "{date}: the {faction} on {site} withered and died, leaving an empty husk."
+      "text": "{date}: the {faction} on {site} withered and died, leaving dry stems and split pods.",
+      "_text": "DRAFT."
     },
     {
       "id": "faction_landed",

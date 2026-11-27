@@ -198,8 +198,8 @@ of the origin.
 | `blight_patch` | own origin | crystal grove r 3, radiation peak 60 | yes |
 | `worm_sign` | own origin | 1–2 worms in caves within 40 | yes |
 | `scout_accident` | own origin | plays `crashed_ufo` with a dead crew | yes |
-| `dormant_nest` | `ancient_wreck` | 2–3 xeno eggs | no |
-| `troid_clutch` | `impact`, `impact_cataclysm` | 2–3 troid eggs | no |
+| `dormant_nest` | `ancient_wreck` | 2–3 wild seed pods (`xeno_egg`) | no |
+| `troid_clutch` | `impact`, `impact_cataclysm` | 2–3 wild blue pods (`troid_egg`) | no |
 | `hostile_fauna` | own origin (native life) | 2 yetis | no |
 | `mutant_band` | ruins of a collapse, claim, station or seat, else own | 2–3 mutant grunts, a scout | no |
 | `restless_graves` | a collapse, crash, war or impact (needs `graves`) | 2–4 zombies | no |
@@ -300,8 +300,9 @@ always did (frozen copies compared tile for tile).
 | `circle_tower` | stacked round chambers | `purpose` (`observatory` adds a desk), `height` | 21×21–29×29 |
 | `circle_ruined_tower` | wrapper: `circle_tower` at damage 2 | | 21×21–25×25 |
 | `underground_dungeon` | unchanged | `depth` | 25×21 |
-| `nest` | resin chamber of eggs (husks when empty) | `egg`, `eggs` | 9×9–15×15 |
-| `hive_nest`, `hive_core` | a faction presence's stage stamps ([factions.md](factions.md)): one resin chamber; a wide one with two ways in and a "Nest Heart" (DRAFT; hidden identity: never "Hive") for the launcher. Terrain only (an exhausted presence's husk is the `nest` above, empty) | | 11×11–17×17, 17×17–25×25 |
+| `nest` | an old chamber of eggs (no longer stamped by any data; kept for old content) | `egg`, `eggs` | 9×9–15×15 |
+| `hive_nest`, `hive_core` | a faction presence's stage stamps ([factions.md](factions.md)): one lichen chamber; a wide one with two ways in (DRAFT room names) for the launcher. Terrain only | | 11×11–17×17, 17×17–25×25 |
+| `dead_growth` | what a dead hive leaves: grey ground, dry stems, dead pods, a datapad (an exhausted presence's husk; `hive_consumption`'s evidence) | `pod`, `eggs`, `stems` | 9×9–15×15 |
 | `cave_in` | collapsed chamber, cache to dig out | `tech` | 9×7–17×13 |
 | `defence_post` | broken wall round sentry turrets | `tech`, `turrets`, `occupants: dormant` | 9×9–15×15 |
 | `hull_breach` | a station section open to space, stores at its heart | | 9×7–15×11 |

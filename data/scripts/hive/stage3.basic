@@ -1,3 +1,9 @@
+# A wild fighter's last stage (the Hive Guard of the roaming xeno line,
+# the Lobber of the holding troid line, var hold = 1). It lays nothing
+# (only a wild Mother Plant spawns: internal/game/wild_patch.go). A roaming
+# one comes for the landing once it has lived raid_after turns (var,
+# default 900: some 11,000 ticks, three minutes at normal speed, so a fresh
+# landing party has its first minutes).
 function on_turn()
     turns = get_var("turns") + 0
     turns = turns + 1
@@ -6,46 +12,117 @@ function on_turn()
     sx = get_self_x()
     sy = get_self_y()
     sz = get_self_z()
-
-    # Lay an egg every 50 turns using a cooldown var
-    cooldown = get_var("egg_cooldown") + 0
-    if cooldown > 0 then
-        set_var("egg_cooldown", cooldown - 1)
-    else
-        found = find_open_tile(sz)
-        if found = 1 then
-            ex = get_open_x()
-            ey = get_open_y()
-            # Only lay nearby — within 6 tiles
-            if dist(sx, sy, ex, ey) <= 6 then
-                spawn_kin("egg", ex, ey, sz)
-                set_var("egg_cooldown", 50)
-            endif
-        endif
+    if turns = 1 then
+        set_var("home_x", sx)
+        set_var("home_y", sy)
     endif
 
-    # Always hunt
-    if find_nearest_worker(20) = 1 then
+    if get_var("hold") + 0 = 1 then
+        hold_ground(sx, sy, sz, 10, 2)
+        return
+    endif
+    raid = get_var("raid_after") + 0
+    if raid <= 0 then
+        raid = 900
+    endif
+    roam(sx, sy, sz, 20, raid, turns)
+endfunction
+
+# A holding fighter (var hold = 1: the troid line's Spitter and Lobber)
+# stays within 2 tiles of where it matured and shoots what comes within
+# reach; it walks for nothing. The player must go in to clear it.
+function hold_ground(sx, sy, sz, reach, leash)
+    hx = get_var("home_x") + 0
+    hy = get_var("home_y") + 0
+    if find_nearest_worker(reach) = 1 then
         nx = get_nearest_x()
         ny = get_nearest_y()
         nz = get_nearest_z()
-        d = dist(sx, sy, nx, ny)
-        if d <= 1.5 then
+        if dist(sx, sy, nx, ny) <= 1.5 then
             attack_at(nx, ny, nz)
-        else
-            # A ranged body (the wild Spitter and Lobber: the hive rework)
-            # shoots from where it stands when it can.
-            shot = 0
-            if has_ranged_weapon() = 1 then
-                shot = ranged_attack_at(nx, ny, nz)
-            endif
-            if shot = 0 then
-                pathfind_step(nx, ny, nz)
+            return
+        endif
+        if has_ranged_weapon() = 1 then
+            if ranged_attack_at(nx, ny, nz) = 1 then
+                return
             endif
         endif
-    else
-        dx = rnd_int(3) - 1
-        dy = rnd_int(3) - 1
-        move_by(dx, dy)
+    endif
+    if dist(sx, sy, hx, hy) > leash then
+        pathfind_step(hx, hy, sz)
+    endif
+endfunction
+
+# A roaming fighter (the xeno line's Scythe and Hive Guard) hunts within
+# reach and otherwise walks to a waypoint within 15 tiles of where it
+# matured. Once it has lived raid_after turns (0: never), one waypoint in
+# three starts a raid: it walks to the colony's landing (the start_x /
+# start_y flags) and comes for the player, then roams from there.
+function roam(sx, sy, sz, reach, raid_after, turns)
+    if find_nearest_worker(reach) = 1 then
+        nx = get_nearest_x()
+        ny = get_nearest_y()
+        nz = get_nearest_z()
+        if dist(sx, sy, nx, ny) <= 1.5 then
+            attack_at(nx, ny, nz)
+            return
+        endif
+        shot = 0
+        if has_ranged_weapon() = 1 then
+            shot = ranged_attack_at(nx, ny, nz)
+        endif
+        if shot = 0 then
+            pathfind_step(nx, ny, nz)
+        endif
+        return
+    endif
+    wx = get_var("way_x") + 0
+    wy = get_var("way_y") + 0
+    left = get_var("way_turns") + 0
+    if left <= 0 or dist(sx, sy, wx, wy) <= 1.5 then
+        hx = get_var("home_x") + 0
+        hy = get_var("home_y") + 0
+        wx = hx + rnd_int(31) - 15
+        wy = hy + rnd_int(31) - 15
+        if raid_after > 0 and turns >= raid_after and rnd_int(3) = 0 then
+            set_var("raid", 1)
+        endif
+        if get_var("raid") + 0 = 1 then
+            # The raid walks to the landing in legs of 20 tiles, so each path
+            # is short; it ends at the landing.
+            fx = get_flag("start_x") + 0
+            fy = get_flag("start_y") + 0
+            d = dist(sx, sy, fx, fy)
+            if d <= 4 then
+                set_var("raid", 0)
+            endif
+            if d > 20 then
+                wx = sx + int((fx - sx) * 20 / d) + rnd_int(11) - 5
+                wy = sy + int((fy - sy) * 20 / d) + rnd_int(11) - 5
+            else
+                wx = fx + rnd_int(7) - 3
+                wy = fy + rnd_int(7) - 3
+            endif
+        endif
+        # The ground there: the surface's height, unless that is more than
+        # two levels off (a cave, a station deck: stay on this one).
+        wz = get_surface_z(wx, wy)
+        if wz < 0 or wz > sz + 2 or wz < sz - 2 then
+            wz = sz
+        endif
+        left = 120
+        set_var("way_x", wx)
+        set_var("way_y", wy)
+        set_var("way_z", wz)
+    endif
+    wz = get_var("way_z") + 0
+    set_var("way_turns", left - 1)
+    if is_tile_solid(wx, wy, wz) = 1 then
+        set_var("way_turns", 0)
+        return
+    endif
+    if pathfind_step(wx, wy, wz) = 0 then
+        set_var("way_turns", 0)
+        move_by(rnd_int(3) - 1, rnd_int(3) - 1)
     endif
 endfunction

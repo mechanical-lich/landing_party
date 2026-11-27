@@ -18,7 +18,7 @@ Welcome to Landing Party. Build a colony. Keep your colonists alive. Try not to 
 - [Dangers, Ruins and Relics](dangers_and_ruins.md) — Calm / Hazard / Threat tags, hazards, old structures, relics
 - [Scenarios](scenarios.md) — the world types a location can use
 - [Factions](factions.md) — the other factions on the map, groups, the New Expedition options, and playing another race
-  - [Xenos](xenos_and_troids.md) — plant nests that fire seeds at other worlds (the second half is a spoiler)
+  - [The Hive](the_hive.md) — an invasive plant that fires its seeds at other worlds
   - [Autonz](autonz.md) — machines that wire a world and signal the next
   - [Greys](greys.md) — saucers, a mothership, and a crew you can play
   - [Rival Colonies](rival_colonies.md) — another expedition like yours

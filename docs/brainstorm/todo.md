@@ -53,8 +53,8 @@ alone and need a play-test or a judgment call.
   ([rival_selection_plan.md](rival_selection_plan.md), built 2026-11-14):
   factions as instances of doctrines with groups, the mirror folded into
   the colony doctrine, and New Expedition's rival boxes (each rival's
-  doctrine or Random, and its group); then B+ (hidden identity: `LoreLinks`, per-morph
-  naming, the types' names). Doc:
+  doctrine or Random, and its group). B+ (hidden identity: `LoreLinks`,
+  per-morph naming, the types' names) is dropped, never built, on the owner's decision, 2026-11-27: "it's now less about finding out that these different but similar species are the same hive. Now they are a literally aggressive weed that spreads from planet to planet by launching their seeds (formerly eggs)." The hive is named openly. Doc:
   [factions.md](../developer/factions.md).
 - Start camps can open onto rock. Seed 2's start (a 7x7 bunker room from a
   scenario setup script) was laid against an outcrop: its airlock (the

@@ -1,7 +1,7 @@
-# A hive egg of either morph (crawler or flier). spawn_kin names the next
-# stage after this egg's own blueprint (xeno_egg -> xeno_hatchling) and passes
-# on its type and the presence it belongs to. A typed egg hatches after its
-# type's hatch_turns (seeded at spawn); a wild one after 20.
+# A hive seed pod (the egg stage; ids xeno_egg, troid_egg). spawn_kin names
+# the next stage after this pod's own blueprint (xeno_egg -> xeno_hatchling)
+# and passes on its type and the presence it belongs to. A typed pod opens
+# after its type's hatch_turns (seeded at spawn); a wild one after 20.
 function on_turn()
     turns = get_var("turns") + 0
     turns = turns + 1
@@ -13,7 +13,8 @@ function on_turn()
     endif
 
     if turns >= hatch then
-        add_message(get_self_name() + " was heard hatching!")
+        # DRAFT message.
+        add_message(get_self_name() + " split open.")
         x = get_self_x()
         y = get_self_y()
         z = get_self_z()

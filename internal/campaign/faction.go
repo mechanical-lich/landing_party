@@ -287,13 +287,14 @@ type FactionData struct {
 // Doctrine is one faction's data: how it grows, spreads and stages up.
 type Doctrine struct {
 	Name     string `json:"name"`     // "Hive"
-	Singular string `json:"singular"` // "hive"; player-facing text names the morph (MorphAt)
+	Singular string `json:"singular"` // "hive"; player-facing text reads it through MorphAt
 	Seedable bool   `json:"seedable"` // drawn by New Expedition seeding
 	// SeedPopulation is a seeded presence's starting size.
 	SeedPopulation int `json:"seed_population"`
-	// Morphs are the body plans players meet ("crawler", "flier"), with the
-	// names player-facing text uses while the faction's shared identity is
-	// hidden (always, in Phase A). MorphByScenario picks a site's morph from
+	// Morphs are the body plans ("crawler"): the prefix of a morph's
+	// life-stage blueprints and, where a doctrine sets them, the names
+	// player-facing text uses for it ("Greys"; a morph with no names reads
+	// as the doctrine: the hive). MorphByScenario picks a site's morph from
 	// its scenario id, else DefaultMorph (see MorphAt).
 	Morphs          map[string]*DoctrineMorph `json:"morphs,omitempty"`
 	MorphByScenario map[string]string         `json:"morph_by_scenario,omitempty"`
@@ -471,9 +472,11 @@ type DoctrineLevel struct {
 
 // DoctrineMorph is one body plan's player-facing names.
 type DoctrineMorph struct {
-	Name     string `json:"name"`     // "Xenos"
-	Singular string `json:"singular"` // "xeno", for "a xeno egg"
-	Tag      string `json:"tag"`      // "XENO", the Star Map tag's word
+	// The morph's names, each "" for the doctrine's own (the hive's one
+	// morph names nothing: it is the hive).
+	Name     string `json:"name,omitempty"`     // "Greys"
+	Singular string `json:"singular,omitempty"` // "grey", for "a grey ship"
+	Tag      string `json:"tag,omitempty"`      // "GREY", the Star Map tag's word
 	// Blueprint is the prefix of the morph's life-stage blueprints
 	// ("xeno": xeno_egg, xeno_hatchling, xeno_stage2, xeno_stage3).
 	Blueprint string `json:"blueprint,omitempty"`
@@ -537,13 +540,10 @@ type DoctrineCapacity struct {
 // capacity when that is lower (so a small site still reaches its launcher
 // stage); Launcher when it can fire.
 type DoctrineStage struct {
-	Pop   int     `json:"pop"`
-	Share float64 `json:"share,omitempty"`
-	Name  string  `json:"name"`
-	// SeenName is the stage's player-facing name while the faction's
-	// identity is hidden (the hive's top stage is "hive"); "" is Name.
-	SeenName string `json:"seen_name,omitempty"`
-	Launcher bool   `json:"launcher,omitempty"`
+	Pop      int     `json:"pop"`
+	Share    float64 `json:"share,omitempty"`
+	Name     string  `json:"name"`
+	Launcher bool    `json:"launcher,omitempty"`
 	// Signal marks a stage that can send signals (mobility "signal").
 	Signal bool `json:"signal,omitempty"`
 	// Stamp is the structure script built when a presence of this stage
@@ -696,15 +696,25 @@ func (fd *FactionData) seedable() []string {
 	return out
 }
 
-// MorphAt is the morph players would name at loc: until a later phase
-// records what was seen on the ground and whether the shared identity is
-// known, it follows the site's scenario (morph_by_scenario, else
-// default_morph). A doctrine without morphs names itself.
+// MorphAt is the morph met at loc, with the names player-facing text uses
+// for it: the site's scenario's (morph_by_scenario), else default_morph's.
+// A name the morph does not set, and every name of a doctrine without
+// morphs, is the doctrine's own.
 func (d *Doctrine) MorphAt(loc *Location) DoctrineMorph {
+	out := DoctrineMorph{Name: d.Name, Singular: d.Singular, Tag: strings.ToUpper(d.Name)}
 	if m := d.Morphs[d.MorphKeyAt(loc)]; m != nil {
-		return *m
+		out.Blueprint = m.Blueprint
+		if m.Name != "" {
+			out.Name = m.Name
+		}
+		if m.Singular != "" {
+			out.Singular = m.Singular
+		}
+		if m.Tag != "" {
+			out.Tag = m.Tag
+		}
 	}
-	return DoctrineMorph{Name: d.Name, Singular: d.Singular, Tag: strings.ToUpper(d.Name)}
+	return out
 }
 
 // MorphKeyAt is the key of the morph MorphAt names ("crawler").
@@ -744,27 +754,16 @@ func (d *Doctrine) StageName(i int) string {
 	return ""
 }
 
-// SeenStageName is stage i's player-facing name: its seen_name, else its
-// name. Player-facing text in a normal campaign uses it (hidden identity);
-// an observer run may show StageName.
-func (d *Doctrine) SeenStageName(i int) string {
-	if i >= 0 && i < len(d.Stages) && d.Stages[i].SeenName != "" {
-		return d.Stages[i].SeenName
-	}
-	return d.StageName(i)
-}
-
 // OrbitAlert is the message posted when the ship reaches orbit of loc and
-// sees a presence there. It names the morph only: the stage names ("hive")
-// would name the faction while its identity is hidden.
+// sees a presence there.
 func (d *Doctrine) OrbitAlert(loc *Location) string {
 	return fmt.Sprintf("%s presence detected on %s.", d.MorphAt(loc).Name, loc.Name)
 }
 
-// LaunchAlert is the message posted when a live hive on loc fires an egg
-// while the player is there, named by morph.
+// LaunchAlert is the message posted when a live hive on loc fires a seed
+// while the player is there.
 func (d *Doctrine) LaunchAlert(loc *Location) string {
-	return fmt.Sprintf("Something burst from the %s spire on %s and arced into the sky.", d.MorphAt(loc).Singular, loc.Name)
+	return fmt.Sprintf("The %s's Seed Spire on %s flung a seed into the sky.", d.MorphAt(loc).Singular, loc.Name) // DRAFT
 }
 
 // RaidAlert is the alert when a settlement of this doctrine sends a raid
@@ -776,9 +775,9 @@ func (d *Doctrine) RaidAlert(loc *Location) string {
 		// seen there, {place} the site.
 		return strings.NewReplacer("{name}", d.MorphAt(loc).Name, "{place}", loc.Name).Replace(d.RaidAlertText)
 	}
-	if len(d.Morphs) > 0 {
-		// Hidden identity: a swarm is named by the morph seen there.
-		return fmt.Sprintf("%s are swarming toward your colony on %s.", d.MorphAt(loc).Name, loc.Name)
+	if d.Broods() {
+		// The hive (a doctrine with morphs and life stages).
+		return fmt.Sprintf("The %s on %s is sending its creatures at your colony.", d.MorphAt(loc).Singular, loc.Name) // DRAFT
 	}
 	who := d.Name
 	if d.PlayerName != "" {
@@ -1479,7 +1478,7 @@ func (c *Campaign) landFleet(fd *FactionData, f Fleet) {
 func (c *Campaign) stageUp(loc *Location, p *FactionPresence, d *Doctrine, cap int) {
 	if s := d.stageFor(p.Population, p.Stage, cap); s > p.Stage {
 		p.Stage = s
-		c.recordFaction("faction_grew", loc, p, d, map[string]string{"stage": d.SeenStageName(s)})
+		c.recordFaction("faction_grew", loc, p, d, map[string]string{"stage": d.StageName(s)})
 	}
 }
 
@@ -1611,13 +1610,15 @@ func (l *Location) KnownPresences() []*FactionPresence {
 // presence the player has not seen is recorded unknown and kept on the
 // presence, revealed with it (RevealPresences).
 func (c *Campaign) recordFaction(typ string, loc *Location, p *FactionPresence, d *Doctrine, vars map[string]string) string {
-	// Log lines name the morph, never the faction (hidden identity).
+	// Log lines name the faction as the player meets it (MorphAt: the
+	// greys' "Greys", the hive's "Hive").
 	m := d.MorphAt(loc)
 	v := map[string]string{"faction": m.Name, "singular": m.Singular}
 	if p != nil && p.Faction == PlayerFaction {
-		// A race run's own events name it truly (hidden identity inverted).
+		// A race run's own events name it by its doctrine.
 		v["faction"], v["singular"] = d.Name, d.Singular
 	}
+
 	if p != nil {
 		// A second faction of a doctrine is told apart by its number.
 		v["faction"] += c.FactionSuffix(p.Faction)

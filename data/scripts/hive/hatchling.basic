@@ -1,35 +1,66 @@
+# A wild Crawler (the wild life cycle: a wild Mother Plant spawns it, a
+# wild pod hatches it). It grows into stage 2 after 30 turns. A Crawler of
+# a holding line (var hold = 1: the troid line, rooted and ranged) stays
+# within 3 tiles of where it sprouted and fights only what comes to it; one
+# of a roaming line hunts within 12 and wanders.
 function on_turn()
     turns = get_var("turns") + 0
     turns = turns + 1
     set_var("turns", turns)
 
-    # Grow into stage 2 after 30 turns
+    sx = get_self_x()
+    sy = get_self_y()
+    sz = get_self_z()
+    if turns = 1 then
+        set_var("home_x", sx)
+        set_var("home_y", sy)
+    endif
+
     if turns >= 30 then
-        x = get_self_x()
-        y = get_self_y()
-        z = get_self_z()
-        spawn_kin("stage2", x, y, z)
+        spawn_kin("stage2", sx, sy, sz)
         despawn_self()
         return
     endif
 
-    sx = get_self_x()
-    sy = get_self_y()
-    sz = get_self_z()
+    if get_var("hold") + 0 = 1 then
+        hold_ground(sx, sy, sz, 3, 3)
+        return
+    endif
 
     if find_nearest_worker(12) = 1 then
         nx = get_nearest_x()
         ny = get_nearest_y()
         nz = get_nearest_z()
-        d = dist(sx, sy, nx, ny)
-        if d <= 1.5 then
+        if dist(sx, sy, nx, ny) <= 1.5 then
             attack_at(nx, ny, nz)
         else
             pathfind_step(nx, ny, nz)
         endif
     else
-        dx = rnd_int(3) - 1
-        dy = rnd_int(3) - 1
-        move_by(dx, dy)
+        move_by(rnd_int(3) - 1, rnd_int(3) - 1)
+    endif
+endfunction
+
+# Hold within leash of home: hit what is adjacent, shoot what is within
+# reach, step back home when pushed off it, else stand.
+function hold_ground(sx, sy, sz, reach, leash)
+    hx = get_var("home_x") + 0
+    hy = get_var("home_y") + 0
+    if find_nearest_worker(reach) = 1 then
+        nx = get_nearest_x()
+        ny = get_nearest_y()
+        nz = get_nearest_z()
+        if dist(sx, sy, nx, ny) <= 1.5 then
+            attack_at(nx, ny, nz)
+            return
+        endif
+        if has_ranged_weapon() = 1 then
+            if ranged_attack_at(nx, ny, nz) = 1 then
+                return
+            endif
+        endif
+    endif
+    if dist(sx, sy, hx, hy) > leash then
+        pathfind_step(hx, hy, sz)
     endif
 endfunction

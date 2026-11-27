@@ -46,6 +46,7 @@ func (s *MainState) stepWorld() {
 	}
 	s.stepDirector()
 	s.stepFactionDirectors()
+	s.stepWildPatches()
 	s.linkPlayerPockets()
 	s.stepHull()
 	s.collectDatapads()
@@ -90,6 +91,7 @@ func (s *MainState) stepBackground() {
 	}
 	s.stepDirector()
 	s.stepFactionDirectors()
+	s.stepWildPatches()
 	s.linkPlayerPockets()
 	s.stepHull()
 	s.advanceClock()

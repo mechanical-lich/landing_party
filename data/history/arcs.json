@@ -896,7 +896,7 @@
     },
     {
       "id": "hive_world",
-      "note": "Consumed by a hive.",
+      "note": "Overgrown by a hive.",
       "stages": [
         {
           "pick": [
@@ -938,7 +938,8 @@
         "life": "alien",
         "status": "fallen"
       },
-      "summary": "A hive consumed this world. Whatever lived here is gone."
+      "summary": "A hive grew over this world. Whatever lived here is buried under it.",
+      "_summary": "DRAFT: the hive is an invasive plant (2026-11-27)."
     },
     {
       "id": "drowned_civilization",

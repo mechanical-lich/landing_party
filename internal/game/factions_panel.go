@@ -74,8 +74,10 @@ type factionBlock struct {
 	fleets    []factionRow
 }
 
-// factionKey is how presences group: by faction in an observer run, by the
-// morph the player would name it by otherwise (hidden identity).
+// factionKey is how presences group: by faction, named by its own name in
+// an observer run (a second hive's "the Ash Thicket"), else by the name the
+// player meets it by and its ordinal ("Hive 2").
+
 func factionKey(c *campaign.Campaign, d *campaign.Doctrine, p *campaign.FactionPresence, loc *campaign.Location) (key, name string) {
 	if p.Faction == campaign.ExpeditionFaction {
 		return p.Faction, "Expedition"
@@ -130,7 +132,7 @@ func (p *factionsPanel) rebuild() {
 			if !c.IsSeen(loc) {
 				where, at = unseenWorld, ""
 			}
-			text := fmt.Sprintf("  %s  ·  %s  ·  pop %d", where, stageWordFor(d, pr), pr.Population)
+			text := fmt.Sprintf("  %s  ·  %s  ·  pop %d", where, d.StageName(pr.Stage), pr.Population)
 			if pr.Dormant {
 				text = fmt.Sprintf("  %s  ·  signal, wakes day %d", where, int(pr.WakeDay))
 			} else if pr.Conversion > 0 && d.Broods() {
@@ -311,10 +313,8 @@ func (p *factionsPanel) Draw(screen *ebiten.Image) {
 	}
 }
 
-// unitsLine is a typed presence's bodies by type for its Factions tab row:
-// an observer run names every type (drones, warriors); a normal campaign
-// only the site's morph's types, by the names they are seen by ("Red Xeno"),
-// so the row never shows the other morph (hidden identity). "" for none.
+// unitsLine is a typed presence's bodies by type for its Factions tab row
+// ("3 crawler, 2 hive guard"). "" for none.
 func unitsLine(d *campaign.Doctrine, p *campaign.FactionPresence, loc *campaign.Location) string {
 	if d.Builds() {
 		return autonzUnitsLine(d, p)
@@ -322,21 +322,15 @@ func unitsLine(d *campaign.Doctrine, p *campaign.FactionPresence, loc *campaign.
 	if !d.Broods() || len(p.Units) == 0 {
 		return ""
 	}
-	site := d.MorphKeyAt(loc)
-	known := observerRun() || p.Faction == campaign.PlayerFaction // a race knows its own
 	var parts []string
 	for _, k := range d.TypeKeys() {
 		n, t := p.Units[k], d.Types[k]
 		if n <= 0 {
 			continue
 		}
-		if known {
-			parts = append(parts, fmt.Sprintf("%d %s", n, strings.ToLower(t.Name)))
-		} else if t.Morph == site {
-			parts = append(parts, fmt.Sprintf("%s %d", t.SeenName, n))
-		}
+		parts = append(parts, fmt.Sprintf("%d %s", n, strings.ToLower(t.Name)))
 	}
-	if known && p.Larvae > 0 {
+	if p.Larvae > 0 {
 		parts = append(parts, fmt.Sprintf("%d larvae", p.Larvae))
 	}
 	return strings.Join(parts, ", ")

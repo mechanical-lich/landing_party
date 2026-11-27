@@ -17,5 +17,6 @@ function generate(x, y, w, h)
     endif
     carve_round_room(cx, cy, sz, r, "overgrown_stone_wall", "hive_resin")
     clear_middle(cx, cy + r, sz)
-    name_room(cx - r, cy - r, sz, r * 2 + 1, r * 2 + 1, "Nest")
+    # DRAFT room name.
+    name_room(cx - r, cy - r, sz, r * 2 + 1, r * 2 + 1, "Thicket")
 endfunction

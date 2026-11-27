@@ -1369,7 +1369,7 @@ func colorScaleOf(c color.RGBA) ebiten.ColorScale {
 }
 
 // factionListTag is the Destinations row's note for seen presences
-// ("[xeno nest]"), in the morph's name.
+// ("[hive nest]"), in the morph's name.
 func factionListTag(c *campaign.Campaign, loc *campaign.Location) string {
 	fd := campaign.LoadFactionData()
 	tag := ""
@@ -1391,17 +1391,17 @@ func factionListTag(c *campaign.Campaign, loc *campaign.Location) string {
 		}
 		if d := fd.Doctrine(p.Doctrine); d != nil {
 			if p.Dormant {
-				tag += fmt.Sprintf("  [%s signal]", presenceWord(d, loc))
+				tag += fmt.Sprintf("  [%s signal]", d.MorphAt(loc).Singular)
 				continue
 			}
-			tag += fmt.Sprintf("  [%s %s%s]", presenceWord(d, loc), stageWord(d, p.Stage), presenceCount(p.Population))
+			tag += fmt.Sprintf("  [%s %s%s]", d.MorphAt(loc).Singular, d.StageName(p.Stage), presenceCount(p.Population))
 		}
 	}
 	return tag
 }
 
 // fleetMorph is the morph players would name a fleet by: the one at the site
-// that fired it (hidden identity: never the faction's name).
+// that fired it.
 func fleetMorph(c *campaign.Campaign, d *campaign.Doctrine, f *campaign.Fleet) campaign.DoctrineMorph {
 	return d.MorphAt(c.Locations[f.FromID])
 }
@@ -1644,14 +1644,15 @@ func drawFactionTags(screen *ebiten.Image, c *campaign.Campaign, loc *campaign.L
 			continue
 		}
 		col := factionColor(c, p.Faction, d)
-		// The morph's word, never the faction's, while its identity is
-		// hidden (an observer run names both, with the population).
-		label := strings.ToUpper(d.MorphAt(loc).Tag + c.FactionSuffix(p.Faction) + " " + stageWord(d, p.Stage))
+		// The faction's tag and the stage (an observer run with the
+		// population).
+		label := strings.ToUpper(d.MorphAt(loc).Tag + c.FactionSuffix(p.Faction) + " " + d.StageName(p.Stage))
 		if observerRun() {
-			label = strings.ToUpper(presenceWord(d, loc)+" "+stageWord(d, p.Stage)) + presenceCount(p.Population)
+			label = strings.ToUpper(d.MorphAt(loc).Singular+" "+d.StageName(p.Stage)) + presenceCount(p.Population)
 		}
 		if p.Faction == campaign.PlayerFaction {
-			// Hidden identity inverted: the player's own, by its true name.
+			// The player's own.
+
 			label = strings.ToUpper("your "+d.StageName(p.Stage)) + fmt.Sprintf(" %d", p.Population) // DRAFT
 		}
 		if p.Dormant {

@@ -789,6 +789,9 @@ func (s *MainState) generate(md *mapdef.MapDef, activeScenario *scenario.Scenari
 			s.level.Flags["colonist_faction"] = playerPeopleFaction(s.campaign)
 			RunSetupScripts(sc.SetupScripts, s.level, seed)
 		}
+		if x != -1 {
+			placeWildPatch(s.level, activeScenario, x, y, startingZ, seed)
+		}
 	}
 
 	// Spawn colonists after the setup script so any carved rooms are in place.

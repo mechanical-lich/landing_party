@@ -125,20 +125,12 @@ func inspectEntity(c *campaign.Campaign, level *world.Level, e *ecs.Entity) (str
 	add := func(format string, a ...any) { out = append(out, fmt.Sprintf(format, a...)) }
 	section := func(name string) { out = append(out, "", "— "+name+" —") }
 
-	// Who it belongs to. A hidden-identity faction (the hive) is not named
-	// outside an observer run: no blueprint ("hive_..."), faction,
-	// settlement ("hive:<loc>"), owner, layer or presence.
+	// Who it belongs to.
 	faction := ""
 	if e.HasComponent(rlcomponents.Description) {
 		faction = e.GetComponent(rlcomponents.Description).(*rlcomponents.DescriptionComponent).Faction
 	}
-	hidden := hiddenFaction(faction)
-	if k := components.KinOf(e); k != nil {
-		hidden = hidden || hiddenFaction(settlementDoctrineKey(k.Settlement))
-	}
-	if !hidden {
-		add("Blueprint: %s", e.Blueprint)
-	}
+	add("Blueprint: %s", e.Blueprint)
 	if pc, ok := entityPos(e); ok {
 		add("At: %d,%d (z %d)", pc.GetX(), pc.GetY(), pc.GetZ())
 	} else {
@@ -148,15 +140,15 @@ func inspectEntity(c *campaign.Campaign, level *world.Level, e *ecs.Entity) (str
 		add("Dead")
 	}
 
-	if faction != "" && !hidden {
+	if faction != "" {
 		add("Faction: %s", faction)
 	}
-	if e.HasComponent(components.Settlement) && !hidden {
+	if e.HasComponent(components.Settlement) {
 		if n := e.GetComponent(components.Settlement).(*components.SettlementComponent).Name; n != "" {
 			add("Settlement: %s", n)
 		}
 	}
-	if e.HasComponent(components.Storage) && !hidden {
+	if e.HasComponent(components.Storage) {
 		if o := e.GetComponent(components.Storage).(*components.StorageComponent).OwnedBy; o != "" {
 			add("Owner: %s", o)
 		}
@@ -175,12 +167,12 @@ func inspectEntity(c *campaign.Campaign, level *world.Level, e *ecs.Entity) (str
 		if k.Material != "" {
 			add("Made of: %s", k.Material) // DRAFT
 		}
-		if k.Settlement != "" && !e.HasComponent(components.Settlement) && !hidden {
+		if k.Settlement != "" && !e.HasComponent(components.Settlement) {
 			add("Laid by: %s", k.Settlement)
 		}
-		if p := findPresence(c, k.Presence); p != nil && !hidden {
+		if p := findPresence(c, k.Presence); p != nil {
 			add("Presence: %s (%s, stage %d, %d bodies)", p.ID, p.Faction, p.Stage, p.Population)
-		} else if k.Presence != "" && !hidden {
+		} else if k.Presence != "" {
 			add("Presence: %s", k.Presence)
 		}
 		if ups := typeUpgrades(k); len(ups) > 0 {

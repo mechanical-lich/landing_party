@@ -42,5 +42,5 @@
 {"op":"assert","path":"faction.morphs.crawler","gte":1}
 {"op":"debug","cmd":"faction walk"}
 {"op":"wait","ticks":20}
-{"op":"assert","path":"view_room","eq":"Nest Heart"}
+{"op":"assert","path":"view_room","eq":"Mother's Bed"}
 {"op":"screenshot","name":"hive"}

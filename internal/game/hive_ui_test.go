@@ -41,7 +41,7 @@ func TestHiveRunMatureSection(t *testing.T) {
 		t.Errorf("crawler extras %v %+v", lines, acts)
 	}
 	lines, _ = ms.unitExtras(mother)
-	if len(lines) != 1 || !strings.HasPrefix(lines[0], "Brood ") {
+	if len(lines) != 1 || !strings.HasPrefix(lines[0], "Plants ") {
 		t.Errorf("Mother Plant lines %v", lines)
 	}
 	// Choose the viner, then click: off lichen refused, on lichen ordered.

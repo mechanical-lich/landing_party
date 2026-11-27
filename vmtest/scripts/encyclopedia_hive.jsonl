@@ -1,11 +1,11 @@
-{"name":"encyclopedia_hidden","seed":777,"config":{"rivalsByCount":true}}
-# Hidden identity in the Encyclopedia: as factions_hive, a colony lands on
-# Ashen Basin (sys_25, reached by debug travel: the 69-day jump grows the
-# hive) beside a grown hive; the cursor rests on the Brood
-# Heart (catalogued on hover), then the Encyclopedia tab shows its card:
-# no "Faction: hive" line or sentence and no "id:" footer (the Grafting Bed, since the hive rework took the heart).
-# Frames: the bed hovered, its Encyclopedia card (its row clicked by
-# position: the catalogue list has no named rows).
+{"name":"encyclopedia_hive","seed":777,"config":{"rivalsByCount":true}}
+# The hive in the Encyclopedia: as factions_hive, a colony lands on Ashen
+# Basin (sys_25, reached by debug travel: the 69-day jump grows the hive)
+# beside a grown hive; the cursor rests on its Grafting Bed (catalogued on
+# hover), then the Encyclopedia tab shows its card, which names the hive
+# plainly: "Faction: hive" and the "id:" footer (the hidden identity was
+# dropped 2026-11-27). Frames: the bed hovered, its card (its row clicked
+# by position: the catalogue list has no named rows).
 {"op":"wait","ticks":10}
 {"op":"click","target":"title:new"}
 {"op":"click","target":"title:name"}

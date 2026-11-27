@@ -31,8 +31,9 @@ type UnitType struct {
 	// row down), recorded on the Kin component at spawn.
 	SpriteDY int
 	Tier     string
-	// SeenName is the body's name ("Red Xeno"; its egg "Red Xeno Egg").
-	SeenName   string
+	// Name is the body's name ("Hive Guard"; its pod "Hive Guard Pod"),
+	// "" to keep its blueprint's.
+	Name       string
 	HatchTurns int
 	Health     int
 	Str        int
@@ -164,15 +165,16 @@ func ApplyType(e *ecs.Entity, typ, presence string) {
 			a.SpriteX += 2 * config.Global().SpriteSizeW // the stage-3 frame beside the stage-2 one
 		}
 	}
-	if e.HasComponent(rlcomponents.Description) && t.SeenName != "" {
+	if e.HasComponent(rlcomponents.Description) && t.Name != "" {
 		dc := e.GetComponent(rlcomponents.Description).(*rlcomponents.DescriptionComponent)
 		switch stage {
 		case "egg":
-			dc.Name = t.SeenName + " Egg"
+			dc.Name = t.Name + " Pod" // DRAFT
 		case "hatchling":
-			dc.Name = t.SeenName + " Hatchling"
+			dc.Name = t.Name + " Sprout" // DRAFT
 		case "adult":
-			dc.Name = t.SeenName
+			dc.Name = t.Name
+
 		}
 	}
 	addSkills(e, t.BodySkills)

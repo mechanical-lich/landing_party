@@ -1,0 +1,38 @@
+{"name":"wild_thicket","seed":199,"config":{"rivalsByCount":true}}
+# A hive scenario's wild Mother Plant (troid_outbreak, DRAFT "Wild Hive: Thicket";
+# internal/game/wild_patch.go). New expedition (seed 199, tutorial off), a
+# jump to sys_61, one colonist beamed down. Frames: the landing; the plant
+# on its lichen with its first creatures (the colonist put 10 tiles west
+# of it to light it); the patch 2,000 ticks on, its Crawlers grown. The
+# debug verb "wild" logs the plants, the living kin and the cap.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"Wild Thicket"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"199"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":120}
+{"op":"debug","cmd":"see sys_61"}
+{"op":"click","target":"row:locList:sys_61"}
+{"op":"debug","cmd":"travel sys_61"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"campaign.location_id","eq":"sys_61"}
+{"op":"assert","path":"campaign.scenario","eq":"troid_outbreak"}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":5}
+{"op":"click","target":"dash:returnSiteBtn"}
+{"op":"wait_until","path":"state","eq":"site","max_ticks":60}
+{"op":"wait","ticks":20}
+{"op":"screenshot","name":"landing"}
+{"op":"debug","cmd":"wild"}
+{"op":"debug","cmd":"origin walk wild_patch"}
+{"op":"wait","ticks":20}
+{"op":"screenshot","name":"plant"}
+{"op":"wait","ticks":2000}
+{"op":"debug","cmd":"wild"}
+{"op":"debug","cmd":"origin walk wild_patch"}
+{"op":"wait","ticks":5}
+{"op":"screenshot","name":"grown"}

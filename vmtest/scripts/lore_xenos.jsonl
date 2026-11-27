@@ -1,5 +1,6 @@
 {"name":"lore_xenos","seed":13,"config":{"rivalsByCount":true}}
-# A xeno hive growing out of an old wreck's hull.
+# A wild hive rooted by an old wreck's hull (exterminate_xenos: its wild
+# Mother Plant stands nearest the origin; wild_hunters frames the plant).
 # New expedition (seed 13, tutorial off) -> a blind jump straight to sys_23
 # (a desert_planet, fuel 45 from the Wreck Site), whose history ends in
 # wreck_eggs_hatch -> beam one colonist down -> land -> frame the camera on

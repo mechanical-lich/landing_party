@@ -1,14 +1,22 @@
 {
   "id": "exterminate_xenos",
-  "name": "Exterminate Xenos",
-  "description": "A xeno infestation has spread across the region. Hunt down and destroy every xeno and every egg to win.",
+  "name": "Wild Hive: Hunters",
+  "description": "A wild Mother Plant has taken root here. Its Scythes and Hive Guards roam the land and come for your landing. Destroy the Mother Plant and no more will grow.",
+  "_draft": "DRAFT: name, description and the setup script's messages are the owner's to rewrite. The id stays (history events, quests and saves name it).",
   "enabled": true,
   "setup_scripts": [
     "data/scripts/scenarios/xeno_purge_setup.basic"
   ],
   "hostile_max": 200,
-  "threat_blueprints": ["xeno_egg", "xeno_hatchling", "xeno_stage2", "xeno_stage3", "xeno_crew", "troid_crew", "hive_larva", "hive_pod"],
-  "threat_name": "xeno",
+  "threat_blueprints": [
+    "xeno_mother",
+    "xeno_crew",
+    "troid_crew",
+    "hive_larva",
+    "hive_pod"
+  ],
+  "_threat_blueprints": "The objective: the wild Mother Plant, and the bodies of a hive presence that shares the world (one organism with the patch, home_scenarios). The wild creatures it budded are mop-up, not required.",
+  "threat_name": "wild Mother Plant",
   "supported_maps": [
     "earth_like",
     "alien",
@@ -20,6 +28,18 @@
     "ocean_planet"
   ],
   "spawn_rules": {},
+  "_wild_patch": "The wild Mother Plant (internal/game/wild_patch.go): placed after the setup script, nearest the history's origin when there is one, always walkable from the landing and at least min_distance from it (default the hazard keep-out plus the landing reserve's half-size, 50). It spawns a Crawler on its lichen every every_ticks while fewer than cap of its line live; the Crawlers grow into Scythes and then Hive Guards that roam (data/scripts/hive/stage2.basic, stage3.basic). No director: the lichen does not spread.",
+  "wild_patch": {
+    "mother": "xeno_mother",
+    "spawn": "xeno_hatchling",
+    "cap": 8,
+    "every_ticks": 900,
+    "radius": 5,
+    "start": {
+      "xeno_hatchling": 2,
+      "xeno_stage2": 1
+    }
+  },
   "lighting": {
     "mode": "day_night"
   }

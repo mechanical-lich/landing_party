@@ -27,8 +27,9 @@ type Faction struct {
 	// hostile, whatever the doctrines (Campaign.Hostile).
 	Group int `json:"group,omitempty"`
 	// Ordinal is its place among the factions of its doctrine (2, 3...; 0
-	// the first): the word that tells two of a kind apart while a hidden
-	// identity keeps the doctrine's name back ("Xenos 2").
+	// the first): the word that tells two of a kind apart where the
+	// faction is named by its doctrine ("Hive 2").
+
 	Ordinal int `json:"ordinal,omitempty"`
 	// GateKnown: its ships have found where the gate is (gate.go).
 	GateKnown bool `json:"gate_known,omitempty"`

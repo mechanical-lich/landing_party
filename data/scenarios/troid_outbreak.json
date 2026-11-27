@@ -1,14 +1,22 @@
 {
     "id": "troid_outbreak",
-    "name": "Troid Outbreak",
-    "description": "A troid colony has taken root beneath the surface. Eggs are hatching and adults are emerging. Clear them out before the infestation spreads.",
+    "name": "Wild Hive: Thicket",
+    "description": "A wild Mother Plant has taken root here behind a ring of Spitters and Lobbers that never leave it. Go in and destroy the Mother Plant.",
+    "_draft": "DRAFT: name, description and the setup script's messages are the owner's to rewrite. The id stays (history events, quests and saves name it).",
     "enabled": true,
     "setup_scripts": [
         "data/scripts/scenarios/troid_outbreak_setup.basic"
     ],
     "hostile_max": 120,
-    "threat_blueprints": ["troid_egg", "troid_hatchling", "troid_stage2", "troid_stage3", "troid_crew", "xeno_crew", "hive_larva", "hive_pod"],
-    "threat_name": "troid",
+    "threat_blueprints": [
+        "troid_mother",
+        "xeno_crew",
+        "troid_crew",
+        "hive_larva",
+        "hive_pod"
+    ],
+    "_threat_blueprints": "The objective: the wild Mother Plant, and the bodies of a hive presence that shares the world (one organism with the patch, home_scenarios). The wild creatures it budded are mop-up, not required.",
+    "threat_name": "wild Mother Plant",
     "supported_maps": [
         "asteroid",
         "moon",
@@ -16,50 +24,18 @@
         "frozen_planet",
         "ocean_planet"
     ],
-    "spawn_rules": {
-        "troid_egg": {
-            "spawn_rate": 40,
-            "light_min": 0,
-            "tiles": [
-                "rock_floor"
-            ],
-            "max_z_delta": -2
-        },
-        "troid_hatchling": {
-            "spawn_rate": 50,
-            "light_min": 0,
-            "tiles": [
-                "rock_floor",
-                "regolith",
-                "crater_ground",
-                "sand",
-                "ice_floor"
-            ],
-            "max_z_delta": 0
-        },
-        "troid_stage2": {
-            "spawn_rate": 25,
-            "light_min": 0,
-            "tiles": [
-                "rock_floor",
-                "regolith",
-                "crater_ground",
-                "sand",
-                "ice_floor"
-            ],
-            "max_z_delta": 0
-        },
-        "troid_stage3": {
-            "spawn_rate": 10,
-            "light_min": 0,
-            "tiles": [
-                "regolith",
-                "crater_ground",
-                "sand",
-                "ice_floor"
-            ],
-            "min_z_delta": -1,
-            "max_z_delta": 0
+    "spawn_rules": {},
+    "_spawn_rules": "None: only the wild Mother Plant spawns, so killing it ends the line (the old troid spawn rules went with the plant rework).",
+    "_wild_patch": "The wild Mother Plant (internal/game/wild_patch.go): placed after the setup script, nearest the history's origin when there is one, always walkable from the landing and at least min_distance from it (default 50). It spawns a Crawler on its lichen every every_ticks while fewer than cap of its line live; its Crawlers stay by it and grow into Spitters and then Lobbers that hold their ground (var hold on the troid blueprints). No director: the lichen does not spread.",
+    "wild_patch": {
+        "mother": "troid_mother",
+        "spawn": "troid_hatchling",
+        "cap": 8,
+        "every_ticks": 900,
+        "radius": 5,
+        "start": {
+            "troid_hatchling": 2,
+            "troid_stage2": 2
         }
     },
     "lighting": {

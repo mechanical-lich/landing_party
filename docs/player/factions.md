@@ -9,7 +9,7 @@ Each faction has a page of its own:
 
 | Faction | Page | Spreads by | Toward you |
 |---|---|---|---|
-| Xenos | [Xenos](xenos_and_troids.md) | seeds fired from world to world | hostile |
+| The hive | [The Hive](the_hive.md) | seeds fired from world to world | hostile |
 | Autonz | [Autonz](autonz.md) | signals that wake sleeping machines | hostile |
 | Greys | [Greys](greys.md) | saucers and a mothership | hostile |
 | Rival colonies | [Rival Colonies](rival_colonies.md) | a ship like yours | neutral until you land on their world |
@@ -21,9 +21,9 @@ Three of them can also be played: see [Playing another race](#playing-another-ra
 ## How factions live
 
 A faction holds worlds. On each world it holds it has a **presence**: a
-nest, a machine node, a grey camp or a rival colony. A presence grows
+hive, a machine node, a grey camp or a rival colony. A presence grows
 toward what its world can support, researches, and, when it is big enough,
-spreads to another world. The xenos fire seeds, the autonz send signals,
+spreads to another world. The hive fires seeds, the autonz send signals,
 and the greys and rival colonies fly ships.
 
 While you are not on a world, its factions grow there day by day. When you
@@ -42,7 +42,7 @@ have visited them, so your first landing is always clean.
 You only see what your expedition has found. A presence is unseen until:
 
 - your ship is in **orbit** of its world (the game posts an alert such as
-  "Xenos presence detected on Rust Tangle."),
+  "Hive presence detected on Rust Tangle."),
 - a **ship scan** sweeps its world (see [Scanning](star_map.md#scanning-for-new-worlds)), or
 - for seeds and ships in flight, they come within your scanner's range of
   where your ship is.
@@ -53,25 +53,25 @@ Each faction has a colour. A world it holds gets a **badge** beside its icon:
 
 | Badge | Faction |
 |---|---|
-| Diamond, one pip per stage | xenos |
+| Diamond, one pip per stage | the hive |
 | Square chip, one pip per stage; outlined while asleep | autonz |
 | Saucer (a larger saucer with a ring is a mothership) | greys |
 | Dart | rival colony |
 
 The world's info panel adds a **tag** under its Calm / Hazard / Threat tag,
-for example `XENO NEST`, `AUTONZ HUB`, `GREY SCOUT · HOSTILE` or
+for example `HIVE THICKET`, `AUTONZ HUB`, `GREY SCOUT · HOSTILE` or
 `RIVAL COLONY · NEUTRAL`. Things heading for a world show there too:
-`XENO EGG INBOUND · 12 DAYS`, `GREY FREIGHTER INBOUND · 3 DAYS`,
+`HIVE SEED INBOUND · 12 DAYS`, `GREY FREIGHTER INBOUND · 3 DAYS`,
 `AUTONZ SIGNAL · WAKES IN 20 DAYS`. A ship that has left says where it went:
 `GREY SCOUT BOUND FOR EMBER PIT · 4 DAYS`. The Destinations list notes the
-faction in brackets after the world's name: `[xeno nest]`,
+faction in brackets after the world's name: `[hive thicket]`,
 `[autonz hub]`, `[grey mothership]`, `[rival colony]`.
 
-Eggs and ships in flight are drawn at their position with a dashed line to
+Seeds and ships in flight are drawn at their position with a dashed line to
 where they are going.
 
 When there are two factions of the same kind, the second is numbered:
-"Xenos 2".
+"Hive 2".
 
 ### The Factions tab
 
@@ -85,12 +85,12 @@ and when it arrives). Click a world row to select that world on the Star
 Map; click a ship row to select the world it is at or bound for. The tab
 updates once a star-date day.
 
-Xenos appear as one block, named by what you have seen.
+A hive appears as one block, its units listed by type.
 
 ### Legends
 
 What factions do is written into the [Legends](legends.md) chronicle:
-arrivals, nests growing, seeds fired, ships landing and lifting off, signals
+arrivals, hives growing, seeds fired, ships landing and lifting off, signals
 sent and nodes waking, a faction turning hostile, ships boarded and taken,
 presences wiped out. Things that happened where you could not see are
 recorded too, and appear once you find the faction they belong to.
@@ -103,7 +103,7 @@ Most factions are **hostile** from the start. A hostile faction's workers
 are things your colonists will fight, and its fighters will come for you:
 
 - Hostile factions **raid** only once they have found you. Each one has
-  its own way of finding you (xeno scouts, autonz seekers, grey patrols, or
+  its own way of finding you (the hive's Scythes, autonz seekers, grey patrols, or
   simply the rival colony seeing you land), and a raid is sent only when
   your colonists are on its world. An alert names the raiders.
 - A raid goes for your colonist nearest its camp, or failing that a storage
@@ -180,7 +180,7 @@ A short description of the race sits under its name.
 | Race | Run | Page |
 |---|---|---|
 | Colony (the default, listed first) | The ship and the Star Map, as the rest of this guide describes | [Getting Started](README.md#getting-started) |
-| Hive | No ship. Spread a brood across six worlds. | [Playing the hive](xenos_and_troids.md#playing-the-hive) (a spoiler for the xenos) |
+| Hive | No ship. Root your hive on six worlds. | [The Hive: playing the hive](the_hive.md#playing-the-hive) |
 | Autonz | No ship. Wire six worlds and signal between them. | [Autonz: playing the autonz](autonz.md#playing-the-autonz) |
 | Greyish | A saucer that grows, a grey crew, the colony's open-ended run. | [Greys: playing the greys](greys.md#playing-the-greys) |
 
@@ -208,7 +208,7 @@ same group as you to have it as a friend; put two rivals in the same group
 to have them side with each other.
 
 More rival factions spread faster: each one shortens the time between the
-xenos' seed shots and the autonz' signals.
+hive's seed shots and the autonz' signals.
 
 Each rival arrives from outside the galaxy at its own point on the rim, never yours. A grey rival
 also starts with a mothership in orbit of the world its first ship landed on.
@@ -248,7 +248,7 @@ flying between them; holding six at once is a milestone.
   anywhere: no world and nothing in flight.
 - The rival colony is hostile to you once its ship lands on a world you
   hold, or once one of your people comes within 8 tiles of one of its
-  colonists. An alert says so: "Your brood have been seen on Ember Pit.
+  colonists. An alert says so: "Your plants have been seen on Ember Pit.
   They are hostile now." ("Your units" for the autonz).
 
 The greys fly a ship like the colony does: the same Star Map, quests,

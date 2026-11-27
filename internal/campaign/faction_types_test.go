@@ -18,7 +18,7 @@ func TestHiveTypesLoad(t *testing.T) {
 	}
 	cells := map[int]bool{}
 	for k, ty := range d.Types {
-		if d.Morphs[ty.Morph] == nil || ty.SpriteDX%64 != 0 || ty.SpriteDX > 448 || ty.SeenName == "" || ty.Name == "" || ty.Health <= 0 {
+		if d.Morphs[ty.Morph] == nil || ty.SpriteDX%64 != 0 || ty.SpriteDX > 448 || ty.Name == "" || ty.Health <= 0 {
 			t.Errorf("type %s: %+v", k, ty)
 		}
 		if cells[ty.SpriteDX] {

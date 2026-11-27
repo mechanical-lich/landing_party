@@ -41,7 +41,8 @@
       "weight": 1,
       "maps": ["alien", "earth_like"],
       "tags": ["hive", "hostile"],
-      "summary": "A world overrun by a xeno hive. Hostile on arrival."
+      "summary": "A world overgrown by a hive, an invasive plant. Hostile on arrival.",
+      "_summary": "DRAFT."
     },
     {
       "id": "derelict",

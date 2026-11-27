@@ -44,13 +44,12 @@
       "spawn_archetype": "hive",
       "spawn_event": "infested_colonists",
       "name": "Distress Call",
-      "desc": "A colony is overrun. Make planetfall and destroy every xeno — eggs and all life stages.",
+      "desc": "A colony is overrun by a wild hive. Make planetfall and destroy its Mother Plant.",
+      "_desc": "DRAFT. The objective is the wild Mother Plant (either scenario's); the creatures it budded are mop-up, not required.",
       "trigger": "entity_killed",
       "blueprints": [
-        "xeno_egg",
-        "xeno_hatchling",
-        "xeno_stage2",
-        "xeno_stage3"
+        "xeno_mother",
+        "troid_mother"
       ],
       "reward_fuel_flat": 35,
       "reward_resources": {

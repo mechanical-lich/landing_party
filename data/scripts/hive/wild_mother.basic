@@ -1,0 +1,21 @@
+# A wild Mother Plant (a hive scenario's wild_patch): rooted, it never
+# moves. It strikes what stands beside it and shoots what comes within 9
+# tiles with its gland. Its Crawlers are spawned by the game
+# (internal/game/wild_patch.go), not here.
+function on_turn()
+    sx = get_self_x()
+    sy = get_self_y()
+    sz = get_self_z()
+    if find_nearest_worker(9) = 1 then
+        nx = get_nearest_x()
+        ny = get_nearest_y()
+        nz = get_nearest_z()
+        if dist(sx, sy, nx, ny) <= 1.5 then
+            attack_at(nx, ny, nz)
+            return
+        endif
+        if has_ranged_weapon() = 1 then
+            ranged_attack_at(nx, ny, nz)
+        endif
+    endif
+endfunction

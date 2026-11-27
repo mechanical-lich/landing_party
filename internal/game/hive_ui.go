@@ -39,7 +39,7 @@ func (s *MainState) unitExtras(e *ecs.Entity) ([]string, []gui.UnitAction) {
 		if p := s.playerPresenceHere(); p != nil {
 			loc := s.campaign.Locations[s.locationID]
 			b, cap, nodes, state := hiveSpawnState(s.level, d, p, s.MainSettlement, crewCap(s.campaign, loc, d, p))
-			lines = append(lines, fmt.Sprintf("Brood %d / %d  ·  nodes %d  ·  %s", b, cap, nodes, state)) // DRAFT
+			lines = append(lines, fmt.Sprintf("Plants %d / %d  ·  nodes %d  ·  %s", b, cap, nodes, state)) // DRAFT
 		}
 	}
 	if d.Settlement.Pod == nil || workerai.IsRooted(e) {

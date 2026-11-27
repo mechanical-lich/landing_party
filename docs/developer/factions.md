@@ -107,9 +107,7 @@ own, waiting to be stamped on the level.
   "doctrines": {
     "hive": {
       "name": "Hive", "singular": "hive", "seedable": true,
-      "morphs": { "crawler": { "name": "Xenos", "singular": "xeno", "tag": "XENO", "blueprint": "xeno" },
-                  "flier":   { "name": "Troids", "singular": "troid", "tag": "TROID", "blueprint": "troid" } },
-      "morph_by_scenario": { "troid_outbreak": "flier" }, "default_morph": "crawler",
+      "morphs": { "crawler": { "blueprint": "xeno" } }, "default_morph": "crawler",
       "home_scenarios": ["exterminate_xenos", "troid_outbreak"],
       "seed_population": 3, "badge": [214, 96, 230], "economy": "biomass",
       "mobility": { "kind": "launcher", "spread_share": 0.7, "spread_min": 5,
@@ -122,11 +120,11 @@ own, waiting to be stamped on the level.
                     "kinds": { "station": 2, "asteroid_field": -2, "moon": -2 } },
       "hazard": { "zombie_plague": 0.5, "crystalline_blight": -0.5,
                   "exterminate_xenos": 1.25, "troid_outbreak": 1.25 },
-      "stages": [ { "pop": 0, "name": "brood", "mix": { "viner": 0.7, "crawler": 0.3 } },
-                  { "pop": 6, "share": 0.3, "name": "nest", "stamp": "hive_nest", "w": 13, "h": 13,
+      "stages": [ { "pop": 0, "name": "seedling", "mix": { "viner": 0.7, "crawler": 0.3 } },
+                  { "pop": 6, "share": 0.3, "name": "thicket", "stamp": "hive_nest", "w": 13, "h": 13,
                     "mix": { "viner": 0.35, "slasher": 0.15, "hive_guard": 0.15, "scythe": 0.1, "spitter": 0.1, "crawler": 0.15 },
                     "structures": { "evolution_chamber": 1, "plant_wall": 8 } },
-                  { "pop": 12, "share": 0.6, "name": "hive", "launcher": true, "stamp": "hive_core",
+                  { "pop": 12, "share": 0.6, "name": "overgrowth", "launcher": true, "stamp": "hive_core",
                     "w": 21, "h": 21, "mix": { "viner": 0.25, "...": "..." },
                     "structures": { "evolution_chamber": 1, "egg_launcher": 1, "plant_wall": 16 } } ],
       "research_per_day": 1,
@@ -136,7 +134,7 @@ own, waiting to be stamped on the level.
                     { "id": "launcher_range_2", "cost": 80, "range": 20 },
                     { "id": "hive_lichen_flow_1", "cost": 60, "conversion_rate": 0.5 }, "..." ],
       "aggression": 8,
-      "types": { "viner": { "morph": "crawler", "sprite_dx": 0, "name": "Viner", "seen_name": "Viner", "cost": 3,
+      "types": { "viner": { "morph": "crawler", "sprite_dx": 0, "name": "Viner", "cost": 3,
                             "mature_cost": 2, "mature_ticks": 300, "matures_into": [ "slasher", "scythe" ], "...": "..." },
                  "...": "eight in all: The hive's creatures" },
       "morph_fallback": { "crawler": "viner" },
@@ -149,7 +147,7 @@ own, waiting to be stamped on the level.
       "biomass": { "per_drone": 3, "tag": 0.5, "eat": 0.5, "cap": 60, "per_pool": 10 },
       "conversion": { "tile": "hive_resin", "radius": 14, "per_day": 0.008, "cap": 0.8, "floor": 1.0 },
       "level": { "egg_share": 0, "adult_share": 0.4, "launcher": "egg_launcher",
-                 "husk": "nest", "husk_w": 11, "husk_h": 11 }
+                 "husk": "dead_growth", "husk_w": 11, "husk_h": 11 }
     }
   }
 }
@@ -158,8 +156,8 @@ own, waiting to be stamped on the level.
 | Key | Meaning |
 |---|---|
 | `pressure_per_faction` | the launcher cooldown is divided by `1 + this * (faction_count - 1)` |
-| `name`, `singular` | the faction's own names, for code and tools; players never see them while its identity is hidden |
-| `morphs`, `morph_by_scenario`, `default_morph` | the body plans players meet and their names (`name`, `singular`, `tag`); a site's morph (`MorphAt`) |
+| `name`, `singular` | the faction's own names ("Hive", "hive"): what player-facing text calls it unless its morph names it |
+| `morphs`, `morph_by_scenario`, `default_morph` | the body plans and, optionally, their names (`name`, `singular`, `tag`: the greys' "Greys"; a name left out is the doctrine's, so the hive's one morph names nothing); a site's morph (`MorphAt`) |
 | `seedable` | New Expedition seeding draws from these |
 | `seed_population` | a seeded presence's size |
 | `badge` | Star Map colour |
@@ -328,9 +326,13 @@ level's origin flag `faction_<id>` if set, else a site from its seed
 best open ground of 400 samples. On a home scenario it samples within 30
 tiles of the chapter's origin first. The pick is saved as the origin flag.
 
-**Husks** are stamped once: the doctrine's `husk` (`nest` with cracked eggs
-of the site's morph) at the dead presence's centre, its remaining bodies
-removed.
+**Husks** are stamped once: the doctrine's `husk` (`dead_growth`, since
+2026-11-27: a disc of grey regolith where the lichen died, DRAFT "Dry
+Stems" (`dry_stems`: the flora sheet's stems tinted grey) and DRAFT "Dead
+Pod"s (`dead_pod`: the split pod tinted grey), a room "Dead Growth" and a
+datapad) at the dead presence's centre, its remaining bodies removed. A
+world the history's `hive_world` arc consumed (`hive_consumption`) has the
+same stamp at its origin.
 
 **Reconcile.** `writeLocation` (every save and every freeze) calls
 `reconcileFactions`, which hands `Campaign.ReconcilePresence` each
@@ -370,10 +372,20 @@ draws its second frame at `SpriteX + width`), `hive_eggs` (pods) and
 are **wild**: scripted, ageing pod (`xeno_egg`, `troid_egg`) → Crawler
 (`*_hatchling`) → stage 2 → stage 3. The ids are Phase B's, so history
 evidence, quests, objectives and saves still name them; the rework
-re-skinned them: a wild xeno grows Crawler → Scythe → Xeno Guard, a wild
+re-skinned them: a wild xeno grows Crawler → Scythe → Hive Guard, a wild
 troid Crawler → Spitter → Lobber, the last two ranged (their bag holds the
 spit or lob gland; `stage2.basic` and `stage3.basic` shoot when the body has
-a ranged weapon). Nothing flies (the troids walk now, with `vacuum_resist`).
+a ranged weapon). Nothing flies; every wild body has `vacuum_resist` and
+`radiation_resist` (the scenarios roll asteroids and moons). The troid
+blueprints carry the script var `hold` 1: a holding line's Crawler stays
+within 3 tiles of where it sprouted, its Spitters and Lobbers within 2 of
+where they matured, shooting what comes within 10, and half its Spitters
+never grow on. The xeno line roams: it hunts within 12, 16 or 20 (by
+stage) and walks to waypoints within 15 of where it matured; a Hive Guard
+that has lived `raid_after` turns (var, default 900) starts a raid one
+waypoint in three, walking to the landing (`start_x`, `start_y`) in legs
+of 20. No wild body lays anything: since 2026-11-27 only a wild Mother
+Plant spawns (below).
 Every wild body is morph `crawler`. A presence's bodies are **settled** (see
 "The hive as a settlement"). `find_nearest_worker` skips workers of the
 caller's own faction, so a wild body never hunts the hive's.
@@ -413,14 +425,14 @@ the same doctrine, settlement and director machinery as the mirror, the
 greyish and the autonz.
 
 **Doctrine** (`data/factions.json`, `hive`): `types` (above), one morph
-(`crawler`, the hidden name "Xenos"), `morph_fallback` (crawler → viner),
+(`crawler`, which only gives the blueprint prefix `xeno`), `morph_fallback` (crawler → viner),
 `economy_types` (a shot takes Crawlers, then Viners), `keep_types` (the
 Mother Plant: lost last, never shot), `found` (a new presence's bodies:
 Mother Plant, four Viners, two Crawlers; a rival of population 3 or a seed
 of 2 takes the head of the list), `tech_aliases` (Phase B's tiers and every
 Phase E2 entry to its successor), `type_aliases`, stage `mix` by type and
-the stage's `structures` (nest: the Grafting Bed, 8 plant walls; great
-nest: the bed, the Seed Spire, 16 walls).
+the stage's `structures` (thicket: the Grafting Bed, 8 plant walls;
+overgrowth: the bed, the Seed Spire, 16 walls; DRAFT stage names).
 
 **Settlement block.** Crew (viner, crawler); `diet` `["biomass"]`; build menu
 `Orders` and `Hive` (pool, Hive Node, Grafting Bed, Seed Spire, Thornwall,
@@ -505,7 +517,7 @@ own feed is not the director's order and does not use its budget):
 | `brood` | the rest of the mix (Viner, Slasher, Hive Guard, Scythe) where the body stands |
 | `walls` | Thornwalls on the ring 7 out, to the stage's count |
 | `mother` | a Lobber into a Mother Plant at the centre while none stands |
-| `spire`, `launch` | the Seed Spire at the great nest; on a ready day `shot_pop` bodies, Crawlers then Viners, walk to it and hold |
+| `spire`, `launch` | the Seed Spire at the overgrowth (the top stage); on a ready day `shot_pop` bodies, Crawlers then Viners, walk to it and hold |
 | `scythes` | idle Scythes patrol a ring 30 out; one near the player sets the contact flag |
 | `excavate` | dig rock near the centre when the lichen rung has no ground left (Viners and Slashers) |
 | `raid` | after contact: Hive Guards and Scythes |
@@ -537,16 +549,50 @@ There is no larva tally. None draws a random number or touches
 `population`: `TestFactionPaceRivalOne` and the history-dump table are
 unchanged by the rework.
 
-**Scenarios.** `troid_outbreak` and `exterminate_xenos` keep their wild
-cycle (re-skinned, above); their `threat_blueprints` include the crew body
-and `hive_pod`.
+**Scenarios: the wild Mother Plant** (2026-11-27). `exterminate_xenos`
+(DRAFT "Wild Hive: Hunters": mobile and melee) and `troid_outbreak` (DRAFT
+"Wild Hive: Thicket": rooted and ranged) each have a scenario
+`wild_patch` block (`scenario.WildPatch`, `internal/game/wild_patch.go`):
+`mother` (`xeno_mother`, `troid_mother`: the Mother Plant's cell, rooted,
+`wild_mother.basic` strikes what is adjacent and lobs at what comes within
+9), `spawn` (the line's Crawler), `cap` (default 8), `every_ticks`
+(default 900), `radius` (the lichen disc, default 5), `start` (what stands
+on it at landing: two Crawlers and a Scythe; two Crawlers and two
+Spitters) and `min_distance` (default the hazard keep-out plus the landing
+reserve's half-size, 50). `placeWildPatch` runs after the setup scripts on
+a fresh level: the plant's tile is walkable (8-neighbour, doors count)
+from the camp and the open ground within 6 of it (a station's camp can
+open onto a wall), standable, at least `min_distance` from the start,
+outside the reserve's keep-out and off every stamp; nearest the
+chapter's origin when the history left one, else a random fit within 40
+steps of the nearest fit; on a small asteroid the farthest walkable tile.
+It lays lichen on the disc and keeps the tile as the `wild_patch` origin
+flag (a reload leaves the level as it is). `stepWildPatch` (both world
+step paths, after the faction directors) spawns one Crawler beside each
+living plant every `every_ticks` while fewer than `cap` of its line live
+(every body with the plant's blueprint prefix but the plant, pods in, split
+pods and settled bodies out). The patch has no director: no research,
+building, raids, seeds or spreading lichen, and it is never a faction. A
+dead plant spawns nothing; survivors stay. The setup scripts only build
+the camp and post the (DRAFT) messages; the old scattered eggs and the
+troid spawn rules are gone.
 
-**Hidden identity.** One morph, the seen name "Xenos" (draft); bodies carry
-their type's `seen_name`, which never says "hive" (the Hive Guard is seen as
-a "Xeno Guard", the Hive Node is named "Xeno Node"); the tile reads
-"lichen"; what the launcher fires is a "seed" (`mobility.payload_name`). The
-top stage's seen name is "great nest". The Factions tab lists a hive's units
-by type.
+The objective is the plant: `threat_blueprints` (the "threat cleared"
+history line, `threat_name` "wild Mother Plant") are the mother and a hive
+presence's bodies (`xeno_crew`, `troid_crew`, `hive_larva`, `hive_pod`),
+since a presence on its home scenario's world builds by the chapter's
+origin as one organism with the scenario's creatures (`home_scenarios`,
+unchanged); the wild creatures it budded are mop-up. The `purge` quest
+counts the two mother blueprints. A background (unloaded) level does not
+step the patch. `TestWildPatchPlaced`, `TestWildPatchSpawnsToTheCap` and
+`TestWildPatchLive` (a calm moon: no wild creature within 20 of the
+landing and no one lost in 9,000 ticks) hold it.
+
+**Names.** The hive is named openly (the hidden identity was dropped on
+2026-11-27): "Hive" on the Star Map (`HIVE`), in alerts and Legends; bodies
+carry their type's `name` (`bodyName`: the Hive Guard, the Mother Plant);
+the tile reads "lichen"; what the launcher fires is a "seed"
+(`mobility.payload_name`). The Factions tab lists a hive's units by type.
 
 **The playable hive** (the doctrine's `interface` block): resources biomass,
 brood and cap; the unit modal's `mature` section (`gui.SectionMature`,
@@ -569,7 +615,7 @@ lookup by a faction key goes through `Campaign.DoctrineOf` (or the game's
 `doctrineOfFaction`). Per faction: the stance toward the player, techs, the
 mothership and hoard, spread targets, the Star Map badge and tag, the
 Factions tab block and Legends lines (a second of a kind is numbered,
-"Xenos 2", while the doctrine's name is hidden). **Groups**:
+"Hive 2"; an observer run names it by its instance name). **Groups**:
 `Campaign.Hostile(a, b)` (same group friendly, else hostile) is what bodies
 consult on a level (`components.HostileFactions`: the scripted AI's enemy
 test, the guard and hunt rungs); a faction of the player's group is neutral
@@ -1049,9 +1095,9 @@ they hunt its Viners and its guards fight them. The fog: a world at its
 launcher or signal stage charts every site within its reach once a day
 (`ChartRaceReach`, `InRaceReach`); View opens a held world, or one in reach,
 which it sees as a ship in orbit would (its presences revealed, the whole
-level drawn: none of the player's bodies is there to light it). Hidden
-identity inverted: the player's own bodies and eggs carry their types' names
-(`doctrineType`), its Star Map tag is `YOUR <stage> <pop>` and its row
+level drawn: none of the player's bodies is there to light it). The
+player's own bodies carry their types' names (`doctrineType`, for any
+doctrine), its Star Map tag is `YOUR <stage> <pop>` and its row
 `[yours]`, its Factions block `Your Hive` with units by type, the HUD names
 its faction "yours", and its `faction_*` Legends lines name the hive. Its
 units' deaths are counted, not named: a world losing five or more in a day
@@ -1600,8 +1646,7 @@ Phase E3 made it a full settlement faction (`internal/game/faction_autonz_settle
 [autonz_plan.md](../brainstorm/autonz_plan.md)).
 Doctrine `autonz` ("Autonz"; no morphs, so players meet them by name): a
 **planet-carried** settlement faction whose economy is conversion and whose
-mobility is a signal. Hostile by default (no `diplomacy`); the hidden-identity
-rules do not apply (only the hive hides). `seed_from` 4: Rival factions 1 to
+mobility is a signal. Hostile by default (no `diplomacy`). `seed_from` 4: Rival factions 1 to
 3 seed exactly as before (every vmtest seed's sites are unchanged), Rival
 factions 4 adds one autonz node (`factions_max` is now 4). Seeding records
 `faction_swarm_landed` (`arrival_event`). `home_scenarios`:
@@ -1844,8 +1889,7 @@ transmit rung's bodies held at it (those bodies leave the level; an alert on
 the planet in orbit); its range counts the relay pylons standing.
 
 **The Factions tab** lists an autonz presence's units by type and its
-structures under its row, in both modes
-(no hidden identity). The cheat console's `faction tech <faction> <tech>`
+structures under its row, in both modes. The cheat console's `faction tech <faction> <tech>`
 teaches the presence on the site on screen a tech (its next prints take it).
 
 **Star Map.** The badge is a square chip in the doctrine's colour
@@ -1920,32 +1964,29 @@ same at every count.
 
 ## What the player sees
 
-**Hidden identity.** Players are not told that crawlers and fliers are one
-hive until they find out (phase B+, `LoreLinks`). Until then every
-player-facing name is the morph's, never the faction's: the Star Map tag and
-row note, the orbit message and the Legends lines. A stage is named by its
-`seen_name` (`Doctrine.SeenStageName`, `stageWord`: the hive's top stage is
-DRAFT "great nest", never "hive"; an observer run shows the true name), the
-hive core's rooms are DRAFT "Great Nest" and "Nest Heart", and the HUD's
-"Faction:" line and the entity inspector hide a hidden-identity faction (a
-doctrine with morphs: `hiddenFaction`) outside an observer run
-(`TestHiveNeverNamedInANormalCampaign` scans these paths). Phase A has seen nothing
-on the ground, so the morph comes from the site's scenario through the
-doctrine's `morph_by_scenario` (`troid_outbreak` is fliers, `TROID`) and
-`default_morph` (crawlers, `XENO`) otherwise. The rule lives in data so B+
-can replace it (the morph actually seen, the merged hive name once the link
-is known) without code changes. The badge keeps the doctrine's colour for
-every morph.
+**Names.** Every faction is named as it names itself: its morph's names
+where the morph sets them (the greys' "Greys", a rival colony's
+"Expedition"), else the doctrine's (the hive: "Hive", `HIVE`), through
+`Doctrine.MorphAt`. Stages are their own names (the hive's top stage is
+"hive"), and the HUD's "Faction:" line, the entity inspector and the
+Encyclopedia name every faction and blueprint (`TestFactionsNamedPlainly`).
+Until 2026-11-27 a doctrine with morphs had a hidden identity (seen names,
+`hiddenFaction`, `stageWord`, `presenceWord`), meant for a phase B+ in
+which the player would discover that two species were one hive; the hive
+rework made it one plant and the owner dropped B+, so that machinery is
+gone. The morph mechanism stays for the life-stage blueprint prefix and
+the greys' and colonies' names; a faction's instance name and ordinal
+(`FactionSuffix`) still tell two hives apart.
 
 A presence is unseen until the ship is in orbit of its site (`Travel` calls
-`RevealPresences` and posts "Xenos presence detected on Rust Tangle.", in the morph's name, `Doctrine.OrbitAlert`; no stage word, since the top stage is called "hive") or a ship scan
+`RevealPresences` and posts "Hive presence detected on Rust Tangle.", `Doctrine.OrbitAlert`) or a ship scan
 sweeps it (`Scan` reveals every charted site within the scanner tier's
 range). The Star Map draws seen presences only: a diamond in the doctrine's
-colour left of the site icon with a pip per stage, a `[xeno nest]` note on
-the Destinations row, and an outlined `XENO NEST` tag under the tier tag.
+colour left of the site icon with a pip per stage, a `[hive nest]` note on
+the Destinations row, and an outlined `HIVE NEST` tag under the tier tag.
 Known fleets draw as a small egg in the doctrine's colour at their position
 with a dashed line to their target, and the target's info panel adds an
-`XENO EGG INBOUND · N DAYS` tag (the morph of the site that fired it).
+`HIVE SEED INBOUND · N DAYS` tag.
 
 **The Factions tab** (dashboard, beside Legends; `internal/game/factions_panel.go`)
 is what every faction holds at a glance: one block per faction with its
@@ -1956,21 +1997,20 @@ arrival day, fuel for a table-flown ship; an egg with its arrival day). A
 site row selects the site on the Star Map tab (so View can open it); a
 fleet row selects the site it is at or bound for. It is rebuilt on entry
 and once a star-date day. It exists in both modes with different fog: in a
-normal campaign it shows what the player has seen (the Known flags) under
-the hidden-identity rule, so a hive's morphs are separate blocks named by
-morph (the player's faction intelligence screen); in an observer run it
+normal campaign it shows what the player has seen (the Known flags), a
+block per faction named as the player meets it, numbered past the first
+("Hive 2"; the player's faction intelligence screen); in an observer run it
 shows everything, named by faction, the expedition included as one more
 colony-doctrine faction. (The tab bar's seventh tab is why To Site and To
 Ship are narrower.)
 
 **Observer runs see everything** (`internal/game/faction_view.go`): every
-presence and fleet from day zero, badges, tags with the faction's name
-beside the morph's (`HIVE/XENO BROOD 3`, the hidden-identity rule off: there
-is no player to hide from) and the population, egg and ship markers, dormant
-autonz nodes with their wake day, Destinations notes like `[hive/xeno
-nest 12]`, and every `faction_*` event in Legends. It is a rule of the view
-keyed on the run (`shownPresences`, `shownFleets`, `fleetShown`,
-`eventShown`, `presenceWord`): the records' Known flags are never written
+presence and fleet from day zero, badges, tags with the population
+(`HIVE BROOD 3`), egg and ship markers, dormant autonz nodes with their
+wake day, Destinations notes like `[hive nest 12]`, and every `faction_*`
+event in Legends. It is a rule of the view keyed on the run
+(`shownPresences`, `shownFleets`, `fleetShown`, `eventShown`,
+`presenceCount`): the records' Known flags are never written
 for it, so a normal campaign is unaffected (`TestRevealOnlyInObserverRun`).
 
 ## Live history
@@ -1978,7 +2018,7 @@ for it, so a normal campaign is unaffected (`TestRevealOnlyInObserverRun`).
 `faction_arrived`, `faction_grew` (fill `stage`), `faction_launched`,
 `faction_wiped` (the player cleared it) and `faction_exhausted` (it died out
 on its own, leaving a husk) (all with `faction` and `singular`, filled with
-the site's morph names, so "a xeno egg came down on ...") are live events in
+the faction's names through `MorphAt`, so "a hive seed came down on ...") are live events in
 `data/history/events.json`. They are written with `History.RecordBeside`: the
 event names its site, so Legends lists it under the site's filter, but it does
 not join the site's own event list, so the generated history (its events,

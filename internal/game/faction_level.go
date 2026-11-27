@@ -390,8 +390,8 @@ func cullBodies(level *world.Level, bodies []*ecs.Entity, n int) {
 func hasSuffix(s, suf string) bool { return len(s) >= len(suf) && s[len(s)-len(suf):] == suf }
 
 // stampHusk leaves an exhausted presence's husk on the level once: its
-// remaining creatures die out and the husk stamp (cracked eggs) stands where
-// it lived.
+// remaining creatures die out and the husk stamp (dead_growth: grey ground,
+// dry stems, split pods) stands where it lived.
 func stampHusk(level *world.Level, loc *campaign.Location, d *campaign.Doctrine, h *campaign.FactionHusk) {
 	if h.Stamped {
 		return

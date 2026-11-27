@@ -700,6 +700,31 @@ Committed together (`7d5ae3e`); the soak's tuning touched all three.
   `make vmtest-all`: all 44 scripts pass.
 - **Docs.** `docs/developer/factions.md` ("The hive's creatures", "The hive
   as a settlement", the doctrine sample, the interface block), the player
-  page `docs/player/xenos_and_troids.md` (now "Xenos": the plant nest, and
+  page `docs/player/xenos_and_troids.md` (since renamed `the_hive.md`; then "Xenos": the plant nest, and
   the spoiler half for the new roster, maturing, the cap, the run's
   Mature panel), the player pages that link it, `docs/brainstorm/todo.md`.
+
+## After the rework: the hive named openly (2026-11-27)
+
+The owner's decision: the hive is no longer a hidden identity to discover
+but "a literally aggressive weed that spreads from planet to planet by
+launching their seeds (formerly eggs)", still called the hive. Built on
+`claude/hive-scenarios-e1d4af`:
+
+- **Hidden identity removed** (g above is superseded): no seen names, no
+  `hiddenFaction`; the morph keeps only the blueprint prefix `xeno`, so
+  every name is the doctrine's ("Hive", `HIVE`); bodies carry their type's
+  name (the Hive Guard), the node is the Hive Node. Phase B+ is dropped.
+- **Scenarios** (h above is superseded): each wild scenario has a wild
+  Mother Plant on a lichen patch (`wild_patch`, `internal/game/wild_patch.go`)
+  spawning its line's Crawlers to a cap of 8; the xeno line roams and
+  raids, the troid line holds its ground; the objective is the plant. No
+  wild body lays eggs. See factions.md, "Scenarios: the wild Mother Plant".
+- **History** reads as an invasive plant (drafts); a dead hive or a
+  consumed world leaves the `dead_growth` stamp (grey ground, dry stems,
+  dead pods).
+- **Names** (drafts): stages seedling, thicket, overgrowth; second and
+  third hives the Ash Thicket, the Red Bramble, the Hollow Briar; the
+  race's people Plants; the wild Hive Guard. The player page is
+  `docs/player/the_hive.md`, with no spoiler half.
+

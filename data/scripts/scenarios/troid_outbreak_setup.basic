@@ -1,5 +1,9 @@
+# troid_outbreak (DRAFT messages): the landing camp. The wild Mother Plant,
+# its patch and its first Spitters are placed after this script by the
+# game (scenario wild_patch, internal/game/wild_patch.go), nearest the
+# history's origin when there is one.
 function on_setup()
-    add_message("Day 1. Touchdown. Bioscanners are picking up life signs beneath the surface.")
+    add_message("Day 1. Touchdown. Bioscanners show one rooted thing out there, and a ring of guns around it.")
 
     n = get_region_count("starting_asteroid")
     if n > 0 then
@@ -20,111 +24,9 @@ function on_setup()
     spawn_entity_owned("storage_locker", sx - 2, sy - 2, sz, sname)
     spawn_entity_owned("basic_workbench", sx + 2, sy - 2, sz, sname)
 
-    # With a history origin (the impact the troids came out of) the eggs
-    # fester in the caves under it and the first adults are on the surface
-    # around it; without one they scatter as before.
     if get_flag("origin_x") >= 0 then
-        eggs_spawned = troids_at_origin(sx, sy)
-    else
-        eggs_spawned = troids_scattered(sx, sy, sz)
+        add_message("The growth is thickest by the old impact craters.")
     endif
-
-    add_message(num_to_str(eggs_spawned) + " troid egg clusters detected underground.")
+    add_message("A wild Mother Plant holds its ground behind its Spitters. It will not come to you: go in and kill it.")
     set_flag("troid_outbreak_started", 1)
-endfunction
-
-# Eggs within 20 tiles of the impact (caves first, then craters), adults on the surface within
-# 15; never inside the landing.
-function troids_at_origin(sx, sy)
-    ox = get_flag("origin_x")
-    oy = get_flag("origin_y")
-    oz = get_flag("origin_z")
-    add_message("The life signs are thickest under the old impact craters.")
-    # Caves first; where the rock under the craters has too few, the rest
-    # lie in the craters themselves.
-    eggs_spawned = 0
-    for attempt = 1 to 400
-        if eggs_spawned < 8 then
-            ex = -1
-            if attempt <= 200 then
-                if find_cave_tile_near(ox, oy, 20) = 1 then
-                    ex = get_cave_x()
-                    ey = get_cave_y()
-                    ez = get_cave_z()
-                endif
-            else
-                if find_open_tile_near(ox, oy, oz, 20) = 1 then
-                    ex = get_open_x()
-                    ey = get_open_y()
-                    ez = oz
-                endif
-            endif
-            if ex >= 0 then
-                if (ex - sx) * (ex - sx) + (ey - sy) * (ey - sy) > 64 then
-                    spawn_entity("troid_egg", ex, ey, ez)
-                    eggs_spawned = eggs_spawned + 1
-                endif
-            endif
-        endif
-    next attempt
-    adults_spawned = 0
-    for attempt = 1 to 300
-        if adults_spawned < 3 then
-            if find_open_tile_near(ox, oy, oz, 15) = 1 then
-                ax = get_open_x()
-                ay = get_open_y()
-                if (ax - sx) * (ax - sx) + (ay - sy) * (ay - sy) > 225 then
-                    spawn_entity("troid_stage2", ax, ay, oz)
-                    adults_spawned = adults_spawned + 1
-                endif
-            endif
-        endif
-    next attempt
-    set_flag("troid_origin_eggs", eggs_spawned)
-    set_flag("troid_origin_adults", adults_spawned)
-    return eggs_spawned
-endfunction
-
-# No history: eggs in caves and deep rock floors anywhere, a few adults on the
-# surface to signal the outbreak is underway.
-function troids_scattered(sx, sy, sz)
-    eggs_spawned = 0
-    for attempt = 1 to 400
-        if eggs_spawned < 8 then
-            found = find_cave_tile()
-            if found = 1 then
-                cx = get_cave_x()
-                cy = get_cave_y()
-                cz = get_cave_z()
-                ddx = cx - sx
-                ddy = cy - sy
-                d2 = ddx * ddx + ddy * ddy
-                if d2 > 64 then
-                    spawn_entity("troid_egg", cx, cy, cz)
-                    eggs_spawned = eggs_spawned + 1
-                endif
-            endif
-        endif
-    next attempt
-
-    # Spawn a few adults already on the surface to signal the outbreak is underway
-    adults_spawned = 0
-    for attempt = 1 to 300
-        if adults_spawned < 3 then
-            found = find_open_tile(sz)
-            if found = 1 then
-                ox = get_open_x()
-                oy = get_open_y()
-                ddx = ox - sx
-                ddy = oy - sy
-                d2 = ddx * ddx + ddy * ddy
-                if d2 > 225 then
-                    spawn_entity("troid_stage2", ox, oy, sz)
-                    adults_spawned = adults_spawned + 1
-                endif
-            endif
-        endif
-    next attempt
-
-    return eggs_spawned
 endfunction

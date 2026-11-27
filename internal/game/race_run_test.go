@@ -315,14 +315,14 @@ func TestHandBackOnLeaving(t *testing.T) {
 
 // The player's people are named by the race's data (interface units_label),
 // never by the hive's word in another race's run: a day of losses in a hive
-// run reads "the brood", in an autonz run "the units" (the contact alert
+// run reads "the plants", in an autonz run "the units" (the contact alert
 // takes the same word).
 func TestRaceRunPeopleWord(t *testing.T) {
 	lib, err := history.DefaultLibrary()
 	if err != nil {
 		t.Fatal(err)
 	}
-	for race, want := range map[string]string{"hive": "brood", "autonz": "units"} {
+	for race, want := range map[string]string{"hive": "plants", "autonz": "units"} {
 		c, wm, _ := raceRun(t, race, 7, 0)
 		if got := playerPeopleWord(c); got != want {
 			t.Errorf("%s: people word %q, want %q", race, got, want)

@@ -1450,6 +1450,17 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 				nth = v
 			}
 		}
+		var cam *[3]int
+		if evType == wildPatchOriginKey {
+			// "origin walk wild_patch": a hive scenario's wild Mother
+			// Plant; the colonist stands 10 tiles west of it.
+			pts = nil
+			if x, y, z, ok := generation.Origin(s.level, wildPatchOriginKey); ok {
+				pts = [][3]int{{x - 10, y, z}}
+				cam = &[3]int{x, y, z}
+			}
+			evType = ""
+		}
 		if evType != "" {
 			// "origin walk <event type>": that event's origin on this site
 			// (a quiet site has no chapter origin).
@@ -1468,7 +1479,11 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 			return "", fmt.Errorf("this site has no such history origin")
 		}
 		p := pts[nth-1]
-		s.camera.CenterOn(p[0], p[1], p[2])
+		if cam != nil {
+			s.camera.CenterOn(cam[0], cam[1], cam[2])
+		} else {
+			s.camera.CenterOn(p[0], p[1], p[2])
+		}
 		if rest == "walk" {
 			// Put the first colonist on the nearest free tile there, so the
 			// game's own field of view reveals the origin.
@@ -1484,6 +1499,16 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 			}
 		}
 		return fmt.Sprintf("%d,%d,%d", p[0], p[1], p[2]), nil
+	case "wild":
+		// "wild": the site's wild patch (a hive scenario's wild Mother
+		// Plant): plants alive, its line's living kin, the cap.
+		s, ok := cur.(*MainState)
+		if !ok || s.level == nil || s.scenario == nil || s.scenario.WildPatch == nil {
+			return "", fmt.Errorf("wild needs a hive scenario's site on screen")
+		}
+		wp := s.scenario.WildPatch
+		cap, every, _, _ := wildPatchDefaults(wp)
+		return fmt.Sprintf("mothers %d kin %d cap %d every %d", len(wildMothers(s.level, wp.Mother)), wildKinCount(s.level, wp.Mother), cap, every), nil
 	case "module", "deck":
 		// "module [walk] <id>" frames a station module (and walks the first
 		// colonist into it); "deck <z>" frames deck z on the main stair column.

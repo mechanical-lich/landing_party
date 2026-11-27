@@ -28,7 +28,7 @@ Hazards sit where they started, never right beside your landing.
 |---|---|
 | Leaks and fallout (old reactors, wrecked drives, war) | Radiation around the spot; bring rad gear. |
 | Crystal patch | Glowing crystal and a little radiation. |
-| Worm sign, troid clutch, dormant nest | A few worms in the rock, or eggs waiting to hatch near an old wreck or crater. |
+| Worm sign, seed pods by a crater or a wreck | A few worms in the rock, or wild seed pods waiting to open near an old wreck or crater. |
 | Hostile fauna, mutant band, restless graves, survivors of an old war | A small group of hostiles around their spot. |
 | Dormant machine | One enforcer powered down inside an old hull. |
 | **Spore pods** | Pods that burst at any colonist standing next to one. They never move; cut them down or walk around. |
@@ -60,7 +60,7 @@ some are rubble.
 
 | What | Left by | What is there |
 |---|---|---|
-| **Husk** | a nest that died out on its own | an empty nest with split pods ([Xenos](xenos_and_troids.md)) |
+| **Dead growth** | a hive that died out on its own, or a world a hive overgrew long ago | grey ground, dry stems and dead pods, with a datapad ([The Hive](the_hive.md)) |
 | **Ruined camp** | a rival colony that lifted off | its camp, broken, with empty storage and a datapad saying where it went ([Rival Colonies](rival_colonies.md)) |
 | **Landing scar** | a grey ship that lifted off | scorched ground, empty unowned lockers, and wrecked armories, arrays and emitters to break for grey alloy and crystal ([Greys](greys.md)) |
 | **Dormant Node** | an autonz signal | a single dark machine that wakes 30 days after it landed; destroy it first and the world stays clean ([Autonz](autonz.md)) |

@@ -6,7 +6,6 @@ import (
 	"reflect"
 	"strings"
 	"testing"
-	"unicode"
 
 	"github.com/mechanical-lich/landing_party/internal/history"
 )
@@ -528,53 +527,31 @@ func TestFactionPaceRivalOne(t *testing.T) {
 	}
 }
 
-// Until the hive's shared identity is learned, players see its morph: since
-// the hive rework one, the xeno (no fliers: hive_rework_plan.md, g), on a
-// troid world too. Legends lines carry the morph's name, never the
-// faction's.
+// The hive is named openly (its hidden identity was dropped): its one
+// morph names nothing, so MorphAt, Legends lines and alerts carry the
+// doctrine's names on every world, a troid world too.
 func TestFactionHiveMorphNames(t *testing.T) {
 	c := factionTestCampaign(t, map[string]string{"fly": "troid_outbreak", "crawl": "exterminate_xenos", "calm": "earth_like"})
 	d := hiveDoctrine(t)
 	if len(d.Morphs) != 1 {
-		t.Errorf("morphs %v: want the one hidden name", d.Morphs)
+		t.Errorf("morphs %v: want one", d.Morphs)
 	}
 	for _, id := range []string{"fly", "crawl", "calm"} {
-		if m := d.MorphAt(c.Locations[id]); m.Singular != "xeno" || m.Tag != "XENO" {
+		if m := d.MorphAt(c.Locations[id]); m.Name != "Hive" || m.Singular != "hive" || m.Tag != "HIVE" || m.Blueprint != "xeno" {
 			t.Errorf("%s morph = %+v", id, m)
 		}
 	}
 	p := c.newPresence("hive", "hive", d, c.Locations["fly"], 3)
 	c.recordFaction("faction_arrived", c.Locations["fly"], p, d, nil)
 	ev := c.History.Events[len(c.History.Events)-1]
-	if ev.Vars["singular"] != "xeno" || ev.Vars["faction"] != "Xenos" {
-		t.Errorf("event vars %v: want the morph's names", ev.Vars)
-	}
-	for _, v := range ev.Vars {
-		if v == d.Name || v == d.Singular {
-			t.Errorf("event names the faction (%q) while its identity is hidden", v)
-		}
-	}
-	// The player-facing alerts: no word of them is the faction's name. The
-	// orbit alert once ended "(hive)", the top stage's name. The raid alert
-	// (phase E2: the hive raids) names the morph.
-	if a := d.RaidAlert(c.Locations["fly"]); !strings.Contains(a, "Xenos") {
-		t.Errorf("raid alert %q does not name the morph", a)
-	}
-	// Unit names: a type's seen name never names the faction (the rework's
-	// Hive Guard is seen as a "Xeno Guard"); its name (the owner's "Hive
-	// Guard") waits for the morph link (B+), which reveals the hive anyway.
-	for k, ty := range d.Types {
-		if strings.Contains(strings.ToLower(ty.SeenName), strings.ToLower(d.Singular)) {
-			t.Errorf("type %s seen as %q: names the faction", k, ty.SeenName)
-		}
+	if ev.Vars["singular"] != "hive" || ev.Vars["faction"] != "Hive" {
+		t.Errorf("event vars %v: want the hive's names", ev.Vars)
 	}
 	for _, id := range []string{"fly", "crawl"} {
 		loc := c.Locations[id]
 		for _, msg := range []string{d.OrbitAlert(loc), d.LaunchAlert(loc), d.RaidAlert(loc)} {
-			for _, w := range strings.FieldsFunc(strings.ToLower(msg), func(r rune) bool { return !unicode.IsLetter(r) }) {
-				if w == strings.ToLower(d.Name) || w == strings.ToLower(d.Singular) {
-					t.Errorf("alert %q names the faction while its identity is hidden", msg)
-				}
+			if !strings.Contains(strings.ToLower(msg), "hive") {
+				t.Errorf("alert %q does not name the hive", msg)
 			}
 		}
 	}
