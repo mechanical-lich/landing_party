@@ -204,11 +204,11 @@ func TestRivalColonyIsTheColonyDoctrine(t *testing.T) {
 	if fd.Doctrine("mirror") != v || fd.Resolve("mirror") != RivalColonyDoctrine || fd.Doctrines["mirror"] != nil {
 		t.Error("mirror should be an alias of the view, not a doctrine")
 	}
-	if v.Name != "Rival Colony" || !v.Flies() || v.Economy != "ore" || len(v.Kit) == 0 || !v.Seedable || v.SeedFrom != 2 ||
+	if v.Name != "Human Expedition" || !v.Flies() || v.Economy != "ore" || len(v.Kit) == 0 || !v.Seedable || v.SeedFrom != 2 ||
 		len(v.Morphs) != 0 || v.Playable || v.Settlement != base.Settlement || v.Expedition != base.Expedition || v.ViewOf != DefaultPlayerDoctrine {
 		t.Errorf("the rival view: %+v", v)
 	}
-	if base.Name != "Colony" || base.Flies() || base.Seedable || !base.Playable || base.DefaultMorph != "expedition" {
+	if base.Name != "Humans" || base.Flies() || base.Seedable || !base.Playable || base.DefaultMorph != "expedition" {
 		t.Errorf("the player's colony changed: name %q flies %v seedable %v", base.Name, base.Flies(), base.Seedable)
 	}
 	if BaseDoctrine(RivalColonyDoctrine) != DefaultPlayerDoctrine {

@@ -18,7 +18,7 @@ func TestFleetTags(t *testing.T) {
 		{grey, campaign.Fleet{ShipTier: 0}, "GREY SCOUT"},
 		{grey, campaign.Fleet{ShipTier: 1}, "GREY FREIGHTER"},
 		{grey, campaign.Fleet{ShipTier: 2, Mothership: true}, "GREY MOTHERSHIP"},
-		{mirror, campaign.Fleet{}, "RIVAL COLONY SHIP"},
+		{mirror, campaign.Fleet{}, "HUMAN EXPEDITION SHIP"},
 	} {
 		if got := fleetTag(c.d, &c.f); got != c.want {
 			t.Errorf("fleetTag = %q, want %q", got, c.want)

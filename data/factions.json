@@ -678,8 +678,9 @@
     "colony": {
       "rival": {
               "_rival": "Rival selection step 2 (rival_selection_plan.md): a rival colony is this doctrine run by another faction, as a rival hive is the hive doctrine. These are the fields it reads in place of the colony's (once the mirror doctrine): its name and badge, a fleet's mobility (a ship stays stay_days on a site, then lifts off for a free site within base_range at ship_speed units a day; it waits in orbit of a loaded site), the ore economy, its landing kit, and its seeding (from the second rival faction on). legacy_key keeps the mirror's place in seeding and its faction key in a count-seeded campaign, so a campaign seed seeds as it did; old saves' mirror is this view. Neutral to the player until the player lands on a site it holds (diplomacy), then hostile.",
-              "name": "Rival Colony",
-              "singular": "rival colony",
+              "_name": "DRAFT: the race is humans (simulation_direction.md, step 1); a rival of it travels by ship, so it is a human expedition.",
+              "name": "Human Expedition",
+              "singular": "human expedition",
               "badge": [
                       120,
                       200,
@@ -700,14 +701,18 @@
               "seed_from": 2,
               "seed_population": 4,
               "legacy_key": "mirror",
-              "_objective": "Its ships seek the gate and leave the galaxy (pregenerated_galaxy_plan.md, the gate; campaign/gate.go): before they know where it is they move inward from the rim every explore_stay days; a ship landed within sense_range of the gate learns it for its faction; then it flies the shortest route of stops in reach to the controls world, switches the gate on there (live: its director orders the controls repaired; off a loaded level, after switch_days, losing switch_loss crew), and flies to the lit gate and leaves.",
-              "objective": "leave",
-              "gate": { "sense_range": 100, "switch_days": 20, "switch_loss": 1, "explore_stay": 12 }
+              "_objective": "No objective: its ships fly by the colony's expedition table (expedition below), as before the gate gave it one. The objective field stays as the hook a motivation will use (simulation_direction.md, step 8)."
       },
-      "name": "Colony",
+      "_name": "DRAFT: the race is humans (simulation_direction.md, step 1). The key stays colony.",
+      "name": "Humans",
       "_instance_names": "DRAFT: the names a second, third... faction of this doctrine takes in one campaign (rival_selection_plan.md, Names); shown where the faction is named openly (an observer run's Factions tab).",
       "instance_names": ["the Kessler Expedition", "the Varga Colony", "the Ostrander Outpost"],
-      "singular": "colony",
+      "singular": "human",
+      "_race": "Only the title screen's blurb: the colony's start is StartColonists by the crew split, its end the wipe of every colonist.",
+      "race": {
+        "_text": "DRAFT: the blurb is a placeholder for the owner.",
+        "blurb": "A ship of humans, newly arrived from another galaxy. Others came before you, centuries apart. Land, build, and last."
+      },
       "_colony": "The player's own settlement (phase C0): the build menu, research tree, printer units and crew read from settlement below. It reproduces the game as it was before doctrines. Not seedable; no Tier 1 fields. A playable hive or greyish fills the same settlement block (phase F).",
       "playable": true,
       "seedable": false,

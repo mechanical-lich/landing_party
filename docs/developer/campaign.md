@@ -20,7 +20,7 @@ rest are paused (serialized to disk or parked in memory).
 
 - `Campaign` — `Name`, `Seed`, `CurrentLocationID`, `Locations map[string]*Location`,
   `Ship *ShipState`, `Day`, persisted `QuestDefs`, `GenSeq`, `TravelSeq`,
-  `Won`/`Lost`. Built by `GenerateCampaign` (procedural; there is no static
+  `Lost` (there is no win: runs are endless). Built by `GenerateCampaign` (procedural; there is no static
   constructor). `FuelCost(toID)` is the rounded star-map distance from the
   current location (0 if it *is* current).
 - `Location` — a **descriptor**, never holds a `*world.Level`. Holds the
@@ -289,11 +289,16 @@ driven by data templates + a tuning file:
   for good, the gate and controls world identified, a `gate_switched_on`
   Legends line, an alert (`Campaign.News`, posted by `postNews`) when a rival
   did it. Identifying the gate identifies the controls world and names it in
-  the gate's summary. Beside the lit gate the Star Map offers **Leave the
-  Galaxy** (Scan's place) when the hold covers `gate.leave_fuel` (300):
-  `LeaveGalaxy` sets `Won` and the run ends with its own end screen.
-- **Endings.** No automatic win: the run ends as a win only by leaving
-  through the gate, as a loss when the player's people are gone.
+  the gate's summary. A lit gate does nothing yet (its summary, the alert and
+  the Star Map's status say so: "leads nowhere the ship can follow yet",
+  draft); it will be one of the gate network's
+  ([simulation_direction.md](../brainstorm/simulation_direction.md), step 7).
+  Leaving the galaxy (the Leave action, `gate.leave_fuel`, `LeaveGalaxy`,
+  the "Through the Gate" end screen and its `gate_left` Legends line) was
+  removed in the reframe (step 1); the `legacy` branch keeps it.
+- **Endings.** No win: the run ends only as a loss, when the player's
+  people are gone (a ship run's total wipe below; a spreading race with
+  nothing held and nothing in flight). `CampaignEndState` is a loss screen.
 - **Lose:** `MainState.checkTotalWipe` (each quest tick) ends the run if no
   colonists remain anywhere — none live on the level, none in the ship roster,
   none recorded on any frozen system (`Location.Colonists`, written on Freeze;

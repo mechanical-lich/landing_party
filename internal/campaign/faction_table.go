@@ -31,8 +31,6 @@ type Faction struct {
 	// faction is named by its doctrine ("Hive 2").
 
 	Ordinal int `json:"ordinal,omitempty"`
-	// GateKnown: its ships have found where the gate is (gate.go).
-	GateKnown bool `json:"gate_known,omitempty"`
 }
 
 // PlayerGroup is the player's group; rivals start at 2, each its own.

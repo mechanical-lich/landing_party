@@ -61,9 +61,9 @@ some are rubble.
 | What | Left by | What is there |
 |---|---|---|
 | **Dead growth** | a hive that died out on its own, or a world a hive overgrew long ago | grey ground, dry stems and dead pods, with a datapad ([The Hive](the_hive.md)) |
-| **Ruined camp** | a rival colony that lifted off | its camp, broken, with empty storage and a datapad saying where it went ([Rival Colonies](rival_colonies.md)) |
+| **Ruined camp** | a human expedition that lifted off | its camp, broken, with empty storage and a datapad saying where it went ([Rival Colonies](rival_colonies.md)) |
 | **Landing scar** | a grey ship that lifted off | scorched ground, empty unowned lockers, and wrecked armories, arrays and emitters to break for grey alloy and crystal ([Greys](greys.md)) |
 | **Dormant Node** | an autonz signal | a single dark machine that wakes 30 days after it landed; destroy it first and the world stays clean ([Autonz](autonz.md)) |
-| **Camp** | a rival colony or grey ship whose crew you killed | the camp stays as it stood |
+| **Camp** | a human expedition or grey ship whose crew you killed | the camp stays as it stood |
 
 A faction's datapad adds its line to [Legends](legends.md) when picked up.

@@ -1,4 +1,11 @@
 # Landing Party
+<!-- DRAFT: the premise paragraph below is a placeholder for the owner. -->
+Humans came to this galaxy from another, by a crossing so imperfect that
+arrivals are scattered across centuries. Your expedition is the newest to
+arrive, in a galaxy in decline where others are already here. There is no
+fixed ending: survive, and thrive if you can; the run ends when your people
+are gone.
+
 You are a damaged ship's AI.  Lead a group of alien colonist "blanks" aboard a space life-raft.  Blanks are backup bodies for your usual inhabitants, however, due to damage the bioprinter is unable to restore their personalities from backup. 
 Every expedition begins adrift at the Wreck Site, an empty point in space with
 nothing to land on, so the first act is choosing a destination. From the **Star Map**

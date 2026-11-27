@@ -2,6 +2,7 @@ package game
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/mechanical-lich/landing_party/internal/campaign"
 	"github.com/mechanical-lich/landing_party/internal/gui"
@@ -55,10 +56,30 @@ func eventShown(h *history.History, ev *history.Event) bool {
 func init() { gui.FactionLabel = hudFactionLabel }
 
 // hudFactionLabel is the HUD's "Faction:" line for a selected entity: the
-// faction's key, "yours" for a race run's own bodies.
+// faction's word (factionWord), "yours" for a race run's own bodies.
 func hudFactionLabel(faction string) string {
 	if faction == campaign.PlayerFaction {
 		return "yours" // DRAFT: a race run's own bodies
+	}
+	return factionWord(faction)
+}
+
+// factionWord is a faction key as the inspector and the Encyclopedia name
+// it: the humans by their race's name (the player's own doctrine, "colony"),
+// a rival of that race by its view's ("human expedition"); any other key as
+// it is.
+func factionWord(faction string) string {
+	dk := doctrineOfFaction(faction)
+	if campaign.BaseDoctrine(dk) != campaign.DefaultPlayerDoctrine {
+		return faction
+	}
+	if d := campaign.LoadFactionData().Doctrine(dk); d != nil {
+		if dk == campaign.DefaultPlayerDoctrine {
+			return strings.ToLower(d.Name) // DRAFT: "humans"
+		}
+		if d.Singular != "" {
+			return d.Singular
+		}
 	}
 	return faction
 }

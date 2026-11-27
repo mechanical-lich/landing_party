@@ -20,6 +20,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/mapdef"
 	"github.com/mechanical-lich/landing_party/internal/scenario"
 	"github.com/mechanical-lich/landing_party/internal/world"
+	"github.com/mechanical-lich/mlge/message"
 	"github.com/mechanical-lich/mlge/state"
 	mlge_text "github.com/mechanical-lich/mlge/text"
 	"github.com/mechanical-lich/mlge/ui/minui"
@@ -354,8 +355,16 @@ func StartNewExpeditionSized(name string, seed int64, tutorial bool, factions in
 			log.Printf("race start view: %v", err)
 		}
 	}
+	if !observer && campaign.PlayerDoctrineKey(c) == campaign.DefaultPlayerDoctrine {
+		message.PostMessage("Mission", humansArrival) // DRAFT
+	}
 	return NewDashboardState(c, wm), nil
 }
+
+// humansArrival is a human run's opening line (simulation_direction.md:
+// humans came from another galaxy by a crossing that scatters arrivals
+// across centuries; this expedition is new here).
+const humansArrival = "The crossing is over. The damaged ship came to rest at the rim of this galaxy. Humans have been arriving here for centuries, scattered by the crossing, and others are already here; you are the newest." // DRAFT
 
 // newExpedition is StartNewExpedition without the dashboard and with no rival
 // factions, for headless tests.
@@ -599,7 +608,7 @@ func (ts *TitleState) raceName() string {
 	if d := ts.raceDoctrine(); d != nil {
 		return d.Name
 	}
-	return "Colony"
+	return "Humans" // DRAFT
 }
 
 // raceBlurb is the chosen race's one line under the row (draft).

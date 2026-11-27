@@ -258,7 +258,7 @@ func vmWorldState(out map[string]any, wm *WorldManager) {
 	loc := c.CurrentLocation()
 	camp := map[string]any{
 		"name": c.Name, "seed": c.Seed, "location_id": c.CurrentLocationID,
-		"adrift": c.IsAdrift(), "in_orbit": wm.Current() != nil, "won": c.Won, "lost": c.Lost,
+		"adrift": c.IsAdrift(), "in_orbit": wm.Current() != nil, "lost": c.Lost,
 		"day": c.Day(),
 		// Rival factions: the New Expedition count and every presence (known
 		// or not) as id -> population, for scripts that check seeding.
@@ -950,7 +950,7 @@ func vmCandidates(cur state.StateInterface) []string {
 		"title:tutorial", "title:factions_minus", "title:factions_plus", "title:launch", "title:cancel", "title:load_confirm", "title:load_cancel",
 		"tab:starmap", "tab:crew", "tab:inventory", "tab:quests", "tab:encyclopedia",
 		"dash:returnSiteBtn", "dash:returnShipBtn", "dash:saveBtn", "dash:locList", "dash:locateBtn",
-		"dash:travelBtn", "dash:viewBtn", "dash:shipList", "dash:planList", "dash:beamDownBtn", "dash:beamUpBtn", "dash:scanBtn", "dash:leaveBtn",
+		"dash:travelBtn", "dash:viewBtn", "dash:shipList", "dash:planList", "dash:beamDownBtn", "dash:beamUpBtn", "dash:scanBtn",
 		"star:" + tutorial.AtTutorial, "star:" + tutorial.AtNext,
 		"gi:beam_down", "gi:beam_up", "ship:hold", "btn:dashboard",
 		"inspector:beam", "inspector:list", "inspector:amount", "inspector:all", "inspector:close",
@@ -1550,8 +1550,8 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 		}
 		return fmt.Sprintf("%d,%d,%d", p[0], p[1], p[2]), nil
 	case "fuel":
-		// "fuel <n>": n more fuel in the ship's hold (a script leaving through
-		// the gate without refining the reserve).
+		// "fuel <n>": n more fuel in the ship's hold (a script travelling
+		// without refining it first).
 		wm := vmWorld(cur)
 		n, err := strconv.Atoi(rest)
 		if wm == nil || err != nil || n <= 0 {

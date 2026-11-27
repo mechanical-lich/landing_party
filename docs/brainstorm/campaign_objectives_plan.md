@@ -1,5 +1,12 @@
 # Campaign Objectives: Implementation Plan
 
+> **Superseded (2026-11-27)** by [simulation_direction.md](simulation_direction.md):
+> runs have no fixed ending, so the per-race objectives that end a run in a
+> win, the Objective row and the endings below are not going to be built.
+> Their content (the finds, conquest of one rival, outposts) carries over as
+> optional goals, the direction's "Aims" (step 9). The exit gate this plan
+> assumed was removed in the reframe (direction step 1).
+
 Planned 2026-11-10, revised 2026-11-14 against `dev` at 153293b, where
 playable races (hive, autonz, greyish), the rebuilt greys, factions as
 instances with groups and the rival boxes have all landed. Not built. File

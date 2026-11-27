@@ -78,10 +78,10 @@ func TestObserverCrossing(t *testing.T) {
 	t.Log("\n" + b.String())
 }
 
-// TestPlayerRouteToTheGate measures a ship run from landfall to leaving on
-// medium galaxies: the shortest route of hops of at most 60 from the
+// TestPlayerRouteToTheGate measures a ship run from landfall to the lit gate
+// on medium galaxies: the shortest route of hops of at most 60 from the
 // landfall system to the controls world (its landings and fuel), then the
-// gate and the leaving fuel. LP_CROSSING=1 runs it.
+// hop to the gate. LP_CROSSING=1 runs it.
 func TestPlayerRouteToTheGate(t *testing.T) {
 	if os.Getenv("LP_CROSSING") == "" {
 		t.Skip("LP_CROSSING=1 measures the run")
@@ -133,7 +133,7 @@ func TestPlayerRouteToTheGate(t *testing.T) {
 		gate, ctl := c.GateLocation(), c.ControlsLocation()
 		gh := math.Hypot(gate.X-ctl.X, gate.Y-ctl.Y)
 		first := float64(c.FuelCost(c.StartID))
-		fuel := first + dist[goal] + gh + float64(LeaveFuel())
+		fuel := first + dist[goal] + gh
 		fmt.Fprintf(&b, "%-5d %-14s %8d %9.0f %10.0f %10.0f\n", seed, c.Galaxy.Shape, hops[goal]+1, dist[goal], gh, fuel)
 	}
 	t.Log("\n" + b.String())

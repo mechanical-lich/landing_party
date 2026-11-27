@@ -2728,7 +2728,7 @@ func (s *MainState) evaluateQuests() {
 // on the live level, none in the ship roster, none left on any frozen system.
 func (s *MainState) checkTotalWipe() {
 	c := s.campaign
-	if c == nil || c.Lost || c.Won {
+	if c == nil || c.Lost {
 		return
 	}
 	if s.wm == nil || s.wm.TotalColonists() > 0 {
@@ -2743,7 +2743,7 @@ func (s *MainState) checkTotalWipe() {
 	c.Lost = true
 	message.PostMessage("Mission", "All colonists are lost. The expedition ends here.")
 	s.teardown()
-	s.next = NewCampaignEndState(false, "No colonists remained to carry on.")
+	s.next = NewCampaignEndState("No colonists remained to carry on.")
 	s.done = true
 }
 

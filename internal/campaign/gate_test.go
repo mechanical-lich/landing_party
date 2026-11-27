@@ -1,96 +1,66 @@
 package campaign
 
 import (
-	"fmt"
-	"math"
 	"strings"
 	"testing"
 
 	"github.com/mechanical-lich/landing_party/internal/history"
 )
 
-// gateRun steps a campaign of size with only a rival colony (and no
-// player) day by day to maxDays, and returns the day its faction learned
-// the gate, the day the gate came on and the day its last ship left (-1:
-// never).
-func gateRun(t *testing.T, seed int64, size string, maxDays int) (known, on, left int, trace string) {
-	t.Helper()
-	c, err := GenerateCampaignOpts("Gate", seed, GenOptions{Size: size, Rivals: []RivalPick{{Doctrine: RivalColonyDoctrine}}})
-	if err != nil {
-		t.Fatal(err)
-	}
-	known, on, left = -1, -1, -1
-	key := ""
-	for _, f := range c.Fleets {
-		if c.ShipSeeksGate(&f) {
-			key = f.Presence.Faction
-		}
-	}
-	if key == "" {
-		t.Fatalf("seed %d %s: no gate-seeking ship seeded", seed, size)
-	}
-	var b strings.Builder
-	prev := ""
-	for day := 1; day <= maxDays; day++ {
-		c.StarDate = history.StarDate(day)
-		c.StepFactions(nil)
-		if known < 0 && c.gateKnown(key) {
-			known = day
-		}
-		if on < 0 && c.GateIsOn() {
-			on = day
-		}
-		ships := 0
-		for i := range c.Fleets {
-			f := &c.Fleets[i]
-			if f.Presence.Faction == key {
-				ships++
-				if st := f.LandedID + ">" + f.ToID; st != prev {
-					prev = st
-					fmt.Fprintf(&b, " d%d %s fuel %d %s;", day, st, f.Presence.Fuel, f.LastMove)
+// A human expedition alone in a small and a medium galaxy does not seek the
+// gate (its objective went with the exit ending): over 300 days the gate
+// stays dark, the ship never leaves the galaxy, and every move it makes is
+// one of its expedition table's.
+func TestHumanExpeditionIgnoresTheGate(t *testing.T) {
+	useRepoData(t)
+	for _, size := range []string{"small", "medium"} {
+		for seed := int64(1); seed <= 4; seed++ {
+			c, err := GenerateCampaignOpts("Gate", seed, GenOptions{Size: size, Rivals: []RivalPick{{Doctrine: RivalColonyDoctrine}}})
+			if err != nil {
+				t.Fatal(err)
+			}
+			key := ""
+			for _, f := range c.Fleets {
+				if f.Presence.Doctrine == RivalColonyDoctrine {
+					key = f.Presence.Faction
 				}
 			}
-		}
-		if ships == 0 {
-			left = day
-			break
-		}
-	}
-	return known, on, left, b.String()
-}
-
-// A rival colony alone in a small and a medium galaxy finds the gate,
-// switches it on at its controls and leaves through it, within a day bound.
-func TestRivalColonyLeavesThroughTheGate(t *testing.T) {
-	useRepoData(t)
-	const bound = 500
-	for _, size := range []string{"small", "medium"} {
-		var days []int
-		for seed := int64(1); seed <= 6; seed++ {
-			known, on, left, trace := gateRun(t, seed, size, bound)
-			t.Logf("%s seed %d: knows the gate day %d, switches it on day %d, leaves day %d", size, seed, known, on, left)
-			if left < 0 || on < 0 || on > left {
-				t.Errorf("%s seed %d: never left within %d days (knew %d, on %d):%s", size, seed, bound, known, on, trace)
-				continue
+			if key == "" {
+				t.Fatalf("seed %d %s: no human expedition seeded", seed, size)
 			}
-			days = append(days, left)
-		}
-		if len(days) > 0 {
-			sum := 0
-			lo, hi := math.MaxInt, 0
-			for _, d := range days {
-				sum += d
-				lo, hi = min(lo, d), max(hi, d)
+			moves := map[string]int{}
+			for day := 1; day <= 300; day++ {
+				c.StarDate = history.StarDate(day)
+				c.StepFactions(nil)
+				for i := range c.Fleets {
+					if f := &c.Fleets[i]; f.Presence.Faction == key && f.LastMove != "" {
+						moves[f.LastMove]++
+					}
+				}
 			}
-			t.Logf("%s: leaves on day %d to %d, mean %d", size, lo, hi, sum/len(days))
+			if c.GateIsOn() {
+				t.Errorf("%s seed %d: the gate came on with no one at its controls", size, seed)
+			}
+			for m := range moves {
+				switch m {
+				case "table", "pack_up", "stay", "launch", "fallback":
+				default:
+					t.Errorf("%s seed %d: a move %q not from the expedition table", size, seed, m)
+				}
+			}
+			for _, ev := range c.History.Events {
+				if ev.Type == "faction_found_gate" || ev.Type == "faction_left_galaxy" {
+					t.Errorf("%s seed %d: Legends records %s", size, seed, ev.Type)
+				}
+			}
+			t.Logf("%s seed %d: moves %v", size, seed, moves)
 		}
 	}
 }
 
 // The gate's rules: identifying it identifies its controls world and says
 // so; it comes on once, for good, with a Legends line (and an alert for a
-// rival's doing); leaving is offered only beside the lit gate with the
-// leaving fuel, and ends the run as a win.
+// rival's doing), and once lit its summary says it leads nowhere yet.
 func TestGateRules(t *testing.T) {
 	useRepoData(t)
 	c := genCampaign(t, 4)
@@ -109,10 +79,6 @@ func TestGateRules(t *testing.T) {
 	if !vault || c.LocationTier(ctl) == history.TierThreat {
 		t.Fatalf("controls world: vault %v, tier %s", vault, c.LocationTier(ctl))
 	}
-	c.CurrentLocationID = gate.ID
-	if ok, _ := c.CanLeave(1000); ok {
-		t.Fatal("leaving offered with the gate dark")
-	}
 	before := c.KnownEventCount()
 	if !c.SwitchGateOn("mirror") || c.SwitchGateOn(GateByPlayer) {
 		t.Fatal("the gate should come on once")
@@ -120,19 +86,7 @@ func TestGateRules(t *testing.T) {
 	if c.Galaxy.GateOnBy != "mirror" || len(c.News) != 1 || c.KnownEventCount() != before+1 {
 		t.Errorf("by %q news %v events %d->%d", c.Galaxy.GateOnBy, c.News, before, c.KnownEventCount())
 	}
-	if ok, _ := c.CanLeave(LeaveFuel() - 1); ok {
-		t.Fatal("leaving offered short of the leaving fuel")
-	}
-	c.CurrentLocationID = ctl.ID
-	if ok, _ := c.CanLeave(LeaveFuel()); ok {
-		t.Fatal("leaving offered away from the gate")
-	}
-	c.CurrentLocationID = gate.ID
-	if ok, why := c.CanLeave(LeaveFuel()); !ok {
-		t.Fatalf("leaving refused beside the lit gate: %s", why)
-	}
-	c.LeaveGalaxy()
-	if !c.Won {
-		t.Fatal("leaving did not end the run as a win")
+	if gate.Summary != c.GateSummary() || !strings.Contains(gate.Summary, "nowhere") {
+		t.Errorf("lit gate summary %q", gate.Summary)
 	}
 }

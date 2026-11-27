@@ -249,7 +249,7 @@ func raceRunSoakOne(t *testing.T, race string, seed int64, ticks, days int) hive
 			t.Fatal(err)
 		}
 	}
-	for c.Day() < days && !c.Lost && !c.Won {
+	for c.Day() < days && !c.Lost {
 		aimAll()
 		c.AdvanceDays(1)
 		c.StepFactions(wm.IsLoaded)
@@ -262,9 +262,6 @@ func raceRunSoakOne(t *testing.T, race string, seed int64, ticks, days int) hive
 	r.SitesEnd = len(c.PlayerSites())
 	if c.Lost {
 		r.LostDay = c.Day()
-	}
-	if c.Won {
-		r.WonDay = c.Day()
 	}
 	return r
 }

@@ -26,9 +26,8 @@ type GenConfig struct {
 	StartRadius float64 `json:"start_radius"`
 
 	// Galaxy is the pregenerated galaxy's shape, sizes and landfalls
-	// (galaxy.go); Gate the way out of it (gate.go).
+	// (galaxy.go).
 	Galaxy GalaxyConfig `json:"galaxy"`
-	Gate   GateConfig   `json:"gate"`
 
 	DatapadQuestsMax int `json:"datapad_quests_max"` // hidden datapad quests per location (1..N)
 
@@ -133,7 +132,6 @@ func defaultGenConfig() GenConfig {
 			{Range: 110},
 		},
 		Galaxy:          defaultGalaxyConfig(),
-		Gate:            GateConfig{LeaveFuel: 300},
 		SightRange:      60,
 		SightBonus:      []float64{10, 20, 30},
 		ScanFuelCosts:   []int{40, 25, 15},

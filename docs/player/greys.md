@@ -215,7 +215,7 @@ without Armory Module.
 ## Playing the greys
 
 Pick **Greyish** in the Race row of New Expedition. Unlike the hive and the
-autonz, the greys have a ship: the run is the colony's campaign, with the
+autonz, the greys have a ship: the run is the humans' campaign, with the
 Star Map, Travel, beaming, quests and an open-ended run (see
 [The Ship & the Star Map](star_map.md)), but your crew are greys and your
 ship is a saucer. There is no tutorial.
@@ -287,5 +287,5 @@ every order yourself.
 
 ### Losing
 
-As for the colony: the run goes on with no automatic win; lose when no grey of yours is left
+As for the humans: the run goes on with no win; lose when no grey of yours is left
 anywhere. Other grey factions are rivals and stay hostile to you.

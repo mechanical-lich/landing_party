@@ -250,7 +250,7 @@ alert and a Legends entry, and the run goes on. You lose when no plant is
 left rooted and no seed is in flight anywhere ("The Hive Is Gone"). If a
 world loses five or more of your plants in a day, Legends records it.
 
-When a rival colony first sees your plants, you get the alert "Your plants
+When a human expedition first sees your plants, you get the alert "Your plants
 have been seen on Ember Pit. They are hostile now."
 
 A wild hive is not part of yours; its creatures hunt your Viners and your

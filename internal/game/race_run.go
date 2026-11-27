@@ -79,7 +79,7 @@ func (wm *WorldManager) checkSpreadEnd() {
 	switch c.SpreadOutcome() {
 	case "lost":
 		c.Lost = true
-		wm.end = raceEndScreen(c, false)
+		wm.end = raceEndScreen(c)
 	}
 }
 
@@ -94,19 +94,13 @@ func (wm *WorldManager) takeEnd() *CampaignEndState {
 }
 
 // raceEndScreen is the end screen with the race's own words (draft, in the
-// doctrine's race block). A spreading race only loses (won is kept for a
-// later objective).
-func raceEndScreen(c *campaign.Campaign, won bool) *CampaignEndState {
+// doctrine's race block). A run only ever ends lost: there is no win.
+func raceEndScreen(c *campaign.Campaign) *CampaignEndState {
 	title, text := "Expedition Lost", ""
-	if won {
-		title = "Victory"
+	if d := campaign.PlayerDoctrine(c); d != nil && d.Race != nil && d.Race.Loss != nil {
+		title, text = orStr(d.Race.Loss.Title, title), d.Race.Loss.Text
 	}
-	if d := campaign.PlayerDoctrine(c); d != nil && d.Race != nil {
-		if !won && d.Race.Loss != nil {
-			title, text = orStr(d.Race.Loss.Title, title), d.Race.Loss.Text
-		}
-	}
-	e := NewCampaignEndState(won, text)
+	e := NewCampaignEndState(text)
 	e.title = title
 	return e
 }

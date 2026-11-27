@@ -198,12 +198,6 @@ type Fleet struct {
 	// (its stay over and no site worth it: a free one the fuel reaches, as
 	// before the table).
 	LastMove string `json:"last_move,omitempty"`
-	// GateWork counts the days a gate-seeking ship has worked at the gate's
-	// controls off any loaded level (gate.go).
-	GateWork int `json:"gate_work,omitempty"`
-	// ExploreTo is where a gate-seeking ship that does not know the gate is
-	// heading, kept until it lands there (gate.go).
-	ExploreTo string `json:"explore_to,omitempty"`
 }
 
 // FleetProjectile is a Fleet that is an egg in flight.
@@ -400,11 +394,11 @@ type Doctrine struct {
 	// rather than the player (rival_selection_plan.md, step 2: the colony's
 	// rival colony). The loader derives that view under <key>!rival.
 	Rival *DoctrineRival `json:"rival,omitempty"`
-	// Objective is what its ships set out to do ("leave": seek the gate and
-	// leave the galaxy, gate.go); Gate how. A rival view takes them from its
-	// rival block.
-	Objective string        `json:"objective,omitempty"`
-	Gate      *DoctrineGate `json:"gate,omitempty"`
+	// Objective is the hook a faction's aim will hang on (the motivations of
+	// simulation_direction.md, step 8). Nothing reads it yet: the one value
+	// there was, "leave" (seek the gate and leave the galaxy), went with the
+	// exit ending. A rival view takes it from its rival block.
+	Objective string `json:"objective,omitempty"`
 	// ViewOf is a derived view's base doctrine key ("" for a doctrine of
 	// its own); LegacyKey the key the view had before it was folded into
 	// its base ("mirror"): its seeding place and its faction key in a
@@ -1841,7 +1835,6 @@ type DoctrineRival struct {
 	SeedPopulation int               `json:"seed_population,omitempty"`
 	LegacyKey      string            `json:"legacy_key,omitempty"`
 	Objective      string            `json:"objective,omitempty"`
-	Gate           *DoctrineGate     `json:"gate,omitempty"`
 }
 
 // RivalView is the key suffix of a doctrine's rival view.
@@ -1896,9 +1889,6 @@ func rivalViewOf(key string, d *Doctrine) *Doctrine {
 	}
 	if r.Objective != "" {
 		v.Objective = r.Objective
-	}
-	if r.Gate != nil {
-		v.Gate = r.Gate
 	}
 	return &v
 }

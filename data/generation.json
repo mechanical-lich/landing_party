@@ -26,10 +26,6 @@
     "gate_hop_min": 7,
     "gate_hop_max": 11
   },
-  "gate": {
-    "_note": "The gate (pregenerated_galaxy_plan.md step 4): leave_fuel is the fuel leaving the galaxy through the lit gate burns.",
-    "leave_fuel": 300
-  },
   "datapad_quests_max": 10,
 
   "travel_quest_one_in": 6,

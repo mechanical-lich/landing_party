@@ -22,7 +22,8 @@ Entities you never hover stay off the list, even if your colonists walk past the
 
 Other factions' creatures, machines and structures are recorded the same way
 when you hover them. For what each one does, see [Factions](factions.md).
-Every card shows its faction and its id, the hive's included.
+Every card shows its faction and its id, the hive's included. Your own colonists' cards say `Faction: humans`,
+and a human expedition's people `Faction: human expedition`.
 
 ---
 

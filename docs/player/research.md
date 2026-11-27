@@ -17,10 +17,10 @@ Some technologies require a **prerequisite** to be researched first.
 Hover an entry for its description. An entry with no description written
 yet shows no tooltip; the same goes for crafting recipes.
 
-This is the colony's tree. The other races research their own: the hive's
+This is the humans' tree. The other races research their own: the hive's
 graft tree ([The Hive](the_hive.md#the-graft-tree)), the
 autonz' assimilation tree ([Autonz](autonz.md#the-assimilation-tree)) and the
-greys' tree ([Greys](greys.md#research)). A rival colony researches this one.
+greys' tree ([Greys](greys.md#research)). A human expedition researches this one.
 
 ---
 

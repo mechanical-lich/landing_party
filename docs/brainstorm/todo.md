@@ -6,6 +6,18 @@ alone and need a play-test or a judgment call.
 
 ## Open
 
+- The living galaxy ([simulation_direction.md](simulation_direction.md)):
+  step 1, the reframe (humans, major and minor defined, no exit ending), is
+  built (2026-11-27, `claude/reframe-ab924a`; see its "As built"). Open from
+  it: a lit gate does nothing until the gate network (step 7), while the
+  vault is still guarded and looted as before, so lighting it is a reward
+  with no use; the owner may prefer to hide the gate and its vault until
+  then. The premise's player-facing lines are drafts, and the readme's
+  "damaged ship's AI" and "alien colonist blanks" opening contradicts
+  "humans from another galaxy" (left for the owner). Next: step 0 (content
+  variety) and step 2 (resource geography). The campaign objectives plan is
+  superseded by the direction's "Aims".
+
 - Door sounds. `data/blueprints/structures/doors.json` has no `Sound`
   component and `data/audio.json` has no door entries.
 - Expanding enemy factions: two-tier model (abstract presence on the

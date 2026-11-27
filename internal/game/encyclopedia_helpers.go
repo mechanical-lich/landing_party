@@ -45,10 +45,15 @@ func synthDescription(blueprint string, desc *rlcomponents.DescriptionComponent)
 	}
 	s := article + " " + subject + "."
 	if desc.Faction != "" {
-		s += " Faction: " + desc.Faction + "."
+		s += " Faction: " + encyclopediaFaction(desc.Faction) + "."
 	}
 	return s
 }
+
+// encyclopediaFaction is an entry's faction as the Encyclopedia names it:
+// the humans by their race's word (factionWord), any other faction by its
+// key.
+func encyclopediaFaction(faction string) string { return factionWord(faction) }
 
 // encyclopediaAttrs is an entry's structured attribute lines (label,
 // value), in card order; an empty value is not drawn.
@@ -59,7 +64,7 @@ func encyclopediaAttrs(desc *rlcomponents.DescriptionComponent) [][2]string {
 	return [][2]string{
 		{"Species", desc.Species},
 		{"Class", desc.Classification},
-		{"Faction", desc.Faction},
+		{"Faction", encyclopediaFaction(desc.Faction)},
 		{"Tags", strings.Join(desc.Tags, ", ")},
 	}
 }

@@ -1,7 +1,10 @@
 # The Ship & the Star Map
 
 Landing Party is a campaign of expeditions. Your colonists begin aboard a
-space life-raft that has just arrived at the edge of a galaxy. You do not
+space life-raft that has just arrived at the edge of a galaxy. They are
+humans, come from another galaxy by a crossing so imperfect that arrivals
+reach this one centuries apart: others are already here, and you are the
+newest. You do not
 start on a planet — you start **adrift** at the **Wreck Site**, the empty
 point just outside the galaxy's rim where the damaged raft came to rest.
 There is nothing there to orbit or land on, so the first thing every
@@ -242,14 +245,14 @@ size chosen on New Expedition (**Small** about 40 systems, **Medium** about
 outside it too, each at its own point on the rim, so you may start beside one
 or far from all of them.
 
-There is no fixed length and no automatic win: the run goes on as long as
-your people do. **Every jump has a chance to turn up fresh contracts** on
+There is no fixed ending and no win: the run goes on as long as your people
+do, and ends only when they are gone. **Every jump has a chance to turn up fresh contracts** on
 systems already there, so keeping on the move keeps work flowing.
 
 ### The gate
 
-Somewhere deep in the galaxy is **the gate**, the way out. It is dark. A
-scan that covers it, a star chart or arriving beside it identifies it, and
+Somewhere deep in the galaxy is **the gate**, a ring of old machinery. It is
+dark. A scan that covers it, a star chart or arriving beside it identifies it, and
 with it the world beside it that holds its **controls**: the Star Map names
 both.
 
@@ -259,13 +262,11 @@ both.
 2. In the vault's far room, click the dark **Gate Controls** to order them
    repaired, as you would any broken machine. Your people work them and the
    gate lights, for good and for everyone.
-3. Beam your people back up, travel to the gate, and press **Leave the
-   Galaxy**. Leaving burns a large reserve of fuel (300): refine it first.
-   It ends the run as a win. Not taking it, the run goes on.
 
-Rival colonies want out too. They head for the gate once they know where it
-is, switch it on if you have not, and leave. If one switches it on first,
-you hear of it and Legends records it; the gate is then lit for you as well.
+For now a lit gate does nothing: it leads nowhere the ship can follow yet.
+Lighting it is recorded in Legends, and the vault's guards and what they
+keep are still there to fight for. Human expeditions and the other factions
+pay the gate no attention.
 
 Lose condition: a **total wipe** — no colonists left anywhere (none planetside,
 none in the ship roster, none on any established system). The only way to grow
@@ -273,7 +274,7 @@ the crew is to build a **Bio-Printer** and print new colonists from biomass
 (see [Crafting](crafting.md)), so protect your starting crew until you can
 afford one.
 
-This is the colony's run. A greys run flies it too; a hive or autonz run
+This is the humans' run. A greys run flies it too; a hive or autonz run
 has no ship, and holding six worlds at once is a milestone (an alert and a
 Legends entry), not the end (see
 [Playing another race](factions.md#playing-another-race)).

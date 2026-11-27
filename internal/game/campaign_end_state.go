@@ -10,10 +10,9 @@ import (
 	"github.com/mechanical-lich/mlge/ui/minui"
 )
 
-// CampaignEndState is the terminal screen: victory (left through the gate)
-// or defeat (total wipe). It returns to the title screen.
+// CampaignEndState is the terminal screen: the run is lost (the player's
+// people are gone; there is no win). It returns to the title screen.
 type CampaignEndState struct {
-	victory bool
 	// title replaces the default title (a race's own words; race_run.go).
 	title   string
 	detail  string
@@ -22,8 +21,8 @@ type CampaignEndState struct {
 	next    state.StateInterface
 }
 
-func NewCampaignEndState(victory bool, detail string) *CampaignEndState {
-	e := &CampaignEndState{victory: victory, detail: detail}
+func NewCampaignEndState(detail string) *CampaignEndState {
+	e := &CampaignEndState{detail: detail}
 	cfg := config.Global()
 	cx := cfg.ScreenWidth / 2
 	e.backBtn = minui.NewButton("end_back", "Return to Title")
@@ -47,9 +46,6 @@ func (e *CampaignEndState) Draw(screen *ebiten.Image) {
 	cx := cfg.ScreenWidth / 2
 
 	title, tcol := "Expedition Lost", color.RGBA{220, 90, 80, 255}
-	if e.victory {
-		title, tcol = "Victory", color.RGBA{120, 220, 150, 255}
-	}
 	if e.title != "" {
 		title = e.title
 	}

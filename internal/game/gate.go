@@ -7,21 +7,18 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/audio"
 	"github.com/mechanical-lich/landing_party/internal/campaign"
 	"github.com/mechanical-lich/landing_party/internal/components"
-	"github.com/mechanical-lich/landing_party/internal/construction"
-	"github.com/mechanical-lich/landing_party/internal/settlement"
-	"github.com/mechanical-lich/landing_party/internal/task_requests"
 	"github.com/mechanical-lich/landing_party/internal/world"
-	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
 	"github.com/mechanical-lich/mlge/ecs"
 	"github.com/mechanical-lich/mlge/message"
-	"github.com/mechanical-lich/mlge/task"
 )
 
 // The gate on a level (pregenerated_galaxy_plan.md step 4; campaign/gate.go):
 // the controls world's vault holds the dormant gate controls, repaired by an
 // ordinary repair order (click it with orders on). The repair sets the level
 // flag campaign.GateFlag; checkGate turns that into the campaign's gate
-// switched on, by whoever's settlement repaired it.
+// switched on, by whoever's settlement repaired it. No rival orders the
+// repair any more (its seek-the-gate objective went with the exit ending),
+// so in play that is the player.
 
 // checkGate switches the gate on once the loaded controls world's level
 // carries the flag (every frame: one map lookup while it is off).
@@ -44,7 +41,7 @@ func (wm *WorldManager) checkGate() {
 	}
 	if by == campaign.GateByPlayer {
 		audio.PlayGlobal("notify")
-		message.PostMessage("Mission", fmt.Sprintf("The gate's controls are on. The gate beside %s is lit: from beside it, the ship can leave the galaxy.", ctl.Name)) // DRAFT
+		message.PostMessage("Mission", fmt.Sprintf("The gate's controls are on. The gate beside %s is lit, and leads nowhere the ship can follow yet.", ctl.Name)) // DRAFT
 	}
 	wm.postNews()
 }
@@ -62,8 +59,8 @@ func gateRepairer(c *campaign.Campaign, loc *campaign.Location, by any) string {
 	return campaign.GateByPlayer
 }
 
-// postNews posts the campaign's waiting alerts (the gate switched on by a
-// rival, a rival leaving through it).
+// postNews posts the campaign's waiting alerts (the gate switched on by
+// anyone but the player).
 func (wm *WorldManager) postNews() {
 	c := wm.Campaign
 	if c == nil || len(c.News) == 0 {
@@ -76,37 +73,6 @@ func (wm *WorldManager) postNews() {
 	c.News = nil
 }
 
-// orderGateRepairs has a rival colony landed on the loaded controls world,
-// gate off, order the controls repaired by its own settlement (once; its
-// workers take it like any build), and so switch the gate on live.
-func (wm *WorldManager) orderGateRepairs() {
-	c := wm.Campaign
-	if c == nil || c.GateIsOn() {
-		return
-	}
-	ctl := c.ControlsLocation()
-	if ctl == nil {
-		return
-	}
-	ms := wm.loaded[ctl.ID]
-	if ms == nil || ms.level == nil {
-		return
-	}
-	for i := range c.Fleets {
-		f := &c.Fleets[i]
-		if !f.Landed() || f.LandedID != ctl.ID || !f.Presence.Materialized || !c.ShipSeeksGate(f) {
-			continue
-		}
-		st := settlement.Settlements[factionSettlementName(&f.Presence, ctl.ID)]
-		if st == nil {
-			continue
-		}
-		if e := gateControls(ms.level); e != nil {
-			orderRepair(st, e)
-		}
-	}
-}
-
 // gateControls is the dormant gate controls on lvl, or nil.
 func gateControls(lvl *world.Level) *ecs.Entity {
 	for _, list := range [][]*ecs.Entity{lvl.Entities, lvl.StaticEntities} {
@@ -117,30 +83,6 @@ func gateControls(lvl *world.Level) *ecs.Entity {
 		}
 	}
 	return nil
-}
-
-// orderRepair queues the repair of a broken machine for st (as the
-// player's repair order does), unless one is queued; it reports whether it
-// queued one.
-func orderRepair(st *settlement.Settlement, ent *ecs.Entity) bool {
-	rc := ent.GetComponent(components.Repairable).(*components.RepairableComponent)
-	if !ent.HasComponent(rlcomponents.Position) || rc.Into == "" {
-		return false
-	}
-	pc := ent.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent)
-	x, y, z := pc.GetX(), pc.GetY(), pc.GetZ()
-	for _, t := range st.Tasks.GetTasks() {
-		if t.X == x && t.Y == y && t.Z == z && t.Action == task_requests.BuildAction {
-			return false
-		}
-	}
-	b := construction.GetBuildable(rc.Into)
-	st.Tasks.AddTask(&task.Task{
-		Action: task_requests.BuildAction,
-		Data:   task_requests.BuildRequest{X: x, Y: y, Z: z, Type: rc.Into, Required: b.BuildTime, Replace: true},
-		X:      x, Y: y, Z: z,
-	})
-	return true
 }
 
 // vaultSite is where the gate's vault goes on lvl: a footprint of w x h,

@@ -1,48 +1,42 @@
-# Rival Colonies
+# Human Expeditions
 
-A rival colony is another expedition like yours: colonists from a ship,
-building the same structures, researching the same tree and eating the same
-rations. It is run by another faction, not by you. It leaves you alone
-until you land on its world, and what it wants is the way out of the
-galaxy.
+A human expedition is another ship of humans like yours: colonists who
+came through the same crossing, building the same structures, researching
+the same tree and eating the same rations. It is run by another faction, not by you. It leaves you alone
+until you land on its world.
 
 See [Factions](factions.md) for how factions in general spread, show on the
 Star Map and turn hostile.
 
 ---
 
-## How a rival colony moves
+## How a human expedition moves
 
-A rival colony lives on its ship. It starts landed on a world with **4
+A human expedition lives on its ship. It starts landed on a world with **4
 colonists** and a kit of 30 metal ore, 15 crystal and 12 ration packs.
 
 - While landed, it builds a camp, grows its crew toward what the world can
   hold, mines and researches.
-- **It wants to leave the galaxy.** Until it knows where the gate is, it
-  moves on every 12 days or so, deeper into the galaxy, then to ground it
-  has not seen. A ship landing within 100 of the gate learns where it is.
-- Then it flies straight for the world holding the gate's controls, hop by
-  hop as far as its fuel carries it (80 a tank, refined at 4 a day while
-  landed), lands there whoever holds it, and switches the gate on: in the
-  vault if you are watching (its people walk down and fight the guards),
-  otherwise after about 20 days, losing a colonist.
-- With the gate lit it flies to the gate and goes through: it is gone for
-  good. You hear when it switches the gate on, and when it leaves if you had
-  met it; Legends records both. See [The gate](star_map.md#the-gate).
+- It explores. When its stay is over (about 40 days), or sooner when a
+  world in reach looks better than where it is, it lifts off for the best
+  free world its fuel reaches (80 a tank, refined at 4 a day while landed),
+  favouring ore and biomass, quiet worlds and ground it has not seen. It
+  packs up early when its crew is down to its last.
+- It pays the gate no attention.
 - Everyone goes with the ship, and so does everything in its storage.
 
 ## On the Star Map
 
-The ship is drawn as a dart in the colony's colour, beside the world it
+The ship is drawn as a dart in its own colour, beside the world it
 holds or in flight with a dashed line to where it is going.
 
 | Where | Tag |
 |---|---|
-| landed on this world | `RIVAL COLONY · NEUTRAL` or `RIVAL COLONY · HOSTILE` |
-| heading here | `RIVAL COLONY SHIP INBOUND · 3 DAYS` |
-| left this world | `RIVAL COLONY SHIP BOUND FOR EMBER PIT · 4 DAYS` |
+| landed on this world | `HUMAN EXPEDITION · NEUTRAL` or `HUMAN EXPEDITION · HOSTILE` |
+| heading here | `HUMAN EXPEDITION SHIP INBOUND · 3 DAYS` |
+| left this world | `HUMAN EXPEDITION SHIP BOUND FOR EMBER PIT · 4 DAYS` |
 
-The Destinations list notes `[rival colony]`. Legends records it landing
+The Destinations list notes `[human expedition]`. Legends records it landing
 ("its crew made camp"), lifting off and turning hostile.
 
 ## On the ground
@@ -50,12 +44,12 @@ The Destinations list notes `[rival colony]`. Legends records it landing
 The camp is a bunker room well away from your landing, with an airlock on
 its south side, a storage locker and a workbench. Its colonists look like
 yours. They put up beds, lockers, a workbench, a research lab and a gun
-bench, research the colony tree, craft stun batons, and hunt critters for
+bench, research the humans' tree, craft stun batons, and hunt critters for
 food when they get hungry. They never join your crew.
 
 ## Neutral, then hostile
 
-A rival colony starts **neutral**: your colonists and its colonists leave
+A human expedition starts **neutral**: your colonists and its colonists leave
 each other alone, and if you meet its ship in space you can **Parley** and
 both go on.
 
@@ -68,7 +62,7 @@ alert and a Legends line record it. From then on:
   three of them, while you have colonists on its world,
 - Parley is no longer offered.
 
-A rival colony in your own group never turns hostile. See
+A human expedition in your own group never turns hostile. See
 [Groups](factions.md#groups).
 
 ## Fighting and looting
@@ -85,7 +79,7 @@ A rival colony in your own group never turns hostile. See
 
 ## Units, structures and research
 
-A rival colony uses the colony's own content:
+A human expedition uses the same content as your own humans:
 
 - **Colonists** as described in [Colonists](colonists.md).
 - **Structures** from [Buildings](buildings.md).

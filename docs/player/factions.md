@@ -12,19 +12,31 @@ Each faction has a page of its own:
 | The hive | [The Hive](the_hive.md) | seeds fired from world to world | hostile |
 | Autonz | [Autonz](autonz.md) | signals that wake sleeping machines | hostile |
 | Greys | [Greys](greys.md) | saucers and a mothership | hostile |
-| Rival colonies | [Rival Colonies](rival_colonies.md) | a ship like yours | neutral until you land on their world |
+| Human expeditions | [Human Expeditions](rival_colonies.md) | a ship like yours | neutral until you land on their world |
 
 Three of them can also be played: see [Playing another race](#playing-another-race).
+
+### Major and minor factions
+
+Every faction in this table is a **major faction**: it has a mind directing
+it and it travels between worlds, as you do. You are one too. Your humans
+and the human expeditions, the hive, the autonz and the greys are the
+majors today.
+
+A **minor faction** lives on its own world and does not travel. None exists
+yet. The mutants, yetis, risen dead and vault guards you meet on some
+worlds are where they will come from: today they are a world's dangers, not
+peoples you can deal with. Living minor peoples are to come.
 
 ---
 
 ## How factions live
 
 A faction holds worlds. On each world it holds it has a **presence**: a
-hive, a machine node, a grey camp or a rival colony. A presence grows
+hive, a machine node, a grey camp or a human expedition. A presence grows
 toward what its world can support, researches, and, when it is big enough,
 spreads to another world. The hive fires seeds, the autonz send signals,
-and the greys and rival colonies fly ships.
+and the greys and human expeditions fly ships.
 
 While you are not on a world, its factions grow there day by day. When you
 land, everything they have is built onto the map and runs like your own
@@ -56,16 +68,16 @@ Each faction has a colour. A world it holds gets a **badge** beside its icon:
 | Diamond, one pip per stage | the hive |
 | Square chip, one pip per stage; outlined while asleep | autonz |
 | Saucer (a larger saucer with a ring is a mothership) | greys |
-| Dart | rival colony |
+| Dart | human expedition |
 
 The world's info panel adds a **tag** under its Calm / Hazard / Threat tag,
 for example `HIVE THICKET`, `AUTONZ HUB`, `GREY SCOUT · HOSTILE` or
-`RIVAL COLONY · NEUTRAL`. Things heading for a world show there too:
+`HUMAN EXPEDITION · NEUTRAL`. Things heading for a world show there too:
 `HIVE SEED INBOUND · 12 DAYS`, `GREY FREIGHTER INBOUND · 3 DAYS`,
 `AUTONZ SIGNAL · WAKES IN 20 DAYS`. A ship that has left says where it went:
 `GREY SCOUT BOUND FOR EMBER PIT · 4 DAYS`. The Destinations list notes the
 faction in brackets after the world's name: `[hive thicket]`,
-`[autonz hub]`, `[grey mothership]`, `[rival colony]`.
+`[autonz hub]`, `[grey mothership]`, `[human expedition]`.
 
 Seeds and ships in flight are drawn at their position with a dashed line to
 where they are going.
@@ -104,15 +116,15 @@ are things your colonists will fight, and its fighters will come for you:
 
 - Hostile factions **raid** only once they have found you. Each one has
   its own way of finding you (the hive's Scythes, autonz seekers, grey patrols, or
-  simply the rival colony seeing you land), and a raid is sent only when
+  simply the human expedition seeing you land), and a raid is sent only when
   your colonists are on its world. An alert names the raiders.
 - A raid goes for your colonist nearest its camp, or failing that a storage
   container of yours.
 
 A **neutral** faction leaves you alone and your colonists leave it alone.
-The rival colony starts neutral, and turns hostile everywhere, at once, the
+The human expedition starts neutral, and turns hostile everywhere, at once, the
 first time you beam a colonist down onto a world it holds. See
-[Rival Colonies](rival_colonies.md).
+[Human Expeditions](rival_colonies.md).
 
 ### Groups
 
@@ -122,7 +134,7 @@ Every faction, yours included, is in a **group**. You start in group 1.
   never turns hostile, whatever you do. Its people and yours do not fight.
   It never spreads onto a world your side already holds.
 - **Different groups: hostile.** Factions in different groups fight when
-  their people meet on a world. A rival colony in another group is still
+  their people meet on a world. A human expedition in another group is still
   neutral to you until you land on its world.
 
 Factions only fight each other on a world you are playing. Between worlds,
@@ -132,7 +144,7 @@ two factions do not attack each other.
 
 ## Meeting ships in space
 
-Grey ships and rival colony ships fly between worlds, and your jumps can
+Grey ships and human expedition ships fly between worlds, and your jumps can
 cross them. A jump **meets** a ship when its line passes close to a ship in
 flight, or when you arrive at a world a grey mothership (or a ship docked
 at it) is orbiting. Eggs are never met, and ships on the ground are not in
@@ -149,7 +161,7 @@ crosses your path on the way to Ember Pit."). Answer it:
 
 | Ship | Evade fuel | Chance to be caught |
 |---|---|---|
-| Rival colony ship, grey scout | 2 | 10% |
+| Human expedition ship, grey scout | 2 | 10% |
 | Grey freighter | 3 | 25% |
 | Grey warship | 5 | 45% |
 | Grey mothership | 8 | 70% |
@@ -179,12 +191,12 @@ A short description of the race sits under its name.
 
 | Race | Run | Page |
 |---|---|---|
-| Colony (the default, listed first) | The ship and the Star Map, as the rest of this guide describes | [Getting Started](README.md#getting-started) |
+| Humans (the default, listed first) | The ship and the Star Map, as the rest of this guide describes | [Getting Started](README.md#getting-started) |
 | Hive | No ship. Root your hive on six worlds. | [The Hive: playing the hive](the_hive.md#playing-the-hive) |
 | Autonz | No ship. Wire six worlds and signal between them. | [Autonz: playing the autonz](autonz.md#playing-the-autonz) |
-| Greyish | A saucer that grows, a grey crew, the colony's open-ended run. | [Greys: playing the greys](greys.md#playing-the-greys) |
+| Greyish | A saucer that grows, a grey crew, the humans' open-ended run. | [Greys: playing the greys](greys.md#playing-the-greys) |
 
-The guided first landing is only for the colony; the tutorial toggle is
+The guided first landing is only for the humans; the tutorial toggle is
 hidden for the other races.
 
 ### Rival factions
@@ -195,7 +207,7 @@ start: 0 to 4, default 1. With 0 nothing else grows anywhere.
 Under it is one row for each rival. Each row has:
 
 - **The faction**, chosen with **<** and **>**: Random, Autonz, Greyish,
-  Hive or Rival Colony. Random rolls one from
+  Hive or Human Expedition. Random rolls one from
   the expedition's seed, and does
   not repeat a faction until each has come up once. You can pick the same
   faction twice; the second is its own faction with its own worlds.
@@ -213,11 +225,9 @@ hive's seed shots and the autonz' signals.
 Each rival arrives from outside the galaxy at its own point on the rim, never yours. A grey rival
 also starts with a mothership in orbit of the world its first ship landed on.
 
-A **rival colony** wants to leave the galaxy. Its ship heads deep into the
-galaxy until it finds the gate, flies to the world holding the gate's
-controls, switches the gate on there (you may meet it in the vault) and goes
-through. You hear when it switches the gate on, and when it leaves if you
-had met it. See [The gate](star_map.md#the-gate).
+A **human expedition** explores: its ship moves from world to world by what
+each offers, and pays the gate no attention. See
+[Human Expeditions](rival_colonies.md).
 
 ---
 
@@ -246,11 +256,11 @@ flying between them; holding six at once is a milestone.
 - Holding six worlds at once is a **milestone** (an alert and a Legends
   entry; the run goes on). You **lose** when nothing of yours is left
   anywhere: no world and nothing in flight.
-- The rival colony is hostile to you once its ship lands on a world you
+- The human expedition is hostile to you once its ship lands on a world you
   hold, or once one of your people comes within 8 tiles of one of its
   colonists. An alert says so: "Your plants have been seen on Ember Pit.
   They are hostile now." ("Your units" for the autonz).
 
-The greys fly a ship like the colony does: the same Star Map, quests,
+The greys fly a ship like the humans do: the same Star Map, quests,
 beaming and open-ended run, with a grey crew and a saucer that grows. See
 [Greys: playing the greys](greys.md#playing-the-greys).

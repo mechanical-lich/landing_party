@@ -58,9 +58,9 @@ type Campaign struct {
 	// jump (even on a miss) so the 1d6 chance actually varies, while staying
 	// deterministic and persisted.
 	TravelSeq int `json:"travel_seq,omitempty"`
-	// Won/Lost are terminal campaign states (left through the gate, plan
-	// step 4 / total wipe).
-	Won  bool `json:"won,omitempty"`
+	// Lost is the terminal campaign state: the player's people are gone
+	// (a total wipe, or a spreading race with nothing left). There is no
+	// win: runs are endless (simulation_direction.md step 1).
 	Lost bool `json:"lost,omitempty"`
 	// News is alerts the campaign raises off any loaded level (the gate
 	// switched on by a rival, a rival leaving through it), posted and

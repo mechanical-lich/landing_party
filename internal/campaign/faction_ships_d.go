@@ -238,7 +238,6 @@ func (c *Campaign) LandShip(f *Fleet, day history.StarDate) *Location {
 	p.Beamed, p.BeamLastHold = 0, 0 // a new landing's camp starts with nothing beamed
 	if d != nil {
 		c.recordFaction("faction_landed", loc, p, d, nil)
-		c.learnGate(d, f, loc)
 	}
 	if c.HoldsSite(loc) {
 		c.RaceContact(p.Faction, loc) // landed on a world a race run holds
@@ -262,9 +261,6 @@ func (c *Campaign) ShipLeaving(f *Fleet, day history.StarDate) bool {
 		}
 		if c.fleetMove(d, t, f, day, nil) != "" {
 			return true
-		}
-		if c.seeksGateIn(d, f) {
-			return false // it leaves only toward the gate (gate.go)
 		}
 	}
 	stay := d.Mobility.StayDays
@@ -333,9 +329,6 @@ func fleetFuel(d *Doctrine, f *Fleet) int {
 // better than staying (the jump's fuel counted). to, when not nil, gets the
 // destination.
 func (c *Campaign) fleetMove(d *Doctrine, t *DoctrineExpedition, f *Fleet, day history.StarDate, to **Location) string {
-	if c.seeksGateIn(d, f) {
-		return c.gateMove(d, t, f, day, to)
-	}
 	p := &f.Presence
 	v := c.fleetView(d, f, day, nil)
 	dest := t.Destination(v, p.Seed)
@@ -401,9 +394,6 @@ func (c *Campaign) DepartShip(f *Fleet, day history.StarDate, loaded func(string
 			if !c.Locations[f.LandedID].HasSite() {
 				why = "launch" // off the Wreck Site
 			}
-		}
-		if to == nil && c.seeksGateIn(d, f) {
-			return nil // nowhere toward the gate yet: it stays
 		}
 		if to == nil {
 			why = "fallback"

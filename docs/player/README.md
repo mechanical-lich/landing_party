@@ -2,6 +2,12 @@
 
 Welcome to Landing Party. Build a colony. Keep your colonists alive. Try not to die.
 
+<!-- DRAFT: the premise lines below are a placeholder for the owner. -->
+You play humans. All humans here came from another galaxy, by a crossing so
+imperfect that arrivals are scattered across centuries. Your expedition has
+only just arrived, in a galaxy in decline where others are already here.
+There is no fixed ending: the run goes on for as long as your people last.
+
 ## Sections
 
 - [Getting Started](#getting-started) — what the game is and how it works
@@ -21,7 +27,7 @@ Welcome to Landing Party. Build a colony. Keep your colonists alive. Try not to 
   - [The Hive](the_hive.md) — an invasive plant that fires its seeds at other worlds
   - [Autonz](autonz.md) — machines that wire a world and signal the next
   - [Greys](greys.md) — saucers, a mothership, and a crew you can play
-  - [Rival Colonies](rival_colonies.md) — another expedition like yours
+  - [Human Expeditions](rival_colonies.md) — another ship of humans like yours
 - [Quests](star_map.md#quests) — objectives, rewards, and unlocking new locations
 
 ---

@@ -35,14 +35,16 @@ func TestFactionsNamedPlainly(t *testing.T) {
 			t.Errorf("alert does not name the hive: %q", s)
 		}
 	}
-	for _, f := range []string{"hive", "greyish", "colony", "autonz"} {
-		if got := hudFactionLabel(f); got != f {
-			t.Errorf("HUD faction line for %s = %q", f, got)
+	// The humans' factions by their race's word (the reframe), every other
+	// by its key.
+	for f, want := range map[string]string{"hive": "hive", "greyish": "greyish", "colony": "humans", "autonz": "autonz"} {
+		if got := hudFactionLabel(f); got != want {
+			t.Errorf("HUD faction line for %s = %q, want %q", f, got, want)
 		}
 	}
 
 	// The Encyclopedia card: faction and id for every faction.
-	for bp, want := range map[string]string{"hive_node": "hive", "greyish": "greyish", "colonist": "colony"} {
+	for bp, want := range map[string]string{"hive_node": "hive", "greyish": "greyish", "colonist": "humans"} {
 		desc := factory.GetDescription(bp)
 		if desc == nil {
 			t.Errorf("no blueprint %s", bp)

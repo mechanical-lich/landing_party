@@ -4332,7 +4332,7 @@
     },
     {
       "id": "gate_switched_on",
-      "_text": "DRAFT: the gate's controls switched on (pregenerated_galaxy_plan.md, the gate). {who} is whoever did it.",
+      "_text": "DRAFT: the gate's controls switched on (pregenerated_galaxy_plan.md, the gate). {who} is whoever did it. A lit gate does nothing yet (simulation_direction.md step 1).",
       "live": true,
       "fills": [
         "who"
@@ -4340,17 +4340,8 @@
       "text": "{date}: {who} switched on the gate's controls on {site}. The gate is lit."
     },
     {
-      "id": "gate_left",
-      "_text": "DRAFT: the player's expedition leaving through the gate.",
-      "live": true,
-      "fills": [
-        "who"
-      ],
-      "text": "{date}: {who} went through the gate and left the galaxy."
-    },
-    {
       "id": "faction_found_gate",
-      "_text": "DRAFT: a rival colony learning where the gate is.",
+      "_text": "DRAFT: a rival colony learning where the gate is. No longer recorded (the exit ending is gone, simulation_direction.md step 1); kept so an older save's Legends still reads.",
       "live": true,
       "fills": [
         "faction",
@@ -4360,7 +4351,7 @@
     },
     {
       "id": "faction_left_galaxy",
-      "_text": "DRAFT: a rival colony's ship leaving through the gate.",
+      "_text": "DRAFT: a rival colony's ship leaving through the gate. No longer recorded (the exit ending is gone, simulation_direction.md step 1); kept so an older save's Legends still reads.",
       "live": true,
       "fills": [
         "faction",

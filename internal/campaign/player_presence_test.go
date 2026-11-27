@@ -65,7 +65,7 @@ func TestPlayerDoctrineSelection(t *testing.T) {
 	useRepoData(t)
 	c := genCampaign(t, 3)
 	d := PlayerDoctrine(c)
-	if d == nil || d.Settlement == nil || !d.Playable || d.Seedable || d.Name != "Colony" {
+	if d == nil || d.Settlement == nil || !d.Playable || d.Seedable || d.Name != "Humans" {
 		t.Fatalf("colony doctrine %+v", d)
 	}
 	if PlayerDoctrine(nil) != d || PlayerDoctrine(&Campaign{}) != d {

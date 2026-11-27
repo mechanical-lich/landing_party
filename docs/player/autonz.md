@@ -256,6 +256,6 @@ alert and a Legends entry, and the run goes on. You lose
 when no node, no sleeper and no signal of yours is left anywhere ("Signal
 Lost").
 
-When a rival colony first sees your units, you get the alert "Your units
+When a human expedition first sees your units, you get the alert "Your units
 have been seen on Ember Pit. They are hostile now." If a world loses five
 or more units in a day, Legends records it.

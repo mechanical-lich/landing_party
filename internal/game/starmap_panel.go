@@ -60,9 +60,6 @@ type starMapPanel struct {
 	travelBtn *minui.Button
 	viewBtn   *minui.Button
 	scanBtn   *minui.Button
-	// leaveBtn leaves the galaxy through the lit gate; it takes Scan's place
-	// while the ship is at the gate (gate.go).
-	leaveBtn    *minui.Button
 	pauseBtn    *minui.Button
 	beamDownBtn *minui.Button
 	beamUpBtn   *minui.Button
@@ -151,10 +148,6 @@ func newStarMapPanel(c *campaign.Campaign, wm *WorldManager) *starMapPanel {
 	p.scanBtn.SetSize(120, 30)
 	p.scanBtn.OnClick = p.scan
 
-	p.leaveBtn = minui.NewButton("sm_leave", "Leave the Galaxy") // DRAFT
-	p.leaveBtn.SetPosition(880, btnY)
-	p.leaveBtn.SetSize(120, 30)
-	p.leaveBtn.OnClick = p.leave
 
 	p.pauseBtn = minui.NewButton("sm_pause", "")
 	p.pauseBtn.SetPosition(1008, btnY)
@@ -494,7 +487,7 @@ func (p *starMapPanel) travel() {
 		return
 	}
 	if loc.Kind == campaign.GateKind && p.campaign.GateIsOn() {
-		p.status = "Holding by the lit gate. Leave the Galaxy takes the expedition through it." // DRAFT
+		p.status = "Holding by the lit gate. It leads nowhere the ship can follow yet." // DRAFT
 	} else if loc.Kind == campaign.GateKind {
 		p.status = "Holding by the gate. It is dark: its controls are on " + p.campaign.ControlsLocation().Name + "." // DRAFT
 	} else {
@@ -546,31 +539,6 @@ func (p *starMapPanel) scan() {
 	// Stay on the world we scanned from, not wherever the list re-sorts to.
 	p.refreshLocations()
 	p.selectByID(p.campaign.CurrentLocationID)
-}
-
-// atGate reports whether the ship is holding beside the gate.
-func (p *starMapPanel) atGate() bool {
-	cur := p.campaign.CurrentLocation()
-	return cur != nil && cur.Kind == campaign.GateKind && !shiplessRun()
-}
-
-// leave takes the expedition through the lit gate: the leaving fuel is
-// burned and the run ends as a win.
-func (p *starMapPanel) leave() {
-	ok, why := p.campaign.CanLeave(p.fuelAvailable())
-	if !ok {
-		p.status = why
-		return
-	}
-	storage.Deduct(
-		storage.ShipProvider{Level: p.wm.ShipLevel()},
-		[]string{p.wm.shipSettlementName()},
-		map[string]int{"fuel": campaign.LeaveFuel()},
-	)
-	p.campaign.LeaveGalaxy()
-	e := NewCampaignEndState(true, fmt.Sprintf("The %s colonists went through the gate on Star Date %d, and left the galaxy behind.", p.campaign.ColonyDisplayName(), p.campaign.Day())) // DRAFT
-	e.title = "Through the Gate"                                                                                                                                                         // DRAFT
-	p.pending = e
 }
 
 // showScanResult opens the scan-report modal with a headline and a detail line.
@@ -690,15 +658,6 @@ func (p *starMapPanel) Update() {
 		p.scanBtn.SetEnabled(p.fuelAvailable() >= p.scanCost)
 	}
 	p.scanBtn.Update()
-	if p.atGate() {
-		ok, why := p.campaign.CanLeave(p.fuelAvailable())
-		p.leaveBtn.SetEnabled(ok)
-		p.leaveBtn.Text = fmt.Sprintf("Leave (%d fuel)", campaign.LeaveFuel()) // DRAFT
-		if !ok && p.status == "" {
-			p.status = why
-		}
-		p.leaveBtn.Update()
-	}
 	mx, my := ebiten.CursorPosition()
 	bx, by := p.scanBtn.GetAbsolutePosition()
 	br := p.scanBtn.GetBounds()
@@ -994,11 +953,7 @@ func (p *starMapPanel) Draw(screen *ebiten.Image) {
 		p.shipList.Draw(screen)
 		p.planList.Draw(screen)
 		p.travelBtn.Draw(screen)
-		if p.atGate() {
-			p.leaveBtn.Draw(screen)
-		} else {
-			p.scanBtn.Draw(screen)
-		}
+		p.scanBtn.Draw(screen)
 		p.beamDownBtn.Draw(screen)
 		p.beamUpBtn.Draw(screen)
 	}
@@ -1575,7 +1530,7 @@ func (p *starMapPanel) drawInboundTags(screen *ebiten.Image, loc *campaign.Locat
 
 // fleetTag names a ship for its tags: the faction as players know it and
 // its class ("GREY SCOUT", "GREY MOTHERSHIP"; a doctrine without tiers,
-// "RIVAL COLONY SHIP").
+// "HUMAN EXPEDITION SHIP").
 func fleetTag(d *campaign.Doctrine, f *campaign.Fleet) string {
 	base := strings.ToUpper(d.MorphAt(nil).Tag)
 	switch {

@@ -21,6 +21,43 @@ fleets. Code: `internal/campaign/faction.go` (the record, the step, fleets,
 reconcile rules), `internal/game/faction_level.go` (the level side),
 `internal/factory/type.go` (unit types at spawn).
 
+**Names (the reframe, [simulation_direction.md](../brainstorm/simulation_direction.md)
+step 1).** The player's race is **humans**: the `colony` doctrine's `name` is
+"Humans" and its `singular` "human"; its rival view (`colony!rival`, faction
+key `mirror`) is a **human expedition** ("Human Expedition", "human
+expedition"), so Star Map tags, alerts and Legends lines read "HUMAN
+EXPEDITION", "a human expedition ship". The inspector's and the
+Encyclopedia's faction line name either by that word (`factionWord` in
+`internal/game/faction_view.go`) rather than by the key. Every key, id,
+save field and Go identifier is unchanged: the doctrine is still `colony`,
+the view still `colony!rival`, the docs below still say "the mirror colony"
+and "rival colony" for the view in code terms. Individuals are still
+colonists and a settlement still a colony.
+
+## Major and minor factions
+
+The direction ([simulation_direction.md](../brainstorm/simulation_direction.md),
+[faction_rules.md](../brainstorm/faction_rules.md)) sorts factions in two:
+
+- **A major faction has a director and travels between worlds.** The player
+  is one. Today every doctrine in `data/factions.json` is a major faction:
+  the four races, **humans** (`colony`, and its rival view, a human
+  expedition), the **hive**, the **autonz** and the **greys** (`greyish`).
+  Each has a settlement director on a loaded level and a way between worlds
+  (a ship, a launcher, a signal), and each can be the player or a rival.
+- **A minor faction has no director.** It lives on its world and does not
+  travel, with only enough behaviour to stay alive and be interesting
+  (a keeper: feed itself, keep its numbers, guard its ground), hostile or
+  peaceful by its culture. **None is built.** What minor factions will grow
+  out of is already in the game as scenario creatures with no faction
+  record: the mutants, the yetis, the risen dead (zombies), the vault's
+  wardens and guards, and the generated dead peoples whose ruins fill the
+  galaxy. Living minor peoples (true natives, lost human worlds, what
+  humans became) are a later step (direction step 3, then 10).
+
+There is no data field or code for the distinction yet: "major" is simply
+every doctrine with a director, and "minor" every creature that is not one.
+
 ## How a faction moves and acts
 
 Three mechanisms decide what a faction does, and each doctrine uses some
@@ -241,7 +278,10 @@ Re-measured with the gate (plan step 4: rival colonies seek it and leave,
 their camps refining 4 fuel a day): Rival factions 1 is unchanged, and
 Rival factions 2 to 4 hold within two presences of the table above at every
 column (day 300: 6–17, 9–18, 18–34). The rival colony's ship, not counted
-there, is what moves: it is usually gone through the gate before day 300.
+there, is what moved: it was usually gone through the gate before day 300.
+Since the reframe (simulation_direction.md step 1) it no longer seeks the
+gate and stays in the galaxy, flying by its table; see "The rival colony and
+the gate" below.
 
 `TestFactionPaceRivalOne` now pins Rival factions 1 on a medium galaxy: one
 presence at day 40, one to three at day 100 with two on at least five seeds
@@ -1071,9 +1111,10 @@ aim stays.
 **The end** (`WorldManager.checkSpreadEnd`, once a star-date day in
 `TickBackground`; `Campaign.SpreadOutcome`): **lost** when no presence of the
 player's (a dormant one counts) and no egg or signal of it in flight is left
-anywhere, frozen worlds included; **won** holding awake presences on
-`race.win.sites` systems at once (the hive: 6). The end screen takes the
-race's `win` / `loss` title and text (draft) and is shown by whichever state
+anywhere, frozen worlds included; holding awake presences on
+`race.milestone.sites` systems at once (the hive: 6) is a milestone, not a
+win (there is none). The end screen takes the race's `loss` title and text
+(draft) and is shown by whichever state
 is up (`takeEnd`). `checkTotalWipe` leaves a race run alone.
 
 The Star Map in a race run tags held worlds `[yours]` and shows **Your
@@ -1901,36 +1942,35 @@ reveals dormant presences in its range like any other.
 
 ## The rival colony and the gate
 
-A rival colony's doctrine view carries `objective: leave` and a `gate`
-block (`sense_range` 100, `switch_days` 20, `switch_loss` 1,
-`explore_stay` 12; `campaign/gate.go`): its ships seek the gate and leave
-the galaxy, ship by ship. In a campaign with a gate (one built by hand has
-none, and its rival colony flies by its table as before), `fleetMove` is
-`gateMove` for such a ship:
+Removed in the reframe ([simulation_direction.md](../brainstorm/simulation_direction.md),
+step 1). From the gate (plan step 4) until then, the rival colony's view
+carried `objective: leave` and a `gate` block (`sense_range`,
+`switch_days`, `switch_loss`, `explore_stay`), and `fleetMove` flew such a
+ship by `gateMove` instead of its table: exploring deep, learning the gate
+within its sense range (`Faction.GateKnown`), routing hop by hop to the
+controls world (`routeHop`), switching the gate on there (`Fleet.GateWork`
+off a level, `orderGateRepairs` on one) and leaving through the lit gate
+(`faction_left_galaxy`). All of that is gone, with its save fields
+(`gate_known`, `gate_work`, `explore_to`, ignored if an old save has them).
+The `legacy` branch keeps it.
 
-- **Before it knows the gate** it moves on after `explore_stay` days: to the
-  deepest system (farthest from every landfall point; the rim and every star
-  are in sight to anyone), then new ground farthest from everywhere it has
-  landed, a target kept (`Fleet.ExploreTo`) until reached. Landing within
-  `sense_range` of the gate teaches its faction (`Faction.GateKnown`, a
-  `faction_found_gate` line); a lit gate is known to everyone.
-- **Knowing it**, it flies the shortest route (`routeHop`, Dijkstra over
-  stops) to the controls world while the gate is off, the gate once it is on,
-  each hop within its tank less the reserve (74, past its everyday
-  `base_range` 40) and only when the tank covers it; stops are free sites,
-  and the controls world whoever holds it.
-- **On the controls world** with the gate off it stays: off a loaded level
-  it works the controls (`Fleet.GateWork`) and after `switch_days` switches
-  the gate on, losing `switch_loss` crew (never its last); on a loaded level
-  the world manager orders the controls repaired by its own settlement
-  (`orderGateRepairs`) and its workers walk down and do it.
-- **At the lit gate** it is gone (`leaveThroughGate`): a
-  `faction_left_galaxy` line, an alert only if the player had seen it.
+What is left:
 
-Its camp refines `fleet_refuel_per_day` 4 fuel a day (1 before the gate:
-too slow for a whole galaxy). Alone in a galaxy it leaves on day 39 to 138
-on a small one (mean 76) and 69 to 374 on a medium one (mean 161), measured
-by `TestRivalColonyLeavesThroughTheGate`.
+- **It flies by its expedition table again**, as before the gate: the
+  table's move when a site in reach scores better than staying, the
+  `stay_days` hop when its stay is over, `pack_up` when its crew is down to
+  `pack_up_at` (`TestMirrorFleetFliesByTheTable`). Its camp still refines
+  `fleet_refuel_per_day` 4 fuel a day (raised from 1 for the gate; kept).
+- **The objective hook stays**: `Doctrine.Objective` and the rival block's
+  `objective`, copied into the view by `rivalViewOf`. No doctrine sets one
+  and nothing reads it; it is where the motivations (direction step 8) will
+  hang. `DoctrineGate` and the doctrine's `gate` block are gone.
+- **The gate itself stays** (`campaign/gate.go`): `SwitchGateOn`, `GateOn`,
+  the alert for anyone but the player (`News`), the `gate_switched_on`
+  Legends line. Only the player switches it on in play now; `gateRepairer`
+  still credits a faction settlement if one ever does the repair.
+- The Legends events `faction_found_gate` and `faction_left_galaxy` stay in
+  `events.json`, no longer recorded, so an older save's Legends reads.
 
 ## Where a presence may be
 

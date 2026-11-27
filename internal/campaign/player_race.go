@@ -180,7 +180,7 @@ func (c *Campaign) HoldsSite(loc *Location) bool {
 // egg or signal of it in flight is left; else "". There is no automatic win
 // (SpreadMilestone).
 func (c *Campaign) SpreadOutcome() string {
-	if !c.SpreadRun() || c.Won || c.Lost {
+	if !c.SpreadRun() || c.Lost {
 		return ""
 	}
 	for _, loc := range c.Locations {

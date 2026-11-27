@@ -374,7 +374,6 @@ func (wm *WorldManager) TickBackground(live *MainState) {
 		wm.chartRaceRange()  // and learns the worlds in its reach
 		wm.recordBroodLosses()
 		wm.checkSpreadEnd()
-		wm.orderGateRepairs()
 		wm.postNews()
 	}
 	wm.checkGate()

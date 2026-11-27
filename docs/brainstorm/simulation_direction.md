@@ -267,7 +267,7 @@ Each line is its own plan when its turn comes. Sizes are guesses.
 | Step | What | Depends on | Size |
 |---|---|---|---|
 | 0 | **Content variety**, as already planned: biomes, worlds, wildlife, ruin styles. Add the native sprites (lizard people and others) to its survey. | nothing | as planned |
-| 1 | **Reframe:** humans; the readme, guide and data names; major and minor defined; remove the exit ending (runs are simply endless). | nothing | small |
+| 1 | **Reframe:** humans; the readme, guide and data names; major and minor defined; remove the exit ending (runs are simply endless). **Done** (see "As built"). | nothing | small |
 | 2 | **Resource geography:** strategic resources, which worlds carry them, what needs them, finite deposits. | 0 for the world types | medium |
 | 3 | **Minor factions, first kind:** one living people on its world with a keeper, a stance and trade. Archetypes and culture traits in the generator. | 0 for sprites | large |
 | 4 | **Relations by nature:** pairwise stance, defaults per race, setup override, moves in play. | 3 for minors' stances | medium |
@@ -324,3 +324,41 @@ meet, the rest follows.
   the fact that every race here got here by using something up.
 - **Endless play has enough to aim at** before individuals have lives of
   their own. The optional goals carry that until then.
+
+## As built
+
+### Step 1: the reframe (built 2026-11-27, branch `claude/reframe-ab924a`)
+
+- **Humans.** The `colony` doctrine is named "Humans" (singular "human")
+  and its rival view "Human Expedition" (singular "human expedition"), so
+  the Race row, the rival rows, the Factions tab, Star Map tags and ship
+  panels, alerts and Legends lines read so. The inspector's and the
+  Encyclopedia's faction line say "humans" and "human expedition"
+  (`factionWord`). The colony gained a `race` block holding only a blurb for
+  the Race row, and a human run opens with a line of premise (draft). Keys,
+  ids, save fields, file names and Go identifiers are unchanged; no save
+  version bump. Individuals are still colonists, a settlement a colony.
+- **No exit ending.** Leave the Galaxy, `gate.leave_fuel`, `CanLeave`,
+  `LeaveGalaxy`, `Campaign.Won`, the "Through the Gate" end screen and its
+  `gate_left` Legends event are gone; `CampaignEndState` is a loss screen
+  only. The rival colony's `leave` objective and everything that flew it
+  (`gateMove`, `routeHop`, `exploreTarget`, `stepGateShip`,
+  `leaveThroughGate`, `orderGateRepairs`, `Faction.GateKnown`,
+  `Fleet.GateWork`, `Fleet.ExploreTo`, `DoctrineGate`) are gone: a human
+  expedition flies by its expedition table again. `Doctrine.Objective`
+  stays, unread, as the hook for step 8.
+- **The gate stays** as a place with its controls world and vault, and the
+  vault can still be fought through and the gate lit (`GateOn`, the alert,
+  the `gate_switched_on` line). A lit gate does nothing: its text says it
+  "leads nowhere the ship can follow yet" (draft). The vault's guards and
+  loot are as they were.
+- **Major and minor** are defined in `docs/developer/factions.md` and the
+  player guide's `factions.md`; docs only.
+- **What moved.** `history-dump -factions N` for N = 2, 3 and 4 (the human
+  expedition is seeded from the second rival on): the human ship stays in
+  the galaxy instead of leaving through the gate (before, it was gone by
+  about day 50 to 90 on some seeds), lands less often (fewer faction
+  events) and so is listed at day 100 where it was not; and once, for N = 4
+  seed 1, a grey freighter picked a different site because the human ship
+  held one of its candidates. No hive, autonz or grey population moved, and
+  N = 0 and 1 did not change at all. No golden test moved.

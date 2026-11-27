@@ -1,5 +1,14 @@
 # The Pregenerated Galaxy: Implementation Plan
 
+> **Partly superseded (2026-11-27)** by [simulation_direction.md](simulation_direction.md).
+> The reframe (its step 1) removed the gate as the way out: leaving the
+> galaxy, its fuel, the win and its end screen, and the rival colony's
+> seek-and-leave. The gate, its controls world and vault stay, and lighting
+> it still works, but a lit gate does nothing until the gate network
+> (direction step 7). Marked below where it applies; the rest of this plan
+> (the galaxy, knowledge, scanning, factions on the full galaxy, sight)
+> stands.
+
 Planned 2026-11-14 against `dev` at ed54375. Not built. Every name and line
 of player-facing text here is a draft for the owner to rewrite.
 
@@ -220,6 +229,9 @@ range; contact shows them on arrival).
   first).
 
 ### The gate and the end of a run
+
+> Superseded in part by [simulation_direction.md](simulation_direction.md)
+> step 1: leaving and the win are gone; the gate and its vault stay.
 
 **Finding it.** The gate is found by identifying it: a scan in range
 (which names it as the gate, decided), arriving, or a datapad that names
@@ -634,6 +646,11 @@ Still open, small or tuned by play:
 
 ### Step 4: the gate (built 2026-11-15)
 
+> Superseded in part (2026-11-27, [simulation_direction.md](simulation_direction.md)
+> step 1): Leave the Galaxy, `leave_fuel`, the win, the end screen and the
+> rival colony's `leave` objective were removed. The vault, the controls
+> and `GateOn` below still hold.
+
 - **The controls' vault is a structure fixture, not a forced history
   ending.** The controls world carries a `QuestFixture` (kind
   `gate_controls`, structure `gate_vault`, 27x23) built with its level, the
@@ -718,6 +735,10 @@ Still open, small or tuned by play:
   signal at (open question 15); nothing is built for it.
 
 ### Step 5: endings and the rest (built 2026-11-15)
+
+> Superseded (2026-11-27, [simulation_direction.md](simulation_direction.md)
+> step 1): there is no win at all now, through the gate or otherwise, and
+> `raceEndScreen` lost its win branch.
 
 - Endings: no automatic win anywhere (the reach-Home win went in step 1,
   the spread race's in step 2); the run ends as a win only through the
