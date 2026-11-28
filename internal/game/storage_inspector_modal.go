@@ -486,6 +486,9 @@ func inspectorEntries(sc *components.StorageComponent, tagFilter string) []inspe
 func (s *StorageInspectorModal) updateActionPanel() {
 	if s.selectedBP == "" {
 		s.selectedLbl.Text = "Select an item to transfer."
+		if s.wm != nil && s.wm.shipAwayReason() != "" {
+			s.selectedLbl.Text = "No beaming here: " + s.wm.shipAwayReason() // DRAFT
+		}
 		s.actionBtn.SetEnabled(false)
 		if s.relocateBtn != nil {
 			s.relocateBtn.SetEnabled(false)
@@ -507,11 +510,18 @@ func (s *StorageInspectorModal) updateActionPanel() {
 		label += "  (" + tagsStr + ")"
 	}
 	foreign := s.foreignPocket()
+	away := ""
+	if s.wm != nil {
+		away = s.wm.shipAwayReason() // a colony the ship is not over
+	}
 	if foreign {
 		label += "  — not yours to beam" // DRAFT
+	} else if away != "" {
+		// The reason in place of the tags, which would push it off the line.
+		label = fmt.Sprintf("Selected: %s — %d. No beaming: %s", displayMaterialName(s.selectedBP), qty, away) // DRAFT
 	}
 	s.selectedLbl.Text = label
-	s.actionBtn.SetEnabled(!foreign)
+	s.actionBtn.SetEnabled(!foreign && away == "")
 	if s.relocateBtn != nil {
 		s.relocateBtn.SetEnabled(qty > 0)
 	}

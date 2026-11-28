@@ -150,6 +150,39 @@ never stack). Beam-up has one rule: a colonist must be **open to the sky** —
 solid rock or wall directly overhead blocks it. A floor built above them does
 not.
 
+## Commanding your colonies from afar
+
+The ship does not have to be over a colony for you to run it. Any world with
+at least one of your colonists on it can be opened from anywhere, for free:
+
+- **Star Map:** select the world and click **View** (next to Travel Here).
+  View is greyed on a world with nobody of yours on it: scouting still needs
+  the ship.
+- **Colonies tab:** the dashboard lists every world you have people on, with
+  its type, headcount, a **[ship here]** mark and a **[frozen]** mark (see
+  below). Click a row to open that world.
+- **Tab** on a planet or aboard the ship cycles: the ship first, then each
+  colony in the Colonies tab's order, then back to the ship.
+- **Incidents:** when colonists come under attack on another world, the
+  popup offers **View** beside Pause, Travel and Ignore. View opens that world
+  without moving the ship or spending fuel.
+
+On a world the ship is not over, the HUD reads
+`VIEWING <world> · SHIP AT <site>`, and everything the colony does by itself
+works as usual: build, dig, mine, zone, craft, research, priorities,
+drafting and combat orders, the inspector. What needs the ship does not:
+beaming colonists or cargo up or down, the ship's hold, and landing a party.
+Those controls are greyed and say **The ship is at `<site>`.** To beam,
+travel the ship there.
+
+Leaving a colony (the Dashboard button, Tab, the Colonies tab) does not stop
+it: a world with your people on it keeps running in the background.
+
+**At most three worlds stay loaded** besides the ship. With more colonies than
+that, the one you left longest ago is **frozen**: it stands still, nothing
+happens there, and the Colonies tab marks it **[frozen]**. Opening a frozen
+colony wakes it, and freezes the next one in line.
+
 ## The tutorial's Travel lock
 
 While the [guided first landing](tutorial.md) runs, Travel is limited to the
@@ -203,7 +236,10 @@ and filters.
 2. Beam down a landing party.
 3. **Resume / Land** and play: gather, build, research, refine fuel.
 4. **O** / Star Map button → beam survivors up (or leave a colony behind).
-5. **Travel Here** to the next world, or back to a paused one.
+5. **Travel Here** to the next world, or back to a paused one. A colony you
+   left behind can still be run from wherever the ship is (**View**, the
+   **Colonies** tab or **Tab**; see
+   [Commanding your colonies from afar](#commanding-your-colonies-from-afar)).
 6. **Save Expedition** any time from the Star Map.
 
 Worlds other factions hold carry a badge and a tag, and their eggs and ships

@@ -69,6 +69,46 @@ func (wm *WorldManager) ViewLocation(id string) (*MainState, error) {
 	return ms, nil
 }
 
+// remoteCommand reports whether a campaign with a ship may view the worlds
+// it has people on, wherever the ship is (docs/brainstorm/
+// remote_command_plan.md): free from the start, but not during the tutorial,
+// which keeps its travel lock.
+func (wm *WorldManager) remoteCommand() bool {
+	return !shiplessRun() && !wm.Campaign.TutorialActive()
+}
+
+// viewOffered reports whether the Star Map shows its View button: observer
+// mode or a race run (viewing), or remote command.
+func (wm *WorldManager) viewOffered() bool { return viewing() || wm.remoteCommand() }
+
+// staffedWorld reports whether at least one of the player's colony workers
+// is on id: a loaded level by isStaffed, a frozen one by the Colonists its
+// Freeze recorded.
+func (wm *WorldManager) staffedWorld(id string) bool {
+	if ms := wm.loaded[id]; ms != nil {
+		return isStaffed(ms)
+	}
+	loc := wm.Campaign.Locations[id]
+	return loc != nil && loc.Colonists > 0
+}
+
+// canView reports whether the Star Map's View opens loc: any site in observer
+// mode; a world a race run holds or reaches; a world with the player's
+// people on it under remote command. A human player cannot view an empty
+// world: scouting still needs the ship.
+func (wm *WorldManager) canView(loc *campaign.Location) bool {
+	switch {
+	case !loc.HasSite():
+		return false
+	case observerMode():
+		return true
+	case spreadRun():
+		return wm.Campaign.HoldsSite(loc) || wm.Campaign.InRaceReach(loc)
+	default:
+		return wm.remoteCommand() && wm.staffedWorld(loc.ID)
+	}
+}
+
 // Viewing is the planet the viewer is on ("" on the ship or the dashboard).
 func (wm *WorldManager) Viewing() string { return wm.viewedID }
 
@@ -76,6 +116,22 @@ func (wm *WorldManager) Viewing() string { return wm.viewedID }
 // over.
 func (wm *WorldManager) ViewedElsewhere() bool {
 	return wm.viewedID != "" && wm.viewedID != wm.currentID
+}
+
+// shipAwayReason is why the ship's own actions (beaming people or cargo,
+// the ship's hold and locker, landing a party) are not offered where the
+// viewer stands: "" unless they are on a world the ship is not over in a
+// campaign with a ship. Everything the colony does by itself (build, dig,
+// zone, craft, research, priorities, drafting, the inspector) still works
+// there.
+func (wm *WorldManager) shipAwayReason() string {
+	if shiplessRun() || !wm.ViewedElsewhere() {
+		return ""
+	}
+	if cur := wm.Campaign.CurrentLocation(); cur != nil {
+		return "The ship is at " + cur.Name + "." // DRAFT
+	}
+	return "The ship is in transit." // DRAFT
 }
 
 // EndView is the viewer leaving the planet it was on: a planet the ship is

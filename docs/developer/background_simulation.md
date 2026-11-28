@@ -406,8 +406,9 @@ starts them clean.
 ## Viewed planets — BUILT (observer mode v2)
 
 `internal/game/view.go`; docs/developer/factions.md, "Observer mode". The
-Star Map's **View** button (observer mode only: an observer run, where it is
-the whole interface, or the observer lock on a normal campaign) opens any
+Star Map's **View** button (in observer mode: an observer run, where it is
+the whole interface, or the observer lock on a normal campaign; for remote
+command see below) opens any
 charted site's level for the viewer, wherever the ship is (an observer run
 has none) and whether or not anyone is on it (`WorldManager.ViewLocation`). `WorldManager.viewedID` is the planet the
 viewer is on (`EnterCurrent` sets it to the planet in orbit; `EnterShip`
@@ -441,6 +442,41 @@ and `MainState.openDashboard` end the view, `EndView`).
   site, viewed and not, match).
 - **Cap.** A view counts against `maxLoadedPlanets` like any loaded
   planet; the viewed one and the one in orbit are never the eviction victim.
+
+### Remote command — BUILT
+
+`docs/brainstorm/remote_command_plan.md`. A campaign with a ship uses the
+same views to run its colonies from wherever the ship is, outside the
+tutorial (`WorldManager.remoteCommand`). The Star Map's View is offered
+(`viewOffered`) and enabled only on a world with at least one of the
+player's colony workers (`canView` → `staffedWorld`: `isStaffed` on a loaded
+level, the `Location.Colonists` its `Freeze` recorded on a frozen one); a
+human player cannot view an empty world. Observer mode and race runs keep
+their own rules in `canView`.
+
+- **Same machinery.** Opening a colony is `ViewLocation` (the world in
+  orbit is entered as To Site does), so everything under "Viewed planets"
+  holds: the viewed colony is the live level and ticks itself, the other
+  staffed worlds share the background budget, and the cap and eviction are
+  unchanged. A frozen staffed colony thaws on view (and may freeze another
+  past the cap); the Colonies tab marks it `[frozen]`.
+- **Leaving** (`MainState.leaveLevel`: the Dashboard button and the cycle
+  key) ends the view; `EndView` keeps a staffed world loaded, so leaving a
+  colony never freezes it. Only staffed worlds can be viewed, so a human
+  view never marks a world visited that was not.
+- **What stays with the ship.** `shipAwayReason` is "The ship is at
+  `<site>`." while `ViewedElsewhere` in a campaign with a ship.
+  `BeamUp`, `BeamDown`, `BeamResourceDown` and `BeamResourceUpFrom` refuse
+  with it, the B key posts it, and the storage inspector greys its beam
+  button with it. The dashboard always ends the view first, so its Star
+  Map, crew list and Global Inventory keep acting on the orbited site.
+- **Switching.** The dashboard's Colonies tab (`coloniesPanel`, rows from
+  `WorldManager.colonies`, by name), Tab on a level (`cycleColony`: the
+  ship, then the colonies in that order) and the incident popup's View
+  (`ViewIncident`: no Travel, no fuel) all open a stop with `openColony`.
+- **Not changed.** The simulation: which worlds are loaded and how they
+  tick is decided by the same rules, so the off-screen history and the
+  soaks are untouched.
 
 ## Open follow-ups discovered during the audit
 

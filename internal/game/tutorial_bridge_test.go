@@ -61,6 +61,7 @@ func (w *tutorialWorld) stepID() string {
 // does not within a scan period and a half.
 func (w *tutorialWorld) dash(tab, from string) {
 	w.t.Helper()
+	w.wm.EndView() // the game reaches the dashboard only through openDashboard
 	w.d.selectTabByID(tab)
 	for i := 0; i < tutorialScanEvery+15; i++ {
 		w.b.step("dash:"+tab, nil, w.d)
@@ -74,6 +75,7 @@ func (w *tutorialWorld) dash(tab, from string) {
 // dashStays runs a few dashboard frames and asserts the step did not move.
 func (w *tutorialWorld) dashStays(tab, at string) {
 	w.t.Helper()
+	w.wm.EndView() // the game reaches the dashboard only through openDashboard
 	w.d.selectTabByID(tab)
 	for i := 0; i < tutorialScanEvery+5; i++ {
 		w.b.step("dash:"+tab, nil, w.d)

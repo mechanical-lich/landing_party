@@ -184,13 +184,14 @@ func notificationLine(n Notification) string {
 	return fmt.Sprintf("%s: %s", n.Where, n.Text)
 }
 
-// incidentPopup is the Pause / Travel / Ignore modal over WorldManager's incident
+// incidentPopup is the Pause / Travel / View / Ignore modal over WorldManager's incident
 // queue. Live levels and the dashboard both host it, since either may be up.
 type incidentPopup struct {
 	wm      *WorldManager
 	modal   *minui.Modal
 	label   *minui.Label
 	errLine *minui.Label
+	viewBtn *minui.Button
 	pending state.StateInterface
 }
 
@@ -206,15 +207,16 @@ func newIncidentPopup(wm *WorldManager) *incidentPopup {
 	p.errLine = minui.NewLabel("incident_error", "")
 	p.errLine.SetPosition(20, 38)
 	p.modal.AddChild(p.errLine)
-	button := func(id, text string, x int, onClick func()) {
+	button := func(id, text string, x int, onClick func()) *minui.Button {
 		b := minui.NewButton(id, text)
 		b.SetPosition(x, 70)
-		b.SetSize(130, 30)
+		b.SetSize(100, 30)
 		b.OnClick = onClick
 		p.modal.AddChild(b)
+		return b
 	}
 	button("incident_pause", "Pause", 20, wm.PauseIncident)
-	button("incident_travel", "Travel", 175, func() {
+	button("incident_travel", "Travel", 135, func() {
 		ms, err := wm.TravelToIncident()
 		if err != nil {
 			p.errLine.Text = err.Error()
@@ -222,8 +224,37 @@ func newIncidentPopup(wm *WorldManager) *incidentPopup {
 		}
 		p.pending = ms
 	})
-	button("incident_ignore", "Ignore", 330, wm.IgnoreIncident)
+	// View opens the world where it happens and leaves the ship where it is
+	// (remote command: no fuel, no jump).
+	p.viewBtn = button("incident_view", "View", 250, func() {
+		ms, err := wm.ViewIncident()
+		if err != nil {
+			p.errLine.Text = err.Error()
+			return
+		}
+		p.pending = ms
+	})
+	button("incident_ignore", "Ignore", 365, wm.IgnoreIncident)
 	return p
+}
+
+// ViewIncident opens the incident's level without moving the ship or
+// spending fuel (remote command; The Ship's own incident boards the ship)
+// and returns it ready to switch to. On failure the popup stays up.
+func (wm *WorldManager) ViewIncident() (*MainState, error) {
+	inc := wm.ActiveIncident()
+	if inc == nil {
+		return nil, fmt.Errorf("no incident")
+	}
+	if !wm.remoteCommand() {
+		return nil, fmt.Errorf("not during the tutorial") // DRAFT
+	}
+	ms, err := wm.openColony(inc.LocationID)
+	if err != nil {
+		return nil, err
+	}
+	wm.IgnoreIncident()
+	return ms, nil
 }
 
 // update runs the popup for one frame and returns the state to switch to, if the
@@ -236,6 +267,7 @@ func (p *incidentPopup) update() state.StateInterface {
 		return nil
 	}
 	p.modal.SetVisible(true)
+	p.viewBtn.SetEnabled(p.wm.remoteCommand()) // the tutorial keeps the ship's way
 	p.label.Text = fmt.Sprintf("%s is under attack on %s.", inc.Victim, inc.Where)
 	p.modal.Update()
 	t := p.pending

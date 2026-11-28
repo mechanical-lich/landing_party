@@ -42,7 +42,8 @@ Entity dots on the minimap use the following color coding:
 |-------|--------|
 | O | Open the **Dashboard** — star map, crew, inventory, quests, encyclopedia (parks the current location; nothing is lost) |
 | Dashboard button | Same as O — top-right of the screen, just left of Follow |
-| B | Beam the selected colonist up to the ship roster (must be open to the sky) |
+| B | Beam the selected colonist up to the ship roster (must be open to the sky; not on a colony the ship is not over) |
+| Tab | Cycle the ship and each world you have colonists on (see [Commanding your colonies from afar](star_map.md#commanding-your-colonies-from-afar)) |
 
 On the Dashboard's **Star Map** tab: select a location and **Travel Here** to move the ship there
 (spends fuel), **Beam Down >** / **< Beam Up** to move the selected colonist

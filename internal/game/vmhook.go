@@ -727,6 +727,19 @@ func vmTitleTarget(s *TitleState, name string) (guest.Rect, bool) {
 func vmDashRow(d *DashboardState, rest string) (guest.Rect, bool) {
 	list, key, _ := strings.Cut(rest, ":")
 	n, nerr := strconv.Atoi(key)
+	if cp, ok := d.tabs[d.active].panel.(*coloniesPanel); ok && list == "colonies" {
+		// row:colonies:<n> is the Colonies tab's nth row; row:colonies:<id>
+		// that world's (remote command).
+		for i, r := range cp.rows {
+			if r.ID == key {
+				n, nerr = i, nil
+			}
+		}
+		if nerr == nil && n >= 0 && n < len(cp.rows) {
+			return minuitarget.ListRow(cp.list, n)
+		}
+		return guest.Rect{}, false
+	}
 	if p := d.starMapPanel(); p != nil && d.tabs[d.active].id == "starmap" {
 		switch list {
 		case "locList":
@@ -876,7 +889,7 @@ func vmPopupTarget(wm *WorldManager, name string) (guest.Rect, bool) {
 	if wm == nil || wm.popup == nil || wm.ActiveIncident() == nil {
 		return guest.Rect{}, false
 	}
-	id := map[string]string{"pause": "incident_pause", "travel": "incident_travel", "ignore": "incident_ignore"}[name]
+	id := map[string]string{"pause": "incident_pause", "travel": "incident_travel", "view": "incident_view", "ignore": "incident_ignore"}[name]
 	if id == "" {
 		return guest.Rect{}, false
 	}

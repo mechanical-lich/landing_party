@@ -55,6 +55,11 @@ way it always has. Colonists will:
 - Eat food when hungry, or starve if none is available
 - Defend themselves when attacked, but they are not fighters
 
+You can run any colony with people on it from wherever the ship is: open it
+with **View** on the Star Map, the dashboard's **Colonies** tab or the **Tab**
+key. Beaming and the ship's hold stay with the ship. See
+[Commanding your colonies from afar](star_map.md#commanding-your-colonies-from-afar).
+
 Hostile alien creatures will spawn outside and attempt to push into your colony, and other [factions](factions.md) may already hold the world or land on it later. There is no per-planet "win" — your objectives come from [quests](star_map.md#quests) accepted at the ship. Keep your landing party alive; if everyone planetside dies you simply lose that party until you beam more down.
 
 ### The World

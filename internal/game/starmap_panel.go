@@ -449,7 +449,7 @@ func (p *starMapPanel) rowRect(id string) (minui.Rect, bool) {
 
 // view opens the selected planet's level (view.go).
 func (p *starMapPanel) view() {
-	if !viewing() {
+	if !p.wm.viewOffered() {
 		return
 	}
 	loc := p.selectedLocation()
@@ -457,8 +457,12 @@ func (p *starMapPanel) view() {
 		p.status = "Nothing to view there."
 		return
 	}
-	if spreadRun() && !observerMode() && !p.campaign.HoldsSite(loc) && !p.campaign.InRaceReach(loc) {
-		p.status = "Beyond your reach." // DRAFT
+	if !p.wm.canView(loc) {
+		if spreadRun() {
+			p.status = "Beyond your reach." // DRAFT
+		} else {
+			p.status = "None of your people are there. The ship has to go." // DRAFT
+		}
 		return
 	}
 	ms, err := p.wm.ViewLocation(loc.ID)
@@ -630,11 +634,11 @@ func (p *starMapPanel) Update() {
 	p.handleCanvasInput()
 	p.locList.Update()
 	p.locateBtn.Update()
-	// View is the observer's (a run, or the lock on a normal campaign):
-	// in play it would scout any planet for free.
-	if viewing() {
-		sel := p.selectedLocation()
-		p.viewBtn.SetEnabled(sel.HasSite() && (observerMode() || p.campaign.HoldsSite(sel) || p.campaign.InRaceReach(sel)))
+	// View is the observer's (a run, or the lock on a normal campaign),
+	// a race run's way to its worlds, and remote command's: a human player
+	// opens only the worlds they have people on (view.go, canView).
+	if p.wm.viewOffered() {
+		p.viewBtn.SetEnabled(p.wm.canView(p.selectedLocation()))
 		p.viewBtn.Update()
 	}
 	if shiplessRun() {
@@ -933,7 +937,7 @@ func (p *starMapPanel) Draw(screen *ebiten.Image) {
 	mlge_text.Draw(screen, "Destinations", 14, 20, lblY, lbl)
 	p.locList.Draw(screen)
 	p.locateBtn.Draw(screen)
-	if viewing() {
+	if p.wm.viewOffered() {
 		p.viewBtn.Draw(screen)
 	}
 	p.pauseBtn.Draw(screen)

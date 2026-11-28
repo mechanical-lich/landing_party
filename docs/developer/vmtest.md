@@ -146,9 +146,9 @@ make vmtest-targets SCRIPT=new_expedition
 | Kind | Names |
 |---|---|
 | `title:` | `new`, `load`, `settings`, `quit`, `name`, `seed`, `tutorial`, `factions_minus`, `factions_plus`, `race_prev`, `race_next` (the Race row, phase F), `launch`, `cancel`, `load_confirm`, `load_cancel`, `save:<campaign dir>` |
-| `tab:` | `starmap`, `crew`, `inventory`, `quests`, `encyclopedia`, `legends` |
+| `tab:` | `starmap`, `crew`, `inventory`, `quests`, `encyclopedia`, `legends`, `factions`, `colonies` (remote command) |
 | `dash:` | the tutorial's names: `travelBtn`, `locateBtn`, `scanBtn`, `shipList`, `planList`, `beamDownBtn`, `beamUpBtn`, `returnSiteBtn`, `returnShipBtn`, `saveBtn`, `locList` |
-| `row:` | `locList:<location id>`, `shipList:<n>`, `planList:<n>` (Star Map lists; a row scrolled out of view does not resolve); `locList:yours:<n>`: the nth world the player holds in a race run, scrolled into view |
+| `row:` | `colonies:<n>` or `colonies:<location id>` (the Colonies tab), `locList:<location id>`, `shipList:<n>`, `planList:<n>` (Star Map lists; a row scrolled out of view does not resolve); `locList:yours:<n>`: the nth world the player holds in a race run, scrolled into view |
 | `star:` | `tutorial`, `next` (planet on the Star Map canvas) |
 | `legends:` | `chronicle` (the Legends tab's scrolling chronicle), `datapads` (its "Datapads read" filter row, once a datapad was read) |
 | `gi:` | `beam_down`, `beam_up` (Global Inventory tab) |
@@ -164,7 +164,7 @@ make vmtest-targets SCRIPT=new_expedition
 | `inspect:` | `close` (the entity inspector's Close button) |
 | `settle:` | `dx,dy` from the colony centre |
 | `tutorial:` | `skip`, `manual`, `close`, `collapse` |
-| `popup:` | `pause`, `travel`, `ignore` (incident popup); `evade`, `board`, `parley` (the Contact popup while an encounter is pending, phase D) |
+| `popup:` | `pause`, `travel`, `view`, `ignore` (incident popup); `evade`, `board`, `parley` (the Contact popup while an encounter is pending, phase D) |
 | `btn:` | `dashboard` |
 | `factions:` | `site:<location id>`: the Factions tab's first row that selects that site (a site it holds, or where a fleet is or is bound) |
 
@@ -272,6 +272,7 @@ variants follow catalogue indices).
 | `incident` | Away-damage popup on the ship: clock stops, Travel goes to the planet; again, Ignore resumes the clock |
 | `save_load` | Land, save, relaunch, load: day, location, fuel, hold, storage and crew match; back to title via the Esc menu; Q exits with status 0 |
 | `storage_beam` | Ship hold inspector beams metal down, site locker inspector beams some back; totals conserved |
+| `remote_command` | Seed 777: found a colony on the start world (two crew, 20 metal beamed down), jump blind away, View it from the Star Map (`VIEWING … · SHIP AT …`), order a locker and see it built, the locker inspector's Beam Up greyed with "The ship is at …" and the hold unchanged, Tab back to the ship (the colony stays loaded), the Colonies tab opens it again, an incident there answered View (no jump, fuel unchanged). Frames: the Star Map's View, the viewed colony, the build, the greyed beam, the ship, the dashboard tabs, the Colonies tab, the popup, the viewed incident |
 | `esc_menu` | Land on the start site, open the Esc menu (title, button labels), close it with Esc |
 | `colonist_layers` | Colonists drawn from stacked pieces (`internal/paperdoll`): land two colonists (seed 777), open one's Colonist modal (Legs: Enviro Pants, Feet: Enviro Boots) and unequip the helmet, then the suit. The Unequip rows have no target name, so they are clicked `at` coordinates; unequipping closes the modal. Frames: both in full enviro gear, the modal, the bare head on the suit, the modal again, the default uniform shirt over the enviro pants and boots |
 | `lore_site` | Seed 777: the landfall system's (`sys_55`, hazard) Star Map summary is its history's line and its tier tag matches, travel, beam one down, land on the site |

@@ -1,0 +1,107 @@
+{"name":"remote_command","seed":777,"config":{"rivalsByCount":true}}
+# Remote command (docs/brainstorm/remote_command_plan.md): found a colony on
+# the start world with metal in its locker, leave it staffed, jump the ship
+# blind to the nearest unidentified system, then View the colony from the
+# Star Map, order a locker built and see it finished. Beaming is greyed with
+# the reason. Tab goes back to the ship; the Colonies tab opens the colony
+# again; an incident there is answered View (no jump, no fuel).
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"VM Remote"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"777"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":120}
+{"op":"click","target":"row:locList:start"}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"campaign.in_orbit","eq":true}
+{"op":"save_as","name":"home"}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":5}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"crew_on_site","eq":2}
+# Metal for the build, beamed down while the ship is over the colony.
+{"op":"click","target":"dash:returnShipBtn"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":60}
+{"op":"click","target":"ship:hold"}
+{"op":"click","target":"inspector:item:metal_ore"}
+{"op":"click","target":"inspector:amount"}
+{"op":"type","text":"20"}
+{"op":"click","target":"inspector:beam"}
+{"op":"assert","path":"site_storage.metal_ore","eq":20}
+{"op":"click","target":"inspector:close"}
+# Leave the colony staffed and jump away.
+{"op":"key","key":"O"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"row:locList:unidentified:0"}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"campaign.location_id","ne_saved":"home"}
+{"op":"save_as","name":"away"}
+{"op":"click","target":"row:locList:start"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"starmap_view"}
+{"op":"click","target":"dash:viewBtn"}
+{"op":"wait_until","path":"state","eq":"site","max_ticks":60}
+{"op":"assert","path":"view_label","contains":"VIEWING"}
+{"op":"assert","path":"view_label","contains":"SHIP AT"}
+{"op":"assert","path":"settlement_stats.alive","eq":2}
+{"op":"screenshot","name":"viewing_colony"}
+# A build order on the viewed colony is carried out.
+{"op":"click","target":"hud:cat_structures"}
+{"op":"click","target":"hud:build_storage_locker"}
+{"op":"click","target":"settle:0,-2"}
+{"op":"click","target":"hud:sub_back"}
+{"op":"assert","path":"settlement_stats.build_queue","eq":1}
+{"op":"wait_until","path":"settlement_stats.built.storage_locker","eq":1,"max_ticks":8000}
+{"op":"screenshot","name":"built_remotely"}
+# Beaming is greyed with the reason; the cargo stays put.
+{"op":"click","target":"hud:cat_orders"}
+{"op":"click","target":"hud:order_default"}
+{"op":"click","target":"hud:sub_back"}
+{"op":"click","target":"entity:storage_locker"}
+{"op":"assert","path":"modal","contains":"inspector"}
+{"op":"click","target":"inspector:item:metal_ore"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"beam_greyed"}
+{"op":"click","target":"inspector:beam"}
+{"op":"assert","path":"hold.metal_ore","eq":80}
+{"op":"click","target":"inspector:close"}
+# Tab cycles: the ship comes first.
+{"op":"key","key":"Tab"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":60}
+{"op":"assert","path":"viewing","eq":""}
+{"op":"assert","path":"campaign.location_id","eq_saved":"away"}
+{"op":"assert","path":"loaded.#","eq":2}
+{"op":"screenshot","name":"back_on_ship"}
+# The Colonies tab opens it again.
+{"op":"key","key":"O"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"screenshot","name":"dashboard_tabs"}
+{"op":"click","target":"tab:colonies"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"colonies_tab"}
+{"op":"click","target":"row:colonies:0"}
+{"op":"wait_until","path":"state","eq":"site","max_ticks":60}
+{"op":"assert","path":"view_label","contains":"VIEWING"}
+# An incident on the colony from the ship: View, and the ship stays.
+{"op":"key","key":"Tab"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":60}
+{"op":"save_as","name":"fuel_before"}
+{"op":"debug","cmd":"incident start"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"modal","contains":"incident"}
+{"op":"screenshot","name":"incident_popup"}
+{"op":"click","target":"popup:view"}
+{"op":"wait_until","path":"state","eq":"site","max_ticks":60}
+{"op":"assert","path":"incident","eq":null}
+{"op":"assert","path":"campaign.location_id","eq_saved":"away"}
+{"op":"assert","path":"fuel","eq_saved":"fuel_before"}
+{"op":"assert","path":"view_label","contains":"VIEWING"}
+{"op":"screenshot","name":"incident_viewed"}

@@ -78,6 +78,15 @@ func NewDashboardState(c *campaign.Campaign, wm *WorldManager) *DashboardState {
 		{"factions", "Factions", newFactionsPanel(c, wm, d)},
 	}
 
+	if wm.remoteCommand() {
+		// Remote command: every world the player has people on (last, so the
+		// other tabs keep their places).
+		panels = append(panels, struct {
+			id, label string
+			panel     dashboardPanel
+		}{"colonies", "Colonies", newColoniesPanel(c, wm)}) // DRAFT
+	}
+
 	cfg := config.Global()
 	sw := cfg.ScreenWidth
 	d.tabBar = minui.NewTabBar("dash_tabs", minui.Rect{X: 16, Y: 6, Width: sw - 20, Height: 40}, minui.TabsTop)
@@ -94,15 +103,16 @@ func NewDashboardState(c *campaign.Campaign, wm *WorldManager) *DashboardState {
 	d.saveBtn.SetSize(90, 34)
 	d.saveBtn.OnClick = d.save
 
+	// To Ship and To Site sit on the info line, under the tab bar's right
+	// end, which the tabs (eight with remote command's Colonies) reach.
 	d.returnShipBtn = minui.NewButton("dash_return_ship", "To Ship")
-	// Narrow enough to clear the seventh tab (Factions).
-	d.returnShipBtn.SetPosition(sw-110-106, 8)
-	d.returnShipBtn.SetSize(100, 34)
+	d.returnShipBtn.SetPosition(sw-110-106, 48)
+	d.returnShipBtn.SetSize(100, 26)
 	d.returnShipBtn.OnClick = d.returnToShip
 
 	d.returnSiteBtn = minui.NewButton("dash_return_site", "To Site")
-	d.returnSiteBtn.SetPosition(sw-110-106-106, 8)
-	d.returnSiteBtn.SetSize(100, 34)
+	d.returnSiteBtn.SetPosition(sw-110-106-106, 48)
+	d.returnSiteBtn.SetSize(100, 26)
 	d.returnSiteBtn.OnClick = d.returnToSite
 
 	if len(d.tabs) > 0 {

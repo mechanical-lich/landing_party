@@ -891,7 +891,7 @@ func (s *MainState) Update() state.StateInterface {
 	switch {
 	case shiplessRun():
 		s.dashboardBtn.Text = "Star Map"
-	case view != "":
+	case view != "" && observerMode():
 		s.dashboardBtn.Text = "To Ship"
 	default:
 		s.dashboardBtn.Text = "Dashboard"
@@ -1713,12 +1713,21 @@ func (s *MainState) handleKeyPress(e input.KeyPressEvent) {
 	if inpututil.IsKeyJustPressed(ebiten.KeyB) && s.campaign != nil {
 		s.beamUpSelected()
 	}
+	if inpututil.IsKeyJustPressed(ebiten.KeyTab) && s.wm != nil && !s.done {
+		s.cycleColony() // the ship, then each colony (colonies_panel.go)
+	}
 }
 
 // beamUpSelected sends the currently selected colonist up to the ship roster.
 func (s *MainState) beamUpSelected() {
 	if shiplessRun() || observerMode() {
 		return // the expedition director beams crew; a race has no ship
+	}
+	if s.wm != nil {
+		if r := s.wm.shipAwayReason(); r != "" {
+			message.PostMessage("Ship", r) // a viewed colony: no beaming
+			return
+		}
 	}
 	e := s.selectedEntity
 	if !components.IsColonyWorker(e, s.colonyName()) {
@@ -1754,16 +1763,23 @@ func (s *MainState) openDashboard() {
 	if s.wm == nil {
 		return
 	}
+	s.leaveLevel()
+	s.next = NewDashboardState(s.campaign, s.wm)
+	s.done = true
+}
+
+// leaveLevel parks this level for a switch away from it (the Dashboard, the
+// cycle key): listeners detached, the view ended (a viewed-only planet is
+// frozen again, view.go) and its pause handed to the world clock.
+func (s *MainState) leaveLevel() {
 	s.teardown()
-	s.wm.EndView() // a viewed-only planet is frozen again (view.go)
+	s.wm.EndView()
 	if s.Paused {
 		s.Paused = false
 		s.wm.paused = true
 		s.wm.pauseReason = s.pauseReason
 		s.pauseReason = ""
 	}
-	s.next = NewDashboardState(s.campaign, s.wm)
-	s.done = true
 }
 
 func (s *MainState) handleMouseWheel(e input.MouseWheelEvent) {

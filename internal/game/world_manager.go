@@ -885,6 +885,9 @@ func (wm *WorldManager) BeamResourceDown(blueprint string, qty int) error {
 	if qty <= 0 {
 		return nil
 	}
+	if r := wm.shipAwayReason(); r != "" {
+		return fmt.Errorf("%s", r)
+	}
 	if wm.Current() == nil || wm.Current().level == nil {
 		return fmt.Errorf("no location loaded")
 	}
@@ -913,6 +916,9 @@ func (wm *WorldManager) BeamResourceDown(blueprint string, qty int) error {
 func (wm *WorldManager) BeamResourceUpFrom(container *ecs.Entity, blueprint string, qty int) error {
 	if qty <= 0 {
 		return nil
+	}
+	if r := wm.shipAwayReason(); r != "" {
+		return fmt.Errorf("%s", r) // a viewed colony is out of the ship's reach
 	}
 	if container == nil || !container.HasComponent(components.Storage) {
 		return fmt.Errorf("not a storage container")
@@ -1545,6 +1551,9 @@ func (wm *WorldManager) BeamDown(colonist *ecs.Entity) error {
 	if wm.Current() == nil || wm.Current().level == nil {
 		return fmt.Errorf("no location loaded — Travel first")
 	}
+	if r := wm.shipAwayReason(); r != "" {
+		return fmt.Errorf("%s", r)
+	}
 	if colonist == nil || !wm.IsShipEntity(colonist) {
 		return fmt.Errorf("no colonist selected")
 	}
@@ -1571,6 +1580,9 @@ func (wm *WorldManager) BeamDown(colonist *ecs.Entity) error {
 func (wm *WorldManager) BeamUp(e *ecs.Entity) error {
 	if wm.Current() == nil || wm.Current().level == nil {
 		return fmt.Errorf("no location loaded")
+	}
+	if r := wm.shipAwayReason(); r != "" {
+		return fmt.Errorf("%s", r) // the colonist is on a world the ship is not over
 	}
 	if wm.shipLevel == nil || wm.shipLevel.level == nil {
 		return fmt.Errorf("the ship is not available")
