@@ -2,9 +2,16 @@
 
 Planned 2026-11-14 against `dev` at 999140e. Not built. A plan only: no
 game code or data was changed to write it. Every name and line of
-player-facing text here is a draft for the owner to rewrite. Where this
-plan says a sprite "is" something (a wolf, a vent, a monolith wall), that
-is a reading of the sheet, and the owner decides what it is in the game.
+player-facing text here is a draft for the owner to rewrite, and so is
+every tile, sprite and blueprint name: the owner decides what each
+piece of art is in the game.
+
+**Art update, 2026-11-27.** This plan was first written against the Oryx
+sheets. The game no longer draws from them: every sheet was redrawn in
+the game's own style, and the art this plan needs was then drawn to
+match. The plan body now names that art. "The art available" lists every
+piece with its sheet and position; nothing in it is wired into the game
+yet.
 
 ## Decision
 
@@ -14,13 +21,13 @@ world types, 9 archetypes, 20 scenarios, one harmless animal) repeats
 quickly at that size. The owner asked how much variety can be added using
 only art that is already in the repo, and for a plan to add it.
 
-Constraints: no new art is assumed (gaps are listed for the owner);
+Constraints: the art is drawn and listed in "The art available";
 scenarios and maps stay rolled; no CI test job; the owner commits; tests,
 soaks and vmtests run locally.
 
 ## Headline
 
-What this plan recommends, all from existing sprites:
+What this plan recommends, all with art that now exists:
 
 | Kind | Today | Added | Look only | Plays differently |
 |---|---|---|---|---|
@@ -41,43 +48,25 @@ ground edges, 100 for ruin styles, 50 to let a new map inherit another's
 chapter weights and roll a subset of its biomes, 50 for station palettes,
 120 for galaxy distribution rules. Everything else is JSON and BASIC.
 
-### What the survey corrected in the first estimate
+### What the first survey found that still matters
 
-The first survey was by eye. Measured against the data and the sheets:
+The first survey was of the Oryx sheets, and most of what it corrected
+was about those sheets. What still matters:
 
-1. **Ground colour sets: four unused, not nine.** The fantasy sheet has
-   ten ground sets. Six are already the game's ground (dark green is
-   `grass`, dark brown `dirt_floor`, white `ice_floor`, both peach rows
-   `sand`, orange clay `alien_ground`). Only bright green, straw yellow,
-   khaki and dark olive are unused as fills. What *is* unused on all ten
-   is the edge tiles. Two more ground sets with edges, missed the first
-   time, are on the sci-fi sheet (blue-grey and dark grey, rows 35 to 38).
-2. **The edge tiles fit an autotile mode that already exists**, but are
-   not usable without a small draw change (see "The two unknowns").
-3. **Station palettes are not unused.** The green and teal wall and floor
-   sets are `bunker_wall`/`bunker_floor` and `advanced_wall`/
-   `advanced_floor`. What is unused is the green and teal furniture,
-   consoles, doors and rubble. A station in another palette is a code
-   question (the station primer writes `hull_wall` by name), not an art
-   one.
-4. **Unused wall sets: about twenty, not seven.** Of the "seven", teal and
-   blue are in use (`ancient_temple_wall`, `eldritch_wall`). Sixteen
-   fantasy rows and four sci-fi rows are unused.
-5. **The single trees are all in use.** Autumn tree, bare bush, pine and
-   snowy pine are `orange_tree`, `alien_flora`, `pointed_tree` and
-   `frosted_pointed_tree`. Unused flora is smaller: a cut stump, two
-   cacti, two rock spires, a mound, a slab, two ferns, flowers, bushes,
-   lily pads, leaf litter. The forest art is 3×3 canopy blocks, which the
-   scatter placer cannot place (one cell per entity).
-6. **There is a second creature sheet nobody listed.**
-   `assets/entities/oryx_16bit_scifi_creatures_extra.png` (registered as
-   `scifi_entities_extra`, no cell used) is the fantasy sheet's animals
-   with the knights and wizards already removed: 60 creatures, about 45 of
-   which fit. The estimate of thirty or more wildlife holds.
-7. **There is no temperature in the game.** "Temperature" exists only as
+1. **Station walls in three palettes already exist as tiles.** The green
+   and teal wall and floor sets are `bunker_wall`/`bunker_floor` and
+   `advanced_wall`/`advanced_floor`. A station in another palette is a
+   code question (the station primer writes `hull_wall` by name), not an
+   art one. Rubble now exists in all three palettes.
+2. **Forests are single trees.** There is no multi-cell canopy art, and
+   the scatter placer places one cell per entity.
+3. **There is no temperature in the game.** "Temperature" exists only as
    the climate coordinate that places biomes on a map. Frozen and scorched
    worlds differ today by tiles, features and scenario text. This plan
    does not add a temperature rule.
+4. **Colour is in the art, not in tints.** Where the first draft counted
+   on tinting one sprite into several animals or urns, each colour is now
+   its own sprite.
 
 ## Where the code is today
 
@@ -118,9 +107,9 @@ From `ml-rogue-lib` `rllayered` and `internal/world/drawing.go`:
 |---|---|---|---|
 | 0 none | any | picked by position hash | floors, deposits |
 | 1 wall | middle | 2 (has a neighbour below or not) | nothing |
-| 2 bitmask | middle | 16 by N, S, W, E, plus an optional 17th for "all eight neighbours match" | every Oryx wall set, wires |
+| 2 bitmask | middle | 16 by N, S, W, E, plus an optional 17th for "all eight neighbours match" | every built wall set, wires |
 | 2 on a **floor** def | floor | 16 by N, S, W, E, same tile only (`resolveFloorAutotileVariant`, `drawing.go:327`) | **nothing** |
-| 3 blob47 | middle | 47, with corners | `rock`, `dirt`, `ice` (the owner's sheets) |
+| 3 blob47 | middle | 47, with corners | `rock`, `dirt`, `ice`; `cave_rock` and `organic_rock` once wired |
 
 `mixId` makes different middle tiles count as neighbours (rock, dirt and
 ice share 1). It applies to middle tiles only.
@@ -130,7 +119,7 @@ ice share 1). It applies to middle tiles only.
 | Addition | Data | Code | Notes |
 |---|---|---|---|
 | A floor tile | about 15 lines | none | The minimap colours by flag, so no colour entry |
-| A 16-variant wall | about 90 lines | none | Same column layout on every Oryx row, so a row is a copy with one `spriteY` changed |
+| A 16-variant wall | about 90 lines | none | Same piece order on every wall strip, so a set is a copy with `resource` and `spriteY` changed |
 | A biome | a 20-line file, plus its id in a map's list | none | Its climate centroid must differ from the map's others (`TestEveryMapBiomeAppears`) |
 | A biome on an existing map | one id | none | The cheapest addition there is |
 | A world type (map) | a 45-line file; a base scenario (30 lines) and setup script (40 to 80) unless one is shared; **up to 38 chapter weights** | none, or 20 lines once | See `weights_as` below |
@@ -142,47 +131,38 @@ ice share 1). It applies to middle tiles only.
 
 ### The two unknowns, settled
 
-**Can the fantasy ground sets be used with their edges?** Measured on the
-sheet (edge opacity of every cell in rows 15 and 16):
+**Can ground have edges?** Yes, with one small code step.
 
-- Each set is two rows by 18 columns (cols 28 to 45) plus slivers. The
-  second row holds **all sixteen N/S/W/E cases** as ground on a
-  transparent rim: island (28), east cap (29), east-west run (30), west
-  cap (31), a north-south run (32 to 34), four corners (35 to 38), four
-  edges (40 to 43). The first row holds the fill (28, 29) and inner-corner
-  pieces.
-- So the set **resolves under the existing floor autotile** (mode 2 on a
-  floor definition). No new mode is needed.
-- It is still not usable as is, for one reason: **nothing is drawn under a
-  floor.** The rim is transparent, and at a border both neighbours show
-  their rim, so the border would be a black gap. The fix is small: a
-  ground tile names an `underlay` tile that is drawn first (`dirt_floor`
-  under grass, `rock_floor` under sand). About 60 lines in
-  `internal/world/drawing.go` and the game's own `TileDefinition`
+- The floor autotile that already exists (mode 2 on a floor definition,
+  `resolveFloorAutotileVariant`) picks one of sixteen pieces by which of
+  the four neighbours is the same ground. A 16-piece edged set is drawn
+  for every natural ground on `tiles_ground_edges` ("The art available",
+  step 3), in exactly that order.
+- It is still not usable as is, for one reason: **nothing is drawn under
+  a floor.** The rim of an edge piece is transparent, and at a border
+  both neighbours show their rim, so the border would be a black gap. The
+  fix is small: a ground tile names an `underlay` tile that is drawn
+  first (`dirt_floor` under grass, `rock_floor` under sand). About 60
+  lines in `internal/world/drawing.go` and the game's own `TileDefinition`
   (`internal/world/tileDefinitions.go`); the library is not touched.
-- Two smaller costs: an autotiled floor always uses the fill for its
-  interior, so the two fill variants need the 17th "interior" slot or a
-  hash; and the 16-case mode ignores diagonals, so a ground touching
-  another only at a corner shows a rounded notch, which is how the art is
-  meant to look.
+- Two smaller costs: an autotiled floor always uses one fill for its
+  interior, so a ground's second variant needs a 17th "interior" slot or
+  a hash; and the 16-case mode ignores diagonals, so a ground touching
+  another only at a corner shows a small square step.
 - **Verdict: flat floor today with no code; edged ground after one
   60-line step.** Every biome below works flat. The edges are polish that
   improves every existing biome border too, and are their own step.
 
 **What does a new world do for underground walls?** The biome's
-`subsurface` and `underground` rules name the tile, so it is data. Three
-choices:
+`subsurface` and `underground` rules name the tile, so it is data. The
+choices are all 47-piece terrain sheets with the same layout:
 
-- **The owner's blob sheets** (`rock`, `dirt`, `ice`): free. `ice` is only
-  used for surface lakes today, so an ice underground is a new look at no
-  cost.
-- **An Oryx 16-variant natural wall**, the way `rock_old` uses row 15:
-  orange cave rock (row 13), sand, grey and red boulder walls (rows 20 to
-  22), snow wall (row 18). No code. They have no inner corners, so they
-  read blockier than the blob sheets, and they need `mixId` 1 to join
-  cleanly where they meet `rock`.
-- **A new blob sheet** is new art (see "Art gaps": a recolour of
-  `rock.png` is the single most useful missing piece).
+- **`rock`, `dirt`, `ice`**: in the game already. `ice` is only used for
+  surface lakes today, so an ice underground is a new look at no cost.
+- **`cave_rock`** (ochre, banded): drawn for badlands, desert and dead
+  worlds.
+- **`organic_rock`** (purple, veined): drawn for the living crust.
+- Give a new one `mixId` 1 so it joins cleanly where it meets `rock`.
 
 Mining does not look at the wall's name, only at deposit names
 (`world.DepositDrop`), so a new wall tile digs like rock. This was read
@@ -190,221 +170,448 @@ in the code, not tested.
 
 ## The art available
 
-Cells are 24 px; coordinates below are (column, row), so pixels are
-24 times each. "Used" means referenced by any file under `data/` (tile
-variants and blueprint `Appearance`; `EquipmentAppearance` blocks checked
-separately). Sets were read at 2× and 4× with the used cells outlined.
-Floor swatch cells marked * were read by eye and should be confirmed in
-the tile editor before use.
+Drawn 2026-11-27. Everything below is **art only**. No tile definition,
+blueprint, biome, map or `data/assets.json` entry was added for it, so
+none of it appears in the game until it is wired.
 
-### `fantasy_world`: `assets/tilesets/oryx_16bit_fantasy_world.png` (1319×965, 54×40 cells, 154 used)
+### Conventions
 
-**Wall sets, rows 0 to 22.** Every row has the same layout: wall blocks
-at cols 0 to 2 (plain, cracked, broken), floors at cols 3 to 6, stairs at
-7 and 8, the sixteen autotile pieces in cols 9 to 24, cracked variants at
-25 and 26. In use: rows 5 (`temple_wall`), 6 (`ancient_temple_wall`), 7
-(`eldritch_wall`), 10 (`dungeon_wall`), 11 (`stone_wall`), 12
-(`overgrown_stone_wall`), 15 (`rock_old`), and cell (0,2) as `bedrock`.
+- **Tiles** are 32 px cells; a definition's `spriteX`/`spriteY` are the
+  pixel coordinates given here. Ground variants sit side by side.
+- **Solid terrain** (`autoTile` 3, blob47) has one sheet per terrain under
+  `assets/tilesets/autotile_source/`, 352x160, with **the same piece
+  layout as `rock.png`**: copy the `rock` definition's `variants` array
+  unchanged and point `resource` at the new texture. A new sheet needs a
+  line in `data/assets.json` (as `rock_blob47` has). Give it `mixId` 1 to
+  join `rock`, `dirt` and `ice`. The sheets are transparent outside the
+  terrain, so a floor must be painted under it.
+- **Flora and props** are 32x32 entity sprites on
+  `assets/structures/flora.png` (texture `flora`) and
+  `assets/structures/props.png` (texture `props`): an `Appearance` with
+  `Resource`, `SpriteX`, `SpriteY`, tint 255. Copy an existing blueprint in
+  `data/blueprints/entities/flora.json` or `world.json`.
+- **No tints.** Colour is in the art: each colour of an animal or urn
+  is its own sprite, and tint stays 255.
+- **Creatures** are 32x48 with two frames side by side
+  (`SpriteWidth` 32, `SpriteHeight` 48, `Bounces` true), like
+  `data/blueprints/entities/yetis.json`.
+- **Generators** are in `scripts/art/`, which `.gitignore` excludes, so
+  they exist only on the machine that drew the art; wiring does not need
+  them. They run from the repo root. Each batch script writes into free
+  cells and refuses to draw over existing art unless given `--overwrite`.
+  `preview_scene.py` renders a mock map.
 
-| Row | Looks like | Proposed use |
-|---|---|---|
-| 0 | pale grey dressed stone | ruin style (iron age) |
-| 1 | grey stone, nearly row 0 again, with checker floors | its floors as a variant for row 0; not a style of its own |
-| 2 | khaki stone | ruin style (stone age or desert peoples) |
-| 3 | red studded blocks | ruin style (iron age, warlike) |
-| 4 | dark carved timber | ruin style (stone and iron age halls) |
-| 8 | bright yellow | none recommended; it reads as gold or a placeholder |
-| 9 | grey grated metal (its floors are `temple_floor`) | ruin style (industrial) |
-| 13 | orange cave rock | natural wall: desert and dead-world underground |
-| 14 | hedge | garden walls on a garden world; dressing |
-| 16 | iron fence (cols 9 to 26 only) | graveyard and compound fencing; see-through |
-| 17 | stone under snow | ruin style on cold worlds |
-| 18 | packed snow or ice | natural wall on ice worlds |
-| 19 | sandstone blocks | ruin style (desert peoples) |
-| 20 | sand-coloured boulders | drystone ruin style; natural wall |
-| 21 | grey boulders | drystone ruin style; natural wall |
-| 22 | red boulders | drystone ruin style; natural wall on a red world |
+### Step 1: biomes on existing maps (`scripts/art/step1_biomes.py`)
 
-Rows 20 to 22 are unresolved. Composed in the standard order for the
-sample images (2026-11-14) they looked jumbled in a mass. At 3× the
-columns look like the standard ones, so the likelier cause is that these
-sets have gaps and no solid interior piece: fine for a one-tile-thick
-ruin wall, wrong for a mountain. Check in the tile editor before use.
-Rows 14 (hedge) and 16 (fence) look standard at 3×; row 13 composed
-correctly.
+Ground floors on `assets/tilesets/tiles_world.png` (texture `tiles_world`),
+two variants each:
 
-**Ground sets, cols 28 to 52, two rows each.**
-
-| Rows | Colour | Fill cells | Today |
+| For | Draft tile name | Variant 0 | Variant 1 |
 |---|---|---|---|
-| 15, 16 | bright green | (28,15) (29,15) | **unused** |
-| 17, 18 | straw yellow | (28,17) (29,17) | **unused** |
-| 19, 20 | khaki | (28,19) (29,19) | **unused** |
-| 21, 22 | orange clay | (28,21) (29,21) | `alien_ground` |
-| 23, 24 | dark olive | (28,23) (29,23) | **unused** |
-| 25, 26 | dark brown | (28,25) (29,25) | `dirt_floor` |
-| 27, 28 | white | (28,27) (29,27) | `ice_floor` |
-| 29, 30 | peach, streaked | (28,29) (29,29) | `sand` |
-| 31, 32 | peach, plain | (28,31) (29,31) | `sand` variant |
-| 33, 34 | dark green | (28,33) (29,33) | `grass` |
+| B2 badlands | `badlands_ground` | (224, 0) | (256, 0) |
+| B3 savanna | `savanna_ground` | (288, 0) | (320, 0) |
+| B4 meadow | `meadow_ground` | (352, 0) | (384, 0) |
+| B6 fern thicket | `fern_ground` | (416, 0) | (448, 0) |
+| B5 dust mare | `dust_ground` | (224, 96) | (256, 96) |
 
-Edge pieces of all ten are unused.
+Solid terrain:
 
-**Flat swatches, rows 12 and 13, cols 27 to 41*.** Bright green, tan,
-olive, a grass-blade texture, wood grain, white, peach, layered brown
-cliff, red-brown cobble, green and yellow ground with dirt patches (three
-variants each), dark foliage, moss, grey gravel, red leaf litter. Useful
-as second variants and as forest-floor and gravel grounds.
-
-**Liquids, rows 27 to 37, cols 4 to 26.** Four colours, each with a fill
-of two cells and a border set: blue fill (4,30) (4,31) is `water`; green
-(7,30) (7,31), red (10,30) (10,31) and brown (13,30) (13,31) are
-**unused**. Large round pool decals in the same four colours sit at cols
-22 to 26. Small one-cell pools: blue and red at (51..54,1), green and
-brown at (51..54,2).
-
-**Flora and props, cols 43 to 54, rows 0 to 12.**
-
-| Cells | What | Today |
+| For | File | Notes |
 |---|---|---|
-| (43,3) (44,3) (45,3) (46,3) (48,3) (49,3) (49,2) (45,2) | round, fruit and autumn trees, bare bush, pine, snowy pine, cactus, grey spire | used |
-| (47,3) | cut tree stump (pale rings) | unused |
-| (48,2) (50,2) | small and tall cactus | unused |
-| (44,2) (46,2) | brown spire, second grey spire | unused |
-| (47,1) (48,1) (47,2) | brown mound, grey slab, pebbles | unused |
-| (49,1) (50,1) | ferns or star plants | unused |
-| (43..45,1) | white flowers | unused |
-| (43..47,0) (48..52,0) (53,0) (54,0) | green bushes, autumn bushes, lily pads | unused |
-| (50..53,3) | green and orange leaf litter | unused |
-| (43,2) | cave mouth | unused |
-| (43..54, 4..7) and (43..54, 9..12) | 3×3 and 2×1 canopy blocks: green, autumn, bare, pine, snowy pine, grey and brown spire ranges | unused; needs multi-cell placing |
+| B2 badlands underground; also desert and dead worlds | `assets/tilesets/autotile_source/cave_rock.png` | blob47, `rock.png` layout; **not yet in `assets.json`** (suggest `cave_rock_blob47`) |
 
-**Fantasy furniture, cols 28 to 41, rows 0 to 9** (read at 4×; one cell
-used, a torch at (40,1)). Fits stone and iron age ruins; nothing else.
+B1 glacier needs no new art: `ice_floor` and the existing `ice` terrain.
 
-| Cells | What |
+Flora, on `flora.png`:
+
+| Sprite | (SpriteX, SpriteY) | Plan use |
+|---|---|---|
+| small cactus | (64, 32) | badlands |
+| tall cactus | (96, 32) | badlands |
+| green bush | (128, 32) | meadow, fern thicket |
+| fern | (160, 32) | fern thicket |
+| star fern | (192, 32) | fern thicket |
+| white flowers | (224, 32) | meadow |
+
+Props, on `props.png` (the sheet is now 256x64):
+
+| Sprite | (SpriteX, SpriteY) | Plan use |
+|---|---|---|
+| brown spire | (0, 32) | badlands |
+| grey spire | (32, 32) | badlands, dust mare |
+| pebbles | (64, 32) | badlands |
+| green leaf litter | (96, 32) | savanna, forest |
+| orange leaf litter | (128, 32) | savanna |
+
+The existing `rock` prop at (112, 0) on `props` serves as the boulder.
+Red and green crystal clusters for S13 `vent_field` are at (160, 32) and
+(192, 32) on `props` (`scripts/art/extras_crystals.py`); the blue one is
+the existing `alien_crystal`.
+
+### Step 4: new worlds (`scripts/art/step4_worlds.py`)
+
+On `tiles_world.png` (the sheet is now 512x160):
+
+| For | Draft tile name | Cells | Notes |
+|---|---|---|---|
+| B7 marsh pools, B12 sludge sea | `green_liquid` | (288, 96), (320, 96) | a liquid: flag it like `water` |
+| B10 scorched crust pools | `red_liquid` | (352, 96), (384, 96) | a liquid |
+| B8 mudflat | `mud` | (416, 96), (448, 96) | a **walkable floor** with `speed` |
+| B9 ash waste | `ash_ground` | (0, 128), (32, 128) | dark olive with embers |
+| B11 living crust | `organic_ground` | (64, 128), (96, 128), (128, 128) | three variants |
+
+Marsh ground, scorched crust and frozen regolith reuse the `grass`,
+`rock_floor` and `ice_floor` sprites under their own tile names. Comet
+ice is the existing `ice` terrain.
+
+Solid terrain:
+
+| For | File | Notes |
+|---|---|---|
+| B11 living crust mountains and underground | `assets/tilesets/autotile_source/organic_rock.png` | blob47, `rock.png` layout; **not yet in `assets.json`** (suggest `organic_rock_blob47`) |
+
+Flora, on `flora.png` (the sheet is now 256x96):
+
+| Sprite | (SpriteX, SpriteY) | Plan use |
+|---|---|---|
+| autumn bush | (0, 64) | savanna, forest |
+| lily pads | (32, 64) | marsh |
+| cut stump | (64, 64) | ash waste |
+| tendril plant | (96, 64) | living crust, alien forest (art gap 2) |
+| glow bulb | (128, 64) | living crust, fern thicket (art gap 2) |
+| red mushroom | (160, 64) | fern thicket, caves (art gap 2) |
+
+The bare bush for ash waste is the existing `alien_flora` sprite at
+(0, 0) on `flora`.
+
+### Step 5: ruin styles (`scripts/art/step5_ruins.py`)
+
+One new sheet, `assets/tilesets/tiles_ruins.png` (512x576), **not yet in
+`assets.json`** (suggest `tiles_ruins`). It follows the `tiles_dungeons`
+convention, so a wall definition is a copy of `stone_wall` in
+`data/tiledefinitions/dungeons.json` with `resource` and `spriteY`
+changed.
+
+- **Walls** are 16-piece strips (`autoTile` 2): the piece for bitmask
+  variant `m` is at `spriteX = m*32`, `spriteY` = the style's row below.
+- **Floors** are three variants each (plain, a second plain, cracked or
+  marked), at the pixel positions below.
+
+| # | Style (draft tile prefix) | Plan level | Wall `spriteY` | Floors (x, y) |
+|---|---|---|---|---|
+| 0 | `sand_drystone` | stone age | 0 | (0, 480) (32, 480) (64, 480) |
+| 1 | `grey_drystone` | stone age | 32 | (96, 480) (128, 480) (160, 480) |
+| 2 | `red_drystone` | stone age | 64 | (192, 480) (224, 480) (256, 480) |
+| 3 | `khaki_stone` | stone age | 96 | (288, 480) (320, 480) (352, 480) |
+| 4 | `pale_stone` | iron age | 128 | (384, 480) (416, 480) (448, 480) |
+| 5 | `red_studded` | iron age | 160 | (0, 512) (32, 512) (64, 512) |
+| 6 | `dark_timber` | iron age | 192 | (96, 512) (128, 512) (160, 512) |
+| 7 | `sandstone` | iron age | 224 | (192, 512) (224, 512) (256, 512) |
+| 8 | `grated_metal` | industrial, atomic | 256 | (288, 512) (320, 512) (352, 512) |
+| 9 | `steel_smooth` | star age | 288 | (384, 512) (416, 512) (448, 512) |
+| 10 | `purple_organic` | hive and alien | 320 | (0, 544) (32, 544) (64, 544) |
+| 11 | `green_organic` | hive and alien | 352 | (96, 544) (128, 544) (160, 544) |
+| 12 | `dark_smooth` | **the gate's builders, reserved** | 384 | (192, 544) (224, 544) (256, 544) |
+| 13 | `hedge` | dressing | 416 | none |
+| 14 | `iron_fence` | dressing | 448 | none |
+
+Notes for wiring:
+
+- Every set, the drystone, organic and smooth ones included, is an
+  ordinary 16-piece wall in the standard order.
+- `iron_fence` is drawn on a transparent cell (posts, rails and pickets
+  only), so the floor shows through. Making it see-through for sight as
+  well is a flag on the tile, not art.
+- `hedge` is a solid block like the other walls.
+- A snow-weathered stone variant and a yellow set were not drawn; both
+  are "default no" in the open questions.
+- Floors are darker than their walls so the walls read on top of them.
+
+### Steps 2 and 6: wildlife (`scripts/art/step6_wildlife.py`)
+
+One new sheet, `assets/entities/wildlife_32x48.png` (512x240), **not yet
+in `assets.json`** (suggest `wildlife`). Every sprite is a 32x48 cell
+with its second frame directly to the right, so a blueprint's
+`Appearance` is `SpriteWidth` 32, `SpriteHeight` 48, `Bounces` true and
+the coordinates below; `data/blueprints/entities/yetis.json` is the
+model. Animals face left. Colour is in the art, so tint stays 255.
+
+**Harmless (plan step 2)**
+
+| Draft blueprint | (SpriteX, SpriteY) |
 |---|---|
-| (28,0) (29,0) (30,0) | gravestone, cracked gravestone, rubble |
-| (31..37,0) | scattered bones, bone piles, skull and bones |
-| (38,0) (39,0) | campfire, two frames |
-| (28..33,1) | cobwebs |
-| (28..34,2) (35,2) (36,2) (39,2) (40,2) | wooden doors, stone doors, barred doors |
-| (28,3) (29,3) | portcullis, shut and open |
-| (35..37,3) | coffins |
-| (38,3) (39,3) (40,3) (41,3) | barrel, broken barrel, buckets |
-| (28..31,4) (32..34,4) (35,4) | cabinets and shelves, tables and a chair, a throne |
-| (40,4) (41,4) | crates |
-| (32..35,5) | statues |
-| (36..41,5) (36..41,6) (36..41,7) | urns in grey, blue, green, red and orange, each whole, cracked and broken |
-| (28,6) (33,6) (34,6) (35,6) | floor spikes, a round pit, floor grates |
-| (28,7) (29..35,7) | fountain, pedestals with and without figures |
-| (28..31,8) | weapon racks |
-| (32,8) (33,8) | well, well with a roof |
-| (34,8) (35,8) | grain heap, gravel heap |
-| (40,8) (40,9) (41,8) (41,9) | skulls, a horned skull, a ribcage |
-| (28..35,9) | long tables, three cells each |
+| `fowl` | (0, 0) |
+| `brown_scurrier` | (64, 0) |
+| `black_beetle` | (128, 0) |
+| `pink_beetle` | (192, 0) |
+| `white_bird` | (256, 0) |
+| `teal_bird` | (320, 0) |
+| `bulb_walker` | (384, 0) |
+| `mote_red` | (448, 0) |
+| `mote_blue` | (0, 48) |
+| `mote_grey` | (64, 48) |
+| `mote_olive` | (128, 48) |
+| `green_slime` | (192, 48) |
+| `purple_slime` | (256, 48) |
 
-**Paving and boards, rows 23 to 26.** Six paving colours, three cells by
-two rows each: olive (11..13, 23..24), grey (14..16), sand (17..19), brown
-(11..13, 25..26), teal (14..16), mossed dark (17..19). Plank floors at
-(20..22, 23..26) and parquet at (24..26, 23..26). All unused.
+**Hunters (step 6, `hostile_critter.basic`)**
 
-### `scifi_world`: `assets/tilesets/oryx_16bit_scifi_world.png` (840×984, 35×41 cells, 140 used)
-
-- **Rows 0 to 17: three palettes of ship and station art** (grey 0 to 5,
-  green 6 to 11, teal 12 to 17). Walls and floors of all three are used.
-  Unused in every palette: wall panels, vents, pipes; in green and teal
-  also the consoles, lockers, doors, beds and the rubble row (rows 9 and
-  15, cols 18 to 32).
-- **Rows 18 to 20: gantry frames** in orange, cyan, olive and grey.
-  Unused.
-- **Row 23:** fire (10, 11), gears, crystals blue (14, used), red (15),
-  pink (16, used as the egg launcher), green (17). Two unused crystal
-  colours.
-- **Row 24: gas clouds**, four frames each: red (6..9), green (10..13),
-  purple (14..17), grey (18..21), orange (22..25). Unused.
-- **Rows 26, 27: purple and green organic** floors (cols 0, 2, 3; col 1
-  is the ore and crystal node) and a wall set each (cols 5 to 27).
-  Walls unused. **The pieces are not in the hull's 16-piece order**
-  (23 cells, with two-cell corner pieces); they need mapping by hand,
-  and it is not confirmed that all sixteen cases are there.
-- **Rows 28, 29: a dark and a steel-blue smooth wall set** (cols 5 to
-  22), unlike anything in use: seamless panels, the nearest thing in the
-  repo to "built by someone else". Unused.
-- **Rows 28 to 31, cols 23 to 28:** rock spire ranges in blue-grey and
-  grey, 3×3 with pairs. Unused, multi-cell.
-- **Row 31, cols 0 to 3:** red liquid beside the orange `lava` of row 30.
-  Unused.
-- **Rows 35 to 38:** two ground sets with edges in blue-grey and dark
-  grey, same layout as the fantasy ones. Unused; they match `regolith`
-  and `crater_ground`.
-
-### Creatures
-
-**`scifi_entities_extra`** (360×192, 15×8, **nothing used**). Frames are
-stacked (`BounceAxis` `y`). Rows 0, 2, 4, 6 hold:
-
-| Row | Cols 0 to 14 |
+| Draft blueprint | (SpriteX, SpriteY) |
 |---|---|
-| 0 | white yeti, brown yeti, pale worm, orange worm, brown bear, black bear, white bear, red scorpion, tan scorpion, six flames (orange, blue, green, pink, dark red, grey) |
-| 2 | bulb creature, root creature, four droplets (red, blue, grey, olive), eye, eye cluster, three humanoid blobs, four cube slimes |
-| 4 | blue gargoyle, red demon, olive demon, four golems (dark, clay, flesh, red-black), skeleton, treant, ice spectre, stone spectre, three birds (white, teal, black), a chicken |
-| 6 | purple slime, green slime, dark bat, red bat, floating eye, red spider, black spider, grey rat, brown rat, snake, black beetle, pink beetle, grey wolf, brown wolf, black wolf |
+| `grey_wolf` | (320, 48) |
+| `brown_wolf` | (384, 48) |
+| `black_wolf` | (448, 48) |
+| `red_scorpion` | (0, 96) |
+| `tan_scorpion` | (64, 96) |
+| `red_spider` | (128, 96) |
+| `black_spider` | (192, 96) |
+| `snake` | (256, 96) |
+| `floating_eye` | (320, 96) |
+| `dark_bat` | (384, 96) |
+| `red_bat` | (448, 96) |
 
-**`fantasy_entities`** (480×648) holds the same animals among 200
-humanoids; 3 cells used (the critter and both worms). Prefer the extra
-sheet.
+**Heavy and territorial (step 6, the yeti script)**
 
-**`scifi_entities`** (768×984; frames side by side). Unused creature
-cells: red and purple xeno bodies (cols 6 to 17, row 29), orange and
-green troid bodies (cols 6 to 17, row 30), an orange lizard in two poses
-(18..21, 30), a grey lizard (22, 30), eggs in pink, orange, green and
-cream, slimes in red, blue, grey and yellow (rows 31, 32), blue and red
-"hologram" humanoids (24..31, rows 29 and 30), most of the rust drones
-(row 40). Six raider palettes (rows 21 to 26) are unused but belong to a
-factions plan, not this one.
+| Draft blueprint | (SpriteX, SpriteY) |
+|---|---|
+| `brown_bear` | (0, 144) |
+| `black_bear` | (64, 144) |
+| `white_bear` | (128, 144) |
+| `orange_lizard` | (192, 144) |
 
-**Tint.** `Appearance` has R, G, B, so one sprite gives several animals
-(a frost-tinted wolf) with no art. Tiles have no tint.
+**Guardians (step 6)**
 
-### Others
+| Draft blueprint | (SpriteX, SpriteY) |
+|---|---|
+| `stone_construct` | (256, 144) |
+| `clay_construct` | (320, 144) |
 
-- `scifi_vehicles` (`assets/entities/oryx_16bit_scifi_vehicles.png`,
-  576×384, **nothing used**): tanks (rows 0 and 1, six colours, four
-  facings, two cells each), trucks (rows 2 and 3, the same colours and
-  facings), and four small aircraft shapes (rows 4 to 15, six colours).
-  As wrecks and parked machines they give the industrial, atomic and
-  star ages something of their own to leave behind.
-- `fantasy_items` (16 px cells, nothing used): feathers, fangs, eyes,
-  hearts, mushrooms, gems, jelly pieces. Usable as creature drops. No
-  meat or hide.
-- `scifi_world_extra` (nothing used): twelve large planets, six small
-  ones, stars, nebula clouds, asteroids. Not a level asset; see open
-  question 9.
-- `assets/tilesets/world.png` (the owner's own, not referenced by data):
-  left alone.
+**Stationary (step 6, `spore_pod.basic`)**
+
+| Draft blueprint | (SpriteX, SpriteY) |
+|---|---|
+| `fire_vent` | (384, 144) |
+| `cold_vent` | (448, 144) |
+| `gas_vent` | (0, 192) |
+
+Notes for wiring:
+
+- **One sprite per colour.** The three wolves, three bears, two
+  scorpions, spiders, bats, beetles, birds and slimes and the four motes
+  each have their own sprite; no tint is needed.
+- The brown scurrier is a new sprite, not the existing grey `critter`.
+- The orange lizard and the gas vent are on this sheet with the rest.
+- The second frame is drawn, not a squash: legs step, wings flap, the
+  constructs and floating things bob, flames and plumes change shape.
+- Bears are about 28 px wide and 24 tall and the constructs fill the
+  cell, which answers art gap 5 as far as one cell allows.
+
+### Step 5b: structure floors, props, doors and wrecks (`scripts/art/step5b_props.py`)
+
+**Floors**, added to `assets/tilesets/tiles_ruins.png` (the sheet is now
+512x640). Plain floor tiles, variants side by side:
+
+| Draft tile name | Cells (x, y) |
+|---|---|
+| `paving_olive` | (0, 576) (32, 576) |
+| `paving_grey` | (64, 576) (96, 576) |
+| `paving_sand` | (128, 576) (160, 576) |
+| `paving_brown` | (192, 576) (224, 576) |
+| `paving_teal` | (256, 576) (288, 576) |
+| `paving_mossed` | (320, 576) (352, 576) |
+| `plank_floor` | (384, 576) (416, 576) |
+| `parquet_floor` | (448, 576) (480, 576) |
+| `asphalt` | (0, 608) |
+| `asphalt_cracked` | (32, 608) |
+| `airstrip_line_h` | (64, 608) |
+| `airstrip_line_v` | (96, 608) |
+| `airstrip_threshold` | (128, 608) |
+
+The paving sets are for S3 `market` and village squares, the plank and
+parquet floors for barns and halls, and the asphalt set for S7 `airbase`
+(a plain and a cracked surface, a centre line running each way, and
+threshold stripes).
+
+**Props, doors and wrecks** are on one new sheet,
+`assets/structures/ruin_props.png` (256x224), **not yet in `assets.json`**
+(suggest `ruin_props`). All are entity sprites; tint stays 255.
+
+Props (32x32 unless a size is given):
+
+| Draft blueprint | (SpriteX, SpriteY) | Size |
+|---|---|---|
+| `table` | (0, 0) | 32x32 |
+| `chair` | (32, 0) | 32x32 |
+| `shelf` | (64, 0) | 32x32 |
+| `barrel` | (96, 0) | 32x32 |
+| `crate` | (128, 0) | 32x32 |
+| `urn_grey` | (160, 0) | 32x32 |
+| `urn_blue` | (192, 0) | 32x32 |
+| `urn_red` | (224, 0) | 32x32 |
+| `urn_broken` | (0, 32) | 32x32 |
+| `coffin` | (32, 32) | 32x32 |
+| `gravestone` | (64, 32) | 32x32 |
+| `gravestone_cracked` | (96, 32) | 32x32 |
+| `bones` | (128, 32) | 32x32 |
+| `skull` | (160, 32) | 32x32 |
+| `ribcage` | (192, 32) | 32x32 |
+| `cobweb` | (224, 32) | 32x32 |
+| `statue` | (0, 64) | 32x32 |
+| `fountain` | (32, 64) | 32x32 |
+| `well` | (64, 64) | 32x32 |
+| `campfire` | (96, 64) | 32x32 |
+| `campfire_frame2` | (128, 64) | 32x32 |
+| `weapon_rack` | (160, 64) | 32x32 |
+| `grain_heap` | (192, 64) | 32x32 |
+| `gravel_heap` | (224, 64) | 32x32 |
+| `throne` | (0, 96) | 32x32 |
+| `cave_mouth` | (32, 96) | 32x32 |
+| `waystone` | (64, 96) | 32x32 |
+| `long_table` | (96, 96) | 96x32 |
+
+- `campfire` and `campfire_frame2` are adjacent, so one blueprint with
+  `Bounces` true at the first cell animates it (as `work_light` does).
+- `long_table` is three cells wide: `SpriteWidth` 96, or a `Size` of
+  width 3 as the bed uses height 2.
+- Urns are three colours and a broken grey one.
+- `waystone` is drawn in the reserved gate style (dark with a violet
+  line) for S8; a people's own waystone can be built from its wall tiles
+  instead.
+- `cave_mouth` is the marker for S11 `sinkhole`.
+
+Doors (32x32), closed and open frames, for a `Door` component's
+`SpriteX`/`OpenedSpriteX` as `data/blueprints/structures/doors.json` does:
+
+| Draft blueprint | Closed | Open |
+|---|---|---|
+| `wooden_door` | (0, 128) | (32, 128) |
+| `stone_door` | (64, 128) | (96, 128) |
+| `barred_door` | (128, 128) | (160, 128) |
+| `portcullis` | (192, 128) | (224, 128) |
+
+The barred door and the portcullis are drawn on a transparent cell so
+the floor shows between the bars.
+
+Wrecks (multi-cell; `SpriteWidth`/`SpriteHeight`, or a `Size`):
+
+| Draft blueprint | (SpriteX, SpriteY) | Size |
+|---|---|---|
+| `wrecked_tank` | (0, 160) | 64x32 |
+| `wrecked_truck` | (64, 160) | 64x32 |
+| `wrecked_aircraft` | (128, 160) | 64x64 |
+
+Each wreck is one sprite, in one colour and one facing.
+
+### Items and step 8 rubble (`scripts/art/step8_items_rubble.py`)
+
+**Creature drops**, 16x16 icons on a new row of `assets/items/items.png`
+(texture `items`; the sheet is now 256x112). Item blueprints use
+`SpriteSize` 16, as every entry in `data/blueprints/items/` does:
+
+| Draft item | (SpriteX, SpriteY) | From |
+|---|---|---|
+| `feather` | (0, 96) | fowl, birds |
+| `fang` | (16, 96) | wolves, bears, spiders, snake |
+| `meat` | (32, 96) | any animal (art gap 4) |
+| `hide` | (48, 96) | wolves, bears (art gap 4) |
+| `jelly` | (64, 96) | slimes |
+| `chitin` | (80, 96) | beetles, scorpions |
+
+Jelly and chitin are optional extras for slimes and for beetles and
+scorpions.
+
+**Rubble for the station palettes** (step 8), on
+`assets/tilesets/tiles_rubble.png` (texture `tiles_rubble`; now 512x96).
+Each new row is laid out **exactly like the grey row at y = 0**, so a
+definition is a copy of the matching one in
+`data/tiledefinitions/rubble.json` with every `spriteY` changed:
+
+| Palette | `spriteY` | Matches |
+|---|---|---|
+| grey (existing) | 0 | `hull_wall` |
+| bunker green | 32 | `bunker_wall` |
+| advanced teal | 64 | `advanced_wall` |
+
+In each row: `rubble_pile` at x = 0, 32, 64; `rubble_wall_h` at 96, 128,
+160, 192; `rubble_wall_vl` at 224, 256, 288, 320; `rubble_wall_vr` at 352,
+384, 416, 448.
+
+### Step 3: edged ground (`scripts/art/step3_edges.py`)
+
+One new sheet, `assets/tilesets/tiles_ground_edges.png` (512x448), **not
+yet in `assets.json`** (suggest `tiles_ground_edges`). It holds a 16-piece
+set for each natural ground, for the floor autotile (`autoTile` 2 on a
+floor definition, `resolveFloorAutotileVariant`).
+
+- The piece for variant `m` is at `spriteX = m*32`, `spriteY` = the
+  ground's row below. `m` is the value that function computes: top = 1,
+  bottom = 2, left = 4, right = 8, a bit set when that neighbour is the
+  **same** ground.
+- On each side whose bit is clear the ground stops two to four pixels
+  short of the cell edge on a ragged **transparent** rim, with rounded
+  outer corners, a light lip on the top and left and a dark one on the
+  bottom and right. Something must be drawn underneath: this is the
+  `underlay` field of step 3, which is still unbuilt.
+- Variant 15 (all four neighbours the same) is the plain fill. Each set
+  is cut from the ground's own first variant on `tiles_world.png`, so the
+  edge pieces match the existing fill exactly. An interior that should
+  still alternate between the fill's variants needs a 17th slot or a
+  hash.
+
+| Ground | `spriteY` | Cut from (`tiles_world.png`) |
+|---|---|---|
+| `grass` | 0 | (224, 64) |
+| `sand` | 32 | (96, 0) |
+| `ice_floor` | 64 | (416, 64) |
+| `alien_ground` | 96 | (288, 64) |
+| `dirt_floor` | 128 | (160, 64) |
+| `regolith` | 160 | (0, 0) |
+| `crater_ground` | 192 | (128, 96) |
+| `badlands_ground` | 224 | (224, 0) |
+| `savanna_ground` | 256 | (288, 0) |
+| `meadow_ground` | 288 | (352, 0) |
+| `fern_ground` | 320 | (416, 0) |
+| `dust_ground` | 352 | (224, 96) |
+| `ash_ground` | 384 | (0, 128) |
+| `organic_ground` | 416 | (64, 128) |
+
+Notes for wiring:
+
+- There are 14 sets: the existing `grass`, `sand`, `ice_floor`,
+  `alien_ground`, `dirt_floor`, `regolith` and `crater_ground`, and the
+  seven new grounds from steps 1 and 4. Use only the ones wanted.
+- The mode ignores diagonals, so where two cells of a ground touch only
+  at a corner, or at an inside corner of a patch, the edge shows a small
+  square step.
+- Checked only in a mock map (grass and meadow over `dirt_floor`, sand
+  over `rock_floor`, ice over `regolith`), since the game cannot draw an
+  underlay yet.
+
+### Not generated
+
+- **Multi-cell canopy and spire ranges:** left out of the order of work.
+- **Planet portraits** (open question 9): out of this plan.
+
+Everything the steps below need now has art.
 
 ## Tone
 
-Fits a science-fiction colony game as wildlife or hazard:
+What was drawn was chosen to fit a science-fiction colony game as
+wildlife or hazard:
 
 - **Plainly fits:** wolves, bears, rats, snakes, scorpions, spiders,
-  beetles, bats, birds, worms, slimes, cube slimes, droplets, the bulb and
-  root creatures, the floating eye and eye cluster, lizards, eggs, the
-  flames read as vents or wisps, gas clouds.
-- **Fits with a reading:** golems as dormant constructs left by a people
-  (dark and clay only); the treant as walking flora on an alien world;
-  the chicken as feral livestock on a fallen colony world; the hologram
-  humanoids as recordings in a ruin.
-- **Does not fit:** every knight, wizard, elf, dwarf, goblin, orc and
-  troll; demons, the gargoyle, the imp, the fairy; skeletons, mummies,
-  ghosts and vampires (the game's undead are its own zombies); the mimic;
-  the flesh golem; the wyverns (they read as dragons whatever they are
-  called).
+  beetles, bats, birds, slimes, motes, the bulb walker, the floating eye,
+  the lizard, and vents of fire, cold and gas.
+- **Fits with a reading:** the stone and clay constructs as dormant
+  machines left by a people; the fowl as feral livestock on a fallen
+  colony world.
+- **Left out on purpose:** knights, wizards and other fantasy peoples;
+  demons; skeletons and ghosts (the game's undead are its own zombies);
+  anything that reads as a dragon.
 
-Props: cacti, spires, bushes, ferns, flowers, stumps and slabs fit
-anywhere. Graves, pots, barrels, shelves and statues fit stone and iron
-age ruins only. Floor glyphs, cauldrons and crystal balls do not fit.
+Props: cacti, spires, bushes, ferns, flowers, stumps and litter fit
+anywhere. Graves, urns, barrels, shelves, thrones and statues fit stone
+and iron age ruins only.
 
 ## Design
 
@@ -430,29 +637,30 @@ because they make the rest cheap.
 ### Biomes
 
 Each gets its own ground tile name even where a sprite is shared, so
-spawn rules can tell biomes apart. "T, H" is the climate centroid.
+spawn rules can tell biomes apart. "T, H" is the climate centroid. Tile
+and sprite names are the draft names in "The art available".
 
 **First, on existing maps (no new map, no code):**
 
 | # | Biome | Ground and art | Features | Goes on | Differs by | Cost |
 |---|---|---|---|---|---|---|
-| B1 | `glacier` | `ice_floor`; subsurface and underground `ice` (the owner's blob sheet) | snowy pines, more `ice` lakes, crystal veins | `frozen_planet` (cold, wet) | **ice underground**: a different mine, crystal-rich, ore-poor | 20 lines |
-| B2 | `badlands` | khaki fill (28,19); underground orange cave rock (row 13) | brown and grey spires (44,2) (46,2), cacti (48,2) (50,2), pebbles | `desert_planet`, `earth_like` (hot, dry) | spire fields block paths; ore near the surface, no biomass | 2 tiles, 4 props, 25 lines |
-| B3 | `savanna` | straw fill (28,17) | sparse `orange_tree`, boulders, leaf litter | `earth_like` (warm, middling) | open ground, little wood | 1 tile, 20 lines |
-| B4 | `meadow` | bright green fill (28,15) | white flowers, green bushes, a few `round_tree` | `earth_like` (mild, wet) | no trees to clear, little biomass; the easy start | 1 tile, 3 props, 20 lines |
-| B5 | `dust_mare` | dark grey sci-fi ground (0,37) (1,37); atmosphere `space` | grey spires | `moon` | flat, low radiation, no ore: the safe place to build on a moon | 1 tile, 20 lines |
-| B6 | `fern_thicket` | dark foliage swatch (28,13); ferns (49,1) (50,1), green bushes (43..46,0) | dense ferns and bushes | `alien` | biomass without trees; home of the bulb and droplet animals | 1 tile, 3 props, 25 lines |
+| B1 | `glacier` | `ice_floor`; subsurface and underground `ice` | snowy pines (`frosted_pointed_tree`), more `ice` lakes, crystal veins | `frozen_planet` (cold, wet) | **ice underground**: a different mine, crystal-rich, ore-poor | 20 lines |
+| B2 | `badlands` | `badlands_ground`; underground `cave_rock` | brown and grey spires, small and tall cactus, pebbles | `desert_planet`, `earth_like` (hot, dry) | spire fields block paths; ore near the surface, no biomass | 2 tiles, 5 props, 25 lines |
+| B3 | `savanna` | `savanna_ground` | sparse `orange_tree`, boulders (the `rock` prop), leaf litter, autumn bush | `earth_like` (warm, middling) | open ground, little wood | 1 tile, 3 props, 20 lines |
+| B4 | `meadow` | `meadow_ground` | white flowers, green bush, a few `round_tree` | `earth_like` (mild, wet) | no trees to clear, little biomass; the easy start | 1 tile, 2 props, 20 lines |
+| B5 | `dust_mare` | `dust_ground`; atmosphere `space` | grey spires | `moon` | flat, low radiation, no ore: the safe place to build on a moon | 1 tile, 20 lines |
+| B6 | `fern_thicket` | `fern_ground` | fern, star fern, green bush, glow bulb, red mushroom | `alien` | biomass without trees; home of the bulb walker and motes | 1 tile, 5 props, 25 lines |
 
 **Then, for the new worlds:**
 
 | # | Biome | Ground and art | Differs by | Cost |
 |---|---|---|---|---|
-| B7 | `marsh` | `grass` sprite under its own name; green pools by `lava_lake` with a green liquid tile (7,30); lily pads, ferns | water-flag pools break the ground into paths | 2 tiles, 25 lines |
-| B8 | `mudflat` | brown liquid sprite (13,30) as a **walkable floor** with `speed` `{"*": 1.5}` | **slow ground** for everyone, by the rule hive resin already uses | 1 tile, 20 lines |
-| B9 | `ash_waste` | dark olive fill (28,23); bare bushes, cut stumps (47,3), `lava` pools; surface `radiation` 30 | low constant radiation, dense ruins (the map's `density`) | 1 tile, 25 lines |
-| B10 | `scorched_crust` | `rock_floor` sprite under its own name; surface `radiation` 120; red liquid (0,31) pools | **the surface is not survivable for long; caves are** (existing radiation system) | 2 tiles, 25 lines |
-| B11 | `living_crust` | purple organic floor (0,26) (2,26) (3,26); mountains and underground in the purple organic wall (row 26) | the strongest new look in the repo; pairs with the hive arcs | 2 tiles (one a 16-variant wall), 25 lines |
-| B12 | `sludge_sea` | green liquid as the surface, like `shallow_sea` | a recoloured ocean | 20 lines |
+| B7 | `marsh` | `grass` sprite under its own name; `green_liquid` pools by `lava_lake`; lily pads, ferns | water-flag pools break the ground into paths | 2 tiles, 25 lines |
+| B8 | `mudflat` | `mud` as a **walkable floor** with `speed` `{"*": 1.5}` | **slow ground** for everyone, by the rule hive resin already uses | 1 tile, 20 lines |
+| B9 | `ash_waste` | `ash_ground`; bare bushes (`alien_flora`), cut stumps, `lava` pools; surface `radiation` 30 | low constant radiation, dense ruins (the map's `density`) | 1 tile, 25 lines |
+| B10 | `scorched_crust` | `rock_floor` sprite under its own name; surface `radiation` 120; `red_liquid` pools | **the surface is not survivable for long; caves are** (existing radiation system) | 2 tiles, 25 lines |
+| B11 | `living_crust` | `organic_ground`; mountains and underground in `organic_rock`; tendril plant, glow bulb | the strongest new look in the repo; pairs with the hive arcs | 2 tiles (one a 47-piece terrain), 25 lines |
+| B12 | `sludge_sea` | `green_liquid` as the surface, like `shallow_sea` | a recoloured ocean | 20 lines |
 | B13 | `frozen_regolith` | `ice_floor` sprite; atmosphere `space`; underground `ice` | **vacuum and ice together**: suits needed, crystal underground | 20 lines |
 
 Ranked for the owner, cheapest and most distinct first: B1 glacier (art
@@ -496,7 +704,7 @@ recolour and the least worth having.
 
 | # | Map | What it needs |
 |---|---|---|
-| W12 | `military_station` (green) | a `retile` map on the map definition, applied after the primer and stamps: `hull_wall` to `bunker_wall`, `hull_floor` to `bunker_floor`. About 50 lines. The station primer, its module scripts and `hull_breach` all write `hull_*` by name; rewriting once at the end avoids touching them. Add rubble tiles from rows 9 and 15 |
+| W12 | `military_station` (green) | a `retile` map on the map definition, applied after the primer and stamps: `hull_wall` to `bunker_wall`, `hull_floor` to `bunker_floor`. About 50 lines. The station primer, its module scripts and `hull_breach` all write `hull_*` by name; rewriting once at the end avoids touching them. Use the bunker-green rubble row |
 | W13 | `research_station` (teal) | the same pass with `advanced_*` |
 
 **Would need new rules, not recommended now:**
@@ -532,19 +740,18 @@ sites, so **a people's masonry becomes recognisable across the galaxy**.
 The player who has seen red studded walls on two worlds knows who built
 the third. That is worth more at 150 systems than the count of styles.
 
-| Level | Today | Added styles (fantasy rows unless noted) |
+| Level | Today | Added styles (on `tiles_ruins`) |
 |---|---|---|
-| stone age | overgrown stone | sand drystone (20), grey drystone (21), red drystone (22), khaki stone (2) |
-| iron age | stone | pale grey stone (0), red studded (3), dark timber (4), sandstone (19) |
-| industrial, atomic | bunker (green) | grated metal (9) |
-| star age | advanced (teal) | steel smooth (sci-fi 29) |
-| hive and alien | resin floor only | purple organic (sci-fi 26), green organic (sci-fi 27) |
-| **the gate's builders** | | **dark smooth (sci-fi 28), reserved** |
+| stone age | overgrown stone | `sand_drystone`, `grey_drystone`, `red_drystone`, `khaki_stone` |
+| iron age | stone | `pale_stone`, `red_studded`, `dark_timber`, `sandstone` |
+| industrial, atomic | bunker (green) | `grated_metal` |
+| star age | advanced (teal) | `steel_smooth` |
+| hive and alien | resin floor only | `purple_organic`, `green_organic` |
+| **the gate's builders** | | **`dark_smooth`, reserved** |
 
-Thirteen pairs. Floors come from the same row's cols 3 to 6. Hedge (14)
-and iron fence (16) are dressing for villages and graveyards, not styles.
-Row 17 (stone under snow) is a variant the cold maps can substitute, if
-the owner wants weathering by world; default no.
+Thirteen pairs, each a 16-piece wall and three floors. `hedge` and
+`iron_fence` are dressing for villages and graveyards, not styles. A
+snow-weathered variant for cold maps was not drawn; default no.
 
 **The history stamps.** No new structure scripts are needed for the
 styles to show: villages, forts, castles, towers, mines, burial mounds,
@@ -553,7 +760,7 @@ underground dungeon in particular (`dungeon_wall` everywhere today) takes
 its builder's style.
 
 **The gate's controls ruin** (galaxy plan, step 4). The forced dungeon
-ending passes a `gate` style: the dark smooth set, used nowhere else in
+ending passes a `gate` style: `dark_smooth`, used nowhere else in
 the galaxy. The player learns that wall once and knows the controls world
 on sight; a datapad or a scan can then describe it without naming it.
 This costs one tile pair and one line in the binding, and should land
@@ -577,13 +784,14 @@ row in the content tests' footprint table; the presets regenerated
 (`TestContentPresetsMatchData`). No Go, except one line per station
 module (`ModuleKinds`).
 
-**Props first** (about 22 `Inanimate` blueprints, 450 lines of JSON): from
-the furniture block, a table, chair, shelf, barrel, urn (three colours),
-coffin, gravestone, bones, cobweb, statue, fountain, well, campfire,
-weapon rack, grain heap, skull, ribcage; from `scifi_vehicles`, a wrecked
-tank, truck and aircraft (tinted, so six colours are not six blueprints);
-the cave mouth (43,2). Today's scripts spawn almost nothing but lockers,
-lights, beds and tanks, so these props lift every existing ruin as well.
+**Props first** (about 30 `Inanimate` blueprints, 600 lines of JSON), all
+on `ruin_props`: table, long table, chair, shelf, barrel, crate, urns
+(grey, blue, red and a broken one), coffin, two gravestones, bones,
+skull, ribcage, cobweb, statue, fountain, well, campfire, weapon rack,
+grain heap, gravel heap, throne, cave mouth and waystone; a wrecked
+tank, truck and aircraft; and wooden, stone and barred doors and a
+portcullis. Today's scripts spawn almost nothing but lockers, lights,
+beds and tanks, so these props lift every existing ruin as well.
 
 **1. History ruins: a weighted alternative on a role in `tech.json`.**
 No new events; history already asks for the role, and a site rolls which
@@ -591,13 +799,13 @@ shape it gets (as `seat` rolls castle or castle town today).
 
 | # | Script | Role and age | What | Art | Differs in play | Footprint |
 |---|---|---|---|---|---|---|
-| S1 | `farmstead` | dwelling; stone, iron | fenced or hedged plots of `dirt_floor` with bushes in rows, a barn, a well | hedge (row 14), fence (row 16), planks, barrels, grain heaps | open ground with nothing to breach; holds food, not trade goods | 21×17, small 17×13 |
-| S2 | `longhall` | seat; stone | one long hall, a hearth down the middle, a high seat, benches | timber (row 4), long tables (row 9), campfire, throne | a small seat for small maps; one room, one door | 19×11, small 15×9 |
-| S3 | `market` | dwelling; iron, industrial | a paved square, stalls round a fountain, a counting house | paving (rows 23 to 26), tables, urns, crates, fountain | trade goods spread over many small containers in the open | 21×17, small 17×13 |
-| S4 | `catacomb` | grave; iron and later | a chapel over a stair to one level of niches | coffins, bones, cobwebs, urns, gravestones | grave goods underground; the natural home of `restless_graves`; counts against the underground lore budget | 15×13, small 11×11 |
-| S5 | `quarry` | works; stone, iron | a cut one level down reached by a stair, squared blocks, a foreman's hut | slab (48,1), gravel heaps, pebbles, boulder walls if they resolve | a ready way underground with ore showing in the cut | 19×15, small 17×13 |
-| S6 | `compound` | fort; industrial, atomic (and the `prison` and `forced_labour` purposes) | a fence round rows of huts, corner posts, a gate, a yard with a wrecked truck | fence (row 16), bunker tiles, beds, trucks | see-through perimeter: hostiles inside see the party coming | 27×19, small 17×13 |
-| S7 | `airbase` | fort; atomic | a strip, two or three parked or wrecked aircraft, fuel tanks, a control hut | road lines (sci-fi rows 30, 31), aircraft and tanks, `fuel_tank` | fuel on the ground: the only ruin worth visiting for it | 31×13, small 19×11 |
+| S1 | `farmstead` | dwelling; stone, iron | fenced or hedged plots of `dirt_floor` with bushes in rows, a barn, a well | `hedge`, `iron_fence`, `plank_floor`, barrel, grain heap, well | open ground with nothing to breach; holds food, not trade goods | 21×17, small 17×13 |
+| S2 | `longhall` | seat; stone | one long hall, a hearth down the middle, a high seat, benches | `dark_timber`, long table, campfire, throne | a small seat for small maps; one room, one door | 19×11, small 15×9 |
+| S3 | `market` | dwelling; iron, industrial | a paved square, stalls round a fountain, a counting house | the paving floors, table, urns, crate, fountain | trade goods spread over many small containers in the open | 21×17, small 17×13 |
+| S4 | `catacomb` | grave; iron and later | a chapel over a stair to one level of niches | coffin, bones, cobweb, urns, gravestones | grave goods underground; the natural home of `restless_graves`; counts against the underground lore budget | 15×13, small 11×11 |
+| S5 | `quarry` | works; stone, iron | a cut one level down reached by a stair, squared blocks, a foreman's hut | gravel heap, pebbles, the `rock` prop, a drystone style | a ready way underground with ore showing in the cut | 19×15, small 17×13 |
+| S6 | `compound` | fort; industrial, atomic (and the `prison` and `forced_labour` purposes) | a fence round rows of huts, corner posts, a gate, a yard with a wrecked truck | `iron_fence`, bunker tiles, beds, wrecked truck, barred door | see-through perimeter: hostiles inside see the party coming | 27×19, small 17×13 |
+| S7 | `airbase` | fort; atomic | a strip, two or three parked or wrecked aircraft, fuel tanks, a control hut | the asphalt set, wrecked aircraft and tank, `fuel_tank` | fuel on the ground: the only ruin worth visiting for it | 31×13, small 19×11 |
 
 Also, with no new script: the `battlefield` at the atomic and star ages
 gains wrecked tanks among its wreckage.
@@ -619,7 +827,7 @@ biome have places in it.
 | S10 | `oasis` | desert, badlands, savanna | an irregular pool ringed by trees, bushes and ferns | the one source of biomass in a dry biome; harmless animals gather there | 13×11 |
 | S11 | `sinkhole` | any with caverns | a ring of rubble round a collapsed shaft: stairs down into the first cavern, the cave mouth as its marker | a way underground on day one without digging; bats come up it | 9×9 |
 | S12 | `predator_den` | by hunter (see Wildlife) | a hollow under a rock overhang, bones, a skull, the pack, a small cache | gives the `predator_pack` hazard a place and an origin, as the yetis' has none today | 9×9 |
-| S13 | `vent_field` | scorched_crust, volcanic_island; glacier with cold vents | vents clustered round a lava or red pool, red and green crystals among them | crystal for the taking, guarded by ground that hurts to stand beside | 11×11 |
+| S13 | `vent_field` | scorched_crust, volcanic_island; glacier with cold vents | vents clustered round a `lava` or `red_liquid` pool, red and green crystals among them | crystal for the taking, guarded by ground that hurts to stand beside | 11×11 |
 
 **4. Station modules.** One line of Go each, a script, and a place in the
 `optional` lists of `data/history/purposes.json`.
@@ -635,9 +843,8 @@ farmstead and S6 compound (the two most unlike anything in the library);
 S4 catacomb; S7 airbase; S3 market; S12 and S13 with the wildlife step;
 S9 with the gate; S2, S5, S14, S15 last.
 
-Not proposed: anything built of the gantry frames (sci-fi rows 18 to 20)
-or the two pipe sets. Both are multi-piece art with their own layouts and
-would each cost a mapping session for one structure.
+Not proposed: gantries and pipe runs. No art was drawn for them, and
+each would be a multi-piece set of its own for one structure.
 
 ### Wildlife
 
@@ -658,64 +865,64 @@ the spawn rules of threat scenarios, and by `cave_spawner` underground.
 Harmless animals go in the calm scenarios' spawn rules, keyed by ground
 tile, which is what makes them per-biome.
 
-All cells below are on `scifi_entities_extra` unless marked.
+All sprites below are on `wildlife_32x48`, each 32x48 with a second
+frame beside it.
 
 **Harmless (10): spawn rules of the calm scenarios**
 
-| Animal (draft name) | Cell | Biomes | Drops |
+| Animal (draft name) | Sprite | Biomes | Drops |
 |---|---|---|---|
-| fowl | (14,4) | meadow, plains, garden worlds with a fallen colony | protein, a feather |
-| brown scurrier | (8,6) | forest, savanna, badlands | protein |
-| black beetle | (10,6) | desert, badlands, ash_waste | nothing |
-| pink beetle | (11,6) | alien_forest, fern_thicket, living_crust | biomass |
-| white bird | (11,4) | tundra, glacier | a feather |
-| teal bird | (12,4) | forest, marsh, meadow | a feather |
-| bulb walker | (0,2) | fern_thicket, alien_forest | biomass |
-| mote (four tints of one droplet) | (2..5,2) | living_crust, crystal_field | crystal, rarely |
-| green slime | (1,6) | marsh, mudflat | biomass |
-| purple slime | (0,6) | living_crust, caves on alien worlds | biomass |
+| fowl | `fowl` | meadow, plains, garden worlds with a fallen colony | meat, a feather |
+| brown scurrier | `brown_scurrier` | forest, savanna, badlands | meat |
+| black beetle | `black_beetle` | desert, badlands, ash_waste | chitin |
+| pink beetle | `pink_beetle` | alien_forest, fern_thicket, living_crust | biomass |
+| white bird | `white_bird` | tundra, glacier | a feather |
+| teal bird | `teal_bird` | forest, marsh, meadow | a feather |
+| bulb walker | `bulb_walker` | fern_thicket, alien_forest | biomass |
+| mote (four colours) | `mote_red`, `mote_blue`, `mote_grey`, `mote_olive` | living_crust, crystal_field | crystal, rarely |
+| green slime | `green_slime` | marsh, mudflat | jelly or biomass |
+| purple slime | `purple_slime` | living_crust, caves on alien worlds | jelly or biomass |
 
 **Hunters (11): `hostile_critter.basic`, by hazard chapter and cave spawner**
 
-| Animal | Cell | Biomes | Threat |
+| Animal | Sprite | Biomes | Threat |
 |---|---|---|---|
-| grey, brown and black wolf | (12,6) (13,6) (14,6) | forest and tundra; savanna and badlands; ash_waste and rogue worlds | fast, in twos and threes |
-| red and tan scorpion | (7,0) (8,0) | badlands, desert | slow, hard hit |
-| red and black spider | (5,6) (6,6) | caves; fern_thicket | cave ambush |
-| snake | (9,6) | marsh, savanna | single, weak |
-| floating eye | (4,6) | living_crust, alien_forest | flies |
-| dark and red bat | (2,6) (3,6) | caves on any living world | weak, many, underground only |
+| grey, brown and black wolf | `grey_wolf`, `brown_wolf`, `black_wolf` | forest and tundra; savanna and badlands; ash_waste and rogue worlds | fast, in twos and threes |
+| red and tan scorpion | `red_scorpion`, `tan_scorpion` | badlands, desert | slow, hard hit |
+| red and black spider | `red_spider`, `black_spider` | caves; fern_thicket | cave ambush |
+| snake | `snake` | marsh, savanna | single, weak |
+| floating eye | `floating_eye` | living_crust, alien_forest | flies |
+| dark and red bat | `dark_bat`, `red_bat` | caves on any living world | weak, many, underground only |
 
 **Heavy and territorial (4): the yeti script**
 
-| Animal | Cell | Biomes |
+| Animal | Sprite | Biomes |
 |---|---|---|
-| brown, black and white bear | (4,0) (5,0) (6,0) | forest; ash_waste and dead worlds; glacier and tundra |
-| orange lizard | `scifi_entities` (18,30) | badlands, scorched worlds, volcanic islands |
+| brown, black and white bear | `brown_bear`, `black_bear`, `white_bear` | forest; ash_waste and dead worlds; glacier and tundra |
+| orange lizard | `orange_lizard` | badlands, scorched worlds, volcanic islands |
 
 **Guardians (2): placed by ruins, not by biome**
 
-| | Cell | Where |
+| | Sprite | Where |
 |---|---|---|
-| stone construct, clay construct | (3,4) (4,4) | a new hazard beside `ancient_defences`: one or two dormant in a stone or iron age ruin, waking as the sentry turret does (its script, a melee attack) |
+| stone construct, clay construct | `stone_construct`, `clay_construct` | a new hazard beside `ancient_defences`: one or two dormant in a stone or iron age ruin, waking as the sentry turret does (its script, a melee attack) |
 
 **Stationary (3): `spore_pod.basic`**
 
-| | Cell | Where |
+| | Sprite | Where |
 |---|---|---|
-| fire vent | (9,0) | scorched_crust, volcanic_island, desert |
-| cold vent | (10,0) | glacier, frozen_regolith |
-| gas vent | `scifi_world` green cloud (10..13,24) | marsh, mudflat, sludge_sea shores |
+| fire vent | `fire_vent` | scorched_crust, volcanic_island, desert |
+| cold vent | `cold_vent` | glacier, frozen_regolith |
+| gas vent | `gas_vent` | marsh, mudflat, sludge_sea shores |
 
 Thirty in all. New hazard chapters in `events.json` (three rows, written
 like `hostile_fauna`): `predator_pack` (two to four of the biome's
 hunters), `old_guardians`, `vent_field`. `vent_field` may be
 `safe_start`; the other two may not.
 
-Left for later: the red and purple xeno and orange and green troid bodies
-would let a hive differ by region ("strains"), but each is five
-blueprints tied to the hive's growth scripts, and belongs to a hive
-content pass.
+Left for later: hive "strains" that differ by region. They would need
+new hive body sprites and are tied to the hive's growth scripts, so they
+belong to a hive content pass.
 
 ### Distributing it across 40 to 150 systems
 
@@ -810,12 +1017,13 @@ rough; JSON counts are generous because a 16-variant wall is 90 lines.
    every biome shows. vmtest: one surface frame per changed map, one
    underground frame on a glacier.
 2. **Harmless wildlife** (450 lines of JSON). Ten blueprints, spawn rules
-   in the calm base scenarios, feather and fang items from
-   `fantasy_items` if the owner wants drops (else protein and biomass
+   in the calm base scenarios, and the feather, fang, meat, hide, jelly
+   and chitin items if the owner wants drops (else protein and biomass
    only). Test: quiet starts still spawn nothing hostile.
-3. **Ground edges** (60 lines of code, about 700 of JSON for seven
-   edged grounds, or a 40-line helper that writes them since every set
-   has the same layout). The `underlay` field and draw, then `grass`,
+3. **Ground edges** (60 lines of code; each edged ground is a
+   16-variant floor definition pointing at its row of
+   `tiles_ground_edges`, about 90 lines of JSON, or a 40-line helper
+   that writes them since every row has the same layout). The `underlay` field and draw, then `grass`,
    `sand`, `ice_floor`, `alien_ground` and the new grounds switched to
    edged. vmtest: a frame on each biome border before and after
    (`vmtest-diff`).
@@ -831,7 +1039,7 @@ rough; JSON counts are generous because a 16-variant wall is 90 lines.
    Tests: frozen structures unchanged with no param; every style builds
    every preset in `structure_presets.json`. Frames: the structure
    viewer's presets, one per style.
-5b. **New structures** (about 1,900 lines of BASIC, 450 of JSON for
+5b. **New structures** (about 1,900 lines of BASIC, 600 of JSON for
    props, 60 of data, 2 lines of Go). Props first; then S10, S11, S8;
    then the history alternatives S1 to S7 one at a time, each with its
    `tech.json` weight at 1 beside the existing script; S14 and S15 with
@@ -875,31 +1083,25 @@ independent of each other.
 
 ## Art gaps
 
-Listed for the owner; nothing above depends on them.
+The first draft listed six gaps in the Oryx art. With the art redrawn:
 
-1. **A recoloured blob sheet or two** (`rock.png` in sandstone, red and
-   black). The Oryx natural walls work but look blockier than the owner's
-   sheets beside them. One recolour gives badlands, dead and irradiated
-   worlds an underground of their own; this is the highest return on the
-   list.
-2. **Two or three single-cell alien plants, a mushroom first.** There is
-   no fungus on any sheet (the cell first read as a mushroom is a cut
-   stump). The alien biomes have one
-   pair of ferns, the bushes and the existing flora to share between
-   `fern_thicket`, `living_crust` and `alien_forest`.
-3. **Organic ground with edges.** The purple and green organic floors are
-   three cells each with no border pieces, so `living_crust` meets its
-   neighbours in a straight line.
-4. **A meat or hide icon.** Hunting drops are protein bars until there is
-   one.
-5. **Anything larger than one cell that moves.** Every creature is 24 px.
-   The bears read as heavy only by their stats.
-6. **Liquid animation.** Water, lava and the new liquids are still.
+1. **Natural walls in other colours**: closed. `cave_rock` and
+   `organic_rock` are drawn, and another colour is a palette change in
+   `scripts/art`.
+2. **Alien plants and a mushroom**: closed. Tendril plant, glow bulb and
+   red mushroom.
+3. **Organic ground with edges**: closed. `organic_ground` has an edged
+   set like every other ground.
+4. **A meat or hide icon**: closed. Both are on the items sheet.
+5. **Anything larger than one cell that moves**: partly. Creatures are
+   32x48 now, so bears and constructs fill their cell, but nothing is
+   larger than one cell.
+6. **Liquid animation**: open. Water, lava and the new liquids are still;
+   each has two variants that could be alternated.
 
-Not gaps: the canopy blocks and spire ranges exist and are unused only
-because placement is one cell per entity; a multi-cell scatter (about 80
-lines) would unlock seven forest and mountain looks. It is left out of
-the order of work because the single trees already cover the need.
+Still not drawn: multi-cell canopy blocks and spire ranges (a multi-cell
+scatter, about 80 lines, would be needed to place them), and planet
+portraits for the Star Map (open question 9).
 
 ## Open questions
 
@@ -929,13 +1131,12 @@ Each with a recommended default.
 8. **Should the irradiated world be landable at all early?** Default:
    never inside a safe radius, never the controls world, and its Star Map
    summary says what it is once identified.
-9. **Planet portraits on the Star Map.** `scifi_world_extra` has a
-   portrait for nearly every world type here (ice, lava, ocean, ringed,
-   cratered, green). Default: out of this plan; raise it with the galaxy
-   plan's Star Map step, where 150 identical circles are a known worry.
-10. **The yellow wall set and the fantasy furniture.** Default: leave the
-    yellow set unused; use furniture only inside stone and iron age
-    ruins.
+9. **Planet portraits on the Star Map.** A portrait per world type
+   would be new art; none is drawn. Default: out of this plan; raise it
+   with the galaxy plan's Star Map step, where 150 identical circles are
+   a known worry.
+10. **Where the ruin props go.** Default: graves, urns, barrels, shelves,
+    thrones and statues only inside stone and iron age ruins.
 11. **Weathering by world** (snowed stone on cold maps). Default: no; it
     fights the recognition in question 3.
 12. **Which new structures replace and which join?** Default: every
@@ -964,13 +1165,6 @@ Each with a recommended default.
 
 ## Riskiest assumptions
 
-- **The sci-fi organic and smooth wall sets can be mapped.** Rows 26 to
-  29 of the sci-fi sheet are laid out differently from the sets in use,
-  and rows 20 to 22 of the fantasy sheet may lack an interior piece. If a set lacks some of the
-  sixteen cases, the living crust keeps its floor but takes `rock` for
-  walls (as the sample image does), the gate's reserved style falls back
-  to another unused set, and the drystone styles are dropped.
-
 - **A script can open the ground.** `quarry` and `sinkhole` assume a
   structure script can cut down a level and leave a usable stair, as
   `mine` and the underground stamps do, and that a sinkhole can find a
@@ -982,9 +1176,7 @@ Each with a recommended default.
   small maps, which is what their `small` sizes are for.
 - **The floor autotile works as read.** `resolveFloorAutotileVariant` is
   in the draw path but no tile uses it, so it has never run in the game.
-  The case table was measured from pixels, and one piece of the
-  north-south run (col 32) did not measure cleanly. Step 3 starts by
-  proving one ground.
+  Step 3 starts by proving one ground.
 - **A new solid tile digs, lights and paths like rock.** Read in the
   code (only deposits are named), not tested. The faction directors' dig
   logic, the hive's and the autonz conversion may name `rock` or `dirt`
@@ -1014,8 +1206,8 @@ Each with a recommended default.
   keeps the strange ones present, but a small galaxy has only so many
   slots.
 - **The sprites read as intended at game scale** with fog and lighting.
-  Everything here was judged at 2× on a grey ground; the vmtest frames
-  are the real check, and the owner's eye the final one.
+  Everything here was judged on the sheets and in mock maps; the vmtest
+  frames are the real check, and the owner's eye the final one.
 - **Three new hazard chapters and thirteen maps move the pinned tables.**
   `history-dump`, the faction pace goldens and the soaks are all
   sensitive to which maps exist. This plan should land either before the
@@ -1023,13 +1215,10 @@ Each with a recommended default.
 
 ## Sample images
 
-Composed 2026-11-14 straight from the sheet cells named above (not by the
-generator), one per biome plus two edged-ground borders, to check the
-cells. They corrected three readings, all folded in above: the
-"mushroom" is a stump, the "clover" and "orange flowers" are bushes, and
-the organic wall sets are not in the standard order (the boulder sets
-are unresolved). Row 13
-(orange cave rock) and the sixteen-case ground edges composed correctly
-at the first attempt. The images were not committed.
+The 2026-11-14 samples were composed from Oryx cells and no longer
+apply. The generated art was checked on its sheets and in mock maps
+(terrain on its ground, a room per ruin style, ground patches over an
+underlay), written to `vmtest/out/` and not committed. None of it has
+been seen in the running game.
 
 ## As built

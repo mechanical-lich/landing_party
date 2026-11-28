@@ -21,3 +21,4 @@ cmd/*/tile-editor
 cmd/*/structure-viewer
 cmd/*/entity-editor
 art/gear_layers/extracted/
+scripts/art/
