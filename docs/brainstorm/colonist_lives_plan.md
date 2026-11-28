@@ -59,8 +59,9 @@ generated past.
 - **Traits** are few and each does something: one changes a work rate or a
   need, one changes how they get on with others (see stage 2).
 - **Sleepers replace printing.** The ship carries a set number of real people
-  in stasis, generated at the start. The bio printer becomes waking one. When
-  the pool is empty the only new people are born or found.
+  in stasis, generated at the start. Each is a stasis pod aboard the ship
+  that the player can inspect; waking one empties its pod and the bio printer
+  goes. When the pods are empty the only new people are born or found.
 - **Death is recorded:** a grave or marker, a Legends line naming them.
 
 ### Stage 1. A job and a day
@@ -137,7 +138,8 @@ Low opinion and low mood together produce trouble.
   A couple shares a bed and takes a mood lift from it.
 - **Children** are born to a couple in a colony that is fed and housed. A
   child is on the map from birth: it eats, needs a bed and someone minding it,
-  and can be hurt. Minding children is a job. Child sprites are needed.
+  and can be hurt. Minding children is a job. Child sprites are drawn
+  (see Art).
 - **Growing up** takes a set childhood of 40 to 60 days (see Time).
 - **Kin ties** (parent, child, sibling, partner) are stronger than friendship
   and make grief heavier.
@@ -170,7 +172,7 @@ a clock.
 
 New data on each human: identity (age, origin, traits, past), mood with its
 recent reasons, ties keyed by the other person's stable id, kin. Each person's job and day are
-on the person. The sleeper pool lives on the campaign. Saves may
+on the person. The sleepers are pods on the ship's level. Saves may
 break.
 
 ## Suggested build order
@@ -183,6 +185,101 @@ break.
 
 Stages 0 to 2 are the core. The game is better after each one even if 3 and 4
 wait.
+
+## Art
+
+Drawn 2026-11-27 for this plan. It is **art only**: no blueprint, build
+entry, tile or `data/assets.json` line was added, so none of it appears in
+the game until it is wired. Colour is in the art; tints stay 255. The
+generators are in `scripts/art/` (`lives_builds.py`, `lives_extras.py`),
+which `.gitignore` excludes; wiring does not need them.
+
+### Children (stage 4)
+
+Three looks cover a childhood, in order: baby, child, teen, then the
+existing adult builds.
+
+**Baby.** `assets/entities/babies_32x48.png` (320x48), a crawling infant
+in a onesie. It is a plain entity sprite, not a layered colonist:
+`SpriteWidth` 32, `SpriteHeight` 48, `Bounces` true, like
+`data/blueprints/entities/yetis.json`. One per skin tone, in the manifest's
+`Bodies` order, each with its second frame to its right:
+
+| Skin tone | (SpriteX, SpriteY) |
+|---|---|
+| pale | (0, 0) |
+| tan | (64, 0) |
+| brown | (128, 0) |
+| dark | (192, 0) |
+| olive | (256, 0) |
+
+Hair colour is fixed per tone, so a baby does not show the hair it will
+roll as a child.
+
+**Child and teen builds.** Two full sets of layer sheets for the paper
+doll (`docs/developer/colonist_layers.md`), beside `mid` and `slim`:
+
+- `assets/entities/child/`: about three fifths of adult height, with a
+  proportionally larger head.
+- `assets/entities/teen/`: about four fifths.
+
+Each has all thirteen sheets (`Body`, `Hair`, `Headwear`, `Shirt`, `Pants`,
+`Shoes`, the four `Armor_*`, `Back`, `BackFront`, `Weapons`) with **the
+same columns as `mid`**, so every name in `data/colonist_layers.json`
+(`Bodies`, `Hair`, `Shirts`, `Outfits`, `Armour`, `Backs`, `Weapons`)
+means the same piece. A person keeps their rolled `Body`, `Hair` and
+`Outfit` and only their `Build` changes as they grow. Wiring a build is
+thirteen `people_<build>_<sheet>` lines in `data/assets.json` and one
+entry under `Builds`.
+
+Notes:
+
+- The sheets were made by resampling the `mid` sheets, not drawn by hand,
+  so small details (eyes, badges, buttons) are coarser than on adults.
+- Armour and weapons exist for both builds only so a build is complete
+  and the paper doll's "every piece in every build" test passes. Whether
+  a child can wear or carry them is a rule, not art.
+- There is one child and one teen build, from `mid`; `slim` adults have
+  no smaller counterpart. A child's adult build can be rolled when they
+  grow up.
+- `RollLook` (`EquipmentAppearanceComponent.go`) picks a build at random
+  from every entry under `Builds`, so the new builds must be kept out of
+  that roll for adults. `SampleLook` takes the first build by name for a
+  blueprint's icon, and `child` sorts before `mid`, so it needs the same
+  care.
+
+### Furniture and markers
+
+On `assets/structures/colony_structures.png` (texture `colony_structures`;
+the sheet is now 256x192), a new row of 32x32 sprites:
+
+| Sprite | (SpriteX, SpriteY) | For |
+|---|---|---|
+| crib | (0, 160) | stage 4: a child's bed |
+| stasis pod, occupied | (32, 160) | stage 0: a sleeper |
+| stasis pod, empty | (64, 160) | stage 0: after waking |
+| grave marker | (96, 160) | stage 0: "a grave or marker" |
+| dining table | (128, 160) | stage 1: somewhere to eat |
+| bench | (160, 160) | stage 1: somewhere to sit |
+| stove | (192, 160) | stage 1: the Cook's workplace |
+| toy chest | (224, 160) | stage 4: where a Minder keeps children |
+
+A fire to sit by already exists as `campfire` on
+`assets/structures/ruin_props.png` (see `content_variety_plan.md`).
+
+### Items
+
+| Item | Sheet | (SpriteX, SpriteY) |
+|---|---|---|
+| meal | `assets/items/items.png`, `SpriteSize` 16 | (96, 96) |
+
+For open question 2, if the Cook makes a meal item.
+
+### Not drawn
+
+- Emotes for the new moods and talk: the plan uses the existing ones.
+- Workplaces for later jobs (an infirmary bed, a farm plot).
+- Job icons for the interface.
 
 ## Decisions (owner, 2026-11-27)
 
@@ -211,6 +308,13 @@ wait.
 16. **Fighting:** guards by job; anyone when drafted.
 17. **New jobs unlock with buildings.**
 18. **About 24 sleepers** at the start, set in data.
+19. **Growth stages:** baby, child and teen in even thirds of the childhood,
+    about 15 to 20 days each.
+20. **Teens** need no minding and do labourer work at a reduced rate. They
+    take a real job on becoming an adult.
+21. **Sleepers are physical stasis pods aboard the ship.** Each can be
+    inspected (who they are, their traits); waking one empties the pod. Pods
+    cannot be destroyed with a sleeper inside.
 
 ## Open questions
 
