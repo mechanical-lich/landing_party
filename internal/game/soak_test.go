@@ -42,18 +42,18 @@ const (
 var soakKit = map[string]int{"metal_ore": 30, "crystal": 15}
 
 type soakRow struct {
-	seed                         int64
-	bed, locker, bench, lab, res int // first tick reached, -1 never
-	alive5k, alive10k, aliveEnd  int
-	firstDeath                   int
-	techs                        int
-	built                        map[string]int
-	cancelled                    int
-	stock                        map[string]int
+	Seed                         int64
+	Bed, Locker, Bench, Lab, Res int // first tick reached, -1 never
+	Alive5k, Alive10k, AliveEnd  int
+	FirstDeath                   int
+	Techs                        int
+	Built                        map[string]int
+	Cancelled                    int
+	Stock                        map[string]int
 	// The director digging (phase C2): stairs and tunnel orders, mine
 	// orders, and structures built by 10k ticks and at the end.
-	stairs, tunnel, mines        int
-	built10k, builtEnd           int
+	Stairs, Tunnel, Mines        int
+	Built10k, BuiltEnd           int
 }
 
 func TestObserverSoak(t *testing.T) {
@@ -68,20 +68,59 @@ func TestObserverSoak(t *testing.T) {
 	loadTutorialData(t) // maps, biomes, scenarios for generated sites
 
 	var rows []soakRow
-	first := envInt("LP_SOAK_SEED", 1) // LP_SOAK_SEED=3 LP_SOAK_SEEDS=1: seed 3 alone
-	for i := 0; i < seeds; i++ {
-		rows = append(rows, soakOne(t, int64(first+i), ticks))
+	for _, seed := range soakSeeds("observer", seeds, envInt("LP_SOAK_SEED", 1)) { // LP_SOAK_SEED=3 LP_SOAK_SEEDS=1: seed 3 alone
+		row := soakOne(t, seed, ticks)
+		if soakRowOut(t, "observer", fmt.Sprint(seed), row) {
+			continue // one process of make soak-observer: the join applies the thresholds
+		}
+		rows = append(rows, row)
 	}
+	if len(rows) == 0 {
+		return
+	}
+	observerSoakCheck(t, rows, ticks)
+}
+
+// TestObserverSoakJoin reads the rows a parallel make soak-observer wrote
+// (LP_SOAK_ROWS) and prints and checks them as one run.
+func TestObserverSoakJoin(t *testing.T) {
+	var rows []soakRow
+	if !soakRowsIn(t, "observer", &rows) {
+		t.Skip("set LP_SOAK_ROWS (make soak-observer) to join a parallel observer soak")
+	}
+	sort.Slice(rows, func(i, j int) bool { return rows[i].Seed < rows[j].Seed })
+	observerSoakCheck(t, rows, envInt("LP_SOAK_TICKS", 20000))
+}
+
+// soakSeeds is the seeds first.. of a soak, or the one LP_SOAK_ONLY names
+// for it ("observer:3", "expedition:3").
+func soakSeeds(kind string, n, first int) []int64 {
+	if only, ok := strings.CutPrefix(os.Getenv("LP_SOAK_ONLY"), kind+":"); ok {
+		if seed, err := strconv.ParseInt(only, 10, 64); err == nil {
+			return []int64{seed}
+		}
+	}
+	var out []int64
+	for i := 0; i < n; i++ {
+		out = append(out, int64(first+i))
+	}
+	return out
+}
+
+// observerSoakCheck prints the observer soak's table and applies its
+// thresholds.
+func observerSoakCheck(t *testing.T, rows []soakRow, ticks int) {
+	t.Helper()
 	t.Log("\n" + soakTable(rows, ticks))
 	misses := 0
 	for _, r := range rows {
-		if miss(r.bed, soakBedBy) || miss(r.locker, soakLockerBy) || (ticks >= soakResearchBy && miss(r.res, soakResearchBy)) {
+		if miss(r.Bed, soakBedBy) || miss(r.Locker, soakLockerBy) || (ticks >= soakResearchBy && miss(r.Res, soakResearchBy)) {
 			misses++
 		}
 	}
 	dying := 0
 	for _, r := range rows {
-		if r.aliveEnd < soakMinAlive {
+		if r.AliveEnd < soakMinAlive {
 			dying++
 		}
 	}
@@ -125,7 +164,7 @@ func soakOne(t *testing.T, seed int64, ticks int) soakRow {
 			t.Logf("seed %d: kit %s: %v", seed, bp, err)
 		}
 	}
-	r := soakRow{seed: seed, bed: -1, locker: -1, bench: -1, lab: -1, res: -1, firstDeath: -1}
+	r := soakRow{Seed: seed, Bed: -1, Locker: -1, Bench: -1, Lab: -1, Res: -1, FirstDeath: -1}
 	_ = c
 	progress := soakProgress(fmt.Sprintf("observer:%d", seed), ticks)
 	for tick := 1; tick <= ticks; tick++ {
@@ -200,28 +239,28 @@ func soakOne(t *testing.T, seed int64, ticks int) soakRow {
 				*at = tick
 			}
 		}
-		first(&r.bed, st.Built["bed"] > 0)
-		first(&r.locker, st.Built["storage_locker"] > 0)
-		first(&r.bench, st.Built["basic_workbench"] > 0)
-		first(&r.lab, st.Built["research_lab"] > 0)
-		first(&r.res, ms.director != nil && researchOrdered(ms.director.Ordered))
-		first(&r.firstDeath, st.Dead > 0)
+		first(&r.Bed, st.Built["bed"] > 0)
+		first(&r.Locker, st.Built["storage_locker"] > 0)
+		first(&r.Bench, st.Built["basic_workbench"] > 0)
+		first(&r.Lab, st.Built["research_lab"] > 0)
+		first(&r.Res, ms.director != nil && researchOrdered(ms.director.Ordered))
+		first(&r.FirstDeath, st.Dead > 0)
 		switch tick {
 		case 5000:
-			r.alive5k = st.Alive
+			r.Alive5k = st.Alive
 		case 10000:
-			r.alive10k = st.Alive
-			r.built10k = sumBuilt(st.Built)
+			r.Alive10k = st.Alive
+			r.Built10k = sumBuilt(st.Built)
 		}
 		if tick == ticks {
-			r.aliveEnd, r.techs, r.built, r.cancelled = st.Alive, st.Techs, st.Built, st.Cancelled
-			r.stock = ms.buildEvalContext().ResourceCounts
-			r.builtEnd = sumBuilt(st.Built)
+			r.AliveEnd, r.Techs, r.Built, r.Cancelled = st.Alive, st.Techs, st.Built, st.Cancelled
+			r.Stock = ms.buildEvalContext().ResourceCounts
+			r.BuiltEnd = sumBuilt(st.Built)
 			if ms.director != nil {
-				r.stairs, r.tunnel = ms.director.Ordered["dig:stairs"], ms.director.Ordered["dig:tunnel"]
+				r.Stairs, r.Tunnel = ms.director.Ordered["dig:stairs"], ms.director.Ordered["dig:tunnel"]
 				for k, v := range ms.director.Ordered {
 					if strings.HasPrefix(k, "mine:") {
-						r.mines += v
+						r.Mines += v
 					}
 				}
 			}
@@ -260,14 +299,14 @@ func soakTable(rows []soakRow, ticks int) string {
 	}
 	for _, r := range rows {
 		var built []string
-		for k, v := range r.built {
+		for k, v := range r.Built {
 			built = append(built, fmt.Sprintf("%s %d", k, v))
 		}
 		sort.Strings(built)
 		fmt.Fprintf(&b, "| %d | %s | %s | %s | %s | %s | %s | %d | %d | %d | %d | %d | %d | %d | %d / %d | %s | %d |\n",
-			r.seed, at(r.bed), at(r.locker), at(r.bench), at(r.lab), at(r.res), at(r.firstDeath),
-			r.alive5k, r.alive10k, r.aliveEnd, r.techs, r.stairs, r.tunnel, r.mines, r.built10k, r.builtEnd,
-			strings.Join(built, ", "), r.cancelled)
+			r.Seed, at(r.Bed), at(r.Locker), at(r.Bench), at(r.Lab), at(r.Res), at(r.FirstDeath),
+			r.Alive5k, r.Alive10k, r.AliveEnd, r.Techs, r.Stairs, r.Tunnel, r.Mines, r.Built10k, r.BuiltEnd,
+			strings.Join(built, ", "), r.Cancelled)
 	}
 	return b.String()
 }

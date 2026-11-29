@@ -27,6 +27,32 @@ Architecture notes, system references, and guides for extending the game.
 
 ---
 
+## Running the tests
+
+`make test` runs every package. The game and campaign packages run as one
+process per CPU each (`scripts/test_par.sh`): their tests share package
+globals and chdir, so they cannot be `t.Parallel`, but separate processes
+share nothing but the disk. The tests are dealt to the processes longest
+first, by the times the last run recorded in `.cache/test_times/`
+(gitignored). `make test-game` runs the game package alone;
+`TESTFLAGS=-test.short` skips the long builds, `TESTFLAGS=-test.run=Foo`
+narrows it, `TESTJOBS` sets the process count.
+
+Because the processes deal the tests differently each time, a test must not
+depend on what ran before it in its process:
+
+- Don't leave a package global changed. Restore it with `t.Cleanup`.
+- Seed the global `math/rand` source (`seedGlobalRand`) when the test needs
+  particular rolls (names, stats, traits), unless a `WorldManager` seeds it.
+- Data paths are absolute in the game package (its `TestMain`), so a
+  `t.Chdir` into a temp dir doesn't turn a data read into its defaults. A
+  new path variable belongs on that list.
+
+`go test -test.shuffle=on` (or `make test-game TESTFLAGS=-test.shuffle=on`)
+flushes out an order dependence.
+
+---
+
 ## Architecture Overview
 
 The game uses an **ECS (Entity-Component-System)** architecture provided by `mlge` and `ml-rogue-lib`.

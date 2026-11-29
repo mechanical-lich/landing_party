@@ -25,7 +25,11 @@ make vmtest SCRIPT=new_expedition LABEL=before
 
 `SCRIPT` is a name under `vmtest/scripts/` or a path to a `.jsonl` file.
 `LABEL` defaults to the short git hash. `make vmtest-all` runs every starter
-script and fails if any fails. Without make:
+script, `VMJOBS` (4) at once (`scripts/vmtest_par.sh`), and fails if any
+fails. Asserts and state are the same side by side, but frames pick up a
+little more wall-clock animation noise under load, so a `make vmtest-diff`
+should compare two runs made the same way (both alone, or both in
+`vmtest-all`). Without make:
 
 ```bash
 go tool vmtest run -label before new_expedition

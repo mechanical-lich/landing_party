@@ -3,6 +3,7 @@ package game
 import (
 	"fmt"
 	"os"
+	"sort"
 	"strings"
 	"testing"
 
@@ -26,16 +27,16 @@ const (
 )
 
 type expSoakRow struct {
-	seed            int64
-	landTick        int // -1 never
-	site, tier      string
-	crew, alive     int
-	builds, orders  int
-	fuelEnd         int
-	broke           bool
-	mirror          map[string]int // the mirror ships' lift-offs by why
-	day             int
-	lastMove, where string
+	Seed            int64
+	LandTick        int // -1 never
+	Site, Tier      string
+	Crew, Alive     int
+	Builds, Orders  int
+	FuelEnd         int
+	Broke           bool
+	Mirror          map[string]int // the mirror ships' lift-offs by why
+	Day             int
+	LastMove, Where string
 }
 
 func TestExpeditionSoak(t *testing.T) {
@@ -44,22 +45,46 @@ func TestExpeditionSoak(t *testing.T) {
 	}
 	seeds := envInt("LP_SOAK_SEEDS", 10)
 	ticks := envInt("LP_SOAK_TICKS", 20000)
-	first := envInt("LP_SOAK_SEED", 1)
 	var rows []expSoakRow
-	for i := 0; i < seeds; i++ {
-		rows = append(rows, expSoakOne(t, int64(first+i), ticks))
+	for _, seed := range soakSeeds("expedition", seeds, envInt("LP_SOAK_SEED", 1)) {
+		row := expSoakOne(t, seed, ticks)
+		if soakRowOut(t, "expedition", fmt.Sprint(seed), row) {
+			continue // one process of make soak-expedition: the join applies the thresholds
+		}
+		rows = append(rows, row)
 	}
+	if len(rows) == 0 {
+		return
+	}
+	expSoakCheck(t, rows, ticks)
+}
+
+// TestExpeditionSoakJoin reads the rows a parallel make soak-expedition
+// wrote (LP_SOAK_ROWS) and prints and checks them as one run.
+func TestExpeditionSoakJoin(t *testing.T) {
+	var rows []expSoakRow
+	if !soakRowsIn(t, "expedition", &rows) {
+		t.Skip("set LP_SOAK_ROWS (make soak-expedition) to join a parallel expedition soak")
+	}
+	sort.Slice(rows, func(i, j int) bool { return rows[i].Seed < rows[j].Seed })
+	expSoakCheck(t, rows, envInt("LP_SOAK_TICKS", 20000))
+}
+
+// expSoakCheck prints the expedition soak's table and applies its
+// thresholds.
+func expSoakCheck(t *testing.T, rows []expSoakRow, ticks int) {
+	t.Helper()
 	t.Log("\n" + expSoakTable(rows, ticks))
 	noLand, dying := 0, 0
 	for _, r := range rows {
-		if r.landTick < 0 {
+		if r.LandTick < 0 {
 			noLand++
 		}
-		if r.alive < expSoakMinAlive {
+		if r.Alive < expSoakMinAlive {
 			dying++
 		}
-		if r.broke {
-			t.Errorf("seed %d: the expedition's fuel fell under the reserve after a jump", r.seed)
+		if r.Broke {
+			t.Errorf("seed %d: the expedition's fuel fell under the reserve after a jump", r.Seed)
 		}
 	}
 	if noLand > expSoakMaxMisses {
@@ -75,7 +100,7 @@ func expSoakOne(t *testing.T, seed int64, ticks int) expSoakRow {
 	deterministicTaskStops(t) // same seed, same run (seedSimRand seeds the rest)
 	c, wm := observerRunWorld(t, seed, 2)
 	reserve := campaign.PlayerDoctrine(c).Expedition.FuelReserve
-	r := expSoakRow{seed: seed, landTick: -1, mirror: map[string]int{}}
+	r := expSoakRow{Seed: seed, LandTick: -1, Mirror: map[string]int{}}
 	launched := map[string]bool{}
 	watch := func() {
 		for i := range c.Fleets {
@@ -89,10 +114,10 @@ func expSoakOne(t *testing.T, seed int64, ticks int) expSoakRow {
 			}
 			launched[k] = true
 			if f.IsExpedition() && f.Presence.Fuel < reserve {
-				r.broke = true
+				r.Broke = true
 			}
 			if f.Presence.Doctrine == campaign.RivalColonyDoctrine {
-				r.mirror[f.LastMove]++
+				r.Mirror[f.LastMove]++
 			}
 		}
 	}
@@ -103,26 +128,26 @@ func expSoakOne(t *testing.T, seed int64, ticks int) expSoakRow {
 		flyDashboard(wm, 1, nil)
 		watch()
 		if f := c.Expedition(); f != nil && f.Landed() && c.Locations[f.LandedID].HasSite() {
-			r.landTick, r.site = tick, f.LandedID
-			r.crew = f.Presence.Population
+			r.LandTick, r.Site = tick, f.LandedID
+			r.Crew = f.Presence.Population
 			break
 		}
 	}
-	name := campaign.ExpeditionFaction + ":" + r.site
-	if r.site != "" {
-		r.tier = c.LocationTier(c.Locations[r.site])
-		ms, err := wm.ViewLocation(r.site)
+	name := campaign.ExpeditionFaction + ":" + r.Site
+	if r.Site != "" {
+		r.Tier = c.LocationTier(c.Locations[r.Site])
+		ms, err := wm.ViewLocation(r.Site)
 		if err != nil {
 			t.Fatal(err)
 		}
 		done := tick
 		stepLevel(ms, ticks-tick, func(int) { watch(); done++; progress(done) })
-		r.alive = len(settlementWorkers(ms.level, name))
+		r.Alive = len(settlementWorkers(ms.level, name))
 		if dir := ms.factionDirectors[name]; dir != nil {
 			for k, v := range dir.Ordered {
-				r.orders += v
+				r.Orders += v
 				if strings.HasPrefix(k, "build:") {
-					r.builds += v
+					r.Builds += v
 				}
 			}
 			if os.Getenv("LP_SOAK_DEBUG") != "" {
@@ -132,13 +157,13 @@ func expSoakOne(t *testing.T, seed int64, ticks int) expSoakRow {
 		ms.openDashboard()
 	}
 	if f := c.Expedition(); f != nil {
-		r.fuelEnd, r.lastMove = f.Presence.Fuel, f.LastMove
-		r.where = f.LandedID
+		r.FuelEnd, r.LastMove = f.Presence.Fuel, f.LastMove
+		r.Where = f.LandedID
 		if !f.Landed() {
-			r.where = "> " + f.ToID
+			r.Where = "> " + f.ToID
 		}
 	}
-	r.day = c.Day()
+	r.Day = c.Day()
 	progress(ticks) // a run that never lands, or lands on no site
 	return r
 }
@@ -149,9 +174,9 @@ func expSoakTable(rows []expSoakRow, ticks int) string {
 	fmt.Fprintf(&b, "%5s %6s %8s %7s %5s %5s %6s %6s %5s %4s %9s  %s\n",
 		"seed", "land@", "site", "tier", "crew", "alive", "builds", "orders", "fuel", "day", "mir t/s/f", "where")
 	for _, r := range rows {
-		mir := fmt.Sprintf("%d/%d/%d", r.mirror["table"]+r.mirror["pack_up"], r.mirror["stay"], r.mirror["fallback"])
+		mir := fmt.Sprintf("%d/%d/%d", r.Mirror["table"]+r.Mirror["pack_up"], r.Mirror["stay"], r.Mirror["fallback"])
 		fmt.Fprintf(&b, "%5d %6d %8s %7s %5d %5d %6d %6d %5d %4d %9s  %s\n",
-			r.seed, r.landTick, r.site, r.tier, r.crew, r.alive, r.builds, r.orders, r.fuelEnd, r.day, mir, r.where)
+			r.Seed, r.LandTick, r.Site, r.Tier, r.Crew, r.Alive, r.Builds, r.Orders, r.FuelEnd, r.Day, mir, r.Where)
 	}
 	return b.String()
 }

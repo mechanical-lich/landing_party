@@ -1004,11 +1004,11 @@ autonz soak, the hive soak, the greyish soak and the race run soaks (the
 hive run, the autonz run and, since phase F step 6, the grey run:
 `TestGreyRunSoak`, `make soak-grey-run`, a grey run's crew beamed down on
 the start system and left alone for forty days, a wiped crew failing;
-`LP_SOAK=1`). These run their seeds as separate processes side by side
-(`make soak-autonz`, `make soak-hive`, `scripts/soak_par.sh`: the soaks share package globals,
+`LP_SOAK=1`). Every soak runs its seeds as separate processes side by side
+(`make soak-observer`, `make soak-expedition`, `make soak-autonz`, `make soak-hive`, `scripts/soak_par.sh`: the soaks share package globals,
 so they cannot be parallel subtests): each process runs one seed
-(`LP_SOAK_ONLY=node:3`, `hub:3`, `hive:3`) and writes its row into
-`LP_SOAK_ROWS`, and a join test (`TestAutonzSoakJoin`, `TestHiveSoakJoin`)
+(`LP_SOAK_ONLY=observer:3`, `expedition:3`, `node:3`, `hub:3`, `hive:3`) and writes its row into
+`LP_SOAK_ROWS`, and a join test (`TestObserverSoakJoin`, `TestExpeditionSoakJoin`, `TestAutonzSoakJoin`, `TestHiveSoakJoin`)
 prints the table and applies the thresholds. `SOAKJOBS` (10) bounds the
 processes; `AUTONZTICKS`, `HIVETICKS` and `HUBSEEDS` the runs. **Determinism.**
 The same campaign seed plays the same way: `NewWorldManager` seeds the

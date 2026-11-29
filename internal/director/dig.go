@@ -126,19 +126,27 @@ func oreBelow(s *Site, cfg *campaign.DoctrineDirector, res string, avoid map[[3]
 				break
 			}
 			var hits [][3]int
-			for dx := -ring; dx <= ring; dx++ {
-				for dy := -ring; dy <= ring; dy++ {
-					if max(abs(dx), abs(dy)) != ring {
-						continue
-					}
-					x, y := s.CX+dx, s.CY+dy
-					if !s.Level.InBounds(x, y, z) || avoid[[3]int{x, y, z}] {
-						continue
-					}
-					if yields(s.Level, x, y, z) == res {
-						hits = append(hits, [3]int{x, y, z})
-					}
+			check := func(dx, dy int) {
+				x, y := s.CX+dx, s.CY+dy
+				if !s.Level.InBounds(x, y, z) || avoid[[3]int{x, y, z}] {
+					return
 				}
+				if yields(s.Level, x, y, z) == res {
+					hits = append(hits, [3]int{x, y, z})
+				}
+			}
+			// The ring's perimeter only (the square's inside is the rings
+			// before): its top and bottom rows, then its sides between them.
+			if ring == 0 {
+				check(0, 0)
+			}
+			for dx := -ring; ring > 0 && dx <= ring; dx++ {
+				check(dx, -ring)
+				check(dx, ring)
+			}
+			for dy := -ring + 1; ring > 0 && dy <= ring-1; dy++ {
+				check(-ring, dy)
+				check(ring, dy)
 			}
 			if len(hits) > 0 {
 				sort.Slice(hits, func(i, j int) bool { return lessPos(hits[i], hits[j]) })

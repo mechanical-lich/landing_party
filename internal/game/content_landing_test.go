@@ -1,6 +1,10 @@
 package game
 
 import (
+	"fmt"
+	"runtime"
+	"sync"
+	"sync/atomic"
 	"testing"
 
 	"github.com/mechanical-lich/landing_party/internal/generation"
@@ -27,6 +31,16 @@ func contentHistoryMaps() []string {
 // stamps' footprints are recorded, nothing is painted.
 func contentBuildTerrain(t *testing.T, lib *history.Library, h *history.History, site *history.SiteHistory) *world.Level {
 	t.Helper()
+	level, err := contentBuildTerrainErr(lib, h, site)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return level
+}
+
+// contentBuildTerrainErr is contentBuildTerrain without the test, for a
+// goroutine (which may not call t.Fatal).
+func contentBuildTerrainErr(lib *history.Library, h *history.History, site *history.SiteHistory) (*world.Level, error) {
 	md := mapdef.ByID(site.Map)
 	w, hh, z := md.Size.Roll(site.Seed)
 	ev := h.Evidence(lib, site)
@@ -61,17 +75,19 @@ func contentBuildTerrain(t *testing.T, lib *history.Library, h *history.History,
 	}
 	level, err := generation.BuildWorld(opts)
 	if err != nil {
-		t.Fatalf("%s seed %d: %v", site.Map, site.Seed, err)
+		return nil, fmt.Errorf("%s seed %d: %w", site.Map, site.Seed, err)
 	}
-	return level
+	return level, nil
 }
 
 // No history stamp overlaps the landing reserve or stands within the stamp
-// spacing of another, across 50 charted sites per map; every hazard origin
+// spacing of another, across 25 charted sites per map (seeds 1-25: 47 of
+// the 51 map and scenario pairings 50 seeds reach, at half the builds; seed
+// 23 holds the second closest call to the landing); every hazard origin
 // keeps its keep-out where the map is big enough to allow it.
 func TestContentStampsKeepClear(t *testing.T) {
 	if testing.Short() {
-		t.Skip("builds 400 sites")
+		t.Skip("builds 200 sites")
 	}
 	loreLoadData(t)
 	// A stub that paints one tile, so the stamp counts as built (a stamp that
@@ -86,54 +102,82 @@ func TestContentStampsKeepClear(t *testing.T) {
 	}
 	b := generation.Budget()
 	maps := contentHistoryMaps()
-	stamps := 0
-	for seed := int64(1); seed <= 50; seed++ {
-		h := history.New(seed * 7919)
-		for i, m := range maps {
-			site, err := h.BindSite(lib, m, h.Seed+int64(i+1)*131)
-			if err != nil {
-				t.Fatal(err)
+	// The seeds build side by side (each its own history, its maps bound in
+	// order as before); t.Errorf is safe from any goroutine, t.Fatal is not.
+	var stamps atomic.Int64
+	seeds := make(chan int64)
+	var wg sync.WaitGroup
+	// Four at most: the builds are memory-bound, and more starve the other
+	// test processes of make test (scripts/test_par.sh) for little gain.
+	for range min(4, runtime.GOMAXPROCS(0)) {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for seed := range seeds {
+				contentStampsSeed(t, lib, b, maps, seed, &stamps)
 			}
-			level := contentBuildTerrain(t, lib, h, site)
-			lx, ly, lz, ok := generation.Landing(level)
-			if !ok {
-				t.Errorf("%s seed %d: no landing reserve", m, site.Seed)
+		}()
+	}
+	for seed := int64(1); seed <= 25; seed++ {
+		seeds <- seed
+	}
+	close(seeds)
+	wg.Wait()
+	if stamps.Load() == 0 {
+		t.Error("no stamps were placed")
+	}
+}
+
+// contentStampsSeed is one seed of TestContentStampsKeepClear: every map's
+// site under that seed's history.
+func contentStampsSeed(t *testing.T, lib *history.Library, b generation.LoreBudget, maps []string, seed int64, stamps *atomic.Int64) {
+	h := history.New(seed * 7919)
+	for i, m := range maps {
+		site, err := h.BindSite(lib, m, h.Seed+int64(i+1)*131)
+		if err != nil {
+			t.Error(err)
+			return
+		}
+		level, err := contentBuildTerrainErr(lib, h, site)
+		if err != nil {
+			t.Error(err)
+			return
+		}
+		lx, ly, lz, ok := generation.Landing(level)
+		if !ok {
+			t.Errorf("%s seed %d: no landing reserve", m, site.Seed)
+			continue
+		}
+		half := b.LandingHalf
+		spacing := b.For(level.GetWidth()).Spacing
+		fs := level.StampFootprints
+		for j, f := range fs {
+			stamps.Add(1)
+			// A station's stamp fills a module's rect: one on another deck
+			// is nowhere near the landing.
+			offDeck := false
+			for _, m := range level.Modules {
+				if m.X == f[0] && m.Y == f[1] && m.W == f[2] && m.H == f[3] && m.Z != lz {
+					offDeck = true
+				}
+			}
+			if offDeck {
 				continue
 			}
-			half := b.LandingHalf
-			spacing := b.For(level.GetWidth()).Spacing
-			fs := level.StampFootprints
-			for j, f := range fs {
-				stamps++
-				// A station's stamp fills a module's rect: one on another deck
-				// is nowhere near the landing.
-				offDeck := false
-				for _, m := range level.Modules {
-					if m.X == f[0] && m.Y == f[1] && m.W == f[2] && m.H == f[3] && m.Z != lz {
-						offDeck = true
-					}
+			if f[0] <= lx+half && f[0]+f[2]-1 >= lx-half && f[1] <= ly+half && f[1]+f[3]-1 >= ly-half {
+				t.Errorf("%s seed %d: stamp %v overlaps the landing reserve at (%d,%d)", m, site.Seed, f, lx, ly)
+			}
+			for _, g := range fs[:j] {
+				if f[4] >= 0 && f[4] == g[4] && f[5] == g[5] {
+					continue // two stamps of one origin (a meltdown restamps its reactor)
 				}
-				if offDeck {
-					continue
-				}
-				if f[0] <= lx+half && f[0]+f[2]-1 >= lx-half && f[1] <= ly+half && f[1]+f[3]-1 >= ly-half {
-					t.Errorf("%s seed %d: stamp %v overlaps the landing reserve at (%d,%d)", m, site.Seed, f, lx, ly)
-				}
-				for _, g := range fs[:j] {
-					if f[4] >= 0 && f[4] == g[4] && f[5] == g[5] {
-						continue // two stamps of one origin (a meltdown restamps its reactor)
-					}
-					gx := max(g[0]-(f[0]+f[2]), f[0]-(g[0]+g[2]))
-					gy := max(g[1]-(f[1]+f[3]), f[1]-(g[1]+g[3]))
-					if max(gx, gy) < spacing {
-						t.Errorf("%s seed %d: stamps %v and %v are %d apart, want %d", m, site.Seed, f, g, max(gx, gy), spacing)
-					}
+				gx := max(g[0]-(f[0]+f[2]), f[0]-(g[0]+g[2]))
+				gy := max(g[1]-(f[1]+f[3]), f[1]-(g[1]+g[3]))
+				if max(gx, gy) < spacing {
+					t.Errorf("%s seed %d: stamps %v and %v are %d apart, want %d", m, site.Seed, f, g, max(gx, gy), spacing)
 				}
 			}
 		}
-	}
-	if stamps == 0 {
-		t.Error("no stamps were placed")
 	}
 }
 

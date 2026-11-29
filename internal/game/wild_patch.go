@@ -255,12 +255,15 @@ func landingKeepOut(level *world.Level, x, y int) int {
 	return max(absI(x-lx), absI(y-ly)) - generation.Budget().LandingHalf
 }
 
+// sortPoints orders ps by y, then x (row-major), so a pick from them is
+// the same every run.
 func sortPoints(ps [][2]int) {
-	for i := 1; i < len(ps); i++ {
-		for j := i; j > 0 && (ps[j][1] < ps[j-1][1] || (ps[j][1] == ps[j-1][1] && ps[j][0] < ps[j-1][0])); j-- {
-			ps[j], ps[j-1] = ps[j-1], ps[j]
+	sort.Slice(ps, func(i, j int) bool {
+		if ps[i][1] != ps[j][1] {
+			return ps[i][1] < ps[j][1]
 		}
-	}
+		return ps[i][0] < ps[j][0]
+	})
 }
 
 // placeWildPatch places sc's wild patch on a fresh level: the lichen disc,

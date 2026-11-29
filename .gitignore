@@ -12,6 +12,7 @@ cpu.pprof
 mem.pprof
 data/config.local.json
 /vmtest/out/
+/.cache/
 /planet-generator
 /history-dump
 cmd/*/planet-generator
@@ -22,3 +23,4 @@ cmd/*/structure-viewer
 cmd/*/entity-editor
 art/gear_layers/extracted/
 scripts/art/
+CLAUDE.md

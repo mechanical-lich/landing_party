@@ -69,6 +69,21 @@ ifneq (,$(wildcard vendor))
 	go mod vendor
 endif
 
+# ---- Tests. make test runs every package: the slow two (game, campaign) as
+# TESTJOBS processes side by side each (scripts/test_par.sh: their tests share
+# package globals, so they cannot be t.Parallel), the rest with go test.
+# make test TESTFLAGS=-test.short skips the long builds; make test-game runs
+# the game package alone (TESTFLAGS=-test.run=Foo narrows it).
+PAR_PKGS := ./internal/game ./internal/campaign
+TESTFLAGS ?=
+.PHONY: test test-game
+test:
+	go test $(TESTFLAGS) $$(go list ./... | grep -v -e '/internal/game$$' -e '/internal/campaign$$')
+	@for p in $(PAR_PKGS); do sh scripts/test_par.sh $$p $(TESTFLAGS) || exit 1; done
+
+test-game:
+	sh scripts/test_par.sh ./internal/game $(TESTFLAGS)
+
 # ---- Observer soak (docs/developer/factions.md, "Observer mode"): ten seeds,
 # the director running a landed party for 20,000 ticks, the expedition soak
 # (ten seeds, the expedition director flying the ship from adrift), then the
@@ -97,15 +112,25 @@ HUBSEEDS ?= $(shell echo $$(( ($(SOAKSEEDS) + 1) / 2 )))
 SOAKJOBS ?= 10
 # upto lists 1..N, none for 0 (BSD seq 1 0 counts down: "1 0").
 upto = $(shell i=1; while [ $$i -le $(1) ]; do echo $$i; i=$$((i+1)); done)
-.PHONY: soak soak-autonz soak-hive soak-greyish soak-hive-run soak-autonz-run soak-grey-run
+.PHONY: soak soak-observer soak-expedition soak-autonz soak-hive soak-greyish soak-hive-run soak-autonz-run soak-grey-run
 soak:
-	LP_SOAK=1 LP_SOAK_SEEDS=$(SOAKSEEDS) LP_SOAK_TICKS=$(SOAKTICKS) go test ./internal/game -run "TestObserverSoak|TestExpeditionSoak" -v -count=1 -timeout 30m
+	$(MAKE) soak-observer
+	$(MAKE) soak-expedition
 	$(MAKE) soak-autonz
 	$(MAKE) soak-hive
 	$(MAKE) soak-greyish
 	$(MAKE) soak-hive-run
 	$(MAKE) soak-autonz-run
 	$(MAKE) soak-grey-run
+
+# The observer and expedition soaks, their seeds side by side like the rest.
+soak-observer:
+	LP_SOAK_TICKS=$(SOAKTICKS) sh scripts/soak_par.sh TestObserverSoak TestObserverSoakJoin $(SOAKJOBS) \
+		$(addprefix observer:,$(call upto,$(SOAKSEEDS)))
+
+soak-expedition:
+	LP_SOAK_TICKS=$(SOAKTICKS) sh scripts/soak_par.sh TestExpeditionSoak TestExpeditionSoakJoin $(SOAKJOBS) \
+		$(addprefix expedition:,$(call upto,$(SOAKSEEDS)))
 
 soak-autonz:
 	LP_SOAK_AUTONZ_TICKS=$(AUTONZTICKS) sh scripts/soak_par.sh TestAutonzSoak TestAutonzSoakJoin $(SOAKJOBS) \
@@ -154,10 +179,10 @@ vmtest:
 vmtest-targets:
 	$(VMTEST) targets $(SCRIPT)
 
+# Every script, VMJOBS at once (scripts/vmtest_par.sh).
+VMJOBS ?= 4
 vmtest-all:
-	@fail=0; for s in vmtest/scripts/*.jsonl; do \
-		$(VMTEST) run $(VMTEST_FLAGS) $$s || fail=1; \
-	done; exit $$fail
+	@sh scripts/vmtest_par.sh $(VMJOBS) $(VMTEST_FLAGS) -- vmtest/scripts/*.jsonl
 
 vmtest-diff:
 	$(VMTEST) diff $(SCRIPT) $(A) $(B)

@@ -232,6 +232,9 @@ func siteHold(ms *MainState) *ecs.Entity {
 // metal in the pad, mine the west face, and the ore and crystal reach storage.
 // A clicked ration is retrieved into the pad too.
 func TestTutorialSiteBootstrap(t *testing.T) {
+	// The colonists' names, stats and traits come from the global source:
+	// seeded here, they are the same whatever ran before in the process.
+	seedGlobalRand(t, 4)
 	builds, _ := useRealCosts(t)
 	loadTutorialData(t)
 	isolateSettlements(t)

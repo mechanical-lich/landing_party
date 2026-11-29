@@ -4,6 +4,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/lives"
 	"github.com/mechanical-lich/landing_party/internal/paperdoll"
 	"os"
+	"path/filepath"
 	"reflect"
 	"testing"
 
@@ -11,10 +12,12 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/components"
 	"github.com/mechanical-lich/landing_party/internal/config"
 	"github.com/mechanical-lich/landing_party/internal/factory"
+	"github.com/mechanical-lich/landing_party/internal/generation"
 	"github.com/mechanical-lich/landing_party/internal/history"
 	"github.com/mechanical-lich/landing_party/internal/lore"
 	"github.com/mechanical-lich/landing_party/internal/settlement"
 	"github.com/mechanical-lich/landing_party/internal/task_requests"
+	"github.com/mechanical-lich/landing_party/internal/tutorial"
 	"github.com/mechanical-lich/landing_party/internal/world"
 	"github.com/mechanical-lich/mlge/task"
 )
@@ -23,6 +26,24 @@ func TestMain(m *testing.M) {
 	// MainState construction reads config and data relative to the repo root.
 	if err := os.Chdir("../.."); err != nil {
 		panic("chdir to repo root: " + err.Error())
+	}
+	// Many tests t.Chdir into a temp dir. A data path left relative would
+	// then name a file that is not there, and whatever read it during that
+	// test would cache the defaults for the tests after it: generation.json
+	// is cached and looked at again only once a second of wall time, so the
+	// next test's galaxy depended on the test before it and on the clock.
+	// Absolute paths keep every test reading the repo's data.
+	for _, p := range []*string{
+		&campaign.GenerationConfigPath, &campaign.FactionsPath,
+		&campaign.LocationTemplatePath, &campaign.QuestTemplatePath,
+		&generation.LoreBudgetPath, &LootPath, &lives.Path, &lore.NamesPath,
+		&paperdoll.ManifestPath, &tutorial.DefinitionPath,
+	} {
+		abs, err := filepath.Abs(*p)
+		if err != nil {
+			panic("absolute data path: " + err.Error())
+		}
+		*p = abs
 	}
 	if err := world.LoadTileDefinitionsDir("data/tiledefinitions"); err != nil {
 		panic("load tile definitions: " + err.Error())
