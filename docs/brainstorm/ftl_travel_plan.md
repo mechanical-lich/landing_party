@@ -47,7 +47,8 @@ and its crew come back wrong.
 - **Their state is kept:** job, ties, mood reasons with time left, kin.
   Ties do not decay while asleep.
 - **The pod count is the limit** on how many can cross safely. Families
-  can grow a crew past it; more can be built, up to 40 (decision 7).
+  can grow a crew past it; more can be built, with no fixed limit
+  (decision 7).
 
 ### 2. Two modes on the Star Map
 
@@ -179,8 +180,12 @@ one, merge it, then the other. Either order works:
 6. **Robots are exposed, differently.** No mood and no possession, but a
    hop can corrupt or turn one. They have their own outcome table, so a
    robot crew is not a free watch.
-7. **More pods can be built,** as a costly structure, up to the hull's room
-   for 40.
+7. **More pods can be built, with no fixed limit** (revised by the owner
+   the same day: the ship is designed to be expandable). A pod is a costly
+   structure placed wherever there is room aboard, and the player makes
+   room by expanding the ship. So a growing population can always be given
+   pods, at a price in materials and space. The 40 of `ship.MaxPods` is only
+   how many the starting hull places, not a cap.
 8. **A hop with everyone asleep behind a sound shield can still go wrong,
    very rarely.** FTL is never fully trusted; the gates are the only truly
    safe road.
