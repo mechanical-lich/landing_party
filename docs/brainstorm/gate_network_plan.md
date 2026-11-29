@@ -148,6 +148,10 @@ owner to write.
 
 - How the builders' guardian is shared between vaults.
 - The builders' guardian needs a sprite (the owner's art) and stats.
+  The sprite is drawn, art only: the Keeper, on the new sheet
+  `assets/entities/builders_32x48.png` (64x48, not yet in
+  `data/assets.json`), 32x48 at (0, 0) with a second frame at (32, 0).
+  Colour is baked in, so its tint is white.
 - Which rival ships already plan routes by distance, and so need the gate
   shortcut added.
 
