@@ -273,11 +273,11 @@ Each line is its own plan when its turn comes. Sizes are guesses.
 | 4 | **Relations by nature:** pairwise stance, defaults per race, setup override, moves in play. | 3 for minors' stances | medium |
 | 5 | **Powers with an age:** the abstract step run before day one, abstract conflict between powers, limits, the generated past, hive origins. | 4 | large |
 | 6 | **Human outposts and living aboard:** a human player's presences on worlds they leave people on; the ship as a place to stay. | 2 | large |
-| 7 | **The gate network:** several gates, lit gates linked, travel re-priced, powers using gates. | 5 | medium |
+| 7 | **The gate network:** several gates, lit gates linked, travel re-priced, powers using gates. **Done** 2026-11-29 without the re-pricing or step 5 (see [gate_network_plan.md](gate_network_plan.md)). | 5 | medium |
 | 8 | **Motivations:** the director weighted by a power's aim; aims set by its past. | 5 | medium |
 | 9 | **Aims:** the optional goals list. | 2, 3, 7 | small to medium |
 | 10 | **More minor kinds:** human worlds with and without memory, mutants and the risen dead as peoples, the gate builders. | 3 | medium |
-| later | **Lives:** individuals with personalities and wants of their own. | its own direction | large |
+| later | **Lives:** individuals with personalities and wants of their own. **Done** 2026-11-29 for the player's humans (see [colonist_lives_plan.md](colonist_lives_plan.md)). | its own direction | large |
 
 Steps 0 to 2 change little structurally and can start now. Step 3 is the
 first that makes the galaxy feel alive and is the best early test of the

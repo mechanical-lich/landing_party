@@ -1,8 +1,8 @@
 # Tutorial update for colonist lives
 
-Status: plan, decisions settled (see Decisions), not built. Written 2026-11-28
-against `claude/lives-stage0-e581f9` at 1e36258 (colonist lives stages 0 to 4,
-not yet on dev). Build it after that branch is merged.
+Status: built 2026-11-28 on the colonist lives branch and merged to dev with
+it (fcbf74f); see "As built" at the end. Written 2026-11-28 against
+`claude/lives-stage0-e581f9` at 1e36258.
 
 ## Goal
 
@@ -181,3 +181,38 @@ guide.
 - Rewriting the tutorial's existing steps beyond the text changes above.
 - Teaching ties, friction or families by doing.
 - Any change to the Training Ground map.
+
+## As built (2026-11-28)
+
+Built on the colonist lives branch and merged with it. The full notes,
+with the flags and highlight targets, are in `docs/developer/tutorial.md`
+("Colonist lives (as built)"). In short:
+
+- **30 steps.** `sleepers`, `wake_crew` and `to_bridge` come first, aboard;
+  three land (`beam_party`, `land_again`); `set_job` sits between `dig` and
+  `mine_cargo`; `meal` and `the_day` follow `needs`. The original 24 step
+  ids are kept, so a save mid-tutorial catches up.
+- **Jobs on, clock held.** Jobs apply throughout. The day is held at 10:00
+  from the start (saved with the tutorial's progress) and released when
+  `the_day` begins. The second world runs under the real day.
+- **`meal`** finishes when the dining table is built. **`the_day`**
+  finishes when the workbench is placed.
+- **Supplies.** The Training Ground's 12 rations cover three people and the
+  hold's metal stays at 10. On the second world the crew starved under the
+  real day, so 9 ration packs are landed there once on arrival, and
+  `land_cargo` says so.
+- **Field Manual:** `colonists` and `needs` rewritten; `sleepers`, `jobs`
+  and `people` added.
+- **A job with work waiting and nobody in it** now draws people harder when
+  they choose, and nobody changes job in the middle of a task.
+
+Where a step can stall:
+
+- `craft` and `research`, if the labourers are busy and the player's Miner
+  keeps the job the player gave: nobody takes the new job until the player
+  sets it. The step text says so.
+- `pack_cargo`, if the only Miner was moved to another job.
+
+Not built from this plan: nothing. Since the plan was written, a human run
+also starts with nobody awake (decision 6), which the first three steps
+cover.

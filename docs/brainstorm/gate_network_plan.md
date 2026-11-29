@@ -1,7 +1,7 @@
 # Gate network plan
 
-Status: plan, decisions settled (see Decisions), not built. Written 2026-11-28
-against dev e1eca9f. This is step 7 of `simulation_direction.md`.
+Status: built 2026-11-29 and merged to dev (90d903b); see "As built" at the
+end. Written 2026-11-28 against dev e1eca9f. This is step 7 of `simulation_direction.md`.
 
 ## Goal
 

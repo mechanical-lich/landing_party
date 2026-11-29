@@ -1,8 +1,9 @@
 # Colonist lives plan
 
-Status: plan, decisions settled (see Decisions). Stages 0 to 4 built on
-branch `claude/lives-stage0-e581f9` (see each stage's "As built"). Written
-2026-11-27 against dev 206f99e.
+Status: stages 0 to 4 and the after-play changes built and merged to dev
+(fcbf74f, 2026-11-29); see each stage's "As built" and "After play".
+Written 2026-11-27 against dev 206f99e. Not built: found humans, and the
+known problems listed in the stage notes.
 
 ## Why
 

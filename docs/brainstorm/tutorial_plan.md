@@ -1,6 +1,9 @@
 # Tutorial Planet — Implementation Plan
 
-Status (2026-10-31): **plan only, nothing built.** Revised around the owner's
+Status: **built** and merged to dev (`80d3132`); reworked for colonist
+lives on 2026-11-28 (see [tutorial_lives_plan.md](tutorial_lives_plan.md)
+and `docs/developer/tutorial.md`). As written on 2026-10-31: plan only,
+nothing built. Revised around the owner's
 intended flow. Line references are to `dev` at `b8e7bbb`, which already includes
 background simulation.
 

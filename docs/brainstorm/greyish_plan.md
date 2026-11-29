@@ -1,6 +1,8 @@
 # The Greyish as a Full Settlement Faction: Implementation Plan
 
-Status (2026-11-09): **plan, not agreed**. Thirteen open questions were
+Status: **built** (the content landed 2026-11-12, dev `b131df6`; see "As
+built" at the end and `docs/developer/factions.md`). The line below is the
+status as written on 2026-11-09, kept for the record: plan, not agreed. Thirteen open questions were
 decided by the owner on 2026-11-09 (see "The owner's decisions"); the rest
 carry a recommended default. It is a new phase after the autonz (E3) and
 before Phase F's step 6 ("ship mode with a grey crew"), proposed as **Phase

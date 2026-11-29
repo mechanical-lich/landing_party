@@ -1,6 +1,8 @@
 # VM Play-Testing in mlge — Implementation Plan
 
-Status (2026-11-03): **plan only, nothing implemented.** This plan spans
+Status: **done**: the framework moved into mlge in v1.15.0 (see
+[vmtest_plan.md](vmtest_plan.md) and `docs/developer/vmtest.md`). As
+written on 2026-11-03: plan only, nothing implemented. This plan spans
 **two repositories**: `github.com/mechanical-lich/mlge` (engine, at
 `../mlge`, currently v1.14.1) and this one (Landing Party, which consumes
 mlge v1.14.1 from the module cache, not through a `replace`). Each section
