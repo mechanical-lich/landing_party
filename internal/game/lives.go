@@ -366,7 +366,7 @@ func setLivesClock(c *campaign.Campaign) {
 	}
 	lives.Paused = nil
 	// The guided first landing holds a working hour (jobs apply) until its
-	// the_day step releases it; the hold is saved with its progress.
+	// workbench step releases it; the hold is saved with its progress.
 	lives.HeldHour = func() (int, bool) {
 		if t := c.Tutorial; t.Active() && t.ClockHeld {
 			return tutorialHeldHour, true

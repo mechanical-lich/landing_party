@@ -56,9 +56,10 @@ func TestRealDefinition(t *testing.T) {
 		t.Fatal(err)
 	}
 	// The 24 of before and, for colonist lives, sleepers, wake_crew,
-	// to_bridge (aboard, first), set_job, meal and the_day.
-	if len(def.Steps) != 30 {
-		t.Errorf("%d steps, want 30", len(def.Steps))
+	// to_bridge (aboard, first), set_job and meal (the_day is folded into
+	// workbench).
+	if len(def.Steps) != 29 {
+		t.Errorf("%d steps, want 29", len(def.Steps))
 	}
 	if def.Steps[0].ID != "sleepers" || def.Steps[len(def.Steps)-1].ID != "first_build" {
 		t.Errorf("steps run %s .. %s", def.Steps[0].ID, def.Steps[len(def.Steps)-1].ID)

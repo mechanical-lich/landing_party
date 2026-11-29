@@ -357,3 +357,87 @@ func colonyWorkers(ms *MainState) []*ecs.Entity {
 	}
 	return out
 }
+
+// TestTutorialPlacesOneLocker: on build_locker one click leaves build mode,
+// so the next click (meant for Dig) does not lay a second locker; elsewhere
+// a locker stays multi-place.
+func TestTutorialPlacesOneLocker(t *testing.T) {
+	w := newTutorialWorld(t, 7)
+	w.b.dir = tutorial.New(w.b.def, "build_locker")
+	if !w.b.placesOne("storage_locker") {
+		t.Fatal("build_locker should place one locker")
+	}
+	if w.b.placesOne("bed") {
+		t.Fatal("build_locker should not limit beds")
+	}
+	w.b.dir = tutorial.New(w.b.def, "dig")
+	if w.b.placesOne("storage_locker") {
+		t.Fatal("dig should not limit lockers")
+	}
+	var nilBridge *tutorialBridge
+	if nilBridge.placesOne("storage_locker") {
+		t.Fatal("no tutorial should not limit lockers")
+	}
+}
+
+// TestTutorialStatusLine: the mine step shows its count toward the goal, and
+// what it is waiting on when nobody can do the work.
+func TestTutorialStatusLine(t *testing.T) {
+	w := newTutorialWorld(t, 7)
+	w.b.dir = tutorial.New(w.b.def, "mine_cargo")
+	w.c.Tutorial.Baselines = map[string]int{baseSiteMetal: 4}
+	w.b.jobs = map[string]int{"miner": 1}
+	w.b.mineOrders = 2
+	w.b.siteMeta, w.b.siteCrys = 4, 1
+	if got, warn := w.b.statusText(); got != "New metal ore 0/1    Crystal 1/3" || warn {
+		t.Fatalf("status = %q warn %v", got, warn)
+	}
+	w.b.jobs = map[string]int{"crafter": 1}
+	if got, warn := w.b.statusText(); got != "Waiting: nobody is a Miner" || !warn {
+		t.Fatalf("no miner: status = %q warn %v", got, warn)
+	}
+	w.b.siteMeta, w.b.siteCrys = 9, 5
+	if got, warn := w.b.statusText(); got != "New metal ore 1/1    Crystal 3/3" || warn {
+		t.Fatalf("done: status = %q warn %v", got, warn)
+	}
+
+	w.b.dir = tutorial.New(w.b.def, "research")
+	w.b.researchPct = -1
+	if got, _ := w.b.statusText(); got != "" {
+		t.Fatalf("research not queued: status = %q", got)
+	}
+	w.b.researchPct = 40
+	if got, warn := w.b.statusText(); got != "Waiting: nobody is the Researcher" || !warn {
+		t.Fatalf("no researcher: status = %q warn %v", got, warn)
+	}
+	w.b.jobs["researcher"] = 1
+	if got, _ := w.b.statusText(); got != "Basic Metallurgy 40%" {
+		t.Fatalf("research: status = %q", got)
+	}
+
+	w.b.dir = tutorial.New(w.b.def, "dig")
+	if got, _ := w.b.statusText(); got != "" {
+		t.Fatalf("dig status = %q, want none", got)
+	}
+}
+
+// TestTutorialOldDayStepLoads: a save on the folded-away the_day step resumes
+// at the workbench step with the day running.
+func TestTutorialOldDayStepLoads(t *testing.T) {
+	loadTutorialData(t)
+	isolateSettlements(t)
+	c, wm, err := newExpedition("Old", 7, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { activeTutorial = nil })
+	c.Tutorial.StepID = "the_day"
+	startTutorial(c, wm)
+	if activeTutorial == nil || activeTutorial.dir.Current().ID != tutorialDayStep {
+		t.Fatalf("resumed at %v", activeTutorial.dir.Current())
+	}
+	activeTutorial.onStepChanged(nil)
+	if c.Tutorial.ClockHeld {
+		t.Fatal("the clock is still held at the workbench step")
+	}
+}

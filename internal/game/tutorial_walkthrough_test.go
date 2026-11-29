@@ -240,6 +240,10 @@ func TestTutorialWalkthrough(t *testing.T) {
 	if !config.Global().UnlockAllResearch && c.HasTech(techGlobalInvCurrent) {
 		t.Fatal("a new expedition already has the Global Inventory")
 	}
+	// The biomass for the craft step comes down with the metal.
+	if err := wm.BeamResourceDown("biomass", tutorialSupplyBiomass); err != nil {
+		t.Fatal(err)
+	}
 	w.beamFromShip("beam_metal", "metal_ore", tutorialHoldMetal)
 	if holdCount(wm, "metal_ore") != 0 {
 		t.Fatalf("hold still has %d metal", holdCount(wm, "metal_ore"))
@@ -319,29 +323,22 @@ func TestTutorialWalkthrough(t *testing.T) {
 		t.Fatalf("after opening the inspector: %s", w.stepID())
 	}
 
-	// needs, meal (a dining table), the_day (the clock released; done on the
-	// workbench's order), workbench.
+	// needs, meal (a dining table), workbench (the clock released as it
+	// starts).
 	w.queueBuild("bed", sx-2, sy-2, builds)
 	t.Logf("needs took %d ticks", w.tickUntilStep("needs", 20000))
 	if !c.Tutorial.ClockHeld {
-		t.Fatal("the clock was released before the_day")
+		t.Fatal("the clock was released before the workbench step")
 	}
 	w.queueBuild("dining_table", sx-2, sy+2, builds)
 	t.Logf("meal took %d ticks", w.tickUntilStep("meal", 20000))
-	if w.stepID() != "the_day" || c.Tutorial.ClockHeld {
+	if w.stepID() != "workbench" || c.Tutorial.ClockHeld {
 		t.Fatalf("at %s, clock held %v", w.stepID(), c.Tutorial.ClockHeld)
 	}
 	w.queueBuild("basic_workbench", sx+2, sy-2, builds)
-	w.siteFrames(tutorialScanEvery + 2)
-	if w.stepID() != "workbench" {
-		t.Fatalf("the_day did not pass on the workbench's order: %s", w.stepID())
-	}
 	t.Logf("workbench took %d ticks", w.tickUntilStep("workbench", 20000))
 
-	// 17 craft: biomass down, then a sleeping bag.
-	if err := wm.BeamResourceDown("biomass", 5); err != nil {
-		t.Fatal(err)
-	}
+	// 17 craft: a sleeping bag from the biomass beamed down with the metal.
 	var bench *ecs.Entity
 	for _, ents := range [][]*ecs.Entity{site.level.Entities, site.level.StaticEntities} {
 		for _, e := range ents {

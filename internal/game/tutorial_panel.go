@@ -233,6 +233,14 @@ func (p *tutorialPanel) Draw(screen *ebiten.Image) {
 	if step.Topic != "" {
 		p.manualBtn.Draw(screen)
 	}
+	if status, warn := p.b.statusText(); status != "" {
+		// Between Manual and Skip on the button row.
+		c := tutTitleColor
+		if warn {
+			c = tutNudgeColor
+		}
+		mlge_text.Draw(screen, status, 12, r.X+100, r.Y+r.Height-24, c)
+	}
 	p.skipBtn.Draw(screen)
 }
 

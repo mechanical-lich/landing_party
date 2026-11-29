@@ -13,7 +13,7 @@
 {"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
 {"op":"wait","ticks":5}
 {"op":"assert","path":"tutorial.step","eq":"sleepers"}
-{"op":"assert","path":"tutorial.count","eq":30}
+{"op":"assert","path":"tutorial.count","eq":29}
 {"op":"assert","path":"crew","eq":[]}
 {"op":"assert","path":"sleepers","eq":30}
 {"op":"screenshot","name":"s01_sleepers"}
@@ -106,6 +106,14 @@
 {"op":"screenshot","name":"s10_hold_inspector"}
 {"op":"click","target":"inspector:beam"}
 {"op":"assert","path":"site_storage.metal_ore","eq":10}
+{"op":"assert","path":"tutorial.step","eq":"beam_metal"}
+{"op":"click","target":"inspector:item:biomass"}
+{"op":"click","target":"inspector:amount"}
+{"op":"key","key":"Backspace"}
+{"op":"key","key":"Backspace"}
+{"op":"type","text":"3"}
+{"op":"click","target":"inspector:beam"}
+{"op":"assert","path":"site_storage.biomass","eq":3}
 {"op":"click","target":"inspector:close"}
 # 11 build_locker
 {"op":"wait_until","path":"tutorial.step","eq":"build_locker","max_ticks":90}
@@ -162,16 +170,13 @@
 {"op":"screenshot","name":"s20_meal"}
 {"op":"click","target":"hud:build_dining_table"}
 {"op":"click","target":"settle:-2,2"}
-# the_day: the clock released; placing the workbench passes it.
-{"op":"wait_until","path":"tutorial.step","eq":"the_day","max_ticks":20000}
+# workbench: the clock released as the step starts; built under the real day.
+{"op":"wait_until","path":"tutorial.step","eq":"workbench","max_ticks":20000}
 {"op":"assert","path":"site_structures.dining_table","eq":1}
-{"op":"screenshot","name":"s21_the_day"}
+{"op":"screenshot","name":"s21_workbench"}
 {"op":"click","target":"hud:build_basic_workbench"}
 {"op":"click","target":"settle:2,-2"}
-# 16 workbench: built, under the real day.
-{"op":"wait_until","path":"tutorial.step","eq":"workbench","max_ticks":120}
-{"op":"screenshot","name":"s22_workbench"}
-# 17 craft: biomass (and crystal for the lab) down from the ship, then a sleeping bag.
+# 17 craft: the biomass came down with the metal; crystal for the lab from the ship, then a sleeping bag.
 {"op":"wait_until","path":"tutorial.step","eq":"craft","max_ticks":20000}
 {"op":"assert","path":"site_structures.basic_workbench","eq":1}
 {"op":"click","target":"hud:sub_back"}
@@ -181,17 +186,12 @@
 {"op":"click","target":"dash:returnShipBtn"}
 {"op":"wait_until","path":"state","eq":"ship","max_ticks":60}
 {"op":"click","target":"ship:hold"}
-{"op":"click","target":"inspector:item:biomass"}
-{"op":"click","target":"inspector:amount"}
-{"op":"type","text":"5"}
-{"op":"click","target":"inspector:beam"}
 {"op":"click","target":"inspector:item:crystal"}
 {"op":"click","target":"inspector:amount"}
-{"op":"key","key":"Backspace"}
 {"op":"type","text":"5"}
 {"op":"click","target":"inspector:beam"}
 {"op":"click","target":"inspector:close"}
-{"op":"assert","path":"site_storage.biomass","gte":5}
+{"op":"assert","path":"site_storage.biomass","gte":3}
 {"op":"key","key":"O"}
 {"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
 {"op":"click","target":"dash:returnSiteBtn"}

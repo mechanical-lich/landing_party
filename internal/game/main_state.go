@@ -2099,6 +2099,14 @@ func (s *MainState) addBuildTask(x, y int) {
 	}
 	if !buildable.AllowMultiple {
 		s.CursorMode = gui.CursorModeDefault
+		return
+	}
+	if activeTutorial.placesOne(s.buildMode) {
+		// The tutorial asks for one of these: leave build mode so the next
+		// click (or the rest of a drag) does not lay a second.
+		s.CursorMode = gui.CursorModeDefault
+		s.mouseDragging = false
+		message.PostMessage("Build", buildable.Name+" ordered. Build mode closed.") // DRAFT
 	}
 }
 

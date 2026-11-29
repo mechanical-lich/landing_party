@@ -188,15 +188,16 @@ Built on the colonist lives branch and merged with it. The full notes,
 with the flags and highlight targets, are in `docs/developer/tutorial.md`
 ("Colonist lives (as built)"). In short:
 
-- **30 steps.** `sleepers`, `wake_crew` and `to_bridge` come first, aboard;
-  three land (`beam_party`, `land_again`); `set_job` sits between `dig` and
-  `mine_cargo`; `meal` and `the_day` follow `needs`. The original 24 step
-  ids are kept, so a save mid-tutorial catches up.
+- **30 steps** (29 since `the_day` was folded into `workbench`; see
+  "After play" below). `sleepers`, `wake_crew` and `to_bridge` come first,
+  aboard; three land (`beam_party`, `land_again`); `set_job` sits between
+  `dig` and `mine_cargo`; `meal` and `the_day` follow `needs`. The original
+  24 step ids are kept, so a save mid-tutorial catches up.
 - **Jobs on, clock held.** Jobs apply throughout. The day is held at 10:00
   from the start (saved with the tutorial's progress) and released when
-  `the_day` begins. The second world runs under the real day.
+  `the_day` begins (now: when `workbench` begins). The second world runs under the real day.
 - **`meal`** finishes when the dining table is built. **`the_day`**
-  finishes when the workbench is placed.
+  finished when the workbench was placed (since folded into `workbench`).
 - **Supplies.** The Training Ground's 12 rations cover three people and the
   hold's metal stays at 10. On the second world the crew starved under the
   real day, so 9 ration packs are landed there once on arrival, and
@@ -213,6 +214,41 @@ Where a step can stall:
   sets it. The step text says so.
 - `pack_cargo`, if the only Miner was moved to another job.
 
+Both now say so on the panel (see "After play").
+
 Not built from this plan: nothing. Since the plan was written, a human run
 also starts with nobody awake (decision 6), which the first three steps
 cover.
+
+## After play (2026-11-29)
+
+Changes from a play test of the guided landing. Details are in
+`docs/developer/tutorial.md`.
+
+- **One placement closes build mode.** Lockers can be placed many at a
+  time, so build mode stayed open after the first, and the click meant for
+  Dig laid another locker. On a step that asks for one structure (its
+  highlight names `hud:build_<kind>`), one placement now leaves build mode.
+  Outside the tutorial nothing changes.
+- **`mine_cargo` says what ends it**: 1 more metal ore and 3 crystal.
+  "Keep mining while you learn the rest" read as an instruction with no
+  end; the text now says to leave the orders running for the cargo.
+- **A status line** on the panel's button row: a live count on
+  `haul_food`, `beam_metal`, `mine_cargo`, `research` and `pack_cargo`, or,
+  in amber, what the step is waiting on: no Miner or no Mine/Chop orders, no
+  Crafter or Researcher once the work is queued, short of metal with no
+  Miner.
+- **Keep the Miner a Miner.** With three people, the `craft` and `research`
+  steps made it easy to move the Miner, which stopped mining without a
+  word and stalled `pack_cargo`. Both steps now say to pick someone else,
+  and `pack_cargo` says to check for a Miner if metal runs short.
+- **`the_day` folded into `workbench`** (29 steps). Placing the workbench
+  ended one step and building it ended the next, for one action. The day
+  text is now the workbench step's, and the clock is released when that
+  step begins, or when a catch-up passes it (before, a workbench built early
+  could leave the clock held). A save on `the_day` resumes at `workbench`.
+  This revises decision 3: the day starts at the same point, but it is no
+  longer a step of its own.
+- **Biomass with the metal.** `beam_metal` ("Beam supplies down") asks for
+  10 metal and 3 biomass, so `craft` needs no second trip to the ship.
+- **Mine/Chop**, the HUD's name, in the step text.

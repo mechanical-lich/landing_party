@@ -1,6 +1,7 @@
 package game
 
 import (
+	"fmt"
 	"log"
 	"strings"
 
@@ -38,6 +39,14 @@ const (
 	baseSiteLockers = "site.storage_locker"
 )
 
+// The beam_metal step's supplies (ui.supplies_landed), and the step that
+// starts the colonists' day.
+const (
+	tutorialSupplyMetal   = tutorialHoldMetal
+	tutorialSupplyBiomass = 3
+	tutorialDayStep       = "workbench"
+)
+
 // tutorialBridge is the game side of the tutorial: it reads the live state
 // each frame, turns it into ui.* flags and a snapshot for the director, owns
 // the prompt panel and highlights, and copies progress back onto the campaign.
@@ -63,6 +72,14 @@ type tutorialBridge struct {
 	siteMeta int
 	siteCrys int
 	scanned  bool
+	// jobs counts the site's colony workers by job; mineOrders counts pending
+	// Dig and Mine orders; craftQueued and researchPct describe the craft and
+	// research steps' work (researchPct is -1 when nothing is being
+	// researched). All from the last scan, for the panel's status line.
+	jobs        map[string]int
+	mineOrders  int
+	craftQueued bool
+	researchPct int
 
 	// Latches, reset at each step change.
 	flags       map[string]any
@@ -101,6 +118,10 @@ func startTutorial(c *campaign.Campaign, wm *WorldManager) {
 	if err != nil {
 		log.Printf("tutorial: %v", err)
 		return
+	}
+	if c.Tutorial.StepID == "the_day" {
+		// A save from before the_day was folded into the workbench step.
+		c.Tutorial.StepID = tutorialDayStep
 	}
 	b := &tutorialBridge{
 		c: c, wm: wm, def: def,
@@ -225,6 +246,8 @@ func (b *tutorialBridge) rescan() {
 	b.scanned = true
 	b.carrying = map[string]bool{}
 	b.siteMeta, b.siteCrys = 0, 0
+	b.jobs = map[string]int{}
+	b.mineOrders, b.craftQueued, b.researchPct = 0, false, -1
 	if cur := b.wm.Current(); cur != nil && cur.level != nil {
 		b.scan = cur.buildEvalContext()
 		b.siteMeta = b.scan.ResourceCounts["metal_ore"]
@@ -243,7 +266,13 @@ func (b *tutorialBridge) rescan() {
 					b.siteCrys += qty
 				}
 			}
-			if !components.IsColonyWorker(e, cur.colonyName()) || !e.HasComponent(rlcomponents.Inventory) {
+			if !components.IsColonyWorker(e, cur.colonyName()) {
+				continue
+			}
+			if l := components.LifeOf(e); l != nil {
+				b.jobs[l.Job]++
+			}
+			if !e.HasComponent(rlcomponents.Inventory) {
 				continue
 			}
 			for _, item := range e.GetComponent(rlcomponents.Inventory).(*rlcomponents.InventoryComponent).Bag {
@@ -252,11 +281,36 @@ func (b *tutorialBridge) rescan() {
 				}
 			}
 		}
+		b.scanTasks(cur)
 	} else {
 		b.scan = objective.EvalContext{}
 	}
 	b.holdMeta = b.holdCount("metal_ore")
 	b.holdCrys = b.holdCount("crystal")
+}
+
+// scanTasks reads the site's pending orders for the status line.
+func (b *tutorialBridge) scanTasks(cur *MainState) {
+	if cur.MainSettlement == nil {
+		return
+	}
+	for _, t := range cur.MainSettlement.Tasks.GetTasks() {
+		if t.Completed {
+			continue
+		}
+		switch t.Action {
+		case task_requests.DigAction, task_requests.MineAction:
+			b.mineOrders++
+		case task_requests.CraftAction:
+			if cr, ok := t.Data.(task_requests.CraftRequest); ok && cr.RecipeID == "sleeping_bag" {
+				b.craftQueued = true
+			}
+		case task_requests.ResearchAction:
+			if rr, ok := t.Data.(*task_requests.ResearchRequest); ok && rr.Required > 0 {
+				b.researchPct = max(b.researchPct, min(100, rr.Progress*100/rr.Required))
+			}
+		}
+	}
 }
 
 func (b *tutorialBridge) holdCount(bp string) int {
@@ -334,18 +388,8 @@ func (b *tutorialBridge) evalWithFlags(ctx string, s *MainState, d *DashboardSta
 				flags["ui.job_set:"+l.Job] = true
 			}
 		}
-		// A workbench ordered or standing (the_day completes on it).
-		if ev.StructuresBuilt["basic_workbench"] > 0 {
-			flags["ui.workbench_ordered"] = true
-		}
-		if cur.MainSettlement != nil {
-			for _, t := range cur.MainSettlement.Tasks.GetTasks() {
-				if br, ok := t.Data.(task_requests.BuildRequest); ok && br.Type == "basic_workbench" {
-					flags["ui.workbench_ordered"] = true
-				}
-			}
-		}
 	}
+	flags["ui.supplies_landed"] = ev.ResourceCounts["metal_ore"] >= tutorialSupplyMetal && ev.ResourceCounts["biomass"] >= tutorialSupplyBiomass
 	flags["ui.cargo_mined"] = b.siteMeta > base[baseSiteMetal] && b.siteCrys >= 3
 	flags["ui.cargo_packed"] = b.holdMeta > base[baseHoldMetal] && b.holdMeta >= b.lockerCost && b.holdCrys > base[baseHoldCrystal]
 	flags["ui.cargo_landed"] = b.siteMeta > base[baseSiteMetal]
@@ -407,9 +451,7 @@ func (b *tutorialBridge) onStepChanged(s *MainState) {
 	b.zLeft = false
 	b.marqueeSeen = false
 	b.captureBaselines()
-	if s := b.dir.Current(); s != nil && s.ID == "the_day" {
-		b.c.Tutorial.ClockHeld = false // colonist lives: the real day begins here
-	}
+	b.releaseClock()
 	b.panel.onStepChanged()
 	b.pointAtTarget()
 	audio.PlayGlobal("notify")
@@ -511,6 +553,86 @@ func (b *tutorialBridge) expand(text string) string {
 		tut = loc.Name
 	}
 	return strings.NewReplacer("{next}", next, "{tutorial}", tut).Replace(text)
+}
+
+// releaseClock lets the colonists keep a day (colonist lives) once the
+// tutorial reaches the workbench step, or passes it in a catch-up.
+func (b *tutorialBridge) releaseClock() {
+	if i := b.def.StepIndex(tutorialDayStep); i >= 0 && (b.dir.Index() >= i || b.dir.Current() == nil) {
+		b.c.Tutorial.ClockHeld = false
+	}
+}
+
+// placesOne reports whether the current step asks for one structure of kind
+// (its highlight names hud:build_<kind>), so the build cursor should close
+// after one is placed rather than stay open for more. Nil-safe.
+func (b *tutorialBridge) placesOne(kind string) bool {
+	if b == nil || b.ended || kind == "" {
+		return false
+	}
+	step := b.dir.Current()
+	if step == nil {
+		return false
+	}
+	for _, h := range step.Highlight {
+		if h == "hud:build_"+kind {
+			return true
+		}
+	}
+	return false
+}
+
+// statusText is the panel's button-row line for the current step: what the
+// step is waiting on (warn true) or a live count toward its goal, or "".
+func (b *tutorialBridge) statusText() (text string, warn bool) {
+	step := b.dir.Current()
+	if step == nil {
+		return "", false
+	}
+	base := b.c.Tutorial.Baselines
+	switch step.ID {
+	case "haul_food":
+		return fmt.Sprintf("Food in storage %d/3", min(b.scan.ResourceCounts["food"], 3)), false
+	case "beam_metal":
+		return fmt.Sprintf("Metal ore %d/%d    Biomass %d/%d",
+			min(b.scan.ResourceCounts["metal_ore"], tutorialSupplyMetal), tutorialSupplyMetal,
+			min(b.scan.ResourceCounts["biomass"], tutorialSupplyBiomass), tutorialSupplyBiomass), false
+	case "mine_cargo":
+		metal := max(b.siteMeta-base[baseSiteMetal], 0)
+		if metal < 1 || b.siteCrys < 3 {
+			if b.jobs["miner"] == 0 {
+				return "Waiting: nobody is a Miner", true
+			}
+			if b.mineOrders == 0 {
+				return "Waiting: no Mine/Chop orders", true
+			}
+		}
+		return fmt.Sprintf("New metal ore %d/1    Crystal %d/3", min(metal, 1), min(b.siteCrys, 3)), false
+	case "craft":
+		if !b.craftQueued {
+			return "", false
+		}
+		if b.jobs["crafter"] == 0 {
+			return "Waiting: nobody is the Crafter", true
+		}
+		return "", false
+	case "research":
+		if b.researchPct < 0 {
+			return "", false
+		}
+		if b.jobs["researcher"] == 0 {
+			return "Waiting: nobody is the Researcher", true
+		}
+		return fmt.Sprintf("Basic Metallurgy %d%%", b.researchPct), false
+	case "pack_cargo":
+		metalNeed := max(b.lockerCost, base[baseHoldMetal]+1)
+		crys := max(b.holdCrys-base[baseHoldCrystal], 0)
+		if b.holdMeta < metalNeed && b.siteMeta < metalNeed-b.holdMeta && b.jobs["miner"] == 0 {
+			return "Short of metal: make a Miner", true
+		}
+		return fmt.Sprintf("Metal aboard %d/%d    Crystal %d/1", min(b.holdMeta, metalNeed), metalNeed, min(crys, 1)), false
+	}
+	return "", false
 }
 
 // nudgeText says where to go when the current step is live somewhere else.

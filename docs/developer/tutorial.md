@@ -103,7 +103,7 @@ clear when it changes; the rest are computed each frame.
 | `ui.awake_3` | Three or more people awake (ship and planet) |
 | `ui.at_starmap` | Context is `dash:starmap` |
 | `ui.job_set:<job>` | Someone on the site holds that job by the player's choice |
-| `ui.workbench_ordered` | A `basic_workbench` build order is queued on the site, or one stands |
+| `ui.supplies_landed` | Site storage holds the hold's 10 metal and 3 biomass (`beam_metal`) |
 
 Baselines (`TutorialProgress.Baselines`) are captured when a step starts and
 saved, so a reload mid-step does not move the goalposts. The entity scan runs
@@ -114,7 +114,7 @@ every 30 real frames; flags and the director run every frame, paused or not.
 `Campaign.Tutorial *TutorialProgress` (`omitempty`, nil on old saves and with
 the toggle off): `StepID`, `Done`, `Skipped`, `NextLocationID`, `Unlocked`,
 `Baselines`, `PadPlaced`, `ClockHeld` (colonist lives: everyone's day held at
-10:00 until `the_day`), `RationsLanded` (the second world's pad was given
+10:00 until the `workbench` step), `RationsLanded` (the second world's pad was given
 rations). `Location.Tutorial` marks the Training Ground so
 `MaybeTravelQuests` never posts contracts to it.
 
@@ -152,27 +152,32 @@ shrinks when the landfall system is nearer than 8), so the landfall system
 Built from `docs/brainstorm/tutorial_lives_plan.md` (decisions 1 to 6) on the
 lives branch. The owner folds these notes into the plan.
 
-**The step list (30).** `sleepers`, `wake_crew`, `to_bridge` (aboard, first:
+**The step list (29).** `sleepers`, `wake_crew`, `to_bridge` (aboard, first:
 the tutorial opens on the ship), `choose_planet`, `beam_party` (three),
 `to_site`, `camera`, `z_levels`, `pause`, `select` (text: the Life section),
 `close_colonist`, `haul_food`, `beam_metal`, `build_locker`, `dig`,
 `set_job`, `mine_cargo`, `storage`, `needs` (text: mood), `meal`,
-`the_day`, `workbench`, `craft` and `research` (a line each on the job they
+`workbench` (text: the day begins), `craft` and `research` (a line each on the job they
 open), `pack_cargo`, `crew_up`, `next_jump`, `land_again` (three),
 `land_cargo` (text: rations too), `first_build`. The existing 24 ids are
-kept, so a save mid-tutorial catches up.
+kept, so a save mid-tutorial catches up. `the_day` was later folded into
+`workbench`; a save on it resumes there (`startTutorial`).
 
 **Jobs on, clock held.** `lives.Paused` no longer covers the tutorial: jobs
 apply throughout. `lives.HeldHour` holds everyone's day at 10:00 while
 `TutorialProgress.ClockHeld` is set (new tutorials start held; saved);
-`the_day`'s start clears it (`onStepChanged`). The second world runs under
+reaching the `workbench` step clears it (`releaseClock` in `onStepChanged`,
+also when a catch-up passes it). The second world runs under
 the real day (decision 4). `lives.HourNow` is the hour the rules read.
 
 **Choices on the open items.**
 - `meal` finishes when the dining table is built (never stalls); its text
   tells the player to look for the mood reason later.
-- `the_day` finishes when the workbench is placed (`ui.workbench_ordered`),
-  so the existing `workbench` step then waits for it to be built.
+- `the_day` was its own step, done on the workbench's order, followed by
+  `workbench`; it is now `workbench`'s text, and the clock is released as
+  that step starts.
+- `beam_metal` also lands 3 biomass (`ui.supplies_landed`), so `craft` needs
+  no trip back to the ship.
 - Supplies: the Training Ground's 12 rations cover three; the hold's metal
   stays 10 (the walkthrough mines 17 more before the bed, table, bench and
   lab). The rations on the second world were not covered: under the real
@@ -191,17 +196,28 @@ the real day (decision 4). `lives.HourNow` is the hour the rules read.
   once; Labourer has the default draw).
 - `craft`, `research`: if the labourers are busy hauling mined ore and the
   player's Miner keeps the job the player gave, nobody takes the new job
-  until the player sets it (the step text says so). The walkthrough and the
-  vmtest set it.
+  until the player sets it (the step text says so, and to pick someone
+  other than the Miner). The walkthrough and the vmtest set it.
 - `pack_cargo`: if the only Miner was moved to Crafter or Researcher, mining
   stops; the vmtest makes someone a Miner again before packing.
+
+**Status line.** `statusText` draws one line on the panel's button row:
+a live count (`haul_food`, `beam_metal`, `mine_cargo`, `research`,
+`pack_cargo`) or, in amber, what the step waits on (no Miner or no Mine/Chop
+orders while mining, no Crafter or Researcher once the work is queued,
+short of metal with no Miner while packing). Jobs and orders come from the
+throttled scan (`scanTasks`).
+
+**Build cursor.** On a step whose highlight names `hud:build_<kind>`, one
+placement of that kind closes build mode (`placesOne`), so a click meant for
+the next order does not lay a second.
 - `first_build`: the second world runs under the real day. Starvation was
   the killer and the pad's rations answer it. Hostiles at landing are rare
   (a probe of seeds 1 to 15: worms on one, static spore pods on two, none on
   the rest) and the step is short (about 150 to 650 ticks); neither test
   clears them now.
 
-**Tests.** `TestTutorialWalkthrough` drives all 30 steps (the campaign clock
+**Tests.** `TestTutorialWalkthrough` drives all 29 steps (the campaign clock
 now runs in its tick helper, so the later steps run under the real day);
 `vmtest/scripts/tutorial.jsonl` the same with real input. The older bridge
 tests start past the steps aboard (`newTutorialWorld` with the crew-waking

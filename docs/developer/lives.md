@@ -142,7 +142,7 @@ is the campaign clock as one count (star date * 750 + the day's tick);
 is the star-date day everywhere (ship, planets, background). With no
 campaign `lives.Now` is nil and nobody has a day. The tutorial holds
 everyone's day at 10:00 (`lives.HeldHour`, `TutorialProgress.ClockHeld`)
-until its `the_day` step; jobs apply throughout (see tutorial.md). A person acts about every
+until its `workbench` step; jobs apply throughout (see tutorial.md). A person acts about every
 10 ticks (initiative), so about 75 turns a day.
 
 **Jobs** (`data/lives.json` `jobs`; `lives.Job`): `actions` (queue task

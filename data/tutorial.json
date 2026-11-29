@@ -181,8 +181,8 @@
       "id": "beam_metal",
       "at": "tutorial",
       "context": "ship",
-      "title": "Beam the metal down",
-      "text": "This is your ship. Click the highlighted supply pad to open the hold, pick Metal Ore, set the amount to 10 and press Beam Down. It lands on the supply pad on the surface. That is all the metal the ship carries.",
+      "title": "Beam supplies down",
+      "text": "This is your ship. Click the highlighted supply pad to open the hold. Pick Metal Ore, set the amount to 10 and press Beam Down; then pick Biomass, set 3 and beam that too. Both land on the supply pad on the surface. That is all the metal the ship carries.",
       "highlight": [
         "dash:returnShipBtn",
         "ship:hold",
@@ -190,10 +190,8 @@
       ],
       "topic": "beaming",
       "done": {
-        "trigger": "resource_gathered",
-        "resource": "metal_ore",
-        "op": "gte",
-        "threshold": 10
+        "trigger": "flag_set",
+        "flag": "ui.supplies_landed"
       }
     },
     {
@@ -201,7 +199,7 @@
       "at": "tutorial",
       "context": "site",
       "title": "Build a storage locker",
-      "text": "Back on the surface, open Build > Structures > Storage Locker and click open ground near the pad. A colonist walks to the pad, picks up the metal, carries it over and builds. Hover the order to see what has been delivered.",
+      "text": "Back on the surface, open Build > Structures > Storage Locker and click open ground near the pad. One click places one locker and closes build mode. A colonist walks to the pad, picks up the metal, carries it over and builds. Hover the order to see what has been delivered.",
       "highlight": [
         "hud:cat_structures",
         "hud:build_storage_locker"
@@ -217,7 +215,7 @@
       "at": "tutorial",
       "context": "site",
       "title": "Give orders by dragging",
-      "text": "Open Build > Orders > Dig, then drag a box over part of the rock outcrop to the east. A plain click marks one tile. Dig clears rock; anything with a yield inside the box is mined instead.",
+      "text": "Open Build > Orders > Dig, then drag a box over part of the rock outcrop to the east. A plain click marks one tile, and right-click leaves any mode. Dig clears rock; anything with a yield inside the box is mined instead.",
       "highlight": [
         "hud:cat_orders",
         "hud:order_dig",
@@ -250,7 +248,7 @@
       "at": "tutorial",
       "context": "site",
       "title": "Mine ore and crystal",
-      "text": "The outcrop's west face holds ore and crystal. Use Build > Orders > Mine on them. Mined material is carried to storage, and the deposit lasts for many loads. You will take this cargo with you, so keep mining while you learn the rest.",
+      "text": "The outcrop's west face holds ore and crystal. Open Build > Orders > Mine/Chop and drag over them; your Miner does the work. This step ends when 1 more metal ore and 3 crystal have been mined (the count is below). Leave the orders running: you will beam this cargo up at the end.",
       "highlight": [
         "hud:cat_orders",
         "hud:order_mine",
@@ -312,28 +310,11 @@
       }
     },
     {
-      "id": "the_day",
-      "at": "tutorial",
-      "context": "site",
-      "_text": "DRAFT: colonist lives (tutorial_lives_plan.md, section 5; decision 3: done when the workbench is placed).",
-      "title": "The day begins",
-      "text": "Until now the clock has held at mid-morning. From now on your people keep a day: they work their shift, take free time, then sleep, and work waits while they rest. Now place a Workbench (Structures) to carry on.",
-      "highlight": [
-        "hud:cat_structures",
-        "hud:build_basic_workbench"
-      ],
-      "topic": "needs",
-      "done": {
-        "trigger": "flag_set",
-        "flag": "ui.workbench_ordered"
-      }
-    },
-    {
       "id": "workbench",
       "at": "tutorial",
       "context": "site",
-      "title": "Build a workbench",
-      "text": "Build > Structures > Workbench. Benches turn raw material into gear and goods. If the pad is short of metal, mined ore in your locker counts too.",
+      "title": "The day begins: build a workbench",
+      "text": "Until now the clock has held at mid-morning. From now on your people keep a day: they work their shift, take free time, then sleep, and work waits while they rest. Build > Structures > Workbench: benches turn raw material into gear. If the pad is short of metal, mined ore in your locker counts too.",
       "highlight": [
         "hud:cat_structures",
         "hud:build_basic_workbench"
@@ -342,14 +323,15 @@
       "done": {
         "trigger": "structure_built",
         "structure": "basic_workbench"
-      }
+      },
+      "_text": "Folds in the old the_day step (colonist lives, decision 3): the clock is released when this step starts."
     },
     {
       "id": "craft",
       "at": "tutorial",
       "context": "site",
       "title": "Craft a sleeping bag",
-      "text": "Click the workbench and queue a Sleeping Bag. It takes 3 biomass; the ship has plenty, so go To Ship and beam some down from its supply pad if the site has none. The finished bag is carried by the crafter until they drop it off. A workbench opens the Crafter job. Work waits for its worker: if everyone is busy, open a colonist and make them the Crafter.",
+      "text": "Click the workbench and queue a Sleeping Bag; it uses the 3 biomass you beamed down. A workbench opens the Crafter job, and work waits for its worker: open a colonist and make them the Crafter. Pick someone other than your Miner, or the mining stops. The step ends when the bag is made.",
       "highlight": [
         "entity:basic_workbench"
       ],
@@ -365,7 +347,7 @@
       "at": "tutorial",
       "context": "site",
       "title": "Research",
-      "text": "Build > Structures > Research Lab, then click it and queue Basic Metallurgy. Research costs materials and time, and a colonist with enough Intelligence does the work. New techs unlock buildings and recipes across the whole expedition. A research lab opens the Researcher job: if nobody takes it up, make someone the Researcher.",
+      "text": "Build > Structures > Research Lab, then click it and queue Basic Metallurgy. Research costs materials and time, and unlocks buildings and recipes for the whole expedition. A lab opens the Researcher job, which needs enough Intelligence: make someone the Researcher, again not your Miner. Progress shows below.",
       "highlight": [
         "hud:cat_structures",
         "hud:build_research_lab",
@@ -383,7 +365,7 @@
       "at": "tutorial",
       "context": "site",
       "title": "Pack the cargo",
-      "text": "Click a container holding mined ore and press Beam Up to send it to the ship. Send at least 2 metal and some crystal. The next world has no metal of its own waiting for you; what you carry is what you build with.",
+      "text": "Click a container holding mined ore and press Beam Up to send it to the ship. Send at least 2 metal and some crystal. The next world has no metal of its own waiting for you; what you carry is what you build with. If metal runs short, check someone is still a Miner.",
       "highlight": [
         "entity:storage_locker",
         "inspector:beam"

@@ -25,7 +25,7 @@ var Now func() int
 var Paused func() bool
 
 // HeldHour, when it reports ok, holds every person's day at that hour (the
-// guided first landing holds a working hour until its the_day step, so no
+// guided first landing holds a working hour until its workbench step, so no
 // step stalls while the crew sleep). Jobs still apply. The game sets it.
 var HeldHour func() (hour int, ok bool)
 
