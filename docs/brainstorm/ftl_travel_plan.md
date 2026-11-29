@@ -227,6 +227,79 @@ jump in the star date; now the ship is in transit for real.
   left, and the rolls not yet spent.
 - **Rivals** are unchanged in the first build.
 
+## Art
+
+Drawn 2026-11-28, in the game's style. **Art only: none of it is in
+`data/assets.json` or any blueprint.** Positions are (SpriteX, SpriteY).
+The generator is `scripts/art/lives_ftl.py` (local, not in the repo); its
+positions are also in `scripts/art/lives_ftl.layout.json`.
+
+**Already in the game** (colonist lives): the stasis pod, occupied (32, 160)
+and empty (64, 160) on `colony_structures`. Reusable and buildable pods
+(design 1, decision 7) need no new art: the empty look is a free pod.
+
+**Transit shield** (design 4), 32x32 on
+`assets/structures/colony_structures.png` (texture `colony_structures`,
+now 256x224), one look per condition band:
+
+| Look | Position | When |
+|---|---|---|
+| sound | (160, 192) | above the upper threshold: blue field, four pips |
+| worn | (192, 192) | between thresholds: amber field breaking up, two pips |
+| failing | (224, 192) | below the lower threshold: red, cracked, sparking |
+
+**Interface icons,** 16x16, row 1 (y = 16) of the new sheet
+`assets/interface/icons.png` (row 0 is job icons, see
+`colonist_lives_plan.md`):
+
+| Icon | Position | For |
+|---|---|---|
+| FTL | (0, 16) | the FTL mode on the travel control |
+| regular speed | (16, 16) | the regular-speed mode |
+| gate | (32, 16) | a gate jump |
+| shield | (48, 16) | shield condition beside fuel |
+| awake | (64, 16) | the awake list ("3 awake") |
+| asleep | (80, 16) | people in pods, All to pods |
+| warning | (96, 16) | the confirmation before an awake hop |
+
+The Star Map and its controls draw no sprites today (text and procedural
+shapes), so using these is a choice for the build.
+
+**Something comes through** (design 3), a new sheet
+`assets/entities/transit_32x48.png`: 32x48 cells, each with its second
+frame beside it, so thing i is at x = i * 64, y = 0. Wire like
+`data/blueprints/entities/yetis.json` (`SpriteWidth` 32, `SpriteHeight`
+48). None has a name the player should see.
+
+| i | Working name | Looks like |
+|---|---|---|
+| 0 | shade | a person-shaped dark figure, two lights for a face |
+| 1 | crawler | low, many-limbed, one eye |
+| 2 | tall_one | thin, pale, too tall, arms to the floor |
+| 3 | flicker | broken slabs of light around a dark square |
+
+**The ship itself** (design 3, "found and removed"), 32x32 on
+`assets/structures/props.png` (texture `props`, now 256x96), row y = 64:
+
+| Working name | Position | Looks like |
+|---|---|---|
+| found_stone | (0, 64) | a dark shard with violet flecks |
+| found_growth | (32, 64) | a pale growth |
+| found_stain | (64, 64) | a dark mark on the floor (flat, no outline) |
+| found_door | (96, 64) | a door frame that opens on nothing |
+
+**Robots** (decision 6): `assets/entities/robots_corrupt_32x48.png` is the
+robots sheet with the same cells, darkened, with violet lights and torn
+rows. A corrupted or turned robot keeps its SpriteX and swaps texture.
+
+**Not drawn**
+
+- A marked or changed person. They look like anyone else; the game never
+  says what happened. A changed person uses the paper doll as it is.
+- A ship marker for "in transit" on the Star Map: the map is procedural.
+- A pod opening mid-hop: it is the empty pod look.
+- New emotes for the mood reasons.
+
 ## Open for the build
 
 - **What "found and removed" means.** A thing aboard with a place: the

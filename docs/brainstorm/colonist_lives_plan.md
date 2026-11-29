@@ -251,7 +251,7 @@ Notes:
 ### Furniture and markers
 
 On `assets/structures/colony_structures.png` (texture `colony_structures`;
-the sheet is now 256x192), a new row of 32x32 sprites:
+the sheet was 256x192 with this row), a new row of 32x32 sprites:
 
 | Sprite | (SpriteX, SpriteY) | For |
 |---|---|---|
@@ -275,11 +275,36 @@ A fire to sit by already exists as `campfire` on
 
 For open question 2, if the Cook makes a meal item.
 
+### Later workplaces
+
+Art only, not wired. On `colony_structures.png`, a further row of 32x32
+sprites (the sheet is now 256x224):
+
+| Sprite | (SpriteX, SpriteY) | For |
+|---|---|---|
+| infirmary bed | (0, 192) | the Medic's workplace |
+| farm plot, tilled | (32, 192) | the Farmer's workplace, nothing sown |
+| farm plot, sprouting | (64, 192) | growth stage 1 |
+| farm plot, growing | (96, 192) | growth stage 2 |
+| farm plot, ripe | (128, 192) | ready to harvest |
+
+The farm plot is drawn as one structure with four looks, to be swapped as
+the crop grows. The three cells after it on that row are the transit
+shield (see `ftl_travel_plan.md`).
+
+### Job icons
+
+Art only, not wired. `assets/interface/icons.png` is a new sheet of 16x16
+icons, not yet in `data/assets.json`. Row 0 is one icon per job, at
+x = 16 * its place in this list, y = 0: labourer (crate), miner (pick),
+crafter (hammer), cook (pot), researcher (flask), guard (shield), minder
+(toy bear), medic (red cross), farmer (seedling). Row 1 is the travel
+icons (see `ftl_travel_plan.md`). The interface draws no icons today; it
+is text.
+
 ### Not drawn
 
 - Emotes for the new moods and talk: the plan uses the existing ones.
-- Workplaces for later jobs (an infirmary bed, a farm plot).
-- Job icons for the interface.
 
 ## Decisions (owner, 2026-11-27)
 
