@@ -39,6 +39,11 @@ The mothership waits at the rim, at its faction's own arrival point.
 Grey ships are drawn as saucers in their colour; the mothership is a larger
 saucer with a ring, and a ship docked at it sits above it.
 
+Once you have lit two or more gates, a grey ship flies through them when
+that is quicker than flying straight: it heads for the nearest lit gate,
+crosses at once, and flies on from the far one (its line on the map points
+at the gate first).
+
 | Where | Tag |
 |---|---|
 | landed on this world | `GREY SCOUT · HOSTILE` |

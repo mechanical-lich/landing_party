@@ -199,16 +199,21 @@ func TestGalaxyFullEveryShapeAndSize(t *testing.T) {
 						}
 					}
 				}
-				gate, ctl := c.GateLocation(), c.Locations[g.ControlsID]
-				if gate == nil || gate.Kind != GateKind || gate.HasSite() || ctl == nil || !ctl.HasSite() {
-					t.Fatalf("%s/%s seed %d: gate %v, controls %v", sh.ID, sz.ID, seed, gate, ctl)
+				if len(g.Gates) != sz.Gates {
+					t.Errorf("%s/%s seed %d: %d gates, want %d", sh.ID, sz.ID, seed, len(g.Gates), sz.Gates)
 				}
-				if d := math.Hypot(gate.X-ctl.X, gate.Y-ctl.Y); d > cfg.Galaxy.GateHopMax+1e-6 {
-					t.Errorf("%s/%s seed %d: the gate is %.1f from its controls world", sh.ID, sz.ID, seed, d)
-				}
-				for _, l := range []*Location{gate, ctl} {
-					if c.nearLandfall(l.X, l.Y, safeR) {
-						t.Errorf("%s/%s seed %d: %s is inside a landfall's safe radius", sh.ID, sz.ID, seed, l.ID)
+				for _, gt := range c.Gates() {
+					gate, ctl := c.GateLocationOf(gt), c.ControlsOf(gt)
+					if gate == nil || gate.Kind != GateKind || gate.HasSite() || ctl == nil || !ctl.HasSite() {
+						t.Fatalf("%s/%s seed %d: gate %v, controls %v", sh.ID, sz.ID, seed, gate, ctl)
+					}
+					if d := math.Hypot(gate.X-ctl.X, gate.Y-ctl.Y); d > cfg.Galaxy.GateHopMax+1e-6 {
+						t.Errorf("%s/%s seed %d: %s is %.1f from its controls world", sh.ID, sz.ID, seed, gate.ID, d)
+					}
+					for _, l := range []*Location{gate, ctl} {
+						if c.nearLandfall(l.X, l.Y, safeR) {
+							t.Errorf("%s/%s seed %d: %s is inside a landfall's safe radius", sh.ID, sz.ID, seed, l.ID)
+						}
 					}
 				}
 			}

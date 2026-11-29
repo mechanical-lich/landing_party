@@ -1965,10 +1965,36 @@ What is left:
   `objective`, copied into the view by `rivalViewOf`. No doctrine sets one
   and nothing reads it; it is where the motivations (direction step 8) will
   hang. `DoctrineGate` and the doctrine's `gate` block are gone.
-- **The gate itself stays** (`campaign/gate.go`): `SwitchGateOn`, `GateOn`,
-  the alert for anyone but the player (`News`), the `gate_switched_on`
-  Legends line. Only the player switches it on in play now; `gateRepairer`
-  still credits a faction settlement if one ever does the repair.
+- **The gate itself stays** (`campaign/gate.go`), now the gate network
+  (`SwitchGateOn(g, by)`, `Gate.On`, the alert for anyone but the player,
+  the `gate_switched_on` Legends line). Only the player lights a gate in
+  play; `gateRepairer` still credits a faction settlement if one ever does
+  the repair.
+
+## Ships and the gates
+
+Any ship may pass through a lit gate (gate_network_plan.md, rule 5). Only
+two doctrines fly ships: greyish (`fleet`) and the colony's rival view
+(`ship`, the human expedition, also the observer's expedition). Hive eggs
+(`launcher`) and the autonz signal (`signal`) are not ships and keep the
+straight line; the player race runs with no ship do not jump.
+
+`Campaign.shipRoute(x, y, to)` is the cheaper of the straight flight and a
+flight to a lit gate A, across to another lit gate B (the gates'
+`jump_fuel`, `jump_days`), and on to `to`; its fuel is the rounded flight
+plus the jump. With fewer than two lit gates it is the straight flight to
+the float (`TestShipRouteStraightWithoutTwoLitGates`), so the off-screen
+simulation is unchanged until the network has two ends. It is used for a
+ship's range (`shipCandidates` against `base_range`, by the flight's
+length), its fuel (`fleetView`'s site `Cost`, `DepartShip`'s spend) and its
+flight (`setOut`: days from the flight's length; `Fleet.ViaA` / `ViaB` and
+their positions recorded, `Fleet.Pos` following the two legs, the crossing
+instant). Landing, docking and a scatter clear the via (`clearVia`); the
+scatter after a mothership is lost flies straight from open space. The
+Star Map draws a gate flight's line to its first gate (`OnFirstLeg`), then
+on from the far one. `TestRivalShipsUseLitGates` measures it: with every
+gate of three large galaxies lit, 22 of 164 rival flights over 300 days
+went through the gates.
 - The Legends events `faction_found_gate` and `faction_left_galaxy` stay in
   `events.json`, no longer recorded, so an older save's Legends reads.
 

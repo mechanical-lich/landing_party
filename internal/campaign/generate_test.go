@@ -41,7 +41,7 @@ func TestGenerateCampaignShape(t *testing.T) {
 	if start := c.StartLocation(); start == nil || !start.HasSite() {
 		t.Fatalf("start location invalid: %+v", start)
 	}
-	gate := c.GateLocation()
+	gate, _ := firstGate(c)
 	if gate == nil || gate.Kind != GateKind || gate.HasSite() {
 		t.Fatalf("gate %+v", gate)
 	}

@@ -13,11 +13,12 @@ func TestNewExpeditionKnowsOnlyItsLandfall(t *testing.T) {
 	for seed := int64(1); seed <= 5; seed++ {
 		c := genCampaign(t, seed)
 		known, total := c.IdentifiedCount()
-		if known != 1 || total != len(c.Systems())+1 {
+		if known != 1 || total != len(c.Systems())+len(c.Gates()) {
 			t.Errorf("seed %d: %d of %d identified, want only the landfall system", seed, known, total)
 		}
-		if !c.StartLocation().Identified || c.GateLocation().Identified || !c.Locations[AdriftLocationID].Identified {
-			t.Errorf("seed %d: start %v gate %v", seed, c.StartLocation().Identified, c.GateLocation().Identified)
+		gate, _ := firstGate(c)
+		if !c.StartLocation().Identified || gate.Identified || !c.Locations[AdriftLocationID].Identified {
+			t.Errorf("seed %d: start %v gate %v", seed, c.StartLocation().Identified, gate.Identified)
 		}
 		if len(c.MapLocations()) == len(c.Locations) {
 			t.Errorf("seed %d: the Star Map draws every location on day one", seed)
@@ -157,8 +158,8 @@ func TestQuestsNeverPointAtUnseen(t *testing.T) {
 func TestScanIdentifiesEverythingInRange(t *testing.T) {
 	useRepoData(t)
 	c := genCampaign(t, 3)
-	gate := c.GateLocation()
-	c.CurrentLocationID = c.Galaxy.ControlsID // beside the gate
+	gate, ctl := firstGate(c)
+	c.CurrentLocationID = ctl.ID // beside the gate
 	cur := c.CurrentLocation()
 	found, ran := c.Scan(1)
 	if !ran {
@@ -170,6 +171,10 @@ func TestScanIdentifiesEverythingInRange(t *testing.T) {
 			continue
 		}
 		in := math.Hypot(l.X-cur.X, l.Y-cur.Y) <= r
+		// A gate in range identifies its controls world with it.
+		if g := c.GateByControls(l.ID); g != nil && c.GateLocationOf(g).Identified {
+			continue
+		}
 		if in != l.Identified && l.ID != c.StartID && l.ID != cur.ID {
 			t.Errorf("%s at %.0f: identified %v", l.ID, math.Hypot(l.X-cur.X, l.Y-cur.Y), l.Identified)
 		}

@@ -1256,6 +1256,11 @@ func spawnLocationFixtures(c *campaign.Campaign, loc *campaign.Location, level *
 			}
 			p := ctx.topParams()
 			p["quest_id"] = f.QuestID
+			if f.Kind == campaign.GateControlsKind {
+				for k, v := range gateVaultParams(c, loc) {
+					p[k] = v
+				}
+			}
 			generation.ClearFootprint(level, x-sw/2, y-sh/2, sw, sh)
 			if err := runGenStructure(ctx, f.Structure, x-sw/2, y-sh/2, sw, sh); err != nil {
 				log.Printf("[fixture] structure %q for quest %s: %v", f.Structure, f.QuestID, err)
@@ -1322,11 +1327,14 @@ func (wm *WorldManager) Travel(locID string) error {
 		return fmt.Errorf("travel: unknown location %q", locID)
 	}
 	from := c.CurrentLocationID // origin of this jump, for the travel-route log
-	jumpDays := campaign.JumpDays(c.FuelCost(locID))
+	// A jump between two lit gates takes the gates' jump_days (none) and
+	// spends no time in flight, so nothing can meet it.
+	gateJump := c.GateJump(locID)
+	jumpDays := c.TravelDays(locID)
 	// A faction ship the jump meets, found where the fleets are as it
 	// starts; answered once in orbit (phase D, interception).
 	var met *campaign.Encounter
-	if dest.Kind != campaign.EncounterKind {
+	if dest.Kind != campaign.EncounterKind && !gateJump {
 		met = c.DetectInterception(from, locID, c.StarDate, jumpDays)
 	}
 	if cur := wm.Current(); cur != nil {
@@ -1349,10 +1357,11 @@ func (wm *WorldManager) Travel(locID string) error {
 	// The factions live through the jump's days (the level left behind is
 	// still loaded if staffed, and skipped).
 	c.StepFactions(wm.IsLoaded)
-	// The Wreck Site and the gate are empty space: the ship sits there with no
-	// level, nothing to orbit and nothing to land on. (The Star Map refuses
-	// the jump to the Wreck Site; this keeps the state consistent if anything
-	// else asks.) The gate is inert until its controls are built (plan step 4).
+	// The Wreck Site and the gates are empty space: the ship sits there with
+	// no level, nothing to orbit and nothing to land on. (The Star Map
+	// refuses the jump to the Wreck Site; this keeps the state consistent if
+	// anything else asks.) From a lit gate the ship can jump to another
+	// (GateJump).
 	if dest.Kind == campaign.AdriftKind || dest.Kind == campaign.GateKind {
 		c.Identify(dest)
 		c.SeeAround(dest)

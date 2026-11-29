@@ -232,8 +232,10 @@ func (c *Campaign) RevealCharts(n int) []*Location {
 			cands = append(cands, l)
 		}
 	}
-	if g := c.GateLocation(); g != nil && !g.Identified {
-		cands = append(cands, g) // a chart may show the gate
+	for _, g := range c.Gates() {
+		if l := c.GateLocationOf(g); l != nil && !l.Identified {
+			cands = append(cands, l) // a chart may show a gate
+		}
 	}
 	sort.SliceStable(cands, func(i, j int) bool {
 		return math.Hypot(cands[i].X-cx, cands[i].Y-cy) < math.Hypot(cands[j].X-cx, cands[j].Y-cy)

@@ -161,3 +161,155 @@ owner to write.
 - Who built them.
 - Leaving the galaxy.
 - Building or moving more than one ship.
+
+## Design note (build, 2026-11-29)
+
+Written before coding, against dev fcbf74f.
+
+**Data model.** `Galaxy.Gates []Gate` replaces the five single fields. A
+`Gate` holds its location ID, its controls world's ID, its guardian set
+(an ID into data), its fragment (an index into data), and `On`, `OnBy`,
+`OnDay`. The gate's name is its Location's `Name`. The first gate keeps the
+location ID `gate` and is chosen exactly as today (same stream, same
+controls world); the others are `gate_2` ... `gate_N`. Save version 7 -> 8.
+
+**Counts and tuning in data** (`data/generation.json`): `gates` on each
+galaxy size (3 / 5 / 7) and a `galaxy.gates` block: `jump_fuel` (10),
+`jump_days` (0), the draft names, the guardian sets, the builders'
+guardian, the fragment texts.
+
+**Placement of the extra gates.** After every system's history and quests
+are made, from a stream of their own, so no system's archetype, history or
+quests change: each extra controls world is a system rolled as a start
+archetype (a planet with ground for the vault) whose bound history is
+quiet, outside every safe start, in the landfalls' cluster, picked
+farthest from the controls worlds already chosen (rolled among those
+within 85% of the farthest). Its gate is placed as today's, a short hop
+away and outside every safe start. Choosing among systems already quiet,
+instead of forcing them quiet as the first gate's world is, is what keeps
+the off-screen history identical to dev while no gate is lit.
+
+**Readers moved to the list.** `GateLocation` / `ControlsLocation` /
+`GateIsOn` / `GateSummary` / `SwitchGateOn` become per-gate (`Gates`,
+`GateAt(locID)`, `GateByControls(locID)`, `LitGates`, `GateOn(g)`,
+`SwitchGateOn(g, by)`, `GateSummaryOf(g)`). Callers: `Identify` (a gate
+identifies its own controls world), the chart reveal in `generate.go`,
+`safeStart`, the world manager's per-frame `checkGate` (now every loaded
+controls world), the vault fixture's spawn (its params now come from the
+gate), the Star Map's kind label, status lines and drawing, the vmhook
+state and its `controls` / `gate` aliases, and the tests.
+
+**The jump.** `Campaign.GateJump(toID)`: the ship's location is a lit gate
+and `toID` another lit gate. `FuelCost` returns `jump_fuel` for it and a
+new `Campaign.TravelDays(toID)` returns `jump_days` (ordinary travel keeps
+`JumpDays(FuelCost)`); `WorldManager.Travel` uses `TravelDays` and skips the
+interception roll on a gate jump (no time in flight). The Star Map's
+Travel button reads "Gate Jump" when the selected row is a jump, the info
+line says so, and the lit network (every pair of identified lit gates) is
+drawn as solid gold lines, under the dashed trade routes, which skip
+gate-to-gate pairs. No auto-routing: travel to anywhere else is priced as
+before.
+
+**The reveal.** `SwitchGateOn` marks every other gate seen (not
+identified) and says how many answered.
+
+**Rivals.** Only ships fly: greyish ships and colony expeditions (and the
+observer's expedition, which is one). Hive eggs and autonz signals are not
+ships and keep straight lines. A new `Campaign.shipRoute(from, to)` gives
+the cheaper of the straight line and from -> lit gate A, jump, lit gate B
+-> to (cost: both legs plus `jump_fuel`); with fewer than two lit gates it
+is the straight line, so the simulation is unchanged. It is used for a
+ship's range (`shipCandidates`), its fuel (`fleetView`, `DepartShip`) and
+its flight (`setOut`, which records the two gates on the fleet so `Pos`
+follows the legs). The scatter after a mothership is destroyed stays
+straight (from open space to the nearest site).
+
+**Vaults.** The structure script reads its guards from params: a heavy and
+two guards from the gate's set (mutants, zombies, wild hive, robots,
+sentinels; rolled per galaxy so the first five gates all differ), plus the
+builders' guardian by the controls in every vault, and a datapad holding
+the gate's fragment.
+
+## As built (2026-11-29)
+
+All seven steps, on `claude/gate-network-36ff13`. Developer reference:
+[campaign.md](../developer/campaign.md) ("The gates"),
+[factions.md](../developer/factions.md) ("Ships and the gates"); player:
+[star_map.md](../player/star_map.md) ("The gates").
+
+**As the design note said**, with these settled or changed:
+
+- **Extra controls worlds** are systems already rolled temperate, alien,
+  scorched or frozen (`controls_archetypes`, data) and already quiet. The
+  first try allowed only the start archetypes (temperate, alien), which ran
+  out of quiet worlds on a small ring galaxy and put a vault on a threat
+  world; a second allowed moons, whose ambient radiation killed every guard
+  without radiation resistance (zombies, turrets) within minutes. Spread:
+  over 36 test galaxies no two controls worlds were closer than 21.
+- **The builders' guardian is in every vault**, by the controls, beside the
+  vault's rolled set (the open question). It is the one piece of the
+  builders the player meets, so every vault shows it; a vault made wholly
+  of keepers would leave the others without. The old brute's place by the
+  controls is the keeper's; the set's heavy stands in the far room's corner
+  and a guard in each room between, four guards as before.
+- **The guardian sets**, dealt shuffled per galaxy so the first five vaults
+  differ (gates 6 and 7 on a large galaxy repeat two): mutants (brute,
+  grunts), zombies (elite, rage), wild hive (Wild Hive Guard, Wild Scythe),
+  robots (the autonz enforcer and the dormant enforcer: the game has no
+  other hostile robot; the security robot is the colony's own) and
+  sentinels (sentry turrets). The set's guards are given
+  `ignored_factions` "wildlife,builders" and the keeper ignores every set's
+  faction, so they never fight one another (the vmtest watches all five for
+  400 ticks).
+- **The keeper's draft stats:** 40 HP, Str 14, Int 6, Dex 10, AC 14, 2d6
+  melee, initiative 12, vacuum and radiation resistant, faction `builders`,
+  `faction_humanoid` AI at hostility 10 (`data/blueprints/entities/builders.json`).
+  Its sprite is the owner's: `assets/entities/builders_32x48.png` (texture
+  `builders`, two 32 x 48 walk frames), added 2026-11-29.
+- **Which rival ships route by distance** (the open question): only two
+  doctrines fly ships, greyish and the colony's rival view (the human
+  expedition, also the observer's expedition); both now take `shipRoute`.
+  Hive eggs and the autonz signal are not ships and keep straight lines
+  (the plan's "autonz" in "any ship" has no ship to give it).
+- **The reveal and the flat gate fuel** landed in the steps 1-2 commit,
+  since they live in `SwitchGateOn` and `FuelCost`.
+- **A lit gate's summary** counts the other lit gates it reaches; the Star
+  Map rebuilds its list when the lit count changes while it is open (a gate
+  lit by a party working while the player watches the dashboard).
+- **vmtest:** `light_gate <n>`, the aliases `gate<n>` / `controls<n>`, the
+  state keys `campaign.gates`, `gate_count`, `gates_lit`,
+  `selected_location.gate_jump` / `travel_days`, `travel_button`,
+  `vault_guards`; the script is `gate_network.jsonl`. `galaxy.jsonl` now
+  counts every gate (43 / 85 / 157 points) and one more seen at the start on
+  small and medium.
+
+**The off-screen history.** With no gate lit it is identical to dev
+fcbf74f: the default and charted dumps byte for byte; the faction dumps
+(0..4 rivals, seeds 1-5, 100 days, and 1..4, seeds 1-6, 300 days, with
+detail) in every presence, population, day and tech. The only difference is
+the "row N" column, a site's place on the opening Destinations list: an
+extra gate within sight of the landfall is one more point on that list.
+Nothing in generation moves (`TestExtraGatesChangeNoHistory`: a galaxy with
+one gate and with its full count share every system's archetype, name,
+history, tier and quests). **Once two gates are lit it differs, by
+design:** a ship whose straight flight costs more than flying to a lit gate,
+crossing and flying on takes the gates, so its days in flight, its fuel and
+the sites in its range change, and with them where and when it lands, and
+everything that follows from that. Hive eggs and the autonz signal do not
+change. The history dump has no option to light gates; the measure is
+`TestRivalShipsUseLitGates` (every gate of three large galaxies lit: 22 of
+164 rival flights over 300 days went through the gates).
+
+**Watch:**
+
+- Zombies wander the vault's rooms rather than wait in theirs.
+- The vaults' frames in the vmtest are dark (unlit, unexplored), as in the
+  gate vmtest; the keeper is seen only by playing.
+- The tutorial: gates are all farther from the Wreck Site than the Training
+  Ground and outside its safe radius, and its travel lock refuses every gate
+  (`TestGatesClearOfTheTutorial`); the tutorial vmtest passes.
+- Remote command: a jump moves the ship between two level-less gates; a
+  staffed world stays loaded through it (`TestGateJumpInPlay`), and the
+  viewer stays where it was.
+- Ordinary travel costs are unchanged (Decision 10); the FTL plan can build
+  on `jump_fuel` and `jump_days` and on `Campaign.TravelDays`.

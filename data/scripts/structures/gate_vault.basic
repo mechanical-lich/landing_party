@@ -1,8 +1,9 @@
-# gate_vault — the vault holding the gate's controls (pregenerated galaxy,
-# plan step 4; campaign/gate.go). underground_dungeon's BSP dungeon, two or
-# three levels down a stair shaft, always guarded: a brute ("Vault Warden")
-# beside the dormant controls in the far room and three guards on the way,
-# every one set to defend the vault (hostility 10).
+# gate_vault — the vault holding a gate's controls (gate_network_plan.md;
+# campaign/gate.go). underground_dungeon's BSP dungeon, two or three levels
+# down a stair shaft, always guarded: the builders' keeper beside the
+# dormant controls in the far room, the gate's guardian set's heavy there
+# too and a guard in each room on the way, every one set to defend the
+# vault (hostility 10); and a datapad with the gate's fragment.
 # Repairing the controls (an ordinary repair order) switches the gate on.
 # Placed as a structure fixture on the controls world, so no lore budget can
 # drop it. Recommended footprint: 27x23.
@@ -377,21 +378,68 @@ function generate(x, y, w, h)
     next yy
     spawn_entity("gate_controls_dormant", ctl_x, ctl_y, dz)
 
+    # The guards (gate_network_plan.md, vaults): the builders' keeper by
+    # the controls in every vault, and the gate's own set (params from the
+    # world manager, gateVaultParams): its heavy in the far room, a guard in
+    # each room between. Without params, today's mutants. Every one defends
+    # the vault (hostility 10), and none fights the others.
+    heavy = get_param("heavy")
+    guard = get_param("guard")
+    heavy_name = get_param("heavy_name")
+    guard_name = get_param("guard_name")
+    keeper = get_param("keeper")
+    keeper_name = get_param("keeper_name")
+    guard_ignores = get_param("guard_ignores")
+    if heavy = "" then
+        heavy = "mutant_brute"
+        heavy_name = "Vault Warden"
+    endif
+    if guard = "" then
+        guard = "mutant_grunt"
+        guard_name = "Vault Guard"
+    endif
+    if keeper = "" then
+        keeper = heavy
+        keeper_name = heavy_name
+    endif
+
     boss_cx = rx[3] + rw[3] / 2
     boss_cy = ry[3] + rh[3] / 2
-    spawn_entity_named("mutant_brute", boss_cx, boss_cy, dz, "Vault Warden")
+    if keeper_name = "" then
+        spawn_entity(keeper, boss_cx, boss_cy, dz)
+    else
+        spawn_entity_named(keeper, boss_cx, boss_cy, dz, keeper_name)
+    endif
     set_ai_var(boss_cx, boss_cy, dz, "hostility", 10)
-    gx = rx[1] + rw[1] / 2
-    gy = ry[1] + rh[1] / 2
-    spawn_entity_named("mutant_grunt", gx, gy, dz, "Vault Guard")
-    set_ai_var(gx, gy, dz, "hostility", 10)
-    gx = rx[2] + rw[2] - 2
-    gy = ry[2] + rh[2] / 2
-    spawn_entity_named("mutant_grunt", gx, gy, dz, "Vault Guard")
-    set_ai_var(gx, gy, dz, "hostility", 10)
-    gx = rx[3] + 1
-    gy = ry[3] + rh[3] - 2
-    spawn_entity_named("mutant_grunt", gx, gy, dz, "Vault Guard")
-    set_ai_var(gx, gy, dz, "hostility", 10)
+
+    DIM gxs(3)
+    DIM gys(3)
+    gxs[0] = rx[3] + 1
+    gys[0] = ry[3] + rh[3] - 2
+    gxs[1] = rx[1] + rw[1] / 2
+    gys[1] = ry[1] + rh[1] / 2
+    gxs[2] = rx[2] + rw[2] / 2
+    gys[2] = ry[2] + rh[2] / 2
+    for k = 0 to 2
+        bp = guard
+        nm = guard_name
+        if k = 0 then
+            bp = heavy
+            nm = heavy_name
+        endif
+        if nm = "" then
+            spawn_entity(bp, gxs[k], gys[k], dz)
+        else
+            spawn_entity_named(bp, gxs[k], gys[k], dz, nm)
+        endif
+        set_ai_var(gxs[k], gys[k], dz, "hostility", 10)
+        if guard_ignores <> "" then
+            set_ai_var(gxs[k], gys[k], dz, "ignored_factions", guard_ignores)
+        endif
+    next k
     spawn_entity("storage_locker", rx[2] + 1, ry[2] + 1, dz)
+
+    # The gate's fragment of the builders (param "clue"): a datapad by the
+    # controls.
+    spawn_lore_datapad(rx[3] + 1, ry[3] + 1, dz)
 endfunction

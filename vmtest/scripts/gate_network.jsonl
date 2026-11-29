@@ -1,0 +1,155 @@
+{"name":"gate_network","seed":779,"config":{"rivalsByCount":true}}
+# The gate network (docs/brainstorm/gate_network_plan.md). New Expedition
+# seed 3, a medium galaxy (five gates), no rivals, tutorial off. The ship
+# goes to the first gate (debug travel: no fuel spent), which is lit by
+# debug command: the other four gates show on the Star Map (seen, not
+# identified). A second gate is lit; with it selected the Star Map offers a
+# Gate Jump for 10 fuel and no days, and the ship jumps: 10 fuel spent, the
+# day unchanged, holding by the far gate. From there the far gate's controls
+# world is ordinary travel. Last, the ship goes to that world, one colonist
+# lands, and the view goes down the vault: the builders' keeper and the
+# vault's guardian set stand guard together for 400 ticks without fighting
+# each other (four guards alive); then the same in the other four vaults,
+# so every guardian set is seen beside the keeper.
+# Frames: the reveal, the jump offered (gold line), the ship beside the far
+# gate, each vault and its guards.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"Gate Network"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"3"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:factions_minus"}
+{"op":"assert","path":"title_fields.factions","eq":0}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":240}
+# Colonist lives: a human run opens aboard with everyone asleep; the first six pods hold the ship's crew.
+{"op":"debug","cmd":"wake 6"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"assert","path":"campaign.gate_count","eq":5}
+{"op":"assert","path":"campaign.gates_lit","eq":0}
+{"op":"assert","path":"campaign.gates.1.seen","eq":false}
+{"op":"debug","cmd":"travel gate1"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"campaign.location_id","eq":"gate"}
+{"op":"debug","cmd":"light_gate 1"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"campaign.gates_lit","eq":1}
+{"op":"assert","path":"campaign.gates.0.on","eq":true}
+{"op":"assert","path":"campaign.gates.0.on_by","eq":"player"}
+# The reveal: every other gate seen, none identified.
+{"op":"assert","path":"campaign.gates.1.seen","eq":true}
+{"op":"assert","path":"campaign.gates.4.seen","eq":true}
+{"op":"assert","path":"campaign.gates.1.identified","eq":false}
+{"op":"click","target":"row:locList:gate"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"reveal"}
+# One lit gate reaches nothing: a dark gate is ordinary travel.
+{"op":"click","target":"row:locList:gate2"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"selected_location.gate_jump","eq":false}
+{"op":"debug","cmd":"light_gate 2"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"campaign.gates_lit","eq":2}
+{"op":"assert","path":"campaign.gates.1.identified","eq":true}
+{"op":"debug","cmd":"fuel 100"}
+{"op":"click","target":"row:locList:gate"}
+{"op":"wait","ticks":2}
+{"op":"click","target":"row:locList:gate2"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"selected_location.id","eq":"gate_2"}
+{"op":"assert","path":"selected_location.gate_jump","eq":true}
+{"op":"assert","path":"selected_location.fuel_cost","eq":10}
+{"op":"assert","path":"selected_location.travel_days","eq":0}
+{"op":"assert","path":"travel_button","eq":"Gate Jump"}
+{"op":"screenshot","name":"jump_offered"}
+{"op":"save_as","name":"before_jump"}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"campaign.location_id","eq":"gate_2"}
+{"op":"assert","path":"campaign.day","eq_saved":"before_jump"}
+{"op":"assert","path":"fuel","ne_saved":"before_jump"}
+{"op":"click","target":"row:locList:gate2"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"beside_far_gate"}
+# 200 start fuel + 100 debug fuel - 10 for the jump.
+{"op":"assert","path":"fuel","eq":290}
+# The far gate's controls world is ordinary travel.
+{"op":"click","target":"row:locList:controls2"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"selected_location.gate_jump","eq":false}
+{"op":"assert","path":"selected_location.travel_days","gte":1}
+{"op":"debug","cmd":"travel controls2"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"campaign.in_orbit","eq":true}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"click","target":"dash:returnSiteBtn"}
+{"op":"wait_until","path":"state","eq":"site","max_ticks":120}
+{"op":"debug","cmd":"gate"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"vault_guards","eq":4}
+{"op":"wait","ticks":400}
+{"op":"assert","path":"vault_guards","eq":4}
+{"op":"screenshot","name":"vault_guards"}
+# Every other vault (five gates, five guardian sets): the keeper and its set
+# stand together for 400 ticks.
+{"op":"key","key":"O"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"debug","cmd":"travel controls1"}
+{"op":"wait","ticks":5}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"click","target":"dash:returnSiteBtn"}
+{"op":"wait_until","path":"state","eq":"site","max_ticks":120}
+{"op":"debug","cmd":"gate"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"vault_guards","eq":4}
+{"op":"wait","ticks":400}
+{"op":"assert","path":"vault_guards","eq":4}
+{"op":"screenshot","name":"vault_guards_1"}
+{"op":"key","key":"O"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"debug","cmd":"travel controls3"}
+{"op":"wait","ticks":5}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"click","target":"dash:returnSiteBtn"}
+{"op":"wait_until","path":"state","eq":"site","max_ticks":120}
+{"op":"debug","cmd":"gate"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"vault_guards","eq":4}
+{"op":"wait","ticks":400}
+{"op":"assert","path":"vault_guards","eq":4}
+{"op":"screenshot","name":"vault_guards_3"}
+{"op":"key","key":"O"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"debug","cmd":"travel controls4"}
+{"op":"wait","ticks":5}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"click","target":"dash:returnSiteBtn"}
+{"op":"wait_until","path":"state","eq":"site","max_ticks":120}
+{"op":"debug","cmd":"gate"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"vault_guards","eq":4}
+{"op":"wait","ticks":400}
+{"op":"assert","path":"vault_guards","eq":4}
+{"op":"screenshot","name":"vault_guards_4"}
+{"op":"key","key":"O"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"debug","cmd":"travel controls5"}
+{"op":"wait","ticks":5}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"click","target":"dash:returnSiteBtn"}
+{"op":"wait_until","path":"state","eq":"site","max_ticks":120}
+{"op":"debug","cmd":"gate"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"vault_guards","eq":4}
+{"op":"wait","ticks":400}
+{"op":"assert","path":"vault_guards","eq":4}
+{"op":"screenshot","name":"vault_guards_5"}
+{"op":"assert","path":"campaign.lost","eq":false}

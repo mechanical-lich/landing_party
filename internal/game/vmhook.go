@@ -114,8 +114,10 @@ func vmState(cur state.StateInterface) map[string]any {
 			if loc := p.selectedLocation(); loc != nil {
 				out["selected_location"] = map[string]any{"id": loc.ID, "name": loc.Name, "fuel_cost": s.campaign.FuelCost(loc.ID),
 					"summary": loc.Summary, "history_summary": vmHistorySummary(s.campaign, loc), "tier": s.campaign.LocationTier(loc),
-					"known_factions": len(loc.KnownPresences())}
+					"known_factions": len(loc.KnownPresences()), "gate_jump": s.campaign.GateJump(loc.ID),
+					"travel_days": s.campaign.TravelDays(loc.ID)}
 			}
+			out["travel_button"] = p.travelBtn.Text
 		}
 		out["paused"] = s.wm.ClockStopped()
 	case *MainState:
@@ -155,6 +157,9 @@ func vmState(cur state.StateInterface) map[string]any {
 				}
 			}
 			out["in_view"] = inView
+			if n, ok := vmVaultGuards(s); ok {
+				out["vault_guards"] = n
+			}
 		}
 		if st := s.MainSettlement; st != nil {
 			out["settlement"] = map[string]any{"name": st.Name, "x": st.CenterX, "y": st.CenterY, "z": st.CenterZ}
@@ -293,9 +298,22 @@ func vmWorldState(out map[string]any, wm *WorldManager) {
 	camp["start_id"] = c.StartID
 	if g := c.Galaxy; g != nil {
 		camp["galaxy_size"], camp["galaxy_shape"] = g.Size, g.Shape
-		camp["gate_identified"] = c.GateLocation() != nil && c.GateLocation().Identified
-		camp["gate_on"], camp["gate_on_by"] = g.GateOn, g.GateOnBy
-		camp["controls_id"] = g.ControlsID
+		// The first gate keeps the single-gate keys; "gates" lists them all.
+		var gates []map[string]any
+		for i, gt := range c.Gates() {
+			gl := c.GateLocationOf(gt)
+			if i == 0 {
+				camp["gate_identified"] = gl != nil && gl.Identified
+				camp["gate_on"], camp["gate_on_by"] = gt.On, gt.OnBy
+				camp["controls_id"] = gt.ControlsID
+			}
+			gates = append(gates, map[string]any{
+				"id": gt.ID, "controls_id": gt.ControlsID, "on": gt.On, "on_by": gt.OnBy,
+				"seen": c.IsSeen(gl), "identified": gl != nil && gl.Identified, "guardians": gt.Guardians,
+			})
+		}
+		camp["gates"] = gates
+		camp["gate_count"], camp["gates_lit"] = len(c.Gates()), len(c.LitGates())
 	}
 	if loc != nil {
 		camp["location_identified"] = loc.Identified
@@ -802,11 +820,7 @@ func vmDashRow(d *DashboardState, rest string) (guest.Rect, bool) {
 			if key == "start" && d.campaign.Locations["start"] == nil {
 				key = d.campaign.StartID
 			}
-			if key == "controls" {
-				if ctl := d.campaign.ControlsLocation(); ctl != nil {
-					key = ctl.ID
-				}
-			}
+			key = vmGateAlias(d.campaign, key)
 			if n, ok := strings.CutPrefix(key, "unidentified:"); ok {
 				i, err := strconv.Atoi(n)
 				for _, lid := range p.locIDs {
@@ -1074,10 +1088,8 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 			switch f[i] {
 			case "start":
 				f[i] = wm.Campaign.StartID
-			case "controls":
-				if ctl := wm.Campaign.ControlsLocation(); ctl != nil {
-					f[i] = ctl.ID
-				}
+			default:
+				f[i] = vmGateAlias(wm.Campaign, f[i])
 			}
 		}
 		rest = strings.Join(f, " ")
@@ -1795,8 +1807,24 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 		}
 		wm.addToShipHold("fuel", n)
 		return fmt.Sprintf("fuel +%d", n), nil
+	case "light_gate":
+		// "light_gate <n>": light gate n (1-based, as listed in
+		// campaign.gates) by the player, as its controls' repair would.
+		wm := vmWorld(cur)
+		n, err := strconv.Atoi(rest)
+		if wm == nil || err != nil || n < 1 || n > len(wm.Campaign.Gates()) {
+			return "", fmt.Errorf("usage: light_gate <n> (1..gate count; needs a campaign)")
+		}
+		g := wm.Campaign.Gates()[n-1]
+		revealed, ok := wm.Campaign.SwitchGateOn(g, campaign.GateByPlayer)
+		if d, isDash := cur.(*DashboardState); isDash {
+			if p := d.starMapPanel(); p != nil {
+				p.refreshLocations()
+			}
+		}
+		return fmt.Sprintf("gate %s lit %v, %d revealed", g.ID, ok, revealed), nil
 	case "gate":
-		// "gate": on the controls world's level, frame the gate's controls
+		// "gate": on a controls world's level, frame the gate's controls
 		// (dark or lit), down in their vault.
 		s, ok := cur.(*MainState)
 		if !ok || s.level == nil {
@@ -2290,4 +2318,68 @@ func vmPrints(s *MainState) map[string]any {
 		return nil
 	}
 	return out
+}
+
+// vmGateAlias maps a script's gate names to the galaxy's ids: "controls" is
+// the first gate's controls world, "controls<n>" gate n's, and "gate<n>"
+// gate n itself (1-based, as listed in campaign.gates). Anything else is
+// returned as it is.
+func vmGateAlias(c *campaign.Campaign, key string) string {
+	gs := c.Gates()
+	if key == "controls" && len(gs) > 0 {
+		return gs[0].ControlsID
+	}
+	for _, pre := range []string{"controls", "gate"} {
+		if n, err := strconv.Atoi(strings.TrimPrefix(key, pre)); err == nil && strings.HasPrefix(key, pre) && n >= 1 && n <= len(gs) {
+			if pre == "gate" {
+				return gs[n-1].ID
+			}
+			return gs[n-1].ControlsID
+		}
+	}
+	return key
+}
+
+// vmVaultGuards counts the living guards of the gate vault on s's level
+// (the keeper and the gate's guardian set, anywhere on the controls'
+// floor: zombies wander the vault's rooms); ok is false on a level with no
+// gate controls.
+func vmVaultGuards(s *MainState) (int, bool) {
+	if s.wm == nil || s.wm.Campaign == nil || s.level == nil {
+		return 0, false
+	}
+	g := s.wm.Campaign.GateByControls(s.locationID)
+	if g == nil {
+		return 0, false
+	}
+	var ctl *ecs.Entity
+	for _, list := range [][]*ecs.Entity{s.level.Entities, s.level.StaticEntities} {
+		for _, e := range list {
+			if e != nil && (e.Blueprint == campaign.GateControlsDormant || e.Blueprint == "gate_controls") {
+				ctl = e
+			}
+		}
+	}
+	if ctl == nil {
+		return 0, false
+	}
+	cp, ok := entityPos(ctl)
+	if !ok {
+		return 0, false
+	}
+	want := map[string]bool{campaign.GateCfg().Keeper: true}
+	if set := campaign.GuardianSetByID(g.Guardians); set != nil {
+		want[set.Heavy], want[set.Guard] = true, true
+	}
+	n := 0
+	for _, e := range s.level.Entities {
+		pc, ok := entityPos(e)
+		if !ok || !want[e.Blueprint] || e.HasComponent(rlcomponents.Dead) || !e.HasComponent(rlcomponents.Health) {
+			continue
+		}
+		if pc.GetZ() == cp.GetZ() {
+			n++
+		}
+	}
+	return n, true
 }

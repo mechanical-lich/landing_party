@@ -192,6 +192,15 @@ type Fleet struct {
 	// BoardedAt is the encounter location of a boarding in progress: the
 	// ship is held where it was met until the fight is over (phase D).
 	BoardedAt string `json:"boarded_at,omitempty"`
+	// ViaA and ViaB are the lit gates a ship's flight passes through (gate
+	// network, shipRoute): it flies to ViaA, crosses to ViaB at once, and
+	// flies on to its target. Empty for a straight flight.
+	ViaA string  `json:"via_a,omitempty"`
+	ViaB string  `json:"via_b,omitempty"`
+	AX   float64 `json:"ax,omitempty"`
+	AY   float64 `json:"ay,omitempty"`
+	BX   float64 `json:"bx,omitempty"`
+	BY   float64 `json:"by,omitempty"`
 	// LastMove is why a table-flown ship last lifted off: "table" (a site in
 	// reach scoring better than staying), "pack_up" (its colony failing),
 	// "stay" (its stay_days over, to the table's best site) or "fallback"
@@ -205,7 +214,9 @@ const FleetProjectile = "projectile"
 
 // Pos is where f is at star time t (days, fractional): along the line from
 // its origin to its target by the share of its flight elapsed, held at the
-// target while it waits in orbit.
+// target while it waits in orbit. A flight through the gates (ViaA) goes
+// along its two legs, origin to the first gate and the far gate to the
+// target, the crossing between them taking no time.
 func (f *Fleet) Pos(t float64) (x, y float64) {
 	span := float64(f.ArriveDay - f.LaunchDay)
 	k := 1.0
@@ -213,7 +224,39 @@ func (f *Fleet) Pos(t float64) (x, y float64) {
 		k = (t - float64(f.LaunchDay)) / span
 	}
 	k = math.Max(0, math.Min(1, k))
+	if f.ViaA != "" {
+		d1 := math.Hypot(f.AX-f.FromX, f.AY-f.FromY)
+		d2 := math.Hypot(f.ToX-f.BX, f.ToY-f.BY)
+		if d1+d2 <= 0 {
+			return f.ToX, f.ToY
+		}
+		s := k * (d1 + d2)
+		if s < d1 {
+			return f.FromX + (f.AX-f.FromX)*s/d1, f.FromY + (f.AY-f.FromY)*s/d1
+		}
+		if d2 <= 0 {
+			return f.ToX, f.ToY
+		}
+		s = (s - d1) / d2
+		return f.BX + (f.ToX-f.BX)*s, f.BY + (f.ToY-f.BY)*s
+	}
 	return f.FromX + (f.ToX-f.FromX)*k, f.FromY + (f.ToY-f.FromY)*k
+}
+
+// OnFirstLeg reports whether f, flying through the gates, has not reached
+// its first gate (ViaA) at star time t.
+func (f *Fleet) OnFirstLeg(t float64) bool {
+	if f.ViaA == "" {
+		return false
+	}
+	x, y := f.Pos(t)
+	d1 := math.Hypot(f.AX-f.FromX, f.AY-f.FromY)
+	return math.Hypot(x-f.FromX, y-f.FromY) < d1-1e-9
+}
+
+// clearVia makes f's flight a straight one.
+func (f *Fleet) clearVia() {
+	f.ViaA, f.ViaB, f.AX, f.AY, f.BX, f.BY = "", "", 0, 0, 0, 0
 }
 
 // StarTime is the star date with the day's elapsed ticks as a fraction.

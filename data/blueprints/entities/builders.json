@@ -1,0 +1,57 @@
+{
+    "vault_keeper": {
+        "AIMemory": {},
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": true,
+            "Resource": "builders",
+            "SpriteX": 0,
+            "SpriteY": 0,
+            "SpriteWidth": 32,
+            "SpriteHeight": 48
+        },
+        "Description": {
+            "Name": "Keeper",
+            "Faction": "builders",
+            "Species": "builders",
+            "Classification": "keeper",
+            "LongDescription": "DRAFT. A machine older than anything else in the vault, standing by the gate's controls. Nobody can say who built it."
+        },
+        "ScriptedAI": {
+            "script": "data/scripts/ai/faction_humanoid.basic",
+            "vars": {
+                "ignored_factions": "wildlife,mutant,undead,hive,autonz,sentry"
+            }
+        },
+        "Hearing": {
+            "sensitivity": 1.0
+        },
+        "Emote": {},
+        "Health": {
+            "MaxHealth": 40
+        },
+        "Skills": {
+            "Skills": [
+                "vacuum_resist",
+                "radiation_resist"
+            ]
+        },
+        "Initiative": {
+            "DefaultValue": 12,
+            "Ticks": 1
+        },
+        "Solid": {},
+        "Stats": {
+            "Str": 14,
+            "Int": 6,
+            "Dex": 10,
+            "AC": 14,
+            "BasicAttackDice": "2d6"
+        },
+        "Sound": {
+            "Material": "metal"
+        }
+    }
+}

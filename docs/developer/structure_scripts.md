@@ -150,7 +150,7 @@ Every structure script reads `occupants`. `"none"` builds the structure empty: n
 | `circle_tower`, `circle_ruined_tower` | "Tower Guard" grunts on the floors + mutant brute on top |
 | `underground_bunker` | mutant brute + 2 "Bunker Sentry" grunts at the bottom |
 | `underground_dungeon` | mutant brute + 3 "Dungeon Guard" grunts (a passage always joins the stair to the brute's room; the shaft pairs every stairs_down with a stairs_up below it) |
-| `gate_vault` | the gate's dormant controls in the far room, a brute "Vault Warden" beside them and 3 "Vault Guard" grunts, all at hostility 10 (`set_ai_var`) |
+| `gate_vault` | a gate's dormant controls in the far room; the builders' keeper (`keeper`, `keeper_name`) by them, the gate's guardian set's heavy (`heavy`, `heavy_name`) in that room and a guard (`guard`, `guard_name`) in each room between, all at hostility 10, the set given `guard_ignores` as its `ignored_factions` (`set_ai_var`); a datapad holding `clue` (`spawn_lore_datapad`). Params from `gateVaultParams`; without them, today's mutants |
 | `underground_hideout` | mutant brute + 4 "Hideout Guard" grunts |
 | `crashed_ufo` | four greys and a named Commander (quest target) |
 

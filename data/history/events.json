@@ -4403,12 +4403,13 @@
     },
     {
       "id": "gate_switched_on",
-      "_text": "DRAFT: the gate's controls switched on (pregenerated_galaxy_plan.md, the gate). {who} is whoever did it. A lit gate does nothing yet (simulation_direction.md step 1).",
+      "_text": "DRAFT: a gate's controls switched on (gate_network_plan.md). {who} is whoever did it, {gate} the gate's name.",
       "live": true,
       "fills": [
-        "who"
+        "who",
+        "gate"
       ],
-      "text": "{date}: {who} switched on the gate's controls on {site}. The gate is lit."
+      "text": "{date}: {who} switched on the controls of {gate} on {site}. {gate} is lit."
     },
     {
       "id": "faction_found_gate",

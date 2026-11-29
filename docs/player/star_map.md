@@ -115,7 +115,7 @@ Once you research a **Ship Scanner**, the **Scan** button works. A scan
 **identifies every system within the scanner's range** of the ship, and shows
 who holds the worlds there. There is no chance roll: it costs fuel and always
 tells you everything in range. Hover over Scan to see its range drawn round
-the ship. A scan that covers the gate names it as the gate.
+the ship. A scan that covers a gate names it as a gate.
 
 Research improves it two ways:
 
@@ -285,24 +285,48 @@ There is no fixed ending and no win: the run goes on as long as your people
 do, and ends only when they are gone. **Every jump has a chance to turn up fresh contracts** on
 systems already there, so keeping on the move keeps work flowing.
 
-### The gate
+### The gates
 
-Somewhere deep in the galaxy is **the gate**, a ring of old machinery. It is
-dark. A scan that covers it, a star chart or arriving beside it identifies it, and
-with it the world beside it that holds its **controls**: the Star Map names
-both.
+Spread across the galaxy are **gates**: rings of old machinery, each with
+its own name. A **Small** galaxy has 3, a **Medium** 5 and a **Large** 7.
+None is near where anyone arrives. Every gate starts dark. A scan that
+covers one, a star chart or arriving beside it identifies it, and with it
+the world beside it that holds its **controls**: the Star Map names both.
 
-1. Land on the controls world. Its controls are in a **vault** some way
+**Lighting a gate:**
+
+1. Land on its controls world. The controls are in a **vault** some way
    from the landing: a stair shaft two or three levels down to a buried
-   dungeon, guarded. Expect a fight.
+   dungeon, guarded. Expect a fight. Each vault is guarded differently
+   (mutants, zombies, wild hive, robots or sentry turrets), and in every
+   one a **Keeper**, a machine nobody can place, stands by the controls.
+   Each vault also holds a datapad.
 2. In the vault's far room, click the dark **Gate Controls** to order them
    repaired, as you would any broken machine. Your people work them and the
    gate lights, for good and for everyone.
 
-For now a lit gate does nothing: it leads nowhere the ship can follow yet.
-Lighting it is recorded in Legends, and the vault's guards and what they
-keep are still there to fight for. Human expeditions and the other factions
-pay the gate no attention.
+**The first gate shows you the rest.** The moment any gate lights, every
+other gate appears on the Star Map as a dim point (seen, not identified),
+so you know where to go next.
+
+**Jumping through the gates.** Once two or more gates are lit:
+
+- Fly the ship to a lit gate as you would anywhere else.
+- Select another lit gate. The **Travel** button reads **Gate Jump**, and
+  the info line shows the cost: **10 fuel and no days**, however far away
+  it is.
+- Press Gate Jump. The ship arrives beside the far gate. From there,
+  travel on as usual.
+
+The Star Map joins every two lit gates with a **solid gold line**, so the
+network reads at a glance. The ship must be at a lit gate to jump: the Star
+Map never plans a route through the gates for you, and travel anywhere else
+costs what it always did.
+
+**Other ships use the gates too.** Human expeditions and grey ships fly
+through lit gates whenever that is cheaper than flying straight, so a gate
+you light near home is also a way in for a rival from across the galaxy.
+Nobody but you lights a gate, and nobody can switch one off.
 
 Lose condition: a **total wipe** — no colonists left anywhere (none planetside,
 none in the ship roster, none on any established system, and no sleeper left

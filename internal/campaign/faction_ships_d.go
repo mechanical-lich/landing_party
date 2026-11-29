@@ -223,6 +223,7 @@ func (c *Campaign) LandShip(f *Fleet, day history.StarDate) *Location {
 	d := LoadFactionData().Doctrine(f.Presence.Doctrine)
 	f.LandedID, f.LandedDay = loc.ID, day
 	f.FromID, f.FromX, f.FromY = loc.ID, loc.X, loc.Y
+	f.clearVia()
 	if f.IsExpedition() {
 		// The expedition is the player's eyes in an observer run: its
 		// landing visits the site and shows what holds it.
@@ -301,7 +302,7 @@ func (c *Campaign) fleetView(d *Doctrine, f *Fleet, day history.StarDate, isLoad
 			pres++ // the player's colony
 		}
 		return ExpeditionSite{ID: loc.ID, Tier: c.LocationTier(loc), Tags: loc.CapacityTags(), Visited: visited,
-			Presences: pres, Cost: int(math.Round(math.Hypot(loc.X-from.X, loc.Y-from.Y)))}
+			Presences: pres, Cost: c.shipRoute(from.X, from.Y, loc).Fuel}
 	}
 	here := site(from)
 	here.Cost = 0
@@ -409,7 +410,8 @@ func (c *Campaign) DepartShip(f *Fleet, day history.StarDate, loaded func(string
 		if to == nil || isLoaded(to.ID) {
 			return nil
 		}
-		cost := int(math.Round(math.Hypot(to.X-c.Locations[f.LandedID].X, to.Y-c.Locations[f.LandedID].Y)))
+		from := c.Locations[f.LandedID]
+		cost := c.shipRoute(from.X, from.Y, to).Fuel
 		fuel := fleetFuel(d, f)
 		if cost > fuel-max(t.FuelReserve, 0) {
 			return nil
@@ -518,6 +520,7 @@ func (c *Campaign) DestroyMothership(faction string, loc *Location) map[string]i
 			days := max(int(math.Ceil(math.Hypot(to.X-x, to.Y-y)/speed)), 1)
 			f.FromID, f.FromX, f.FromY = "", x, y
 			f.ToID, f.ToX, f.ToY = to.ID, to.X, to.Y
+			f.clearVia() // scattered from open space: straight to the nearest site
 			f.LaunchDay, f.ArriveDay = day, day+history.StarDate(days)
 		}
 	}

@@ -226,7 +226,8 @@ Each rival arrives from outside the galaxy at its own point on the rim, never yo
 also starts with a mothership in orbit of the world its first ship landed on.
 
 A **human expedition** explores: its ship moves from world to world by what
-each offers, and pays the gate no attention. See
+each offers, and flies through any lit gates when that is the cheaper way
+(it never lights one). See
 [Human Expeditions](rival_colonies.md).
 
 ---

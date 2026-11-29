@@ -277,6 +277,7 @@ func (c *Campaign) dock(d *Doctrine, f *Fleet, day history.StarDate, isLoaded fu
 	f.LandedID = ""
 	f.FromID, f.FromX, f.FromY = from.ID, from.X, from.Y
 	f.ToID, f.ToX, f.ToY = from.ID, from.X, from.Y
+	f.clearVia()
 	f.Returning = true
 	f.ArriveDay = day + 1
 }
@@ -389,7 +390,7 @@ func (c *Campaign) shipCandidates(d *Doctrine, f *Fleet, isLoaded func(string) b
 		if loc.ID == from.ID || isLoaded(loc.ID) || len(loc.Factions) > 0 || !c.fleetSiteOK(f, loc) {
 			continue
 		}
-		if rng2 > 0 && math.Hypot(loc.X-from.X, loc.Y-from.Y) > rng2 {
+		if rng2 > 0 && c.shipRoute(from.X, from.Y, loc).Dist > rng2 {
 			continue
 		}
 		busy := false
@@ -455,20 +456,75 @@ func (loc *Location) addRuin(r FactionRuin) {
 
 // setOut puts f in flight from from to to, leaving day: a lift-off's travel,
 // or a ship leaving the mothership's orbit (docked or just built), which
-// landed nowhere and leaves nothing behind.
+// landed nowhere and leaves nothing behind. It flies shipRoute's way:
+// straight, or through two lit gates when that is cheaper.
 func (c *Campaign) setOut(d *Doctrine, f *Fleet, from, to *Location, day history.StarDate) {
 	speed := 1.0
 	if d.Mobility.ShipSpeed > 0 {
 		speed = d.Mobility.ShipSpeed
 	}
-	days := int(math.Ceil(math.Hypot(to.X-from.X, to.Y-from.Y) / speed))
+	r := c.shipRoute(from.X, from.Y, to)
+	days := int(math.Ceil(r.Dist/speed)) + r.Days
 	if days < 1 {
 		days = 1
 	}
 	f.LandedID = ""
 	f.FromID, f.FromX, f.FromY = from.ID, from.X, from.Y
 	f.ToID, f.ToX, f.ToY = to.ID, to.X, to.Y
+	f.clearVia()
+	if r.A != nil {
+		f.ViaA, f.AX, f.AY = r.A.ID, r.A.X, r.A.Y
+		f.ViaB, f.BX, f.BY = r.B.ID, r.B.X, r.B.Y
+	}
 	f.LaunchDay, f.ArriveDay = day, day+history.StarDate(days)
+}
+
+// ShipRoute is how a ship flies to a site: Dist of flight, Fuel spent, and
+// Days added by the gates' crossing; A and B the lit gates it passes
+// through, nil for a straight flight.
+type ShipRoute struct {
+	Dist float64
+	Fuel int
+	Days int
+	A, B *Location
+}
+
+// ShipFlight is shipRoute for the Star Map (the observer's expedition line).
+func (c *Campaign) ShipFlight(x, y float64, to *Location) ShipRoute { return c.shipRoute(x, y, to) }
+
+// shipRoute is the cheaper of the straight flight from (x, y) to to and a
+// flight through the gates: to a lit gate A, across to another lit gate B
+// for the gates' jump_fuel and jump_days, and on to to. Its fuel is the
+// rounded flight plus the jump. With fewer than two lit gates it is always
+// the straight flight, exactly as before the network (gate_network_plan.md:
+// with no gates lit the off-screen simulation is unchanged). Any ship may
+// use the gates (rule 5); only ships call this: hive eggs and the autonz
+// signal are not ships and keep the straight line.
+func (c *Campaign) shipRoute(x, y float64, to *Location) ShipRoute {
+	direct := math.Hypot(to.X-x, to.Y-y)
+	best := ShipRoute{Dist: direct, Fuel: int(math.Round(direct))}
+	lit := c.LitGates()
+	if len(lit) < 2 {
+		return best
+	}
+	jf, jd := gateJumpFuel(), max(GateCfg().JumpDays, 0)
+	for _, ga := range lit {
+		a := c.GateLocationOf(ga)
+		if a == nil {
+			continue
+		}
+		for _, gb := range lit {
+			b := c.GateLocationOf(gb)
+			if gb == ga || b == nil {
+				continue
+			}
+			d := math.Hypot(a.X-x, a.Y-y) + math.Hypot(to.X-b.X, to.Y-b.Y)
+			if fuel := int(math.Round(d)) + jf; fuel < best.Fuel {
+				best = ShipRoute{Dist: d, Fuel: fuel, Days: jd, A: a, B: b}
+			}
+		}
+	}
+	return best
 }
 
 func hasStr(list []string, k string) bool {

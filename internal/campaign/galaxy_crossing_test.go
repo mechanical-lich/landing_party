@@ -101,7 +101,7 @@ func TestPlayerRouteToTheGate(t *testing.T) {
 			if l.ID == c.StartID {
 				start = i
 			}
-			if l.ID == c.Galaxy.ControlsID {
+			if l.ID == c.Galaxy.Gates[0].ControlsID {
 				goal = i
 			}
 		}
@@ -130,7 +130,7 @@ func TestPlayerRouteToTheGate(t *testing.T) {
 				}
 			}
 		}
-		gate, ctl := c.GateLocation(), c.ControlsLocation()
+		gate, ctl := firstGate(c)
 		gh := math.Hypot(gate.X-ctl.X, gate.Y-ctl.Y)
 		first := float64(c.FuelCost(c.StartID))
 		fuel := first + dist[goal] + gh

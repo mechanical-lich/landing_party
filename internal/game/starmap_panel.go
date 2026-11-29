@@ -55,6 +55,11 @@ type starMapPanel struct {
 	planList *minui.ListBox
 	shipEnts []*ecs.Entity
 	planEnts []*ecs.Entity
+	// listLit is how many gates were lit when the list was last built: a
+	// gate lit while the Star Map is open (its controls repaired on a
+	// staffed world) rebuilds it, so the gates it revealed are listed and
+	// the jumps priced.
+	listLit int
 
 	locateBtn *minui.Button
 	travelBtn *minui.Button
@@ -259,6 +264,7 @@ func (p *starMapPanel) refreshLocations() {
 	// per frame in Update — it only changes on research or a config edit.
 	p.scanLevel = p.campaign.ScannerLevel()
 	p.scanCost = p.campaign.ScanFuelCost()
+	p.listLit = len(p.campaign.LitGates())
 }
 
 func (p *starMapPanel) refreshCrew() {
@@ -335,11 +341,11 @@ const locateZoomFactor = 7.0
 // kindLabel is a location's kind as the Star Map lists it.
 func kindLabel(loc *campaign.Location) string {
 	if loc.Kind == campaign.GateKind {
-		return "the gate" // DRAFT
+		return "a gate" // DRAFT
 	}
 	for _, f := range loc.Fixtures {
 		if f.Kind == campaign.GateControlsKind {
-			return loc.Kind + ", the gate's controls" // DRAFT
+			return loc.Kind + ", a gate's controls" // DRAFT
 		}
 	}
 	return loc.Kind
@@ -409,6 +415,8 @@ func (p *starMapPanel) refreshTravelLock() {
 		}
 	} else if sel := p.selectedLocation(); sel != nil && !sel.Identified {
 		p.travelBtn.Text = "Jump Blind" // DRAFT
+	} else if sel != nil && p.campaign.GateJump(sel.ID) {
+		p.travelBtn.Text = "Gate Jump" // DRAFT
 	} else {
 		p.travelBtn.Text = "Travel Here"
 	}
@@ -486,14 +494,21 @@ func (p *starMapPanel) travel() {
 		p.status = "Already in orbit here. Beam crew, then use To Site."
 		return
 	}
+	jumped, cost := p.campaign.GateJump(loc.ID), p.campaign.FuelCost(loc.ID)
 	if err := p.wm.TravelPaying(loc.ID); err != nil {
 		p.status = "Travel failed: " + err.Error()
 		return
 	}
-	if loc.Kind == campaign.GateKind && p.campaign.GateIsOn() {
-		p.status = "Holding by the lit gate. It leads nowhere the ship can follow yet." // DRAFT
-	} else if loc.Kind == campaign.GateKind {
-		p.status = "Holding by the gate. It is dark: its controls are on " + p.campaign.ControlsLocation().Name + "." // DRAFT
+	if g := p.campaign.GateAt(loc.ID); g != nil && jumped {
+		p.status = fmt.Sprintf("Through the gates: holding by %s. (−%d fuel, no days)", loc.Name, cost) // DRAFT
+	} else if g != nil && g.On {
+		p.status = "Holding by " + loc.Name + ", lit. Select another lit gate to jump to it." // DRAFT
+	} else if g != nil {
+		ctl := "a world beside it"
+		if l := p.campaign.ControlsOf(g); l != nil {
+			ctl = l.Name
+		}
+		p.status = "Holding by " + loc.Name + ". It is dark: its controls are on " + ctl + "." // DRAFT
 	} else {
 		p.status = fmt.Sprintf("In orbit over %s. Beam crew down, then use To Site.", loc.Name)
 	}
@@ -533,7 +548,7 @@ func (p *starMapPanel) scan() {
 		}
 		for _, l := range found {
 			if l.Kind == campaign.GateKind {
-				line1 += "  One of them is the gate." // DRAFT
+				line1 += "  One of them is a gate." // DRAFT
 			}
 		}
 		p.showScanResult(line1, fmt.Sprintf("Nearest: %s, %d fuel away.   (−%d fuel)", found[0].Name, p.campaign.FuelCost(found[0].ID), cost)) // DRAFT
@@ -630,6 +645,9 @@ func (p *starMapPanel) Update() {
 	if p.scanOpen {
 		p.scanModal.Update()
 		return
+	}
+	if len(p.campaign.LitGates()) != p.listLit {
+		p.refreshLocations()
 	}
 	p.handleCanvasInput()
 	p.locList.Update()
@@ -858,11 +876,16 @@ func (p *starMapPanel) Draw(screen *ebiten.Image) {
 
 	p.drawBackdrop(canvas)
 
+	// The gate network: a solid gold line between every two lit gates, so
+	// the roads through the gates read at a glance.
+	p.drawGateNetwork(canvas)
+
 	// Trade routes: a dotted line between each pair of sites the ship has
-	// jumped between, darkening the more that route is travelled.
+	// jumped between, darkening the more that route is travelled (a jump
+	// between lit gates is the network's line instead).
 	for _, route := range p.campaign.TravelRoutes() {
 		a, b := p.campaign.Locations[route.A], p.campaign.Locations[route.B]
-		if a == nil || b == nil {
+		if a == nil || b == nil || p.campaign.GateLit(a.ID) && p.campaign.GateLit(b.ID) {
 			continue
 		}
 		ax, ay := p.worldToScreen(a.X, a.Y)
@@ -884,7 +907,11 @@ func (p *starMapPanel) Draw(screen *ebiten.Image) {
 		// Path line from current to the selected destination.
 		if sel != nil && sel != cur {
 			sx, sy := p.worldToScreen(sel.X, sel.Y)
-			vector.StrokeLine(canvas, cx, cy, sx, sy, 1, color.RGBA{80, 110, 150, 160}, true)
+			if p.campaign.GateJump(sel.ID) {
+				vector.StrokeLine(canvas, cx, cy, sx, sy, 3, gateNetworkColor, true)
+			} else {
+				vector.StrokeLine(canvas, cx, cy, sx, sy, 1, color.RGBA{80, 110, 150, 160}, true)
+			}
 		}
 	}
 
@@ -910,8 +937,8 @@ func (p *starMapPanel) Draw(screen *ebiten.Image) {
 		sx, sy := p.worldToScreen(loc.X, loc.Y)
 		r := siteRadius(loc)
 		drawSiteIcon(canvas, loc, sx, sy, r)
-		if loc.Kind == campaign.GateKind && loc.Identified && p.campaign.GateIsOn() {
-			// The lit gate.
+		if loc.Kind == campaign.GateKind && loc.Identified && p.campaign.GateLit(loc.ID) {
+			// A lit gate.
 			vector.DrawFilledCircle(canvas, sx, sy, r*0.55, color.RGBA{255, 230, 150, 220}, true)
 		}
 		if loc == sel {
@@ -982,6 +1009,9 @@ func (p *starMapPanel) Draw(screen *ebiten.Image) {
 	} else if sel != nil {
 		mlge_text.Draw(screen, sel.Name, 16, infoX, lblY, color.RGBA{220, 230, 255, 255})
 		line := fmt.Sprintf("%s   ·   fuel %d / %d", kindLabel(sel), p.campaign.FuelCost(sel.ID), p.fuelAvailable())
+		if p.campaign.GateJump(sel.ID) {
+			line = fmt.Sprintf("%s   ·   gate jump: fuel %d / %d, no days", kindLabel(sel), p.campaign.FuelCost(sel.ID), p.fuelAvailable()) // DRAFT
+		}
 		if f := p.campaign.Expedition(); observerRun() && f != nil {
 			// The expedition's jump there, from where it is, and its tanks.
 			from := p.campaign.Locations[f.LandedID]
@@ -990,7 +1020,7 @@ func (p *starMapPanel) Draw(screen *ebiten.Image) {
 			}
 			cost := 0
 			if from != nil {
-				cost = int(math.Round(math.Hypot(sel.X-from.X, sel.Y-from.Y)))
+				cost = p.campaign.ShipFlight(from.X, from.Y, sel).Fuel
 			}
 			line = fmt.Sprintf("%s   ·   expedition jump %d / fuel %d", sel.Kind, cost, f.Presence.Fuel)
 		}
@@ -1028,6 +1058,26 @@ func (p *starMapPanel) Draw(screen *ebiten.Image) {
 
 	if p.scanOpen {
 		p.scanModal.Draw(screen)
+	}
+}
+
+// gateNetworkColor is the gate network's lines on the Star Map.
+var gateNetworkColor = color.RGBA{235, 200, 110, 200}
+
+// drawGateNetwork draws a solid line between every two lit gates.
+func (p *starMapPanel) drawGateNetwork(canvas *ebiten.Image) {
+	lit := p.campaign.LitGates()
+	for i, a := range lit {
+		la := p.campaign.GateLocationOf(a)
+		for _, b := range lit[i+1:] {
+			lb := p.campaign.GateLocationOf(b)
+			if la == nil || lb == nil || !p.campaign.IsSeen(la) || !p.campaign.IsSeen(lb) {
+				continue
+			}
+			ax, ay := p.worldToScreen(la.X, la.Y)
+			bx, by := p.worldToScreen(lb.X, lb.Y)
+			vector.StrokeLine(canvas, ax, ay, bx, by, 2, color.RGBA{gateNetworkColor.R, gateNetworkColor.G, gateNetworkColor.B, 110}, true)
+		}
 	}
 }
 
@@ -1151,7 +1201,7 @@ func drawSiteIcon(canvas *ebiten.Image, loc *campaign.Location, sx, sy, r float3
 		vector.DrawFilledCircle(canvas, sx, sy, r, color.RGBA{120, 130, 150, 200}, true)
 		return
 	}
-	// The gate: a ring of old machinery, dark until switched on (plan step 4).
+	// A gate: a ring of old machinery, dark until lit.
 	if loc.Kind == campaign.GateKind {
 		vector.StrokeCircle(canvas, sx, sy, r, 3, color.RGBA{230, 200, 120, 255}, true)
 		vector.StrokeCircle(canvas, sx, sy, r*0.6, 1.5, color.RGBA{150, 130, 90, 255}, true)
@@ -1398,6 +1448,24 @@ func (p *starMapPanel) drawFleets(canvas *ebiten.Image) {
 				// Waiting docked at its mothership.
 				drawFleetShip(canvas, marker, sx-6, sy-30, 1, 0, col)
 			default:
+				if f.ViaA != "" {
+					// Through the gates: to the first gate, then on from the
+					// far one (the crossing is the network's line).
+					ax, ay := p.worldToScreen(f.AX, f.AY)
+					bx, by := p.worldToScreen(f.BX, f.BY)
+					hx, hy := tx, ty
+					if f.OnFirstLeg(now) {
+						hx, hy = ax, ay
+						drawDashedLine(canvas, sx, sy, ax, ay, 3, 4, 1, color.RGBA{col.R, col.G, col.B, 120})
+						if toSeen {
+							drawDashedLine(canvas, bx, by, tx, ty, 3, 4, 1, color.RGBA{col.R, col.G, col.B, 80})
+						}
+					} else if toSeen {
+						drawDashedLine(canvas, sx, sy, tx, ty, 3, 4, 1, color.RGBA{col.R, col.G, col.B, 120})
+					}
+					drawFleetShip(canvas, marker, sx, sy, hx-sx, hy-sy, col)
+					continue
+				}
 				if toSeen {
 					drawDashedLine(canvas, sx, sy, tx, ty, 3, 4, 1, color.RGBA{col.R, col.G, col.B, 120})
 				}

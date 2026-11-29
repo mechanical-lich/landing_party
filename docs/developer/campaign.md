@@ -173,8 +173,12 @@ driven by data templates + a tuning file:
   `travel_quest_one_in`/`_max`, `contract_one_in`, `min_separation` (for
   locations placed beside the galaxy), the scanner tiers and costs, and the
   `galaxy` block: `sizes` (id, draft name, systems, radius, the systems' own
-  `min_separation`), `default_size`, `shapes` (id, draft name, weight),
-  `landfall_spare`, `landfall_min_distance`, `rim_bins`, `gate_hop_min/max`.
+  `min_separation`, `gates`: how many gates), `default_size`, `shapes` (id,
+  draft name, weight), `landfall_spare`, `landfall_min_distance`,
+  `rim_bins`, `gate_hop_min/max`, and `gates` (the gate network:
+  `jump_fuel`, `jump_days`, `names_draft`, `guardian_sets`, `keeper`,
+  `keeper_name_draft`, `fragments_draft`, `controls_archetypes`; see "The
+  gates" below).
   `campaign.GenerationConfig()` exposes it.
 - **`GenerateGalaxy(seed, size)`** makes everything true of the galaxy
   whoever arrives, from the galaxy stream alone, in order: (1) a shape rolled
@@ -187,13 +191,16 @@ driven by data templates + a tuning file:
   landfall_spare` **landfalls**, `landfall_min_distance` apart, each a point
   `start_radius` outward from its rim system and owning the system nearest
   it; (3) the **controls world**, rolled among the systems farthest from
-  every landfall, and the **gate** (`GateKind`, ID `gate`) a short hop
-  beside it; (4) archetypes (a start archetype for every system within a
+  every landfall, and the first **gate** (`GateKind`, ID `gate`) a short
+  hop beside it; (4) archetypes (a start archetype for every system within a
   landfall's safe radius), names (`uniqueName`), seeds and maps; (5) every
   site's history in one loop (`bindHistory`: safe within any landfall's safe
   radius, else the archetype's `spawn_event`, else free); (6) each system's
-  1–2 posted quests and its datapad quests. `Campaign.Galaxy` records the
-  size, shape, radius, centre, landfalls and the gate and controls IDs.
+  1–2 posted quests and its datapad quests; (7) the other gates
+  (`placeExtraGates`) and every gate's name, guardian set and fragment
+  (`assignGateDetails`), each from a stream of its own, so nothing before
+  them changes. `Campaign.Galaxy` records the size, shape, radius, centre,
+  landfalls and the gates (`Galaxy.Gates`).
 - **`GenerateCampaignOpts(name, seed, opts)`** makes the galaxy
   (`opts.Size`), then the expedition from streams of its own: a landfall
   rolled for it (`Campaign.Landfall`, its system `Campaign.StartID`), the
@@ -210,7 +217,8 @@ driven by data templates + a tuning file:
   `EnterCurrent` returns an error naming the adrift state, Beam Down / To
   Site / Beam Resources refuse with `WorldManager.NoSiteReason()`, the
   dashboard shows "ADRIFT", the ship keeps ticking and the total-wipe check
-  counts the crew aboard. The gate is inert until the gate step.
+  counts the crew aboard. From a lit gate the ship can jump to another (see
+  "The gates").
 - **Persistence:** generated quests live in `Campaign.QuestDefs` (serialized);
   locations in `Campaign.Locations`. `GenSeq`/`TravelSeq` number systems and
   quests and count jumps. Loading a save **replays** the persisted data and
@@ -231,7 +239,7 @@ driven by data templates + a tuning file:
   never lost; `Campaign.IsSeen` also counts identified locations, and the
   Wreck Site, Training Ground and boarding decks, which are not
   `GalaxyPoint`s, are always seen), then `Location.Identified` (type, tags,
-  tier, summary, holders once revealed, the gate as the gate), then
+  tier, summary, holders once revealed, a gate as a gate), then
   `Visited` (landed). Seeing: `SeeAround` (within `SightRange()`:
   `sight_range`, or the galaxy size's own `sight_range`, plus `sight_bonus`
   by scanner level) at the start from the
@@ -265,8 +273,9 @@ driven by data templates + a tuning file:
   density function from the galaxy seed and never reads system positions).
   It frames what is seen plus the sight range round the ship (at least
   `minFrameRadius`), draws the sight range as a faint ring and the scan reach
-  while Scan is hovered or its report is open, the gate as a dark ring once
-  identified, and names the shape, the system count, the found count and the
+  while Scan is hovered or its report is open, a gate as a dark ring once
+  identified (filled when lit), the gate network as gold lines between lit
+  gates (`drawGateNetwork`), and names the shape, the system count, the found count and the
   identified count in the canvas header. A fleet is drawn only when one end
   of its flight is seen (`fleetOnMap`), with no line to an unseen
   destination (its tag reads DEEP SPACE); the Factions tab names an unseen
@@ -275,24 +284,57 @@ driven by data templates + a tuning file:
   title, text) in a doctrine's race block; `Campaign.SpreadMilestone` fires
   once (`MilestoneReached`), recording a `race_milestone` Legends event, and
   the game posts its alert.
-- **The gate** (`gate.go`, `internal/game/gate.go`). The controls world
-  (`Galaxy.ControlsID`, picked among systems linked to most landfalls by hops
-  of at most 40, as far from them as the galaxy allows; a start archetype;
-  bound safe) holds a `gate_controls` structure fixture: the `gate_vault`
-  script, a guarded BSP dungeon two or three levels down with the dormant
-  controls (`gate_controls_dormant`, `Repairable` into `gate_controls`,
-  setting the level flag `gate:on` and `gate:on:by`) in its far room. The
-  vault is placed on ground the landing walks to (`vaultSite`). Repairing
-  the controls is the ordinary repair order (click them with orders on); the
-  world manager's `checkGate` turns the flag into `Campaign.SwitchGateOn`:
-  `Galaxy.GateOn`, `GateOnBy` (a faction key or `player`), `GateOnDay`, on
-  for good, the gate and controls world identified, a `gate_switched_on`
-  Legends line, an alert (`Campaign.News`, posted by `postNews`) when a rival
-  did it. Identifying the gate identifies the controls world and names it in
-  the gate's summary. A lit gate does nothing yet (its summary, the alert and
-  the Star Map's status say so: "leads nowhere the ship can follow yet",
-  draft); it will be one of the gate network's
-  ([simulation_direction.md](../brainstorm/simulation_direction.md), step 7).
+- **The gates** (`gate.go`, `internal/game/gate.go`;
+  [gate_network_plan.md](../brainstorm/gate_network_plan.md)). A galaxy has
+  `sizes[].gates` of them (3 / 5 / 7), `Galaxy.Gates []Gate`: each a
+  location (ID `gate`, then `gate_2`...), its controls world
+  (`ControlsID`), its guardian set and fragment, and `On` / `OnBy` (a
+  faction key or `player`) / `OnDay`. Lookups: `Gates`, `GateAt(locID)`,
+  `GateByControls(locID)`, `GateLocationOf`, `ControlsOf`, `LitGates`,
+  `AnyGateOn`, `GateLit`.
+  - *Placement.* The first gate's controls world is picked as before
+    (`pickControls`: among systems linked to most landfalls by hops of at
+    most 40, as far from them as the galaxy allows; forced to a start
+    archetype; bound safe by `safeStart`). The others (`placeExtraGates`)
+    come after every history and quest: each controls world is a system
+    already rolled one of `controls_archetypes` (temperate, alien,
+    scorched, frozen: not a moon, whose ambient radiation kills most
+    guards) and already quiet (then hazard, then anything), outside every
+    safe start, in the landfalls' cluster, farthest from the controls
+    worlds already chosen (rolled within 85% of the farthest). Each gate
+    sits `gate_hop_min..max` from its world, outside every safe start.
+    `TestExtraGatesChangeNoHistory` pins that a galaxy with one gate and
+    with its full count share every system's archetype, name, history,
+    tier and quests.
+  - *The vault.* Each controls world holds a `gate_controls` structure
+    fixture: the `gate_vault` script, a guarded BSP dungeon two or three
+    levels down with the dormant controls (`gate_controls_dormant`,
+    `Repairable` into `gate_controls`, setting the level flag `gate:on` and
+    `gate:on:by`) in its far room, placed on ground the landing walks to
+    (`vaultSite`). `gateVaultParams` feeds the script the gate's guardian
+    set (`heavy`, `guard` and their draft names), the builders' `keeper`
+    (in every vault, by the controls), `guard_ignores` (so the set and the
+    keeper never fight) and the gate's fragment (`clue`, read by
+    `spawn_lore_datapad`).
+  - *Lighting.* Repairing the controls is the ordinary repair order; the
+    world manager's `checkGate` (every frame, for each dark gate whose
+    world is loaded) turns the flag into `SwitchGateOn(g, by)`: lit for
+    good, the gate and its controls world identified, **every other gate
+    seen** (the reveal), every lit gate's summary refreshed, a
+    `gate_switched_on` Legends line naming the gate (`{gate}`), an alert
+    (`News`, `postNews`) when anyone but the player did it. Rivals never
+    order the repair. Identifying a gate identifies its controls world.
+  - *The jump.* `GateJump(toID)`: the ship is at a lit gate and `toID` is
+    another. `FuelCost` is then `jump_fuel` (10) and `TravelDays`
+    `jump_days` (0); otherwise `TravelDays` is `JumpDays(FuelCost)`.
+    `WorldManager.Travel` uses `TravelDays` and skips the interception roll
+    on a jump. The Star Map's Travel button reads **Gate Jump**, the info
+    line says "gate jump: fuel N / M, no days", and trade routes between two
+    lit gates are left to the network's line. Nothing routes through the
+    gates by itself. The Star Map rebuilds its list when the lit count
+    changes while it is open (`listLit`).
+  - *Other ships* route through lit gates (`shipRoute`, see
+    [factions.md](factions.md), "Ships and the gates").
   Leaving the galaxy (the Leave action, `gate.leave_fuel`, `LeaveGalaxy`,
   the "Through the Gate" end screen and its `gate_left` Legends line) was
   removed in the reframe (step 1); the `legacy` branch keeps it.

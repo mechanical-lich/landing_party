@@ -8,9 +8,9 @@
     "_note": "The pregenerated galaxy (docs/brainstorm/pregenerated_galaxy_plan.md). Sizes are the New Expedition Galaxy size row; shapes are rolled by weight, each a density function in internal/campaign/galaxy_shapes.go. Names are drafts.",
     "default_size": "medium",
     "sizes": [
-      {"id": "small",  "name_draft": "Small",  "systems": 40,  "radius": 110, "min_separation": 8, "sight_range": 40},
-      {"id": "medium", "name_draft": "Medium", "systems": 80,  "radius": 160, "min_separation": 8},
-      {"id": "large",  "name_draft": "Large",  "systems": 150, "radius": 220, "min_separation": 8}
+      {"id": "small",  "name_draft": "Small",  "systems": 40,  "radius": 110, "min_separation": 8, "sight_range": 40, "gates": 3},
+      {"id": "medium", "name_draft": "Medium", "systems": 80,  "radius": 160, "min_separation": 8, "gates": 5},
+      {"id": "large",  "name_draft": "Large",  "systems": 150, "radius": 220, "min_separation": 8, "gates": 7}
     ],
     "shapes": [
       {"id": "spiral",         "name_draft": "Spiral galaxy",        "weight": 1},
@@ -24,7 +24,32 @@
     "landfall_min_distance": 40,
     "rim_bins": 32,
     "gate_hop_min": 7,
-    "gate_hop_max": 11
+    "gate_hop_max": 11,
+    "gates": {
+      "_note": "The gate network (docs/brainstorm/gate_network_plan.md). gates on each size is how many a galaxy has. jump_fuel and jump_days are what a jump between two lit gates costs, whatever the distance. guardian_sets are dealt one per vault (a heavy in the far room, two guards between); keeper is the builders' guardian, by the controls in every vault. Names and fragments are drafts for the owner.",
+      "jump_fuel": 10,
+      "jump_days": 0,
+      "names_draft": ["The Gate", "Hollow Ring", "Quiet Arch", "Seventh Door", "Long Well", "Pale Hoop", "Old Eye", "Drift Crown", "Still Gate"],
+      "guardian_sets": [
+        {"id": "mutants",   "heavy": "mutant_brute",  "guard": "mutant_grunt",     "heavy_name_draft": "Vault Warden", "guard_name_draft": "Vault Guard"},
+        {"id": "zombies",   "heavy": "elite_zombie",  "guard": "rage_zombie",      "heavy_name_draft": "Vault Warden", "guard_name_draft": "Vault Guard"},
+        {"id": "wild_hive", "heavy": "xeno_stage3",   "guard": "xeno_stage2",      "heavy_name_draft": "",             "guard_name_draft": ""},
+        {"id": "robots",    "heavy": "enforcer",      "guard": "enforcer_dormant", "heavy_name_draft": "",             "guard_name_draft": ""},
+        {"id": "sentinels", "heavy": "sentry_turret", "guard": "sentry_turret",    "heavy_name_draft": "",             "guard_name_draft": ""}
+      ],
+      "controls_archetypes": ["temperate", "alien", "scorched", "frozen"],
+      "keeper": "vault_keeper",
+      "keeper_name_draft": "Keeper",
+      "fragments_draft": [
+        "PLACEHOLDER fragment 1, for the owner to write: a few lines found in the vault, about the builders.",
+        "PLACEHOLDER fragment 2, for the owner to write.",
+        "PLACEHOLDER fragment 3, for the owner to write.",
+        "PLACEHOLDER fragment 4, for the owner to write.",
+        "PLACEHOLDER fragment 5, for the owner to write.",
+        "PLACEHOLDER fragment 6, for the owner to write.",
+        "PLACEHOLDER fragment 7, for the owner to write."
+      ]
+    }
   },
   "datapad_quests_max": 10,
 

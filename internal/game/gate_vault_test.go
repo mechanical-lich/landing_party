@@ -7,22 +7,33 @@ import (
 	"testing"
 
 	"github.com/mechanical-lich/landing_party/internal/campaign"
+	"github.com/mechanical-lich/landing_party/internal/components"
 	"github.com/mechanical-lich/landing_party/internal/world"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
 	"github.com/mechanical-lich/mlge/ecs"
 )
 
-// vaultCheck builds the controls world of a galaxy of shape and size from
-// seed and reports what a party meets there: the dormant controls (nil:
-// missing), how far under the surface they are, whether a walk reaches
-// them from the landing, and the guards within 16 tiles of them.
-func vaultCheck(t *testing.T, seed int64, size, shape string) (controls *ecs.Entity, depth int, reached, fromLanding bool, guards []string) {
+// vaultCheck builds the controls world of gate gi of a galaxy of shape and
+// size from seed and reports what a party meets there: the dormant controls
+// (nil: missing), how far under the surface they are, whether a walk
+// reaches them from the landing, the guards within 16 tiles of them (the
+// keeper and the gate's guardian set, by blueprint), and the vault's
+// datapad text ("" when none).
+func vaultCheck(t *testing.T, seed int64, size, shape string, gi int) (controls *ecs.Entity, depth int, reached, fromLanding bool, guards []string, pad string) {
 	t.Helper()
 	c, wm, err := newExpeditionOpts("Vault", seed, false, campaign.GenOptions{Size: size, Shape: shape})
 	if err != nil {
 		t.Fatal(err)
 	}
-	ctl := c.ControlsLocation()
+	if gi >= len(c.Gates()) {
+		t.Fatalf("seed %d %s/%s: no gate %d", seed, size, shape, gi)
+	}
+	g := c.Gates()[gi]
+	ctl := c.ControlsOf(g)
+	want := map[string]bool{campaign.GateCfg().Keeper: true}
+	if set := campaign.GuardianSetByID(g.Guardians); set != nil {
+		want[set.Heavy], want[set.Guard] = true, true
+	}
 	ms, err := wm.buildParked(ctl.ID)
 	if err != nil {
 		t.Fatal(err)
@@ -31,7 +42,7 @@ func vaultCheck(t *testing.T, seed int64, size, shape string) (controls *ecs.Ent
 	lvl := ms.level
 	controls = gateControls(lvl)
 	if controls == nil {
-		return nil, 0, false, false, nil
+		return nil, 0, false, false, nil, ""
 	}
 	pc := controls.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent)
 	cx, cy, cz := pc.GetX(), pc.GetY(), pc.GetZ()
@@ -60,11 +71,19 @@ func vaultCheck(t *testing.T, seed int64, size, shape string) (controls *ecs.Ent
 			continue
 		}
 		p := e.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent)
-		if p.GetZ() == cz && abs(p.GetX()-cx) <= 16 && abs(p.GetY()-cy) <= 16 && len(e.Blueprint) > 7 && e.Blueprint[:7] == "mutant_" {
+		if p.GetZ() == cz && abs(p.GetX()-cx) <= campaign.GateVaultW && abs(p.GetY()-cy) <= campaign.GateVaultW && want[e.Blueprint] {
 			guards = append(guards, e.Blueprint)
 		}
 	}
-	return controls, depth, reached, fromLanding, guards
+	for _, e := range lvl.Entities {
+		if e == nil || !e.HasComponent(components.Datapad) || !e.HasComponent(rlcomponents.Position) {
+			continue
+		}
+		if p := e.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent); p.GetZ() == cz && abs(p.GetX()-cx) <= 16 && abs(p.GetY()-cy) <= 16 {
+			pad = e.GetComponent(components.Datapad).(*components.DatapadComponent).Text
+		}
+	}
+	return controls, depth, reached, fromLanding, guards, pad
 }
 
 // The controls world's vault is completable: on every shape and size the
@@ -92,14 +111,14 @@ func TestGateVaultCompletable(t *testing.T) {
 	for _, sh := range shapes {
 		for _, sz := range sizes {
 			for seed := int64(1); seed <= int64(seeds); seed++ {
-				ctl, depth, reached, fromLanding, guards := vaultCheck(t, seed, sz, sh)
+				ctl, depth, reached, fromLanding, guards, pad := vaultCheck(t, seed, sz, sh, 0)
 				where := fmt.Sprintf("%s/%s seed %d", sh, sz, seed)
 				if ctl == nil {
 					t.Errorf("%s: no gate controls on the controls world", where)
 					continue
 				}
-				if depth < 2 || !reached || len(guards) < 3 {
-					t.Errorf("%s: controls %d under the surface, reached %v, guards %v", where, depth, reached, guards)
+				if depth < 2 || !reached || len(guards) < 4 || pad == "" {
+					t.Errorf("%s: controls %d under the surface, reached %v, guards %v, datapad %q", where, depth, reached, guards, pad)
 				}
 				depths[depth]++
 				guardCount[len(guards)]++
@@ -115,6 +134,49 @@ func TestGateVaultCompletable(t *testing.T) {
 	t.Logf("depths %v, guards beside the controls %v, entrance a walk from the landing on %d of %d", depths, guardCount, walks, all)
 	if walks*100 < all*95 {
 		t.Errorf("the vault's entrance is a walk from the landing on only %d of %d sites", walks, all)
+	}
+}
+
+// Every gate's vault, not only the first: on a large galaxy (seven gates,
+// so every guardian set) each controls world holds its controls under the
+// surface, reached from the vault's entrance, guarded by the keeper, its
+// set's heavy and two guards, with the gate's fragment on a datapad; the
+// first five vaults' sets all differ.
+func TestEveryGateVaultCompletable(t *testing.T) {
+	loadTutorialData(t)
+	isolateSettlements(t)
+	shapes := []string{"spiral", "ring"}
+	if testing.Short() {
+		shapes = shapes[:1]
+	}
+	for _, sh := range shapes {
+		c, err := campaign.GenerateCampaignOpts("Vaults", 2, campaign.GenOptions{Size: "large", Shape: sh})
+		if err != nil {
+			t.Fatal(err)
+		}
+		sets := map[string]int{}
+		for gi, g := range c.Gates() {
+			sets[g.Guardians]++
+			ctl, depth, reached, _, guards, pad := vaultCheck(t, 2, "large", sh, gi)
+			where := fmt.Sprintf("%s gate %d (%s, %s)", sh, gi+1, g.ID, g.Guardians)
+			if ctl == nil || depth < 2 || !reached {
+				t.Errorf("%s: controls %v, %d under the surface, reached %v", where, ctl != nil, depth, reached)
+				continue
+			}
+			keeper := 0
+			for _, bp := range guards {
+				if bp == campaign.GateCfg().Keeper {
+					keeper++
+				}
+			}
+			if keeper != 1 || len(guards) != 4 || pad != campaign.GateFragment(g) || pad == "" {
+				t.Errorf("%s: guards %v, datapad %q", where, guards, pad)
+			}
+			t.Logf("%s: guards %v", where, guards)
+		}
+		if len(sets) < 5 {
+			t.Errorf("%s: guardian sets %v, want all five", sh, sets)
+		}
 	}
 }
 
@@ -197,7 +259,8 @@ func TestGateSwitchedOnLive(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	ctl := c.ControlsLocation()
+	g := c.Gates()[0]
+	ctl := c.ControlsOf(g)
 	if err := wm.Travel(ctl.ID); err != nil {
 		t.Fatal(err)
 	}
@@ -232,19 +295,24 @@ func TestGateSwitchedOnLive(t *testing.T) {
 	t.Cleanup(func() { task.StopDelay = prevDelay })
 	on := -1
 	stepLevel(ms, 9000, func(tick int) {
-		if on < 0 && c.GateIsOn() {
+		if on < 0 && g.On {
 			on = tick
 		}
 	})
 	alive := len(colonyWorkers(ms))
 	t.Logf("gate on at tick %d; colonists alive %d of %d", on, alive, len(crew))
-	if on < 0 || !c.GateIsOn() || c.Galaxy.GateOnBy != campaign.GateByPlayer {
-		t.Fatalf("the gate did not come on (by %q)", c.Galaxy.GateOnBy)
+	if on < 0 || !g.On || g.OnBy != campaign.GateByPlayer {
+		t.Fatalf("the gate did not come on (by %q)", g.OnBy)
 	}
 	if gateControls(ms.level) != nil {
 		t.Error("the dormant controls are still there")
 	}
-	if !c.GateLocation().Identified || alive == 0 {
-		t.Errorf("gate identified %v, colonists alive %d", c.GateLocation().Identified, alive)
+	if !c.GateLocationOf(g).Identified || alive == 0 {
+		t.Errorf("gate identified %v, colonists alive %d", c.GateLocationOf(g).Identified, alive)
+	}
+	for _, o := range c.Gates()[1:] {
+		if l := c.GateLocationOf(o); !c.IsSeen(l) || l.Identified || o.On {
+			t.Errorf("%s after the first is lit: seen %v identified %v lit %v", o.ID, c.IsSeen(l), l.Identified, o.On)
+		}
 	}
 }

@@ -181,13 +181,20 @@ Every system is listed on the Star Map, so a row target scrolls its row into
 view first. `row:locList:start` is the landfall system's row and
 `row:locList:unidentified:<n>` the nth nearest seen system nobody has identified
 (the galaxy's ids move with the seed); the location id `start` in any debug
-command also names the landfall system, and `controls` (and
-`row:locList:controls`) the gate's controls world; the gate's id is `gate`. State: `campaign.start_id`,
+command also names the landfall system, `controls` (and
+`row:locList:controls`) the first gate's controls world, `controls<n>` gate
+n's and `gate<n>` gate n itself (1-based, in `campaign.gates` order); the
+first gate's id is `gate`. State: `campaign.start_id`,
 `campaign.galaxy_size`, `campaign.galaxy_shape`, `campaign.systems` (the
 systems and the gate), `campaign.identified`, `campaign.seen` (systems and
 the gate on the map), `campaign.sight_range`, `campaign.gate_identified`,
 `campaign.location_identified`, `campaign.gate_on`, `campaign.gate_on_by`,
-`campaign.controls_id`, and `title_fields.size` on New Expedition
+`campaign.controls_id` (those four the first gate's), `campaign.gates` (each
+gate's `id`, `controls_id`, `on`, `on_by`, `seen`, `identified`,
+`guardians`), `campaign.gate_count`, `campaign.gates_lit`,
+`selected_location.gate_jump` and `.travel_days`, `travel_button` (the Star
+Map's Travel button text), `vault_guards` (on a controls world: the living
+keeper and guardian set on the vault's floor), and `title_fields.size` on New Expedition
 (targets `title:size_prev`, `title:size_next`). A site a script needs is
 found with `make history-dump HFIND=<terms>` (every system of the galaxy is
 searched) and reached with `debug travel <id>` when it lies beyond the
@@ -197,8 +204,9 @@ starting fuel (200).
 
 | `debug` cmd | Does |
 |---|---|
-| `gate` | On the controls world's level, frames the gate's controls (dark or lit) down in their vault; click target `entity:gate_controls_dormant` orders them repaired |
+| `gate` | On a controls world's level, frames the gate's controls (dark or lit) down in their vault; click target `entity:gate_controls_dormant` orders them repaired |
 | `fuel <n>` | n more fuel in the ship's hold (a script travelling without refining it first) |
+| `light_gate <n>` | Lights gate n (1-based) by the player, as its controls' repair would: the reveal, the Legends line, the Star Map list rebuilt |
 | `travel <location id>` | Jumps the ship there for no fuel, as Travel Here does (a script reaching a site of the pregenerated galaxy beyond the starting fuel) |
 | `see <id>` | Puts that system on the Star Map (seen), so a script can click its row beyond the ship's sight |
 | `unlock <tech>` | The player knows the tech (a script scanning without researching the scanner) |
@@ -264,8 +272,9 @@ variants follow catalogue indices).
 
 | Script | Covers |
 |---|---|
-| `galaxy` | The pregenerated galaxy: New Expedition at each size and three shapes (seed 1 small irregular, seed 2 medium ring, seed 5 large spiral) through `title:size_prev`/`size_next` and `relaunch`, only the landfall system identified and only the systems within sight of the landfall seen (`campaign.seen` 9 / 13 / 9); each map zoomed out (`scroll`) to show the galaxy haze; on the medium run two blind jumps (`row:locList:unidentified:0`, Travel reads Jump Blind) each identify their system and see round it, then `debug unlock ship_scanner_1`, Scan hovered (the range circle) and clicked (the report). Frames: each map and its `_whole` zoom-out, the blind jump selected and arrived, the second jump, the scan hovered and its report |
-| `gate` | The gate (plan step 4; since the reframe a lit gate does nothing), seed 3, no rivals: `debug travel gate` identifies the gate and its controls world and frames the dark gate's panel; `debug travel controls`, four colonists down, `debug gate` frames the dark controls, a click orders them repaired; the party walks down the vault, fights its warden and guards (two colonists lost on this seed), works the controls and the gate comes on (`campaign.gate_on`, by `player`); the Star Map's lit gate, the jump there, the ship holding beside it with no way through and the run going on (`state` dashboard, `campaign.lost` false). Frames: the dark gate, the controls world, the vault, the order, the party in the vault, the controls lit, the lit gate, the ship beside the lit gate |
+| `galaxy` | The pregenerated galaxy: New Expedition at each size and three shapes (seed 1 small irregular, seed 2 medium ring, seed 5 large spiral) through `title:size_prev`/`size_next` and `relaunch`, only the landfall system identified and only the systems (and gates) within sight of the landfall seen (`campaign.seen` 10 / 14 / 9; `campaign.systems` 43 / 85 / 157 counts every gate); each map zoomed out (`scroll`) to show the galaxy haze; on the medium run two blind jumps (`row:locList:unidentified:0`, Travel reads Jump Blind) each identify their system and see round it, then `debug unlock ship_scanner_1`, Scan hovered (the range circle) and clicked (the report). Frames: each map and its `_whole` zoom-out, the blind jump selected and arrived, the second jump, the scan hovered and its report |
+| `gate` | The first gate, seed 3 (its vault holds the mutants set and the keeper), no rivals: `debug travel gate` identifies the gate and its controls world and frames the dark gate's panel; `debug travel controls`, four colonists down, `debug gate` frames the dark controls, a click orders them repaired; the party walks down the vault, fights its guards, works the controls and the gate comes on (`campaign.gate_on`, by `player`), revealing the other four; the Star Map's lit gate, the jump there, the ship holding beside it (one lit gate reaches nothing) and the run going on (`state` dashboard, `campaign.lost` false). Frames: the dark gate, the controls world, the vault, the order, the party in the vault, the controls lit, the lit gate, the ship beside the lit gate |
+| `gate_network` | The gate network, seed 3 (medium: five gates), no rivals: `light_gate 1` at the first gate reveals the other four (seen, not identified); a dark gate is ordinary travel; `light_gate 2`, and with the second selected the Star Map offers a Gate Jump (`travel_button`, `selected_location.gate_jump`, fuel 10, `travel_days` 0); the jump spends 10 fuel (300 to 290) and no day; the far gate's controls world is ordinary travel; then each of the five vaults with one colonist down: the keeper and its guardian set (`vault_guards` 4) stand together for 400 ticks. Frames: the reveal, the jump offered, the ship beside the far gate, each vault |
 | `new_expedition` | Title, seed, tutorial off, Rival factions stepper walked 1→4→0→1 (clamped at both ends), Star Map (the landfall system `sys_55` clean, fuel 200), travel (fuel charged), beam two down, To Site, 600 ticks |
 | `factions_starmap` | Seed 777, Rival factions 3: presences seeded but unseen (the hive on its landfall, Ashen Basin `sys_25`, 207 fuel away), `debug travel sys_25` (a 69-day jump): the badge, the HIVE OVERGROWTH tag and the hive seed in Legends |
 | `factions_mirror` | Seed 19, Rival factions 2: the rival colony's ship is landed on its landfall, Rust Flats (`sys_57`, 28 fuel); from orbit the dart beside the site and the `RIVAL COLONY · NEUTRAL` tag; beam one down (it turns hostile, asserted) and land; its camp, four colonists and first beds after 600 ticks, framed with `debug rival walk` |

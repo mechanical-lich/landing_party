@@ -261,6 +261,7 @@ walk frame sits beside it (or below, with `"BounceAxis": "y"`), and an
 | `hive_units` | `assets/entities/hive_creatures_32x48.png` | hive creatures, 32x48 |
 | `hive_eggs` | `assets/entities/hive_eggs.png` | hive eggs, shells and the larva |
 | `autonz_units` | `assets/entities/autonz_creatures_32x48.png` | autonz creatures, 32x48 |
+| `builders` | `assets/entities/builders_32x48.png` | the builders' keeper (the gate vaults' guardian), 32x48, two walk frames |
 | `colony_structures` | `assets/structures/colony_structures.png` | the colony's buildings: doors, furniture, workbenches, the gate |
 | `grey_structures`, `hive_structures`, `autonz_structures` | `assets/structures/<name>.png` | each faction's structures |
 | `flora`, `props` | `assets/structures/<name>.png` | plants; hazards and world objects |

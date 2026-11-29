@@ -78,6 +78,7 @@
     "props": "assets/structures/props.png",
     "mutants": "assets/entities/mutants_32x48.png",
     "robots": "assets/entities/robots_32x48.png",
+    "builders": "assets/entities/builders_32x48.png",
     "yetis": "assets/entities/yetis_32x48.png",
     "zombies": "assets/entities/zombies_32x48.png",
     "items": "assets/items/items.png",

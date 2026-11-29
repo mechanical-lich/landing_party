@@ -22,7 +22,9 @@ import (
 // older save would draw the wrong sprites, and is refused. Version 7 is
 // colonist lives (stages 0 and 1: no bio-printer, the ship's stasis pods, a
 // person's life, job and mood, the job caps); an older save is refused.
-const CampaignVersion = 7
+// Version 8 is the gate network (Galaxy.Gates replaces the single gate's
+// fields); an older save is refused.
+const CampaignVersion = 8
 
 type Campaign struct {
 	// Version is the save-schema version (see CampaignVersion).
@@ -394,12 +396,16 @@ func (c *Campaign) CurrentLocation() *Location {
 }
 
 // FuelCost returns the fuel needed to travel from the ship's current location
-// to toID: zero if it is the current location, otherwise the rounded star-map
+// to toID: zero if it is the current location, the gates' flat jump_fuel
+// from a lit gate to another (GateJump), otherwise the rounded star-map
 // distance between them.
 func (c *Campaign) FuelCost(toID string) int {
 	to := c.Locations[toID]
 	if to == nil || toID == c.CurrentLocationID {
 		return 0
+	}
+	if c.GateJump(toID) {
+		return gateJumpFuel() // through the gates: a flat cost, whatever the distance
 	}
 	from := c.Locations[c.CurrentLocationID]
 	if from == nil {
@@ -510,9 +516,9 @@ func (c *Campaign) KnownName(loc *Location) string {
 // UnidentifiedName is what the Star Map calls a system nobody has identified.
 const UnidentifiedName = "Unidentified system" // DRAFT
 
-// Identify makes loc identified; it reports whether that was news. The
+// Identify makes loc identified; it reports whether that was news. A
 // gate identified shows what it is: dark, with its controls on the world
-// beside it, which is identified with it.
+// beside it, which is identified with it; or lit.
 func (c *Campaign) Identify(loc *Location) bool {
 	if loc == nil || loc.Identified {
 		return false
@@ -520,8 +526,9 @@ func (c *Campaign) Identify(loc *Location) bool {
 	loc.Identified = true
 	loc.Seen = true
 	if loc.Kind == GateKind {
-		loc.Summary = c.GateSummary()
-		c.Identify(c.ControlsLocation())
+		g := c.GateAt(loc.ID)
+		loc.Summary = c.GateSummaryOf(g)
+		c.Identify(c.ControlsOf(g))
 	}
 	return true
 }

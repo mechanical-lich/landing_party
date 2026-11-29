@@ -31,15 +31,10 @@ type Galaxy struct {
 	// Landfalls are the arrival points on the rim, each owning the system
 	// nearest it (bound safe).
 	Landfalls []Landfall `json:"landfalls"`
-	// GateID is the gate's location (its own site in space, nothing to land
-	// on); ControlsID the world beside it that holds its controls.
-	GateID     string `json:"gate_id"`
-	ControlsID string `json:"controls_id"`
-	// GateOn: the gate's controls have been switched on, for everyone, for
-	// good (gate.go), by GateOnBy (a faction key, or "player") on GateOnDay.
-	GateOn    bool             `json:"gate_on,omitempty"`
-	GateOnBy  string           `json:"gate_on_by,omitempty"`
-	GateOnDay history.StarDate `json:"gate_on_day,omitempty"`
+	// Gates are the galaxy's gates (gate.go): the first is the one a
+	// galaxy has always had; the rest are placed after every system's
+	// history (placeExtraGates), so they change none of it.
+	Gates []Gate `json:"gates"`
 }
 
 // Landfall is one arrival point: a point just outside the rim and the
@@ -50,12 +45,12 @@ type Landfall struct {
 	System string  `json:"system"`
 }
 
-// GateKind marks the gate: the way out of the galaxy, a site in space with
-// nothing to land on. It starts disabled; until its controls are built
-// (plan step 4) it is inert.
+// GateKind marks a gate: a site in space with nothing to land on. It
+// starts dark; repairing its controls lights it (gate.go).
 const GateKind = "gate"
 
-// GateLocationID is the gate's fixed location ID.
+// GateLocationID is the first gate's fixed location ID; the others are
+// gate_2, gate_3 and so on.
 const GateLocationID = "gate"
 
 // ShapeName is the galaxy's shape as the Star Map names it ("" without a
@@ -70,19 +65,6 @@ func (c *Campaign) ShapeName() string {
 		}
 	}
 	return c.Galaxy.Shape
-}
-
-// GateLocation is the gate, or nil.
-func (c *Campaign) GateLocation() *Location {
-	if c == nil {
-		return nil
-	}
-	if c.Galaxy != nil {
-		if l := c.Locations[c.Galaxy.GateID]; l != nil {
-			return l
-		}
-	}
-	return nil
 }
 
 // galaxySeed derives the galaxy's random stream from the campaign seed.
@@ -152,7 +134,6 @@ func generateGalaxy(seed int64, size, shape string) (*Campaign, error) {
 		locs = append(locs, loc)
 		arch[i] = a
 	}
-	g.ControlsID = locs[controls].ID
 	// The controls world is a planet with ground to dig its vault into (a
 	// start archetype), and the gate sits beside it: both from a stream of
 	// their own, so every other system's draws stay as they were.
@@ -162,8 +143,8 @@ func generateGalaxy(seed int64, size, shape string) (*Campaign, error) {
 	cl := locs[controls]
 	cl.Kind, cl.Archetype, cl.MapID, cl.Summary = ca.Kind, ca.ID, pick(crng, ca.Maps), ca.Summary
 	cl.QuestTag, cl.Tags = firstTag(ca.Tags), append([]string(nil), ca.Tags...)
-	gate := c.placeGate(crng, locs[controls], gc, sz.MinSeparation, safeR)
-	g.GateID = gate.ID
+	gate := c.placeGate(crng, locs[controls], gc, sz.MinSeparation, safeR, GateLocationID, c.Seed+9973)
+	g.Gates = []Gate{{ID: gate.ID, ControlsID: locs[controls].ID}}
 	// The controls, deep in a guarded vault: a structure fixture, built with
 	// the level and never dropped by the lore budget.
 	locs[controls].AddFixture(QuestFixture{Kind: GateControlsKind, Structure: GateVaultStructure, StructW: GateVaultW, StructH: GateVaultH})
@@ -186,6 +167,12 @@ func generateGalaxy(seed int64, size, shape string) (*Campaign, error) {
 		}
 		c.addDatapadQuests(rng, qt, a, loc)
 	}
+
+	// 7. The other gates, last, from a stream of their own: their controls
+	// worlds are systems already quiet start worlds, so no system's
+	// history, archetype or quests change (gate_network_plan.md).
+	c.placeExtraGates(locs, arch, gc, sz, safeR, isLandfall)
+	c.assignGateDetails(gc)
 	return c, nil
 }
 
@@ -513,9 +500,9 @@ func (c *Campaign) placeLocation(rng *rand.Rand, a locArchetype, x, y float64) *
 	return loc
 }
 
-// placeGate puts the gate a short hop from the controls world, clear of
-// every other system.
-func (c *Campaign) placeGate(rng *rand.Rand, controls *Location, gc GalaxyConfig, sep, safeR float64) *Location {
+// placeGate puts a gate (location id, seed) a short hop from its controls
+// world, clear of every other system.
+func (c *Campaign) placeGate(rng *rand.Rand, controls *Location, gc GalaxyConfig, sep, safeR float64, id string, seed int64) *Location {
 	lo, hi := gc.GateHopMin, math.Max(gc.GateHopMax, gc.GateHopMin)
 	var x, y float64
 	for i := 0; i < 64; i++ {
@@ -527,9 +514,9 @@ func (c *Campaign) placeGate(rng *rand.Rand, controls *Location, gc GalaxyConfig
 		}
 	}
 	loc := &Location{
-		ID: GateLocationID, Name: "The Gate", Kind: GateKind, // DRAFT
-		X: x, Y: y, Seed: c.Seed + 9973,
-		Summary: "A ring of old machinery the size of a moon, adrift and dark. Whatever switches it on is not here.", // DRAFT
+		ID: id, Name: "The Gate", Kind: GateKind, // DRAFT; assignGateDetails names it from data
+		X: x, Y: y, Seed: seed,
+		Summary: gateUnknownSummary,
 	}
 	c.Locations[loc.ID] = loc
 	return loc
@@ -552,7 +539,7 @@ func (c *Campaign) nearLandfall(x, y, r float64) bool {
 // radius of any landfall point (every expedition's first jump). A campaign
 // built by hand, with no galaxy, measures from the Wreck Site.
 func (c *Campaign) safeStart(loc *Location) bool {
-	if c.Galaxy != nil && loc.ID == c.Galaxy.ControlsID {
+	if c.GateByControls(loc.ID) != nil {
 		return true // its vault's guards are danger enough: never a threat world on top
 	}
 	if c.Galaxy != nil && len(c.Galaxy.Landfalls) > 0 {

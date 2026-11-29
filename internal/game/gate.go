@@ -12,38 +12,84 @@ import (
 	"github.com/mechanical-lich/mlge/message"
 )
 
-// The gate on a level (pregenerated_galaxy_plan.md step 4; campaign/gate.go):
-// the controls world's vault holds the dormant gate controls, repaired by an
-// ordinary repair order (click it with orders on). The repair sets the level
-// flag campaign.GateFlag; checkGate turns that into the campaign's gate
-// switched on, by whoever's settlement repaired it. No rival orders the
-// repair any more (its seek-the-gate objective went with the exit ending),
-// so in play that is the player.
+// The gates on a level (gate_network_plan.md; campaign/gate.go): each
+// controls world's vault holds its gate's dormant controls, repaired by an
+// ordinary repair order (click them with orders on). The repair sets the
+// level flag campaign.GateFlag; checkGate turns that into that gate lit, by
+// whoever's settlement repaired it. No rival orders the repair (rivals do
+// not light gates), so in play that is the player.
 
-// checkGate switches the gate on once the loaded controls world's level
-// carries the flag (every frame: one map lookup while it is off).
+// checkGate lights a gate once its loaded controls world's level carries
+// the flag (every frame: one map lookup per dark gate whose world is
+// loaded).
 func (wm *WorldManager) checkGate() {
 	c := wm.Campaign
-	if c == nil || c.GateIsOn() {
+	if c == nil {
 		return
 	}
-	ctl := c.ControlsLocation()
-	if ctl == nil {
-		return
+	for _, g := range c.Gates() {
+		if g.On {
+			continue
+		}
+		ctl := c.ControlsOf(g)
+		if ctl == nil {
+			continue
+		}
+		ms := wm.loaded[ctl.ID]
+		if ms == nil || ms.level == nil || ms.level.Flags[campaign.GateFlag] == nil {
+			continue
+		}
+		by := gateRepairer(c, ctl, ms.level.Flags[campaign.GateFlagBy])
+		revealed, ok := c.SwitchGateOn(g, by)
+		if !ok {
+			continue
+		}
+		if by == campaign.GateByPlayer {
+			audio.PlayGlobal("notify")
+			name := c.GateLocationOf(g).Name
+			msg := fmt.Sprintf("The controls are on: %s, beside %s, is lit.", name, ctl.Name) // DRAFT
+			if revealed > 0 {
+				msg += fmt.Sprintf(" The ring answers: %s show on the Star Map.", countWord(revealed, "other gate", "other gates")) // DRAFT
+			}
+			if n := len(c.LitGates()) - 1; n > 0 {
+				msg += fmt.Sprintf(" From here the ship can jump to %s.", countWord(n, "lit gate", "lit gates")) // DRAFT
+			}
+			message.PostMessage("Mission", msg)
+		}
+		wm.postNews()
 	}
-	ms := wm.loaded[ctl.ID]
-	if ms == nil || ms.level == nil || ms.level.Flags[campaign.GateFlag] == nil {
-		return
+}
+
+// gateVaultParams are the gate_vault script's params for the controls
+// world loc: its gate's guardian set (heavy, guard and their names), the
+// builders' keeper, the factions the guards leave alone (so the set and
+// the keeper never fight), and the gate's fragment for the datapad.
+// Without a gate or a set, none (the script's mutants).
+func gateVaultParams(c *campaign.Campaign, loc *campaign.Location) map[string]any {
+	g := c.GateByControls(loc.ID)
+	if g == nil {
+		return nil
 	}
-	by := gateRepairer(c, ctl, ms.level.Flags[campaign.GateFlagBy])
-	if !c.SwitchGateOn(by) {
-		return
+	cfg := campaign.GateCfg()
+	p := map[string]any{"clue": campaign.GateFragment(g)}
+	if set := campaign.GuardianSetByID(g.Guardians); set != nil {
+		p["heavy"], p["guard"] = set.Heavy, set.Guard
+		p["heavy_name"], p["guard_name"] = set.HeavyNameDraft, set.GuardNameDraft
 	}
-	if by == campaign.GateByPlayer {
-		audio.PlayGlobal("notify")
-		message.PostMessage("Mission", fmt.Sprintf("The gate's controls are on. The gate beside %s is lit, and leads nowhere the ship can follow yet.", ctl.Name)) // DRAFT
+	if cfg.Keeper != "" {
+		p["keeper"], p["keeper_name"] = cfg.Keeper, cfg.KeeperNameDraft
+		p["guard_ignores"] = "wildlife," + campaign.BuildersFaction
 	}
-	wm.postNews()
+	return p
+}
+
+// countWord is n with the word for one or for many: "1 lit gate", "3 lit
+// gates".
+func countWord(n int, one, many string) string {
+	if n == 1 {
+		return "1 " + one
+	}
+	return fmt.Sprintf("%d %s", n, many)
 }
 
 // gateRepairer is the faction whose settlement named by repaired the
@@ -59,8 +105,8 @@ func gateRepairer(c *campaign.Campaign, loc *campaign.Location, by any) string {
 	return campaign.GateByPlayer
 }
 
-// postNews posts the campaign's waiting alerts (the gate switched on by
-// anyone but the player).
+// postNews posts the campaign's waiting alerts (a gate lit by anyone but
+// the player).
 func (wm *WorldManager) postNews() {
 	c := wm.Campaign
 	if c == nil || len(c.News) == 0 {

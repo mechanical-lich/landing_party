@@ -22,7 +22,8 @@ colonists** and a kit of 30 metal ore, 15 crystal and 12 ration packs.
   free world its fuel reaches (80 a tank, refined at 4 a day while landed),
   favouring ore and biomass, quiet worlds and ground it has not seen. It
   packs up early when its crew is down to its last.
-- It pays the gate no attention.
+- It never lights a gate, but once you have lit two or more it flies through
+  them whenever that is cheaper than flying straight.
 - Everyone goes with the ship, and so does everything in its storage.
 
 ## On the Star Map

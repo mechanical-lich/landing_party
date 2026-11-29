@@ -95,6 +95,8 @@ type GalaxyConfig struct {
 	// GateHopMin/Max is the gate's distance from the world holding its controls.
 	GateHopMin float64 `json:"gate_hop_min"`
 	GateHopMax float64 `json:"gate_hop_max"`
+	// Gates is the gate network's tuning and content (gate.go).
+	Gates GateConfig `json:"gates"`
 }
 
 // GalaxySize is one Galaxy size choice: how many systems in what radius.
@@ -106,6 +108,8 @@ type GalaxySize struct {
 	MinSeparation float64 `json:"min_separation"`
 	// SightRange, when set, replaces sight_range on a galaxy of this size.
 	SightRange float64 `json:"sight_range,omitempty"`
+	// Gates is how many gates a galaxy of this size has (at least 1).
+	Gates int `json:"gates,omitempty"`
 }
 
 // GalaxyShape is one galaxy shape the generator may roll.
@@ -231,9 +235,9 @@ func defaultGalaxyConfig() GalaxyConfig {
 	return GalaxyConfig{
 		DefaultSize: "medium",
 		Sizes: []GalaxySize{
-			{ID: "small", NameDraft: "Small", Systems: 40, Radius: 110, MinSeparation: 8, SightRange: 40},
-			{ID: "medium", NameDraft: "Medium", Systems: 80, Radius: 160, MinSeparation: 8},
-			{ID: "large", NameDraft: "Large", Systems: 150, Radius: 220, MinSeparation: 8},
+			{ID: "small", NameDraft: "Small", Systems: 40, Radius: 110, MinSeparation: 8, SightRange: 40, Gates: 3},
+			{ID: "medium", NameDraft: "Medium", Systems: 80, Radius: 160, MinSeparation: 8, Gates: 5},
+			{ID: "large", NameDraft: "Large", Systems: 150, Radius: 220, MinSeparation: 8, Gates: 7},
 		},
 		Shapes: []GalaxyShape{
 			{ID: "spiral", NameDraft: "Spiral galaxy", Weight: 1},
@@ -248,6 +252,7 @@ func defaultGalaxyConfig() GalaxyConfig {
 		RimBins:             32,
 		GateHopMin:          7,
 		GateHopMax:          11,
+		Gates:               GateConfig{JumpFuel: 10},
 	}
 }
 

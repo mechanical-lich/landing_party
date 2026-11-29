@@ -26,9 +26,9 @@
 {"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
 {"op":"assert","path":"campaign.galaxy_size","eq":"small"}
 {"op":"assert","path":"campaign.galaxy_shape","eq":"irregular"}
-{"op":"assert","path":"campaign.systems","eq":41}
+{"op":"assert","path":"campaign.systems","eq":43}
 {"op":"assert","path":"campaign.identified","eq":1}
-{"op":"assert","path":"campaign.seen","eq":9}
+{"op":"assert","path":"campaign.seen","eq":10}
 {"op":"assert","path":"campaign.gate_identified","eq":false}
 {"op":"wait","ticks":5}
 {"op":"screenshot","name":"small_irregular"}
@@ -68,9 +68,9 @@
 {"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
 {"op":"assert","path":"campaign.galaxy_size","eq":"medium"}
 {"op":"assert","path":"campaign.galaxy_shape","eq":"ring"}
-{"op":"assert","path":"campaign.systems","eq":81}
+{"op":"assert","path":"campaign.systems","eq":85}
 {"op":"assert","path":"campaign.identified","eq":1}
-{"op":"assert","path":"campaign.seen","eq":13}
+{"op":"assert","path":"campaign.seen","eq":14}
 {"op":"wait","ticks":5}
 {"op":"screenshot","name":"medium_ring"}
 # Zoomed out: the haze reads as the galaxy's shape.
@@ -102,7 +102,7 @@
 {"op":"assert","path":"campaign.in_orbit","eq":true}
 {"op":"assert","path":"campaign.location_identified","eq":true}
 {"op":"assert","path":"campaign.identified","eq":2}
-{"op":"assert","path":"campaign.seen","gte":14}
+{"op":"assert","path":"campaign.seen","gte":15}
 {"op":"screenshot","name":"blind_arrived"}
 # A second blind jump: more of the ring comes into sight.
 {"op":"click","target":"row:locList:unidentified:0"}
@@ -141,7 +141,7 @@
 {"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
 {"op":"assert","path":"campaign.galaxy_size","eq":"large"}
 {"op":"assert","path":"campaign.galaxy_shape","eq":"spiral"}
-{"op":"assert","path":"campaign.systems","eq":151}
+{"op":"assert","path":"campaign.systems","eq":157}
 {"op":"assert","path":"campaign.identified","eq":1}
 {"op":"assert","path":"campaign.seen","eq":9}
 {"op":"wait","ticks":5}

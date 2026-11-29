@@ -10,11 +10,43 @@
   },
   {
    "ID": "gate",
-   "Name": "The Gate",
+   "Name": "Hollow Ring",
    "Kind": "gate",
    "Map": "",
    "X": 46.569,
    "Y": -67.96
+  },
+  {
+   "ID": "gate_2",
+   "Name": "Seventh Door",
+   "Kind": "gate",
+   "Map": "",
+   "X": -5.775,
+   "Y": 63.03
+  },
+  {
+   "ID": "gate_3",
+   "Name": "The Gate",
+   "Kind": "gate",
+   "Map": "",
+   "X": -41.439,
+   "Y": -28.083
+  },
+  {
+   "ID": "gate_4",
+   "Name": "Long Well",
+   "Kind": "gate",
+   "Map": "",
+   "X": -51.588,
+   "Y": -95.593
+  },
+  {
+   "ID": "gate_5",
+   "Name": "Old Eye",
+   "Kind": "gate",
+   "Map": "",
+   "X": 6.51,
+   "Y": -39.015
   },
   {
    "ID": "sys_1",
@@ -668,11 +700,43 @@
   },
   {
    "ID": "gate",
-   "Name": "The Gate",
+   "Name": "Hollow Ring",
    "Kind": "gate",
    "Map": "",
    "X": -139.031,
    "Y": 62.394
+  },
+  {
+   "ID": "gate_2",
+   "Name": "Pale Hoop",
+   "Kind": "gate",
+   "Map": "",
+   "X": 18.087,
+   "Y": 86.749
+  },
+  {
+   "ID": "gate_3",
+   "Name": "Seventh Door",
+   "Kind": "gate",
+   "Map": "",
+   "X": -31.175,
+   "Y": -42.016
+  },
+  {
+   "ID": "gate_4",
+   "Name": "Old Eye",
+   "Kind": "gate",
+   "Map": "",
+   "X": -53.48,
+   "Y": 90.426
+  },
+  {
+   "ID": "gate_5",
+   "Name": "Long Well",
+   "Kind": "gate",
+   "Map": "",
+   "X": 54.759,
+   "Y": 38.095
   },
   {
    "ID": "sys_1",
@@ -1326,11 +1390,43 @@
   },
   {
    "ID": "gate",
-   "Name": "The Gate",
+   "Name": "Long Well",
    "Kind": "gate",
    "Map": "",
    "X": 47.022,
    "Y": 96.613
+  },
+  {
+   "ID": "gate_2",
+   "Name": "Seventh Door",
+   "Kind": "gate",
+   "Map": "",
+   "X": -14.411,
+   "Y": -102.94
+  },
+  {
+   "ID": "gate_3",
+   "Name": "Drift Crown",
+   "Kind": "gate",
+   "Map": "",
+   "X": 86.319,
+   "Y": -45.377
+  },
+  {
+   "ID": "gate_4",
+   "Name": "Hollow Ring",
+   "Kind": "gate",
+   "Map": "",
+   "X": 78.337,
+   "Y": 102.601
+  },
+  {
+   "ID": "gate_5",
+   "Name": "The Gate",
+   "Kind": "gate",
+   "Map": "",
+   "X": 16.678,
+   "Y": 108.848
   },
   {
    "ID": "sys_1",
@@ -1984,11 +2080,43 @@
   },
   {
    "ID": "gate",
-   "Name": "The Gate",
+   "Name": "Still Gate",
    "Kind": "gate",
    "Map": "",
    "X": 18.989,
    "Y": -79.857
+  },
+  {
+   "ID": "gate_2",
+   "Name": "Hollow Ring",
+   "Kind": "gate",
+   "Map": "",
+   "X": -9.024,
+   "Y": 49.814
+  },
+  {
+   "ID": "gate_3",
+   "Name": "Old Eye",
+   "Kind": "gate",
+   "Map": "",
+   "X": -44.926,
+   "Y": -30.278
+  },
+  {
+   "ID": "gate_4",
+   "Name": "Drift Crown",
+   "Kind": "gate",
+   "Map": "",
+   "X": 21.822,
+   "Y": 76.682
+  },
+  {
+   "ID": "gate_5",
+   "Name": "Pale Hoop",
+   "Kind": "gate",
+   "Map": "",
+   "X": -48.461,
+   "Y": 53.098
   },
   {
    "ID": "sys_1",
@@ -2642,11 +2770,43 @@
   },
   {
    "ID": "gate",
-   "Name": "The Gate",
+   "Name": "Quiet Arch",
    "Kind": "gate",
    "Map": "",
    "X": -88.608,
    "Y": 133.444
+  },
+  {
+   "ID": "gate_2",
+   "Name": "Hollow Ring",
+   "Kind": "gate",
+   "Map": "",
+   "X": 30.598,
+   "Y": -27.887
+  },
+  {
+   "ID": "gate_3",
+   "Name": "Still Gate",
+   "Kind": "gate",
+   "Map": "",
+   "X": -36.705,
+   "Y": -90.574
+  },
+  {
+   "ID": "gate_4",
+   "Name": "Drift Crown",
+   "Kind": "gate",
+   "Map": "",
+   "X": 10.165,
+   "Y": 56.939
+  },
+  {
+   "ID": "gate_5",
+   "Name": "Long Well",
+   "Kind": "gate",
+   "Map": "",
+   "X": -41.679,
+   "Y": -44.158
   },
   {
    "ID": "sys_1",
