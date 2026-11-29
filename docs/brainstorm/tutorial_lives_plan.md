@@ -9,8 +9,8 @@ not yet on dev). Build it after that branch is merged.
 A player who finishes the guided first landing understands the four things
 colonist lives changed about ordinary play:
 
-1. People are finite: the crew is six awake and 24 asleep in pods, and nobody
-   is printed.
+1. People are finite: the whole expedition starts asleep in pods, the player
+   chooses who to wake, and nobody is printed.
 2. Everyone has one job, and work waits for someone in that job.
 3. People keep a day: work, free time, sleep.
 4. People have a mood, and it has reasons the player can read.
@@ -49,18 +49,23 @@ Split the tutorial's switch in two:
 Without the held clock, any step can stall for a third of a day while both
 colonists sleep, and the prompt has no way to explain that.
 
-### 2. New step: the sleepers (aboard, before landing)
+### 2. New first steps: the sleepers (aboard, before anything else)
 
-After arriving at the Training Ground and before `beam_party`:
+A run starts with nobody awake (decision 6), so these are the tutorial's
+first steps, before `choose_planet`. The tutorial opens aboard the ship, not
+on the Star Map.
 
-- **`sleepers`** (context: ship). "These pods hold the rest of your
-  expedition. There are 24 and there will be no more. Click one to see who is
-  inside." Done when a pod's inspector has been opened.
-- **`wake_one`** (context: ship). "Wake them. They join the crew for good."
-  Done when the awake crew is one more than at the step's start.
+- **`sleepers`** (context: ship). "Nobody is awake. Your whole expedition is
+  in these pods, and there will be no more of them. Click a pod to see who
+  is inside." Done when a pod's inspector has been opened.
+- **`wake_crew`** (context: ship). "Choose three to wake. Look at their
+  traits and stats: these three make your first landing. The rest are safe
+  asleep until you need them." Done when three people are awake.
+- **`to_bridge`** (context: ship). Points at the dashboard button; done when
+  the Star Map is open. `choose_planet` follows as today.
 
-The woken person is real crew and stays. It costs the player one of 24, which
-is the point being taught.
+The three woken are real crew and stay. They are the three who land
+(decision 2), so `beam_party` no longer says "the rest can stay aboard".
 
 ### 3. Changed step: meet a colonist
 
@@ -152,6 +157,14 @@ guide.
    `needs` and before `the_day`: the player builds a dining table, and the
    text says a meal eaten at a table lifts mood. The stove and the Cook job
    stay text only.
+
+6. **Everyone starts asleep** (owner, after play, 2026-11-28): a human run
+   begins with all crew in pods and the player chooses who to wake. So the
+   tutorial's wake step is not "wake one more" but **wake three**, the three
+   who then land. The lives branch adds a minimal version of that step so
+   the tutorial keeps working; this plan's `sleepers` and `wake_one` steps
+   replace or absorb it. "People are finite" in the Goal now reads: 30
+   asleep, nobody awake, nobody printed.
 
 ## Open for the build
 
