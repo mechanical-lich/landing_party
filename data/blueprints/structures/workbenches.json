@@ -56,25 +56,6 @@
         "Inanimate": {},
         "Solid": {}
     },
-    "bio_printer": {
-        "Appearance": {
-            "R": 255,
-            "G": 255,
-            "B": 255,
-            "Resource": "colony_structures",
-            "SpriteX": 0,
-            "SpriteY": 96
-        },
-        "CraftingStation": {
-            "StationID": "bio_printer"
-        },
-        "Description": {
-            "Name": "Bio-Printer",
-            "Faction": ""
-        },
-        "Inanimate": {},
-        "Solid": {}
-    },
     "autonz_fabricator": {
         "Appearance": {
             "R": 255,

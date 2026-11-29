@@ -42,6 +42,11 @@ func HandleWorkerIdleState(level *world.Level, entity *ecs.Entity) {
 		wc.ReturnRetryTicks--
 	}
 
+	// A person's day (colonist lives, stage 1): off shift they take no work.
+	if lifeIdle(level, entity, wc, aiMemory) {
+		return
+	}
+
 	if mySettlement, ok := settlement.Settlements[sc.Name]; ok {
 		const momentumRadius = 15
 
@@ -49,6 +54,9 @@ func HandleWorkerIdleState(level *world.Level, entity *ecs.Entity) {
 		// prefer same type nearby before falling back.
 		if isExtractionAction(wc.LastTaskAction) && isActionAllowed(wc, wc.LastTaskAction) {
 			t := mySettlement.Tasks.PeekClosestNextTask(pc.GetX(), pc.GetY(), pc.GetZ(), wc.LastTaskAction)
+			if f := lifeTaskFilter(level, entity); t != nil && f != nil && !f(t) {
+				t = nil // no longer their job
+			}
 			if t != nil && utility.Abs(t.X-pc.GetX())+utility.Abs(t.Y-pc.GetY()) <= momentumRadius {
 				t.Start()
 				t.Interruptible = task_requests.IsInterruptibleAction(t.Action)
@@ -82,8 +90,12 @@ func HandleWorkerIdleState(level *world.Level, entity *ecs.Entity) {
 				wc.CurrentTask = t
 				wc.LastTaskAction = t.Action
 				wc.LoggedUnassignable = false
+				wc.IdleTicks = 0
 				return
 			}
+		}
+		if lifeOf(entity) != nil && mySettlement.Tasks.Count() > 0 {
+			wc.IdleTicks++ // on shift with work queued none of it theirs: they may rethink their job
 		}
 		if startReturningMaterials(level, entity, wc, aiMemory, sc.Name) {
 			return
@@ -169,12 +181,13 @@ func pickAffordableTask(level *world.Level, entity *ecs.Entity, tasks *task.Task
 	}()
 	// Painted orders often share a cost, and each check scans every container.
 	checked := map[string]bool{}
+	takes := lifeTaskFilter(level, entity) // a person takes only their job's work
 	for {
 		t := tasks.PeekClosestNextTask(pc.GetX(), pc.GetY(), pc.GetZ(), allowed...)
 		if t == nil {
 			return nil
 		}
-		if canAffordTask(level, entity, t, settlementName, checked) {
+		if (takes == nil || takes(t)) && canAffordTask(level, entity, t, settlementName, checked) {
 			t.Start()
 			return t
 		}
@@ -463,7 +476,7 @@ func depositDirectedDropOff(level *world.Level, entity *ecs.Entity, wc *componen
 	level.AddEntity(item)
 
 	// Worker-bearing entities (robots) join the carrier's settlement and
-	// activate on touchdown, matching the print_colonist branch.
+	// activate on touchdown, matching the deploy_on_craft branch.
 	if item.HasComponent(components.Worker) && entity.HasComponent(components.Settlement) {
 		sc := entity.GetComponent(components.Settlement).(*components.SettlementComponent)
 		if item.HasComponent(components.Settlement) {
@@ -771,6 +784,7 @@ func HandleFindFood(level *world.Level, entity *ecs.Entity) {
 	// Eat from own inventory first before walking to storage. A settlement's
 	// diet (the hive's biomass) is eaten a unit of a stack at a time.
 	diet := dietOf(entity)
+	eatHere := aiMemory.TargetX == -2 && aiMemory.TargetY == -2 // came from a table walk
 	if entity.HasComponent(rlcomponents.Inventory) {
 		inv := entity.GetComponent(rlcomponents.Inventory).(*rlcomponents.InventoryComponent)
 		for i, item := range inv.Bag {
@@ -778,6 +792,16 @@ func HandleFindFood(level *world.Level, entity *ecs.Entity) {
 			if !ok {
 				continue
 			}
+			// A person carries their food to a dining table first (stage 1).
+			if !eatHere {
+				if t := tableFor(level, entity); t != nil {
+					tpc := t.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent)
+					aiMemory.TargetX, aiMemory.TargetY, aiMemory.TargetZ = tpc.GetX(), tpc.GetY(), tpc.GetZ()
+					aiMemory.State = "eat_table"
+					return
+				}
+			}
+			ateHere(level, entity)
 			if entity.HasComponent(rlcomponents.Health) {
 				hc := entity.GetComponent(rlcomponents.Health).(*rlcomponents.HealthComponent)
 				hc.Energy += amount
@@ -797,7 +821,7 @@ func HandleFindFood(level *world.Level, entity *ecs.Entity) {
 		}
 	}
 
-	if aiMemory.TargetX == -1 && aiMemory.TargetY == -1 {
+	if eatHere || aiMemory.TargetX == -1 && aiMemory.TargetY == -1 {
 		var storage *ecs.Entity
 		if len(diet) > 0 {
 			storage = closestStorageWithDiet(level, sc.Name, diet, pc.GetX(), pc.GetY())
@@ -825,8 +849,19 @@ func HandleFindFood(level *world.Level, entity *ecs.Entity) {
 				continue
 			}
 			storageC := e.GetComponent(components.Storage).(*components.StorageComponent)
+			// A person takes a food item to a table rather than eating at the
+			// locker, when one is in reach (stage 1).
+			if len(diet) == 0 && tableFor(level, entity) != nil && entity.HasComponent(rlcomponents.Inventory) {
+				if it := storageC.TakeOneWithComponent(rlcomponents.Food); it != nil {
+					inv := entity.GetComponent(rlcomponents.Inventory).(*rlcomponents.InventoryComponent)
+					inv.Bag = append(inv.Bag, it)
+					aiMemory.TargetX, aiMemory.TargetY = -1, -1
+					return // next turn: findfood eats from the bag, by way of the table
+				}
+			}
 			foodEntity, amount := takeEdible(storageC, diet)
 			if foodEntity != nil {
+				ateHere(level, entity)
 				hc := entity.GetComponent(rlcomponents.Health).(*rlcomponents.HealthComponent)
 				hc.Energy += amount
 				if entity.HasComponent(components.Needs) {

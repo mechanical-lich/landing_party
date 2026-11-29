@@ -168,3 +168,14 @@ func GetMaterialTags(name string) []string {
 func CreateComponent(name string, data map[string]interface{}) (ecs.Component, error) {
 	return jsonFactory.CreateComponent(name, data)
 }
+
+// GetBlueprint is a blueprint's raw entity, without the Create callback (no
+// name or look is rolled, nothing draws from a random source): for reading
+// its numbers (a sleeper's stats). Nil when the blueprint does not exist.
+func GetBlueprint(name string) *ecs.Entity {
+	e, err := jsonFactory.Create(name)
+	if err != nil {
+		return nil
+	}
+	return e
+}

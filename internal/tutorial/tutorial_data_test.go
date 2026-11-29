@@ -55,14 +55,31 @@ func TestRealDefinition(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(def.Steps) != 24 {
-		t.Errorf("%d steps, want 24", len(def.Steps))
+	// The 24 of before and, for colonist lives, sleepers, wake_crew,
+	// to_bridge (aboard, first), set_job, meal and the_day.
+	if len(def.Steps) != 30 {
+		t.Errorf("%d steps, want 30", len(def.Steps))
 	}
-	if def.Steps[0].ID != "choose_planet" || def.Steps[len(def.Steps)-1].ID != "first_build" {
+	if def.Steps[0].ID != "sleepers" || def.Steps[len(def.Steps)-1].ID != "first_build" {
 		t.Errorf("steps run %s .. %s", def.Steps[0].ID, def.Steps[len(def.Steps)-1].ID)
 	}
 
 	blueprints := blueprintIDs(t)
+	jobs := map[string]bool{}
+	{
+		var lv struct {
+			Jobs []struct {
+				ID string `json:"id"`
+			} `json:"jobs"`
+		}
+		raw, err := os.ReadFile(filepath.Join(dataRoot, "lives.json"))
+		if err != nil || json.Unmarshal(raw, &lv) != nil {
+			t.Fatalf("lives.json: %v", err)
+		}
+		for _, j := range lv.Jobs {
+			jobs[j.ID] = true
+		}
+	}
 	builds := jsonKeys(t, filepath.Join(dataRoot, "build.json"))
 	techs := jsonKeys(t, filepath.Join(dataRoot, "research.json"))
 
@@ -124,8 +141,20 @@ func TestRealDefinition(t *testing.T) {
 					t.Errorf("step %s: highlight %q", s.ID, h)
 				}
 			case "ship":
-				if name != "hold" {
+				if name != "hold" && name != "pod" {
 					t.Errorf("step %s: highlight %q", s.ID, h)
+				}
+			case "inspect":
+				if name != "wake" {
+					t.Errorf("step %s: highlight %q", s.ID, h)
+				}
+			case "btn":
+				if name != "dashboard" {
+					t.Errorf("step %s: highlight %q", s.ID, h)
+				}
+			case "job":
+				if !jobs[name] {
+					t.Errorf("step %s: highlight %q names an unknown job", s.ID, h)
 				}
 			case "dash", "region", "inspector":
 			default:

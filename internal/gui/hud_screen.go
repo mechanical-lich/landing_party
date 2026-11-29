@@ -2,8 +2,8 @@ package gui
 
 import (
 	"fmt"
-	"slices"
 	"image/color"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -88,8 +88,15 @@ type HUDScreen struct {
 	lastPopEntries   []PopulationEntry
 
 	// Colonist modal
-	colonistModal         *minui.Modal
-	colonistScroll        *scrollingVBox // left: info + filters
+	colonistModal *minui.Modal
+	// The unit modal's left column: the name, fixed, and the sections in
+	// tabs (colonistTabs), one scrolling page each (colonistPages by tab id:
+	// who, work, status, gear). Only tabs with content show.
+	colonistNameLbl       *minui.Label
+	colonistTabs          *minui.TabPanel
+	colonistPages         map[string]*scrollingVBox
+	allUnitTabs           []*minui.Tab
+	unitTabWanted         string         // the tab the player last chose
 	colonistInvScroll     *scrollingVBox // right top: carried items
 	colonistPickupBtn     *minui.Button  // header-right: order this colonist to pick up an item
 	colonistStorageList   *minui.ListBox // right bottom: collective storage
@@ -131,8 +138,16 @@ type HUDScreen struct {
 	unitShown []string
 	// unitLines and unitActions are the mature section's for the next unit
 	// modal (SetUnitExtras); unitActionShown the action IDs it drew.
-	unitLines       []string
-	unitActions     []UnitAction
+	unitLines   []string
+	unitActions []UnitAction
+	// unitLife is the life section's lines for the next unit modal
+	// (SetUnitLife).
+	unitLife []string
+	// unitJobLines and unitJobActions are the job section's (SetUnitJob);
+	// unitJobShown the action IDs it drew.
+	unitJobLines    []string
+	unitJobActions  []UnitAction
+	unitJobShown    []string
 	unitActionShown []string
 	// structurePanel is a structure's panel (structure_panel.go), built on
 	// first use; panelShown its row kinds.
@@ -152,8 +167,8 @@ type HUDScreen struct {
 	saveNames   []string
 
 	// Entity detail panel
-	detailsPanel   *minui.Panel
-	detailsVBox    *minui.VBox
+	detailsPanel    *minui.Panel
+	detailsVBox     *minui.VBox
 	hoveredEntity   *ecs.Entity
 	selectedEntity  *ecs.Entity
 	pendingTileInfo *HoveredTileInfo
@@ -911,10 +926,25 @@ func (h *HUDScreen) setupModals() {
 	h.colonistModal.SetVisible(false)
 	h.colonistModal.Closeable = true
 
-	h.colonistScroll = newScrollingVBox("colonistEquip", 4)
-	h.colonistScroll.SetBounds(minui.Rect{X: 14, Y: 40, Width: 300, Height: 480})
-	// spacing set in newScrollingVBox
-	h.colonistModal.AddChild(h.colonistScroll)
+	h.colonistNameLbl = minui.NewLabel("colonistName", "")
+	h.colonistNameLbl.SetBounds(minui.Rect{X: 14, Y: 40, Width: cColW, Height: 20})
+	nameSize := 14
+	nameW := cColW // a fixed width: the label's own estimate is too narrow for a short name ("Ta…")
+	h.colonistNameLbl.GetStyle().FontSize = &nameSize
+	h.colonistNameLbl.GetStyle().Width = &nameW
+	h.colonistModal.AddChild(h.colonistNameLbl)
+	h.colonistTabs = minui.NewTabPanel("colonistTabs", cColW, cColH-24)
+	h.colonistTabs.SetPosition(14, 64)
+	h.colonistTabs.TabHeight = 24
+	h.colonistPages = map[string]*scrollingVBox{}
+	for _, t := range unitTabs {
+		page := newScrollingVBox("colonistPage_"+t.id, 4)
+		h.colonistPages[t.id] = page
+		h.colonistTabs.AddTab(t.id, t.label, page)
+	}
+	h.colonistTabs.OnTabChange = func(id string) { h.unitTabWanted = id }
+	h.colonistTabs.Layout()
+	h.colonistModal.AddChild(h.colonistTabs)
 
 	const rX = 14 + cColW + 16
 	// right column: Y=40..520 (matches left column height)
@@ -1062,10 +1092,14 @@ func (h *HUDScreen) ShowUnitModal(colonist *ecs.Entity, storageItems []StorageIt
 	}
 	sec := h.unitSections()
 	h.unitShown = h.unitShown[:0]
-	lines, actions := h.unitLines, h.unitActions
-	h.unitLines, h.unitActions, h.unitActionShown = nil, nil, nil
+	lines, actions, life := h.unitLines, h.unitActions, h.unitLife
+	jobLines, jobActions := h.unitJobLines, h.unitJobActions
+	h.unitLines, h.unitActions, h.unitActionShown, h.unitLife = nil, nil, nil, nil
+	h.unitJobLines, h.unitJobActions, h.unitJobShown = nil, nil, nil
+	hasJob := len(jobLines)+len(jobActions) > 0
 	for _, k := range UnitModalSections {
-		if sec[k] && (k != SectionTypeTier || typeLine != "") && (k != SectionMature || len(lines)+len(actions) > 0) {
+		if sec[k] && (k != SectionTypeTier || typeLine != "") && (k != SectionMature || len(lines)+len(actions) > 0) &&
+			(k != SectionLife || len(life) > 0) && (k != SectionJob || hasJob) && (k != SectionTaskFilters || !hasJob) {
 			h.unitShown = append(h.unitShown, k)
 		}
 	}
@@ -1076,8 +1110,10 @@ func (h *HUDScreen) ShowUnitModal(colonist *ecs.Entity, storageItems []StorageIt
 		setShown(e, sec[SectionEquipment])
 	}
 
-	for _, child := range append([]minui.Element{}, h.colonistScroll.GetContent()...) {
-		h.colonistScroll.RemoveContent(child)
+	for _, page := range h.colonistPages {
+		for _, child := range append([]minui.Element{}, page.GetContent()...) {
+			page.RemoveContent(child)
+		}
 	}
 	for _, child := range append([]minui.Element{}, h.colonistInvScroll.GetContent()...) {
 		h.colonistInvScroll.RemoveContent(child)
@@ -1086,6 +1122,7 @@ func (h *HUDScreen) ShowUnitModal(colonist *ecs.Entity, storageItems []StorageIt
 
 	inv := colonist.GetComponent(rlcomponents.Inventory).(*rlcomponents.InventoryComponent)
 	dc := colonist.GetComponent(rlcomponents.Description).(*rlcomponents.DescriptionComponent)
+	h.colonistNameLbl.Text = dc.Name
 
 	// Populate the carrying panel
 	capturedColonist := colonist
@@ -1152,37 +1189,35 @@ func (h *HUDScreen) ShowUnitModal(colonist *ecs.Entity, storageItems []StorageIt
 	fontSize := 13
 	smallSize := 11
 
+	_ = fontSize
+	page := h.colonistPages[unitTabWho]
 	if sec[SectionIdentity] {
-		nameLabel := minui.NewLabel("colonistName", dc.Name)
-		nameLabel.GetStyle().FontSize = &fontSize
-		h.colonistScroll.AddContent(nameLabel)
-
 		rogueBtn := minui.NewMenuItem("colonistTakeControl", "[ Take Control (Rogue) ]")
 		rogueBtn.SetBounds(minui.Rect{X: 0, Y: 0, Width: 290, Height: 22})
 		rogueBtn.OnClick = func() {
 			event.GetQueuedInstance().QueueEvent(EnterRogueModeEvent{Entity: capturedColonist})
 			h.colonistModal.SetVisible(false)
 		}
-		h.colonistScroll.AddContent(rogueBtn)
+		page.AddContent(rogueBtn)
 	}
 
 	if sec[SectionTypeTier] && typeLine != "" {
 		typeLabel := minui.NewLabel("colonistType", typeLine)
 		typeLabel.GetStyle().FontSize = &smallSize
-		h.colonistScroll.AddContent(typeLabel)
+		page.AddContent(typeLabel)
 	}
 
 	if sec[SectionMature] {
 		for i, l := range lines {
 			lbl := minui.NewLabel(fmt.Sprintf("unitLine_%d", i), l)
 			lbl.GetStyle().FontSize = &smallSize
-			h.colonistScroll.AddContent(lbl)
+			page.AddContent(lbl)
 		}
 		for i, a := range actions {
 			if !a.Enabled {
 				lbl := minui.NewLabel(fmt.Sprintf("unitAction_%d", i), a.Label)
 				lbl.GetStyle().FontSize = &smallSize
-				h.colonistScroll.AddContent(lbl)
+				page.AddContent(lbl)
 				continue
 			}
 			btn := minui.NewMenuItem(fmt.Sprintf("unitAction_%d", i), "[ "+a.Label+" ]")
@@ -1192,17 +1227,51 @@ func (h *HUDScreen) ShowUnitModal(colonist *ecs.Entity, storageItems []StorageIt
 				event.GetQueuedInstance().QueueEvent(UnitActionEvent{Entity: capturedColonist, ID: id})
 				h.colonistModal.SetVisible(false)
 			}
-			h.colonistScroll.AddContent(btn)
+			page.AddContent(btn)
 			h.unitActionShown = append(h.unitActionShown, id)
 		}
 	}
 
+	if sec[SectionLife] && len(life) > 0 {
+		for i, l := range life {
+			lbl := minui.NewLabel(fmt.Sprintf("unitLife_%d", i), l)
+			lbl.GetStyle().FontSize = &smallSize
+			page.AddContent(lbl)
+		}
+	}
+
+	page = h.colonistPages[unitTabWork]
+	if sec[SectionJob] && hasJob {
+		for i, l := range jobLines {
+			lbl := minui.NewLabel(fmt.Sprintf("unitJobLine_%d", i), l)
+			lbl.GetStyle().FontSize = &smallSize
+			page.AddContent(lbl)
+		}
+		for i, a := range jobActions {
+			if !a.Enabled {
+				lbl := minui.NewLabel(fmt.Sprintf("unitJob_%d", i), a.Label)
+				lbl.GetStyle().FontSize = &smallSize
+				page.AddContent(lbl)
+				continue
+			}
+			btn := minui.NewMenuItem("unitJob_"+a.ID, a.Label)
+			btn.SetBounds(minui.Rect{X: 0, Y: 0, Width: 290, Height: 20})
+			id := a.ID
+			btn.OnClick = func() {
+				event.GetQueuedInstance().QueueEvent(UnitActionEvent{Entity: capturedColonist, ID: id})
+			}
+			page.AddContent(btn)
+			h.unitJobShown = append(h.unitJobShown, id)
+		}
+	}
+
+	page = h.colonistPages[unitTabStatus]
 	if sec[SectionStats] {
 		atk := inv.GetAttackModifier()
 		def := inv.GetDefenseModifier()
 		statsLabel := minui.NewLabel("colonistStats", fmt.Sprintf("ATK: %+d   DEF: %+d", atk, def))
 		statsLabel.GetStyle().FontSize = &smallSize
-		h.colonistScroll.AddContent(statsLabel)
+		page.AddContent(statsLabel)
 	}
 
 	if sec[SectionStats] && colonist.HasComponent(components.StatProgression) {
@@ -1211,7 +1280,7 @@ func (h *HUDScreen) ShowUnitModal(colonist *ecs.Entity, storageItems []StorageIt
 			prog.Str.Level, prog.Dex.Level, prog.Int.Level, prog.Con.Level)
 		levelsLabel := minui.NewLabel("colonistStatLevels", levelStr)
 		levelsLabel.GetStyle().FontSize = &smallSize
-		h.colonistScroll.AddContent(levelsLabel)
+		page.AddContent(levelsLabel)
 	}
 
 	if sec[SectionNeeds] && colonist.HasComponent(components.Needs) {
@@ -1225,19 +1294,20 @@ func (h *HUDScreen) ShowUnitModal(colonist *ecs.Entity, storageItems []StorageIt
 			}
 			hungerLabel := minui.NewLabel("colonistHunger", fmt.Sprintf("Hunger: %d / %d (%s)", nc.Hunger, nc.MaxHunger, hungerStatus))
 			hungerLabel.GetStyle().FontSize = &smallSize
-			h.colonistScroll.AddContent(hungerLabel)
+			page.AddContent(hungerLabel)
 		}
 		if !NeverTires(nc) {
 			exhaustionLabel := minui.NewLabel("colonistExhaustion", fmt.Sprintf("Exhaustion: %d / %d", nc.Exhaustion, nc.MaxExhaustion))
 			exhaustionLabel.GetStyle().FontSize = &smallSize
-			h.colonistScroll.AddContent(exhaustionLabel)
+			page.AddContent(exhaustionLabel)
 		}
 	}
 
+	page = h.colonistPages[unitTabGear]
 	if sec[SectionEquipment] {
 		eqHdr := minui.NewLabel("eqHdr", "— Equipment —")
 		eqHdr.GetStyle().FontSize = &smallSize
-		h.colonistScroll.AddContent(eqHdr)
+		page.AddContent(eqHdr)
 
 		slotList := []struct {
 			label string
@@ -1275,21 +1345,22 @@ func (h *HUDScreen) ShowUnitModal(colonist *ecs.Entity, storageItems []StorageIt
 					h.tooltipManager.Register(mi, ttTitle, ttDesc, itemTooltipIcon(captured.item))
 					h.colonistTooltipTargets = append(h.colonistTooltipTargets, mi)
 				}
-				h.colonistScroll.AddContent(mi)
+				page.AddContent(mi)
 			} else {
 				lbl := minui.NewLabel(fmt.Sprintf("slot_%s", captured.label), rowText)
 				lbl.GetStyle().FontSize = &smallSize
 				lbl.SetSize(rowW, rowH)
-				h.colonistScroll.AddContent(lbl)
+				page.AddContent(lbl)
 			}
 		}
 	}
 
-	if sec[SectionTaskFilters] {
+	page = h.colonistPages[unitTabWork]
+	if sec[SectionTaskFilters] && !hasJob {
 		// Task filter toggles
 		filterHdr := minui.NewLabel("filterHdr", "— Task Filters —")
 		filterHdr.GetStyle().FontSize = &smallSize
-		h.colonistScroll.AddContent(filterHdr)
+		page.AddContent(filterHdr)
 
 		if colonist.HasComponent(components.Worker) {
 			wc := colonist.GetComponent(components.Worker).(*components.WorkerComponent)
@@ -1305,7 +1376,7 @@ func (h *HUDScreen) ShowUnitModal(colonist *ecs.Entity, storageItems []StorageIt
 					Enabled:  on,
 				})
 			}
-			h.colonistScroll.AddContent(sdToggle)
+			page.AddContent(sdToggle)
 
 			for _, fa := range task_requests.FilterableActions {
 				if !wc.IsTaskAvailable(fa.Action) {
@@ -1325,7 +1396,7 @@ func (h *HUDScreen) ShowUnitModal(colonist *ecs.Entity, storageItems []StorageIt
 						Enabled:  on,
 					})
 				}
-				h.colonistScroll.AddContent(toggle)
+				page.AddContent(toggle)
 			}
 		}
 	}
@@ -1362,6 +1433,7 @@ func (h *HUDScreen) ShowUnitModal(colonist *ecs.Entity, storageItems []StorageIt
 		h.listTooltip.Show()
 	}
 
+	h.refreshUnitTabs()
 	h.colonistModal.SetVisible(true)
 }
 
@@ -1382,7 +1454,9 @@ func colonistTaskEnabled(wc *components.WorkerComponent, action task_requests.Fi
 
 // CraftingRecipeIDs is the open crafting modal's rows' recipe IDs, "" for a
 // locked row: what selecting each row would queue.
-func (h *HUDScreen) CraftingRecipeIDs() []string { return append([]string(nil), h.craftingRecipeIDs...) }
+func (h *HUDScreen) CraftingRecipeIDs() []string {
+	return append([]string(nil), h.craftingRecipeIDs...)
+}
 
 func (h *HUDScreen) OpenCraftingModal(title string, recipes, lockedRecipes []crafting.Recipe, station *ecs.Entity) {
 	h.craftingStationEnt = station
@@ -1632,11 +1706,11 @@ type LooseStack struct {
 }
 
 type HoveredTileInfo struct {
-	Name                     string
-	FloorName                string
-	X, Y, Z                  int
-	LightLevel               int
-	Radiation                int
+	Name       string
+	FloorName  string
+	X, Y, Z    int
+	LightLevel int
+	Radiation  int
 	// ResourceAmount is the remaining yield of a mineable deposit tile (0 for
 	// non-deposits), shown so the player can gauge how much is left to mine.
 	ResourceAmount           int

@@ -8,6 +8,7 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/vector"
 	"github.com/mechanical-lich/landing_party/internal/campaign"
+	"github.com/mechanical-lich/landing_party/internal/components"
 	"github.com/mechanical-lich/landing_party/internal/tutorial"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
 	"github.com/mechanical-lich/mlge/ecs"
@@ -29,13 +30,17 @@ type highlight struct {
 // stands down while any other modal covers the screen.
 func (b *tutorialBridge) highlightTargets() []highlight {
 	step := b.dir.Current()
-	if step == nil || b.ended || b.modalCovering() {
+	if step == nil || b.ended {
 		return nil
 	}
+	covered := b.modalCovering()
 	var out []highlight
 	for _, target := range step.Highlight {
 		kind, name, ok := strings.Cut(target, ":")
 		if !ok {
+			continue
+		}
+		if covered && kind != "job" { // a job button lives in the colonist panel, a modal
 			continue
 		}
 		var hl highlight
@@ -48,7 +53,21 @@ func (b *tutorialBridge) highlightTargets() []highlight {
 		case "star":
 			hl, found = b.starHighlight(name)
 		case "ship":
-			hl, found = b.shipHoldHighlight()
+			if name == "pod" {
+				hl, found = b.shipPodHighlight()
+			} else {
+				hl, found = b.shipHoldHighlight()
+			}
+		case "inspect":
+			hl, found = b.inspectWakeHighlight()
+		case "job":
+			hl, found = b.jobHighlight(name)
+		case "btn":
+			if s := b.lastSite; name == "dashboard" && s != nil && s.dashboardBtn != nil && !covered {
+				x, y := s.dashboardBtn.GetAbsolutePosition()
+				r := s.dashboardBtn.GetBounds()
+				hl, found = highlight{x: float32(x), y: float32(y), w: float32(r.Width), h: float32(r.Height)}, true
+			}
 		case "inspector":
 			hl, found = b.inspectorHighlight(name)
 		case "region":
@@ -356,10 +375,9 @@ func (b *tutorialBridge) drawStarMarker(screen *ebiten.Image) {
 // drawHighlight strokes every resolved target with a pulsing outline, and the
 // Star Map marker for steps that point at a destination.
 func (b *tutorialBridge) drawHighlight(screen *ebiten.Image) {
-	if b.modalCovering() {
-		return
-	}
-	b.drawStarMarker(screen)
+	if !b.modalCovering() {
+		b.drawStarMarker(screen)
+	} // a covering modal leaves only its own targets (a job button: highlightTargets)
 	pulse := 0.55 + 0.45*math.Sin(float64(b.frame)*0.12)
 	clr := color.RGBA{255, 220, 110, uint8(120 + 135*pulse)}
 	width := float32(2 + pulse)
@@ -371,4 +389,59 @@ func (b *tutorialBridge) drawHighlight(screen *ebiten.Image) {
 		}
 		vector.StrokeRect(screen, hl.x-pad, hl.y-pad, hl.w+2*pad, hl.h+2*pad, width, clr, true)
 	}
+}
+
+// shipPodHighlight frames the first occupied stasis pod on screen aboard
+// (colonist lives: the wake step), while no inspector is open.
+func (b *tutorialBridge) shipPodHighlight() (highlight, bool) {
+	s := b.lastSite
+	if s == nil || s != b.wm.shipLevel || b.openInspector() != nil || s.inspectorUp() {
+		return highlight{}, false
+	}
+	for _, p := range b.wm.shipPods() {
+		if components.StasisPodOf(p).Sleeper == nil {
+			continue
+		}
+		pc := p.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent)
+		if s.camera.Contains(pc.GetX(), pc.GetY(), pc.GetZ()) {
+			return b.tileHighlight(s, pc.GetX(), pc.GetY(), pc.GetZ(), 0)
+		}
+	}
+	return highlight{}, false
+}
+
+// inspectWakeHighlight frames the entity inspector's Wake button when it
+// shows.
+func (b *tutorialBridge) inspectWakeHighlight() (highlight, bool) {
+	s := b.lastSite
+	if s == nil || !s.inspectorUp() || !s.inspector.Wake {
+		return highlight{}, false
+	}
+	x, y := s.inspector.wakeBtn.GetAbsolutePosition()
+	r := s.inspector.wakeBtn.GetBounds()
+	return highlight{x: float32(x), y: float32(y), w: float32(r.Width), h: float32(r.Height)}, true
+}
+
+// jobHighlight frames a job's button in the open colonist panel (colonist
+// lives: the set_job step).
+func (b *tutorialBridge) jobHighlight(job string) (highlight, bool) {
+	s := b.lastSite
+	if s == nil || s.guiManager == nil {
+		return highlight{}, false
+	}
+	el := s.guiManager.ModalElement("colonistModal", "unitJob_job:"+job)
+	if el == nil {
+		return highlight{}, false
+	}
+	if s.guiManager.UnitTab() != "work" {
+		// The job buttons are on the Work tab: frame the tab first.
+		r, ok := s.guiManager.UnitTabRect("work")
+		if !ok {
+			return highlight{}, false
+		}
+		return highlight{x: float32(r.X), y: float32(r.Y), w: float32(r.Width), h: float32(r.Height)}, true
+	}
+	x, y := el.GetAbsolutePosition()
+	r := el.GetBounds()
+	return highlight{x: float32(x), y: float32(y), w: float32(r.Width), h: float32(r.Height)}, true
 }

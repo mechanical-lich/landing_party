@@ -311,5 +311,130 @@
                 "biomass"
             ]
         }
+    },
+    "stasis_pod": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "colony_structures",
+            "SpriteX": 32,
+            "SpriteY": 160
+        },
+        "Description": {
+            "Name": "Stasis Pod",
+            "Faction": "",
+            "LongDescription": "DRAFT. A sleeper of the expedition, held in stasis since the crossing."
+        },
+        "Inanimate": {},
+        "Solid": {},
+        "StasisPod": {}
+    },
+    "grave_marker": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "colony_structures",
+            "SpriteX": 96,
+            "SpriteY": 160
+        },
+        "Description": {
+            "Name": "Grave Marker",
+            "Faction": "",
+            "LongDescription": "DRAFT. Someone of the expedition is remembered here."
+        },
+        "Inanimate": {},
+        "Grave": {}
+    },
+    "dining_table": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "colony_structures",
+            "SpriteX": 128,
+            "SpriteY": 160
+        },
+        "Description": {
+            "Name": "Dining Table",
+            "Faction": "",
+            "LongDescription": "DRAFT. Where the crew eat together."
+        },
+        "Solid": {}
+    },
+    "bench": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "colony_structures",
+            "SpriteX": 160,
+            "SpriteY": 160
+        },
+        "Description": {
+            "Name": "Bench",
+            "Faction": "",
+            "LongDescription": "DRAFT. Somewhere to sit after work."
+        },
+        "Solid": {}
+    },
+    "stove": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "colony_structures",
+            "SpriteX": 192,
+            "SpriteY": 160
+        },
+        "Description": {
+            "Name": "Stove",
+            "Faction": "",
+            "LongDescription": "DRAFT. The cook's stove."
+        },
+        "CraftingStation": {
+            "StationID": "stove"
+        },
+        "Solid": {}
+    },
+    "crib": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "colony_structures",
+            "SpriteX": 0,
+            "SpriteY": 160
+        },
+        "Description": {
+            "Name": "Crib",
+            "Faction": "",
+            "LongDescription": "DRAFT. A child's bed. A couple has a child only where a crib is free."
+        },
+        "Inanimate": {}
+    },
+    "toy_chest": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "colony_structures",
+            "SpriteX": 224,
+            "SpriteY": 160
+        },
+        "Description": {
+            "Name": "Toy Chest",
+            "Faction": "",
+            "LongDescription": "DRAFT. Where a Minder keeps the children busy."
+        },
+        "Solid": {}
     }
 }

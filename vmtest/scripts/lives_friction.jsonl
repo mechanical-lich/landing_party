@@ -1,0 +1,50 @@
+{"name":"lives_friction","seed":777,"config":{"rivalsByCount":true}}
+# Colonist lives, stage 3 (docs/developer/lives.md): friction. Aboard the
+# ship (seed 777) a bench is placed; Asha and Ysel are set against each other
+# (debug tie, sour talks) and both have a hard day (debug mood). Their
+# evening: made to argue (debug argue), they come to blows (rivals at -45: message lines,
+# health down, never dead); they are enemies and feuding (the life page);
+# Legends records the brawl. Sera, miserable, reaches the breaking point.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"VM Friction"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"777"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+# Colonist lives: a human run opens aboard with everyone asleep; the first six pods hold the ship's crew.
+{"op":"debug","cmd":"wake 6"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"row:locList:start"}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"wait","ticks":5}
+{"op":"click","target":"dash:returnShipBtn"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":60}
+{"op":"debug","cmd":"place bench 2 -2"}
+{"op":"debug","cmd":"hour 10"}
+{"op":"wait","ticks":30}
+{"op":"debug","cmd":"tie Asha Ysel -15"}
+{"op":"wait","ticks":60}
+{"op":"debug","cmd":"hour 19"}
+{"op":"debug","cmd":"mood Asha -22"}
+{"op":"debug","cmd":"mood Ysel -22"}
+{"op":"debug","cmd":"mood Sera -60"}
+{"op":"wait","ticks":20}
+{"op":"debug","cmd":"argue Asha Ysel"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"messages","contains":"[Crew] Asha and Ysel come to blows."}
+{"op":"screenshot","name":"brawl"}
+{"op":"debug","cmd":"focus name:Asha"}
+{"op":"click","target":"focused"}
+{"op":"move","at":[420,400]}
+{"op":"scroll","dx":0,"dy":-3}
+{"op":"screenshot","name":"feud_page"}
+{"op":"click","target":"modal:colonistModal:close"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"tab:legends"}
+{"op":"assert","path":"legends_text","contains":"Asha and Ysel came to blows"}
+{"op":"screenshot","name":"legends"}

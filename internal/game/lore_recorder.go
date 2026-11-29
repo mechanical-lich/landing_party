@@ -93,11 +93,25 @@ func (r *loreRecorder) recordDeath(e *ecs.Entity) {
 		if s.wm != nil && loc != nil {
 			s.wm.noteBroodLoss(loc.ID)
 		}
-	case e.HasComponents(components.Worker, components.Settlement) &&
+	case (e.HasComponents(components.Worker, components.Settlement) || components.LifeOf(e) != nil && e.HasComponent(components.Settlement)) &&
 		e.GetComponent(components.Settlement).(*components.SettlementComponent).Name == colony:
+		// (a person, a child among them, counts as one of the colony's)
 		name := loreEntityName(e)
 		vars["colonist"] = name
-		s.campaign.RecordLive("colonist_died", loc, vars, history.Figure{Name: name, Role: "colonist", Fate: "died"})
+		typ := "colonist_died"
+		if l := components.LifeOf(e); l != nil {
+			// A person (colonist lives, stage 0): named with who they were,
+			// and a grave marker left where they fell.
+			typ, vars["who"] = "person_died", lifeWho(l)
+			place := "the ship"
+			if loc != nil {
+				place = loc.Name
+			}
+			s.leaveGrave(s.level, e, place, cause)
+			sawDeath(s.level, e)
+			s.wm.grieve(e)
+		}
+		s.campaign.RecordLive(typ, loc, vars, history.Figure{Name: name, Role: "colonist", Fate: "died"})
 		if loc != nil && countLevelColonists(s.level, colony) == 0 {
 			s.campaign.RecordLive("colony_wiped", loc, map[string]string{"colony": s.campaign.ColonyDisplayName()})
 		}

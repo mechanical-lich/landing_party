@@ -106,14 +106,14 @@ the converted share of its patch, read live, for a doctrine with a
 conversion tile), `built` (what stands within 12 of its camp's centre, by
 blueprint) and `ordered` (its director's orders by kind)),
 `fuel`,
-`hold`, `site_storage`, `site_structures`, `crew` (name, where, x, y, z, task),
+`hold`, `site_storage`, `site_structures`, `crew` (name, where, x, y, z, task; a human's `age`, `origin`, `traits`, `job`, `mood`, `drafted`, `phase`, `ties`), `sleepers` (the ship's stasis pods still occupied), `life_hour` (the hour of a person's day), `young` (babies, children and teens: name, stage, days, blueprint),
 `crew_at`, `crew_on_site`, `loaded`, `owed`, `tutorial` (`step`, `index`,
 `count`, `done`, `skipped`, `ended`, `panel_covered`), `modal` (open modals, `incident` and `encounter` among them), `incident`, `notifications`,
-`context` (the HUD's hover hint: `title`, `body`), `entity_inspector` (the open entity inspector: `title`, `blueprint`, `lines`, `text` (the lines joined); absent when closed, `entity_inspector` then not in `modal`),
+`context` (the HUD's hover hint: `title`, `body`), `entity_inspector` (the open entity inspector: `title`, `blueprint`, `lines`, `text` (the lines joined), `wake` (its Wake button shows); absent when closed, `entity_inspector` then not in `modal`),
 `paused`, `pause_text`, `cursor_mode`, `build_mode`, `camera`, `selected`,
 `settlement`, `view_room` and `view_module` (the named room and station
 module at the view's centre), `in_view` (blueprint → count on screen),
-`messages` (last 10), `observer_run` (an observer run), `spread_run` (a race run, phase F), `race` (the player's doctrine), `player_sites` and `player_site_count` (the worlds the player holds in a race run), `hud` on a site (phase F step 2: the doctrine's interface as drawn: `slots`, `resources` (slot → value), `orders`, `unit_modal` (the sections the unit modal drew last), `unit_title`, `research_title`, `research_hull` (the research modal's Hull section: a grey run's saucer, phase F step 6)), `panel` (the open structure panel's `title` and row kinds), `prints` (the player's bodies with a print material by "type material tier"), `craft_recipes` (the crafting modal's rows' recipe keys, "" for a locked row; kept after it closes), `taken_over` and `launch_target` (the player's presence on the site: the rung groups taken over, the armed aim), `shown_presences`
+`messages` (last 10), `observer_run` (an observer run), `spread_run` (a race run, phase F), `race` (the player's doctrine), `player_sites` and `player_site_count` (the worlds the player holds in a race run), `hud` on a site (phase F step 2: the doctrine's interface as drawn: `slots`, `resources` (slot → value), `orders`, `unit_modal` (the sections the unit modal drew last), `unit_jobs` (its job buttons' ids), `unit_tabs` and `unit_tab` (its tabs as drawn and the chosen one), `unit_tooltip` (the title of the panel row tooltip that shows, or empty), `unit_title`, `research_title`, `research_hull` (the research modal's Hull section: a grey run's saucer, phase F step 6)), `panel` (the open structure panel's `title` and row kinds), `prints` (the player's bodies with a print material by "type material tier"), `craft_recipes` (the crafting modal's rows' recipe keys, "" for a locked row; kept after it closes), `taken_over` and `launch_target` (the player's presence on the site: the rung groups taken over, the armed aim), `shown_presences`
 and `shown_fleets` (what the Star Map shows of the factions: everything in
 an observer run, the seen ones otherwise), `expedition` (the
 run's expedition fleet: `landed`, `site` (the site it is landed on, "" in
@@ -161,7 +161,10 @@ make vmtest-targets SCRIPT=new_expedition
 | `region:` | a level region tag, e.g. `tut_rations` |
 | `tile:` | `x,y,z` (on screen, camera level) |
 | `focused` | the tile the entity the last `debug focus` found stands on now (pause first so it holds still) |
-| `inspect:` | `close` (the entity inspector's Close button) |
+| `inspect:` | `close` (the entity inspector's Close button), `wake` (its Wake button, on an occupied stasis pod) |
+| `ship:pod` | the first occupied stasis pod on screen aboard (the tutorial's wake step) |
+| `unittab:` | `who`, `work`, `status`, `gear`: the unit modal's tabs, when shown |
+| `job:` | `<job id>`: that job's button in the unit modal, or the Work tab while another tab is open |
 | `settle:` | `dx,dy` from the colony centre |
 | `tutorial:` | `skip`, `manual`, `close`, `collapse` |
 | `popup:` | `pause`, `travel`, `view`, `ignore` (incident popup); `evade`, `board`, `parley` (the Contact popup while an encounter is pending, phase D) |
@@ -202,7 +205,16 @@ starting fuel (200).
 | `cheat <console command>` | Runs a cheat-console command on the live level (site or ship on screen) and returns the new message-log lines |
 | `incident <location id or ship>` | Raises the away-damage popup for that loaded level |
 | `reveal all` | Marks every history event known (a long Legends chronicle) |
-| `focus <spec>` | Centres the camera on the first living entity on the level matching spec (a blueprint, `kin:<unit type>`, `datapad`, `storage`, or `structure`: a static entity with health or storage) and returns its blueprint and tile; click target `focused` to open the inspector on it |
+| `focus <spec>` | Centres the camera on the first living entity on the level matching spec (a blueprint, `kin:<unit type>`, `datapad`, `storage`, `structure`: a static entity with health or storage, `sleeper`: an occupied stasis pod, `empty_pod`, `person`: a human with a life, `grave`, or `name:<name>`) and returns its blueprint and tile; click target `focused` to open the inspector on it |
+| `kill <spec>` | Kills the first living entity on the level on screen that `focus` would find (a death with no fight: the grave and Legends line of colonist lives); the level must be unpaused for the clean-up to run |
+| `hour <h>` | Moves the campaign clock to hour h (0 to 23) of the day, the next day if h has passed: a person's day (colonist lives) without waiting |
+| `wake <n\|name>` | Wakes the first n sleepers aboard in pod order, or the one by name (colonist lives: a human run starts with nobody awake; the human-run scripts wake six) |
+| `tie <name> <name> <n>` | Runs n talks between two people on the level on screen (colonist lives, stage 2: close friends at about 30, more for the prickly) |
+| `mood <name> <v>` | Gives a person a mood reason worth v for a day (colonist lives) |
+| `argue <name> <name>` | Has two people argue now, a brawl if their ties and moods make it one (colonist lives, stage 3) |
+| `pair <name> <name>` | Makes two adults partners now (colonist lives, stage 4) |
+| `birth <name>` | A person and their partner have a child now by a free crib |
+| `age <name> <days>` | Ages a child that many days and grows them into their stage |
 | `datapad` | Puts the first colonist on the nearest lore datapad (the next update picks it up) |
 | `module [walk] <id>` | Frames a station module (`Level.Modules`: `dock`, `generator`, `lab`, `cargo:2`, `wreck`); `walk` puts the first colonist inside |
 | `deck <z>` | Frames deck z of a station on its main stair column (`station_deck:<z>`) |
@@ -272,6 +284,12 @@ variants follow catalogue indices).
 | `incident` | Away-damage popup on the ship: clock stops, Travel goes to the planet; again, Ignore resumes the clock |
 | `save_load` | Land, save, relaunch, load: day, location, fuel, hold, storage and crew match; back to title via the Esc menu; Q exits with status 0 |
 | `storage_beam` | Ship hold inspector beams metal down, site locker inspector beams some back; totals conserved |
+| `lives` | Colonist lives, stage 0 (seed 777): 24 sleepers; inspect a pod (who is inside), Wake (the pod empties, `sleepers` 23, Tam aboard with the same life: the unit modal's life section), the empty pod reads empty, the crew list's age and origin; `debug kill` Tam: a grave marker (inspected) and the Legends line naming Tam, 51, of this expedition. Frames: pods, pod inspector, empty pod, woken aboard, the life section, crew list, grave, legends |
+| `lives_day` | Colonist lives, stage 1 (seed 777): a bench, a table and a stove placed aboard (`debug place`); the clock moved (`debug hour`); a colonist's modal shows the job section, making them the Cook (`job:auto` then offered); free time by the bench (happy emotes), bedtime (sleep emotes), the crew list's jobs and moods. Frames: job section, made cook, free time, bedtime, crew jobs |
+| `lives_ties` | Colonist lives, stage 2 (seed 777): a bench and a table aboard, the evening (`debug hour 19`): people talk (crew rows' `ties`); Idris and Dax made close friends (`debug tie`, a Legends line); Dax dies and Idris grieves (the life page). Frames: evening talk, close friends, grief, legends |
+| `lives_friction` | Colonist lives, stage 3 (seed 777): Asha and Ysel set against each other (`debug tie -15`) and given a hard day (`debug mood`), made to argue (`debug argue`): they come to blows (message, health down, never dead); the life page shows the brawl and the rivalry; Legends records the brawl; Sera, miserable, breaks. Frames: brawl, feud page, legends |
+| `unit_tab_tooltips` | The colonist panel's tabs (seed 777, aboard): with the cursor on Idris's Torso row, the Gear tab shows its tooltip (`hud.unit_tooltip` Enviro Suit); on the Who tab, the cursor on the same spot shows none. The state is the check: minui keeps a tooltip inside `ebiten.WindowSize()`, which the guest sets to 320x240, so the tooltip is not drawn by its row in the frames. Frames: the Gear tab, the row hovered, the Who tab hovered |
+| `lives_family` | Colonist lives, stage 4 (seed 777): a crib and a toy chest aboard; Idris and Dax made partners (`debug pair`) and have a child, Brix (`debug birth`); the baby's inspector (life, family); aged (`debug age`) into a child of the child build, then a teen labourer of the teen build; the crew list's young and summary; the birth in Legends. Frames: baby, baby inspector, child, teen, crew family, legends |
 | `remote_command` | Seed 777: found a colony on the start world (two crew, 20 metal beamed down), jump blind away, View it from the Star Map (`VIEWING … · SHIP AT …`), order a locker and see it built, the locker inspector's Beam Up greyed with "The ship is at …" and the hold unchanged, Tab back to the ship (the colony stays loaded), the Colonies tab opens it again, an incident there answered View (no jump, fuel unchanged). Frames: the Star Map's View, the viewed colony, the build, the greyed beam, the ship, the dashboard tabs, the Colonies tab, the popup, the viewed incident |
 | `esc_menu` | Land on the start site, open the Esc menu (title, button labels), close it with Esc |
 | `colonist_layers` | Colonists drawn from stacked pieces (`internal/paperdoll`): land two colonists (seed 777), open one's Colonist modal (Legs: Enviro Pants, Feet: Enviro Boots) and unequip the helmet, then the suit. The Unequip rows have no target name, so they are clicked `at` coordinates; unequipping closes the modal. Frames: both in full enviro gear, the modal, the bare head on the suit, the modal again, the default uniform shirt over the enviro pants and boots |

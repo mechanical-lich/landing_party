@@ -177,3 +177,109 @@ func TestBuildSaucerLevel(t *testing.T) {
 		t.Errorf("%d holds", holds)
 	}
 }
+
+// The pod spots are on room floor, never in the start room, never two on
+// one tile, each with an open neighbour inside its room (the aisle), and
+// capped at MaxPods.
+func TestPodSpots(t *testing.T) {
+	lvl := BuildShipLevel("ship")
+	spots := PodSpots(1000)
+	if len(spots) != MaxPods() || MaxPods() < 24 {
+		t.Fatalf("%d spots, MaxPods %d", len(spots), MaxPods())
+	}
+	srx, sry := startRoom()
+	sx, sy := roomInterior(srx, sry)
+	seen := map[[3]int]bool{}
+	for _, p := range spots {
+		if seen[p] {
+			t.Fatalf("two pods at %v", p)
+		}
+		seen[p] = true
+		if tile := lvl.GetTilePtr(p[0], p[1], p[2]); floorName(tile) != "hull_floor" || midName(tile) != "" {
+			t.Fatalf("pod at %v on floor %q middle %q", p, floorName(tile), midName(tile))
+		}
+		if p[0] >= sx && p[0] < sx+roomW && p[1] >= sy && p[1] < sy+roomH {
+			t.Fatalf("pod %v in the start room", p)
+		}
+	}
+	for _, p := range spots {
+		open := false
+		for _, d := range [][2]int{{0, 1}, {0, -1}, {1, 0}, {-1, 0}} {
+			q := [3]int{p[0] + d[0], p[1] + d[1], p[2]}
+			if !seen[q] && midName(lvl.GetTilePtr(q[0], q[1], q[2])) == "" {
+				open = true
+			}
+		}
+		if !open {
+			t.Fatalf("pod %v has no open neighbour", p)
+		}
+	}
+	if got := PodSpots(24); len(got) != 24 || got[0] != spots[0] {
+		t.Fatalf("PodSpots(24) = %d spots", len(got))
+	}
+}
+
+// The bunks stand on the start room's floor, clear of the hold, the pods and
+// the doorways, two tiles each, none overlapping, and each bed's lower tile
+// has open floor beside or below it to climb in from.
+func TestBunkSpots(t *testing.T) {
+	lvl := BuildShipLevel("ship")
+	used := map[[3]int]bool{}
+	for _, b := range BunkSpots() {
+		for _, dy := range []int{0, -1} {
+			p := [3]int{b[0], b[1] + dy, b[2]}
+			tile := lvl.GetTilePtr(p[0], p[1], p[2])
+			if floorName(tile) != "hull_floor" || midName(tile) != "" || used[p] {
+				t.Fatalf("bunk tile %v: floor %q middle %q used %v", p, floorName(tile), midName(tile), used[p])
+			}
+			if e := lvl.GetEntityAt(p[0], p[1], p[2]); e != nil {
+				t.Fatalf("bunk tile %v holds %s", p, e.Blueprint)
+			}
+			used[p] = true
+		}
+	}
+	rx, ry := startRoom()
+	ix, iy := roomInterior(rx, ry)
+	for _, b := range BunkSpots() {
+		below := [3]int{b[0], b[1] + 1, b[2]}
+		if used[below] || midName(lvl.GetTilePtr(below[0], below[1], below[2])) != "" {
+			t.Errorf("bunk %v cannot be climbed into from below", b)
+		}
+	}
+	// The doorways: the top one (column 3, row 0) and the sides (row 3).
+	for _, p := range [][3]int{{ix + 3, iy, HullDeck}, {ix, iy + 3, HullDeck}, {ix + roomW - 1, iy + 3, HullDeck}} {
+		if used[p] {
+			t.Errorf("a bunk blocks the doorway tile %v", p)
+		}
+	}
+	// No open floor tile of the start room is shut in: every one reaches the
+	// room's centre.
+	open := func(x, y int) bool {
+		return x >= ix && x < ix+roomW && y >= iy && y < iy+roomH && !used[[3]int{x, y, HullDeck}] &&
+			lvl.GetEntityAt(x, y, HullDeck) == nil
+	}
+	seen := map[[2]int]bool{}
+	queue := [][2]int{{ix, iy + 2}}
+	seen[queue[0]] = true
+	for len(queue) > 0 {
+		c := queue[0]
+		queue = queue[1:]
+		for _, d := range [][2]int{{1, 0}, {-1, 0}, {0, 1}, {0, -1}} {
+			n := [2]int{c[0] + d[0], c[1] + d[1]}
+			if !seen[n] && open(n[0], n[1]) {
+				seen[n] = true
+				queue = append(queue, n)
+			}
+		}
+	}
+	for y := iy; y < iy+roomH; y++ {
+		for x := ix; x < ix+roomW; x++ {
+			if open(x, y) && !seen[[2]int{x, y}] {
+				t.Errorf("floor tile %d,%d is shut in", x, y)
+			}
+		}
+	}
+	if len(BunkSpots()) != 7 {
+		t.Errorf("%d bunks", len(BunkSpots()))
+	}
+}

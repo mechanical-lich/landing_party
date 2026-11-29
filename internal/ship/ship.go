@@ -192,3 +192,56 @@ func BuildSaucerLevel(storageOwner string, s Saucer) *world.Level {
 	placeShipHold(level, cx-2, cy-2, HullDeck, storageOwner)
 	return level
 }
+
+// podRooms is the order the stasis pods fill the hull's rooms: the top row
+// left to right, then the bottom row's sides (the start room, bottom
+// middle, holds the crew and the hold).
+var podRooms = [][2]int{{0, 0}, {1, 0}, {2, 0}, {0, 1}, {2, 1}}
+
+// podsPerRoom is a room's pods: two rows of four (interior rows 1 and
+// roomH-2, columns 1 to 4), so an aisle runs round every pod.
+const podsPerRoom = 8
+
+// MaxPods is how many pods the starting hull has room for.
+func MaxPods() int { return len(podRooms) * podsPerRoom }
+
+// PodSpots is the tiles of n stasis pods (colonist lives, stage 0), at most
+// MaxPods, in fill order: room by room (podRooms), each room's back row then
+// its front row, left to right.
+func PodSpots(n int) [][3]int {
+	var out [][3]int
+	for _, r := range podRooms {
+		ix, iy := roomInterior(r[0], r[1])
+		for _, dy := range []int{1, roomH - 2} {
+			for dx := 1; dx <= 4; dx++ {
+				if len(out) >= n {
+					return out
+				}
+				out = append(out, [3]int{ix + dx, iy + dy, HullDeck})
+			}
+		}
+	}
+	return out
+}
+
+// BunkSpots is where the starting hull's beds go (colonist lives: a human
+// ship sleeps its crew in beds). A bed is one tile wide and two long and is
+// placed by its lower tile, which a sleeper must reach from beside or below.
+// In the start room: three in the back rows (0 and 1) at columns 2, 4 and
+// 5, clear of the hold (column 1), the top doorway (column 3) and the tile
+// behind the hold (reached down column 0), entered from row 2; four in rows
+// 3 and 4 (columns 1 to 4, clear of the side doorways in row 3), entered
+// from row 5. Rows 2 and 5 and the side columns stay open, and no floor
+// tile is shut in.
+func BunkSpots() [][3]int {
+	rx, ry := startRoom()
+	ix, iy := roomInterior(rx, ry)
+	var out [][3]int
+	for _, dx := range []int{2, 4, 5} {
+		out = append(out, [3]int{ix + dx, iy + 1, HullDeck})
+	}
+	for dx := 1; dx <= 4; dx++ {
+		out = append(out, [3]int{ix + dx, iy + 4, HullDeck})
+	}
+	return out
+}

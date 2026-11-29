@@ -4230,6 +4230,77 @@
       "text": "{date}: {colonist} died on {site}{cause}."
     },
     {
+      "id": "person_died",
+      "live": true,
+      "_text": "DRAFT: colonist lives stage 0, a human of the player's dying. {who} is \", 34, of this expedition\" (age and origin, a closing comma included).",
+      "fills": [
+        "colonist",
+        "who",
+        "cause"
+      ],
+      "text": "{date}: {colonist}{who} died on {site}{cause}."
+    },
+    {
+      "id": "became_close_friends",
+      "live": true,
+      "_text": "DRAFT: colonist lives stage 2, two of the player's people close friends (both see the other so).",
+      "fills": [
+        "a",
+        "b"
+      ],
+      "text": "{date}: {a} and {b} became close friends."
+    },
+    {
+      "id": "became_enemies",
+      "live": true,
+      "_text": "DRAFT: colonist lives stage 2, two of the player's people enemies.",
+      "fills": [
+        "a",
+        "b"
+      ],
+      "text": "{date}: {a} and {b} became enemies."
+    },
+    {
+      "id": "brawl",
+      "live": true,
+      "_text": "DRAFT: colonist lives stage 3, two of the player's people came to blows.",
+      "fills": [
+        "a",
+        "b"
+      ],
+      "text": "{date}: {a} and {b} came to blows."
+    },
+    {
+      "id": "partnered",
+      "live": true,
+      "_text": "DRAFT: colonist lives stage 4, two of the player's people became partners.",
+      "fills": [
+        "a",
+        "b"
+      ],
+      "text": "{date}: {a} and {b} became partners on {site}."
+    },
+    {
+      "id": "child_born",
+      "live": true,
+      "_text": "DRAFT: colonist lives stage 4, a child born to two of the player's people.",
+      "fills": [
+        "a",
+        "b",
+        "child"
+      ],
+      "text": "{date}: {child} was born to {a} and {b} on {site}."
+    },
+    {
+      "id": "came_of_age",
+      "live": true,
+      "_text": "DRAFT: colonist lives stage 4, a child of the expedition grown.",
+      "fills": [
+        "colonist"
+      ],
+      "text": "{date}: {colonist} came of age on {site}."
+    },
+    {
       "id": "boss_slain",
       "live": true,
       "fills": [

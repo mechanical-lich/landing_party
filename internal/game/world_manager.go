@@ -272,6 +272,7 @@ func NewWorldManager(c *campaign.Campaign) *WorldManager {
 	if c != nil {
 		c.EnsureFactionTable()
 	}
+	setLivesClock(c)
 	setFactionRelation(c)
 	syncFactionHostility(c)
 	setFactionDoctrines(c)
@@ -313,6 +314,12 @@ func (wm *WorldManager) buildShip() error {
 	ms.applyDoctrine()
 	ms.MainSettlement = wm.ensureShipSettlement(shipName)
 	ms.gm.suppressSpawns = true // the ship is a safe haven; no hostile waves
+	if livesRun(c) {
+		// The crew know their own ship: its sealed rooms, where the
+		// sleepers' pods stand, are drawn before anyone digs through
+		// (colonist lives, stage 0).
+		level.RevealAll = true
+	}
 	// Frame the camera on the starting hull — the level is mostly empty void.
 	hx, hy, hz := ship.HullCenter()
 	ms.camera.CenterOn(hx, hy, hz)
@@ -1528,8 +1535,26 @@ func (wm *WorldManager) SeedShipCrew(n int) {
 		wm.seedRaceCrew(lvl, st, shipName, cx, cy, cz)
 		return
 	}
+	if livesRun(wm.Campaign) {
+		// Humans (colonist lives, after play): nobody starts awake; the crew
+		// sleep in the pods with everyone else and the player wakes them.
+		seedShipLives(wm.Campaign, lvl, nil)
+		if testWakeOnSeed {
+			for _, p := range wm.shipPods() {
+				if n <= 0 {
+					break
+				}
+				if _, err := wm.WakeSleeper(p); err == nil {
+					n--
+				}
+			}
+		}
+		return
+	}
 	// The crew's composition is the player doctrine's (SeedShipCrew's n split
 	// by share): n colonists for the colony.
+	var crew []*ecs.Entity
+	defer func() { seedShipLives(wm.Campaign, lvl, crew) }() // their lives, and the sleepers' pods
 	for _, bp := range crewBlueprints(wm.Campaign, n) {
 		ce, err := factory.Create(bp, 0, 0, 0)
 		if err != nil {
@@ -1541,6 +1566,7 @@ func (wm *WorldManager) SeedShipCrew(n int) {
 		}
 		tagColonistSettlement(ce, shipName)
 		lvl.AddEntity(ce)
+		crew = append(crew, ce)
 	}
 }
 

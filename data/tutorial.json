@@ -1,6 +1,52 @@
 {
   "steps": [
     {
+      "id": "sleepers",
+      "context": "ship",
+      "_text": "DRAFT: colonist lives (tutorial_lives_plan.md, section 2).",
+      "title": "Nobody is awake",
+      "text": "Nobody is awake. Your whole expedition is in these pods, and there will never be more of them: people are not printed. Click a pod to see who is inside.",
+      "highlight": [
+        "ship:pod"
+      ],
+      "topic": "sleepers",
+      "done": {
+        "trigger": "flag_set",
+        "flag": "ui.pod_inspected"
+      }
+    },
+    {
+      "id": "wake_crew",
+      "context": "ship",
+      "_text": "DRAFT: colonist lives (tutorial_lives_plan.md, section 2; decision 6: wake three).",
+      "title": "Choose three to wake",
+      "text": "Choose three to wake. Look at their traits and stats: these three make your first landing. Click a pod, then Wake. The rest are safe asleep until you need them.",
+      "highlight": [
+        "ship:pod",
+        "inspect:wake"
+      ],
+      "topic": "sleepers",
+      "done": {
+        "trigger": "flag_set",
+        "flag": "ui.awake_3"
+      }
+    },
+    {
+      "id": "to_bridge",
+      "context": "ship",
+      "_text": "DRAFT: colonist lives (tutorial_lives_plan.md, section 2).",
+      "title": "To the bridge",
+      "text": "Your three are up. Press Dashboard (top right) to open the Star Map and choose where to go.",
+      "highlight": [
+        "btn:dashboard"
+      ],
+      "topic": "star_map",
+      "done": {
+        "trigger": "flag_set",
+        "flag": "ui.at_starmap"
+      }
+    },
+    {
       "id": "choose_planet",
       "context": "dash:starmap",
       "target": "tutorial",
@@ -20,8 +66,8 @@
       "id": "beam_party",
       "at": "tutorial",
       "context": "dash:starmap",
-      "title": "Beam two colonists down",
-      "text": "Select a colonist in the On Ship list and press Beam Down. Do it twice. The rest can stay aboard for now; crew on the ship eat from the hold and keep out of trouble.",
+      "title": "Beam your three down",
+      "text": "Select a colonist in the On Ship list and press Beam Down. Do it for all three: they make the landing together.",
       "highlight": [
         "dash:shipList",
         "dash:beamDownBtn"
@@ -31,8 +77,9 @@
         "trigger": "settlement_population",
         "settlement": "colony",
         "op": "gte",
-        "threshold": 2
-      }
+        "threshold": 3
+      },
+      "_text": "DRAFT: colonist lives, decision 2: three land."
     },
     {
       "id": "to_site",
@@ -90,7 +137,7 @@
       "at": "tutorial",
       "context": "site",
       "title": "Meet a colonist",
-      "text": "Click a colonist. Their panel shows needs, stats, gear and the kinds of work they will take.",
+      "text": "Click one of your colonists. Their panel shows who they are in the Life section: their age, where they came from, their traits, their job and their day, and their mood with the reasons for it. Below are their stats, needs and gear.",
       "highlight": [
         "entity:colonist"
       ],
@@ -98,7 +145,8 @@
       "done": {
         "trigger": "flag_set",
         "flag": "ui.colonist_panel_open"
-      }
+      },
+      "_text": "DRAFT: colonist lives (tutorial_lives_plan.md, section 3)."
     },
     {
       "id": "close_colonist",
@@ -182,6 +230,22 @@
       }
     },
     {
+      "id": "set_job",
+      "at": "tutorial",
+      "context": "site",
+      "_text": "DRAFT: colonist lives (tutorial_lives_plan.md, section 4).",
+      "title": "Give someone a job",
+      "text": "Nobody is digging: work waits for someone whose job it is. Click a colonist and, in their Job section, make them a Miner. Left alone, people choose for themselves, but it takes them a while to notice.",
+      "highlight": [
+        "job:miner"
+      ],
+      "topic": "jobs",
+      "done": {
+        "trigger": "flag_set",
+        "flag": "ui.job_set:miner"
+      }
+    },
+    {
       "id": "mine_cargo",
       "at": "tutorial",
       "context": "site",
@@ -218,7 +282,7 @@
       "at": "tutorial",
       "context": "site",
       "title": "Hunger and sleep",
-      "text": "Colonists eat when hungry, as long as food is in storage, and tire as they work. Without a bed they rest badly. Build > Structures > Bed, and place one.",
+      "text": "Colonists eat when hungry, as long as food is in storage, and tire as they work. Without a bed they rest badly. Build > Structures > Bed, and place one. Sleeping in a bed lifts their mood, and so do a meal at a table and free time; a happier colonist works faster. Their Life section lists every reason.",
       "highlight": [
         "hud:cat_structures",
         "hud:build_bed"
@@ -227,6 +291,41 @@
       "done": {
         "trigger": "structure_built",
         "structure": "bed"
+      },
+      "_text": "DRAFT: colonist lives (tutorial_lives_plan.md, section 5): mood added."
+    },
+    {
+      "id": "meal",
+      "at": "tutorial",
+      "context": "site",
+      "_text": "DRAFT: colonist lives (decision 5; open question: done when the table is built).",
+      "title": "Somewhere to eat",
+      "text": "Build a Dining Table (Structures). A meal eaten at a table lifts the mood: once someone has eaten there, look for it among the reasons in their Life section.",
+      "highlight": [
+        "hud:cat_structures",
+        "hud:build_dining_table"
+      ],
+      "topic": "needs",
+      "done": {
+        "trigger": "structure_built",
+        "structure": "dining_table"
+      }
+    },
+    {
+      "id": "the_day",
+      "at": "tutorial",
+      "context": "site",
+      "_text": "DRAFT: colonist lives (tutorial_lives_plan.md, section 5; decision 3: done when the workbench is placed).",
+      "title": "The day begins",
+      "text": "Until now the clock has held at mid-morning. From now on your people keep a day: they work their shift, take free time, then sleep, and work waits while they rest. Now place a Workbench (Structures) to carry on.",
+      "highlight": [
+        "hud:cat_structures",
+        "hud:build_basic_workbench"
+      ],
+      "topic": "needs",
+      "done": {
+        "trigger": "flag_set",
+        "flag": "ui.workbench_ordered"
       }
     },
     {
@@ -250,7 +349,7 @@
       "at": "tutorial",
       "context": "site",
       "title": "Craft a sleeping bag",
-      "text": "Click the workbench and queue a Sleeping Bag. It takes 3 biomass; the ship has plenty, so go To Ship and beam some down from its supply pad if the site has none. The finished bag is carried by the crafter until they drop it off.",
+      "text": "Click the workbench and queue a Sleeping Bag. It takes 3 biomass; the ship has plenty, so go To Ship and beam some down from its supply pad if the site has none. The finished bag is carried by the crafter until they drop it off. A workbench opens the Crafter job. Work waits for its worker: if everyone is busy, open a colonist and make them the Crafter.",
       "highlight": [
         "entity:basic_workbench"
       ],
@@ -258,14 +357,15 @@
       "done": {
         "trigger": "flag_set",
         "flag": "ui.carrying:sleeping_bag"
-      }
+      },
+      "_text": "DRAFT: colonist lives (tutorial_lives_plan.md, section 4): a line on the job it opens."
     },
     {
       "id": "research",
       "at": "tutorial",
       "context": "site",
       "title": "Research",
-      "text": "Build > Structures > Research Lab, then click it and queue Basic Metallurgy. Research costs materials and time, and a colonist with enough Intelligence does the work. New techs unlock buildings and recipes across the whole expedition.",
+      "text": "Build > Structures > Research Lab, then click it and queue Basic Metallurgy. Research costs materials and time, and a colonist with enough Intelligence does the work. New techs unlock buildings and recipes across the whole expedition. A research lab opens the Researcher job: if nobody takes it up, make someone the Researcher.",
       "highlight": [
         "hud:cat_structures",
         "hud:build_research_lab",
@@ -275,7 +375,8 @@
       "done": {
         "trigger": "tech_researched",
         "tech_key": "basic_metallurgy"
-      }
+      },
+      "_text": "DRAFT: colonist lives (tutorial_lives_plan.md, section 4): a line on the job it opens."
     },
     {
       "id": "pack_cargo",
@@ -331,7 +432,7 @@
       "at": "next",
       "context": "dash:starmap",
       "title": "Land on an unprepared world",
-      "text": "Beam at least two colonists down. This world was not made for you: it may hold hostiles, so keep the stay short and the crew together. Site storage is whatever the place already has.",
+      "text": "Beam all three colonists down. This world was not made for you: it may hold hostiles, so keep the stay short and the crew together. Site storage is whatever the place already has.",
       "highlight": [
         "dash:shipList",
         "dash:beamDownBtn"
@@ -341,15 +442,16 @@
         "trigger": "settlement_population",
         "settlement": "colony",
         "op": "gte",
-        "threshold": 2
-      }
+        "threshold": 3
+      },
+      "_text": "DRAFT: colonist lives, decision 2: the three land again."
     },
     {
       "id": "land_cargo",
       "at": "next",
       "context": "ship",
       "title": "Land the cargo",
-      "text": "Click the highlighted supply pad and beam the metal you mined down to site storage. The site has no metal of its own.",
+      "text": "Click the highlighted supply pad and beam the metal you mined down to site storage. The site has no metal of its own. Your people keep a day there and must eat: the pad on the ground holds a few rations, and you can beam more down.",
       "highlight": [
         "dash:returnShipBtn",
         "ship:hold",
@@ -359,7 +461,8 @@
       "done": {
         "trigger": "flag_set",
         "flag": "ui.cargo_landed"
-      }
+      },
+      "_text": "DRAFT: colonist lives: the second world runs under the real day; the tutorial puts rations on its pad."
     },
     {
       "id": "first_build",
@@ -392,7 +495,8 @@
     {
       "id": "colonists",
       "title": "Colonists",
-      "body": "Click a colonist to see their needs, stats, gear and work filters. Strength sets how much they carry per trip, Dexterity how fast they work, Intelligence whether they can research. They pick their own tasks from the queue and will not do kinds of work you have switched off for them. B beams a selected colonist up to the ship if the sky is clear above them."
+      "body": "Click a colonist to open their panel. The Life section says who they are: age, origin, traits, past, their job and their day, their mood and its reasons, their ties and family. The Job section replaces the old work filters: they take only their job's work. Strength sets how much they carry per trip, Dexterity how fast they work, Intelligence whether they can research. B beams a selected colonist up to the ship if the sky is clear above them.",
+      "_text": "DRAFT: rewritten for colonist lives (tutorial_lives_plan.md, section 6)."
     },
     {
       "id": "orders",
@@ -417,7 +521,8 @@
     {
       "id": "needs",
       "title": "Needs",
-      "body": "Hunger rises with time and colonists eat from storage when they can; a site with no food is a site people starve on. Work tires them, and a bed or a sleeping bag lets them rest properly. Crew aboard the ship eat from the hold's rations."
+      "body": "Hunger rises with time and colonists eat from storage when they can; a site with no food is a site people starve on. Each keeps a day: their job's shift, free time, then six hours of sleep, in a bed if there is a free one. Mood is a number with listed reasons (a bed, a meal at a table, free time, company, hunger, a death seen) and it changes how fast they work. Crew aboard the ship eat from the hold's rations.",
+      "_text": "DRAFT: rewritten for colonist lives (tutorial_lives_plan.md, section 6)."
     },
     {
       "id": "crafting",
@@ -433,6 +538,24 @@
       "id": "beaming",
       "title": "Beaming",
       "body": "Colonists move between ship and surface from the Star Map's crew lists, or with B on a selected colonist. Beaming up needs open sky: solid rock overhead blocks it. Materials go down from the ship: board it with To Ship, click its supply pad and press Beam Down. They land in the first site container that accepts them. Materials go up from a site container's inspector with Beam Up. Rations cannot be beamed; crew eat from the hold while aboard."
+    },
+    {
+      "id": "sleepers",
+      "_text": "DRAFT: colonist lives (tutorial_lives_plan.md, section 6).",
+      "title": "Sleepers",
+      "body": "The whole expedition starts asleep in the ship's stasis pods: thirty people, and there will never be more. Nobody is printed. Click a pod to see who sleeps in it, Wake them to bring them aboard for good. The ship holds twelve awake; beam people down to make room. When someone dies a grave marker is left and Legends names them."
+    },
+    {
+      "id": "jobs",
+      "_text": "DRAFT: colonist lives (tutorial_lives_plan.md, section 6).",
+      "title": "Jobs",
+      "body": "Everyone holds one job: Labourer (haul and build; anyone without a job), Miner (dig and mine), Crafter (opens with a workbench), Cook (a stove), Researcher (a research lab), Guard (patrols and answers hostiles near home), Minder (children; a toy chest). Work waits for its worker: nobody covers another job. People choose their own job from their skills, traits and the work waiting; in their panel you can set it, give the choice back, set how many places a job has, and draft anyone to fight in an emergency."
+    },
+    {
+      "id": "people",
+      "_text": "DRAFT: colonist lives (tutorial_lives_plan.md, section 6).",
+      "title": "People",
+      "body": "Time together makes ties: talk in free time and over meals, working and fighting side by side. Friends lift each other's mood, and a friend's death is grief. Dislike and a bad mood make arguments, and worse, brawls; enemies feud and avoid each other. Close friends may become partners, and a couple in a fed and housed colony with a free crib may have a child, who needs a Minder or a parent near and grows up in a few dozen days."
     }
   ]
 }

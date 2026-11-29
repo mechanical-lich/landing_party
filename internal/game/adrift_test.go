@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/mechanical-lich/landing_party/internal/campaign"
+	"github.com/mechanical-lich/landing_party/internal/lives"
 )
 
 // A new expedition starts adrift: no level in orbit, crew aboard, the ship
@@ -13,6 +14,7 @@ import (
 func TestAdriftStart(t *testing.T) {
 	loadTutorialData(t)
 	isolateSettlements(t)
+	noWakeOnSeed(t)
 	c, wm, err := newExpedition("Adrift", 17, false)
 	if err != nil {
 		t.Fatal(err)
@@ -20,7 +22,17 @@ func TestAdriftStart(t *testing.T) {
 	if !c.IsAdrift() || wm.Current() != nil || len(wm.loaded) != 0 {
 		t.Fatalf("start: adrift=%v current=%v loaded=%d", c.IsAdrift(), wm.Current(), len(wm.loaded))
 	}
+	// Nobody starts awake (colonist lives, after play); the run is not lost
+	// for it while the pods hold people.
+	if len(wm.ShipColonists()) != 0 || wm.SleepersLeft() != lives.Get().Sleepers {
+		t.Fatalf("start: %d awake, %d asleep", len(wm.ShipColonists()), wm.SleepersLeft())
+	}
+	wm.shipLevel.checkTotalWipe()
+	if c.Lost {
+		t.Fatal("a run with everyone asleep was lost")
+	}
 	crew := campaign.GenerationConfig().StartColonists
+	wakeCrew(t, wm, crew)
 	if len(wm.ShipColonists()) != crew || wm.TotalColonists() != crew {
 		t.Fatalf("crew: aboard %d total %d, want %d", len(wm.ShipColonists()), wm.TotalColonists(), crew)
 	}

@@ -2,6 +2,7 @@ package workerai
 
 import (
 	"github.com/mechanical-lich/landing_party/internal/components"
+	"github.com/mechanical-lich/landing_party/internal/lives"
 	"github.com/mechanical-lich/landing_party/internal/world"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
 	"github.com/mechanical-lich/mlge/ecs"
@@ -108,7 +109,7 @@ func workRate(entity *ecs.Entity, stat string) float64 {
 // the WorkerComponent so a rate of e.g. 1.3 averages out across ticks instead
 // of truncating to 1 every tick.
 func workStep(wc *components.WorkerComponent, entity *ecs.Entity, stat string) int {
-	rate := workRate(entity, stat)
+	rate := workRate(entity, stat) * moodMult(entity)
 	if wc.WorkMult > 0 {
 		rate *= wc.WorkMult
 	}
@@ -135,7 +136,7 @@ func multStep(wc *components.WorkerComponent, entity *ecs.Entity, m float64) int
 	if m <= 0 || m == 1 {
 		return workStep(wc, entity, "Str")
 	}
-	rate := workRate(entity, "Str") * m
+	rate := workRate(entity, "Str") * m * moodMult(entity)
 	if wc.WorkMult > 0 {
 		rate *= wc.WorkMult
 	}
@@ -171,4 +172,17 @@ func boreOn(level *world.Level, wc *components.WorkerComponent, wx, wy, tx, ty, 
 		level.ClearMiddle(x, y, tz)
 		level.InvalidateSunColumn(x, y)
 	}
+}
+
+// moodMult is a person's mood's work speed (colonist lives, stage 1); 1 for
+// anyone without a day.
+func moodMult(entity *ecs.Entity) float64 {
+	if l := lifeOf(entity); l != nil {
+		m := lives.WorkMult(l.Mood)
+		if isTeen(l) && lives.Get().Family.TeenWork > 0 {
+			m *= lives.Get().Family.TeenWork
+		}
+		return m
+	}
+	return 1
 }

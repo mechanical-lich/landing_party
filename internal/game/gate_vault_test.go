@@ -2,6 +2,7 @@ package game
 
 import (
 	"fmt"
+	"github.com/mechanical-lich/mlge/task"
 	"os"
 	"testing"
 
@@ -223,6 +224,12 @@ func TestGateSwitchedOnLive(t *testing.T) {
 		w.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent).SetPosition(x, y, z)
 	}
 	ms.addRepairTask(e)
+	// A worker who cannot reach the controls past the others stops the order
+	// for task.StopDelay of wall time, longer than this test runs; the game
+	// counts it on its own clock. Retry at once here.
+	prevDelay := task.StopDelay
+	task.StopDelay = 0
+	t.Cleanup(func() { task.StopDelay = prevDelay })
 	on := -1
 	stepLevel(ms, 9000, func(tick int) {
 		if on < 0 && c.GateIsOn() {

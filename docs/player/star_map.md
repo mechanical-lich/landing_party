@@ -305,10 +305,11 @@ keep are still there to fight for. Human expeditions and the other factions
 pay the gate no attention.
 
 Lose condition: a **total wipe** — no colonists left anywhere (none planetside,
-none in the ship roster, none on any established system). The only way to grow
-the crew is to build a **Bio-Printer** and print new colonists from biomass
-(see [Crafting](crafting.md)), so protect your starting crew until you can
-afford one.
+none in the ship roster, none on any established system, and no sleeper left
+in the ship's stasis pods). The only way to grow
+the crew is to wake the sleepers in the ship's stasis pods, and there are
+only so many of them (see [Colonists: who they are](colonists.md#who-they-are)),
+so every loss counts.
 
 This is the humans' run. A greys run flies it too; a hive or autonz run
 has no ship, and holding six worlds at once is a milestone (an alert and a

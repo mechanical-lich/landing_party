@@ -47,6 +47,13 @@ func newTutorialWorld(t *testing.T, seed int64) *tutorialWorld {
 	t.Cleanup(func() { activeTutorial = nil })
 	w := &tutorialWorld{t: t, c: c, wm: wm, b: activeTutorial}
 	w.d = NewDashboardState(c, wm)
+	if testWakeOnSeed {
+		// Tests written for the tutorial before colonist lives: the crew are
+		// awake (the test hook), so start at choose_planet, past the steps
+		// aboard. The walkthrough (noWakeOnSeed) starts at sleepers.
+		w.b.dir = tutorial.New(w.b.def, "choose_planet")
+		c.Tutorial.StepID = "choose_planet"
+	}
 	return w
 }
 
@@ -127,6 +134,7 @@ func (w *tutorialWorld) tickOnce() {
 		}
 	}
 	fspath.ResetFrameCounter()
+	w.c.TickStarDate() // the campaign clock runs, as the world manager runs it (colonist lives: the day)
 	w.site.stepWorld()
 	w.b.step(tutorial.ContextSite, w.site, nil)
 	if n := len(colonyWorkers(w.site)); n < w.crewCount {

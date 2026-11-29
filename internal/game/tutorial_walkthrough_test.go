@@ -33,36 +33,80 @@ func containerWith(ms *MainState, bp string, qty int) *ecs.Entity {
 	return nil
 }
 
-// removeHostiles clears a site of anything that would attack the crew, so the
-// walkthrough's short stay on the start system is deterministic.
-func removeHostiles(ms *MainState) int {
-	var gone []*ecs.Entity
-	for _, e := range ms.level.Entities {
-		if components.IsAttackTarget(e) && !components.IsColonyWorker(e, ms.colonyName()) {
-			gone = append(gone, e)
-		}
-	}
-	for _, e := range gone {
-		ms.level.RemoveEntity(e)
-	}
-	return len(gone)
-}
 
 // The whole tutorial, driven through the real game methods and the worker AI,
 // from StartNewExpedition to the handoff: the director reaches the end, both
 // jumps charge fuel, the cargo goes up, survives the jump and lands.
 func TestTutorialWalkthrough(t *testing.T) {
 	builds, recipes := useRealCosts(t)
+	noWakeOnSeed(t) // the walkthrough wakes its crew itself (wake_crew)
 	w := newTutorialWorld(t, 11)
 	c, wm, b := w.c, w.wm, w.b
 	startID := c.StartID
-	if w.stepID() != "choose_planet" {
+	if w.stepID() != "sleepers" {
 		t.Fatalf("starts at %s", w.stepID())
 	}
 	fuel := holdCount(wm, "fuel")
 	if fuel != campaign.GenerationConfig().StartFuel || holdCount(wm, "metal_ore") != tutorialHoldMetal {
 		t.Fatalf("hold: fuel %d metal %d", fuel, holdCount(wm, "metal_ore"))
 	}
+	if len(wm.ShipColonists()) != 0 || !c.Tutorial.ClockHeld {
+		t.Fatalf("start: %d awake, clock held %v", len(wm.ShipColonists()), c.Tutorial.ClockHeld)
+	}
+
+	// 1 sleepers (colonist lives): aboard, nobody awake; a pod is framed;
+	// opening its inspector passes the step.
+	ship, err := wm.EnterShip()
+	if err != nil {
+		t.Fatal(err)
+	}
+	w.b.step(tutorial.ContextShip, ship, nil)
+	if hl := w.b.highlightTargets(); len(hl) == 0 {
+		t.Fatal("no pod framed at the sleepers step")
+	}
+	ship.openInspector(firstSleeperPod(t, wm))
+	for i := 0; i < tutorialScanEvery+5 && w.stepID() == "sleepers"; i++ {
+		w.b.step(tutorial.ContextShip, ship, nil)
+	}
+	if w.stepID() != "wake_crew" {
+		t.Fatalf("after inspecting a pod: %s", w.stepID())
+	}
+	ship.inspector.Close()
+
+	// 2 wake_crew: a pod is framed, its inspector's Wake is framed, three are
+	// woken.
+	w.b.step(tutorial.ContextShip, ship, nil)
+	if _, ok := w.b.shipPodHighlight(); !ok {
+		t.Fatal("no pod framed aboard")
+	}
+	for i := 0; i < 3; i++ {
+		pod := firstSleeperPod(t, wm)
+		ship.openInspector(pod)
+		w.b.step(tutorial.ContextShip, ship, nil)
+		if _, ok := w.b.inspectWakeHighlight(); !ok {
+			t.Fatal("the inspector's Wake is not framed")
+		}
+		ship.inspector.onWake(pod)
+		ship.inspector.Close()
+		if i < 2 {
+			w.b.step(tutorial.ContextShip, ship, nil)
+			if w.stepID() != "wake_crew" {
+				t.Fatalf("wake_crew passed with %d awake", i+1)
+			}
+		}
+	}
+	for i := 0; i < tutorialScanEvery+15 && w.stepID() == "wake_crew"; i++ {
+		w.b.step(tutorial.ContextShip, ship, nil)
+	}
+	if w.stepID() != "to_bridge" {
+		t.Fatalf("after waking three: %s", w.stepID())
+	}
+
+	// 3 to_bridge: the Dashboard button is framed; the Star Map passes it.
+	if hl := w.b.highlightTargets(); len(hl) == 0 {
+		t.Error("the Dashboard button is not framed")
+	}
+	w.dash("starmap", "to_bridge")
 
 	// 1 choose_planet: the first dashboard frame points the Star Map at the
 	// Training Ground: row selected, Travel enabled, marker on that planet and
@@ -107,13 +151,17 @@ func TestTutorialWalkthrough(t *testing.T) {
 	fuel -= cost
 	w.dash("starmap", "choose_planet")
 
-	// 2 beam_party
+	// 5 beam_party: all three land (decision 2).
 	crew := wm.ShipColonists()
 	if err := wm.BeamDown(crew[0]); err != nil {
 		t.Fatal(err)
 	}
 	w.dashStays("starmap", "beam_party")
 	if err := wm.BeamDown(crew[1]); err != nil {
+		t.Fatal(err)
+	}
+	w.dashStays("starmap", "beam_party")
+	if err := wm.BeamDown(crew[2]); err != nil {
 		t.Fatal(err)
 	}
 	w.dash("starmap", "beam_party")
@@ -149,7 +197,7 @@ func TestTutorialWalkthrough(t *testing.T) {
 		t.Fatalf("after a pause: %s", w.stepID())
 	}
 	workers := colonyWorkers(site)
-	if len(workers) != 2 {
+	if len(workers) != 3 {
 		t.Fatalf("%d colonists on the surface", len(workers))
 	}
 	// Selecting is not enough; the step waits for the panel itself.
@@ -209,8 +257,23 @@ func TestTutorialWalkthrough(t *testing.T) {
 	w.siteFrames(1)
 	site.marqueeActive = false
 	w.siteFrames(1)
-	if w.stepID() != "mine_cargo" {
+	if w.stepID() != "set_job" {
 		t.Fatalf("after a dig marquee: %s", w.stepID())
+	}
+
+	// set_job (colonist lives): open a colonist's panel, the Miner button is
+	// framed, choose it; the step passes on a job set by the player.
+	miner := colonyWorkers(site)[0]
+	site.openColonistModal(miner)
+	w.siteFrames(1)
+	if hl := w.b.highlightTargets(); len(hl) == 0 {
+		t.Fatal("the Miner button is not framed over the open panel")
+	}
+	site.onUnitAction(miner, "job:miner")
+	site.guiManager.CloseModal("colonistModal")
+	w.siteFrames(tutorialScanEvery + 2)
+	if w.stepID() != "mine_cargo" {
+		t.Fatalf("after making a miner: %s", w.stepID())
 	}
 
 	// 13 mine_cargo: ore and crystal from the west face.
@@ -229,7 +292,7 @@ func TestTutorialWalkthrough(t *testing.T) {
 	// units, each a hauling trip, and closest-first task picking would keep both
 	// workers on the pile for the rest of the run.
 	ticks := 0
-	for ; ticks < 20000 && (b.siteMeta < tutorialHoldMetal+15 || b.siteCrys < 5); ticks++ {
+	for ; ticks < 20000 && (b.siteMeta < tutorialHoldMetal+17 || b.siteCrys < 5); ticks++ { // +2: the dining table
 		w.tickUntilStepOnce()
 	}
 	t.Logf("mined enough after %d more ticks: site metal %d crystal %d", ticks, b.siteMeta, b.siteCrys)
@@ -256,10 +319,23 @@ func TestTutorialWalkthrough(t *testing.T) {
 		t.Fatalf("after opening the inspector: %s", w.stepID())
 	}
 
-	// 15 needs, 16 workbench
+	// needs, meal (a dining table), the_day (the clock released; done on the
+	// workbench's order), workbench.
 	w.queueBuild("bed", sx-2, sy-2, builds)
 	t.Logf("needs took %d ticks", w.tickUntilStep("needs", 20000))
+	if !c.Tutorial.ClockHeld {
+		t.Fatal("the clock was released before the_day")
+	}
+	w.queueBuild("dining_table", sx-2, sy+2, builds)
+	t.Logf("meal took %d ticks", w.tickUntilStep("meal", 20000))
+	if w.stepID() != "the_day" || c.Tutorial.ClockHeld {
+		t.Fatalf("at %s, clock held %v", w.stepID(), c.Tutorial.ClockHeld)
+	}
 	w.queueBuild("basic_workbench", sx+2, sy-2, builds)
+	w.siteFrames(tutorialScanEvery + 2)
+	if w.stepID() != "workbench" {
+		t.Fatalf("the_day did not pass on the workbench's order: %s", w.stepID())
+	}
 	t.Logf("workbench took %d ticks", w.tickUntilStep("workbench", 20000))
 
 	// 17 craft: biomass down, then a sleeping bag.
@@ -282,6 +358,10 @@ func TestTutorialWalkthrough(t *testing.T) {
 		Action: task_requests.CraftAction, X: bpc.GetX(), Y: bpc.GetY(), Z: bpc.GetZ(),
 		Data: task_requests.CraftRequest{RecipeID: "sleeping_bag", WorkbenchX: bpc.GetX(), WorkbenchY: bpc.GetY(), WorkbenchZ: bpc.GetZ(), Required: recipes["sleeping_bag"].BuildTime},
 	})
+	// Work waits for its worker: the labourers are busy hauling and the
+	// miner keeps the job the player gave; the player makes the miner the
+	// Crafter, as the step says.
+	site.onUnitAction(miner, "job:crafter")
 	t.Logf("craft took %d ticks", w.tickUntilStep("craft", 20000))
 
 	// 18 research: lab, then Basic Metallurgy.
@@ -306,6 +386,7 @@ func TestTutorialWalkthrough(t *testing.T) {
 	if lab == nil {
 		t.Fatalf("lab not built in %d ticks (stock %v) %s", ticks, w.siteStock(), w.crewReport())
 	}
+	site.onUnitAction(miner, "job:researcher") // and then the Researcher
 	lpc := lab.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent)
 	site.MainSettlement.Tasks.AddTask(&task.Task{
 		Action: task_requests.ResearchAction, X: lpc.GetX(), Y: lpc.GetY(), Z: lpc.GetZ(),
@@ -391,13 +472,12 @@ func TestTutorialWalkthrough(t *testing.T) {
 	}
 	w.dash("starmap", "next_jump")
 
-	// 22 land_again
+	// 22 land_again: all three.
 	crew = wm.ShipColonists()
-	if err := wm.BeamDown(crew[0]); err != nil {
-		t.Fatal(err)
-	}
-	if err := wm.BeamDown(crew[1]); err != nil {
-		t.Fatal(err)
+	for i := 0; i < 3; i++ {
+		if err := wm.BeamDown(crew[i]); err != nil {
+			t.Fatal(err)
+		}
 	}
 	w.dash("starmap", "land_again")
 
@@ -419,6 +499,9 @@ func TestTutorialWalkthrough(t *testing.T) {
 	if !w.c.Tutorial.PadPlaced || wm.SiteHoldEntity() == nil {
 		t.Fatal("bare second planet did not get a pad")
 	}
+	if !w.c.Tutorial.RationsLanded {
+		t.Error("the second world's pad got no rations")
+	}
 	w.beamFromShip("land_cargo", "metal_ore", b.lockerCost)
 	if w.stepID() != "first_build" {
 		t.Fatalf("after landing cargo: %s", w.stepID())
@@ -427,7 +510,6 @@ func TestTutorialWalkthrough(t *testing.T) {
 	// 24 first_build
 	w.enterSite()
 	site = w.site
-	t.Logf("removed %d hostiles from the start system", removeHostiles(site))
 	lockersBefore := countStatic(site, "storage_locker")
 	w.siteFrames(2)
 	if w.stepID() != "first_build" {

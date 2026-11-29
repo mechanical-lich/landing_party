@@ -299,14 +299,15 @@ func TestCraft_DeployOnCraft(t *testing.T) {
 	}
 }
 
-// The data: the bio-printer's colonist deploys, the workbench robots go into
-// the bag as before.
+// The data: the units that walk off a printer deploy, the workbench robots
+// go into the bag as before. (Humans are not printed: colonist lives, stage
+// 0.)
 func TestCraft_DeployOnCraftData(t *testing.T) {
 	require.NoError(t, crafting.Load("../../data/crafting_recipes.json"))
 	t.Cleanup(func() { _ = crafting.Load("") }) // as init left it here: no data/ under the package
-	// The units that walk off the printer: the colony's colonist and (phase
-	// D) the greyish bio-printer's crew, (phase E) the autonz fabricator's.
-	deploys := map[string]bool{"print_colonist": true, "print_greenish": true, "print_greyish": true,
+	// The units that walk off the printer: (phase D) the greyish
+	// bio-printer's crew, (phase E) the autonz fabricator's.
+	deploys := map[string]bool{"print_greenish": true, "print_greyish": true,
 		"print_pinkish": true, "print_whitish": true, "print_wire_placer": true, "print_enforcer": true,
 		// (phase E2) the hive's eggs, laid on a grey egg in its place.
 		"hive_egg_drone": true, "hive_egg_scout": true, "hive_egg_warrior": true, "hive_egg_hunter": true,

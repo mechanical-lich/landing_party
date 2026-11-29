@@ -270,6 +270,10 @@ func (b *tutorialBridge) holdCount(bp string) int {
 // a pause, a marquee cycle, an inspector. They are flags for the
 // rest of the step and are cleared when the step changes.
 func (b *tutorialBridge) updateLatches(ctx string, s *MainState, d *DashboardState) {
+	// Aboard (colonist lives): a pod's inspector was opened.
+	if s != nil && s == b.wm.shipLevel && s.inspectorUp() && components.StasisPodOf(s.inspector.target) != nil {
+		b.flags["ui.pod_inspected"] = true
+	}
 	if s == nil || s != b.wm.Current() {
 		return
 	}
@@ -320,6 +324,28 @@ func (b *tutorialBridge) evalWithFlags(ctx string, s *MainState, d *DashboardSta
 	flags["ui.at_next"] = at == tutorial.AtNext
 	flags["ui.at_site"] = ctx == tutorial.ContextSite
 	flags["ui.crew_aboard"] = len(b.wm.PlanetColonists()) == 0 && len(b.wm.ShipColonists()) > 0
+	flags["ui.awake_3"] = len(b.wm.PlanetColonists())+len(b.wm.ShipColonists()) >= 3 // the wake step (colonist lives)
+	flags["ui.at_starmap"] = ctx == "dash:starmap"
+	if cur := b.wm.Current(); cur != nil && cur.level != nil {
+		// Someone on the site holds a job the player set (colonist lives:
+		// ui.job_set:miner).
+		for _, e := range cur.level.Entities {
+			if l := components.LifeOf(e); l != nil && components.IsColonyWorker(e, cur.colonyName()) && l.Job != "" && l.JobSetBy == "player" {
+				flags["ui.job_set:"+l.Job] = true
+			}
+		}
+		// A workbench ordered or standing (the_day completes on it).
+		if ev.StructuresBuilt["basic_workbench"] > 0 {
+			flags["ui.workbench_ordered"] = true
+		}
+		if cur.MainSettlement != nil {
+			for _, t := range cur.MainSettlement.Tasks.GetTasks() {
+				if br, ok := t.Data.(task_requests.BuildRequest); ok && br.Type == "basic_workbench" {
+					flags["ui.workbench_ordered"] = true
+				}
+			}
+		}
+	}
 	flags["ui.cargo_mined"] = b.siteMeta > base[baseSiteMetal] && b.siteCrys >= 3
 	flags["ui.cargo_packed"] = b.holdMeta > base[baseHoldMetal] && b.holdMeta >= b.lockerCost && b.holdCrys > base[baseHoldCrystal]
 	flags["ui.cargo_landed"] = b.siteMeta > base[baseSiteMetal]
@@ -381,6 +407,9 @@ func (b *tutorialBridge) onStepChanged(s *MainState) {
 	b.zLeft = false
 	b.marqueeSeen = false
 	b.captureBaselines()
+	if s := b.dir.Current(); s != nil && s.ID == "the_day" {
+		b.c.Tutorial.ClockHeld = false // colonist lives: the real day begins here
+	}
 	b.panel.onStepChanged()
 	b.pointAtTarget()
 	audio.PlayGlobal("notify")
@@ -442,6 +471,9 @@ func (b *tutorialBridge) close() {
 // has no colony container at all, so Beam Resources Down can work there.
 func (b *tutorialBridge) placePadIfBare(at string) {
 	t := b.c.Tutorial
+	if at == tutorial.AtNext && t.PadPlaced && !t.RationsLanded {
+		b.landRations()
+	}
 	if at != tutorial.AtNext || t.PadPlaced {
 		return
 	}
@@ -602,4 +634,28 @@ func (d *DashboardState) starMapPanel() *starMapPanel {
 		}
 	}
 	return nil
+}
+
+// tutorialNextRations is the food the tutorial sets on the second world's
+// pad (colonist lives: that world runs under the real day, and an
+// unprepared site may have no food; three people, three meals each).
+const tutorialNextRations = 9
+
+// landRations puts tutorialNextRations ration packs in the second world's
+// supply pad, once (saved): the last step is about building, not starving.
+func (b *tutorialBridge) landRations() {
+	t := b.c.Tutorial
+	pad := b.wm.SiteHoldEntity()
+	if pad == nil {
+		return
+	}
+	sc := pad.GetComponent(components.Storage).(*components.StorageComponent)
+	for i := 0; i < tutorialNextRations; i++ {
+		if e, err := factory.Create("ration_pack", 0, 0, 0); err == nil {
+			sc.AddItem(e)
+		}
+	}
+	t.RationsLanded = true
+	message.PostMessage("Tutorial", "The supply pad holds a few rations for the landing party.") // DRAFT
+	b.rescan()
 }

@@ -72,9 +72,12 @@ var (
 		{ID: "structures", Label: "Structures", Types: []string{"storage_locker", "mineral_bin", "fuel_tank", "teleporter",
 			"bio_silo", "hazmat_vault", "research_lab", "work_light", "bed", "basic_workbench", "gun_bench",
 			"basic_armor_bench", "advanced_armor_bench", "fuel_refiner", "robot_workbench",
-			// The bio-printer joined the menu after C0 (it had no category, so
-			// it could not be placed).
-			"bio_printer"}},
+			// Colonist lives, stage 1: somewhere to eat, to sit, to cook.
+			"dining_table", "bench", "stove",
+			// Stage 4: a child's bed and the Minder's workplace.
+			"crib", "toy_chest"}},
+		// The bio-printer joined the menu after C0 and left it with the
+		// humans' printing (colonist lives, stage 0).
 		{ID: "doors", Label: "Doors", Types: []string{"airlock", "blast_door"}},
 	}
 	oldResearch = []string{"advanced_metallurgy", "advanced_radiation_shielding", "basic_metallurgy", "combat_armor",
@@ -83,16 +86,17 @@ var (
 		"reinforced_plating", "resource_scanner", "robotics", "scan_efficiency_1", "scan_efficiency_2",
 		"security_robotics", "ship_scanner_1", "ship_scanner_2", "ship_scanner_3", "stealth_module",
 		"tactical_systems", "thermal_insulation"}
-	oldUnits = []string{"construction_robot", "excavator_robot", "hauler_robot", "print_colonist", "security_robot"}
+	// print_colonist went with the humans' printing (colonist lives, stage 0).
+	oldUnits = []string{"construction_robot", "excavator_robot", "hauler_robot", "security_robot"}
 	// oldRecipes is every recipe, units included. protein_press joined in
 	// phase D, deliberately: the food rung's food source (biomass into a
 	// protein bar at the workbench), the player's as well as a rival's.
 	oldRecipes = []string{
-		"autorifle", "construction_robot", "energy_sword", "enviro_boots", "enviro_helmet", "enviro_legs", "enviro_suit",
+		"autorifle", "construction_robot", "cook_meal", "energy_sword", "enviro_boots", "enviro_helmet", "enviro_legs", "enviro_suit",
 		"excavator_robot", "flag_rifle_blue", "flag_rifle_red", "flamethrower", "hauler_robot",
 		"heat_resistant_feet", "heat_resistant_head", "heat_resistant_legs", "heat_resistant_torso", "heavy_feet",
 		"heavy_head", "heavy_legs", "heavy_torso", "knife", "laser_pistol", "laser_sword", "marine_feet",
-		"marine_head", "marine_legs", "marine_torso", "medkit", "pistol_shield", "plasma_cutter", "print_colonist", "protein_press",
+		"marine_head", "marine_legs", "marine_torso", "medkit", "pistol_shield", "plasma_cutter", "protein_press",
 		"radiation_feet", "radiation_head", "radiation_legs", "radiation_torso", "refine_fuel", "rifle",
 		"rocket_launcher", "scout_feet", "scout_head", "scout_legs", "scout_torso", "security_robot", "shotgun",
 		"sleeping_bag", "stealth_feet", "stealth_head", "stealth_legs", "stealth_torso", "stun_baton",

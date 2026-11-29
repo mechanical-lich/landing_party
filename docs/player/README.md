@@ -14,7 +14,7 @@ There is no fixed ending: the run goes on for as long as your people last.
 - [The Guided First Landing](tutorial.md) — the optional tutorial a new expedition can start with
 - [The Ship & the Star Map](star_map.md) — expeditions, fuel travel, and beaming colonists
 - [Controls](controls.md) — keyboard and camera reference
-- [Colonists](colonists.md) — stats, needs, and how workers behave
+- [Colonists](colonists.md) — who they are, sleepers and graves, stats, needs, and how workers behave
 - [Buildings](buildings.md) — what you can build and what each structure does
 - [Storage & Materials](storage.md) — tagged materials, typed containers, beam, store, relocate
 - [Crafting](crafting.md) — workbenches, recipes, and gear

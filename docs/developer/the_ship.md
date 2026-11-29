@@ -60,7 +60,8 @@ live levels**.
    layer.
 4. **Migration** — none. Nobody is playing yet, so the abstract `ShipState` can
    be replaced outright; no save converter needed.
-5. **Capacity** — keep `RosterCap` as a numeric cap (limits bio-printer growth).
+5. **Capacity** — keep `RosterCap` as a numeric cap (it limits beaming up and,
+   since colonist lives, waking sleepers; the bio-printer it once limited is gone).
 6. **Beaming** — unchanged flow: Star Map → pick colonist from the roster list →
    Beam Down / Beam Up. The roster list is now "colonists currently on the ship
    level." Beam-down targets the **currently orbited location's** planet, which
@@ -166,6 +167,15 @@ A buildable `teleporter` ("Teleporter Storage", 50 cap) acts as the ship's
 **beam staging area**: `shipBeamHoldEntity` prefers it over plain lockers, so resources
 beamed up / quest rewards / seeded cargo land there for sorting. Falls back to
 the first container if no teleporter exists. ("If present, the beam prefers it.")
+
+## Stasis pods (colonist lives, stage 0)
+
+A human run's ship holds the sleepers' stasis pods (`data/lives.json`
+`sleepers`, 24) in the rooms other than the start room, eight to a room
+(`ship.PodSpots`, `ship.MaxPods`: 40), and its level is drawn revealed so
+the pods behind the rubble show. After play: everyone starts asleep (30
+pods, the first six the ship's crew) and the start room has seven bunks
+(`ship.BunkSpots`). The saucer has neither. See [lives.md](lives.md).
 
 ## Future
 

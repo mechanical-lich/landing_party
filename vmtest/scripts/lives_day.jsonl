@@ -1,0 +1,55 @@
+{"name":"lives_day","seed":777,"config":{"rivalsByCount":true}}
+# Colonist lives, stage 1 (docs/developer/lives.md): a job and a day. Aboard
+# the ship (seed 777) a bench, a table and a stove are placed. Everyone holds
+# a job; a colonist's modal shows the job section (open jobs, caps, draft)
+# and the life page's Day and Mood; making someone the Cook is their job now.
+# At free time people sit by the bench; at their bedtime they sleep; the crew
+# list shows jobs and moods.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"VM Day"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"777"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+# Colonist lives: a human run opens aboard with everyone asleep; the first six pods hold the ship's crew.
+{"op":"debug","cmd":"wake 6"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"row:locList:start"}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"wait","ticks":5}
+{"op":"click","target":"dash:returnShipBtn"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":60}
+{"op":"debug","cmd":"place bench 2 -2"}
+{"op":"debug","cmd":"place dining_table 2 2"}
+{"op":"debug","cmd":"place stove -2 -2"}
+{"op":"debug","cmd":"hour 9"}
+{"op":"wait","ticks":40}
+{"op":"assert","path":"life_hour","eq":10}
+{"op":"debug","cmd":"focus name:Idris"}
+{"op":"click","target":"focused"}
+{"op":"assert","path":"modal","contains":"colonistModal"}
+{"op":"assert","path":"hud.unit_modal","contains":"job"}
+{"op":"assert","path":"hud.unit_jobs","contains":"job:cook"}
+{"op":"click","target":"unittab:work"}
+{"op":"assert","path":"hud.unit_tabs","eq":["who","work","status","gear"]}
+{"op":"screenshot","name":"job_section"}
+{"op":"click","target":"unittab:work"}
+{"op":"click","target":"modal:colonistModal:unitJob_job:cook"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"hud.unit_jobs","contains":"job:auto"}
+{"op":"screenshot","name":"made_cook"}
+{"op":"click","target":"modal:colonistModal:close"}
+{"op":"debug","cmd":"hour 19"}
+{"op":"wait","ticks":150}
+{"op":"screenshot","name":"free_time"}
+{"op":"debug","cmd":"hour 23"}
+{"op":"wait","ticks":60}
+{"op":"screenshot","name":"bedtime"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"tab:crew"}
+{"op":"screenshot","name":"crew_jobs"}

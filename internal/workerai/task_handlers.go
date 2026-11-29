@@ -664,8 +664,9 @@ func handleSleepTask(level *world.Level, entity *ecs.Entity, wc *components.Work
 		nc.HasKnownBed = true
 		exhausted = nc.Exhaustion > 0
 	}
-	if !exhausted && hc.Health >= hc.MaxHealth {
+	if !exhausted && hc.Health >= hc.MaxHealth && !keepSleeping(entity) {
 		dismountSleeper(level, entity, sr)
+		NoteRest(level, entity, true)
 		CompleteTaskWithMessage(entity, wc.CurrentTask, "Fully rested")
 		aiMemory.State = "idle"
 	}
@@ -700,7 +701,11 @@ func handlePassoutTask(level *world.Level, entity *ecs.Entity, wc *components.Wo
 			return // still recovering
 		}
 	}
+	if keepSleeping(entity) {
+		return // a person stays down through their sleeping hours
+	}
 
+	NoteRest(level, entity, pr.Bedroll)
 	msg := "Woke up after passing out"
 	if pr.Bedroll {
 		msg = "Woke up, rested in a sleeping bag"
@@ -714,6 +719,9 @@ func handlePassoutTask(level *world.Level, entity *ecs.Entity, wc *components.Wo
 func WakeFromRest(level *world.Level, entity *ecs.Entity, wc *components.WorkerComponent) {
 	if sr, ok := wc.CurrentTask.Data.(*task_requests.SleepRequest); ok && sr.OnBed {
 		dismountSleeper(level, entity, sr)
+		NoteRest(level, entity, true)
+	} else if pr, ok := wc.CurrentTask.Data.(*task_requests.PassoutRequest); ok {
+		NoteRest(level, entity, pr.Bedroll)
 	}
 	wc.CurrentTask = nil
 }

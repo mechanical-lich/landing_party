@@ -17,7 +17,11 @@
 {"op":"assert","path":"title_fields.seed","eq":"777"}
 {"op":"screenshot","name":"new_screen"}
 {"op":"click","target":"title:launch"}
-{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":120}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+# Colonist lives: a human run opens aboard with everyone asleep; the first six pods hold the ship's crew.
+{"op":"debug","cmd":"wake 6"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
 {"op":"assert","path":"dash_tab","eq":"starmap"}
 {"op":"assert","path":"campaign.adrift","eq":true}
 {"op":"assert","path":"campaign.in_orbit","eq":false}

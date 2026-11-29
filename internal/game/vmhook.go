@@ -21,9 +21,11 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/factory"
 	"github.com/mechanical-lich/landing_party/internal/generation"
 	"github.com/mechanical-lich/landing_party/internal/history"
+	"github.com/mechanical-lich/landing_party/internal/lives"
 	"github.com/mechanical-lich/landing_party/internal/settlement"
 	"github.com/mechanical-lich/landing_party/internal/storage"
 	"github.com/mechanical-lich/landing_party/internal/tutorial"
+	"github.com/mechanical-lich/landing_party/internal/workerai"
 	"github.com/mechanical-lich/landing_party/internal/world"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
 	"github.com/mechanical-lich/mlge/ecs"
@@ -185,8 +187,10 @@ func vmState(cur state.StateInterface) map[string]any {
 			}
 			out["hud"] = map[string]any{"resources": res, "slots": vmList(s.guiManager.ResourceSlots()),
 				"orders": vmList(s.guiManager.OrderIDs()), "unit_modal": vmList(s.guiManager.UnitModalShown()),
-				"unit_title": s.guiManager.UnitModalTitle(), "research_title": s.guiManager.ResearchTitle(),
-				"research_hull": vmList(s.guiManager.ResearchHull())}
+				"unit_jobs": vmList(s.guiManager.UnitJobActions()),
+				"unit_tabs": vmList(s.guiManager.UnitTabs()), "unit_tab": s.guiManager.UnitTab(),
+				"unit_tooltip": s.guiManager.UnitTooltip(), "unit_title": s.guiManager.UnitModalTitle(),
+				"research_title": s.guiManager.ResearchTitle(), "research_hull": vmList(s.guiManager.ResearchHull())}
 		}
 		if s.level != nil {
 			out["settlement_stats"] = vmStats(s.settlementStats())
@@ -217,7 +221,7 @@ func vmState(cur state.StateInterface) map[string]any {
 				bp = ei.target.Blueprint
 			}
 			out["entity_inspector"] = map[string]any{"title": ei.Title, "blueprint": bp,
-				"lines": vmList(ei.Lines), "text": strings.Join(ei.Lines, "\n")}
+				"lines": vmList(ei.Lines), "text": strings.Join(ei.Lines, "\n"), "wake": ei.Wake}
 		}
 		if s.guiManager != nil {
 			for _, m := range []string{"mainMenu", "saveModal", "loadModal", "craftingModal", "researchModal", "colonistModal", "structurePanel"} {
@@ -369,6 +373,16 @@ func vmWorldState(out map[string]any, wm *WorldManager) {
 			if wc, ok := e.GetComponent(components.Worker).(*components.WorkerComponent); ok && wc.CurrentTask != nil {
 				row["task"] = string(wc.CurrentTask.Action)
 			}
+			if l := components.LifeOf(e); l != nil {
+				row["age"], row["origin"], row["traits"] = l.Age, l.Origin, vmList(l.Traits)
+				row["job"], row["mood"], row["drafted"] = l.Job, l.Mood, l.Drafted
+				row["phase"] = workerai.PhaseOf(e).String()
+				ties := map[string]any{}
+				for _, t := range l.Ties {
+					ties[t.Name] = t.Opinion
+				}
+				row["ties"] = ties
+			}
 			rows = append(rows, row)
 		}
 		sort.Slice(rows, func(i, j int) bool { return rows[i]["name"].(string) < rows[j]["name"].(string) })
@@ -391,6 +405,23 @@ func vmWorldState(out map[string]any, wm *WorldManager) {
 		crew = []any{}
 	}
 	out["crew"] = crew
+	out["sleepers"] = wm.SleepersLeft()
+	young := []any{}
+	for _, ms := range []*MainState{wm.shipLevel, wm.Current()} {
+		if ms == nil || ms.level == nil || lives.Now == nil {
+			continue
+		}
+		for _, e := range ms.level.Entities {
+			l := components.LifeOf(e)
+			if l == nil || l.Born == 0 || e.HasComponent(rlcomponents.Dead) {
+				continue
+			}
+			young = append(young, map[string]any{"name": colonistName(e), "stage": lives.StageOf(l, lives.Now()),
+				"days": lives.DaysOld(l, lives.Now()), "blueprint": e.Blueprint, "partner": lives.Partner(l) != ""})
+		}
+	}
+	out["young"] = young
+	out["life_hour"] = lives.HourOf(wm.Campaign.StarTick)
 	at := map[string]any{}
 	for _, r := range crew {
 		w := r.(map[string]any)["where"].(string)
@@ -565,10 +596,27 @@ func vmTarget(cur state.StateInterface, name string) (guest.Rect, bool) {
 		})
 		// inspect:close is the entity inspector's Close button.
 		r.Handle("inspect", func(rest string) (guest.Rect, bool) {
-			if rest != "close" || !s.inspectorUp() {
+			if !s.inspectorUp() {
 				return guest.Rect{}, false
 			}
-			return minuitarget.Element(s.inspector.modal.FindChildByID("ei_close"))
+			switch {
+			case rest == "close":
+				return minuitarget.Element(s.inspector.modal.FindChildByID("ei_close"))
+			case rest == "wake" && s.inspector.Wake:
+				return minuitarget.Element(s.inspector.modal.FindChildByID("ei_wake"))
+			}
+			return guest.Rect{}, false
+		})
+		// unittab:<id> is a tab of the unit modal (who, work, status, gear).
+		r.Handle("unittab", func(rest string) (guest.Rect, bool) {
+			if s.guiManager == nil {
+				return guest.Rect{}, false
+			}
+			rc, ok := s.guiManager.UnitTabRect(rest)
+			if !ok {
+				return guest.Rect{}, false
+			}
+			return guest.Rect{X: float64(rc.X), Y: float64(rc.Y), W: float64(rc.Width), H: float64(rc.Height)}, true
 		})
 		// focused is the tile of the entity the last "focus" debug command
 		// centred the camera on, where it stands now.
@@ -610,7 +658,12 @@ func vmBridgeTarget(b *tutorialBridge, name string) (guest.Rect, bool) {
 		return fromHL(b.dashHighlight(rest))
 	case "star":
 		return fromHL(b.starHighlight(rest))
+	case "job":
+		return fromHL(b.jobHighlight(rest))
 	case "ship":
+		if rest == "pod" { // the first occupied pod on screen (colonist lives)
+			return fromHL(b.shipPodHighlight())
+		}
 		return fromHL(b.shipHoldHighlight())
 	case "inspector":
 		if rest == "beam" || rest == "list" {
@@ -969,7 +1022,7 @@ func vmCandidates(cur state.StateInterface) []string {
 		"inspector:beam", "inspector:list", "inspector:amount", "inspector:all", "inspector:close",
 		"menu:save", "menu:load", "menu:newgame", "menu:quit",
 		"modal:colonistModal:close", "modal:craftingModal:close", "modal:researchModal:close",
-		"inspect:close", "focused",
+		"inspect:close", "inspect:wake", "unittab:who", "unittab:work", "unittab:status", "unittab:gear", "focused",
 		"tutorial:skip", "tutorial:manual", "tutorial:close", "tutorial:collapse",
 		"popup:pause", "popup:travel", "popup:ignore", "popup:evade", "popup:board", "popup:parley",
 		"hud:cat_orders", "hud:cat_walls", "hud:cat_floors", "hud:cat_stairs", "hud:cat_structures", "hud:cat_doors",
@@ -1081,6 +1134,176 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 		wpc.SetPosition(best.GetX(), best.GetY(), best.GetZ())
 		s.camera.CenterOn(best.GetX(), best.GetY(), best.GetZ())
 		return fmt.Sprintf("%d,%d,%d", best.GetX(), best.GetY(), best.GetZ()), nil
+	case "wake":
+		// "wake <n>" wakes the first n occupied pods aboard, in order; "wake
+		// <name>" the one with that sleeper (colonist lives: a human run
+		// starts with nobody awake). No pods (another race): nothing.
+		wm := vmWorld(cur)
+		if wm == nil || rest == "" {
+			return "", fmt.Errorf("usage: wake <count|name>")
+		}
+		n, err := strconv.Atoi(rest)
+		woke := 0
+		for _, p := range wm.shipPods() {
+			sp := components.StasisPodOf(p)
+			if sp.Sleeper == nil {
+				continue
+			}
+			if err != nil && sp.Sleeper.Name != rest {
+				continue
+			}
+			if err == nil && woke >= n {
+				break
+			}
+			if _, werr := wm.WakeSleeper(p); werr != nil {
+				return "", werr
+			}
+			woke++
+			if err != nil {
+				break
+			}
+		}
+		return fmt.Sprintf("woke %d", woke), nil
+	case "hour":
+		// "hour <h>" moves the campaign clock on to hour h of the day (the
+		// next day if h is past): a person's day without waiting for it.
+		wm := vmWorld(cur)
+		h, err := strconv.Atoi(rest)
+		if wm == nil || err != nil || h < 0 || h > 23 {
+			return "", fmt.Errorf("usage: hour <0-23> (needs a campaign)")
+		}
+		c := wm.Campaign
+		want := lives.TickOfHour(h) + 1
+		if want <= c.StarTick {
+			c.StarDate++
+		}
+		c.StarTick = want
+		return fmt.Sprintf("day %d hour %d", c.StarDate, lives.HourOf(c.StarTick)), nil
+	case "tie":
+		// "tie <name> <name> <events>" runs that many talks between two
+		// people on the level on screen (close friends at about 30).
+		s, ok := cur.(*MainState)
+		f := strings.Fields(rest)
+		if !ok || s.level == nil || len(f) != 3 {
+			return "", fmt.Errorf("usage: tie <name> <name> <talks>")
+		}
+		a, b := vmFind(s.level, "name:"+f[0]), vmFind(s.level, "name:"+f[1])
+		n, err := strconv.Atoi(f[2])
+		if a == nil || b == nil || err != nil || components.LifeOf(a) == nil || components.LifeOf(b) == nil {
+			return "", fmt.Errorf("no such pair of people, or a bad count")
+		}
+		ev := lives.TieTalk
+		if n < 0 { // sour talks
+			ev, n = lives.TieSourTalk, -n
+		}
+		for i := 0; i < n; i++ {
+			workerai.TieEvent(a, components.LifeOf(a), b, components.LifeOf(b), ev)
+		}
+		return fmt.Sprintf("%s of %s: %d", f[0], f[1], lives.TieOf(components.LifeOf(a), components.EnsureStableID(b)).Opinion), nil
+	case "pair":
+		// "pair <name> <name>": two adults become close friends and
+		// partners at once (stage 4, without waiting pair_days).
+		s, ok := cur.(*MainState)
+		f := strings.Fields(rest)
+		if !ok || s.level == nil || len(f) != 2 || lives.Now == nil {
+			return "", fmt.Errorf("usage: pair <name> <name>")
+		}
+		a, b := vmFind(s.level, "name:"+f[0]), vmFind(s.level, "name:"+f[1])
+		if a == nil || b == nil || components.LifeOf(a) == nil || components.LifeOf(b) == nil {
+			return "", fmt.Errorf("no such pair of people")
+		}
+		for i := 0; i < 80; i++ {
+			workerai.TieEvent(a, components.LifeOf(a), b, components.LifeOf(b), lives.TieTalk)
+		}
+		lives.TieOf(components.LifeOf(a), components.EnsureStableID(b)).CloseSince = 1
+		lives.TieOf(components.LifeOf(b), components.EnsureStableID(a)).CloseSince = 1
+		s.familyDay = 0
+		s.pairUp(lives.Now() + lives.Get().Family.PairDays*lives.TicksPerDay)
+		return fmt.Sprintf("partners: %v", lives.Partner(components.LifeOf(a)) != ""), nil
+	case "birth":
+		// "birth <name>": a person and their partner have a child now, by a
+		// free crib (the roll and the fed-and-housed test set aside).
+		s, ok := cur.(*MainState)
+		if !ok || s.level == nil || lives.Now == nil {
+			return "", fmt.Errorf("usage: birth <name>")
+		}
+		a := vmFind(s.level, "name:"+rest)
+		if a == nil || components.LifeOf(a) == nil {
+			return "", fmt.Errorf("no such person")
+		}
+		b := s.personByID(lives.Partner(components.LifeOf(a)))
+		crib := s.freeCrib()
+		if b == nil || crib == nil {
+			return "", fmt.Errorf("no partner aboard, or no free crib")
+		}
+		s.bear(a, components.LifeOf(a), b, components.LifeOf(b), crib, personSettlement(a), lives.Now())
+		return "born", nil
+	case "age":
+		// "age <name> <days>": a child is that many days older now, and grows
+		// into their stage.
+		s, ok := cur.(*MainState)
+		f := strings.Fields(rest)
+		if !ok || s.level == nil || len(f) != 2 || lives.Now == nil {
+			return "", fmt.Errorf("usage: age <name> <days>")
+		}
+		e := vmFind(s.level, "name:"+f[0])
+		n, err := strconv.Atoi(f[1])
+		if e == nil || err != nil || components.LifeOf(e) == nil || components.LifeOf(e).Born == 0 {
+			return "", fmt.Errorf("no such child, or a bad count")
+		}
+		l := components.LifeOf(e)
+		l.Born -= n * lives.TicksPerDay
+		s.growUp(lives.Now())
+		return fmt.Sprintf("%s: %s, %d days", f[0], lives.StageOf(l, lives.Now()), lives.DaysOld(l, lives.Now())), nil
+	case "argue":
+		// "argue <name> <name>" has two people on the level on screen argue
+		// now (a brawl if their ties and moods make it one).
+		s, ok := cur.(*MainState)
+		f := strings.Fields(rest)
+		if !ok || s.level == nil || len(f) != 2 || lives.Now == nil {
+			return "", fmt.Errorf("usage: argue <name> <name>")
+		}
+		a, b := vmFind(s.level, "name:"+f[0]), vmFind(s.level, "name:"+f[1])
+		if a == nil || b == nil || components.LifeOf(a) == nil || components.LifeOf(b) == nil {
+			return "", fmt.Errorf("no such pair of people")
+		}
+		workerai.Argue(s.level, a, components.LifeOf(a), b, components.LifeOf(b), lives.Now())
+		return fmt.Sprintf("%s of %s: %d", f[0], f[1], lives.TieOf(components.LifeOf(a), components.EnsureStableID(b)).Opinion), nil
+	case "mood":
+		// "mood <name> <value>" gives a person a reason of that value for a
+		// day (a low mood to see friction without waiting for one).
+		s, ok := cur.(*MainState)
+		f := strings.Fields(rest)
+		if !ok || s.level == nil || len(f) != 2 || lives.Now == nil {
+			return "", fmt.Errorf("usage: mood <name> <value>")
+		}
+		e := vmFind(s.level, "name:"+f[0])
+		v, err := strconv.Atoi(f[1])
+		if e == nil || err != nil || components.LifeOf(e) == nil {
+			return "", fmt.Errorf("no such person, or a bad value")
+		}
+		l := components.LifeOf(e)
+		lives.AddMoodLabelled(l, "debug", "A hard day", v, lives.TicksPerDay, lives.Now())
+		return fmt.Sprintf("%s mood %d", f[0], l.Mood), nil
+	case "kill":
+		// "kill <spec>" kills the first living entity on the level on
+		// screen matching spec (as focus finds it: a blueprint, person,
+		// ...): a death without a fight (colonist lives: the grave and the
+		// Legends line).
+		s, ok := cur.(*MainState)
+		if !ok || s.level == nil || rest == "" {
+			return "", fmt.Errorf("usage: kill <spec> (needs a level on screen)")
+		}
+		e := vmFind(s.level, rest)
+		pc, found := entityPos(e)
+		if !found {
+			return "", fmt.Errorf("nothing matches %q", rest)
+		}
+		if e.HasComponent(rlcomponents.Health) {
+			e.GetComponent(rlcomponents.Health).(*rlcomponents.HealthComponent).Health = 0
+		}
+		e.AddComponent(&rlcomponents.DeadComponent{})
+		return fmt.Sprintf("%s %s %d,%d,%d", e.Blueprint, colonistName(e), pc.GetX(), pc.GetY(), pc.GetZ()), nil
 	case "focus":
 		// "focus <spec>" centres the camera on the first living entity on
 		// the level matching spec (a blueprint, kin:<unit type>, datapad,
@@ -1995,6 +2218,19 @@ func vmFind(level *world.Level, spec string) *ecs.Entity {
 			return e.HasComponent(components.Storage)
 		case spec == "structure":
 			return static && (e.HasComponent(rlcomponents.Health) || e.HasComponent(components.Storage))
+		case spec == "sleeper": // an occupied stasis pod
+			sp := components.StasisPodOf(e)
+			return sp != nil && sp.Sleeper != nil
+		case spec == "empty_pod":
+			sp := components.StasisPodOf(e)
+			return sp != nil && sp.Sleeper == nil
+		case spec == "person": // a human with a life
+			return components.LifeOf(e) != nil
+		case spec == "grave":
+			return components.GraveOf(e) != nil
+		case strings.HasPrefix(spec, "name:"): // a person or creature by its own name
+			return e.HasComponent(rlcomponents.Description) &&
+				e.GetComponent(rlcomponents.Description).(*rlcomponents.DescriptionComponent).Name == strings.TrimPrefix(spec, "name:")
 		}
 		return e.Blueprint == spec
 	}

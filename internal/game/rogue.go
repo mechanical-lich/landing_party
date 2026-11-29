@@ -49,6 +49,7 @@ func (s *MainState) stepWorld() {
 	s.stepWildPatches()
 	s.linkPlayerPockets()
 	s.stepHull()
+	s.stepFamily() // colonist lives, stage 4
 	s.collectDatapads()
 	effect.GetEffectManager().Update()
 	// A quest target may have just died during cleanup — resolve immediately
@@ -94,6 +95,7 @@ func (s *MainState) stepBackground() {
 	s.stepWildPatches()
 	s.linkPlayerPockets()
 	s.stepHull()
+	s.stepFamily() // colonist lives, stage 4
 	s.advanceClock()
 	if s.tick%30 == 0 {
 		s.purgeCompletedTasks()

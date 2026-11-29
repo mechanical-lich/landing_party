@@ -149,6 +149,9 @@ type MainState struct {
 	tick             int
 	day              int
 	lastDay          int
+	// familyDay is the star date + 1 the families on this level were last
+	// stepped (colonist lives, stage 4).
+	familyDay int
 	mouseDragging    bool
 	lastDragTileX    int
 	lastDragTileY    int
@@ -1451,6 +1454,8 @@ func (s *MainState) openColonistModal(colonist *ecs.Entity) {
 		}
 	}
 	s.guiManager.SetUnitExtras(s.unitExtras(colonist))
+	s.guiManager.SetUnitLife(unitLifeLines(colonist))
+	s.guiManager.SetUnitJob(s.unitJob(colonist))
 	s.guiManager.ShowUnitModal(colonist, storageItems, unitTypeLine(s.campaign, colonist))
 }
 
@@ -1868,6 +1873,16 @@ func (s *MainState) handleMouseClick(e input.MouseClickEvent) {
 		}
 		if s.CursorMode == gui.CursorModeDefault {
 			ent := s.level.GetEntityAt(tX, tY, s.camera.Z)
+			// A person on the tile comes before what they lie or stand on (a
+			// baby on its crib: colonist lives, stage 4).
+			var here []*ecs.Entity
+			s.level.GetEntitiesAt(tX, tY, s.camera.Z, &here)
+			for _, h := range here {
+				if components.LifeOf(h) != nil && !h.HasComponent(rlcomponents.Dead) {
+					ent = h
+					break
+				}
+			}
 			// Observer mode: a click only selects; the director gives the orders.
 			orders := s.ordersHere()
 
@@ -1925,6 +1940,11 @@ func (s *MainState) handleMouseClick(e input.MouseClickEvent) {
 						event.GetQueuedInstance().QueueEvent(gui.ColonistSelectedEvent{Entity: ent})
 					} else if ent.HasComponent(components.Storage) && s.storageInspector != nil {
 						s.storageInspector.Open(ent)
+					} else if components.StasisPodOf(ent) != nil || components.GraveOf(ent) != nil || components.LifeOf(ent) != nil {
+						// Who sleeps in a pod (and Wake), who lies under a
+						// marker (colonist lives, stage 0), a baby or child
+						// (stage 4: not a worker).
+						s.openInspector(ent)
 					} else if ent.HasComponent(rlcomponents.Health) && ent.HasComponent(rlcomponents.Initiative) {
 						// A creature or another faction's worker (a body
 						// that acts, not a door or wall) the click gives
@@ -2741,7 +2761,8 @@ func (s *MainState) evaluateQuests() {
 }
 
 // checkTotalWipe ends the run in defeat if no colonists remain anywhere — none
-// on the live level, none in the ship roster, none left on any frozen system.
+// on the live level, none in the ship roster, none left on any frozen system,
+// and no sleeper left in the ship's pods.
 func (s *MainState) checkTotalWipe() {
 	c := s.campaign
 	if c == nil || c.Lost {
@@ -2749,6 +2770,9 @@ func (s *MainState) checkTotalWipe() {
 	}
 	if s.wm == nil || s.wm.TotalColonists() > 0 {
 		return
+	}
+	if s.wm.SleepersLeft() > 0 {
+		return // people still sleep in the ship's pods: one can be woken (colonist lives)
 	}
 	if c.Observer && c.Expedition() != nil {
 		return // an observer run's colonists are the expedition fleet's
@@ -3086,6 +3110,9 @@ func (s *MainState) openInspector(e *ecs.Entity) {
 	if s.inspector == nil {
 		s.inspector = newEntityInspector()
 	}
+	s.inspector.canWake = s.wakeReason
+	s.inspector.onWake = s.wakeFromInspector
+	previewLevel = s.level // a sleeper's job lean is weighed here
 	s.inspector.Open(s.campaign, s.level, e)
 }
 

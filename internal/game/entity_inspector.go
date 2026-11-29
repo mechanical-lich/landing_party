@@ -33,6 +33,14 @@ type entityInspector struct {
 	// Title and Lines are what it shows, also the vmtest state's.
 	Title string
 	Lines []string
+
+	// The one action it has (colonist lives, stage 0): Wake on an occupied
+	// stasis pod. canWake says why not ("" when it may); onWake wakes.
+	wakeBtn *minui.Button
+	canWake func(*ecs.Entity) string
+	onWake  func(*ecs.Entity)
+	// Wake is whether the Wake button shows (the vmtest state's).
+	Wake bool
 }
 
 const (
@@ -48,7 +56,9 @@ func newEntityInspector() *entityInspector {
 	ei := &entityInspector{}
 	cfg := config.Global()
 	ei.modal = minui.NewModal("ei_modal", "Inspect", eiModalW, eiModalH)
-	my := (cfg.ScreenHeight - eiModalH) / 2
+	// High on the screen, so its buttons (Wake) clear the tutorial panel at
+	// the bottom left (colonist lives: the tutorial's wake step).
+	my := min((cfg.ScreenHeight-eiModalH)/2, 40)
 	if my < 10 {
 		my = 10
 	}
@@ -63,6 +73,16 @@ func newEntityInspector() *entityInspector {
 	closeBtn.SetSize(eiCloseW, eiCloseH)
 	closeBtn.OnClick = func() { ei.Close() }
 	ei.modal.AddChild(closeBtn)
+	ei.wakeBtn = minui.NewButton("ei_wake", "Wake") // DRAFT
+	ei.wakeBtn.SetPosition((eiModalW-eiCloseW)/2-eiCloseW-16, 6+eiTextH+10)
+	ei.wakeBtn.SetSize(eiCloseW, eiCloseH)
+	ei.wakeBtn.OnClick = func() {
+		if ei.target != nil && ei.onWake != nil {
+			ei.onWake(ei.target)
+		}
+	}
+	ei.wakeBtn.SetVisible(false)
+	ei.modal.AddChild(ei.wakeBtn)
 	return ei
 }
 
@@ -92,6 +112,15 @@ func (ei *entityInspector) Refresh(c *campaign.Campaign, level *world.Level) {
 
 func (ei *entityInspector) fill(c *campaign.Campaign, level *world.Level, top bool) {
 	ei.Title, ei.Lines = inspectEntity(c, level, ei.target)
+	ei.Wake = false
+	if sp := components.StasisPodOf(ei.target); sp != nil && sp.Sleeper != nil && ei.canWake != nil {
+		if why := ei.canWake(ei.target); why == "" {
+			ei.Wake = true
+		} else {
+			ei.Lines = append(ei.Lines, "", "Cannot wake: "+why) // DRAFT
+		}
+	}
+	ei.wakeBtn.SetVisible(ei.Wake)
 	ei.modal.Title = ei.Title
 	off := ei.text.ScrollOffset
 	ei.text.Clear()
@@ -185,6 +214,10 @@ func inspectEntity(c *campaign.Campaign, level *world.Level, e *ecs.Entity) (str
 		}
 	}
 
+	if lines := lifeLines(e); len(lines) > 0 {
+		section("Life") // DRAFT
+		out = append(out, lines...)
+	}
 	inspectStats(e, add, section)
 	inspectActivity(e, add, section)
 	inspectCarried(e, add, section)

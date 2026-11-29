@@ -69,6 +69,9 @@ func (s *MainState) unitExtras(e *ecs.Entity) ([]string, []gui.UnitAction) {
 // onUnitAction handles a mature-section button: a mature choice arms the
 // pod placement for the unit.
 func (s *MainState) onUnitAction(e *ecs.Entity, id string) {
+	if s.onJobAction(e, id) {
+		return
+	}
 	into, ok := strings.CutPrefix(id, "mature:")
 	if !ok || e == nil {
 		return

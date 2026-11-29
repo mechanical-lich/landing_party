@@ -31,8 +31,42 @@
             "Back": "people_slim_back",
             "BackFront": "people_slim_backfront",
             "Weapons": "people_slim_weapons"
+        },
+        "child": {
+            "Body": "people_child_body",
+            "Hair": "people_child_hair",
+            "Hats": "people_child_headwear",
+            "Shirts": "people_child_shirt",
+            "Pants": "people_child_pants",
+            "Shoes": "people_child_shoes",
+            "ArmourHead": "people_child_armor_head",
+            "ArmourTorso": "people_child_armor_torso",
+            "ArmourLegs": "people_child_armor_legs",
+            "ArmourFeet": "people_child_armor_feet",
+            "Back": "people_child_back",
+            "BackFront": "people_child_backfront",
+            "Weapons": "people_child_weapons"
+        },
+        "teen": {
+            "Body": "people_teen_body",
+            "Hair": "people_teen_hair",
+            "Hats": "people_teen_headwear",
+            "Shirts": "people_teen_shirt",
+            "Pants": "people_teen_pants",
+            "Shoes": "people_teen_shoes",
+            "ArmourHead": "people_teen_armor_head",
+            "ArmourTorso": "people_teen_armor_torso",
+            "ArmourLegs": "people_teen_armor_legs",
+            "ArmourFeet": "people_teen_armor_feet",
+            "Back": "people_teen_back",
+            "BackFront": "people_teen_backfront",
+            "Weapons": "people_teen_weapons"
         }
     },
+    "YoungBuilds": [
+        "child",
+        "teen"
+    ],
     "Bodies": {
         "pale": 0,
         "tan": 1,

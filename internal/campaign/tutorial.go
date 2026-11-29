@@ -42,6 +42,12 @@ type TutorialProgress struct {
 	// PadPlaced records that the second planet was given a supply pad because
 	// it had no container of its own.
 	PadPlaced bool `json:"pad_placed,omitempty"`
+	// ClockHeld holds every person's day at a working hour (colonist lives)
+	// until the the_day step releases it, so a reload mid-step holds it too.
+	ClockHeld bool `json:"clock_held,omitempty"`
+	// RationsLanded records that the second world's pad was given rations
+	// (colonist lives: it runs under the real day).
+	RationsLanded bool `json:"rations_landed,omitempty"`
 }
 
 // Active reports whether the tutorial is still guiding this campaign.
@@ -165,6 +171,7 @@ func AddTutorialLocation(c *Campaign) *Location {
 	c.Tutorial = &TutorialProgress{
 		NextLocationID: next,
 		Unlocked:       []string{TutorialLocationID},
+		ClockHeld:      true, // held at a working hour until the_day
 	}
 	return loc
 }

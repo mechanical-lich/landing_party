@@ -14,6 +14,7 @@ package paperdoll
 import (
 	"encoding/json"
 	"os"
+	"sort"
 	"sync"
 )
 
@@ -27,6 +28,9 @@ type Manifest struct {
 
 	// Builds are the body builds, each with its own set of sheets.
 	Builds map[string]Sheets
+	// YoungBuilds are the builds of the young (colonist lives, stage 4:
+	// child, teen): never rolled for an adult (AdultBuilds).
+	YoungBuilds []string `json:",omitempty"`
 
 	// Bodies are bare bodies by skin tone, face and all.
 	Bodies map[string]int
@@ -131,4 +135,21 @@ func Get() *Manifest {
 func Use(m *Manifest) {
 	loadOnce.Do(func() {})
 	current = m
+}
+
+// AdultBuilds is the build names an adult may roll, sorted: every build but
+// the young ones.
+func (m *Manifest) AdultBuilds() []string {
+	young := map[string]bool{}
+	for _, b := range m.YoungBuilds {
+		young[b] = true
+	}
+	var out []string
+	for name := range m.Builds {
+		if !young[name] {
+			out = append(out, name)
+		}
+	}
+	sort.Strings(out)
+	return out
 }

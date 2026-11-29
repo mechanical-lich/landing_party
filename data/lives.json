@@ -1,0 +1,752 @@
+{
+  "_draft": "DRAFT: colonist lives stage 0 (docs/brainstorm/colonist_lives_plan.md, docs/developer/lives.md). Every name, description, past template and fill here is placeholder text for the owner to rewrite. The numbers are first guesses.",
+  "_sleepers": "How many people sleep in the ship's stasis pods at the start: everyone (after play, 2026-11-28: a human run begins with nobody awake and the player chooses who to wake). The first expedition_sleepers of them are the ship's own crew, always of this expedition; the rest roll their origin by weight.",
+  "sleepers": 30,
+  "expedition_sleepers": 6,
+  "_age": "An adult's age, rolled once; adults do not age (plan decision 2).",
+  "age": {
+    "min": 20,
+    "max": 60
+  },
+  "_traits_per_person": "One trait of each group (work, others), then more from either up to a count in this range.",
+  "traits_per_person": {
+    "min": 2,
+    "max": 3
+  },
+  "_origins": "Which arrival a person belongs to. weight is how often a sleeper rolls it; the starting crew are always the expedition. past is this origin's line templates ({key} fills from fills). DRAFT premise for earlier and forgotten sleepers aboard a new ship: the owner decides how they came to be in its pods.",
+  "origins": [
+    {
+      "id": "expedition",
+      "name": "This expedition",
+      "short": "Expedition",
+      "description": "Made the crossing on this ship and arrived with it.",
+      "weight": 70,
+      "past": [
+        "Signed on for the crossing as {work}.",
+        "Left {place} for the crossing and has never said why.",
+        "Was {work} in {place} before the ship left."
+      ]
+    },
+    {
+      "id": "earlier",
+      "name": "An earlier arrival",
+      "short": "Earlier arrival",
+      "description": "Came by an earlier crossing, centuries before this ship, and was taken aboard at the rim.",
+      "weight": 20,
+      "past": [
+        "Arrived {years} years before this ship, by an earlier crossing.",
+        "Was {work} on a ship of an earlier crossing, found adrift at the rim."
+      ]
+    },
+    {
+      "id": "forgotten",
+      "name": "A world that forgot",
+      "short": "Forgotten world",
+      "description": "Born on a human world that no longer remembers it came from elsewhere.",
+      "weight": 10,
+      "past": [
+        "Grew up on a world that tells no story of the crossing.",
+        "Was {work} on a world that forgot where its people came from."
+      ]
+    },
+    {
+      "id": "born",
+      "name": "Born here",
+      "short": "Born here",
+      "description": "Born to the expedition, in this galaxy.",
+      "weight": 0,
+      "past": []
+    }
+  ],
+  "_traits": "group work: changes a work rate, a need or a stat (applied when the person becomes an entity). group others: changes ties or mood, recorded for stages 1 and 2 and unused now. effect kinds: stat (target Str, Dex, Int, Con, MaxHealth; add), need (target hunger_rate: turns between hunger ticks, so a mult above 1 is slower hunger; max_exhaustion; mult), work (target all, mine, dig; mult), tie and mood (unused).",
+  "traits": [
+    {
+      "id": "strong_back",
+      "name": "Strong back",
+      "description": "Lifts and digs like two.",
+      "group": "work",
+      "effect": {
+        "kind": "stat",
+        "target": "Str",
+        "add": 2
+      }
+    },
+    {
+      "id": "quick_hands",
+      "name": "Quick hands",
+      "description": "Deft and fast with small things.",
+      "group": "work",
+      "effect": {
+        "kind": "stat",
+        "target": "Dex",
+        "add": 2
+      }
+    },
+    {
+      "id": "sharp",
+      "name": "Sharp",
+      "description": "Quick to learn and quick to see.",
+      "group": "work",
+      "effect": {
+        "kind": "stat",
+        "target": "Int",
+        "add": 2
+      }
+    },
+    {
+      "id": "hardy",
+      "name": "Hardy",
+      "description": "Takes a beating and keeps going.",
+      "group": "work",
+      "effect": {
+        "kind": "stat",
+        "target": "MaxHealth",
+        "add": 4
+      }
+    },
+    {
+      "id": "light_eater",
+      "name": "Light eater",
+      "description": "Gets by on little food.",
+      "group": "work",
+      "effect": {
+        "kind": "need",
+        "target": "hunger_rate",
+        "mult": 1.3
+      },
+      "excludes": [
+        "big_appetite"
+      ]
+    },
+    {
+      "id": "big_appetite",
+      "name": "Big appetite",
+      "description": "Always hungry, always eating.",
+      "group": "work",
+      "effect": {
+        "kind": "need",
+        "target": "hunger_rate",
+        "mult": 0.8
+      }
+    },
+    {
+      "id": "tireless",
+      "name": "Tireless",
+      "description": "Works long before needing sleep.",
+      "group": "work",
+      "effect": {
+        "kind": "need",
+        "target": "max_exhaustion",
+        "mult": 1.25
+      },
+      "excludes": [
+        "sleepy"
+      ]
+    },
+    {
+      "id": "sleepy",
+      "name": "Needs their sleep",
+      "description": "Tires sooner than most.",
+      "group": "work",
+      "effect": {
+        "kind": "need",
+        "target": "max_exhaustion",
+        "mult": 0.85
+      }
+    },
+    {
+      "id": "diligent",
+      "name": "Diligent",
+      "description": "Steady at any work.",
+      "group": "work",
+      "effect": {
+        "kind": "work",
+        "target": "all",
+        "mult": 1.1
+      }
+    },
+    {
+      "id": "rockhound",
+      "name": "Rockhound",
+      "description": "Has a feel for ore and stone.",
+      "group": "work",
+      "effect": {
+        "kind": "work",
+        "target": "mine",
+        "mult": 1.25
+      }
+    },
+    {
+      "id": "tunneller",
+      "name": "Tunneller",
+      "description": "Happiest digging.",
+      "group": "work",
+      "effect": {
+        "kind": "work",
+        "target": "dig",
+        "mult": 1.25
+      }
+    },
+    {
+      "id": "warm",
+      "name": "Warm",
+      "description": "Makes friends easily.",
+      "group": "others",
+      "effect": {
+        "kind": "tie",
+        "target": "warmth",
+        "add": 1
+      },
+      "excludes": [
+        "prickly"
+      ]
+    },
+    {
+      "id": "prickly",
+      "name": "Prickly",
+      "description": "Slow to like anyone.",
+      "group": "others",
+      "effect": {
+        "kind": "tie",
+        "target": "warmth",
+        "add": -1
+      }
+    },
+    {
+      "id": "loyal",
+      "name": "Loyal",
+      "description": "Holds on to friends, and grieves them hard.",
+      "group": "others",
+      "effect": {
+        "kind": "tie",
+        "target": "grief",
+        "mult": 1.5
+      }
+    },
+    {
+      "id": "hothead",
+      "name": "Hothead",
+      "description": "Quick to argue.",
+      "group": "others",
+      "effect": {
+        "kind": "tie",
+        "target": "friction",
+        "mult": 1.5
+      },
+      "excludes": [
+        "easygoing"
+      ]
+    },
+    {
+      "id": "easygoing",
+      "name": "Easygoing",
+      "description": "Lets most things go.",
+      "group": "others",
+      "effect": {
+        "kind": "tie",
+        "target": "friction",
+        "mult": 0.6
+      }
+    },
+    {
+      "id": "sociable",
+      "name": "Sociable",
+      "description": "Brightens in company.",
+      "group": "others",
+      "effect": {
+        "kind": "mood",
+        "target": "company",
+        "add": 5
+      },
+      "excludes": [
+        "loner"
+      ]
+    },
+    {
+      "id": "loner",
+      "name": "Loner",
+      "description": "Likes to be left alone.",
+      "group": "others",
+      "effect": {
+        "kind": "mood",
+        "target": "company",
+        "add": -5
+      }
+    },
+    {
+      "id": "cheerful",
+      "name": "Cheerful",
+      "description": "Sees the bright side.",
+      "group": "others",
+      "effect": {
+        "kind": "mood",
+        "target": "base",
+        "add": 5
+      },
+      "excludes": [
+        "gloomy"
+      ]
+    },
+    {
+      "id": "gloomy",
+      "name": "Gloomy",
+      "description": "Expects the worst.",
+      "group": "others",
+      "effect": {
+        "kind": "mood",
+        "target": "base",
+        "add": -5
+      }
+    }
+  ],
+  "_past": "Shared line templates: each person rolls one or two after their origin's line.",
+  "past": [
+    "Keeps {detail}.",
+    "Once {event}.",
+    "Misses {missed}."
+  ],
+  "fills": {
+    "work": [
+      "a hull welder",
+      "a hydroponics hand",
+      "a cook",
+      "a nurse",
+      "a surveyor",
+      "a cargo loader",
+      "a teacher",
+      "a mechanic",
+      "a pilot's second",
+      "a medic",
+      "a miner",
+      "a clerk"
+    ],
+    "place": [
+      "a crowded orbital",
+      "a mining town",
+      "a farming moon",
+      "a station's lower decks",
+      "a river city"
+    ],
+    "years": [
+      "two hundred",
+      "three hundred",
+      "four hundred",
+      "five hundred"
+    ],
+    "detail": [
+      "a worn photograph of someone they will not name",
+      "a tin of seeds from home",
+      "a habit of counting doors",
+      "a notebook nobody else may read",
+      "a tune to hum at work"
+    ],
+    "event": [
+      "won a bet they still talk about",
+      "lost a sibling to a hull breach",
+      "walked a whole moon's equator, or says so",
+      "ran a kitchen for three hundred people"
+    ],
+    "missed": [
+      "rain",
+      "the noise of a crowd",
+      "fresh bread",
+      "a dog they had"
+    ]
+  },
+  "_jobs": "Stage 1 (plan decisions 3, 4, 13 to 17). actions: the queue task actions the job takes (craft with food: only recipes that make food; no_food: all others). workplaces: one of these must stand on the level for the job to be open there (none: always). stat and traits draw people to it. shift: work hours (0 to 23; end below start runs past midnight); night_shift: half the job's people work it. default: the job of anyone without one. DRAFT: names and descriptions.",
+  "jobs": [
+    {
+      "id": "labourer",
+      "name": "Labourer",
+      "description": "Hauls and builds. Anyone without a job is a labourer.",
+      "actions": [
+        "build",
+        "pickup",
+        "retrieve",
+        "relocate",
+        "forage"
+      ],
+      "stat": "Str",
+      "traits": [
+        "strong_back",
+        "hardy",
+        "diligent"
+      ],
+      "shift": {
+        "start": 8,
+        "end": 18
+      },
+      "default": true
+    },
+    {
+      "id": "miner",
+      "name": "Miner",
+      "description": "Digs and mines.",
+      "actions": [
+        "dig",
+        "mine"
+      ],
+      "stat": "Str",
+      "traits": [
+        "strong_back",
+        "rockhound",
+        "tunneller"
+      ],
+      "shift": {
+        "start": 8,
+        "end": 18
+      }
+    },
+    {
+      "id": "crafter",
+      "name": "Crafter",
+      "description": "Works the benches.",
+      "actions": [
+        "craft"
+      ],
+      "no_food": true,
+      "workplaces": [
+        "basic_workbench",
+        "gun_bench",
+        "basic_armor_bench",
+        "advanced_armor_bench",
+        "robot_workbench",
+        "fuel_refiner"
+      ],
+      "stat": "Dex",
+      "traits": [
+        "quick_hands",
+        "diligent"
+      ],
+      "shift": {
+        "start": 8,
+        "end": 18
+      }
+    },
+    {
+      "id": "cook",
+      "name": "Cook",
+      "description": "Cooks at the stove, and keeps a stock of meals for those who eat while the cook sleeps.",
+      "actions": [
+        "craft"
+      ],
+      "food": true,
+      "workplaces": [
+        "stove"
+      ],
+      "stat": "Dex",
+      "traits": [
+        "quick_hands",
+        "light_eater"
+      ],
+      "shift": {
+        "start": 6,
+        "end": 16
+      }
+    },
+    {
+      "id": "researcher",
+      "name": "Researcher",
+      "description": "Works at the research lab.",
+      "actions": [
+        "research"
+      ],
+      "workplaces": [
+        "research_lab"
+      ],
+      "stat": "Int",
+      "traits": [
+        "sharp"
+      ],
+      "shift": {
+        "start": 9,
+        "end": 19
+      }
+    },
+    {
+      "id": "guard",
+      "name": "Guard",
+      "description": "Patrols near home and answers anything hostile.",
+      "actions": [
+        "attack"
+      ],
+      "stat": "Str",
+      "traits": [
+        "hardy",
+        "hothead"
+      ],
+      "shift": {
+        "start": 6,
+        "end": 18
+      },
+      "night_shift": {
+        "start": 18,
+        "end": 6
+      }
+    },
+    {
+      "id": "minder",
+      "name": "Minder",
+      "description": "Minds the children.",
+      "actions": [],
+      "workplaces": [
+        "toy_chest"
+      ],
+      "traits": [
+        "warm",
+        "easygoing"
+      ],
+      "shift": {
+        "start": 8,
+        "end": 18
+      }
+    }
+  ],
+  "_day": "Stage 1: a person's day is the star-date day (750 ticks, 24 hours of 31.25 ticks). start_hour: the hour of each day's first tick (a campaign begins at the start of the ordinary shift; star dates are not moved). dawn: the hour people may change job. sleep_hours: how long people sleep; bedtime is that long before their shift starts, and free time runs from the shift's end to bedtime. free_turns: turns of free time at a seat (a person acts about every 10 ticks) that earn had_free_time. early/late: the hours an early riser or night owl moves their day, and the percent of people who are one. seats: where free time is spent; tables: where meals are eaten (within table_reach). guard_radius: how far from home a guard answers. death_radius: how near a death is seen. The cook stocks meal_item by meal_recipe at meal_station. drafted_to_hit: a drafted non-guard's loss to hit (rolled as Dex: two points a step).",
+  "day": {
+    "dawn": 5,
+    "start_hour": 8,
+    "sleep_hours": 6,
+    "free_turns": 6,
+    "early_shift": -2,
+    "late_shift": 3,
+    "early_share": 25,
+    "late_share": 25,
+    "seats": [
+      "bench",
+      "dining_table"
+    ],
+    "tables": [
+      "dining_table"
+    ],
+    "table_reach": 25,
+    "guard_radius": 12,
+    "death_radius": 10,
+    "meal_recipe": "cook_meal",
+    "meal_station": "stove",
+    "meal_item": "meal",
+    "drafted_to_hit": 2
+  },
+  "_mood": "Stage 1: mood is base plus the mood traits' base shift plus the reasons, 0 to 100. Work speed is work_low at 0, 1 at base, work_high at 100. reasons: label (DRAFT), value, ticks it lasts (0: while its condition holds).",
+  "mood": {
+    "base": 50,
+    "work_low": 0.8,
+    "work_high": 1.1,
+    "reasons": {
+      "slept_in_bed": {
+        "label": "Slept in a bed",
+        "value": 5,
+        "ticks": 750
+      },
+      "slept_rough": {
+        "label": "Slept on the floor",
+        "value": -5,
+        "ticks": 750
+      },
+      "ate_at_table": {
+        "label": "Ate at a table",
+        "value": 5,
+        "ticks": 750
+      },
+      "had_free_time": {
+        "label": "Had free time",
+        "value": 5,
+        "ticks": 750
+      },
+      "no_free_time": {
+        "label": "No free time",
+        "value": -5,
+        "ticks": 750
+      },
+      "saw_death": {
+        "label": "Saw someone die",
+        "value": -15,
+        "ticks": 2250
+      },
+      "hungry": {
+        "label": "Hungry",
+        "value": -10,
+        "ticks": 0
+      },
+      "disliked_job": {
+        "label": "Dislikes their job",
+        "value": -10,
+        "ticks": 0
+      },
+      "drafted": {
+        "label": "Drafted to fight",
+        "value": -10,
+        "ticks": 750
+      },
+      "company": {
+        "label": "Enjoyed company",
+        "value": 5,
+        "ticks": 750
+      },
+      "solitude": {
+        "label": "Too much company",
+        "value": -5,
+        "ticks": 750
+      },
+      "friend_near": {
+        "label": "Time with a friend",
+        "value": 5,
+        "ticks": 750
+      },
+      "enemy_near": {
+        "label": "An enemy nearby",
+        "value": -5,
+        "ticks": 375
+      },
+      "grief": {
+        "label": "Grieving",
+        "value": -10,
+        "ticks": 2250
+      },
+      "argued": {
+        "label": "Had an argument",
+        "value": -5,
+        "ticks": 750
+      },
+      "brawled": {
+        "label": "Got into a brawl",
+        "value": -10,
+        "ticks": 1500
+      },
+      "broke_down": {
+        "label": "Let it all out",
+        "value": 10,
+        "ticks": 750
+      },
+      "partner_near": {
+        "label": "Slept beside their partner",
+        "value": 5,
+        "ticks": 750
+      },
+      "worried": {
+        "label": "Worried about their child",
+        "value": -10,
+        "ticks": 0
+      },
+      "kin_grief": {
+        "label": "Grieving",
+        "value": -30,
+        "ticks": 10500
+      }
+    }
+  },
+  "_ties": "Stage 2 (plan stage 2, decision 10). levels highest first (min: at or above; the last, below the one before). events: each moves both people's view of the other (a gain is scaled by the warm and prickly traits: 1.5 times, half). talk: two people within talk_reach in free time or at a meal, talk_chance percent a turn, a pair at most once each talk_cooldown ticks; sour when their traits clash (clashes). near_reach: how near a friend or enemy counts. grief: the mood a death gives by tie level (loyal: times its mult). DRAFT: level names.",
+  "ties": {
+    "levels": [
+      {
+        "id": "close_friend",
+        "name": "close friend",
+        "min": 70
+      },
+      {
+        "id": "friend",
+        "name": "friend",
+        "min": 40
+      },
+      {
+        "id": "acquaintance",
+        "name": "acquaintance",
+        "min": 10
+      },
+      {
+        "id": "stranger",
+        "name": "stranger",
+        "min": -29
+      },
+      {
+        "id": "rival",
+        "name": "rival",
+        "min": -59
+      },
+      {
+        "id": "enemy",
+        "name": "enemy",
+        "min": -100
+      }
+    ],
+    "events": {
+      "talk": 3,
+      "sour_talk": -3,
+      "worked": 1,
+      "ate": 2,
+      "slept": 1,
+      "fought": 2
+    },
+    "talk_cooldown": 187,
+    "talk_reach": 2,
+    "talk_chance": 34,
+    "clashes": [
+      [
+        "hothead",
+        "prickly"
+      ],
+      [
+        "cheerful",
+        "gloomy"
+      ],
+      [
+        "sociable",
+        "loner"
+      ],
+      [
+        "hothead",
+        "hothead"
+      ]
+    ],
+    "grief": {
+      "friend": {
+        "value": -10,
+        "ticks": 2250
+      },
+      "close_friend": {
+        "value": -20,
+        "ticks": 5250
+      }
+    },
+    "near_reach": 3
+  },
+  "_friction": "Stage 3 (plan stage 3, decisions 5 and 6). A talk between two people where either's opinion of the other is below argue_below and either's mood below argue_mood is an argument (argue_opinion each way, argued mood); between two whose opinions are both at or below brawl_below and one's mood below brawl_mood, a brawl (brawl_blows blows of brawl_damage each, never below 1 health; brawl_opinion; brawled mood). The friction traits (hothead, easygoing) multiply the opinion losses. Enemies feud: no task within feud_reach of the other's, no seat the other is at. Below break_mood a person breaks at most once a day: withdraws for break_ticks, binges, picks a fight or breaks something (break_damage to a structure within break_reach).",
+  "friction": {
+    "argue_below": -10,
+    "argue_mood": 40,
+    "argue_opinion": -6,
+    "brawl_below": -40,
+    "brawl_mood": 30,
+    "brawl_damage": 3,
+    "brawl_blows": 2,
+    "brawl_opinion": -10,
+    "feud_reach": 4,
+    "break_mood": 15,
+    "break_ticks": 187,
+    "break_damage": 5,
+    "break_reach": 5
+  },
+  "_family": "Stage 4 (plan stage 4, decisions 2, 7, 8, 10, 19, 20). pair_days: days two adults are both close friends before they pair. childhood: days, rolled per child; baby, child and teen are even thirds. A couple on one level may have a child at dawn when the colony is fed (stored food at least its people) and housed (beds at least its adults, a free crib), birth_gap_days after their last, birth_chance percent. kin_grief: a partner's, child's or parent's death (value, ticks, withdrawn ticks: stops working). teen_work: a teen's work speed (labourer only). adult_age: a grown child's age. mind_reach: how near a minder (or a parent) minds a baby or child. child_hunger_ticks: ticks per point of a young one's hunger. DRAFT: none of this is text.",
+  "family": {
+    "pair_days": 3,
+    "childhood": {
+      "min": 40,
+      "max": 60
+    },
+    "birth_gap_days": 10,
+    "birth_chance": 30,
+    "kin_grief": {
+      "value": -30,
+      "ticks": 10500,
+      "withdrawn": 750
+    },
+    "teen_work": 0.6,
+    "adult_age": 18,
+    "mind_reach": 6,
+    "child_hunger_ticks": 200,
+    "crib": "crib",
+    "toy_chest": "toy_chest",
+    "baby": "baby",
+    "child": "youngster"
+  }
+}

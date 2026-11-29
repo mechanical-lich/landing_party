@@ -45,9 +45,19 @@ Crafting stations. Each variant produces a different category of items:
 - **Armor Bench** — light armor.
 - **Advanced Armor Bench** — heavy armor (requires Advanced Metallurgy research).
 - **Robot Workbench** — autonomous robot workers (requires Robotics research).
-- **Bio-Printer** — prints new colonists from stored biomass; the only way to grow the crew.
 
 Colonists work at whichever bench matches the queued recipe. See [Crafting](crafting.md) for the full workflow.
+
+### Dining Table, Bench, Stove
+
+- **Dining Table** — meals eaten here lift a colonist's mood; people also spend free time at it.
+- **Bench** — somewhere to spend free time.
+- **Stove** — the Cook's workplace: meals from biomass, kept in stock.
+
+### Crib, Toy Chest
+
+- **Crib** — a child's bed; a couple has a child only where a crib is free.
+- **Toy Chest** — the Minder's workplace.
 
 ### Bed
 

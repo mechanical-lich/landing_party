@@ -19,8 +19,10 @@ import (
 // pregenerated galaxy (Galaxy): every older save was charted as it went and
 // is refused (MigrateCampaign). Version 6 is the move from 24px to 32px
 // tiles: level saves hold each entity's sprite coordinates in pixels, so an
-// older save would draw the wrong sprites, and is refused.
-const CampaignVersion = 6
+// older save would draw the wrong sprites, and is refused. Version 7 is
+// colonist lives (stages 0 and 1: no bio-printer, the ship's stasis pods, a
+// person's life, job and mood, the job caps); an older save is refused.
+const CampaignVersion = 7
 
 type Campaign struct {
 	// Version is the save-schema version (see CampaignVersion).
@@ -45,6 +47,9 @@ type Campaign struct {
 	StarDate history.StarDate `json:"star_date"`
 	// StarTick counts world ticks into the current star-date day.
 	StarTick int `json:"star_tick,omitempty"`
+	// JobCaps is the player's cap on each job's holders per colony
+	// (colonist lives, stage 1); a job absent or 0 has none.
+	JobCaps map[string]int `json:"job_caps,omitempty"`
 	// Quests holds per-quest progress (status).
 	Quests map[string]*QuestProgress `json:"quests,omitempty"`
 	// QuestDefs are the campaign's generated quest definitions, persisted here

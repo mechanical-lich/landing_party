@@ -5,6 +5,7 @@ Architecture notes, system references, and guides for extending the game.
 ## Guides
 
 - [Entities & Blueprints](entities.md) — adding and configuring entities via JSON
+- [Colonist Lives](lives.md) — the humans' age, origin, traits and past (`data/lives.json`), the sleepers' stasis pods, waking, grave markers
 - [Colonist Layers](colonist_layers.md) — the 32x48 layered colonist sheets, the manifest, drawing order and the doll viewer
 - [AI Systems](ai.md) — worker AI states and faction hostile behavior
 - [Buildings](buildings.md) — adding buildable structures

@@ -306,14 +306,12 @@ driven by data templates + a tuning file:
 
 ## Crew replenishment
 
-The **Bio-Printer** (`bio_printer` in `data/build.json`, cost 5 metal ore +
-5 crystal) is a workbench whose `print_colonist` recipe
-(`data/crafting_recipes.json`) turns 25 biomass into a new `colonist` entity.
-The printed colonist is deployed like any other Worker-bearing output: it is
-dropped onto the level, joins the crafter's settlement, and starts ticking as
-an idle worker (see the deploy path in `internal/workerai/states.go`). It is
-the only way to grow the crew past the starting roster, so the total-wipe
-loss check above is the fail state it guards against.
+Humans are not printed (colonist lives, stage 0: the bio-printer and
+`print_colonist` were removed). A human run's crew grows only by waking the
+sleepers in the ship's stasis pods (`WorldManager.WakeSleeper`), a finite
+number set in `data/lives.json`; see [lives.md](lives.md). While any pod
+still holds a sleeper the total-wipe loss check above does not end the run:
+someone can still be woken.
 
 ## Not yet implemented
 

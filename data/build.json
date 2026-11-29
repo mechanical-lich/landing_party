@@ -29,15 +29,6 @@
         "category": "walls",
         "order": 3
     },
-    "bio_printer": {
-        "name": "Bio-Printer",
-        "description": "Prints new colonists from biomass.",
-        "build_time": 60,
-        "is_entity": true,
-        "cost": { "metal_ore": 5, "crystal": 5 },
-        "category": "structures",
-        "order": 15
-    },
     "hull_floor": {
         "name": "Hull Floor",
         "type": "hull_floor",
@@ -523,5 +514,53 @@
         "cost": { "metal_ore": 1, "grey_alloy": 1 },
         "category": "hull",
         "order": 2
+    },
+    "dining_table": {
+        "name": "Dining Table",
+        "description": "DRAFT. Meals eaten at a table lift the mood.",
+        "build_time": 5,
+        "is_entity": true,
+        "allow_multiple": true,
+        "cost": { "metal_ore": 2 },
+        "category": "structures",
+        "order": 16
+    },
+    "bench": {
+        "name": "Bench",
+        "description": "DRAFT. Somewhere to spend free time.",
+        "build_time": 3,
+        "is_entity": true,
+        "allow_multiple": true,
+        "cost": { "metal_ore": 1 },
+        "category": "structures",
+        "order": 17
+    },
+    "stove": {
+        "name": "Stove",
+        "description": "DRAFT. The cook's workplace: meals from biomass.",
+        "build_time": 15,
+        "is_entity": true,
+        "cost": { "metal_ore": 3, "crystal": 1 },
+        "category": "structures",
+        "order": 18
+    },
+    "crib": {
+        "name": "Crib",
+        "description": "DRAFT. A child's bed: a couple has a child only where one is free.",
+        "build_time": 5,
+        "is_entity": true,
+        "allow_multiple": true,
+        "cost": { "metal_ore": 2 },
+        "category": "structures",
+        "order": 19
+    },
+    "toy_chest": {
+        "name": "Toy Chest",
+        "description": "DRAFT. The Minder's workplace.",
+        "build_time": 5,
+        "is_entity": true,
+        "cost": { "metal_ore": 2 },
+        "category": "structures",
+        "order": 20
     }
 }

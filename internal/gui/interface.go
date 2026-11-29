@@ -48,6 +48,14 @@ const (
 	// (SetUnitExtras): the hive's maturing choices with their costs, a
 	// Mother Plant's spawn line (hive_rework_plan.md, j).
 	SectionMature = "mature"
+	// SectionLife: who a human is (colonist lives: age, origin, traits,
+	// past; later mood, ties and family), lines the game supplies
+	// (SetUnitLife).
+	SectionLife = "life"
+	// SectionJob: a person's job (colonist lives, stage 1): lines and
+	// buttons the game supplies (SetUnitJob); a click is a UnitActionEvent
+	// that leaves the modal open (the game shows it again).
+	SectionJob = "job"
 )
 
 // UnitAction is a button in the unit modal's mature section: ID goes back
@@ -62,11 +70,11 @@ type UnitAction struct {
 const CursorModeMature CursorModeType = "mature"
 
 // UnitModalSections is every section kind the unit modal draws.
-var UnitModalSections = []string{SectionIdentity, SectionTypeTier, SectionMature, SectionStats, SectionNeeds,
+var UnitModalSections = []string{SectionIdentity, SectionTypeTier, SectionMature, SectionLife, SectionJob, SectionStats, SectionNeeds,
 	SectionEquipment, SectionTaskFilters, SectionInventory}
 
 // defaultUnitModal is the colony's unit modal (the colonist modal as it was).
-var defaultUnitModal = []string{SectionIdentity, SectionStats, SectionNeeds, SectionEquipment,
+var defaultUnitModal = []string{SectionIdentity, SectionLife, SectionJob, SectionStats, SectionNeeds, SectionEquipment,
 	SectionTaskFilters, SectionInventory}
 
 // CursorModeConvert lays the doctrine's conversion tile (the hive's resin,
@@ -111,7 +119,7 @@ var orderRegistry = func() map[string]hudBuildOrderItem {
 	m["post"] = hudBuildOrderItem{id: "post", label: "Post Guard", description: "Click ground to post the nearest idle guard there.", mode: CursorModePost}
 	m["reforge"] = hudBuildOrderItem{id: "reforge", label: "Reforge", description: "Click a unit to reforge it.", mode: CursorModeReforge} // DRAFT
 	m["deploy"] = hudBuildOrderItem{id: "deploy", label: "Deploy", description: "Click ground to deploy a unit there.", mode: CursorModeDeploy}
-	m["take_over"] = hudBuildOrderItem{id: "take_over", label: "Take Over", description: "Choose what you run on this world yourself.", mode: CursorModeTakeOver} // DRAFT
+	m["take_over"] = hudBuildOrderItem{id: "take_over", label: "Take Over", description: "Choose what you run on this world yourself.", mode: CursorModeTakeOver}             // DRAFT
 	m["expand_hull"] = hudBuildOrderItem{id: "expand_hull", label: "Expand Hull", description: "Click a deck to grow its hull to the next ring.", mode: CursorModeExpandHull} // DRAFT
 	m["add_deck"] = hudBuildOrderItem{id: "add_deck", label: "Add Deck", description: "Click to add a deck above the top one.", mode: CursorModeAddDeck}                      // DRAFT
 	return m
@@ -214,6 +222,28 @@ func (h *HUDScreen) SetUnitExtras(lines []string, actions []UnitAction) {
 	h.unitLines, h.unitActions = lines, actions
 }
 
+// SetUnitLife sets the life section's lines for the next ShowUnitModal
+// (cleared by it): a person's Life page, already wrapped.
+func (h *HUDScreen) SetUnitLife(lines []string) { h.unitLife = lines }
+
+// SetUnitJob sets the job section's lines and buttons for the next
+// ShowUnitModal (cleared by it). A person shows it in place of the task
+// filters.
+func (h *HUDScreen) SetUnitJob(lines []string, actions []UnitAction) {
+	h.unitJobLines, h.unitJobActions = lines, actions
+}
+
+// SetUnitJob is the HUD's.
+func (gm *GUIManager) SetUnitJob(lines []string, actions []UnitAction) {
+	gm.hud.SetUnitJob(lines, actions)
+}
+
+// UnitJobActions is the job buttons the unit modal drew last (vmtest).
+func (gm *GUIManager) UnitJobActions() []string { return append([]string(nil), gm.hud.unitJobShown...) }
+
+// SetUnitLife is the HUD's.
+func (gm *GUIManager) SetUnitLife(lines []string) { gm.hud.SetUnitLife(lines) }
+
 // SetUnitExtras is the HUD's.
 func (gm *GUIManager) SetUnitExtras(lines []string, actions []UnitAction) {
 	gm.hud.SetUnitExtras(lines, actions)
@@ -221,7 +251,9 @@ func (gm *GUIManager) SetUnitExtras(lines []string, actions []UnitAction) {
 
 // UnitActionIDs is the mature section's enabled actions the modal drew
 // last.
-func (gm *GUIManager) UnitActionIDs() []string { return append([]string(nil), gm.hud.unitActionShown...) }
+func (gm *GUIManager) UnitActionIDs() []string {
+	return append([]string(nil), gm.hud.unitActionShown...)
+}
 
 // UnitModalShown is the sections the unit modal drew last, in kind order.
 func (h *HUDScreen) UnitModalShown() []string { return append([]string(nil), h.unitShown...) }
@@ -264,3 +296,96 @@ func (gm *GUIManager) UnitModalTitle() string { return gm.hud.colonistModal.Titl
 // NeverTires reports a body whose exhaustion limit is out of reach (a hive
 // drone, an autonz body: they do not sleep), whose exhaustion line is noise.
 func NeverTires(nc *components.NeedsComponent) bool { return nc.MaxExhaustion >= 100000 }
+
+// The unit modal's tabs (its left column): Who (identity, type, maturing,
+// life), Work (job or task filters), Status (stats, needs), Gear
+// (equipment). Only tabs with content show; the one last chosen stays
+// chosen across units while it shows. DRAFT: the labels.
+const (
+	unitTabWho    = "who"
+	unitTabWork   = "work"
+	unitTabStatus = "status"
+	unitTabGear   = "gear"
+)
+
+var unitTabs = []struct{ id, label string }{
+	{unitTabWho, "Who"},       // DRAFT
+	{unitTabWork, "Work"},     // DRAFT
+	{unitTabStatus, "Status"}, // DRAFT
+	{unitTabGear, "Gear"},     // DRAFT
+}
+
+// refreshUnitTabs keeps the tabs whose page has content, in order, and the
+// chosen one if it is among them (else the first).
+func (h *HUDScreen) refreshUnitTabs() {
+	tp := h.colonistTabs
+	if h.allUnitTabs == nil {
+		h.allUnitTabs = append([]*minui.Tab(nil), tp.Tabs...)
+	}
+	want := h.unitTabWanted
+	if want == "" {
+		want = tp.ActiveTabID
+	}
+	var shown []*minui.Tab
+	for _, t := range h.allUnitTabs {
+		if len(h.colonistPages[t.ID].GetContent()) > 0 {
+			shown = append(shown, t)
+		}
+	}
+	tp.Tabs = shown
+	active := ""
+	for _, t := range shown {
+		if t.ID == want {
+			active = t.ID
+		}
+	}
+	if active == "" && len(shown) > 0 {
+		active = shown[0].ID
+	}
+	tp.ActiveTabID = active
+	for _, t := range h.allUnitTabs {
+		t.Content.SetVisible(t.ID == active)
+	}
+	tp.Layout()
+}
+
+// UnitTabs is the unit modal's tabs as drawn, in order (vmtest).
+func (gm *GUIManager) UnitTabs() []string {
+	var out []string
+	for _, t := range gm.hud.colonistTabs.Tabs {
+		out = append(out, t.ID)
+	}
+	return out
+}
+
+// UnitTab is the unit modal's chosen tab.
+func (gm *GUIManager) UnitTab() string { return gm.hud.colonistTabs.ActiveTabID }
+
+// UnitTooltip is the title of the colonist panel row tooltip that shows, or "".
+func (gm *GUIManager) UnitTooltip() string {
+	for _, el := range gm.hud.colonistTooltipTargets {
+		if tt := gm.hud.tooltipManager.Get(el); tt != nil && tt.IsVisible() {
+			return tt.Title
+		}
+	}
+	return ""
+}
+
+// UnitTabRect is a unit modal tab button's screen rect, when it shows.
+func (gm *GUIManager) UnitTabRect(id string) (minui.Rect, bool) {
+	if !gm.hud.colonistModal.IsVisible() {
+		return minui.Rect{}, false
+	}
+	for _, t := range gm.hud.colonistTabs.Tabs {
+		if t.ID == id {
+			return gm.hud.colonistTabs.TabRect(id)
+		}
+	}
+	return minui.Rect{}, false
+}
+
+// SelectUnitTab chooses a unit modal tab (tests; a click does the same).
+func (gm *GUIManager) SelectUnitTab(id string) {
+	gm.hud.colonistTabs.SetActiveTabQuiet(id)
+	gm.hud.unitTabWanted = id
+}

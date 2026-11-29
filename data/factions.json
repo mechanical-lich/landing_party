@@ -776,7 +776,7 @@
           "research_label": "Research",
           "orders": [ { "id": "default" }, { "id": "dig" }, { "id": "mine" }, { "id": "store" }, { "id": "drop" },
                       { "id": "cancel" }, { "id": "attack" }, { "id": "sleep" } ],
-          "unit_modal": [ "identity", "stats", "needs", "equipment", "task_filters", "inventory" ]
+          "unit_modal": [ "identity", "life", "job", "stats", "needs", "equipment", "task_filters", "inventory" ]
         },
         "_crew": "SeedShipCrew's composition: the title screen's crew count is split by share, the remainder to the first entry.",
         "crew": [
@@ -798,7 +798,7 @@
           "stairs_up", "stairs_down",
           "storage_locker", "mineral_bin", "teleporter", "fuel_tank", "bio_silo", "hazmat_vault",
           "research_lab", "work_light", "bed", "basic_workbench", "gun_bench", "basic_armor_bench",
-          "advanced_armor_bench", "fuel_refiner", "robot_workbench", "bio_printer",
+          "advanced_armor_bench", "fuel_refiner", "robot_workbench", "dining_table", "bench", "stove", "crib", "toy_chest",
           "airlock", "blast_door"
         ],
         "_research": "research.json entries this settlement can research.",
@@ -813,12 +813,12 @@
           "ship_scanner_1", "ship_scanner_2", "ship_scanner_3",
           "scan_efficiency_1", "scan_efficiency_2"
         ],
-        "_units": "Crafting recipes that make a unit (the bio-printer's colonist, the Robot Workbench's robots). Units and recipes together are everything the crafting modals offer.",
+        "_units": "Crafting recipes that make a unit (the Robot Workbench's robots; humans are not printed: colonist lives, stage 0, the sleepers replace the bio-printer). Units and recipes together are everything the crafting modals offer.",
         "units": [
-          "print_colonist", "hauler_robot", "excavator_robot", "security_robot", "construction_robot"
+          "hauler_robot", "excavator_robot", "security_robot", "construction_robot"
         ],
         "recipes": [
-          "refine_fuel", "medkit", "sleeping_bag", "protein_press",
+          "refine_fuel", "medkit", "sleeping_bag", "protein_press", "cook_meal",
           "knife", "stun_baton", "laser_pistol", "pistol_shield", "flag_rifle_red", "flag_rifle_blue",
           "rifle", "shotgun", "plasma_cutter", "energy_sword", "autorifle", "flamethrower", "laser_sword", "rocket_launcher",
           "enviro_helmet", "enviro_suit", "enviro_legs", "enviro_boots",

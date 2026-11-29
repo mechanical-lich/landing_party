@@ -1,5 +1,5 @@
 {"name":"tutorial","seed":11,"config":{"rivalsByCount":true}}
-# The guided first landing, all 24 steps, with real input in the order of
+# The guided first landing, all 30 steps, with real input in the order of
 # TestTutorialWalkthrough. A frame per step; tutorial.step checked at each.
 {"op":"wait","ticks":10}
 {"op":"click","target":"title:new"}
@@ -9,27 +9,53 @@
 {"op":"type","text":"11"}
 {"op":"assert","path":"title_fields.tutorial","eq":true}
 {"op":"click","target":"title:launch"}
-{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":120}
+# 1 sleepers (colonist lives): the run opens aboard, nobody awake.
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
 {"op":"wait","ticks":5}
-# 1 choose_planet: the Training Ground is preselected; the jump costs 6 of 200 fuel.
-{"op":"assert","path":"tutorial.step","eq":"choose_planet"}
-{"op":"assert","path":"tutorial.count","eq":24}
+{"op":"assert","path":"tutorial.step","eq":"sleepers"}
+{"op":"assert","path":"tutorial.count","eq":30}
+{"op":"assert","path":"crew","eq":[]}
+{"op":"assert","path":"sleepers","eq":30}
+{"op":"screenshot","name":"s01_sleepers"}
+{"op":"click","target":"entity:stasis_pod"}
+# 2 wake_crew: the pod's Wake is framed; three are woken.
+{"op":"wait_until","path":"tutorial.step","eq":"wake_crew","max_ticks":60}
+{"op":"assert","path":"entity_inspector.wake","eq":true}
+{"op":"screenshot","name":"s02_wake_crew"}
+{"op":"click","target":"inspect:wake"}
+{"op":"click","target":"inspect:close"}
+{"op":"click","target":"ship:pod"}
+{"op":"click","target":"inspect:wake"}
+{"op":"click","target":"inspect:close"}
+{"op":"click","target":"ship:pod"}
+{"op":"click","target":"inspect:wake"}
+{"op":"click","target":"inspect:close"}
+# 3 to_bridge: the Dashboard button.
+{"op":"wait_until","path":"tutorial.step","eq":"to_bridge","max_ticks":90}
+{"op":"assert","path":"crew_at.ship","eq":3}
+{"op":"screenshot","name":"s03_to_bridge"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+# 4 choose_planet: the Training Ground is preselected; the jump costs 6 of 200 fuel.
+{"op":"wait_until","path":"tutorial.step","eq":"choose_planet","max_ticks":60}
 {"op":"assert","path":"selected_location.id","eq":"tutorial"}
 {"op":"assert","path":"selected_location.fuel_cost","eq":6}
 {"op":"assert","path":"fuel","eq":200}
 {"op":"screenshot","name":"s01_choose_planet"}
 {"op":"click","target":"dash:travelBtn"}
-# 2 beam_party
+# 5 beam_party: all three land.
 {"op":"wait_until","path":"tutorial.step","eq":"beam_party","max_ticks":60}
 {"op":"assert","path":"fuel","eq":194}
-{"op":"screenshot","name":"s02_beam_party"}
+{"op":"screenshot","name":"s05_beam_party"}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
 {"op":"click","target":"row:shipList:0"}
 {"op":"click","target":"dash:beamDownBtn"}
 {"op":"click","target":"row:shipList:0"}
 {"op":"click","target":"dash:beamDownBtn"}
 # 3 to_site
 {"op":"wait_until","path":"tutorial.step","eq":"to_site","max_ticks":90}
-{"op":"assert","path":"crew_on_site","eq":2}
+{"op":"assert","path":"crew_on_site","eq":3}
 {"op":"screenshot","name":"s03_to_site"}
 {"op":"click","target":"dash:returnSiteBtn"}
 # 4 camera
@@ -99,8 +125,18 @@
 {"op":"click","target":"hud:cat_orders"}
 {"op":"click","target":"hud:order_dig"}
 {"op":"click","target":"region:tut_outcrop"}
+# set_job (colonist lives): nobody digs until someone is a Miner.
+{"op":"wait_until","path":"tutorial.step","eq":"set_job","max_ticks":60}
+{"op":"screenshot","name":"s16_set_job"}
+{"op":"click","target":"hud:order_default"}
+{"op":"click","target":"entity:colonist"}
+{"op":"assert","path":"modal","contains":"colonistModal"}
+{"op":"click","target":"unittab:work"}
+{"op":"screenshot","name":"s16_job_section"}
+{"op":"click","target":"job:miner"}
+{"op":"click","target":"modal:colonistModal:close"}
 # 13 mine_cargo: the outcrop's west face.
-{"op":"wait_until","path":"tutorial.step","eq":"mine_cargo","max_ticks":60}
+{"op":"wait_until","path":"tutorial.step","eq":"mine_cargo","max_ticks":120}
 {"op":"screenshot","name":"s13_mine_cargo"}
 {"op":"click","target":"hud:order_mine"}
 {"op":"click","target":"settle:5,0"}
@@ -120,12 +156,21 @@
 {"op":"click","target":"hud:cat_structures"}
 {"op":"click","target":"hud:build_bed"}
 {"op":"click","target":"settle:-2,-2"}
-# 16 workbench
-{"op":"wait_until","path":"tutorial.step","eq":"workbench","max_ticks":20000}
+# meal (colonist lives): a dining table.
+{"op":"wait_until","path":"tutorial.step","eq":"meal","max_ticks":20000}
 {"op":"assert","path":"site_structures.bed","eq":1}
-{"op":"screenshot","name":"s16_workbench"}
+{"op":"screenshot","name":"s20_meal"}
+{"op":"click","target":"hud:build_dining_table"}
+{"op":"click","target":"settle:-2,2"}
+# the_day: the clock released; placing the workbench passes it.
+{"op":"wait_until","path":"tutorial.step","eq":"the_day","max_ticks":20000}
+{"op":"assert","path":"site_structures.dining_table","eq":1}
+{"op":"screenshot","name":"s21_the_day"}
 {"op":"click","target":"hud:build_basic_workbench"}
 {"op":"click","target":"settle:2,-2"}
+# 16 workbench: built, under the real day.
+{"op":"wait_until","path":"tutorial.step","eq":"workbench","max_ticks":120}
+{"op":"screenshot","name":"s22_workbench"}
 # 17 craft: biomass (and crystal for the lab) down from the ship, then a sleeping bag.
 {"op":"wait_until","path":"tutorial.step","eq":"craft","max_ticks":20000}
 {"op":"assert","path":"site_structures.basic_workbench","eq":1}
@@ -151,6 +196,12 @@
 {"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
 {"op":"click","target":"dash:returnSiteBtn"}
 {"op":"wait_until","path":"state","eq":"site","max_ticks":60}
+# Work waits for its worker: make someone the Crafter.
+{"op":"click","target":"entity:colonist"}
+{"op":"assert","path":"modal","contains":"colonistModal"}
+{"op":"click","target":"unittab:work"}
+{"op":"click","target":"job:crafter"}
+{"op":"click","target":"modal:colonistModal:close"}
 {"op":"click","target":"entity:basic_workbench"}
 {"op":"assert","path":"modal","contains":"craftingModal"}
 {"op":"click","target":"modal:craftingModal:item:craftRecipeList:sleeping bag"}
@@ -166,6 +217,12 @@
 {"op":"click","target":"settle:0,3"}
 {"op":"click","target":"hud:sub_back"}
 {"op":"wait_until","path":"site_structures.research_lab","eq":1,"max_ticks":20000}
+# Make someone the Researcher.
+{"op":"click","target":"entity:colonist"}
+{"op":"assert","path":"modal","contains":"colonistModal"}
+{"op":"click","target":"unittab:work"}
+{"op":"click","target":"job:researcher"}
+{"op":"click","target":"modal:colonistModal:close"}
 {"op":"click","target":"entity:research_lab"}
 {"op":"assert","path":"modal","contains":"researchModal"}
 {"op":"click","target":"modal:researchModal:item:researchTechList:basic metallurgy"}
@@ -176,6 +233,14 @@
 {"op":"wait_until","path":"tutorial.step","eq":"pack_cargo","max_ticks":20000}
 {"op":"assert","path":"campaign.known_techs","contains":"basic_metallurgy"}
 {"op":"screenshot","name":"s19_pack_cargo"}
+# The miner became the Crafter and then the Researcher: mining waits for a
+# Miner. Make one again and let the ore come in.
+{"op":"click","target":"entity:colonist"}
+{"op":"assert","path":"modal","contains":"colonistModal"}
+{"op":"click","target":"unittab:work"}
+{"op":"click","target":"job:miner"}
+{"op":"click","target":"modal:colonistModal:close"}
+{"op":"wait_until","path":"site_storage.metal_ore","gte":7,"max_ticks":20000}
 {"op":"click","target":"entity:teleporter"}
 {"op":"assert","path":"modal","contains":"inspector"}
 {"op":"click","target":"inspector:item:metal_ore"}
@@ -199,10 +264,12 @@
 {"op":"click","target":"dash:beamUpBtn"}
 {"op":"click","target":"row:planList:0"}
 {"op":"click","target":"dash:beamUpBtn"}
+{"op":"click","target":"row:planList:0"}
+{"op":"click","target":"dash:beamUpBtn"}
 # 21 next_jump: the landfall system (sys_1) is preselected; 13 fuel.
 {"op":"wait_until","path":"tutorial.step","eq":"next_jump","max_ticks":120}
 {"op":"assert","path":"crew_on_site","eq":0}
-{"op":"assert","path":"crew_at.ship","eq":6}
+{"op":"assert","path":"crew_at.ship","eq":3}
 {"op":"assert","path":"selected_location.id","eq":"sys_1"}
 {"op":"assert","path":"selected_location.fuel_cost","eq":13}
 {"op":"screenshot","name":"s21_next_jump"}
@@ -212,6 +279,8 @@
 {"op":"assert","path":"fuel","eq":181}
 {"op":"assert","path":"hold.metal_ore","eq":6}
 {"op":"screenshot","name":"s22_land_again"}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
 {"op":"click","target":"row:shipList:0"}
 {"op":"click","target":"dash:beamDownBtn"}
 {"op":"click","target":"row:shipList:0"}
@@ -226,13 +295,15 @@
 {"op":"click","target":"inspector:all"}
 {"op":"click","target":"inspector:beam"}
 {"op":"click","target":"inspector:close"}
-# 24 first_build
+# 24 first_build: the second world under the real day, hostiles as they are;
+# the tutorial put rations on its pad.
 {"op":"wait_until","path":"tutorial.step","eq":"first_build","max_ticks":120}
 {"op":"assert","path":"site_storage.metal_ore","eq":6}
 {"op":"key","key":"O"}
 {"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
 {"op":"click","target":"dash:returnSiteBtn"}
 {"op":"wait_until","path":"state","eq":"site","max_ticks":60}
+{"op":"assert","path":"settlement_stats.food","gte":3}
 {"op":"screenshot","name":"s24_first_build"}
 {"op":"click","target":"hud:cat_structures"}
 {"op":"click","target":"hud:build_storage_locker"}

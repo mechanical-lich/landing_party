@@ -10,6 +10,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/components"
 	"github.com/mechanical-lich/landing_party/internal/config"
 	"github.com/mechanical-lich/landing_party/internal/gui"
+	"github.com/mechanical-lich/landing_party/internal/lives"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
 	"github.com/mechanical-lich/mlge/ecs"
 	"github.com/mechanical-lich/mlge/state"
@@ -25,6 +26,8 @@ type crewPanel struct {
 	wm       *WorldManager
 	list     *minui.ListBox
 	crew     []crewMember
+	// summary is the colony at a glance (colonist lives, stage 4).
+	summary string
 }
 
 type crewMember struct {
@@ -57,7 +60,7 @@ func (p *crewPanel) refresh() {
 	}
 	for _, e := range p.wm.ShipColonists() {
 		p.crew = append(p.crew, crewMember{ent: e, onShip: true})
-		labels = append(labels, entityDisplayName(e)+"  · Ship")
+		labels = append(labels, entityDisplayName(e)+crewLifeTag(e)+"  · Ship")
 	}
 	siteName := "Planetside"
 	if loc := p.campaign.CurrentLocation(); loc != nil && p.wm.Current() != nil {
@@ -65,8 +68,26 @@ func (p *crewPanel) refresh() {
 	}
 	for _, e := range p.wm.PlanetColonists() {
 		p.crew = append(p.crew, crewMember{ent: e, onShip: false})
-		labels = append(labels, entityDisplayName(e)+"  · "+siteName)
+		labels = append(labels, entityDisplayName(e)+crewLifeTag(e)+"  · "+siteName)
 	}
+	// The young (colonist lives, stage 4): not workers, still crew.
+	for i, ms := range []*MainState{p.wm.shipLevel, p.wm.Current()} {
+		if ms == nil || ms.level == nil {
+			continue
+		}
+		where := "Ship"
+		if i == 1 {
+			where = siteName
+		}
+		for _, e := range ms.level.Entities {
+			if components.LifeOf(e) == nil || e.HasComponent(components.Worker) || e.HasComponent(rlcomponents.Dead) {
+				continue
+			}
+			p.crew = append(p.crew, crewMember{ent: e, onShip: i == 0})
+			labels = append(labels, colonistName(e)+crewLifeTag(e)+"  · "+where)
+		}
+	}
+	p.summary = p.colonySummary()
 	p.setRows(labels)
 }
 
@@ -97,6 +118,9 @@ func (p *crewPanel) Transition() state.StateInterface { return nil }
 
 func (p *crewPanel) Draw(screen *ebiten.Image) {
 	p.list.Draw(screen)
+	if p.summary != "" {
+		mlge_text.Draw(screen, p.summary, 12, 20, dashContentTop, color.RGBA{170, 200, 240, 255})
+	}
 
 	cm, ok := p.selected()
 	if !ok {
@@ -132,6 +156,29 @@ func (p *crewPanel) Draw(screen *ebiten.Image) {
 	}
 	mlge_text.Draw(screen, loc, 14, x, y, color.RGBA{170, 200, 240, 255})
 	y += 36
+
+	// Who they are (colonist lives, stage 0): age, origin, traits.
+	if l := components.LifeOf(e); l != nil {
+		mlge_text.Draw(screen, fmt.Sprintf("Age %d  ·  %s", l.Age, lives.OriginName(l.Origin)), 14, x, y, dashBodyColor) // DRAFT
+		y += 22
+		if l.Job != "" {
+			line := fmt.Sprintf("%s  ·  mood %d (%s)", lives.JobName(l.Job), l.Mood, lives.MoodWord(l.Mood)) // DRAFT
+			if l.Drafted {
+				line += "  ·  drafted" // DRAFT
+			}
+			mlge_text.Draw(screen, line, 14, x, y, dashBodyColor)
+			y += 22
+		}
+		if ties := lives.TieSummary(l); ties != "" {
+			mlge_text.Draw(screen, ties, 13, x, y, color.RGBA{170, 200, 240, 255})
+			y += 22
+		}
+		if names := lives.TraitNames(l); names != "" {
+			mlge_text.Draw(screen, names, 13, x, y, color.RGBA{170, 200, 240, 255})
+			y += 22
+		}
+		y += 12
+	}
 
 	// Vitals.
 	if e.HasComponent(rlcomponents.Health) {
@@ -267,4 +314,56 @@ func (p *crewPanel) sections() map[string]bool {
 		m[k] = true
 	}
 	return m
+}
+
+// crewLifeTag is a person's age and origin for their crew list row
+// ("  (34 · Expedition)"), "" for one with no life (a robot).
+func crewLifeTag(e *ecs.Entity) string {
+	if l := components.LifeOf(e); l != nil {
+		if lives.Now != nil {
+			if st := lives.StageOf(l, lives.Now()); st != lives.StageAdult {
+				return fmt.Sprintf("  (%s, %d days)", st, lives.DaysOld(l, lives.Now())) // DRAFT
+			}
+		}
+		tag := "  (" + lives.Summary(l)
+		if l.Job != "" {
+			tag += " · " + lives.JobName(l.Job)
+		}
+		return tag + ")"
+	}
+	return ""
+}
+
+// colonySummary is the crew at a glance (the plan's colony page, folded into
+// the crew list): couples, children, feuds and the average mood of the
+// people listed. "" when nobody has a life.
+func (p *crewPanel) colonySummary() string {
+	if lives.Now == nil {
+		return ""
+	}
+	now := lives.Now()
+	people, mood, couples, young, feuds := 0, 0, 0, 0, 0
+	for _, m := range p.crew {
+		l := components.LifeOf(m.ent)
+		if l == nil {
+			continue
+		}
+		people++
+		mood += l.Mood
+		if lives.Partner(l) != "" {
+			couples++
+		}
+		if lives.StageOf(l, now) != lives.StageAdult {
+			young++
+		}
+		for _, t := range l.Ties {
+			if lives.TieLevelOf(t.Opinion).ID == lives.TieEnemy {
+				feuds++
+			}
+		}
+	}
+	if people == 0 {
+		return ""
+	}
+	return fmt.Sprintf("Mood %d on average  ·  %d couples  ·  %d young  ·  %d feuds", mood/people, couples/2, young, feuds/2) // DRAFT
 }

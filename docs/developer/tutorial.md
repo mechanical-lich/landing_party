@@ -70,7 +70,11 @@ structure, tech, blueprint and highlight the file names exists in `data/`.
 | `ship:hold` | The ship's supply pad, while aboard with its inspector closed |
 | `inspector:beam` / `inspector:list` | The open storage inspector's Beam button or inventory list |
 | `region:<tag>` | `level.Regions[tag]`, a 5x5 tile frame when the camera shows it |
-| `entity:<blueprint>` | The first such entity in view |
+| `entity:<blueprint>` | The first such entity in view (on the planet in orbit) |
+| `ship:pod` | The first occupied stasis pod on screen aboard, while no inspector is open (colonist lives) |
+| `inspect:wake` | The entity inspector's Wake button, when it shows |
+| `job:<job id>` | That job's button in the open colonist panel; drawn over the panel (the one target a covering modal does not hide) |
+| `btn:dashboard` | The site or ship's Dashboard button |
 
 ### ui.* flags
 
@@ -95,6 +99,11 @@ clear when it changes; the rest are computed each frame.
 | `ui.cargo_landed` | Site metal above baseline |
 | `ui.locker_added` | Site `storage_locker` count above baseline |
 | `ui.carrying:<blueprint>` | In any colonist's bag (craft output, which the eval context misses) |
+| `ui.pod_inspected` | The entity inspector was open on a stasis pod aboard (latched) |
+| `ui.awake_3` | Three or more people awake (ship and planet) |
+| `ui.at_starmap` | Context is `dash:starmap` |
+| `ui.job_set:<job>` | Someone on the site holds that job by the player's choice |
+| `ui.workbench_ordered` | A `basic_workbench` build order is queued on the site, or one stands |
 
 Baselines (`TutorialProgress.Baselines`) are captured when a step starts and
 saved, so a reload mid-step does not move the goalposts. The entity scan runs
@@ -104,7 +113,9 @@ every 30 real frames; flags and the director run every frame, paused or not.
 
 `Campaign.Tutorial *TutorialProgress` (`omitempty`, nil on old saves and with
 the toggle off): `StepID`, `Done`, `Skipped`, `NextLocationID`, `Unlocked`,
-`Baselines`, `PadPlaced`. `Location.Tutorial` marks the Training Ground so
+`Baselines`, `PadPlaced`, `ClockHeld` (colonist lives: everyone's day held at
+10:00 until `the_day`), `RationsLanded` (the second world's pad was given
+rations). `Location.Tutorial` marks the Training Ground so
 `MaybeTravelQuests` never posts contracts to it.
 
 ## The Training Ground
@@ -135,3 +146,63 @@ shrinks when the landfall system is nearer than 8), so the landfall system
 3. Run `go test ./internal/tutorial/ ./internal/game/ -run Tutorial`. The
    headless walkthrough (`tutorial_walkthrough_test.go`) drives every step
    through the real game methods and worker AI; extend it for a new step.
+
+## Colonist lives (as built, 2026-11-28)
+
+Built from `docs/brainstorm/tutorial_lives_plan.md` (decisions 1 to 6) on the
+lives branch. The owner folds these notes into the plan.
+
+**The step list (30).** `sleepers`, `wake_crew`, `to_bridge` (aboard, first:
+the tutorial opens on the ship), `choose_planet`, `beam_party` (three),
+`to_site`, `camera`, `z_levels`, `pause`, `select` (text: the Life section),
+`close_colonist`, `haul_food`, `beam_metal`, `build_locker`, `dig`,
+`set_job`, `mine_cargo`, `storage`, `needs` (text: mood), `meal`,
+`the_day`, `workbench`, `craft` and `research` (a line each on the job they
+open), `pack_cargo`, `crew_up`, `next_jump`, `land_again` (three),
+`land_cargo` (text: rations too), `first_build`. The existing 24 ids are
+kept, so a save mid-tutorial catches up.
+
+**Jobs on, clock held.** `lives.Paused` no longer covers the tutorial: jobs
+apply throughout. `lives.HeldHour` holds everyone's day at 10:00 while
+`TutorialProgress.ClockHeld` is set (new tutorials start held; saved);
+`the_day`'s start clears it (`onStepChanged`). The second world runs under
+the real day (decision 4). `lives.HourNow` is the hour the rules read.
+
+**Choices on the open items.**
+- `meal` finishes when the dining table is built (never stalls); its text
+  tells the player to look for the mood reason later.
+- `the_day` finishes when the workbench is placed (`ui.workbench_ordered`),
+  so the existing `workbench` step then waits for it to be built.
+- Supplies: the Training Ground's 12 rations cover three; the hold's metal
+  stays 10 (the walkthrough mines 17 more before the bed, table, bench and
+  lab). The rations on the second world were not covered: under the real
+  day the crew starved there. The bridge now puts 9 ration packs in the
+  second world's pad once on arrival (`landRations`,
+  `TutorialProgress.RationsLanded`, saved), and `land_cargo` says so.
+- `wake_crew` asks for three (decision 6), done on three awake; the Wake
+  button is framed in the inspector, which sits high so the tutorial panel
+  does not cover it.
+- `to_bridge` is done on the Star Map (the Dashboard button is framed).
+- A job with work queued and nobody in it now draws +5 in a person's own
+  choice (`ChooseJob`), and nobody changes job mid-task.
+
+**Where a step can stall.**
+- `haul_food`, `build_locker`: until someone is a Labourer (people choose at
+  once; Labourer has the default draw).
+- `craft`, `research`: if the labourers are busy hauling mined ore and the
+  player's Miner keeps the job the player gave, nobody takes the new job
+  until the player sets it (the step text says so). The walkthrough and the
+  vmtest set it.
+- `pack_cargo`: if the only Miner was moved to Crafter or Researcher, mining
+  stops; the vmtest makes someone a Miner again before packing.
+- `first_build`: the second world runs under the real day. Starvation was
+  the killer and the pad's rations answer it. Hostiles at landing are rare
+  (a probe of seeds 1 to 15: worms on one, static spore pods on two, none on
+  the rest) and the step is short (about 150 to 650 ticks); neither test
+  clears them now.
+
+**Tests.** `TestTutorialWalkthrough` drives all 30 steps (the campaign clock
+now runs in its tick helper, so the later steps run under the real day);
+`vmtest/scripts/tutorial.jsonl` the same with real input. The older bridge
+tests start past the steps aboard (`newTutorialWorld` with the crew-waking
+test hook on).

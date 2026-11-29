@@ -4,6 +4,124 @@ Colonists are the workforce of your settlement. They act autonomously, pulling t
 
 ---
 
+## Who they are
+
+<!-- DRAFT: this section's wording is a placeholder for the owner. -->
+Each of your humans is a person, not a spare part. Click one to open their
+panel: under their name are their **age**, their **origin** (which arrival
+they belong to: this expedition, an earlier crossing, or a world that forgot
+where it came from), two or three **traits** and a few lines of their past.
+The Crew tab lists everyone's age and origin.
+
+Traits do something. Some change how a person works or what they need: a
+strong back makes them stronger, a light eater gets hungry more slowly, a
+rockhound mines faster. Others are about how they get on with people (warm,
+prickly, a hothead); those do nothing yet.
+
+Adults do not age. Their age is part of who they are.
+
+### Bunks
+
+The ship's main room has seven bunks. People sleep in a bed if they can find
+a free one; otherwise on the floor, which they mind. Sleeping on the floor
+and passing out from exhaustion look alike on screen (the same sleeping
+mark); the colonist's panel and the message log tell them apart.
+
+### Jobs and the day
+
+<!-- DRAFT: this section's wording is a placeholder for the owner. -->
+Each person holds one **job**: Labourer (hauls and builds), Miner (digs and
+mines), Crafter (the benches), Cook (the stove), Researcher (the lab), Guard
+(patrols and answers anything hostile near home), and Minder (children,
+later). Anyone without a job is a labourer. A job opens once its workplace
+stands where they are (a workbench, a stove, a research lab).
+
+People choose their own jobs from what they are good at, their traits and
+the work waiting. You can set someone's job in their panel, give them back
+the choice, and set how many places a job has. **Work waits for its
+worker**: nobody covers another job, so if no one is a miner, dig orders
+wait.
+
+Their **day** comes from their job: work hours, then free time, then
+six hours of sleep. A new expedition starts at eight in the morning, the
+start of the ordinary shift. Early risers and night owls keep their own hours. In free time they
+sit at a bench or a table; a hungry person carries their food to a dining
+table if one is near. A **stove** lets a cook keep a stock of meals for
+anyone who eats while the cook sleeps.
+
+**Mood** is a number with its reasons listed in the panel: a bed, a meal at
+a table, free time, company (or too much of it), hunger, a disliked job, a
+death seen. A happy colonist works a little faster, an unhappy one slower.
+
+**Draft** someone to fight in an emergency: they set their day aside and
+take attack orders. Anyone but a guard fights worse, and minds it.
+
+### Ties
+
+<!-- DRAFT: this section's wording is a placeholder for the owner. -->
+People who spend time together come to like (or dislike) each other: they
+talk in free time and over meals, and working, eating, sleeping and fighting
+side by side all count. Some traits clash, and those talks go sour. Each
+person's panel lists their ties, strongest first: stranger, acquaintance,
+friend, close friend, rival, enemy.
+
+Free time near a friend lifts the mood; an enemy nearby lowers it. When a
+friend dies, they grieve, longer and harder the closer they were (and more
+so if they are loyal). Legends records who became close friends, and who
+became enemies.
+
+### Friction
+
+<!-- DRAFT: this section's wording is a placeholder for the owner. -->
+People who dislike each other and are in a bad mood argue, and an argument
+between two who can't stand each other can come to blows: bruises, never
+worse. Enemies feud: they won't work beside each other or share a seat.
+Hotheads make it worse, easygoing people better. Push someone far enough
+and they break for a while: they keep to themselves, eat to forget, pick a
+fight or break something. Nobody kills, and nobody leaves for good. Your
+tools are their jobs (and so their hours), beaming one of them somewhere
+else, and keeping them happy.
+
+### Families
+
+<!-- DRAFT: this section's wording is a placeholder for the owner. -->
+Two adults who have been close friends for a few days may become partners;
+you have no say. A couple in a colony that is fed and housed, with a free
+**crib**, may have a child. A baby needs minding: a **Minder** (a job that
+opens with a **Toy Chest**) or a parent close by feeds it and keeps an eye
+on it; an unminded child worries its parents. Children grow up in a few
+dozen days: baby, child, teen. Teens work as labourers, slower; grown, they
+choose their own job. A child takes traits from each parent. Losing a
+partner, a child or a parent hits hardest: they stop working for a while,
+and it lingers for weeks. Legends records partnerships, births and those
+who came of age.
+
+### Sleepers
+
+People cannot be printed. Everyone on the ship starts asleep in **stasis
+pods**: thirty people, the first six the ship's own crew. A new expedition
+opens aboard, among the pods, and you choose who to wake first. Click a pod
+to see who is inside (their age, origin, traits, past, their strength,
+dexterity, intelligence and health, and the job they would lean to), and
+**Wake** them: they step out into the room with the hold and the bunks. A pod cannot be destroyed while someone sleeps in it.
+The ship holds only so many people awake at once; beam someone down to make
+room. When the pods are empty, there is no one else.
+
+### Graves
+
+When one of your people dies, a **grave marker** is left where they fell
+(or on the nearest open floor if they fell somewhere it cannot stand), and
+Legends records their death with their name, age and origin. Click a marker
+to read who they were. Robots leave no grave.
+
+### The colonist panel
+
+Click a colonist to open their panel. Their name is at the top; below it,
+tabs: **Who** (their life: age, origin, day, mood, ties, family, traits,
+past), **Work** (their job, the places for it, Draft), **Status** (stats,
+hunger, exhaustion) and **Gear** (what they wear and hold). On the right is
+what they carry and what they can take from storage.
+
 ## Stats
 
 Each colonist has four stats:

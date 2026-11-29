@@ -19,7 +19,11 @@
 {"op":"assert","path":"title_fields.size","eq":"small"}
 {"op":"screenshot","name":"title_small"}
 {"op":"click","target":"title:launch"}
-{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":240}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":240}
+# Colonist lives: a human run opens aboard with everyone asleep; the first six pods hold the ship's crew.
+{"op":"debug","cmd":"wake 6"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
 {"op":"assert","path":"campaign.galaxy_size","eq":"small"}
 {"op":"assert","path":"campaign.galaxy_shape","eq":"irregular"}
 {"op":"assert","path":"campaign.systems","eq":41}
@@ -57,7 +61,11 @@
 {"op":"type","text":"2"}
 {"op":"click","target":"title:tutorial"}
 {"op":"click","target":"title:launch"}
-{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":240}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":240}
+# Colonist lives: a human run opens aboard with everyone asleep; the first six pods hold the ship's crew.
+{"op":"debug","cmd":"wake 6"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
 {"op":"assert","path":"campaign.galaxy_size","eq":"medium"}
 {"op":"assert","path":"campaign.galaxy_shape","eq":"ring"}
 {"op":"assert","path":"campaign.systems","eq":81}
@@ -126,7 +134,11 @@
 {"op":"click","target":"title:size_next"}
 {"op":"assert","path":"title_fields.size","eq":"large"}
 {"op":"click","target":"title:launch"}
-{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":300}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":300}
+# Colonist lives: a human run opens aboard with everyone asleep; the first six pods hold the ship's crew.
+{"op":"debug","cmd":"wake 6"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
 {"op":"assert","path":"campaign.galaxy_size","eq":"large"}
 {"op":"assert","path":"campaign.galaxy_shape","eq":"spiral"}
 {"op":"assert","path":"campaign.systems","eq":151}

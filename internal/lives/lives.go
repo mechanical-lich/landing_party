@@ -1,0 +1,281 @@
+// Package lives makes the player's humans into people (colonist lives,
+// stage 0: docs/brainstorm/colonist_lives_plan.md, docs/developer/lives.md):
+// the data in data/lives.json (origins, traits, past lines, the sleeper
+// count), a seeded roll of one Person, the trait effects that work today,
+// and the Life page the interface shows.
+package lives
+
+import (
+	"encoding/json"
+	"fmt"
+	"log"
+	"os"
+	"sort"
+	"sync"
+)
+
+// Path is the data file; tests point it elsewhere before the first Get.
+var Path = "data/lives.json"
+
+// Effect kinds. Stat, Need and Work are applied when a person becomes an
+// entity; Tie (stage 2) and Mood (stage 1) are recorded and unused.
+const (
+	EffectStat = "stat"
+	EffectNeed = "need"
+	EffectWork = "work"
+	EffectTie  = "tie"
+	EffectMood = "mood"
+)
+
+// Trait groups: a person gets one of each, and a third from either.
+const (
+	GroupWork   = "work"
+	GroupOthers = "others"
+)
+
+// Range is an inclusive [Min, Max].
+type Range struct {
+	Min int `json:"min"`
+	Max int `json:"max"`
+}
+
+// Origin is an arrival a person belongs to.
+type Origin struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	// Short is the crew list's word for it.
+	Short       string `json:"short"`
+	Description string `json:"description"`
+	// Weight is how often a sleeper rolls it (0: never).
+	Weight int `json:"weight"`
+	// Past is this origin's line templates: one is rolled for each person
+	// of it, before the shared ones.
+	Past []string `json:"past"`
+}
+
+// Effect is what a trait does. Target names the stat ("Str", "Dex", "Int",
+// "Con", "MaxHealth"), the need ("hunger_rate", "max_exhaustion"), the work
+// ("all", "mine", "dig"), or for the unused kinds what a later stage reads.
+type Effect struct {
+	Kind   string  `json:"kind"`
+	Target string  `json:"target"`
+	Add    int     `json:"add,omitempty"`
+	Mult   float64 `json:"mult,omitempty"`
+}
+
+// Trait is one of a person's two or three traits.
+type Trait struct {
+	ID          string   `json:"id"`
+	Name        string   `json:"name"`
+	Description string   `json:"description"`
+	Group       string   `json:"group"`
+	Effect      Effect   `json:"effect"`
+	Excludes    []string `json:"excludes,omitempty"`
+}
+
+// Data is data/lives.json.
+type Data struct {
+	Sleepers int `json:"sleepers"`
+	// ExpeditionSleepers: the first this many pods hold the ship's own
+	// crew, always of this expedition.
+	ExpeditionSleepers int      `json:"expedition_sleepers"`
+	Age                Range    `json:"age"`
+	TraitsPerPerson    Range    `json:"traits_per_person"`
+	Origins            []Origin `json:"origins"`
+	Traits             []Trait  `json:"traits"`
+	// Past is the shared line templates (each person rolls one after their
+	// origin's) and Fills the pools their {placeholders} draw from.
+	Past  []string            `json:"past"`
+	Fills map[string][]string `json:"fills"`
+
+	// Stage 1: the jobs, the day's rules and the mood's.
+	Jobs []Job     `json:"jobs"`
+	Day  DayRules  `json:"day"`
+	Mood MoodRules `json:"mood"`
+
+	// Stage 2: ties.
+	Ties TieRules `json:"ties"`
+
+	// Stage 3: friction.
+	Friction FrictionRules `json:"friction"`
+
+	// Stage 4: families.
+	Family FamilyRules `json:"family"`
+}
+
+var (
+	once sync.Once
+	data *Data
+)
+
+// Get returns the data, loading it on first use (an empty table, logged,
+// when the file cannot be read).
+func Get() *Data {
+	once.Do(func() {
+		d, err := Load(Path)
+		if err != nil {
+			log.Printf("lives: %v", err)
+			d = &Data{}
+		}
+		data = d
+	})
+	return data
+}
+
+// Set replaces the data (tests).
+func Set(d *Data) {
+	once.Do(func() {})
+	data = d
+}
+
+// Load reads and checks a lives file.
+func Load(path string) (*Data, error) {
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	var d Data
+	if err := json.Unmarshal(raw, &d); err != nil {
+		return nil, fmt.Errorf("%s: %w", path, err)
+	}
+	if err := d.Check(); err != nil {
+		return nil, fmt.Errorf("%s: %w", path, err)
+	}
+	return &d, nil
+}
+
+// Check reports the first thing wrong with the data.
+func (d *Data) Check() error {
+	if d.Age.Min <= 0 || d.Age.Max < d.Age.Min {
+		return fmt.Errorf("age %+v", d.Age)
+	}
+	if d.TraitsPerPerson.Min < 2 || d.TraitsPerPerson.Max < d.TraitsPerPerson.Min {
+		return fmt.Errorf("traits_per_person %+v", d.TraitsPerPerson)
+	}
+	if d.Origin(OriginExpedition) == nil {
+		return fmt.Errorf("no %q origin", OriginExpedition)
+	}
+	seen := map[string]bool{}
+	groups := map[string]int{}
+	for _, t := range d.Traits {
+		if t.ID == "" || seen[t.ID] {
+			return fmt.Errorf("trait id %q empty or repeated", t.ID)
+		}
+		seen[t.ID] = true
+		if t.Group != GroupWork && t.Group != GroupOthers {
+			return fmt.Errorf("trait %s: group %q", t.ID, t.Group)
+		}
+		groups[t.Group]++
+		switch t.Effect.Kind {
+		case EffectStat:
+			if !validStat[t.Effect.Target] {
+				return fmt.Errorf("trait %s: stat %q", t.ID, t.Effect.Target)
+			}
+		case EffectNeed:
+			if t.Effect.Target != "hunger_rate" && t.Effect.Target != "max_exhaustion" || t.Effect.Mult <= 0 {
+				return fmt.Errorf("trait %s: need %q x%v", t.ID, t.Effect.Target, t.Effect.Mult)
+			}
+		case EffectWork:
+			if t.Effect.Target != "all" && t.Effect.Target != "mine" && t.Effect.Target != "dig" || t.Effect.Mult <= 0 {
+				return fmt.Errorf("trait %s: work %q x%v", t.ID, t.Effect.Target, t.Effect.Mult)
+			}
+		case EffectTie, EffectMood:
+		default:
+			return fmt.Errorf("trait %s: effect kind %q", t.ID, t.Effect.Kind)
+		}
+	}
+	for _, t := range d.Traits {
+		for _, x := range t.Excludes {
+			if !seen[x] {
+				return fmt.Errorf("trait %s excludes unknown %q", t.ID, x)
+			}
+		}
+	}
+	jobs := map[string]bool{}
+	defaults := 0
+	for _, j := range d.Jobs {
+		if j.ID == "" || jobs[j.ID] {
+			return fmt.Errorf("job id %q empty or repeated", j.ID)
+		}
+		jobs[j.ID] = true
+		if j.Default {
+			defaults++
+		}
+		if j.Shift.Start == j.Shift.End {
+			return fmt.Errorf("job %s: empty shift", j.ID)
+		}
+	}
+	if len(d.Jobs) > 0 && defaults != 1 {
+		return fmt.Errorf("jobs: %d defaults, want 1", defaults)
+	}
+	for id := range d.Mood.Reasons {
+		if id == "" {
+			return fmt.Errorf("mood reason with no id")
+		}
+	}
+	if groups[GroupWork] < 2 || groups[GroupOthers] < 2 {
+		return fmt.Errorf("traits: need at least two of each group, have %v", groups)
+	}
+	return nil
+}
+
+var validStat = map[string]bool{"Str": true, "Dex": true, "Int": true, "Con": true, "MaxHealth": true}
+
+// OriginExpedition is this expedition, the starting crew's origin;
+// OriginBorn a child born here (stage 4).
+const (
+	OriginExpedition = "expedition"
+	OriginBorn       = "born"
+)
+
+// (Origin "born" has weight 0: no sleeper rolls it; stage 4's children
+// are born to it.)
+
+// Origin returns the origin with id, or nil.
+func (d *Data) Origin(id string) *Origin {
+	for i := range d.Origins {
+		if d.Origins[i].ID == id {
+			return &d.Origins[i]
+		}
+	}
+	return nil
+}
+
+// Trait returns the trait with id, or nil.
+func (d *Data) Trait(id string) *Trait {
+	for i := range d.Traits {
+		if d.Traits[i].ID == id {
+			return &d.Traits[i]
+		}
+	}
+	return nil
+}
+
+// OriginName is an origin's name, the id itself when unknown.
+func OriginName(id string) string {
+	if o := Get().Origin(id); o != nil {
+		return o.Name
+	}
+	return id
+}
+
+// OriginShort is an origin's crew-list word, the name when it has none.
+func OriginShort(id string) string {
+	if o := Get().Origin(id); o != nil {
+		if o.Short != "" {
+			return o.Short
+		}
+		return o.Name
+	}
+	return id
+}
+
+// fillKeys is the pools in order, for a repeatable roll.
+func (d *Data) fillKeys() []string {
+	keys := make([]string, 0, len(d.Fills))
+	for k := range d.Fills {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	return keys
+}

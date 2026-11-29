@@ -141,7 +141,7 @@ func (e *EquipmentAppearanceComponent) RollLook(intn func(int) int) {
 			*field = names[intn(len(names))]
 		}
 	}
-	roll(&e.Build, sortedKeys(m.Builds))
+	roll(&e.Build, m.AdultBuilds()) // never a child's or a teen's build
 	roll(&e.Body, sortedKeys(m.Bodies))
 	roll(&e.Hair, sortedKeys(m.Hair))
 	roll(&e.Outfit, sortedKeys(m.Outfits))

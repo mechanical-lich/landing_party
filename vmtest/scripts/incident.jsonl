@@ -10,8 +10,13 @@
 {"op":"type","text":"2024"}
 {"op":"assert","path":"title_fields.tutorial","eq":true}
 {"op":"click","target":"title:launch"}
-{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":120}
-{"op":"assert","path":"tutorial.step","eq":"choose_planet"}
+# Colonist lives: a tutorial run opens aboard with everyone asleep; wake three
+# (the tutorial's wake step) and go to the Star Map.
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"assert","path":"tutorial.step","eq":"sleepers"}
+{"op":"debug","cmd":"wake 3"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
 {"op":"click","target":"row:locList:tutorial"}
 {"op":"click","target":"dash:travelBtn"}
 {"op":"wait","ticks":5}

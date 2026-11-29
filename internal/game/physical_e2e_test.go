@@ -255,11 +255,23 @@ func TestE2E_SingleChestCraft(t *testing.T) {
 	}
 }
 
-// print_colonist costs 25 biomass against a carry limit of 20, split 15 + 10.
+// bulkRecipe is a test recipe costing more biomass (25) than one carry
+// trip holds (20), deploying a robot at the bench: the gather planner's
+// two-trip case. The bio-printer's print_colonist was this recipe until the
+// humans' printing went (colonist lives, stage 0).
+const bulkRecipe = "test_bulk_print"
+
+func addBulkRecipe(recipes map[string]crafting.Recipe) {
+	recipes[bulkRecipe] = crafting.Recipe{Name: "Bulk Print", Output: "hauler_robot", BuildTime: 150,
+		Cost: map[string]int{"biomass": 25}, Station: "basic_workbench", DeployOnCraft: true}
+}
+
+// bulkRecipe costs 25 biomass against a carry limit of 20, split 15 + 10.
 func TestE2E_TwoChestTwoTripCraft(t *testing.T) {
 	_, recipes := useRealCosts(t)
+	addBulkRecipe(recipes)
 	c := newE2EColony(t)
-	const id = "print_colonist"
+	const id = bulkRecipe
 	recipe := recipes[id]
 	if recipe.Cost["biomass"] <= workerai.CarryCapacity(c.colonist) {
 		t.Fatalf("recipe no longer exceeds the carry limit: %v", recipe.Cost)
@@ -290,7 +302,7 @@ func TestE2E_TwoChestTwoTripCraft(t *testing.T) {
 		t.Errorf("delivered %d, want 25", got)
 	}
 	if got := countLevelColonists(c.ms.level, c.name); got != colonists+1 {
-		t.Errorf("%d colonists, want the printed one added to %d", got, colonists)
+		t.Errorf("%d workers, want the printed robot added to %d", got, colonists)
 	}
 	if c.bagUnits("biomass") != 0 {
 		t.Errorf("bag still holds %d biomass", c.bagUnits("biomass"))
@@ -375,8 +387,9 @@ func TestE2E_CancelMidDelivery_PlayerAction(t *testing.T) {
 // and finish on the restored queue and restored bag.
 func TestE2E_SaveAndLoadMidGather(t *testing.T) {
 	_, recipes := useRealCosts(t)
+	addBulkRecipe(recipes)
 	c := newE2EColony(t)
-	const id = "print_colonist"
+	const id = bulkRecipe
 	chest := c.addChest(t, 2, 0, map[string]int{"biomass": 30})
 	benchX, benchY := e2eWidth-2, 2
 	tk := c.queueCraft(t, id, recipes[id], benchX, benchY)

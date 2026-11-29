@@ -1,6 +1,8 @@
 package game
 
 import (
+	"github.com/mechanical-lich/landing_party/internal/lives"
+	"github.com/mechanical-lich/landing_party/internal/paperdoll"
 	"os"
 	"reflect"
 	"testing"
@@ -30,6 +32,17 @@ func TestMain(m *testing.M) {
 	}
 	if err := loadContentTables(); err != nil {
 		panic("load content tables: " + err.Error())
+	}
+	// Tests written when six started awake get them woken (colonist lives,
+	// after play); the zero-awake tests clear it (noWakeOnSeed).
+	testWakeOnSeed = true
+	// The lives data loads lazily from data/; prime it before tests chdir to
+	// their temp dirs.
+	if lives.Get().Sleepers == 0 {
+		panic("lives data did not load")
+	}
+	if paperdoll.Get() == nil { // people's looks (and the young builds)
+		panic("the colonist layer manifest did not load")
 	}
 	// Both load lazily once and are cached, so prime them before tests chdir to
 	// their temp save dirs.

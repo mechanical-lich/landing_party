@@ -1,13 +1,4 @@
 {
-    "print_colonist": {
-        "name": "Print Colonist",
-        "description": "Synthesize a new colonist from stored biomass. Slow and costly, but the only way to grow the crew.",
-        "output": "colonist",
-        "build_time": 150,
-        "cost": { "biomass": 25 },
-        "station": "bio_printer",
-        "deploy_on_craft": true
-    },
     "refine_fuel": {
         "name": "Refine Fuel Cell",
         "description": "Process raw biomass and ore into a fuel cell for the ship's drive.",
@@ -886,5 +877,13 @@
         },
         "station": "grey_armory",
         "count": 2
+    },
+    "cook_meal": {
+        "name": "Meal",
+        "description": "DRAFT. A cooked meal from biomass. The cook keeps a stock of these.",
+        "output": "meal",
+        "build_time": 20,
+        "cost": { "biomass": 2 },
+        "station": "stove"
     }
 }

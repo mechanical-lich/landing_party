@@ -38,7 +38,7 @@ and a human expedition's people `Faction: human expedition`.
 │ │ Manual: ...  │           Faction: alien               │
 │ │ Alien Crystal│                                        │
 │ │ Alien Flora  │           Tags: flora, crystal_field   │
-│ │ Bio-Printer  │                                        │
+│ │ Bed          │                                        │
 │ │ Colonist     │           A vivid crystalline growth   │
 │ │ Crab Beast   │           clustered in shallow alien   │
 │ │ ...          │           soil. Refracts light.        │

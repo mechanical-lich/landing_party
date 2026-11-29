@@ -7,25 +7,36 @@ same for a given seed either way, apart from one extra planet.
 
 ## What it does
 
-You start the normal way: adrift at the Wreck Site, crew aboard, looking at the
-Star Map with nothing to land on. The tutorial adds one small, safe planet
-nearer than anything else, the **Training Ground**, and walks you through 24
-short steps in four phases:
+<!-- DRAFT: the colonist lives changes to this page are placeholders for the owner. -->
+You start the normal way: adrift at the Wreck Site, with your whole
+expedition asleep in the ship's stasis pods. The tutorial opens aboard, adds
+one small, safe planet nearer than anything else, the **Training Ground**,
+and walks you through 30 short steps in five phases:
 
-1. **Choose.** The Training Ground is marked in magenta on the Star Map and in
+1. **Wake.** Nobody is awake. Click a pod to see who sleeps in it, then
+   choose three to wake: they make your first landing. The rest stay asleep
+   until you need them, and there will never be more. Then press Dashboard
+   for the Star Map.
+2. **Choose.** The Training Ground is marked in magenta on the Star Map and in
    the destination list, already selected and centred, with its fuel cost
    showing. Press Travel Here. Every other destination is locked until the
    first landing is done: its button reads "Travel locked" and the status line
    says where to go instead.
-2. **Land.** Beam two colonists down, learn the camera, depth levels, pausing,
-   selecting a colonist, hauling the rations lying on the ground, beaming the
-   metal down from the ship's supply pad, building a locker, digging, mining,
-   storage, needs, crafting and research.
-3. **Pack up.** Beam your mined ore and crystal up to the ship, beam the crew
+3. **Land.** Beam all three down, learn the camera, depth levels, pausing,
+   a colonist's panel (their Life section: who they are, job, day, mood),
+   hauling the rations lying on the ground, beaming the metal down from the
+   ship's supply pad, building a locker, digging, **giving someone a job**
+   (nobody digs until someone is a Miner: work waits for its worker),
+   mining, storage, a bed, **a dining table**, **the day** (until then the
+   clock holds at mid-morning; from here your people work their shift, take
+   free time and sleep), crafting and research (each opens a job; if nobody
+   takes it up, set someone to it).
+4. **Pack up.** Beam your mined ore and crystal up to the ship, beam the crew
    up, and jump to the system nearest the wreck, which is the one new
    destination.
-4. **Build.** Land there, beam the metal down and build a storage locker from
-   it. The tutorial ends, the lock lifts everywhere, and the random campaign
+5. **Build.** Land all three there, beam the metal down and build a storage
+   locker from it. The clock runs there now; the supply pad holds a few
+   rations for the landing party. The tutorial ends, the lock lifts everywhere, and the random campaign
    carries on as it is.
 
 A tutorial expedition starts with only **10 metal** in the hold (everything else

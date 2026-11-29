@@ -5,6 +5,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/components"
 	"github.com/mechanical-lich/landing_party/internal/effect"
 	"github.com/mechanical-lich/landing_party/internal/eventsystem"
+	"github.com/mechanical-lich/landing_party/internal/lives"
 	"github.com/mechanical-lich/landing_party/internal/world"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcombat"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
@@ -20,6 +21,7 @@ func Hit(level *world.Level, attacker, target *ecs.Entity, swap bool) bool {
 	if hc != nil {
 		before = hc.Health
 	}
+	defer DraftedAim(attacker)()
 	hit := rlcombat.Hit(level, attacker, target, swap)
 	if hc != nil && hc.Health < before {
 		level.QueueEvent(eventsystem.EntityDamagedEvent{
@@ -101,4 +103,18 @@ func Shoot(level *world.Level, attacker *ecs.Entity, targetX, targetY, targetZ i
 		level.EmitScent(targetX, targetY, targetZ, world.SmellTagBlood, 3.0)
 	}
 	return true
+}
+
+// DraftedAim lowers a drafted non-guard's aim for one strike (colonist lives,
+// stage 1: anyone may be drafted, and a non-guard fights worse); the func it
+// returns puts it back. Dex carries the to-hit, two points a step.
+func DraftedAim(attacker *ecs.Entity) func() {
+	l := components.LifeOf(attacker)
+	if l == nil || !l.Drafted || l.Job == "guard" || !attacker.HasComponent(rlcomponents.Stats) {
+		return func() {}
+	}
+	sc := attacker.GetComponent(rlcomponents.Stats).(*rlcomponents.StatsComponent)
+	loss := 2 * lives.Get().Day.DraftedToHit
+	sc.Dex -= loss
+	return func() { sc.Dex += loss }
 }

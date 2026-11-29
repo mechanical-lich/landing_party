@@ -232,7 +232,7 @@ Your greys need no food and no sleep, so their panel has no needs. The
 crew panel groups them by type. The HUD shows **metal ore**, **crystal**,
 **grey alloy**, **plastic** and **specimens**.
 
-You grow the crew by printing at the Grey Vat, not with a Bio-Printer.
+You grow the crew by printing at the Grey Vat. (Humans cannot print people at all; they wake sleepers.)
 Technicians are your only researchers. Specimens come from your greys'
 kills of creatures; skimmers and lancers need them.
 

@@ -21,7 +21,14 @@ type WorkerComponent struct {
 	// a container with one free side swap places forever, each step counting
 	// as progress; past a cap the drop-off is given up whatever the moves
 	// (workerai.HandleDropOffState). Reset when the worker is idle.
-	DropOffTicks   int
+	DropOffTicks int
+	// IdleTicks counts a person's idle turns on shift with work queued that
+	// their job does not take (colonist lives: they rethink their job).
+	IdleTicks int `json:"-"`
+	// TableTries counts a person's failed steps toward a dining table.
+	TableTries int `json:"-"`
+	// LifeTurns counts a person's turns (their every-third-turn chores).
+	LifeTurns      int `json:"-"`
 	LastTaskAction task.TaskAction
 	// AvailableTasks is the blueprint-level cap on what this worker is ever
 	// capable of doing — the universe of toggles shown in the colonist

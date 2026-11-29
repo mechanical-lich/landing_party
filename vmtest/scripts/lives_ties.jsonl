@@ -1,0 +1,47 @@
+{"name":"lives_ties","seed":777,"config":{"rivalsByCount":true}}
+# Colonist lives, stage 2 (docs/developer/lives.md): ties. Aboard the ship
+# (seed 777) a bench is placed and the crew's evening comes: they sit and
+# talk (hearts), and come to know each other (crew rows' ties). Idris and
+# Dax are made close friends (debug tie, 80 talks: Idris is prickly; a Legends line); Dax dies, and
+# Idris grieves (the life page's Mood and Ties).
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"VM Ties"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"777"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+# Colonist lives: a human run opens aboard with everyone asleep; the first six pods hold the ship's crew.
+{"op":"debug","cmd":"wake 6"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"row:locList:start"}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"wait","ticks":5}
+{"op":"click","target":"dash:returnShipBtn"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":60}
+{"op":"debug","cmd":"place bench 2 -2"}
+{"op":"debug","cmd":"place dining_table 2 2"}
+{"op":"debug","cmd":"hour 19"}
+{"op":"wait","ticks":70}
+{"op":"screenshot","name":"evening_talk"}
+{"op":"debug","cmd":"tie Idris Dax 80"}
+{"op":"wait","ticks":2}
+{"op":"debug","cmd":"focus name:Idris"}
+{"op":"click","target":"focused"}
+{"op":"assert","path":"modal","contains":"colonistModal"}
+{"op":"screenshot","name":"close_friends"}
+{"op":"click","target":"modal:colonistModal:close"}
+{"op":"debug","cmd":"kill name:Dax"}
+{"op":"wait","ticks":5}
+{"op":"debug","cmd":"focus name:Idris"}
+{"op":"click","target":"focused"}
+{"op":"screenshot","name":"grief"}
+{"op":"click","target":"modal:colonistModal:close"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"tab:legends"}
+{"op":"assert","path":"legends_text","contains":"Idris and Dax became close friends"}
+{"op":"screenshot","name":"legends"}

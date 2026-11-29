@@ -67,7 +67,13 @@ func (s *WorkerSystem) UpdateEntity(levelInterface interface{}, entity *ecs.Enti
 		}
 	}
 
+	// A person's day (colonist lives, stage 1): their job, the shift's start
+	// and end, a guard's or cook's own work.
+	workerai.TickLife(level, entity)
+
 	switch aiMemory.State {
+	case "eat_table":
+		workerai.HandleEatAtTable(level, entity)
 	case "idle":
 		workerai.HandleWorkerIdleState(level, entity)
 	case "task":

@@ -39,6 +39,33 @@ var exhaustionPerAction = map[task.TaskAction]int{
 
 type NeedsSystem struct{}
 
+func init() {
+	// A person's bedtime (colonist lives, stage 1) uses the same rest.
+	workerai.Rest = func(level *world.Level, entity *ecs.Entity) {
+		nc, ok := entity.GetComponent(components.Needs).(*components.NeedsComponent)
+		wc, ok2 := entity.GetComponent(components.Worker).(*components.WorkerComponent)
+		ai, ok3 := entity.GetComponent(rlcomponents.AIMemory).(*rlcomponents.AIMemoryComponent)
+		if !ok || !ok2 || !ok3 {
+			return
+		}
+		assignRestTask(level, entity, wc, nc, ai)
+		if wc.CurrentTask == nil && ai.State == "idle" {
+			// No bed and no bag: at bedtime a person lies down on the floor
+			// rather than stand all night. Lying down to sleep rests as fast
+			// as a bed (a short night must cover a day's work); collapsing
+			// from exhaustion stays the slow passout. They mind the floor
+			// (slept on the floor, a mood).
+			pc := entity.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent)
+			t := &task.Task{Action: task_requests.PassoutAction, X: pc.GetX(), Y: pc.GetY(), Z: pc.GetZ(),
+				Data: &task_requests.PassoutRequest{Required: sleepCycleLength}}
+			t.Start()
+			wc.CurrentTask = t
+			ai.State = "task"
+			emotes.Set(entity, emotes.Sleep, 5, 2)
+		}
+	}
+}
+
 var needsSystemRequires = []ecs.ComponentType{
 	rlcomponents.Position,
 	components.Worker,
@@ -170,7 +197,7 @@ func isRestTask(t *task.Task) bool {
 func assignRestTask(level *world.Level, entity *ecs.Entity, wc *components.WorkerComponent, nc *components.NeedsComponent, aiMemory *rlcomponents.AIMemoryComponent) {
 	pc := entity.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent)
 
-	bedX, bedY, bedZ, found := findBed(level, pc, nc)
+	bedX, bedY, bedZ, found := findBed(level, entity, pc, nc)
 	if found {
 		t := &task.Task{
 			Action: task_requests.SleepAction,
@@ -265,15 +292,18 @@ func hasSleepingBag(entity *ecs.Entity) bool {
 // findBed returns the position of the best bed for this colonist: their known
 // bed if it still exists, otherwise the nearest visible bed. Updates nc.LastBed
 // when a new bed is discovered.
-func findBed(level *world.Level, pc *rlcomponents.PositionComponent, nc *components.NeedsComponent) (x, y, z int, found bool) {
+func findBed(level *world.Level, self *ecs.Entity, pc *rlcomponents.PositionComponent, nc *components.NeedsComponent) (x, y, z int, found bool) {
 	cx, cy, cz := pc.GetX(), pc.GetY(), pc.GetZ()
+	claimed := claimedBeds(level, self)
 
-	// Try the bed the colonist has used before.
+	// Try the bed the colonist has used before, unless someone else has it.
 	if nc.HasKnownBed {
-		if bedExistsAt(level, nc.LastBedX, nc.LastBedY, nc.LastBedZ) {
+		if bedExistsAt(level, nc.LastBedX, nc.LastBedY, nc.LastBedZ) && !claimed[[3]int{nc.LastBedX, nc.LastBedY, nc.LastBedZ}] {
 			return nc.LastBedX, nc.LastBedY, nc.LastBedZ, true
 		}
-		nc.HasKnownBed = false
+		if !bedExistsAt(level, nc.LastBedX, nc.LastBedY, nc.LastBedZ) {
+			nc.HasKnownBed = false
+		}
 	}
 
 	// Find the nearest currently-visible bed (check both entity lists).
@@ -286,7 +316,7 @@ func findBed(level *world.Level, pc *rlcomponents.PositionComponent, nc *compone
 			}
 			epc := e.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent)
 			ex, ey, ez := epc.GetX(), epc.GetY(), epc.GetZ()
-			if ez != cz || !level.GetVisible(ex, ey, ez) {
+			if ez != cz || !level.GetVisible(ex, ey, ez) || claimed[[3]int{ex, ey, ez}] {
 				continue
 			}
 			dx, dy := ex-cx, ey-cy
@@ -332,4 +362,23 @@ func entityDisplayName(entity *ecs.Entity) string {
 		}
 	}
 	return "Colonist"
+}
+
+// claimedBeds is the beds other workers on the level are sleeping in or on
+// their way to (a bed holds one), so a crowd does not all pick the nearest.
+func claimedBeds(level *world.Level, self *ecs.Entity) map[[3]int]bool {
+	out := map[[3]int]bool{}
+	for _, e := range level.Entities {
+		if e == self {
+			continue
+		}
+		wc, ok := e.GetComponent(components.Worker).(*components.WorkerComponent)
+		if !ok || wc.CurrentTask == nil || wc.CurrentTask.Completed {
+			continue
+		}
+		if sr, ok := wc.CurrentTask.Data.(*task_requests.SleepRequest); ok {
+			out[[3]int{sr.X, sr.Y, sr.Z}] = true
+		}
+	}
+	return out
 }

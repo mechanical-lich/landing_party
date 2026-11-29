@@ -358,6 +358,22 @@ func StartNewExpeditionSized(name string, seed int64, tutorial bool, factions in
 	if !observer && campaign.PlayerDoctrineKey(c) == campaign.DefaultPlayerDoctrine {
 		message.PostMessage("Mission", humansArrival) // DRAFT
 	}
+	if livesRun(c) {
+		// Everyone is asleep (colonist lives, after play): the run opens
+		// aboard, among the pods, for the player to choose who to wake. The
+		// guided first landing opens on the Star Map as before and has its
+		// own step aboard.
+		if !tutorial {
+			message.PostMessage("Mission", livesFirstRun) // DRAFT
+		}
+		{ // the guided first landing opens aboard too: its first steps are there
+			if ms, err := wm.EnterShip(); err == nil {
+				return ms, nil
+			} else {
+				log.Printf("new run aboard: %v", err)
+			}
+		}
+	}
 	return NewDashboardState(c, wm), nil
 }
 
@@ -365,6 +381,9 @@ func StartNewExpeditionSized(name string, seed int64, tutorial bool, factions in
 // humans came from another galaxy by a crossing that scatters arrivals
 // across centuries; this expedition is new here).
 const humansArrival = "The crossing is over. The damaged ship came to rest at the rim of this galaxy. Humans have been arriving here for centuries, scattered by the crossing, and others are already here; you are the newest." // DRAFT
+
+// livesFirstRun is a human run's first instruction: everyone is asleep.
+const livesFirstRun = "Everyone aboard is still in stasis. Click a pod to see who sleeps in it, and Wake the people you need first. The ship holds twelve awake." // DRAFT
 
 // newExpedition is StartNewExpedition without the dashboard and with no rival
 // factions, for headless tests.
@@ -417,7 +436,7 @@ func newExpeditionOpts(name string, seed int64, tutorial bool, opts campaign.Gen
 		hold = st.Stockpile // a ship race's own hold (the greys)
 	}
 	wm := NewWorldManager(c)
-	wm.SeedShipCrew(cfg.StartColonists)   // crew spawns aboard the ship
+	wm.SeedShipCrew(cfg.StartColonists)     // crew spawns aboard the ship
 	wm.StockShipLocker(cfg.StartFuel, hold) // and the hold is stocked
 	if err := wm.EnterStartingOrbit(); err != nil {
 		log.Printf("EnterStartingOrbit: %v", err)
@@ -618,7 +637,6 @@ func (ts *TitleState) raceBlurb() string {
 	}
 	return ""
 }
-
 
 // raceIsNotColony reports a race other than the colony picked: the tutorial
 // is the colony's only (open question 16), for a ship race too.
