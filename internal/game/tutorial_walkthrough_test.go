@@ -1,12 +1,15 @@
 package game
 
 import (
+	"math/rand"
 	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/mechanical-lich/landing_party/internal/campaign"
 	"github.com/mechanical-lich/landing_party/internal/components"
+	"github.com/mechanical-lich/landing_party/internal/lives"
+	hull "github.com/mechanical-lich/landing_party/internal/ship"
 	"github.com/mechanical-lich/landing_party/internal/config"
 	"github.com/mechanical-lich/landing_party/internal/factory"
 	"github.com/mechanical-lich/landing_party/internal/gui"
@@ -36,8 +39,20 @@ func containerWith(ms *MainState, bp string, qty int) *ecs.Entity {
 
 // The whole tutorial, driven through the real game methods and the worker AI,
 // from StartNewExpedition to the handoff: the director reaches the end, both
-// jumps charge fuel, the cargo goes up, survives the jump and lands.
-func TestTutorialWalkthrough(t *testing.T) {
+// jumps charge fuel, the cargo goes up, survives the jump and lands. The
+// jumps are made asleep, as the tutorial teaches.
+func TestTutorialWalkthrough(t *testing.T) { walkTutorial(t, false) }
+
+// The tutorial can still be finished by a player who ignores the warning:
+// three woken before the first jump and taken through it awake, one of them
+// coming back unable to bear the pods (FTL plan: the warning is the
+// player's to heed). All to pods goes on without them, and the second
+// landing wakes whoever it takes to make three.
+func TestTutorialWalkthroughAwakeHop(t *testing.T) { walkTutorial(t, true) }
+
+// walkTutorial walks the tutorial; awake makes the first jump with three
+// awake and marks one of them "Can't bear the pods" on arrival.
+func walkTutorial(t *testing.T, awake bool) {
 	builds, recipes := useRealCosts(t)
 	noWakeOnSeed(t) // the walkthrough wakes its crew itself (wake_crew)
 	w := newTutorialWorld(t, 11)
@@ -68,38 +83,13 @@ func TestTutorialWalkthrough(t *testing.T) {
 	for i := 0; i < tutorialScanEvery+5 && w.stepID() == "sleepers"; i++ {
 		w.b.step(tutorial.ContextShip, ship, nil)
 	}
-	if w.stepID() != "wake_crew" {
+	if w.stepID() != "to_bridge" {
 		t.Fatalf("after inspecting a pod: %s", w.stepID())
 	}
 	ship.inspector.Close()
-
-	// 2 wake_crew: a pod is framed, its inspector's Wake is framed, three are
-	// woken.
-	w.b.step(tutorial.ContextShip, ship, nil)
-	if _, ok := w.b.shipPodHighlight(); !ok {
-		t.Fatal("no pod framed aboard")
-	}
-	for i := 0; i < 3; i++ {
-		pod := firstSleeperPod(t, wm)
-		ship.openInspector(pod)
-		w.b.step(tutorial.ContextShip, ship, nil)
-		if _, ok := w.b.inspectWakeHighlight(); !ok {
-			t.Fatal("the inspector's Wake is not framed")
-		}
-		ship.inspector.onWake(pod)
-		ship.inspector.Close()
-		if i < 2 {
-			w.b.step(tutorial.ContextShip, ship, nil)
-			if w.stepID() != "wake_crew" {
-				t.Fatalf("wake_crew passed with %d awake", i+1)
-			}
-		}
-	}
-	for i := 0; i < tutorialScanEvery+15 && w.stepID() == "wake_crew"; i++ {
-		w.b.step(tutorial.ContextShip, ship, nil)
-	}
-	if w.stepID() != "to_bridge" {
-		t.Fatalf("after waking three: %s", w.stepID())
+	if awake {
+		// Against the tutorial's advice: three woken before the jump.
+		wakeCrew(t, wm, 3)
 	}
 
 	// 3 to_bridge: the Dashboard button is framed; the Star Map passes it.
@@ -141,17 +131,25 @@ func TestTutorialWalkthrough(t *testing.T) {
 	if !p.travelBtn.IsEnabled() {
 		t.Fatal("Travel to the Training Ground is locked")
 	}
-	// Travel Here offers both modes; FTL with the three awake warns and
-	// asks once more (FTL plan, design 7), then the hop is played.
+	// Travel Here offers both modes. Asleep, FTL jumps at once and the hop
+	// runs by itself; with three awake it warns and asks once more, and the
+	// hop is played (the ordinary rules: nothing tutorial-only).
 	p.travel()
-	if !p.travelOpen || !strings.Contains(p.tmAwake.Text, "Awake through the hop") {
+	if awake {
+		if !p.travelOpen || !strings.Contains(p.tmAwake.Text, "Awake through the hop") {
+			t.Fatalf("travel modal open %v, awake line %q", p.travelOpen, p.tmAwake.Text)
+		}
+		p.travelFTL()
+		if !p.ftlArmed || wm.InTransit() {
+			t.Fatal("an FTL hop with three awake went without the warning")
+		}
+	} else if !p.travelOpen || !strings.Contains(p.tmAwake.Text, "asleep") {
 		t.Fatalf("travel modal open %v, awake line %q", p.travelOpen, p.tmAwake.Text)
 	}
 	p.travelFTL()
-	if !p.ftlArmed || wm.InTransit() {
-		t.Fatal("an FTL hop with three awake went without the warning")
+	if !awake && !wm.AutoForward() {
+		t.Fatal("the asleep first jump did not run by itself")
 	}
-	p.travelFTL()
 	for i := 0; wm.InTransit() && i < 20000; i++ {
 		wm.TickBackground(nil)
 	}
@@ -162,7 +160,65 @@ func TestTutorialWalkthrough(t *testing.T) {
 		t.Errorf("fuel after the first jump = %d, want %d", got, fuel-cost)
 	}
 	fuel -= cost
+	if awake {
+		// The hop marked one of them, whatever the rolls gave; it left a
+		// thing aboard; and a robot aboard came back turned.
+		lives.Mark(wm.ShipColonists()[0], "pod_dread")
+		wm.haunt(rand.New(rand.NewSource(3)))
+		hx, hy, hz := hull.HullCenter()
+		x, y, z := freeLandingTile(wm.shipLevel.level, hx, hy, hz)
+		robot, err := factory.Create("hauler_robot", x, y, z)
+		if err != nil {
+			t.Fatal(err)
+		}
+		tagColonistSettlement(robot, wm.shipSettlementName())
+		wm.shipLevel.level.AddEntity(robot)
+		wm.robotOutcome(robot, outcomeTurned)
+		if len(wm.foundAboard()) != 1 || len(wm.robotsAboard()) != 1 {
+			t.Fatal("the haunt or the robot did not take")
+		}
+	}
 	w.dash("starmap", "choose_planet")
+
+	// wake_crew: aboard in orbit, a pod is framed, its inspector's Wake is
+	// framed, three are woken (the awake run has its three already).
+	if w.stepID() != "wake_crew" && !(awake && w.stepID() == "beam_party") {
+		t.Fatalf("after the first jump: %s", w.stepID())
+	}
+	if !awake {
+		ship, err := wm.EnterShip()
+		if err != nil {
+			t.Fatal(err)
+		}
+		w.b.step(tutorial.ContextShip, ship, nil)
+		if _, ok := w.b.shipPodHighlight(); !ok {
+			t.Fatal("no pod framed aboard")
+		}
+		for i := 0; i < 3; i++ {
+			pod := firstSleeperPod(t, wm)
+			ship.openInspector(pod)
+			w.b.step(tutorial.ContextShip, ship, nil)
+			if _, ok := w.b.inspectWakeHighlight(); !ok {
+				t.Fatal("the inspector's Wake is not framed")
+			}
+			ship.inspector.onWake(pod)
+			ship.inspector.Close()
+			if i < 2 {
+				w.b.step(tutorial.ContextShip, ship, nil)
+				if w.stepID() != "wake_crew" {
+					t.Fatalf("wake_crew passed with %d awake", i+1)
+				}
+			}
+		}
+		for i := 0; i < tutorialScanEvery+15 && w.stepID() == "wake_crew"; i++ {
+			w.b.step(tutorial.ContextShip, ship, nil)
+		}
+	} else {
+		w.dash("starmap", "wake_crew")
+	}
+	if w.stepID() != "beam_party" {
+		t.Fatalf("after waking three: %s", w.stepID())
+	}
 
 	// 5 beam_party: all three land (decision 2).
 	crew := wm.ShipColonists()
@@ -446,12 +502,21 @@ func TestTutorialWalkthrough(t *testing.T) {
 	if w.stepID() != "all_to_pods" {
 		t.Fatalf("after crew up: %s", w.stepID())
 	}
+	stay := 0 // who will not or cannot go (the awake run's marked one, its robot)
+	for _, e := range wm.ShipColonists() {
+		if !wm.canSleep(e) {
+			stay++
+		}
+	}
+	if awake && stay != 2 {
+		t.Fatalf("%d aboard cannot go into a pod, want 2", stay)
+	}
 	p.allToPods()
-	for i := 0; i < 3000 && len(wm.ShipColonists()) > 0; i++ {
+	for i := 0; i < 3000 && len(wm.ShipColonists()) > stay; i++ {
 		wm.TickBackground(nil)
 	}
-	if len(wm.ShipColonists()) > 0 {
-		t.Fatalf("%d still awake after All to pods", len(wm.ShipColonists()))
+	if len(wm.ShipColonists()) != stay {
+		t.Fatalf("%d still awake after All to pods, %d will not go", len(wm.ShipColonists()), stay)
 	}
 	w.dash("starmap", "all_to_pods")
 	if w.stepID() != "next_jump" || !c.Tutorial.IsUnlocked(startID) {
@@ -484,7 +549,10 @@ func TestTutorialWalkthrough(t *testing.T) {
 	}
 	p.travel()
 	p.travelFTL() // everyone asleep: no warning, and the hop runs by itself
-	if !wm.AutoForward() {
+	if awake {
+		p.travelFTL() // the marked one is awake: the warning, and jump anyway
+	}
+	if !awake && !wm.AutoForward() {
 		t.Fatal("the asleep hop did not run by itself")
 	}
 	for i := 0; wm.InTransit() && i < 20000; i++ {
@@ -505,12 +573,17 @@ func TestTutorialWalkthrough(t *testing.T) {
 	if w.stepID() != "wake_again" {
 		t.Fatalf("after the second jump: %s", w.stepID())
 	}
+	// Whoever went back in comes out as they were; anyone still awake
+	// counts toward the three.
 	for _, pod := range wm.shipPods() {
-		if sp := components.StasisPodOf(pod); sp.Sleeper != nil && len(sp.Body) > 0 {
+		if sp := components.StasisPodOf(pod); sp.Sleeper != nil && len(sp.Body) > 0 && len(wm.ShipColonists()) < 3 {
 			if _, err := wm.WakeSleeper(pod); err != nil {
 				t.Fatal(err)
 			}
 		}
+	}
+	if n := len(wm.ShipColonists()); n < 3 {
+		wakeCrew(t, wm, 3-n)
 	}
 	for i := 0; i < tutorialScanEvery+15 && w.stepID() == "wake_again"; i++ {
 		w.b.step(tutorial.ContextShip, wm.shipLevel, nil)

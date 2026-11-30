@@ -27,15 +27,20 @@ var tmWarnColor = color.RGBA{240, 170, 90, 255}
 
 func (p *starMapPanel) buildTravelModal(sw, sh int) {
 	m := minui.NewModal("sm_travel_modal", "Travel", tmW, tmH)
-	m.SetPosition((sw-tmW)/2, (sh-tmH)/2-60)
+	// Below the tutorial's panel (top right), so its buttons stay clear.
+	m.SetPosition((sw-tmW)/2, sh/2-100)
 	m.OnClose = func() { p.closeTravelModal() }
 	p.tmFTL = minui.NewLabel("sm_tm_ftl", "")
-	p.tmFTL.SetSize(tmW-180, 40)
+	p.tmFTL.SetSize(tmW-180, 22)
 	p.tmFTL.SetPosition(20, 16)
 	m.AddChild(p.tmFTL)
+	p.tmShield = minui.NewLabelWithColor("sm_tm_shield", "", color.RGBA{150, 170, 195, 255})
+	p.tmShield.SetSize(tmW-180, 20)
+	p.tmShield.SetPosition(20, 38)
+	m.AddChild(p.tmShield)
 	p.tmAwake = minui.NewLabelWithColor("sm_tm_awake", "", tmWarnColor)
 	p.tmAwake.SetSize(tmW-40, 40)
-	p.tmAwake.SetPosition(20, 44)
+	p.tmAwake.SetPosition(20, 62)
 	m.AddChild(p.tmAwake)
 	p.tmRegular = minui.NewLabel("sm_tm_regular", "")
 	p.tmRegular.SetSize(tmW-180, 22)
@@ -51,7 +56,7 @@ func (p *starMapPanel) buildTravelModal(sw, sh int) {
 	p.tmRegularBtn.SetSize(140, 28)
 	p.tmRegularBtn.OnClick = p.travelRegular
 	m.AddChild(p.tmRegularBtn)
-	note := minui.NewLabelWithColor("sm_tm_note", "Regular speed is safe with people awake. FTL is safe only asleep; a gate is safe either way.", color.RGBA{150, 170, 195, 255}) // DRAFT
+	note := minui.NewLabelWithColor("sm_tm_note", "Regular speed is safe awake. FTL is safe only asleep. A gate is always safe.", color.RGBA{150, 170, 195, 255}) // DRAFT
 	note.SetSize(tmW-40, 22)
 	note.SetPosition(20, 150)
 	m.AddChild(note)
@@ -100,11 +105,12 @@ func (p *starMapPanel) fillTravelModal() {
 	reg := p.campaign.Plan(p.travelTo, campaign.ModeRegular)
 	fuel := p.fuelAvailable()
 	p.tmFTL.Text = fmt.Sprintf("FTL: fuel %d / %d, %s", ftl.Fuel, fuel, planDays(ftl)) // DRAFT
+	p.tmShield.Text = ""
 	if p.wm.hasShieldRun() {
 		// What the hop costs the shield (stage 4).
 		cond := p.wm.ShieldCondition()
 		after := max(0, cond-shieldWear(ftl.Fuel))
-		p.tmFTL.Text += fmt.Sprintf(", shield %d to %d (%s)", cond, after, shieldBand(after)) // DRAFT
+		p.tmShield.Text = fmt.Sprintf("Shield %d to %d (%s)", cond, after, shieldBand(after)) // DRAFT
 	}
 	p.tmRegular.Text = fmt.Sprintf("Regular speed: fuel %d / %d, %s", reg.Fuel, fuel, planDays(reg)) // DRAFT
 	awake := p.wm.awakeAboard()

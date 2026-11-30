@@ -36,7 +36,7 @@
 {"op":"click","target":"row:locList:start"}
 {"op":"click","target":"dash:travelBtn"}
 {"op":"wait","ticks":2}
-{"op":"assert","path":"travel_modal.ftl","contains":"shield 100 to 96"}
+{"op":"assert","path":"travel_modal.shield","contains":"Shield 100 to 96"}
 {"op":"screenshot","name":"travel_modal_shield"}
 {"op":"click","target":"dash:tmFTL"}
 {"op":"wait","ticks":2}

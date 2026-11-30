@@ -409,10 +409,8 @@ the plan said.
   older saves are refused.
 - **The one consequence:** an FTL hop's middle gives everyone awake aboard
   then the mood "Awake through the hop" (-8, 3 days). Regular speed: none.
-- **Tutorial** (design 7): the first hop is made with three awake (the
-  warning is the lesson, with a line in `choose_planet`); `all_to_pods`
-  after `crew_up` teaches All to pods; the second hop is asleep and runs by
-  itself; `wake_again` wakes the three for the landing. 31 steps.
+- **Tutorial** (design 7, revised 2026-11-29; see "Tutorial, revised"
+  below): every hop is taught asleep. 31 steps.
 
 **Choices on open points.**
 
@@ -626,3 +624,32 @@ built is placed the next time that level is built or arrived at
 (fixtures spawn on build and arrival), not the day it is lost.
 
 **Sprites.** None needed.
+
+### Tutorial, revised (owner, 2026-11-29)
+
+The owner's fix for a stall found after stage 5: the first hop had been
+made with three awake as the lesson, and a person it marked "Can't bear the
+pods" could never finish `all_to_pods` (it waited for nobody awake), which
+left only Skip tutorial. Now:
+
+- **The tutorial travels asleep, then wakes the crew.** The order is
+  `sleepers` (inspect a pod), `to_bridge`, `choose_planet` (FTL jump with
+  everyone asleep: it runs by itself), `wake_crew` (aboard at the Training
+  Ground), and on; before the second jump `all_to_pods`, then `next_jump`
+  and `wake_again`. `choose_planet` says why travel is done asleep, in the
+  crew's words ("those who jump awake come back sleeping badly, hearing
+  things, not quite themselves, and nobody can say why"), never the game's
+  own (setting decision 8).
+- **No special case.** The tutorial's hops use the ordinary rules: the
+  warning and its second click, the ordinary outcomes for anyone awake.
+- **Nothing stalls on that choice.** `all_to_pods` is done when everyone
+  who could go into a pod is asleep (one who will not, one with no pod to
+  reach, and robots do not count); `wake_crew` and `wake_again` are done on
+  three awake, whoever they are.
+- **Order chosen:** the first hop before waking (a run starts with nobody
+  awake, so the safe way is also the shortest), All to pods taught before
+  the second hop.
+- **Tests:** a second walkthrough takes the first hop awake and still
+  finishes with a person who dreads the pods, a found thing aboard and a
+  turned robot. The travel modal now opens below the tutorial's panel, and
+  the shield's cost has its own line in it.

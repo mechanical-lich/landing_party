@@ -13,18 +13,18 @@ expedition asleep in the ship's stasis pods. The tutorial opens aboard, adds
 one small, safe planet nearer than anything else, the **Training Ground**,
 and walks you through 31 short steps in five phases:
 
-1. **Wake.** Nobody is awake. Click a pod to see who sleeps in it, then
-   choose three to wake: they make your first landing. The rest stay asleep
-   until you need them, and there will never be more. Then press Dashboard
-   for the Star Map.
-2. **Choose.** The Training Ground is marked in magenta on the Star Map and in
-   the destination list, already selected and centred, with its fuel cost
-   showing. Press Travel Here: it offers FTL and regular speed. FTL is fast
-   but safe only for those asleep, and your three are awake, so it warns you
-   and asks again; this once, jump anyway. While the ship is under way,
-   Fast forward runs the days quickly. Every other destination is locked
-   until the first landing is done: its button reads "Travel locked" and the
-   status line says where to go instead.
+1. **Travel asleep.** Nobody is awake. Click a pod to see who sleeps in
+   it; they stay asleep for the jump. Press Dashboard for the Star Map. The
+   Training Ground is marked in magenta and already selected. Press Travel
+   Here, then FTL jump: crews make FTL jumps asleep (those who jump awake
+   come back sleeping badly or hearing things, and nobody can say why), and
+   with everyone asleep the jump runs by itself. If you wake anyone first,
+   the game warns you before the jump; it is your choice. Every other
+   destination is locked until the first landing is done: its button reads
+   "Travel locked" and the status line says where to go instead.
+2. **Wake.** In orbit, press To Ship and choose three to wake: they make
+   your first landing. The rest stay asleep until you need them, and there
+   will never be more.
 3. **Land.** Beam all three down, learn the camera, depth levels, pausing,
    a colonist's panel (their Life section: who they are, job, day, mood),
    hauling the rations lying on the ground, beaming the metal down from the
@@ -35,10 +35,12 @@ and walks you through 31 short steps in five phases:
    free time and sleep), crafting and research (each opens a job; if nobody
    takes it up, set someone to it).
 4. **Pack up.** Beam your mined ore and crystal up to the ship, beam the crew
-   up, send everyone back to the pods with **All to pods**, and make the FTL
-   jump asleep (safe, and it runs by itself) to the system nearest the
-   wreck, which is the one new destination.
-5. **Build.** Wake your three again aboard, land all three there, beam the metal down and build a storage
+   up, send everyone back to the pods with **All to pods** (anyone who will
+   not go stays awake, and the tutorial goes on without them), and make the
+   FTL jump to the system nearest the wreck, which is the one new
+   destination: asleep it is safe and runs by itself; with anyone awake you
+   are warned first.
+5. **Build.** Wake three aboard (anyone still awake counts), land all three there, beam the metal down and build a storage
    locker from it. The clock runs there now; the supply pad holds a few
    rations for the landing party. The tutorial ends, the lock lifts everywhere, and the random campaign
    carries on as it is.

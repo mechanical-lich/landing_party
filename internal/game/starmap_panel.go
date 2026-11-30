@@ -78,6 +78,7 @@ type starMapPanel struct {
 	// with people awake (the second click jumps).
 	travelModal  *minui.Modal
 	tmFTL        *minui.Label
+	tmShield     *minui.Label
 	tmAwake      *minui.Label
 	tmRegular    *minui.Label
 	tmFTLBtn     *minui.Button

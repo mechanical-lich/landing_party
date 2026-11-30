@@ -40,7 +40,9 @@ func (b *tutorialBridge) highlightTargets() []highlight {
 		if !ok {
 			continue
 		}
-		if covered && kind != "job" { // a job button lives in the colonist panel, a modal
+		// A job button lives in the colonist panel, a modal; the travel
+		// modal's buttons in the travel modal.
+		if covered && kind != "job" && !(kind == "dash" && strings.HasPrefix(name, "tm")) {
 			continue
 		}
 		var hl highlight
@@ -216,7 +218,7 @@ func (b *tutorialBridge) modalCovering() bool {
 			return true
 		}
 	} else if d := b.lastDash; d != nil && strings.HasPrefix(b.lastCtx, "dash:") {
-		if p := d.starMapPanel(); p != nil && p.scanOpen {
+		if p := d.starMapPanel(); p != nil && (p.scanOpen || p.travelOpen) {
 			return true
 		}
 	}

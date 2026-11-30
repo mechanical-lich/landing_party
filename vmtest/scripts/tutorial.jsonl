@@ -18,34 +18,49 @@
 {"op":"assert","path":"sleepers","eq":30}
 {"op":"screenshot","name":"s01_sleepers"}
 {"op":"click","target":"entity:stasis_pod"}
-# 2 wake_crew: the pod's Wake is framed; three are woken.
-{"op":"wait_until","path":"tutorial.step","eq":"wake_crew","max_ticks":60}
-{"op":"assert","path":"entity_inspector.wake","eq":true}
-{"op":"screenshot","name":"s02_wake_crew"}
-{"op":"click","target":"inspect:wake"}
+# 2 to_bridge: they stay asleep; the Dashboard button.
+{"op":"wait_until","path":"tutorial.step","eq":"to_bridge","max_ticks":60}
 {"op":"click","target":"inspect:close"}
-{"op":"click","target":"ship:pod"}
-{"op":"click","target":"inspect:wake"}
-{"op":"click","target":"inspect:close"}
-{"op":"click","target":"ship:pod"}
-{"op":"click","target":"inspect:wake"}
-{"op":"click","target":"inspect:close"}
-# 3 to_bridge: the Dashboard button.
-{"op":"wait_until","path":"tutorial.step","eq":"to_bridge","max_ticks":90}
-{"op":"assert","path":"crew_at.ship","eq":3}
-{"op":"screenshot","name":"s03_to_bridge"}
+{"op":"screenshot","name":"s02_to_bridge"}
+# Played journeys, as a player has them (the guest starts with them instant).
+{"op":"debug","cmd":"journeys played"}
 {"op":"click","target":"btn:dashboard"}
 {"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
-# 4 choose_planet: the Training Ground is preselected; the jump costs 6 of 200 fuel.
+# 3 choose_planet: the Training Ground is preselected; the jump costs 6 of
+# 200 fuel; everyone asleep, the FTL jump runs by itself.
 {"op":"wait_until","path":"tutorial.step","eq":"choose_planet","max_ticks":60}
 {"op":"assert","path":"selected_location.id","eq":"tutorial"}
 {"op":"assert","path":"selected_location.fuel_cost","eq":6}
 {"op":"assert","path":"fuel","eq":200}
-{"op":"screenshot","name":"s01_choose_planet"}
+{"op":"screenshot","name":"s03_choose_planet"}
 {"op":"click","target":"dash:travelBtn"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"travel_modal.awake","contains":"asleep"}
+{"op":"screenshot","name":"s03_travel_asleep"}
+{"op":"click","target":"dash:tmFTL"}
+{"op":"wait_until","path":"transit","eq":null,"max_ticks":120}
+# 4 wake_crew: in orbit; aboard, the pod's Wake is framed; three are woken.
+{"op":"wait_until","path":"tutorial.step","eq":"wake_crew","max_ticks":60}
+{"op":"assert","path":"fuel","eq":194}
+{"op":"click","target":"dash:returnShipBtn"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":60}
+{"op":"click","target":"ship:pod"}
+{"op":"assert","path":"entity_inspector.wake","eq":true}
+{"op":"screenshot","name":"s04_wake_crew"}
+{"op":"click","target":"inspect:wake"}
+{"op":"click","target":"inspect:close"}
+{"op":"click","target":"ship:pod"}
+{"op":"click","target":"inspect:wake"}
+{"op":"click","target":"inspect:close"}
+{"op":"click","target":"ship:pod"}
+{"op":"click","target":"inspect:wake"}
+{"op":"click","target":"inspect:close"}
+{"op":"wait_until","path":"tutorial.step","eq":"beam_party","max_ticks":90}
+{"op":"assert","path":"crew_at.ship","eq":3}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
 # 5 beam_party: all three land.
 {"op":"wait_until","path":"tutorial.step","eq":"beam_party","max_ticks":60}
-{"op":"assert","path":"fuel","eq":194}
 {"op":"screenshot","name":"s05_beam_party"}
 {"op":"click","target":"row:shipList:0"}
 {"op":"click","target":"dash:beamDownBtn"}
@@ -279,6 +294,9 @@
 {"op":"assert","path":"selected_location.fuel_cost","eq":13}
 {"op":"screenshot","name":"s21_next_jump"}
 {"op":"click","target":"dash:travelBtn"}
+{"op":"wait","ticks":2}
+{"op":"click","target":"dash:tmFTL"}
+{"op":"wait_until","path":"transit","eq":null,"max_ticks":120}
 # wake_again: aboard, the three are woken again.
 {"op":"wait_until","path":"tutorial.step","eq":"wake_again","max_ticks":120}
 {"op":"click","target":"dash:returnShipBtn"}

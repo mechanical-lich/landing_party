@@ -3,9 +3,9 @@
     {
       "id": "sleepers",
       "context": "ship",
-      "_text": "DRAFT: colonist lives (tutorial_lives_plan.md, section 2).",
+      "_text": "DRAFT: FTL travel, the tutorial travels asleep (owner, 2026-11-29).",
       "title": "Nobody is awake",
-      "text": "Nobody is awake. Your whole expedition is in these pods, and there will never be more of them: people are not printed. Click a pod to see who is inside.",
+      "text": "Nobody is awake. Your whole expedition is in these pods, and there will never be more of them: people are not printed. Click a pod to see who is inside. They stay asleep for now: the ship makes its jumps with everyone in the pods.",
       "highlight": [
         "ship:pod"
       ],
@@ -16,27 +16,11 @@
       }
     },
     {
-      "id": "wake_crew",
-      "context": "ship",
-      "_text": "DRAFT: colonist lives (tutorial_lives_plan.md, section 2; decision 6: wake three).",
-      "title": "Choose three to wake",
-      "text": "Choose three to wake. Look at their traits and stats: these three make your first landing. Click a pod, then Wake. The rest are safe asleep until you need them.",
-      "highlight": [
-        "ship:pod",
-        "inspect:wake"
-      ],
-      "topic": "sleepers",
-      "done": {
-        "trigger": "flag_set",
-        "flag": "ui.awake_3"
-      }
-    },
-    {
       "id": "to_bridge",
       "context": "ship",
-      "_text": "DRAFT: colonist lives (tutorial_lives_plan.md, section 2).",
+      "_text": "DRAFT: FTL travel, the tutorial travels asleep (owner, 2026-11-29).",
       "title": "To the bridge",
-      "text": "Your three are up. Press Dashboard (top right) to open the Star Map and choose where to go.",
+      "text": "Leave them asleep. Press Dashboard (top right) to open the Star Map and choose where to go.",
       "highlight": [
         "btn:dashboard"
       ],
@@ -51,7 +35,7 @@
       "context": "dash:starmap",
       "target": "tutorial",
       "title": "Adrift: travel to the Training Ground",
-      "text": "You are adrift at the Wreck Site: empty space with nothing to land on. The Training Ground is the nearest safe world, marked in magenta and already selected. Press Travel Here: it offers two ways to go. FTL is fast, but it is only safe for those asleep, and your three are awake, so the game warns you; this once, jump anyway (click FTL twice). Regular speed is safe but takes four times as long. The jump spends the fuel shown, and fuel cannot be made on a planet. While the ship is under way, Fast forward runs the days quickly. Other destinations are locked until the first landing is done.",
+      "text": "Adrift at the Wreck Site, with nothing to land on. The Training Ground, in magenta, is selected. Press Travel Here, then FTL jump. Crews jump asleep: those who jump awake come back sleeping badly, hearing things, not quite themselves, and nobody can say why. Asleep, the jump runs by itself. Anyone awake, and you are warned first.",
       "highlight": [
         "dash:travelBtn",
         "dash:tmFTL",
@@ -62,7 +46,25 @@
         "trigger": "flag_set",
         "flag": "ui.at_tutorial"
       },
-      "_text": "DRAFT: FTL travel plan, design 7: the first hop is made with three awake."
+      "_text": "DRAFT: FTL travel, the tutorial travels asleep and says why in the crew's words, never confirming what it is (setting_lore.md decision 8; owner, 2026-11-29)."
+    },
+    {
+      "id": "wake_crew",
+      "at": "tutorial",
+      "context": "ship",
+      "_text": "DRAFT: colonist lives (wake three) and FTL travel (woken after the jump).",
+      "title": "Choose three to wake",
+      "text": "In orbit over the Training Ground. Press To Ship and wake three: look at their traits and stats, they make your first landing. Click a pod, then Wake. The rest stay asleep until you need them.",
+      "highlight": [
+        "dash:returnShipBtn",
+        "ship:pod",
+        "inspect:wake"
+      ],
+      "topic": "sleepers",
+      "done": {
+        "trigger": "flag_set",
+        "flag": "ui.awake_3"
+      }
     },
     {
       "id": "beam_party",
@@ -398,9 +400,9 @@
       "id": "all_to_pods",
       "at": "tutorial",
       "context": "dash:starmap",
-      "_text": "DRAFT: FTL travel plan, design 7: the return from the Training Ground teaches All to pods.",
+      "_text": "DRAFT: FTL travel, All to pods before the second jump; done when everyone who can go is asleep (ui.all_asleep), so nobody who refuses the pods can stall it.",
       "title": "Everyone to the pods",
-      "text": "An FTL hop is safe only for those asleep. Press All to pods: your three walk back to their stasis pods and go in. They keep everything they are, and you can wake them again on arrival.",
+      "text": "Before the next jump: press All to pods. Your people walk back to their pods and keep everything they are. Anyone who will not go, or cannot reach a pod, stays awake; the step goes on without them.",
       "highlight": [
         "dash:podsBtn"
       ],
@@ -416,7 +418,7 @@
       "target": "next",
       "unlock_next": true,
       "title": "Back to {next}",
-      "text": "One more destination has unlocked: {next}, the system nearest the wreck. It is marked in magenta and already selected. Press Travel Here, then FTL jump: with everyone asleep the hop is safe, and it runs by itself. After the next landing the whole map opens.",
+      "text": "{next}, nearest the wreck, is now open and selected. Press Travel Here, then FTL jump: asleep, the jump is safe and runs by itself. Anyone still awake, and you are warned; jumping anyway is your call. After the next landing the whole map opens.",
       "highlight": [
         "dash:travelBtn",
         "dash:tmFTL",
@@ -433,9 +435,10 @@
       "at": "next",
       "context": "ship",
       "_text": "DRAFT: FTL travel plan, stage 1: pods are reusable; the three are woken again for the landing.",
-      "title": "Wake your three",
-      "text": "In orbit. Press To Ship, click each of your three's pods and Wake them. Anyone can go back into a pod and come out again as they were.",
+      "title": "Wake three",
+      "text": "In orbit. Press To Ship and wake three for the landing: click a pod, then Wake. They come out as they went in. Anyone still awake counts toward the three.",
       "highlight": [
+        "dash:returnShipBtn",
         "ship:pod",
         "inspect:wake"
       ],

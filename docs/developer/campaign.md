@@ -459,7 +459,7 @@ Code: `internal/game/shield.go`; tuning `generation.json`
   `onStationFed`, which restores `repair_amount` (25) on a shield and passes
   anything else to the hive's `onPodFed`.
 - **Shown** beside fuel in the dashboard header ("Shield: 96 (sound)") and
-  on the travel modal's FTL line ("shield 100 to 96 (sound)").
+  on the travel modal, under the FTL line ("Shield 100 to 96 (sound)").
 - **vmtest.** Script `ftl_shield`; state `shield` (`condition`, `band`);
   `debug shield <0-100>`.
 

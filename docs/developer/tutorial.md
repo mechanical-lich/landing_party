@@ -149,14 +149,44 @@ shrinks when the landfall system is nearer than 8), so the landfall system
 
 ## FTL travel (as built)
 
-`docs/brainstorm/ftl_travel_plan.md` design 7. Two steps more (31):
-`all_to_pods` after `crew_up` (done on `ui.all_asleep`: nobody awake
-anywhere, someone in a pod; highlights `dash:podsBtn`), and `wake_again`
-after `next_jump` (context `ship`, done on `ui.awake_3`). `choose_planet`
-and `next_jump` say that Travel Here offers both modes and highlight
-`dash:tmFTL`: the first hop is made with three awake (the warning and its
-second click are the lesson), the second asleep (it runs by itself). The
-walkthrough test drives both hops as played journeys.
+`docs/brainstorm/ftl_travel_plan.md` design 7, revised by the owner
+(2026-11-29): the tutorial travels asleep, then wakes the crew, and says
+why travel is done asleep (in the crew's words: setting_lore.md decision 8).
+Ignoring the warning is the player's choice, under the ordinary rules: no
+roll is special-cased.
+
+**The order (31 steps).** `sleepers` (inspect a pod; they stay asleep),
+`to_bridge` (the Star Map), `choose_planet` (Travel Here, then FTL jump;
+highlights `dash:travelBtn`, `dash:tmFTL`, `star:tutorial`; done on
+arrival), `wake_crew` (`at: tutorial`, aboard: wake three; highlights
+`dash:returnShipBtn`, `ship:pod`, `inspect:wake`), `beam_party` and the
+rest as before, then after `crew_up`: `all_to_pods` (highlights
+`dash:podsBtn`), `next_jump` (FTL jump, asleep runs by itself),
+`wake_again` (aboard: wake three), `land_again` and on.
+
+**Nothing stalls on a hop made awake.** `ui.all_asleep` is someone in a pod,
+nobody planetside, and nobody aboard who could still go
+(`WorldManager.couldSleep`: a person walking to a pod or with a free pod
+they can reach). One marked "Can't bear the pods", one with no pod to
+reach, or a robot does not hold the step up. `wake_crew` and `wake_again`
+are done on three awake anywhere (`ui.awake_3`), so whoever stayed awake
+counts and none need be the same three. A found thing aboard is never in
+the start room (where the hold is), and nothing in the tutorial works
+aboard; a turned robot counts toward the awake but holds nothing up. The
+next destination stays locked until `next_jump`, so the player cannot
+leave the Training Ground with `all_to_pods` unmet.
+
+**The travel modal and the tutorial.** It opens below the tutorial's
+panel; while it is up the tutorial's highlights stand down except the
+modal's own (`dash:tm*`), and the Star Map marker is hidden
+(`modalCovering`).
+
+**Tests.** `TestTutorialWalkthrough` walks it asleep;
+`TestTutorialWalkthroughAwakeHop` wakes three before the first jump, takes
+them through it awake (the warning, the second click), then marks one
+"Can't bear the pods", leaves a found thing aboard and a turned robot, and
+still reaches the end. vmtest `tutorial` turns played journeys on and
+makes both jumps through the modal.
 
 ## Colonist lives (as built, 2026-11-28)
 

@@ -452,3 +452,17 @@ func (wm *WorldManager) hasPods() bool { return len(wm.shipPods()) > 0 }
 func (wm *WorldManager) dreadsPods(e *ecs.Entity) bool {
 	return lives.Behaves(components.LifeOf(e), lives.BehaviourNoPods)
 }
+
+// couldSleep is how many awake aboard could still go into a pod: people
+// walking to one, or with a free pod they can reach. Those who will not
+// (dreadsPods), with no pod to reach, or robots do not count (the
+// tutorial's All to pods step waits only for these).
+func (wm *WorldManager) couldSleep() int {
+	n := 0
+	for _, e := range wm.ShipColonists() {
+		if wm.canSleep(e) && (wm.goingToPod(e) || wm.podFor(e) != nil) {
+			n++
+		}
+	}
+	return n
+}

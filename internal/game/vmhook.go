@@ -128,7 +128,7 @@ func vmState(cur state.StateInterface) map[string]any {
 			out["travel_button"] = p.travelBtn.Text
 			if p.travelOpen {
 				modals = append(modals, "travel")
-				out["travel_modal"] = map[string]any{"to": p.travelTo, "ftl": p.tmFTL.Text, "regular": p.tmRegular.Text,
+				out["travel_modal"] = map[string]any{"to": p.travelTo, "ftl": p.tmFTL.Text, "shield": p.tmShield.Text, "regular": p.tmRegular.Text,
 					"awake": p.tmAwake.Text, "ftl_button": p.tmFTLBtn.Text, "armed": p.ftlArmed}
 			}
 		}
