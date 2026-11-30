@@ -219,10 +219,55 @@ Already in the game: `machine_parts` (48, 64), `plastic` (192, 64),
 **Icon:** Refiner (144, 0) on `assets/interface/icons.png`, a funnel over
 molten metal.
 
-**Not drawn:** the greys' machines (stage 5); a radioactive power source
-(owned by `expedition_setup_plan.md`); new structures for the hive's and
-the autonz's direct conversion, which use the biomass pool and converter
-node they have.
+**Gathered plants,** 32x32 on `assets/structures/flora.png` (texture
+`flora`, now 256x160), row y = 128. Each is the look of the plant in the
+same column of row y = 0 after it is gathered, so a gathered plant keeps
+its SpriteX and takes SpriteY 128:
+
+| Plant | Gathered look | Position |
+|---|---|---|
+| `alien_flora` | cut to stubs | (0, 128) |
+| `frosted_pointed_tree` | tall snapped stump in a snow drift, one frosted twig | (32, 128) |
+| `fruit_tree` | the tree standing, no fruit | (64, 128) |
+| `orange_tree` | slant-cut stump, orange leaves heaped beside it | (96, 128) |
+| `pointed_tree` | low stump with a live branch, resin and a cone | (128, 128) |
+| `round_tree` | wide old stump: roots, rings, moss, shoots | (160, 128) |
+| `spikey_tree` | cut cactus | (192, 128) |
+| `resin_bloom` | tapped stalks, a fallen cap | (224, 128) |
+
+This assumes a gathered plant stays where it is, which the plan does not
+say. If plants vanish as they do today, only the fruit tree's look is
+needed, and only if fruit regrows.
+
+**Forage order marker:** no art. Orders draw `task_reticle` with a tint
+per action (`drawTasks`, `main_state.go`), so forage needs a colour.
+
+**Reactor** (radioactive material as power), 32x32 on
+`colony_structures`: idle (0, 288), running (32, 288). The sheet is now
+256x320. What it is and does belongs to `expedition_setup_plan.md`.
+
+**The greys' machines** (stage 5), 32x32 on
+`assets/structures/grey_structures.png` (texture `grey_structures`, now
+256x64), row y = 32, drawn in neutral grey with white lights so the
+blueprint's tint colours them, like the rest of that sheet:
+
+| Machine | Position |
+|---|---|
+| grey digester | (0, 32) |
+| grey smelter | (32, 32) |
+| grey loom | (64, 32) |
+| grey press | (96, 32) |
+| grey tannery | (128, 32) |
+
+The plan does not yet say which machines the greys have; these mirror
+people's five.
+
+**Material group icons** for the HUD's slots, 16x16 on
+`assets/interface/icons.png`, row y = 32: raw (0, 32), made (16, 32),
+food (32, 32).
+
+**Not drawn:** new structures for the hive's and the autonz's direct
+conversion, which use the biomass pool and converter node they have.
 
 ## Open questions
 

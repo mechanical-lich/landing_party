@@ -234,19 +234,29 @@ Meat (32, 96) and hide (48, 96) were already drawn for
 `flora`, now 256x128), row y = 96: wild grain (0, 96), wild tuber
 (32, 96), wild gourd (64, 96). They match the three crop items, as a
 draft answer to the first open question (new crop plants placed by
-biome). The farm plot's and tray's ripe look is grain for every species.
+biome). 
+**A look per crop species:** a new sheet, `assets/structures/crops.png`
+(256x96), 32x32 cells. One row per species (grain y = 0, tuber y = 32,
+gourd y = 64). Columns are the farm plot tilled, sprouting, growing and
+ripe at x = 0, 32, 64, 96, then the grow tray the same at x = 128 to
+224. So SpriteX = stage * 32 (+128 for a tray) and SpriteY = species *
+32. The plot and tray on `colony_structures.png` are the grain looks and
+can stand in before a species is known. Generator: `scripts/art/crops.py`.
 
 **Kept animals' young:** `assets/entities/wildlife_young_32x48.png` is
 the wildlife sheet (`content_variety_plan.md`) with every animal at about
 two thirds size, in the same cells with the same two frames. A young
 animal keeps its parent's SpriteX and SpriteY and swaps texture. It was
-made by shrinking, so details are coarse.
+made by shrinking, so details are coarse. The same was done for
+the animals in the game today: `assets/entities/critters_young_32x48.png`
+(ancient worm, critter, worm) and `assets/entities/yetis_young_32x48.png`
+(ancient, elder and plain yeti), each matching its adult sheet cell for
+cell. Generator: `scripts/art/young.py`.
 
 **Icons:** Farmer (128, 0) and Refiner (144, 0) on
 `assets/interface/icons.png`.
 
-**Not drawn:** a look per crop species on the plot and tray; a pen room's
-own floor; young for the critter, worms and yetis.
+**Not drawn:** a pen room's own floor.
 
 ## Open questions
 
