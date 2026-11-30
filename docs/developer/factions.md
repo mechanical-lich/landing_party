@@ -1971,6 +1971,30 @@ What is left:
   play; `gateRepairer` still credits a faction settlement if one ever does
   the repair.
 
+## Hops that go wrong (FTL travel, stage 6)
+
+`internal/campaign/faction_hop.go`;
+[ftl_travel_plan.md](../brainstorm/ftl_travel_plan.md) stage 6. A ship
+arriving off screen (`stepShip`, not bound home, not a mothership, its
+destination not loaded) whose flight went through no gate rolls
+`travel.rival_wrong_per_day` (0.004) for each day of the flight
+(`hopGoesWrong`), from a source of its own (`hopRNG`: the campaign seed,
+the presence id, the launch day), so no other roll of the daily step moves
+and a history differs only where a hop went wrong. A ship that came back
+wrong (`loseShip`) is lost with its crew (the fleet goes, as a wiped crew
+does), records `faction_ship_lost` at its destination ("came out of its
+jump late and silent"), and leaves a derelict there: a `QuestFixture` of
+kind `derelict` (`crashed_ship`, the class `freighter`, or `saucer` for a
+doctrine whose ships are saucers; crew dead; `occupants` `cryo` for
+`travel.rival_cryo_percent` (40) of them, the cryo bay still full, else
+`none`; its Legends event as the datapad's `event`). `QuestFixture.Params`
+(new) are passed to the script; the fixture is built when the level is
+(`spawnLocationFixtures`, placed up to 60 tiles from the landing). A gate
+flight never goes wrong: the gates are the safe road.
+
+`history-dump HFACTIONS=0,1,2,3 HFSEEDS=1-5 HFDAYS=100` against dev: one
+row of twenty moved (three factions, seed 4: a ship lost about day 80).
+
 ## Ships and the gates
 
 Any ship may pass through a lit gate (gate_network_plan.md, rule 5). Only

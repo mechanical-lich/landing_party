@@ -1,6 +1,10 @@
 package components
 
-import "github.com/mechanical-lich/mlge/ecs"
+import (
+	"encoding/json"
+
+	"github.com/mechanical-lich/mlge/ecs"
+)
 
 // Component types of a human's life (docs/brainstorm/colonist_lives_plan.md,
 // stage 0; docs/developer/lives.md).
@@ -8,7 +12,16 @@ const (
 	Life      ecs.ComponentType = "Life"
 	StasisPod ecs.ComponentType = "StasisPod"
 	Grave     ecs.ComponentType = "Grave"
+	// FoundThing marks what an FTL hop left aboard (ftl_travel_plan.md,
+	// stage 5): the crew will not work near it, and the ship is uneasy
+	// until it is found and destroyed.
+	FoundThing ecs.ComponentType = "FoundThing"
 )
+
+// FoundThingComponent is the mark of a thing a hop left aboard.
+type FoundThingComponent struct{}
+
+func (f *FoundThingComponent) GetType() ecs.ComponentType { return FoundThing }
 
 // LifeComponent is who a human of the player's is: their age (adults do not
 // age; it is part of who they are), the arrival they belong to, their traits
@@ -71,6 +84,11 @@ type LifeComponent struct {
 	Kin       []Family `json:"kin,omitempty"`
 	LookBody  string   `json:"look_body,omitempty"`
 	LookHair  string   `json:"look_hair,omitempty"`
+
+	// FTL travel, stage 5: Changed is a person who came back wrong from an
+	// awake hop. Nothing shows it (setting decision 8): they break without
+	// the low mood, sour on everyone near, and draw others to them.
+	Changed bool `json:"changed,omitempty"`
 }
 
 // Family is one family tie (colonist lives, stage 4): the other's stable id
@@ -134,8 +152,17 @@ type Person struct {
 
 // StasisPodComponent is a stasis pod aboard the ship: who sleeps in it, nil
 // once they are woken. A pod with a sleeper cannot be destroyed.
+//
+// Pods are reusable (ftl_travel_plan.md, stage 1): anyone aboard can be put
+// back. Body is then the whole person as they were (a world.SaveEntity as
+// JSON: stats, gear, job, ties, mood, kin), Sleeper their Person for the
+// inspector and the wake list, and Since the star tick (lives.Now) they went
+// under, so the time asleep can be taken off their clocks on waking. A
+// sleeper from the start has no Body: waking makes them from Sleeper.
 type StasisPodComponent struct {
-	Sleeper *Person `json:"sleeper,omitempty"`
+	Sleeper *Person         `json:"sleeper,omitempty"`
+	Body    json.RawMessage `json:"body,omitempty"`
+	Since   int             `json:"since,omitempty"`
 }
 
 func (p *StasisPodComponent) GetType() ecs.ComponentType { return StasisPod }

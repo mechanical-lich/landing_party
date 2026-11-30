@@ -104,6 +104,10 @@ func jobTakes(l *components.LifeComponent, t *task.Task) bool {
 
 // lifeTaskFilter is pickAffordableTask's filter for a person (nil for
 // anyone else: every task the allowed actions let through).
+// Shunned, when set, reports a tile nobody will work at: near a thing an
+// FTL hop left aboard, not on it (the order to destroy it is taken).
+var Shunned func(level *world.Level, x, y, z int) bool
+
 func lifeTaskFilter(level *world.Level, entity *ecs.Entity) func(*task.Task) bool {
 	l := lifeOf(entity)
 	if l == nil {
@@ -113,6 +117,9 @@ func lifeTaskFilter(level *world.Level, entity *ecs.Entity) func(*task.Task) boo
 	reach := lives.Get().Friction.FeudReach
 	return func(t *task.Task) bool {
 		if !jobTakes(l, t) {
+			return false
+		}
+		if Shunned != nil && Shunned(level, t.X, t.Y, t.Z) { // a room nobody will work in (FTL plan, stage 5)
 			return false
 		}
 		for _, p := range foes { // a feud: never a task beside the other's
@@ -295,6 +302,7 @@ func TickLife(level *world.Level, entity *ecs.Entity) {
 		lives.RecomputeMood(l, now)
 		noteEnemyNear(level, entity, l, now)
 		breakingPoint(level, entity, l, wc, now)
+		changedPresence(level, entity, l)
 	}
 
 	// The job.
@@ -983,7 +991,8 @@ func trouble(kind, a, b string) {
 func breakingPoint(level *world.Level, entity *ecs.Entity, l *components.LifeComponent, wc *components.WorkerComponent, now int) {
 	f := lives.Get().Friction
 	day := now / lives.TicksPerDay
-	if l.Mood >= f.BreakMood || l.BrokeDay == day+1 || l.Withdrawn > now {
+	// A changed person (FTL plan, stage 5) breaks without the low mood.
+	if (l.Mood >= f.BreakMood && !l.Changed) || l.BrokeDay == day+1 || l.Withdrawn > now {
 		return
 	}
 	l.BrokeDay = day + 1
@@ -1204,4 +1213,21 @@ func stepOffBed(level *world.Level, e *ecs.Entity) {
 			return
 		}
 	}
+}
+
+// changedPresence is a changed person's pull on those near them (FTL plan,
+// stage 5): every turn of chores they sour a point on each person within
+// the ties' near reach, and each of those warms a point toward them. Ties
+// built on the friction rules: a feud, or a following.
+func changedPresence(level *world.Level, entity *ecs.Entity, l *components.LifeComponent) {
+	if !l.Changed {
+		return
+	}
+	id, name := components.EnsureStableID(entity), personName(entity)
+	eachPersonNear(level, entity, lives.Get().Ties.NearReach, func(o *ecs.Entity, ol *components.LifeComponent) {
+		lives.Sour(l, components.EnsureStableID(o), personName(o), -1)
+		if !ol.Changed {
+			lives.ShiftOpinion(ol, id, name, 1)
+		}
+	})
 }

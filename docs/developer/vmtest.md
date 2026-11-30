@@ -77,6 +77,11 @@ release builds returns the game unchanged. The current screen is
 
 ### State summary
 
+`transit` (null, or the journey under way: `from`, `to`, `mode`, `ticks`,
+`done`, `days_left`, `fast_forward`, `auto`), `awake` (who a hop would
+expose), `travel_modal` (`to`, `ftl`, `regular`, `awake`, `ftl_button`,
+`armed`; `modal` lists `travel` while it is open), `pods`, `free_pods`,
+`to_pods` (FTL plan, stages 1 and 2), `shield` (`condition`, `band`: stage 4);
 `state` (`title`, `dashboard`, `site`, `ship`, `settings`, `end`),
 `title_screen`, `title_fields`, `dash_tab`, `status`, `selected_location`
 (`id`, `name`, `fuel_cost`, `summary`, `history_summary`: the summary is the
@@ -151,7 +156,7 @@ make vmtest-targets SCRIPT=new_expedition
 |---|---|
 | `title:` | `new`, `load`, `settings`, `quit`, `name`, `seed`, `tutorial`, `factions_minus`, `factions_plus`, `race_prev`, `race_next` (the Race row, phase F), `launch`, `cancel`, `load_confirm`, `load_cancel`, `save:<campaign dir>` |
 | `tab:` | `starmap`, `crew`, `inventory`, `quests`, `encyclopedia`, `legends`, `factions`, `colonies` (remote command) |
-| `dash:` | the tutorial's names: `travelBtn`, `locateBtn`, `scanBtn`, `shipList`, `planList`, `beamDownBtn`, `beamUpBtn`, `returnSiteBtn`, `returnShipBtn`, `saveBtn`, `locList` |
+| `dash:` | the tutorial's names: `travelBtn`, `locateBtn`, `scanBtn`, `shipList`, `planList`, `beamDownBtn`, `beamUpBtn`, `returnSiteBtn`, `returnShipBtn`, `saveBtn`, `locList`, `podsBtn` (All to pods); while the travel modal is open `tmFTL`, `tmRegular`, `tmCancel` |
 | `row:` | `colonies:<n>` or `colonies:<location id>` (the Colonies tab), `locList:<location id>`, `shipList:<n>`, `planList:<n>` (Star Map lists; a row scrolled out of view does not resolve); `locList:yours:<n>`: the nth world the player holds in a race run, scrolled into view |
 | `star:` | `tutorial`, `next` (planet on the Star Map canvas) |
 | `legends:` | `chronicle` (the Legends tab's scrolling chronicle), `datapads` (its "Datapads read" filter row, once a datapad was read) |
@@ -165,14 +170,14 @@ make vmtest-targets SCRIPT=new_expedition
 | `region:` | a level region tag, e.g. `tut_rations` |
 | `tile:` | `x,y,z` (on screen, camera level) |
 | `focused` | the tile the entity the last `debug focus` found stands on now (pause first so it holds still) |
-| `inspect:` | `close` (the entity inspector's Close button), `wake` (its Wake button, on an occupied stasis pod) |
+| `inspect:` | `close` (the entity inspector's Close button), `wake` (its Wake button, on an occupied stasis pod), `pick` and `sleep` (Who and Put to sleep, on an empty pod) |
 | `ship:pod` | the first occupied stasis pod on screen aboard (the tutorial's wake step) |
 | `unittab:` | `who`, `work`, `status`, `gear`: the unit modal's tabs, when shown |
 | `job:` | `<job id>`: that job's button in the unit modal, or the Work tab while another tab is open |
 | `settle:` | `dx,dy` from the colony centre |
 | `tutorial:` | `skip`, `manual`, `close`, `collapse` |
 | `popup:` | `pause`, `travel`, `view`, `ignore` (incident popup); `evade`, `board`, `parley` (the Contact popup while an encounter is pending, phase D) |
-| `btn:` | `dashboard` |
+| `btn:` | `dashboard`, `ff` (a journey's Fast forward, aboard or on a site, while in transit) |
 | `factions:` | `site:<location id>`: the Factions tab's first row that selects that site (a site it holds, or where a fleet is or is bound) |
 
 `dash:`, `star:`, `ship:`, `inspector:`, `region:`, `entity:`, `tutorial:` and
@@ -221,6 +226,12 @@ starting fuel (200).
 | `kill <spec>` | Kills the first living entity on the level on screen that `focus` would find (a death with no fight: the grave and Legends line of colonist lives); the level must be unpaused for the clean-up to run |
 | `hour <h>` | Moves the campaign clock to hour h (0 to 23) of the day, the next day if h has passed: a person's day (colonist lives) without waiting |
 | `wake <n\|name>` | Wakes the first n sleepers aboard in pod order, or the one by name (colonist lives: a human run starts with nobody awake; the human-run scripts wake six) |
+| `stasis [now] <name\|all>` | Sends a person aboard (or everyone, as All to pods) walking to a free stasis pod; with `now`, puts them in at once (FTL plan, stage 1) |
+| `journeys played\|instant` | The guest starts with `instant`: the Star Map's Travel is the old instant jump, so the scripts written before journeys keep their timing. `played` turns on the travel modal, transit and fast forward (FTL plan, stage 2) |
+| `arrive` | Ends the journey under way now: the ship arrives |
+| `expose <name> shaken\|marked\|<mark id>` | Gives a person aboard an exposure outcome now (FTL plan, stage 3) |
+| `shield <0-100>` | Puts the ship's transit shield at that condition (FTL plan, stage 4) |
+| `outcome haunt\|incursion\|corrupt <name>\|turned <name>` | Plays a rare outcome now: the ship's, or a robot's (FTL plan, stage 5); focus specs `found` and `transit` find what it left |
 | `tie <name> <name> <n>` | Runs n talks between two people on the level on screen (colonist lives, stage 2: close friends at about 30, more for the prickly) |
 | `mood <name> <v>` | Gives a person a mood reason worth v for a day (colonist lives) |
 | `argue <name> <name>` | Has two people argue now, a brawl if their ties and moods make it one (colonist lives, stage 3) |

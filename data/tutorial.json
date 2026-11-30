@@ -51,16 +51,18 @@
       "context": "dash:starmap",
       "target": "tutorial",
       "title": "Adrift: travel to the Training Ground",
-      "text": "You are adrift at the Wreck Site: empty space with nothing to land on. The Training Ground is the nearest safe world, marked in magenta and already selected. The jump spends the fuel shown, and fuel cannot be made on a planet. Other destinations are locked until the first landing is done. Press Travel Here.",
+      "text": "You are adrift at the Wreck Site: empty space with nothing to land on. The Training Ground is the nearest safe world, marked in magenta and already selected. Press Travel Here: it offers two ways to go. FTL is fast, but it is only safe for those asleep, and your three are awake, so the game warns you; this once, jump anyway (click FTL twice). Regular speed is safe but takes four times as long. The jump spends the fuel shown, and fuel cannot be made on a planet. While the ship is under way, Fast forward runs the days quickly. Other destinations are locked until the first landing is done.",
       "highlight": [
         "dash:travelBtn",
+        "dash:tmFTL",
         "star:tutorial"
       ],
       "topic": "star_map",
       "done": {
         "trigger": "flag_set",
         "flag": "ui.at_tutorial"
-      }
+      },
+      "_text": "DRAFT: FTL travel plan, design 7: the first hop is made with three awake."
     },
     {
       "id": "beam_party",
@@ -393,20 +395,54 @@
       }
     },
     {
+      "id": "all_to_pods",
+      "at": "tutorial",
+      "context": "dash:starmap",
+      "_text": "DRAFT: FTL travel plan, design 7: the return from the Training Ground teaches All to pods.",
+      "title": "Everyone to the pods",
+      "text": "An FTL hop is safe only for those asleep. Press All to pods: your three walk back to their stasis pods and go in. They keep everything they are, and you can wake them again on arrival.",
+      "highlight": [
+        "dash:podsBtn"
+      ],
+      "topic": "sleepers",
+      "done": {
+        "trigger": "flag_set",
+        "flag": "ui.all_asleep"
+      }
+    },
+    {
       "id": "next_jump",
       "context": "dash:starmap",
       "target": "next",
       "unlock_next": true,
       "title": "Back to {next}",
-      "text": "One more destination has unlocked: {next}, the system nearest the wreck. It is marked in magenta and already selected. Press Travel Here. After the next landing the whole map opens.",
+      "text": "One more destination has unlocked: {next}, the system nearest the wreck. It is marked in magenta and already selected. Press Travel Here, then FTL jump: with everyone asleep the hop is safe, and it runs by itself. After the next landing the whole map opens.",
       "highlight": [
         "dash:travelBtn",
+        "dash:tmFTL",
         "star:next"
       ],
       "topic": "star_map",
       "done": {
         "trigger": "flag_set",
         "flag": "ui.at_next"
+      }
+    },
+    {
+      "id": "wake_again",
+      "at": "next",
+      "context": "ship",
+      "_text": "DRAFT: FTL travel plan, stage 1: pods are reusable; the three are woken again for the landing.",
+      "title": "Wake your three",
+      "text": "In orbit. Press To Ship, click each of your three's pods and Wake them. Anyone can go back into a pod and come out again as they were.",
+      "highlight": [
+        "ship:pod",
+        "inspect:wake"
+      ],
+      "topic": "sleepers",
+      "done": {
+        "trigger": "flag_set",
+        "flag": "ui.awake_3"
       }
     },
     {

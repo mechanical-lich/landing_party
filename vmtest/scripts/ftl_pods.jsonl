@@ -1,0 +1,49 @@
+{"name":"ftl_pods","seed":777,"config":{"rivalsByCount":true}}
+# FTL travel plan, stage 1 (docs/developer/lives.md, "Reusable pods"): pods
+# are reusable. Wake six, put one back from an empty pod's inspector (they
+# walk to it and go in), see the person's panel offer Return to stasis, then
+# All to pods from the Star Map sends everyone else to the free pods.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"VM Pods"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"777"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"debug","cmd":"wake 6"}
+{"op":"assert","path":"sleepers","eq":24}
+{"op":"wait","ticks":60}
+# An empty pod: its inspector offers the people aboard, one at a time.
+{"op":"debug","cmd":"focus empty_pod"}
+{"op":"click","target":"focused"}
+{"op":"assert","path":"entity_inspector.blueprint","eq":"stasis_pod"}
+{"op":"assert","path":"entity_inspector.text","contains":"Put"}
+{"op":"screenshot","name":"empty_pod_offer"}
+{"op":"click","target":"inspect:pick"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"empty_pod_next"}
+{"op":"click","target":"inspect:sleep"}
+{"op":"wait","ticks":2}
+{"op":"click","target":"inspect:close"}
+{"op":"wait_until","path":"sleepers","eq":25,"max_ticks":1500}
+{"op":"screenshot","name":"back_in_pod"}
+# A person's panel offers Return to stasis while a pod is free.
+{"op":"debug","cmd":"focus person"}
+{"op":"click","target":"focused"}
+{"op":"assert","path":"modal","contains":"colonistModal"}
+{"op":"click","target":"unittab:work"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"hud.unit_jobs","contains":"stasis"}
+{"op":"screenshot","name":"return_to_stasis"}
+{"op":"click","target":"modal:colonistModal:close"}
+# All to pods from the Star Map.
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"screenshot","name":"starmap_pods"}
+{"op":"click","target":"dash:podsBtn"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"all_to_pods"}
+{"op":"wait_until","path":"sleepers","eq":30,"max_ticks":4000}
+{"op":"screenshot","name":"everyone_asleep"}

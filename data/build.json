@@ -544,6 +544,27 @@
         "category": "structures",
         "order": 18
     },
+    "stasis_pod": {
+        "name": "Stasis Pod",
+        "description": "DRAFT. Aboard the ship only. One more sleeper who can cross safely: whoever is in a pod eats nothing, does not age, and is safe through a hop.",
+        "build_time": 30,
+        "is_entity": true,
+        "allow_multiple": true,
+        "ship_only": true,
+        "cost": { "metal_ore": 10, "crystal": 6 },
+        "category": "structures",
+        "order": 21
+    },
+    "transit_shield": {
+        "name": "Transit Shield",
+        "description": "DRAFT. Aboard the ship only. Keeps the ship whole through an FTL hop; without one, everyone aboard is exposed and pods fail.",
+        "build_time": 60,
+        "is_entity": true,
+        "ship_only": true,
+        "cost": { "metal_ore": 20, "crystal": 10 },
+        "category": "structures",
+        "order": 22
+    },
     "crib": {
         "name": "Crib",
         "description": "DRAFT. A child's bed: a couple has a child only where one is free.",

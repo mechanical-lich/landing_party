@@ -118,6 +118,14 @@ func (wm *WorldManager) TravelToIncident() (*MainState, error) {
 	if inc.LocationID == "" {
 		ms, err = wm.EnterShip()
 	} else {
+		if !instantJourneys && inc.LocationID != wm.Campaign.CurrentLocationID {
+			// Journeys take days (FTL plan, stage 2): the ship cannot be
+			// there now. View commands the colony from afar.
+			return nil, fmt.Errorf("the ship would take days to get there; View it instead") // DRAFT
+		}
+		if wm.InTransit() {
+			return nil, fmt.Errorf("in transit: the ship cannot turn back") // DRAFT
+		}
 		if err = wm.TravelPaying(inc.LocationID); err != nil {
 			return nil, err
 		}

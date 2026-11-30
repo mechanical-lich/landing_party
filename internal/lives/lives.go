@@ -25,12 +25,21 @@ const (
 	EffectWork = "work"
 	EffectTie  = "tie"
 	EffectMood = "mood"
+	// EffectBehaviour is a mark's rule the game reads by target
+	// ("no_pods": will not go into a stasis pod; ftl_travel_plan.md stage 3).
+	EffectBehaviour = "behaviour"
 )
+
+// Behaviour targets.
+const BehaviourNoPods = "no_pods"
 
 // Trait groups: a person gets one of each, and a third from either.
 const (
 	GroupWork   = "work"
 	GroupOthers = "others"
+	// GroupMarked is the marks an awake FTL hop leaves (ftl_travel_plan.md,
+	// stage 3): never rolled at birth, never inherited, never lost.
+	GroupMarked = "marked"
 )
 
 // Range is an inclusive [Min, Max].
@@ -162,7 +171,7 @@ func (d *Data) Check() error {
 			return fmt.Errorf("trait id %q empty or repeated", t.ID)
 		}
 		seen[t.ID] = true
-		if t.Group != GroupWork && t.Group != GroupOthers {
+		if t.Group != GroupWork && t.Group != GroupOthers && t.Group != GroupMarked {
 			return fmt.Errorf("trait %s: group %q", t.ID, t.Group)
 		}
 		groups[t.Group]++
@@ -180,6 +189,10 @@ func (d *Data) Check() error {
 				return fmt.Errorf("trait %s: work %q x%v", t.ID, t.Effect.Target, t.Effect.Mult)
 			}
 		case EffectTie, EffectMood:
+		case EffectBehaviour:
+			if t.Effect.Target != BehaviourNoPods {
+				return fmt.Errorf("trait %s: behaviour %q", t.ID, t.Effect.Target)
+			}
 		default:
 			return fmt.Errorf("trait %s: effect kind %q", t.ID, t.Effect.Kind)
 		}

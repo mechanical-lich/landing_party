@@ -1,0 +1,44 @@
+{"name":"ftl_shield","seed":777,"config":{"rivalsByCount":true}}
+# FTL travel plan, stage 4 (docs/developer/campaign.md, "The transit
+# shield"): the ship starts with a sound shield, shown beside fuel; the
+# travel modal says what the hop costs it; an FTL hop wears it. Its look
+# follows its band (sound, worn, failing); clicked, it is a station whose
+# recipe a Crafter works to repair it.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"VM Shield"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"777"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"assert","path":"shield.condition","eq":100}
+{"op":"key","key":"Space"}
+{"op":"debug","cmd":"focus transit_shield"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"shield_sound"}
+{"op":"debug","cmd":"shield 45"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"shield_worn"}
+{"op":"debug","cmd":"shield 10"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"shield.band","eq":"failing"}
+{"op":"screenshot","name":"shield_failing"}
+{"op":"click","target":"focused"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"shield_clicked"}
+{"op":"key","key":"Escape"}
+{"op":"debug","cmd":"shield 100"}
+{"op":"debug","cmd":"journeys played"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"row:locList:start"}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"travel_modal.ftl","contains":"shield 100 to 96"}
+{"op":"screenshot","name":"travel_modal_shield"}
+{"op":"click","target":"dash:tmFTL"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"shield.condition","eq":96}
+{"op":"screenshot","name":"starmap_shield"}

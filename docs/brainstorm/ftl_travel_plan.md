@@ -1,6 +1,7 @@
 # FTL travel plan
 
-Status: plan, decisions settled (see Decisions), not built. Written 2026-11-28
+Status: built, stages 1 to 6, on `claude/ftl-travel-615e6e` (2026-11-29);
+see "As built" at the end. Decisions settled (see Decisions). Written 2026-11-28
 against `claude/lives-stage0-e581f9` at 8c5b774 (colonist lives, not yet on
 dev). It turns decisions 1 to 7 of `setting_lore.md` into mechanics. Build
 after colonist lives is merged; see Order with the gate network.
@@ -327,3 +328,301 @@ rows. A corrupted or turned robot keeps its SpriteX and swaps texture.
 - Building or commanding more than one ship.
 - What the things in the other reality are.
 - Derelict and cult-ship scenarios (noted in `setting_lore.md`).
+
+## As built
+
+### Stage 1: reusable pods (as built)
+
+**Built.** Anyone aboard with a life can go back into an empty pod and be
+woken later, the same person (developer detail: `lives.md`, "Reusable
+pods").
+
+- The pod keeps the whole person (`StasisPodComponent.Body`, a saved
+  entity) and when they went under (`Since`). Waking rebuilds them: stats,
+  gear, skills, stable id, job, ties, kin, mood. The time asleep is taken
+  off their clocks (`lives.Slept`): mood reasons keep the time left, a child
+  does not grow, a pair's close-friend days do not run. A sleeper is on no
+  level: no food, no day, no ageing.
+- They walk to the pod (a `stasis` task, assigned directly) and go in
+  beside it. A baby or youngster (no worker) goes in at once.
+- Return to stasis: the empty pod's inspector (Who / Put to sleep) and the
+  person's panel (Work tab, `[ Return to stasis ]`).
+- **All to pods** on the Star Map, reporting who is left over.
+- **Buildable pods:** `stasis_pod` in Structures, ship only, 10 metal ore
+  and 6 crystal, no limit but materials and room.
+
+**Differs from the plan.**
+
+- **The hull's first pod room is open.** The pods stood behind rubble in
+  sealed rooms, so nobody could walk back to one before digging, and the
+  tutorial's "All to pods" lesson could not work. The doorway from the
+  start room up to the room above is now open from the start and that
+  room fills first (so the expedition's own six sleep there). The other
+  rooms are unchanged. Every new ship's layout differs from before in that
+  one doorway and in which room holds which sleeper.
+- **All to pods is on the Star Map** (above the planetside list), where
+  the hop is chosen, not on the ship's own HUD. One control, as planned;
+  only its place was open.
+- **Walking uses a flood-fill fallback.** The pathfinder plans through
+  beds and then refuses the plan, which boxed a person in the crowded
+  start room; `floodStep` walks them out.
+
+**Not built.** A sleeper is not told of a kin's death while asleep (grief
+walks the levels). The save version is not raised for this stage alone:
+the pod's new fields are additive. It goes up with stage 2.
+
+**Known problems.** The pod inspector's stat preview of a re-slept person
+is read from the blueprint and their traits, not their kept stats.
+
+**Sprites.** None needed: the empty pod look (64, 160) is a free pod, as
+the plan said.
+
+### Stage 2: two modes and the played journey (as built)
+
+**Built.** (Developer detail: `campaign.md`, "Journeys".)
+
+- **Two modes** on the Star Map's travel control, a modal opened by Travel
+  Here: FTL (the distance in fuel, its days as a range, "sometimes
+  longer") and regular speed (half the fuel rounded up, four times the
+  days), each with its fuel against the hold and a button. A gate jump is
+  instant as before and opens no modal.
+- **The time variation:** an FTL hop's length is rolled once from the
+  campaign seed, the journey's number and its ends: plus or minus a tenth,
+  and one hop in eight longer by a quarter to a half.
+- **The awake list and the confirmation:** the modal lists everyone awake
+  aboard (people, the young and robots). With anyone on it the FTL button
+  reads "FTL (3 awake)"; the first click arms it ("Jump: 3 awake"), the
+  second jumps. It never forbids the hop.
+- **In transit** as a campaign state (`Campaign.Transit`), stepped tick by
+  tick with the clock; the ship's level runs, so the awake work, eat from
+  the hold and sleep; staffed colonies live every day; the galaxy steps by
+  its daily rule. Nothing reaches the ship: no beam, landing or scan.
+  Remote command works.
+- **Time controls:** with nobody awake aboard and nobody on a planet the
+  journey runs by itself (up to 3000 ticks a frame, within 14 ms);
+  otherwise Fast forward / Play on, on the Star Map (the Travel button
+  while under way) and aboard or on a site (beside Dashboard), up to 40
+  ticks a frame. Fast forward runs the days; it never jumps the date. An
+  incident stops the player's fast forward.
+- **Saves** hold the ship in transit (from, to, mode, ticks done, the
+  interception it will meet, the moments not yet spent). Save version 9;
+  older saves are refused.
+- **The one consequence:** an FTL hop's middle gives everyone awake aboard
+  then the mood "Awake through the hop" (-8, 3 days). Regular speed: none.
+- **Tutorial** (design 7): the first hop is made with three awake (the
+  warning is the lesson, with a line in `choose_planet`); `all_to_pods`
+  after `crew_up` teaches All to pods; the second hop is asleep and runs by
+  itself; `wake_again` wakes the three for the landing. 31 steps.
+
+**Choices on open points.**
+
+- **How fast a fast forward runs:** 40 ticks a frame for the player's
+  choice (a 3-day hop in about a minute of frames at 60 a second), 3000 by
+  itself, both capped at 14 ms of a frame so the game stays responsive with
+  staffed colonies loaded. All in `generation.json` `travel`.
+- **A journey with nobody to play with is run, not skipped.** It runs
+  every tick quickly (a frame or a few for a short hop) instead of jumping
+  the date, so one code path serves every journey, and a pod opening
+  mid-hop (stage 4) can turn it into a played one.
+- **The travel control is a modal.** The Star Map's button row was full;
+  a modal shows both modes side by side, the awake list and the warning in
+  one place.
+- **The incident popup's Travel** now serves only an incident aboard: a
+  colony's incident can no longer be reached at once, so it tells the
+  player to View it (remote command) instead.
+- **The interception roll** is made on leaving, with the journey's rolled
+  days, and answered on arrival, as before.
+- **vmtest:** the guest starts with journeys instant (`instantJourneys`),
+  so the 39 scripts that click Travel keep their timing; `debug journeys
+  played` turns them on for `ftl_journey`.
+
+**Differs from the plan.** Nothing in the Decisions. The plan's "Fast
+forward or play" is built as written, with the empty case run quickly
+rather than skipped (above).
+
+**Not built.** No sprites are used (the Star Map and controls stay text
+and procedural shapes; the ship in transit is a procedural dot). Robots
+are on the awake list but nothing happens to them yet (stage 3 and later).
+
+**Known problems.**
+
+- Fast forward with several staffed colonies loaded shares the
+  background budget as before (two planets at full speed a tick); a third
+  degrades as it always has.
+- The travel modal's awake list can run long with twelve awake; it wraps
+  within the modal.
+
+**Sprites.** None needed for this stage. The plan's icons are drawn and in
+the repository (`assets/interface/icons.png`, 256x32, row 1: FTL (0,16),
+regular (16,16), gate (32,16), awake (64,16), asleep (80,16), warning
+(96,16)) but not registered in `data/assets.json`; the controls do not use
+them yet (the Star Map draws text). Wiring them is a small follow-up.
+
+### Stage 3: exposure, shaken and marked (as built)
+
+**Built.** (Developer detail: `lives.md`, "Exposure".) An FTL hop has an
+exposure moment every half day; at each, everyone with a life awake aboard
+rolls for themselves (decision 3) and on a hit meets an outcome, during the
+hop, in the message log:
+
+- **Shaken** (85 of 100 hits): "Slept badly since the hop", -12 for 5 days.
+- **Marked** (15 of 100): a lasting trait from a set of three, never lost,
+  never inherited, never rolled at birth: *Hears things* (mood -6), *Won't
+  sleep in the dark* (max exhaustion x0.8: tires sooner), *Can't bear the
+  pods* (will not go into a pod: always exposed after). A Legends line
+  records it in the crew's words.
+
+**Choices on open points.** Numbers: chance 0.18 a moment, a moment every
+375 ticks, weights 85/15, all in `generation.json` `travel`. A 3-day hop
+with one person awake: about five moments, so roughly a two-in-three chance
+of an outcome, mostly shaken. Rolls come from the journey's own source, so
+a save mid-hop replays them; people roll in name order (a stable id is
+random per run, a name is the seed's).
+
+**Differs from the plan.** The stage 2 mood for everyone awake at the
+hop's middle ("Awake through the hop") stays alongside shaken: a mild cost
+for all, a heavier one for the unlucky.
+
+**Not built.** Exposure does not yet depend on a shield (stage 4: the
+hook `shieldExposure` returns 1). Robots are not exposed yet (stage 5).
+
+**Known problems.** None found.
+
+**Sprites.** None: a marked person looks like anyone else (the plan's
+"Not drawn").
+
+### Stage 4: the shield (as built)
+
+**Built.** (Developer detail: `campaign.md`, "The transit shield".)
+
+- **Condition** 0 to 100 on a structure aboard (`transit_shield`): its
+  health, so it is damaged like any structure. The starting hull places
+  one in the crew's pod room; more can be built aboard (ship only). Shown
+  beside fuel on the Star Map's header and on the travel modal's FTL line
+  with what the hop will cost it. Its look follows its band, with the
+  three cells drawn for it.
+- **Wear:** an FTL hop wears it by half its fuel; regular speed and gates
+  do not.
+- **Repair:** a Crafter's recipe at the shield (Repair Shield: 4 metal ore
+  and 2 crystal, +25). The shield is a Crafter workplace.
+- **Sound** (above 60): exposure unchanged. **Worn**: exposure rises to
+  double at the failing line. **Failing** (below 25, or no shield):
+  exposure tripled, and each sleeper's pod may open mid-hop (6 in 100 a
+  hop), that person riding the rest awake.
+- **Decision 8:** a hop with everyone asleep behind a sound shield opens
+  one pod one hop in 60. Its other mild outcome, a long hop, was already
+  the time variation of stage 2.
+
+**Choices on open points.** "How rare very rarely is": one hop in 60, and
+only a pod opening, never the worst outcomes (the plan's recommendation).
+Numbers in `generation.json` `travel.shield`. Wear is taken as the hop
+leaves, so the hop's own rolls use the worn condition.
+
+**Differs from the plan.** Repair is a crafting order at the shield, not a
+build order: the Crafter works it, as planned, through the feed-station
+recipe mechanism the hive's pods already use. The condition is the
+structure's health rather than a separate number, so combat damage and
+wear are one thing.
+
+**Not built.** Nothing of the stage left out.
+
+**Known problems.** A shield at 0 health is not removed (the clean-up
+walks only moving entities): it stays, failing, until repaired.
+
+**Sprites.** None needed: the three shield cells on `colony_structures`
+(160, 192), (192, 192), (224, 192) are used. The shield icon (48, 16) of
+`assets/interface/icons.png` is not used (the header is text).
+
+### Stage 5: the rare outcomes (as built)
+
+**Built.** (Developer detail: `campaign.md`, "The rare outcomes".)
+
+- **Changed** (2 in 100 of a person's hits): breaks without the low mood,
+  sours on everyone near, draws others to them, on the friction rules.
+  Nothing shows it; Legends records what the crew said.
+- **Robots** (decision 6), their own table: corrupt (works at half speed)
+  or turned (takes no work), each with the darkened robot sheet.
+- **The ship's own roll**: each person and robot awake adds a little
+  (decision 3), scaled by the shield. **The ship itself** (a haunt): a
+  found thing aboard (the four drawn props); the crew will not work near
+  it and everyone aboard is uneasy each day until it is destroyed.
+  **Something comes through** (only on a hop of 6 days or more behind a
+  shield that is not sound): one to three hostiles aboard mid-hop, the
+  four drawn things.
+
+**Choices on open points.**
+
+- **"Found and removed":** the found thing is visible where it fell (a
+  floor tile aboard outside the start room); the crew's behaviour points
+  to it (no work within 3 tiles, so a room's jobs go undone). The player
+  clicks it to order it cleared (the ordinary Mine/Chop order, which the
+  shunning lets through), and once it is gone the unease ends. The game
+  names it only as the crew would ("Dark shard", "Pale growth", "Stain",
+  "Empty doorframe").
+- **The robot table:** corrupt = works wrongly (half speed), turned =
+  stops answering orders (takes no work). "Becomes hostile" was not built:
+  it needs a robot to change sides mid-level, which is expensive; a turned
+  robot is the cheaper reading of decision 6.
+- **Odds:** changed 2 of 100 hits; robots corrupt 80, turned 20; the ship
+  0.002 a moment for each one awake (about 3 in 100 for a 3-day hop with
+  three awake behind a sound shield); haunt 75, incursion 25 (incursion
+  only on a long hop behind a worn or failing shield).
+
+**Differs from the plan.** "Things moved" (part of the ship itself) was
+not built: the unease and the room nobody works in carry it.
+
+**Not built.** A robot turning hostile (above). Things moved.
+
+**Known problems.**
+
+- A turned robot's task filters can be set again by the player from its
+  panel, which makes it work again.
+- The hostiles that come through use the humanoid AI with the yetis'
+  sheet wiring; they fight anyone not of their faction, as raiders do.
+
+**Sprites.** None needed: `transit_32x48.png` (things 0 to 3 at x = i *
+64), `robots_corrupt_32x48.png` and the props row y = 64 are used and now
+registered in `data/assets.json` (`transit`, `robots_corrupt`).
+
+### Stage 6: off screen (as built)
+
+**Built.** (Developer detail: `factions.md`, "Hops that go wrong".) A
+rival ship's straight flight (through no gate) can come out wrong: 0.004
+for each day of the flight, rolled from the flight's own source on arrival
+off screen. The ship is lost with its crew, Legends records it in what
+anyone could see ("came out of its jump over {site} late and silent.
+Nobody aboard answered."), and a **derelict** lies at its destination: the
+existing `crashed_ship` script, of its class (a saucer for the greys),
+crew dead, and for 4 in 10 the cryo bay still full (setting_lore's "ships
+where cryosleep failed": the silent ship, everyone dead in their pods).
+The player finds it on landing; its datapad carries the Legends event.
+
+**Choices on open points.** The plan's stage 6 says "derelict scenarios
+built from them" while Out of scope lists "derelict and cult-ship
+scenarios". Built here: the derelict as a place, from existing pieces
+(the hull script and its cryo occupants), with no new scenario, faction
+or encounter. The cult ship as an actor, mutated descendants and a ship
+found possessed remain out of scope. Rolls use a source of their own so
+the rest of the off-screen history is unchanged where nothing goes wrong.
+
+**history-dump** (`HFACTIONS=0,1,2,3 HFSEEDS=1-5 HFDAYS=100`, against
+dev): one row of twenty moved. Three factions, seed 4: from day 80 a
+presence fewer (2/5 to 2/4 presences/eggs), population the same: a ship
+lost to a hop. Everything else identical.
+
+**Differs from the plan.** Nothing else.
+
+**Not built.** Ships that came back wrong acting in the galaxy (a cult or
+possessed ship as a faction) and derelicts with survivors or something
+aboard: both are the scenario work the plan leaves out of scope.
+
+**Tests.** Two campaign tests pin an off-screen history to the day (the
+greyish pace table, the ships left after the mothership dies) and are not
+about hops; a ship is lost to a hop in their runs, so they switch hop risk
+off (`noRivalHops`). Their goldens are unchanged.
+
+**Known problems.** A derelict at a destination the player has already
+built is placed the next time that level is built or arrived at
+(fixtures spawn on build and arrival), not the day it is lost.
+
+**Sprites.** None needed.

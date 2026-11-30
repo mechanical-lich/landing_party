@@ -4261,6 +4261,39 @@
       "text": "{date}: {a} and {b} became enemies."
     },
     {
+      "id": "changed_by_hop",
+      "live": true,
+      "_text": "DRAFT: FTL travel stage 5, a person came back wrong from an awake hop. What the crew said, never what it was.",
+      "fills": [
+        "colonist"
+      ],
+      "text": "{date}: after the hop the crew said {colonist} was not themselves."
+    },
+    {
+      "id": "ship_unsettled",
+      "live": true,
+      "_text": "DRAFT: FTL travel stage 5, something stayed aboard after a hop.",
+      "fills": [],
+      "text": "{date}: after the hop the crew would not work in one corner of the ship."
+    },
+    {
+      "id": "came_through_hop",
+      "live": true,
+      "_text": "DRAFT: FTL travel stage 5, hostiles aboard mid-hop. The crew's report, never a name for them.",
+      "fills": [],
+      "text": "{date}: in the middle of the hop the crew fought something aboard the ship."
+    },
+    {
+      "id": "marked_by_hop",
+      "live": true,
+      "_text": "DRAFT: FTL travel stage 3, a person awake through an FTL hop came back changed. The crew's words, never what it was (setting decision 8).",
+      "fills": [
+        "colonist",
+        "mark"
+      ],
+      "text": "{date}: {colonist} came through the hop awake and has not been the same since: {mark}."
+    },
+    {
       "id": "brawl",
       "live": true,
       "_text": "DRAFT: colonist lives stage 3, two of the player's people came to blows.",
@@ -4371,6 +4404,16 @@
       ],
       "text": "{date}: the {faction} on {site} flung a seed into space.",
       "_text": "DRAFT."
+    },
+    {
+      "id": "faction_ship_lost",
+      "live": true,
+      "_text": "DRAFT: FTL travel stage 6, a rival ship's hop went wrong off screen. What anyone could see of it, never why (setting decision 8).",
+      "fills": [
+        "faction",
+        "singular"
+      ],
+      "text": "{date}: a ship of the {faction} came out of its jump over {site} late and silent. Nobody aboard answered."
     },
     {
       "id": "faction_wiped",

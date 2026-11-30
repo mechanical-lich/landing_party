@@ -84,6 +84,7 @@ func seedShipLives(c *campaign.Campaign, lvl *world.Level, crew []*ecs.Entity) {
 	if n > ship.MaxPods() {
 		log.Printf("[lives] %d sleepers, the hull holds %d pods", n, ship.MaxPods())
 	}
+	seedShield(lvl) // the transit shield (FTL plan, stage 4)
 	for i, at := range ship.PodSpots(n) {
 		origin := ""
 		if i < lives.Get().ExpeditionSleepers {
@@ -175,19 +176,48 @@ func (wm *WorldManager) WakeSleeper(pod *ecs.Entity) (*ecs.Entity, error) {
 	if r := wm.wakeReason(pod); r != "" {
 		return nil, fmt.Errorf("%s", r)
 	}
+	return wm.wakePod(pod)
+}
+
+// wakeSleeperForced wakes the pod's sleeper whatever the ship's cap on the
+// awake (a pod failing mid-hop: FTL plan, stage 4).
+func (wm *WorldManager) wakeSleeperForced(pod *ecs.Entity) (*ecs.Entity, error) {
+	if sp := components.StasisPodOf(pod); sp == nil || sp.Sleeper == nil || !wm.isShipPod(pod) {
+		return nil, fmt.Errorf("no sleeper aboard in that pod")
+	}
+	return wm.wakePod(pod)
+}
+
+// wakePod wakes the pod's sleeper (checked by the caller).
+func (wm *WorldManager) wakePod(pod *ecs.Entity) (*ecs.Entity, error) {
 	sp := components.StasisPodOf(pod)
 	lvl := wm.shipLevel.level
 	// They step out into the start room, where the hold and the bunks are
 	// (their pod's room may be sealed by rubble until someone digs).
 	cx, cy, cz := ship.HullCenter()
 	x, y, z := freeLandingTile(lvl, cx, cy, cz)
-	e, err := factory.Create(personBlueprint, x, y, z)
-	if err != nil {
-		return nil, err
+	var e *ecs.Entity
+	if len(sp.Body) > 0 {
+		// Back from a stasis of their own (stage 1 of the FTL plan): the
+		// same person, their clocks moved on by the time asleep.
+		if e = wakeBody(sp); e == nil {
+			return nil, fmt.Errorf("the pod's sleeper could not be woken") // DRAFT
+		}
+		if pc, ok := entityPos(e); ok {
+			pc.SetPosition(x, y, z)
+		} else {
+			e.AddComponent(&rlcomponents.PositionComponent{X: x, Y: y, Z: z})
+		}
+		tagColonistSettlement(e, wm.shipSettlementName())
+	} else {
+		var err error
+		if e, err = factory.Create(personBlueprint, x, y, z); err != nil {
+			return nil, err
+		}
+		tagColonistSettlement(e, wm.shipSettlementName())
+		lives.Apply(e, *sp.Sleeper)
 	}
-	tagColonistSettlement(e, wm.shipSettlementName())
-	lives.Apply(e, *sp.Sleeper)
-	sp.Sleeper = nil
+	sp.Sleeper, sp.Body, sp.Since = nil, nil, 0
 	setPodSprite(pod)
 	lvl.AddEntity(e)
 	message.PostMessage("Ship", fmt.Sprintf("%s wakes from stasis.", colonistName(e))) // DRAFT
@@ -439,6 +469,20 @@ func (s *MainState) unitJob(e *ecs.Entity) ([]string, []gui.UnitAction) {
 	} else {
 		acts = append(acts, gui.UnitAction{ID: "draft", Label: "[ Draft to fight ]", Enabled: true}) // DRAFT
 	}
+	// Reusable pods (FTL plan, stage 1): aboard, back into stasis when a pod
+	// is free.
+	if s.wm != nil && (s.wm.canSleep(e) || s.wm.dreadsPods(e) && s.wm.IsShipEntity(e)) {
+		if s.wm.goingToPod(e) {
+			acts = append(acts, gui.UnitAction{ID: "stasis", Label: "[ On the way to a pod ]"}) // DRAFT
+		} else {
+			why := s.wm.stasisReason(e)
+			label := "[ Return to stasis ]" // DRAFT
+			if why != "" {
+				label = "[ Return to stasis: " + why + " ]" // DRAFT
+			}
+			acts = append(acts, gui.UnitAction{ID: "stasis", Label: label, Enabled: why == ""})
+		}
+	}
 	return lines, acts
 }
 
@@ -455,7 +499,7 @@ func (s *MainState) jobCap(job string) int {
 func (s *MainState) onJobAction(e *ecs.Entity, id string) bool {
 	l := components.LifeOf(e)
 	kind, arg, _ := strings.Cut(id, ":")
-	if l == nil || (kind != "job" && kind != "cap+" && kind != "cap-" && kind != "draft") {
+	if l == nil || (kind != "job" && kind != "cap+" && kind != "cap-" && kind != "draft" && kind != "stasis") {
 		return false
 	}
 	switch kind {
@@ -489,6 +533,14 @@ func (s *MainState) onJobAction(e *ecs.Entity, id string) bool {
 		}
 	case "draft":
 		setDrafted(e, !l.Drafted)
+	case "stasis":
+		if s.wm != nil {
+			if err := s.wm.SendToStasis(e); err != nil {
+				message.PostMessage("Ship", "Cannot go into stasis: "+err.Error()) // DRAFT
+			} else {
+				message.PostMessage("Ship", colonistName(e)+" goes to a stasis pod.") // DRAFT
+			}
+		}
 	}
 	s.openColonistModal(e)
 	return true

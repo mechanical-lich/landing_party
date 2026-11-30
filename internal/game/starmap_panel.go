@@ -68,6 +68,23 @@ type starMapPanel struct {
 	pauseBtn    *minui.Button
 	beamDownBtn *minui.Button
 	beamUpBtn   *minui.Button
+	// podsBtn is All to pods (FTL plan, stage 1): everyone aboard to a free
+	// stasis pod. Shown on a run with pods.
+	podsBtn *minui.Button
+
+	// The travel modal (FTL plan, stage 2): both modes for the selected
+	// destination, each with its fuel, days and warning. travelTo is the
+	// destination it was opened for; ftlArmed is set by a first FTL click
+	// with people awake (the second click jumps).
+	travelModal  *minui.Modal
+	tmFTL        *minui.Label
+	tmAwake      *minui.Label
+	tmRegular    *minui.Label
+	tmFTLBtn     *minui.Button
+	tmRegularBtn *minui.Button
+	travelOpen   bool
+	travelTo     string
+	ftlArmed     bool
 
 	status  string
 	pending state.StateInterface
@@ -148,6 +165,11 @@ func newStarMapPanel(c *campaign.Campaign, wm *WorldManager) *starMapPanel {
 	p.beamUpBtn.SetSize(250, 30)
 	p.beamUpBtn.OnClick = p.beamUp
 
+	p.podsBtn = minui.NewButton("sm_pods", "All to pods") // DRAFT
+	p.podsBtn.SetPosition(750, listY-20)
+	p.podsBtn.SetSize(110, 18)
+	p.podsBtn.OnClick = p.allToPods
+
 	p.scanBtn = minui.NewButton("sm_scan", "Scan")
 	p.scanBtn.SetPosition(880, btnY)
 	p.scanBtn.SetSize(120, 30)
@@ -159,6 +181,8 @@ func newStarMapPanel(c *campaign.Campaign, wm *WorldManager) *starMapPanel {
 	p.pauseBtn.SetSize(130, 30)
 	p.pauseBtn.OnClick = p.togglePause
 	p.syncPauseBtn()
+
+	p.buildTravelModal(sw, sh)
 
 	p.scanModal = minui.NewModal("sm_scan_result", "Scan Report", 480, 170)
 	p.scanModal.SetPosition((sw-480)/2, (sh-170)/2)
@@ -225,6 +249,10 @@ func (p *starMapPanel) refreshLocations() {
 			} else if loc.Visited && loc.HasSite() {
 				tag = "  [visited]"
 			}
+		} else if t := p.campaign.Transit; t != nil && loc.ID == t.To {
+			tag = "  [bound here]" // DRAFT
+		} else if p.campaign.InTransit() && loc.ID == p.campaign.CurrentLocationID {
+			tag = "  [left]" // DRAFT
 		} else if loc.ID == p.campaign.CurrentLocationID && p.wm.Current() != nil {
 			tag = "  [in orbit]"
 		} else if loc.ID == p.campaign.CurrentLocationID && loc.Kind == campaign.AdriftKind {
@@ -285,7 +313,9 @@ func (p *starMapPanel) refreshCrew() {
 	}
 	if p.wm.Current() == nil {
 		plan = []string{"(not in orbit — Travel first)"}
-		if p.campaign.IsAdrift() {
+		if p.campaign.InTransit() {
+			plan = []string{"(in transit — nothing to land on)"} // DRAFT
+		} else if p.campaign.IsAdrift() {
 			plan = []string{"(adrift — nothing to land on; Travel first)"}
 		}
 	} else if len(plan) == 0 {
@@ -402,6 +432,23 @@ func (p *starMapPanel) travelBlockReason(loc *campaign.Location) string {
 }
 
 func (p *starMapPanel) refreshTravelLock() {
+	if p.campaign.InTransit() {
+		// Under way: no destination to choose, the button is the fast
+		// forward (journey.go). With nobody to play with it runs by itself.
+		p.travelLock = ""
+		switch {
+		case p.wm.AutoForward():
+			p.travelBtn.Text = "Fast forwarding" // DRAFT
+			p.travelBtn.SetEnabled(false)
+		case p.wm.fastForward:
+			p.travelBtn.Text = "Play on" // DRAFT
+			p.travelBtn.SetEnabled(true)
+		default:
+			p.travelBtn.Text = "Fast forward" // DRAFT
+			p.travelBtn.SetEnabled(true)
+		}
+		return
+	}
 	prev := p.travelLock
 	p.travelLock = p.travelBlockReason(p.selectedLocation())
 	p.travelBtn.SetEnabled(p.travelLock == "")
@@ -482,6 +529,11 @@ func (p *starMapPanel) view() {
 }
 
 func (p *starMapPanel) travel() {
+	if p.campaign.InTransit() && !shiplessRun() {
+		// Under way, the button is the fast forward (journey.go).
+		p.wm.SetFastForward(!p.wm.fastForward)
+		return
+	}
 	loc := p.selectedLocation()
 	if loc == nil || shiplessRun() {
 		return
@@ -495,6 +547,10 @@ func (p *starMapPanel) travel() {
 		return
 	}
 	jumped, cost := p.campaign.GateJump(loc.ID), p.campaign.FuelCost(loc.ID)
+	if !instantJourneys && !jumped && p.campaign.Plan(loc.ID, campaign.ModeFTL).MaxTicks > 0 {
+		p.openTravelModal(loc)
+		return
+	}
 	if err := p.wm.TravelPaying(loc.ID); err != nil {
 		p.status = "Travel failed: " + err.Error()
 		return
@@ -519,6 +575,10 @@ func (p *starMapPanel) travel() {
 // scan runs one ship-scanner sweep from the current location: it spends fuel
 // and identifies every system in the scanner's range, with what holds them.
 func (p *starMapPanel) scan() {
+	if p.campaign.InTransit() {
+		p.status = "In transit: the scanner sweeps from orbit." // DRAFT
+		return
+	}
 	level := p.campaign.ScannerLevel()
 	if level < 1 {
 		p.showScanResult("No ship scanner installed.", "Research Ship Scanner to identify the systems around you.") // DRAFT
@@ -594,6 +654,23 @@ func (p *starMapPanel) beamDown() {
 	p.refreshCrew()
 }
 
+// allToPods sends everyone aboard to a free pod and says who is left over.
+func (p *starMapPanel) allToPods() {
+	if shiplessRun() || !p.wm.hasPods() {
+		return
+	}
+	sent, left := p.wm.AllToPods()
+	switch {
+	case sent == 0 && len(left) == 0:
+		p.status = "Nobody aboard is awake to send." // DRAFT
+	case len(left) == 0:
+		p.status = fmt.Sprintf("%d on their way to the pods.", sent) // DRAFT
+	default:
+		p.status = fmt.Sprintf("%d on their way to the pods. No pod for: %s.", sent, strings.Join(left, ", ")) // DRAFT
+	}
+	p.refreshCrew()
+}
+
 func (p *starMapPanel) beamUp() {
 	if shiplessRun() {
 		return
@@ -641,9 +718,20 @@ func (p *starMapPanel) Enter() {
 }
 
 func (p *starMapPanel) Update() {
+	if p.wm.TakeArrived() {
+		// A journey ended: the ship is somewhere new.
+		p.refreshLocations()
+		p.refreshCrew()
+		p.selectByID(p.campaign.CurrentLocationID)
+		p.status = ""
+	}
 	// The scan-report modal takes input priority while open.
 	if p.scanOpen {
 		p.scanModal.Update()
+		return
+	}
+	if p.travelOpen {
+		p.updateTravelModal()
 		return
 	}
 	if len(p.campaign.LitGates()) != p.listLit {
@@ -690,6 +778,9 @@ func (p *starMapPanel) Update() {
 	inOrbit := p.wm.Current() != nil
 	p.beamDownBtn.SetEnabled(inOrbit)
 	p.beamUpBtn.SetEnabled(inOrbit)
+	if p.wm.hasPods() {
+		p.podsBtn.Update()
+	}
 	p.shipList.Update()
 	p.planList.Update()
 	p.beamDownBtn.Update()
@@ -951,6 +1042,7 @@ func (p *starMapPanel) Draw(screen *ebiten.Image) {
 		drawFactionBadges(canvas, p.campaign, loc, sx, sy, r)
 	}
 	p.drawFleets(canvas)
+	p.drawTransit(canvas)
 	// The galaxy's header: its shape and how much of it is found and identified.
 	if name := p.campaign.ShapeName(); name != "" {
 		known, total := p.campaign.IdentifiedCount()
@@ -973,9 +1065,17 @@ func (p *starMapPanel) Draw(screen *ebiten.Image) {
 	} else if observerRun() {
 		p.drawExpedition(screen, 340, lblY)
 	} else {
-		mlge_text.Draw(screen, "On Ship", 14, 340, lblY, lbl)
+		shipTitle := "On Ship"
+		if p.wm.hasPods() {
+			// Awake and asleep, for the hop (FTL plan, stage 1).
+			shipTitle = fmt.Sprintf("On Ship · %d awake · %d asleep", len(p.wm.ShipColonists()), p.wm.SleepersLeft()) // DRAFT
+			p.podsBtn.Draw(screen)
+		}
+		mlge_text.Draw(screen, shipTitle, 12, 340, lblY, lbl)
 		planTitle := "Planetside"
-		if cur != nil && p.wm.Current() != nil {
+		if p.campaign.InTransit() {
+			planTitle = "In transit" // DRAFT
+		} else if cur != nil && p.wm.Current() != nil {
 			planTitle = "On " + cur.Name
 		} else if p.campaign.IsAdrift() {
 			planTitle = "Adrift"
@@ -998,7 +1098,11 @@ func (p *starMapPanel) Draw(screen *ebiten.Image) {
 	// The column ends above the Scan / Pause row; text that would run onto it
 	// is cut with an ellipsis.
 	infoMaxY := sh - smButtonRowFromBottom - 4
-	if sel != nil && !sel.Identified {
+	if t := p.campaign.Transit; t != nil {
+		// Under way: the journey, not the selection.
+		mlge_text.Draw(screen, "In transit", 16, infoX, lblY, color.RGBA{220, 230, 255, 255}) // DRAFT
+		drawWrappedClip(screen, p.wm.transitLine()+". Nothing reaches the ship until it arrives.", 12, infoX, lblY+24, infoW, 16, infoMaxY, dashBodyColor) // DRAFT
+	} else if sel != nil && !sel.Identified {
 		mlge_text.Draw(screen, campaign.UnidentifiedName, 16, infoX, lblY, color.RGBA{220, 230, 255, 255})
 		mlge_text.Draw(screen, fmt.Sprintf("fuel %d / %d", p.campaign.FuelCost(sel.ID), p.fuelAvailable()), 13, infoX, lblY+24, dashBodyColor)
 		y := lblY + 46
@@ -1058,6 +1162,9 @@ func (p *starMapPanel) Draw(screen *ebiten.Image) {
 
 	if p.scanOpen {
 		p.scanModal.Draw(screen)
+	}
+	if p.travelOpen {
+		p.travelModal.Draw(screen)
 	}
 }
 

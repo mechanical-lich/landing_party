@@ -25,7 +25,7 @@ import (
 // killed loses the unit; a pod cancelled gives it back as it was, with what
 // was fed dropped on the tile.
 
-func init() { workerai.OnStationFed = onPodFed }
+func init() { workerai.OnStationFed = onStationFed } // the shield's repair too (shield.go)
 
 // settlementDoctrine is the doctrine of settlement name's people, nil for
 // the player's colony or an unknown one.

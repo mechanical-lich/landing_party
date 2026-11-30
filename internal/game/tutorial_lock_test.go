@@ -63,6 +63,7 @@ func TestStarMapTravelLock(t *testing.T) {
 // An incident on a staffed planet can always be answered: TravelToIncident
 // bypasses the lock.
 func TestTravelToIncidentBypassesLock(t *testing.T) {
+	instantTravel(t) // the jump itself, not the journey (FTL plan, stage 2)
 	wm := bgWorld(t, []string{"a", "b"})
 	bgTravel(t, wm, "a")
 	c := wm.Campaign

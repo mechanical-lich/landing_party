@@ -186,6 +186,7 @@ func (d *DashboardState) Update() state.StateInterface {
 	tutorialFrameDash(d)
 	if d.wm != nil {
 		d.wm.TickBackground(nil)
+		d.wm.fastForwardFrame(nil) // a fast-forwarded journey's extra ticks
 		if e := d.wm.takeEnd(); e != nil {
 			d.next = e
 			d.done = true
@@ -255,12 +256,18 @@ func (d *DashboardState) Draw(screen *ebiten.Image) {
 	d.saveBtn.Draw(screen)
 
 	site := "in transit"
-	if loc := d.campaign.CurrentLocation(); loc != nil && d.wm.Current() != nil {
+	if d.campaign.InTransit() {
+		site = d.wm.transitLine()
+	} else if loc := d.campaign.CurrentLocation(); loc != nil && d.wm.Current() != nil {
 		site = "in orbit: " + loc.Name
 	} else if d.campaign.IsAdrift() {
 		site = "ADRIFT: " + loc.Name + " — choose a destination"
 	}
 	info := fmt.Sprintf("Fuel: %d      Star Date: %d      %s", d.fuelAvailable(), d.campaign.Day(), site)
+	if d.wm.hasShieldRun() {
+		// The transit shield beside fuel (FTL plan, stage 4).
+		info = fmt.Sprintf("Fuel: %d      Shield: %d (%s)      Star Date: %d      %s", d.fuelAvailable(), d.wm.ShieldCondition(), d.wm.ShieldBand(), d.campaign.Day(), site) // DRAFT
+	}
 	if observerRun() {
 		info = fmt.Sprintf("OBSERVER      Star Date: %d      %s", d.campaign.Day(), expeditionLine(d.campaign))
 	} else if spreadRun() {

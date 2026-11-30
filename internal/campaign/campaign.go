@@ -23,8 +23,11 @@ import (
 // colonist lives (stages 0 and 1: no bio-printer, the ship's stasis pods, a
 // person's life, job and mood, the job caps); an older save is refused.
 // Version 8 is the gate network (Galaxy.Gates replaces the single gate's
-// fields); an older save is refused.
-const CampaignVersion = 8
+// fields); an older save is refused. Version 9 is FTL travel
+// (ftl_travel_plan.md, stages 1 and 2: reusable pods that hold the whole
+// person, a ship in transit, the hull's open first pod room); an older save
+// is refused.
+const CampaignVersion = 9
 
 type Campaign struct {
 	// Version is the save-schema version (see CampaignVersion).
@@ -41,6 +44,9 @@ type Campaign struct {
 	Landfall int        `json:"landfall"`
 	StartID  string     `json:"start_id,omitempty"`
 	Ship     *ShipState `json:"ship"`
+	// Transit is the ship between two locations, nil while it is at one
+	// (transit.go, ftl_travel_plan.md).
+	Transit *Transit `json:"transit,omitempty"`
 	// StarDate is the single campaign clock, in days since the campaign began.
 	// It counts world ticks (TickStarDate, TicksPerDay a day) wherever the
 	// player is, stops when the world clock stops, and jumps forward by each

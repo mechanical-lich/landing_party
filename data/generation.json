@@ -71,6 +71,53 @@
 
   "jump_fuel_per_day": 3,
 
+  "travel": {
+    "_note": "FTL travel plan (docs/brainstorm/ftl_travel_plan.md, campaign transit.go). Regular speed costs regular_fuel_mult of the FTL fuel (rounded up) and regular_days_mult times its days. An FTL hop's length is its days times 1 plus or minus ftl_spread, and one in ftl_long_one_in runs long by ftl_long_min to ftl_long_max more. A journey with nobody to play with (nobody awake aboard, no staffed colony) fast forwards by itself at up to auto_ticks_per_frame; the player's fast forward runs up to ff_ticks_per_frame. Both stop at frame_budget_ms of a frame.",
+    "regular_fuel_mult": 0.5,
+    "regular_days_mult": 4,
+    "ftl_spread": 0.1,
+    "ftl_long_one_in": 8,
+    "ftl_long_min": 0.25,
+    "ftl_long_max": 0.5,
+    "ff_ticks_per_frame": 40,
+    "auto_ticks_per_frame": 3000,
+    "frame_budget_ms": 14,
+    "_exposure": "Stage 3: an awake FTL hop has a moment every exposure_every ticks (half a day); at each, everyone awake aboard rolls exposure_chance and on a hit draws an outcome by weight: shaken (a mood for days), marked (a lasting trait).",
+    "exposure_every": 375,
+    "exposure_chance": 0.18,
+    "_shield": "Stage 4: the transit shield aboard (condition 0 to 100: its health). An FTL hop wears it by wear_per_fuel of its fuel. Above sound_above it is sound; below failing_below it is failing. Exposure is multiplied by 1 when sound, up to worn_exposure_max as it wears to failing, failing_exposure when failing or gone. A failing shield opens each occupied pod with failing_pod_chance in a hop; a sound shield with everyone asleep opens one pod one hop in asleep_pod_one_in (decision 8). repair_amount is what one Repair Shield craft restores.",
+    "shield": {
+      "wear_per_fuel": 0.5,
+      "sound_above": 60,
+      "failing_below": 25,
+      "worn_exposure_max": 2.0,
+      "failing_exposure": 3.0,
+      "failing_pod_chance": 0.06,
+      "asleep_pod_one_in": 60,
+      "repair_amount": 25
+    },
+    "outcomes": [
+      { "id": "shaken", "weight": 84 },
+      { "id": "marked", "weight": 14 },
+      { "id": "changed", "weight": 2 }
+    ],
+    "_stage5": "A robot awake rolls the same chance on robot_outcomes: corrupt (works at half speed, its look darkened), turned (stops answering orders). At each moment the ship rolls ship_chance_per_awake for everyone awake aboard, times the shield's exposure; a hit draws from ship_outcomes: haunt (something stays aboard: a found thing nobody works within shun_reach of, and a mood on everyone aboard each day until it is destroyed) or incursion (things aboard, hostile), which counts only on a hop of long_hop_days or more behind a shield that is not sound (else it is a haunt).",
+    "robot_outcomes": [
+      { "id": "corrupt", "weight": 80 },
+      { "id": "turned", "weight": 20 }
+    ],
+    "ship_chance_per_awake": 0.002,
+    "ship_outcomes": [
+      { "id": "haunt", "weight": 75 },
+      { "id": "incursion", "weight": 25 }
+    ],
+    "long_hop_days": 6,
+    "shun_reach": 3,
+    "_stage6": "A rival ship's straight flight (through no gate) goes wrong with rival_wrong_per_day for each day of it: the ship is lost with its crew and lies at its destination as a derelict; rival_cryo_percent of them still have sleepers in the cryo bay.",
+    "rival_wrong_per_day": 0.004,
+    "rival_cryo_percent": 40
+  },
+
   "safe_start_radius": 8,
 
   "factions_default": 1,

@@ -222,6 +222,7 @@ func TestIncidentStopsTheClock(t *testing.T) {
 }
 
 func TestIncidentTravelGoesThereAndPaysFuel(t *testing.T) {
+	instantTravel(t) // the jump itself, not the journey (FTL plan, stage 2)
 	wm, live := bgAway(t, "a")
 	a := wm.loaded["a"]
 	wm.Campaign.Locations["a"].X = 50

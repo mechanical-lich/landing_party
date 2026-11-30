@@ -210,3 +210,33 @@ func TestDayClock(t *testing.T) {
 		t.Errorf("%d sleeping hours", sleeping)
 	}
 }
+
+// A mark (an awake hop's lasting trait) is never rolled at birth and never
+// inherited (ftl_travel_plan.md, stage 3).
+func TestMarksNotRolledNorInherited(t *testing.T) {
+	d := Get()
+	if len(d.Marks()) == 0 {
+		t.Fatal("no marks in the data")
+	}
+	rng := rand.New(rand.NewSource(3))
+	for i := 0; i < 500; i++ {
+		p := Roll(rng, "")
+		for _, id := range p.Life.Traits {
+			if d.Trait(id).Group == GroupMarked {
+				t.Fatalf("born with the mark %s", id)
+			}
+		}
+	}
+	var a, b components.LifeComponent
+	for _, m := range d.Marks() {
+		a.Traits = append(a.Traits, m.ID)
+		b.Traits = append(b.Traits, m.ID)
+	}
+	for n := uint32(0); n < 50; n++ {
+		for _, id := range Inherit(&a, &b, n) {
+			if d.Trait(id).Group == GroupMarked {
+				t.Fatalf("inherited the mark %s", id)
+			}
+		}
+	}
+}

@@ -219,12 +219,23 @@ const (
 	// MoveAction walks a worker to the task's tile (the default handler):
 	// a director's post, patrol waypoint or the walk to the hive's spire.
 	MoveAction task.TaskAction = "move"
+	// StasisAction walks a person to a stasis pod aboard the ship and puts
+	// them in it (ftl_travel_plan.md, stage 1). Assigned directly, never
+	// queued; its Data is a StasisRequest.
+	StasisAction task.TaskAction = "stasis"
 	// MoveHereAction is the player's ground click (no action: the worker
 	// walks there and does what the tile offers). A worker with an explicit
 	// task list (a type's, the player's filters) still takes it
 	// (workerai's task pick).
 	MoveHereAction task.TaskAction = ""
 )
+
+// StasisRequest is a StasisAction's Data: the pod's tile, and the open
+// tile beside it the walker heads for (a pod is solid: no path ends on it).
+type StasisRequest struct {
+	X, Y, Z int
+	AX, AY  int
+}
 
 // HoldHere as a move task's Data: the worker stays on arrival until the task
 // is completed by whoever gave it.
@@ -234,7 +245,7 @@ const HoldHere = "hold"
 // with the given action when a colonist becomes too exhausted.
 func IsInterruptibleAction(action task.TaskAction) bool {
 	switch action {
-	case AttackAction, SleepAction, PassoutAction, EquipAction, UnequipAction:
+	case AttackAction, SleepAction, PassoutAction, EquipAction, UnequipAction, StasisAction:
 		return false
 	}
 	return true

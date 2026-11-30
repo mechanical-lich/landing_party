@@ -74,7 +74,7 @@ func BuildShipLevel(storageOwner string) *world.Level {
 		for lx := 0; lx < gridW(); lx++ {
 			x, y := gx+lx, gy+ly
 			level.SetFloor(x, y, HullDeck, "hull_floor", world.RandomTileVariant("hull_floor"))
-			if isWallCell(lx, ly) {
+			if isWallCell(lx, ly) && !isOpenDoor(lx, ly) {
 				level.SetMiddle(x, y, HullDeck, "hull_wall", world.RandomTileVariant("hull_wall"))
 			}
 		}
@@ -87,6 +87,16 @@ func BuildShipLevel(storageOwner string) *world.Level {
 	ix, iy := roomInterior(rx, ry)
 	placeShipHold(level, ix+1, iy+1, HullDeck, storageOwner)
 	return level
+}
+
+// isOpenDoor reports whether grid-local (lx, ly) is the one doorway the
+// hull starts with open: from the start room up into the room above it,
+// where the crew's own pods stand (ftl_travel_plan.md, stage 1: a person
+// walks back to a pod, so the first pods must be reachable without
+// digging).
+func isOpenDoor(lx, ly int) bool {
+	rx, ry := startRoom()
+	return ry > 0 && ly == ry*(roomH+1) && lx == rx*(roomW+1)+1+roomW/2
 }
 
 // isWallCell reports whether grid-local (lx, ly) falls on a separating wall line.
@@ -105,7 +115,7 @@ func damageWalls(level *world.Level) {
 			if !wallCol && !wallRow {
 				continue // room interior, not a wall
 			}
-			if rand.Intn(wallDamageOneIn) != 0 {
+			if rand.Intn(wallDamageOneIn) != 0 || isOpenDoor(lx, ly) {
 				continue
 			}
 			x, y := gx+lx, gy+ly
@@ -144,6 +154,9 @@ func placeDoorways(level *world.Level) {
 		for ry := 0; ry < roomsY-1; ry++ {
 			ly := (ry + 1) * (roomH + 1)
 			lx := rx*(roomW+1) + 1 + roomW/2
+			if isOpenDoor(lx, ly) {
+				continue
+			}
 			rubble(lx, ly)
 		}
 	}
@@ -193,10 +206,12 @@ func BuildSaucerLevel(storageOwner string, s Saucer) *world.Level {
 	return level
 }
 
-// podRooms is the order the stasis pods fill the hull's rooms: the top row
-// left to right, then the bottom row's sides (the start room, bottom
-// middle, holds the crew and the hold).
-var podRooms = [][2]int{{0, 0}, {1, 0}, {2, 0}, {0, 1}, {2, 1}}
+// podRooms is the order the stasis pods fill the hull's rooms: the room
+// above the start room first (its doorway is open: the crew's own pods,
+// reachable without digging), then the rest of the top row, then the
+// bottom row's sides (the start room, bottom middle, holds the bunks and
+// the hold).
+var podRooms = [][2]int{{1, 0}, {0, 0}, {2, 0}, {0, 1}, {2, 1}}
 
 // podsPerRoom is a room's pods: two rows of four (interior rows 1 and
 // roomH-2, columns 1 to 4), so an aisle runs round every pod.
@@ -244,4 +259,14 @@ func BunkSpots() [][3]int {
 		out = append(out, [3]int{ix + dx, iy + 4, HullDeck})
 	}
 	return out
+}
+
+// ShieldSpot is where the starting hull's transit shield stands
+// (ftl_travel_plan.md, stage 4): in the crew's pod room above the start
+// room, at the end of the aisle between its two rows of pods (interior
+// column 5, row 2), clear of every pod's open side.
+func ShieldSpot() [3]int {
+	r := podRooms[0]
+	ix, iy := roomInterior(r[0], r[1])
+	return [3]int{ix + roomW - 1, iy + 2, HullDeck}
 }

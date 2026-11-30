@@ -12,6 +12,7 @@ import (
 	"fmt"
 	"slices"
 	"sort"
+	"math/rand"
 	"strconv"
 	"strings"
 
@@ -36,7 +37,14 @@ import (
 	"github.com/mechanical-lich/mlge/vmtest/guest/minuitarget"
 )
 
-func init() { vmHook = func(g *Game) guest.Hook { return &lpHook{g: g} } }
+func init() {
+	vmHook = func(g *Game) guest.Hook {
+		// The scripts written before played journeys travel at once;
+		// `debug journeys played` turns journeys on (journey.go).
+		instantJourneys = true
+		return &lpHook{g: g}
+	}
+}
 
 // lpHook is Landing Party's guest.Hook.
 type lpHook struct{ g *Game }
@@ -118,6 +126,11 @@ func vmState(cur state.StateInterface) map[string]any {
 					"travel_days": s.campaign.TravelDays(loc.ID)}
 			}
 			out["travel_button"] = p.travelBtn.Text
+			if p.travelOpen {
+				modals = append(modals, "travel")
+				out["travel_modal"] = map[string]any{"to": p.travelTo, "ftl": p.tmFTL.Text, "regular": p.tmRegular.Text,
+					"awake": p.tmAwake.Text, "ftl_button": p.tmFTLBtn.Text, "armed": p.ftlArmed}
+			}
 		}
 		out["paused"] = s.wm.ClockStopped()
 	case *MainState:
@@ -226,7 +239,7 @@ func vmState(cur state.StateInterface) map[string]any {
 				bp = ei.target.Blueprint
 			}
 			out["entity_inspector"] = map[string]any{"title": ei.Title, "blueprint": bp,
-				"lines": vmList(ei.Lines), "text": strings.Join(ei.Lines, "\n"), "wake": ei.Wake}
+				"lines": vmList(ei.Lines), "text": strings.Join(ei.Lines, "\n"), "wake": ei.Wake, "pick": ei.Pick}
 		}
 		if s.guiManager != nil {
 			for _, m := range []string{"mainMenu", "saveModal", "loadModal", "craftingModal", "researchModal", "colonistModal", "structurePanel"} {
@@ -275,6 +288,16 @@ func vmWorldState(out map[string]any, wm *WorldManager) {
 		"fleets": len(c.Fleets), "known_fleets": len(c.KnownFleets()),
 		"ships": vmShips(c), "diplomacy": vmDiplomacy(c), "ship_fleets": vmFleets(c),
 		"encounter": vmEncounter(c),
+	}
+	// A journey under way (FTL plan, stage 2).
+	out["transit"] = nil
+	if t := c.Transit; t != nil {
+		out["transit"] = map[string]any{"from": t.From, "to": t.To, "mode": t.Mode, "ticks": t.Ticks, "done": t.Done,
+			"days_left": t.DaysLeft(), "fast_forward": wm.FastForwarding(), "auto": wm.AutoForward()}
+	}
+	out["awake"] = vmList(wm.awakeAboard())
+	if wm.hasShieldRun() {
+		out["shield"] = map[string]any{"condition": wm.ShieldCondition(), "band": wm.ShieldBand()}
 	}
 	if loc != nil {
 		camp["location_name"] = loc.Name
@@ -424,6 +447,15 @@ func vmWorldState(out map[string]any, wm *WorldManager) {
 	}
 	out["crew"] = crew
 	out["sleepers"] = wm.SleepersLeft()
+	out["pods"] = len(wm.shipPods())
+	out["free_pods"] = wm.FreePods()
+	going := []any{}
+	for _, e := range wm.ShipColonists() {
+		if wm.goingToPod(e) {
+			going = append(going, colonistName(e))
+		}
+	}
+	out["to_pods"] = going
 	young := []any{}
 	for _, ms := range []*MainState{wm.shipLevel, wm.Current()} {
 		if ms == nil || ms.level == nil || lives.Now == nil {
@@ -622,6 +654,10 @@ func vmTarget(cur state.StateInterface, name string) (guest.Rect, bool) {
 				return minuitarget.Element(s.inspector.modal.FindChildByID("ei_close"))
 			case rest == "wake" && s.inspector.Wake:
 				return minuitarget.Element(s.inspector.modal.FindChildByID("ei_wake"))
+			case rest == "sleep" && s.inspector.Pick != "":
+				return minuitarget.Element(s.inspector.modal.FindChildByID("ei_sleep"))
+			case rest == "pick" && s.inspector.Pick != "":
+				return minuitarget.Element(s.inspector.modal.FindChildByID("ei_pick"))
 			}
 			return guest.Rect{}, false
 		})
@@ -648,6 +684,9 @@ func vmTarget(cur state.StateInterface, name string) (guest.Rect, bool) {
 		r.Handle("btn", func(rest string) (guest.Rect, bool) {
 			if rest == "dashboard" && s.dashboardBtn != nil {
 				return minuitarget.Element(s.dashboardBtn)
+			}
+			if rest == "ff" && s.ffShown() {
+				return minuitarget.Element(s.ffBtn)
 			}
 			return guest.Rect{}, false
 		})
@@ -1036,7 +1075,7 @@ func vmCandidates(cur state.StateInterface) []string {
 		"inspector:beam", "inspector:list", "inspector:amount", "inspector:all", "inspector:close",
 		"menu:save", "menu:load", "menu:newgame", "menu:quit",
 		"modal:colonistModal:close", "modal:craftingModal:close", "modal:researchModal:close",
-		"inspect:close", "inspect:wake", "unittab:who", "unittab:work", "unittab:status", "unittab:gear", "focused",
+		"inspect:close", "inspect:wake", "inspect:sleep", "inspect:pick", "dash:podsBtn", "dash:tmFTL", "dash:tmRegular", "dash:tmCancel", "btn:ff", "unittab:who", "unittab:work", "unittab:status", "unittab:gear", "focused",
 		"tutorial:skip", "tutorial:manual", "tutorial:close", "tutorial:collapse",
 		"popup:pause", "popup:travel", "popup:ignore", "popup:evade", "popup:board", "popup:parley",
 		"hud:cat_orders", "hud:cat_walls", "hud:cat_floors", "hud:cat_stairs", "hud:cat_structures", "hud:cat_doors",
@@ -1176,6 +1215,145 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 			}
 		}
 		return fmt.Sprintf("woke %d", woke), nil
+	case "journeys":
+		// "journeys played" makes the Star Map's Travel a played journey
+		// (modes, transit); "journeys instant" the old instant jump, the
+		// guest's default (FTL plan, stage 2).
+		switch strings.TrimSpace(rest) {
+		case "played":
+			instantJourneys = false
+		case "instant":
+			instantJourneys = true
+		default:
+			return "", fmt.Errorf("usage: journeys played|instant")
+		}
+		return "journeys " + rest, nil
+	case "arrive":
+		// "arrive" ends the journey under way now (the ship arrives).
+		wm := vmWorld(cur)
+		if wm == nil || !wm.InTransit() {
+			return "", fmt.Errorf("not in transit")
+		}
+		t := wm.Campaign.Transit
+		for wm.InTransit() {
+			wm.Campaign.TickStarDate()
+			wm.stepTransit()
+		}
+		return "arrived at " + t.To, nil
+	case "outcome":
+		// "outcome haunt|incursion" plays the ship's outcome now; "outcome
+		// corrupt|turned <name>" a robot's (FTL plan, stage 5).
+		wm := vmWorld(cur)
+		f := strings.Fields(rest)
+		if wm == nil || len(f) == 0 {
+			return "", fmt.Errorf("usage: outcome haunt|incursion|corrupt <name>|turned <name>")
+		}
+		rng := rand.New(rand.NewSource(int64(len(rest))))
+		switch f[0] {
+		case outcomeHaunt:
+			wm.haunt(rng)
+		case outcomeIncursion:
+			wm.incursion(rng)
+		case outcomeCorrupt, outcomeTurned:
+			name := strings.Join(f[1:], " ")
+			for _, e := range wm.robotsAboard() {
+				if colonistName(e) == name {
+					wm.robotOutcome(e, f[0])
+					return f[0] + " " + name, nil
+				}
+			}
+			return "", fmt.Errorf("no robot aboard named %q", name)
+		default:
+			return "", fmt.Errorf("unknown outcome %q", f[0])
+		}
+		return f[0], nil
+	case "shield":
+		// "shield <0-100>" puts the ship's transit shield at that condition
+		// (FTL plan, stage 4).
+		wm := vmWorld(cur)
+		n, err := strconv.Atoi(strings.TrimSpace(rest))
+		if wm == nil || err != nil || n < 0 || n > 100 {
+			return "", fmt.Errorf("usage: shield <0-100>")
+		}
+		e := wm.shipShield()
+		if e == nil {
+			return "", fmt.Errorf("no shield aboard")
+		}
+		hc := e.GetComponent(rlcomponents.Health).(*rlcomponents.HealthComponent)
+		hc.Health = n * hc.MaxHealth / 100
+		setShieldSprite(e)
+		return fmt.Sprintf("shield %d (%s)", wm.ShieldCondition(), wm.ShieldBand()), nil
+	case "expose":
+		// "expose <name> shaken|marked|<mark id>" gives a person aboard an
+		// exposure outcome now (FTL plan, stage 3).
+		wm := vmWorld(cur)
+		f := strings.Fields(rest)
+		if wm == nil || len(f) < 2 {
+			return "", fmt.Errorf("usage: expose <name> shaken|marked|<mark id>")
+		}
+		name, what := strings.Join(f[:len(f)-1], " "), f[len(f)-1]
+		for _, e := range wm.shipPeople() {
+			if colonistName(e) != name {
+				continue
+			}
+			if lives.Get().Trait(what) != nil {
+				if !lives.Mark(e, what) {
+					return "", fmt.Errorf("%s already has %s", name, what)
+				}
+				return name + " marked " + what, nil
+			}
+			wm.exposeOutcome(e, what, rand.New(rand.NewSource(1)))
+			return name + " " + what, nil
+		}
+		return "", fmt.Errorf("nobody aboard named %q", name)
+	case "stasis":
+		// "stasis <name|all>" sends a person aboard (or everyone: All to
+		// pods) to a free pod, walking; "stasis now <name|all>" puts them
+		// in at once (FTL plan, stage 1).
+		wm := vmWorld(cur)
+		if wm == nil || rest == "" {
+			return "", fmt.Errorf("usage: stasis [now] <name|all>")
+		}
+		now := false
+		if r, ok := strings.CutPrefix(rest, "now "); ok {
+			now, rest = true, r
+		}
+		var who []*ecs.Entity
+		for _, e := range wm.ShipColonists() {
+			if wm.canSleep(e) && (rest == "all" || colonistName(e) == rest) {
+				who = append(who, e)
+			}
+		}
+		if wm.shipLevel != nil && rest == "all" {
+			for _, e := range wm.shipLevel.level.Entities {
+				if wm.canSleep(e) && !e.HasComponent(components.Worker) {
+					who = append(who, e)
+				}
+			}
+		}
+		if len(who) == 0 {
+			return "", fmt.Errorf("nobody aboard named %q", rest)
+		}
+		n := 0
+		for _, e := range who {
+			var err error
+			if now {
+				if pod := wm.podFor(e); pod == nil {
+					err = fmt.Errorf("no pod for %s", colonistName(e))
+				} else {
+					err = wm.PutInPod(e, pod)
+				}
+			} else {
+				err = wm.SendToStasis(e)
+			}
+			if err != nil && rest != "all" {
+				return "", err
+			}
+			if err == nil {
+				n++
+			}
+		}
+		return fmt.Sprintf("stasis %d", n), nil
 	case "hour":
 		// "hour <h>" moves the campaign clock on to hour h of the day (the
 		// next day if h is past): a person's day without waiting for it.
@@ -2256,6 +2434,10 @@ func vmFind(level *world.Level, spec string) *ecs.Entity {
 			return components.LifeOf(e) != nil
 		case spec == "grave":
 			return components.GraveOf(e) != nil
+		case spec == "found": // a thing an FTL hop left aboard (stage 5)
+			return e.HasComponent(components.FoundThing)
+		case spec == "transit": // a hostile that came through a hop (stage 5)
+			return strings.HasPrefix(e.Blueprint, "transit_")
 		case strings.HasPrefix(spec, "name:"): // a person or creature by its own name
 			return e.HasComponent(rlcomponents.Description) &&
 				e.GetComponent(rlcomponents.Description).(*rlcomponents.DescriptionComponent).Name == strings.TrimPrefix(spec, "name:")

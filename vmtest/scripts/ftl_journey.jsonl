@@ -1,0 +1,81 @@
+{"name":"ftl_journey","seed":777,"config":{"rivalsByCount":true}}
+# FTL travel plan, stage 2 (docs/developer/campaign.md, "Journeys"): Travel
+# Here offers FTL and regular speed with their fuel and days. With three
+# awake the FTL button warns and asks once more; the hop is played, in
+# transit: the Star Map shows the ship between its ends and the button
+# becomes Fast forward; aboard, the HUD shows the journey and a Fast forward
+# button. Then a regular-speed journey, fast forwarded from the Star Map;
+# then an asleep hop that runs by itself.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"VM Journey"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"777"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"debug","cmd":"wake 3"}
+{"op":"debug","cmd":"journeys played"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"row:locList:start"}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"modal","contains":"travel"}
+{"op":"assert","path":"travel_modal.awake","contains":"Awake through the hop"}
+{"op":"screenshot","name":"travel_modal"}
+{"op":"click","target":"dash:tmFTL"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"travel_modal.armed","eq":true}
+{"op":"screenshot","name":"ftl_warning"}
+{"op":"click","target":"dash:tmFTL"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"transit.mode","eq":"ftl"}
+{"op":"assert","path":"transit.auto","eq":false}
+{"op":"assert","path":"travel_button","eq":"Fast forward"}
+{"op":"wait","ticks":60}
+{"op":"screenshot","name":"in_transit_starmap"}
+# Aboard while under way: the journey on the HUD, Fast forward beside
+# Dashboard.
+{"op":"click","target":"dash:returnShipBtn"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":60}
+{"op":"wait","ticks":5}
+{"op":"screenshot","name":"in_transit_aboard"}
+{"op":"click","target":"btn:ff"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"transit.fast_forward","eq":true}
+{"op":"wait_until","path":"transit","eq":null,"max_ticks":600}
+{"op":"assert","path":"campaign.in_orbit","eq":true}
+{"op":"screenshot","name":"arrived_aboard"}
+# Regular speed to the nearest unidentified system, fast forwarded from the
+# Star Map.
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"row:locList:unidentified:0"}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"wait","ticks":2}
+{"op":"click","target":"dash:tmRegular"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"transit.mode","eq":"regular"}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"transit.fast_forward","eq":true}
+{"op":"assert","path":"travel_button","eq":"Play on"}
+{"op":"screenshot","name":"regular_fast_forward"}
+{"op":"wait_until","path":"transit","eq":null,"max_ticks":2000}
+{"op":"assert","path":"campaign.in_orbit","eq":true}
+# Everyone to the pods, then an FTL hop asleep: it runs by itself.
+{"op":"debug","cmd":"stasis now all"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"sleepers","eq":30}
+{"op":"click","target":"row:locList:start"}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"travel_modal.awake","contains":"asleep"}
+{"op":"screenshot","name":"travel_modal_asleep"}
+{"op":"click","target":"dash:tmFTL"}
+{"op":"wait","ticks":1}
+{"op":"wait_until","path":"transit","eq":null,"max_ticks":120}
+{"op":"assert","path":"campaign.in_orbit","eq":true}
+{"op":"screenshot","name":"asleep_hop_done"}

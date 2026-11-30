@@ -1,0 +1,33 @@
+{"name":"ftl_strange","seed":777,"config":{"rivalsByCount":true}}
+# FTL travel plan, stage 5 (docs/developer/campaign.md, "The rare
+# outcomes"): what an awake hop can leave. A found thing aboard (inspected;
+# nobody works near it; everyone uneasy until it is destroyed), a person
+# changed (nothing shows), then something comes through: hostiles aboard.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"VM Strange"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"777"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"debug","cmd":"wake 3"}
+{"op":"wait","ticks":20}
+{"op":"debug","cmd":"outcome haunt"}
+{"op":"key","key":"Space"}
+{"op":"debug","cmd":"focus found"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"found_thing"}
+# A click on it orders it destroyed (a Mine/Chop order: found and removed).
+{"op":"click","target":"focused"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"found_ordered"}
+{"op":"debug","cmd":"expose Asha changed"}
+{"op":"debug","cmd":"outcome incursion"}
+{"op":"debug","cmd":"focus transit"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"came_through"}
+{"op":"key","key":"Space"}
+{"op":"wait","ticks":120}
+{"op":"screenshot","name":"fight_aboard"}

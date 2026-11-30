@@ -59,6 +59,10 @@ type GenConfig struct {
 	// takes: ceil(fuel / JumpFuelPerDay).
 	JumpFuelPerDay int `json:"jump_fuel_per_day"`
 
+	// Travel is the two travel modes' tuning (transit.go,
+	// ftl_travel_plan.md).
+	Travel TravelConfig `json:"travel"`
+
 	// SafeStartRadius is how far from the Wreck Site a site counts as a first
 	// jump, whose history only ends in a safe chapter (see
 	// history.BindSiteSafe). 0 means start_radius: the start system only.
@@ -140,6 +144,7 @@ func defaultGenConfig() GenConfig {
 		SightBonus:      []float64{10, 20, 30},
 		ScanFuelCosts:   []int{40, 25, 15},
 		JumpFuelPerDay:  3,
+		Travel:          defaultTravelConfig(),
 		FactionsDefault: 1,
 		FactionsMax:     3,
 	}

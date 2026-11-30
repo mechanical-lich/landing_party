@@ -177,6 +177,11 @@ the pods behind the rubble show. After play: everyone starts asleep (30
 pods, the first six the ship's crew) and the start room has seven bunks
 (`ship.BunkSpots`). The saucer has neither. See [lives.md](lives.md).
 
+Since the FTL plan's stage 1 the pods are reusable and buildable, and the
+doorway from the start room up to the room above it starts open, with the
+first pods in that room, so a person can walk back to one without digging
+(lives.md, "Reusable pods").
+
 ## Future
 
 - **Scenario `ship_effects`** — opt-in block letting a location's scenario drive

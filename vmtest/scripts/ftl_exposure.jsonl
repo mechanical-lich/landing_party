@@ -1,0 +1,42 @@
+{"name":"ftl_exposure","seed":777,"config":{"rivalsByCount":true}}
+# FTL travel plan, stage 3 (docs/developer/lives.md, "Exposure"): an FTL hop
+# made awake exposes everyone aboard; at moments along the way some are
+# shaken (a mood) or marked (a lasting trait), in the message log. Then a
+# mark shown on the Life page: Asha can't bear the pods, and her Work tab's
+# Return to stasis says she will not go.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"VM Exposure"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"777"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"debug","cmd":"wake 3"}
+{"op":"debug","cmd":"journeys played"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"row:locList:start"}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"click","target":"dash:tmFTL"}
+{"op":"click","target":"dash:tmFTL"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"transit.mode","eq":"ftl"}
+{"op":"click","target":"dash:returnShipBtn"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":60}
+{"op":"click","target":"btn:ff"}
+{"op":"wait_until","path":"transit","eq":null,"max_ticks":600}
+{"op":"key","key":"Space"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"after_awake_hop"}
+{"op":"debug","cmd":"expose Asha pod_dread"}
+{"op":"debug","cmd":"expose Dax shaken"}
+{"op":"assert","path":"crew.0.traits","contains":"pod_dread"}
+{"op":"debug","cmd":"focus name:Asha"}
+{"op":"click","target":"focused"}
+{"op":"assert","path":"modal","contains":"colonistModal"}
+{"op":"screenshot","name":"marked_life"}
+{"op":"click","target":"unittab:work"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"marked_no_pods"}

@@ -168,6 +168,7 @@ func TestMothershipBuildsShips(t *testing.T) {
 // the victor, no tier rises again and no ship is built, and a ship bound
 // home scatters to the nearest free site and lands there.
 func TestDestroyingTheMothershipFreezesTiersAndScatters(t *testing.T) {
+	noRivalHops(t) // the pace and the ships, not a hop gone wrong (FTL plan, stage 6)
 	c, d, f, ms := greyTestCampaign(t)
 	ms.Presence.Stockpile = map[string]int{"metal_ore": 500, "crystal": 500}
 	f.Presence.Stockpile = map[string]int{"metal_ore": d.Ships.HoldTarget}

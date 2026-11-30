@@ -268,6 +268,8 @@ func HandleTaskState(level *world.Level, entity *ecs.Entity) {
 		handleSleepTask(level, entity, wc, aiMemory)
 	case task_requests.PassoutAction:
 		handlePassoutTask(level, entity, wc, aiMemory)
+	case task_requests.StasisAction:
+		handleStasisTask(level, entity, wc, aiMemory)
 	default:
 		handleMoveTask(level, entity, wc, aiMemory)
 	}

@@ -56,6 +56,30 @@
         "Inanimate": {},
         "Solid": {}
     },
+    "transit_shield": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "colony_structures",
+            "SpriteX": 160,
+            "SpriteY": 192
+        },
+        "CraftingStation": {
+            "StationID": "transit_shield"
+        },
+        "Description": {
+            "Name": "Transit Shield",
+            "Faction": "",
+            "LongDescription": "DRAFT. Keeps the ship whole through an FTL hop. Every hop wears it; a Crafter repairs it with metal and crystal."
+        },
+        "Health": {
+            "MaxHealth": 100,
+            "Health": 100
+        },
+        "Inanimate": {},
+        "Solid": {}
+    },
     "autonz_fabricator": {
         "Appearance": {
             "R": 255,

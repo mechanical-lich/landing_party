@@ -122,6 +122,10 @@ func (c *Campaign) stepShip(rng *rand.Rand, fd *FactionData, f *Fleet, day histo
 		if isLoaded(f.ToID) {
 			return true // the world manager lands it live
 		}
+		if c.hopGoesWrong(f) {
+			c.loseShip(d, f) // FTL plan, stage 6: it came back wrong
+			return false
+		}
 		c.LandShip(f, day)
 		return true
 	}

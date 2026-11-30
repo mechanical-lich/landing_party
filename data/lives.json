@@ -297,6 +297,38 @@
         "target": "base",
         "add": -5
       }
+    },
+    {
+      "id": "hears_things",
+      "name": "Hears things",
+      "description": "Since the hop, hears what nobody else does.",
+      "group": "marked",
+      "effect": {
+        "kind": "mood",
+        "target": "base",
+        "add": -6
+      }
+    },
+    {
+      "id": "fears_the_dark",
+      "name": "Won't sleep in the dark",
+      "description": "Since the hop, sleeps badly and never long.",
+      "group": "marked",
+      "effect": {
+        "kind": "need",
+        "target": "max_exhaustion",
+        "mult": 0.8
+      }
+    },
+    {
+      "id": "pod_dread",
+      "name": "Can't bear the pods",
+      "description": "Since the hop, will not go into a stasis pod again.",
+      "group": "marked",
+      "effect": {
+        "kind": "behaviour",
+        "target": "no_pods"
+      }
     }
   ],
   "_past": "Shared line templates: each person rolls one or two after their origin's line.",
@@ -406,6 +438,7 @@
       ],
       "no_food": true,
       "workplaces": [
+        "transit_shield",
         "basic_workbench",
         "gun_bench",
         "basic_armor_bench",
@@ -562,6 +595,21 @@
         "label": "Saw someone die",
         "value": -15,
         "ticks": 2250
+      },
+      "ftl_awake": {
+        "label": "Awake through the hop",
+        "value": -8,
+        "ticks": 2250
+      },
+      "ship_wrong": {
+        "label": "Something is wrong aboard",
+        "value": -6,
+        "ticks": 900
+      },
+      "ftl_shaken": {
+        "label": "Slept badly since the hop",
+        "value": -12,
+        "ticks": 3750
       },
       "hungry": {
         "label": "Hungry",

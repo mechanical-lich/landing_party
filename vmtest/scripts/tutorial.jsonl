@@ -1,5 +1,5 @@
 {"name":"tutorial","seed":11,"config":{"rivalsByCount":true}}
-# The guided first landing, all 30 steps, with real input in the order of
+# The guided first landing, all 31 steps, with real input in the order of
 # TestTutorialWalkthrough. A frame per step; tutorial.step checked at each.
 {"op":"wait","ticks":10}
 {"op":"click","target":"title:new"}
@@ -13,7 +13,7 @@
 {"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
 {"op":"wait","ticks":5}
 {"op":"assert","path":"tutorial.step","eq":"sleepers"}
-{"op":"assert","path":"tutorial.count","eq":29}
+{"op":"assert","path":"tutorial.count","eq":31}
 {"op":"assert","path":"crew","eq":[]}
 {"op":"assert","path":"sleepers","eq":30}
 {"op":"screenshot","name":"s01_sleepers"}
@@ -266,14 +266,36 @@
 {"op":"click","target":"dash:beamUpBtn"}
 {"op":"click","target":"row:planList:0"}
 {"op":"click","target":"dash:beamUpBtn"}
+# all_to_pods: everyone back to a pod before the hop (FTL plan, design 7).
+{"op":"wait_until","path":"tutorial.step","eq":"all_to_pods","max_ticks":120}
+{"op":"assert","path":"crew_at.ship","eq":3}
+{"op":"screenshot","name":"s20b_all_to_pods"}
+{"op":"click","target":"dash:podsBtn"}
+{"op":"wait_until","path":"sleepers","eq":30,"max_ticks":3000}
 # 21 next_jump: the landfall system (sys_1) is preselected; 13 fuel.
 {"op":"wait_until","path":"tutorial.step","eq":"next_jump","max_ticks":120}
 {"op":"assert","path":"crew_on_site","eq":0}
-{"op":"assert","path":"crew_at.ship","eq":3}
 {"op":"assert","path":"selected_location.id","eq":"sys_1"}
 {"op":"assert","path":"selected_location.fuel_cost","eq":13}
 {"op":"screenshot","name":"s21_next_jump"}
 {"op":"click","target":"dash:travelBtn"}
+# wake_again: aboard, the three are woken again.
+{"op":"wait_until","path":"tutorial.step","eq":"wake_again","max_ticks":120}
+{"op":"click","target":"dash:returnShipBtn"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":60}
+{"op":"screenshot","name":"s21b_wake_again"}
+{"op":"click","target":"ship:pod"}
+{"op":"click","target":"inspect:wake"}
+{"op":"click","target":"inspect:close"}
+{"op":"click","target":"ship:pod"}
+{"op":"click","target":"inspect:wake"}
+{"op":"click","target":"inspect:close"}
+{"op":"click","target":"ship:pod"}
+{"op":"click","target":"inspect:wake"}
+{"op":"click","target":"inspect:close"}
+{"op":"wait_until","path":"tutorial.step","eq":"land_again","max_ticks":120}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
 # 22 land_again: the cargo survived the jump.
 {"op":"wait_until","path":"tutorial.step","eq":"land_again","max_ticks":120}
 {"op":"assert","path":"fuel","eq":181}

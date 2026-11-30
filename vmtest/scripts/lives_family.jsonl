@@ -23,7 +23,7 @@
 {"op":"wait","ticks":5}
 {"op":"click","target":"dash:returnShipBtn"}
 {"op":"wait_until","path":"state","eq":"ship","max_ticks":60}
-{"op":"debug","cmd":"place crib -2 2"}
+{"op":"debug","cmd":"place crib 2 2"}
 {"op":"debug","cmd":"place toy_chest -3 2"}
 {"op":"debug","cmd":"hour 10"}
 {"op":"wait","ticks":30}
@@ -31,6 +31,9 @@
 {"op":"debug","cmd":"birth Idris"}
 {"op":"wait","ticks":5}
 {"op":"assert","path":"young.0.stage","eq":"baby"}
+# Paused so nobody walks over the crib as it is clicked (the shield aboard
+# opens the Crafter job, and a Crafter crosses the start room).
+{"op":"key","key":"Space"}
 {"op":"debug","cmd":"focus baby"}
 {"op":"wait","ticks":2}
 {"op":"screenshot","name":"baby"}
@@ -39,6 +42,7 @@
 {"op":"assert","path":"entity_inspector.text","contains":"— Family —"}
 {"op":"screenshot","name":"baby_inspector"}
 {"op":"click","target":"inspect:close"}
+{"op":"key","key":"Space"}
 # The baby (seed 777's first child of Idris and Dax) is Brix.
 {"op":"debug","cmd":"age Brix 20"}
 {"op":"wait","ticks":5}

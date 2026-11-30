@@ -147,6 +147,17 @@ shrinks when the landfall system is nearer than 8), so the landfall system
    headless walkthrough (`tutorial_walkthrough_test.go`) drives every step
    through the real game methods and worker AI; extend it for a new step.
 
+## FTL travel (as built)
+
+`docs/brainstorm/ftl_travel_plan.md` design 7. Two steps more (31):
+`all_to_pods` after `crew_up` (done on `ui.all_asleep`: nobody awake
+anywhere, someone in a pod; highlights `dash:podsBtn`), and `wake_again`
+after `next_jump` (context `ship`, done on `ui.awake_3`). `choose_planet`
+and `next_jump` say that Travel Here offers both modes and highlight
+`dash:tmFTL`: the first hop is made with three awake (the warning and its
+second click are the lesson), the second asleep (it runs by itself). The
+walkthrough test drives both hops as played journeys.
+
 ## Colonist lives (as built, 2026-11-28)
 
 Built from `docs/brainstorm/tutorial_lives_plan.md` (decisions 1 to 6) on the

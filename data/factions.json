@@ -798,7 +798,7 @@
           "stairs_up", "stairs_down",
           "storage_locker", "mineral_bin", "teleporter", "fuel_tank", "bio_silo", "hazmat_vault",
           "research_lab", "work_light", "bed", "basic_workbench", "gun_bench", "basic_armor_bench",
-          "advanced_armor_bench", "fuel_refiner", "robot_workbench", "dining_table", "bench", "stove", "crib", "toy_chest",
+          "advanced_armor_bench", "fuel_refiner", "robot_workbench", "dining_table", "bench", "stove", "crib", "toy_chest", "stasis_pod", "transit_shield",
           "airlock", "blast_door"
         ],
         "_research": "research.json entries this settlement can research.",
@@ -818,7 +818,7 @@
           "hauler_robot", "excavator_robot", "security_robot", "construction_robot"
         ],
         "recipes": [
-          "refine_fuel", "medkit", "sleeping_bag", "protein_press", "cook_meal",
+          "refine_fuel", "medkit", "sleeping_bag", "protein_press", "cook_meal", "repair_shield",
           "knife", "stun_baton", "laser_pistol", "pistol_shield", "flag_rifle_red", "flag_rifle_blue",
           "rifle", "shotgun", "plasma_cutter", "energy_sword", "autorifle", "flamethrower", "laser_sword", "rocket_launcher",
           "enviro_helmet", "enviro_suit", "enviro_legs", "enviro_boots",

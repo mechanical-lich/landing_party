@@ -30,6 +30,9 @@ type entityInspector struct {
 	Visible bool
 
 	target *ecs.Entity
+	// c and level are what it last read, for a refresh of its own.
+	c     *campaign.Campaign
+	level *world.Level
 	// Title and Lines are what it shows, also the vmtest state's.
 	Title string
 	Lines []string
@@ -41,6 +44,17 @@ type entityInspector struct {
 	onWake  func(*ecs.Entity)
 	// Wake is whether the Wake button shows (the vmtest state's).
 	Wake bool
+
+	// On an empty pod (FTL plan, stage 1): the people aboard who could go
+	// into it, one picked at a time (pickBtn cycles them), and Put to sleep.
+	// sleepers lists them; onSleep sends the picked one to the pod.
+	pickBtn  *minui.Button
+	sleepBtn *minui.Button
+	sleepers func(pod *ecs.Entity) []*ecs.Entity
+	onSleep  func(pod, person *ecs.Entity)
+	pickIdx  int
+	// Pick is the picked person's name ("" none), the vmtest state's.
+	Pick string
 }
 
 const (
@@ -83,7 +97,44 @@ func newEntityInspector() *entityInspector {
 	}
 	ei.wakeBtn.SetVisible(false)
 	ei.modal.AddChild(ei.wakeBtn)
+	ei.sleepBtn = minui.NewButton("ei_sleep", "Put to sleep") // DRAFT
+	ei.sleepBtn.SetPosition((eiModalW-eiCloseW)/2-eiCloseW-36, 6+eiTextH+10)
+	ei.sleepBtn.SetSize(eiCloseW+20, eiCloseH)
+	ei.sleepBtn.OnClick = func() {
+		if p := ei.picked(); p != nil && ei.onSleep != nil {
+			ei.onSleep(ei.target, p)
+		}
+	}
+	ei.sleepBtn.SetVisible(false)
+	ei.modal.AddChild(ei.sleepBtn)
+	ei.pickBtn = minui.NewButton("ei_pick", "")
+	ei.pickBtn.SetPosition((eiModalW+eiCloseW)/2+16, 6+eiTextH+10)
+	ei.pickBtn.SetSize(eiModalW-(eiModalW+eiCloseW)/2-28, eiCloseH)
+	ei.pickBtn.OnClick = func() {
+		ei.pickIdx++
+		ei.Refresh(nil, nil)
+	}
+	ei.pickBtn.SetVisible(false)
+	ei.modal.AddChild(ei.pickBtn)
 	return ei
+}
+
+// candidates is who could go into the open pod (none unless it is empty).
+func (ei *entityInspector) candidates() []*ecs.Entity {
+	sp := components.StasisPodOf(ei.target)
+	if sp == nil || sp.Sleeper != nil || ei.sleepers == nil {
+		return nil
+	}
+	return ei.sleepers(ei.target)
+}
+
+// picked is the person the pick button shows, or nil.
+func (ei *entityInspector) picked() *ecs.Entity {
+	c := ei.candidates()
+	if len(c) == 0 {
+		return nil
+	}
+	return c[((ei.pickIdx%len(c))+len(c))%len(c)]
 }
 
 // Open shows e, read from the level and campaign as they stand.
@@ -91,7 +142,11 @@ func (ei *entityInspector) Open(c *campaign.Campaign, level *world.Level, e *ecs
 	if e == nil {
 		return
 	}
+	if ei.target != e {
+		ei.pickIdx = 0
+	}
 	ei.target = e
+	ei.c, ei.level = c, level
 	ei.fill(c, level, true)
 	ei.Visible = true
 }
@@ -107,6 +162,10 @@ func (ei *entityInspector) Refresh(c *campaign.Campaign, level *world.Level) {
 	if !ei.Visible || ei.target == nil {
 		return
 	}
+	if c == nil && level == nil {
+		c, level = ei.c, ei.level
+	}
+	ei.c, ei.level = c, level
 	ei.fill(c, level, false)
 }
 
@@ -121,6 +180,18 @@ func (ei *entityInspector) fill(c *campaign.Campaign, level *world.Level, top bo
 		}
 	}
 	ei.wakeBtn.SetVisible(ei.Wake)
+	ei.Pick = ""
+	if sp := components.StasisPodOf(ei.target); sp != nil && sp.Sleeper == nil && ei.sleepers != nil {
+		if p := ei.picked(); p != nil {
+			ei.Pick = colonistName(p)
+			ei.Lines = append(ei.Lines, "", fmt.Sprintf("Free. Put %s to sleep here? (%d could go)", ei.Pick, len(ei.candidates()))) // DRAFT
+		} else {
+			ei.Lines = append(ei.Lines, "", "Free. Nobody aboard can be put to sleep here.") // DRAFT
+		}
+	}
+	ei.pickBtn.Text = "Who: " + ei.Pick + " >" // DRAFT
+	ei.pickBtn.SetVisible(ei.Pick != "")
+	ei.sleepBtn.SetVisible(ei.Pick != "")
 	ei.modal.Title = ei.Title
 	off := ei.text.ScrollOffset
 	ei.text.Clear()

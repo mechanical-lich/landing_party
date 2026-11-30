@@ -66,6 +66,7 @@ func greyishPaceTable(t *testing.T) string {
 // go test ./internal/campaign -run GreyishPace -update-golden rewrites it
 // (only for a change the owner decided to make to the pace).
 func TestGreyishPaceRivalThree(t *testing.T) {
+	noRivalHops(t) // the pace and the ships, not a hop gone wrong (FTL plan, stage 6)
 	useRepoData(t)
 	got := greyishPaceTable(t)
 	if *updateGolden {

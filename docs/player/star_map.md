@@ -57,9 +57,9 @@ The Star Map shows:
 
 These are deliberately separate:
 
-- **Travel Here** — moves the ship to the selected location. It loads (or
-  generates) that location and marks it current, spending fuel if the ship
-  actually relocated. It does **not** drop you into the level — you stay on the
+- **Travel Here** — moves the ship to the selected location, by FTL or at
+  regular speed (see below). On arrival it loads (or generates) that
+  location and marks it current; the fuel is spent on leaving. It does **not** drop you into the level — you stay on the
   Star Map so you can organize your landing party first.
 - **Resume / Land** — actually enters the loaded location and starts playing
   it. (`Esc` on the Star Map does the same once a location is loaded.)
@@ -67,6 +67,51 @@ These are deliberately separate:
 A location you have already established is **paused**, not reset: travel back
 and you resume it exactly as you left it — your base, mined tiles, dropped
 items, and the colonists you left behind are all still there.
+
+### Two ways to travel
+
+Travel Here opens a choice of two ways to go, each with its fuel and its
+days:
+
+- **FTL** costs the distance in fuel and takes a day for every 3 of it,
+  give or take a tenth, and now and then noticeably longer: the Star Map
+  shows a range. It is only safe for those **asleep** in a stasis pod. The
+  choice lists who is awake aboard; with anyone awake the FTL button reads
+  as a warning ("FTL (3 awake)") and asks you to click once more. It never
+  forbids the hop.
+- **Regular speed** costs half the fuel and takes four times as long, and
+  is safe with people awake.
+- A jump between two lit gates is still instant and safe either way.
+
+**In transit.** A journey that takes days is played: the ship leaves its
+orbit and is under way until it arrives. The people awake aboard keep
+working, eating from the hold and sleeping, so provision a long slow
+journey. Your colonies on planets live through every day of it, and you
+can still command them from the Colonies tab. Nothing reaches the ship
+meanwhile: no beaming, no landing, no scanning. The Star Map draws the ship
+between its two ends and the header counts the days to go.
+
+**Fast forward.** With nobody awake aboard and nobody on a planet there is
+nothing to play, so the days run by themselves in a moment. Otherwise
+you choose: **Fast forward** (the Travel button while under way, or the
+button beside Dashboard aboard or on a site) runs the days quickly, and
+**Play on** returns to normal speed. Fast forward runs every day, it does
+not skip them; an incident on a colony stops it.
+
+**The transit shield.** The ship carries a shield, shown beside fuel. Each
+FTL hop wears it by its distance; regular speed and the gates do not.
+While it is **sound** an asleep crew is safe (almost always); **worn**, it
+lets more through to anyone awake; **failing** (or destroyed), the pods
+start to fail: a sleeper's pod can open mid-hop, and they ride the rest
+awake. A Crafter repairs it: click the shield aboard (in the crew's pod
+room) and queue **Repair Shield** (metal and crystal). Another can be
+built aboard (Structures).
+
+**Other ships take the risk too.** A rival's ship that crosses by FTL can
+come out wrong: it is lost with its crew, Legends records that it came out
+of its jump late and silent, and its wreck lies on the world it was bound
+for, for you to find. Some still have sleepers in their cryo bay. Ships
+that use the gates are safe.
 
 ### Fuel cost is distance-based
 

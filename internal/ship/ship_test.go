@@ -99,8 +99,12 @@ func TestBuildShipLevel_DoorwaysAreRubble(t *testing.T) {
 		for ry := 0; ry < roomsY-1; ry++ {
 			ly := (ry + 1) * (roomH + 1)
 			lx := rx*(roomW+1) + 1 + roomW/2
-			if got := midName(lvl.GetTilePtr(gx+lx, gy+ly, HullDeck)); got != "rubble_pile" {
-				t.Errorf("v-doorway (%d,%d) = %q, want rubble_pile", gx+lx, gy+ly, got)
+			want := "rubble_pile"
+			if isOpenDoor(lx, ly) {
+				want = "" // the start room's door up to the crew's pods
+			}
+			if got := midName(lvl.GetTilePtr(gx+lx, gy+ly, HullDeck)); got != want {
+				t.Errorf("v-doorway (%d,%d) = %q, want %q", gx+lx, gy+ly, got, want)
 			}
 		}
 	}

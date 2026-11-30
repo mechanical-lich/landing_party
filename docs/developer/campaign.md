@@ -223,7 +223,7 @@ driven by data templates + a tuning file:
   locations in `Campaign.Locations`. `GenSeq`/`TravelSeq` number systems and
   quests and count jumps. Loading a save **replays** the persisted data and
   `BindQuests()` rebuilds runtime indices/evaluators — content is never
-  re-derived. `CampaignVersion` is 5; older saves are refused.
+  re-derived. `CampaignVersion` is 9 (see `campaign.go` for each step); older saves are refused.
 - **Star charts:** a quest reward with `spawn_systems > 0` calls
   `Campaign.RevealCharts(n)`: the n nearest systems the player does not know
   become known. Nothing is created.
@@ -345,6 +345,163 @@ driven by data templates + a tuning file:
   colonists remain anywhere — none live on the level, none in the ship roster,
   none recorded on any frozen system (`Location.Colonists`, written on Freeze;
   `WorldManager.TotalColonists`). Both end states route to `CampaignEndState`.
+
+## Journeys (FTL travel, stage 2)
+
+[ftl_travel_plan.md](../brainstorm/ftl_travel_plan.md) stage 2. Code:
+`internal/campaign/transit.go`, `internal/game/journey.go`,
+`internal/game/starmap_travel.go`.
+
+**Modes.** `Campaign.Plan(toID, mode)` is a journey's fuel and length:
+`ModeFTL` the distance in fuel and `JumpDays` days with a range of plus or
+minus `ftl_spread`; `ModeRegular` `regular_fuel_mult` of the fuel (rounded
+up) and `regular_days_mult` times the days; a gate jump is always
+`ModeGate` (flat fuel, no days). `JourneyTicks` rolls an FTL hop's real
+length once from the campaign seed, `TravelSeq` and the hop's two ends
+(its own source; the galaxy's is not touched): the spread, and one in
+`ftl_long_one_in` longer by `ftl_long_min..max`. Tuning: `generation.json`
+`travel` (`TravelConfig`).
+
+**In transit.** `Campaign.Transit` (saved; `CampaignVersion` 9): `From`,
+`To`, `Mode`, `Ticks`, `Done`, `Fuel`, `Seq`, `Met` (the interception found
+on leaving, answered on arrival), `Events` (the journey's moments not yet
+spent: `At`, `Kind`, `Who`, `Arg`, `Done`). `CurrentLocationID` stays the
+origin until arrival. `WorldManager.Travel` is split into `leave` (the
+interception roll, the orbit frozen unless staffed or viewed, the route
+recorded) and `arrive` (orbit, identify, see, fixtures, the orbit alert,
+the interception, the travel roll). `Travel` is still the instant jump
+(`AdvanceDays` and `StepFactions` between the two halves): the debug
+console's `travel`, boarding a ship met in space, a resumed orbit and the
+tests use it. `BeginJourney(toID, mode)` is the played journey: a gate jump
+or a jump of no days goes through `TravelPaying` as before; otherwise it
+pays the fuel, `leave`s and sets the transit. `stepTransit` (from
+`TickBackground`, after `TickStarDate`) moves it a tick, plays moments as
+they fall due (`journeyMoment`) and on the last tick `finishJourney`s
+(`arrive`, a message, `TakeArrived` for the Star Map). The galaxy steps
+through the days by the ordinary daily rule, so the off-screen history is
+the same as an instant jump's of those days.
+
+While in transit nothing reaches the ship: `Current()` is nil,
+`NoSiteReason` says so, `EnterCurrent` refuses, `EnterStartingOrbit`
+parks nothing (away planets still come back), Beam, To Site and Scan are
+refused. Remote command (View, the Colonies tab) works as before. The
+incident popup's Travel serves only an incident aboard; for a colony it
+says to View it instead (the ship cannot be there now).
+
+**Stage 2's only consequence.** An FTL hop schedules `awake_mood` at its
+middle: every person awake aboard then takes `ftl_awake` ("Awake through
+the hop", -8 for 3 days, `data/lives.json`). Regular speed has none.
+
+**Fast forward.** `nobodyToPlay` (nobody awake aboard, no staffed loaded
+planet) makes `AutoForward`; `SetFastForward` is the player's choice;
+`FastForwarding` is either. `fastForwardFrame(live)` (after the frame's own
+tick, from `MainState.Update` and `DashboardState.Update`) runs more ticks
+of the live level (`stepWorld`, `advanceClock`, now idempotent per tick)
+and `TickBackground`: up to `ff_ticks_per_frame` (40) for the player's
+choice, `auto_ticks_per_frame` (3000) by itself, within `frame_budget_ms`
+(14) of wall clock, stopping at arrival, a stopped clock, Rogue mode or a
+popup (an incident ends the player's fast forward). Staffed away planets
+get a tick for every one (the background budget of 2 a call covers two
+planets at full speed, as before). Measured on the vmtest guest: an FTL
+hop of 3 days with three awake, fast forwarded aboard, about 60 frames; a
+regular-speed journey of 24 days from the Star Map, under 500.
+
+**The Star Map.** Travel Here opens the travel modal
+(`starMapPanel.openTravelModal`): FTL and regular speed, each a line with
+its fuel and days ("2 to 4 days, sometimes longer") and a button; the awake
+list (`awakeAboard`: everyone on the ship's level with a life or a worker,
+robots included); with anyone awake the FTL button reads "FTL (3 awake)"
+and the first click arms it ("Jump: 3 awake"), the second jumps. While in
+transit the Travel button is Fast forward / Play on (disabled, "Fast
+forwarding", while it runs by itself), the info column and the header show
+the journey (`transitLine`), the canvas draws the ship along a dashed line
+between its ends (`drawTransit`), the list tags `[bound here]` and
+`[left]`. Aboard or on a site the HUD's view line shows the journey and a
+Fast forward button sits left of Dashboard (`ffBtn`).
+
+**vmtest.** The guest starts with `instantJourneys` (the old instant
+Travel) so older scripts keep their timing; `debug journeys played` turns
+journeys on (`ftl_journey`). `debug arrive` ends a journey.
+
+## The transit shield (FTL travel, stage 4)
+
+Code: `internal/game/shield.go`; tuning `generation.json`
+`travel.shield` (`campaign.ShieldConfig`).
+
+- **The structure.** `transit_shield` (`data/blueprints/structures/
+  workbenches.json`): a static, solid crafting station (`StationID`
+  `transit_shield`) with `Health` 100; its condition is its health as a
+  percentage (`ShieldCondition`), so it is damaged like any structure. A
+  human run's hull places one in the crew's pod room (`ship.ShieldSpot`,
+  `seedShield` from `seedShipLives`). It is buildable aboard (ship only, 20
+  metal ore and 10 crystal); with several, the best counts
+  (`shipShield`); with none the condition is 0.
+- **Bands.** Above `sound_above` (60) sound, below `failing_below` (25)
+  failing, worn between (`shieldBand`). The look follows the band
+  (`setShieldSprite`: (160,192), (192,192), (224,192) on
+  `colony_structures`).
+- **Wear.** An FTL hop wears it by `wear_per_fuel` (0.5) of its fuel as it
+  leaves (`wearShield`, before the hop's rolls); regular speed and gates do
+  not. A band change is a message.
+- **Exposure.** `shieldExposure` multiplies stage 3's chance: 1 sound,
+  rising linearly to `worn_exposure_max` (2) across worn, `failing_exposure`
+  (3) failing or with no shield.
+- **Pods.** `schedulePodOpenings` (as the hop leaves, from the journey's
+  source): failing, each occupied pod opens with `failing_pod_chance`
+  (0.06) at a moment of the hop; sound with nobody awake, one pod opens one
+  hop in `asleep_pod_one_in` (60: decision 8, the mildest outcome only);
+  worn, none. `podOpens` wakes the sleeper past the cap on the awake
+  (`wakeSleeperForced`), posts an alert and ends the player's fast forward;
+  a journey running by itself stops doing so, since someone is now awake.
+- **Repair.** The feed-station recipe `repair_shield` (4 metal ore, 2
+  crystal, the Crafter: `transit_shield` is a Crafter workplace in
+  `data/lives.json`) at the shield; `workerai.OnStationFed` is now
+  `onStationFed`, which restores `repair_amount` (25) on a shield and passes
+  anything else to the hive's `onPodFed`.
+- **Shown** beside fuel in the dashboard header ("Shield: 96 (sound)") and
+  on the travel modal's FTL line ("shield 100 to 96 (sound)").
+- **vmtest.** Script `ftl_shield`; state `shield` (`condition`, `band`);
+  `debug shield <0-100>`.
+
+## The rare outcomes (FTL travel, stage 5)
+
+Code: `internal/game/strange.go`, `internal/workerai/life.go`
+(`changedPresence`, `Shunned`); tuning `generation.json` `travel`; text
+(DRAFT) in `data/blueprints/entities/transit.json`, `data/lives.json`,
+`data/history/events.json`. All come from an awake FTL hop's exposure
+moments (stage 3), after the people's rolls.
+
+- **Changed** (a person's outcome, weight 2 of 100): `Life.Changed`. They
+  break without the low mood (`breakingPoint`), and every turn of chores
+  sour a point on each person within the ties' near reach while each of
+  those warms a point toward them (`changedPresence`): a feud or a
+  following, the seed of a cult. Nothing shows it; a Legends line
+  `changed_by_hop` says the crew thought them not themselves.
+- **Robots** (decision 6): a robot awake aboard rolls the same chance on
+  `robot_outcomes`: **corrupt** (80: `WorkMult` x0.5) or **turned** (20:
+  `AllowedTasks` empty, it takes no work). Either swaps its texture to
+  `robots_corrupt` (the same cell, darkened; registered in
+  `data/assets.json`), which also marks it as done (`robotCorrupt`).
+- **The ship's roll** (decision 3): at each moment, `ship_chance_per_awake`
+  (0.002) for everyone awake aboard (robots included), times
+  `shieldExposure`; a hit draws from `ship_outcomes`. An asleep crew never
+  rolls it.
+- **Haunt** (75): a found thing (`found_stone`, `found_growth`,
+  `found_stain`, `found_door`, props row y = 64; component `FoundThing`,
+  `Choppable`) on a reachable floor tile aboard outside the start room.
+  Nobody works within `shun_reach` (3) of it (`workerai.Shunned` in
+  `lifeTaskFilter`; the order on its own tile is taken), and each day
+  everyone aboard takes `ship_wrong` (-6, `hauntDaily`) while one remains:
+  it never fades (decision 4). Found and removed: a click orders it
+  chopped (the ordinary Mine/Chop order), and destroying it ends both.
+- **Incursion** (25, only on a hop of `long_hop_days` (6) or more behind a
+  shield that is not sound; otherwise a haunt): one to three hostiles
+  (`transit_shade`, `transit_crawler`, `transit_tall_one`,
+  `transit_flicker`; the `transit` sheet, 32x48, the yetis' wiring; faction
+  `transit`, the humanoid AI) together on a tile aboard, mid-hop. An alert,
+  and the player's fast forward ends.
+- **vmtest.** Script `ftl_strange`; `debug outcome haunt|incursion|corrupt
+  <name>|turned <name>`; focus specs `found` and `transit`.
 
 ## Crew replenishment
 

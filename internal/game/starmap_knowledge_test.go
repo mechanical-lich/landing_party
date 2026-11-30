@@ -12,6 +12,7 @@ import (
 // within sight of it; a scan from the Star Map identifies what lies in range
 // and charges its fuel.
 func TestStarMapBlindJumpAndScan(t *testing.T) {
+	instantTravel(t) // the jump itself, not the journey (FTL plan, stage 2)
 	loadTutorialData(t)
 	isolateSettlements(t)
 	c, wm, err := newExpedition("Blind", 17, false)

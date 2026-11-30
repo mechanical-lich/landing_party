@@ -27,8 +27,8 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/scenario"
 	"github.com/mechanical-lich/landing_party/internal/settlement"
 	"github.com/mechanical-lich/landing_party/internal/ship"
-	"github.com/mechanical-lich/landing_party/internal/systems"
 	"github.com/mechanical-lich/landing_party/internal/storage"
+	"github.com/mechanical-lich/landing_party/internal/systems"
 	"github.com/mechanical-lich/landing_party/internal/workerai"
 	"github.com/mechanical-lich/landing_party/internal/world"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
@@ -107,6 +107,14 @@ type WorldManager struct {
 	// paused stops all background ticking (the Star-Map pause toggle).
 	paused bool
 
+	// podQueue is people beside their stasis pod, taken in at the end of
+	// the step (stasis.go).
+	podQueue []podEntry
+	// fastForward is the player's choice to run a journey's days quickly;
+	// arrived is set when a journey ends (journey.go).
+	fastForward bool
+	arrived     bool
+
 	// Cached landing zone for the loaded location so every beam-down arrives
 	// at the same plaza (recomputed on Travel).
 	landSet             bool
@@ -170,6 +178,9 @@ func (wm *WorldManager) Current() *MainState { return wm.loaded[wm.currentID] }
 // NoSiteReason is the one-line reason the dashboard gives when there is no
 // level to act on: adrift at the Wreck Site, or otherwise not in orbit.
 func (wm *WorldManager) NoSiteReason() string {
+	if wm.Campaign.InTransit() {
+		return "In transit: nothing reaches the ship until it arrives." // DRAFT
+	}
 	if wm.Campaign != nil && wm.Campaign.IsAdrift() {
 		return "Adrift at the Wreck Site: nothing to land on. Travel to a world first."
 	}
@@ -273,6 +284,8 @@ func NewWorldManager(c *campaign.Campaign) *WorldManager {
 		c.EnsureFactionTable()
 	}
 	setLivesClock(c)
+	workerai.EnterPod = wm.enterPodHook // reusable pods (stasis.go)
+	wm.installStrangeHooks()            // a hop's rare outcomes (strange.go)
 	setFactionRelation(c)
 	syncFactionHostility(c)
 	setFactionDoctrines(c)
@@ -360,11 +373,13 @@ func (wm *WorldManager) ensureShipSettlement(name string) *settlement.Settlement
 // owed tick and share a per-frame budget round-robin, so a few run at real time and
 // many degrade evenly. Owed ticks past the cap are dropped, not fast-forwarded later.
 func (wm *WorldManager) TickBackground(live *MainState) {
+	wm.settlePods() // those who reached their pod this step go in
 	if wm.ClockStopped() {
 		return
 	}
 	// One world frame is one tick of the campaign clock, wherever the player is.
 	wm.Campaign.TickStarDate()
+	wm.stepTransit() // a journey under way moves on with the clock (journey.go)
 	// A race run meets the rival colony on its worlds (checked every 30
 	// ticks: a worker passing a camp is there for moments).
 	if wm.contactTick++; wm.contactTick%30 == 0 {
@@ -382,6 +397,7 @@ func (wm *WorldManager) TickBackground(live *MainState) {
 		wm.recordBroodLosses()
 		wm.checkSpreadEnd()
 		wm.postNews()
+		wm.hauntDaily() // a thing a hop left aboard weighs on the crew (strange.go)
 	}
 	wm.checkGate()
 	if wm.shipLevel != nil && wm.shipLevel != live {
@@ -1218,6 +1234,14 @@ func spawnLocationFixtures(c *campaign.Campaign, loc *campaign.Location, level *
 		} else if f.Kind == "datapad" {
 			ox = (h%81 - 40) * 3 // roughly ±120 tiles
 			oy = ((h/81)%81 - 40) * 3
+		} else if f.Kind == campaign.DerelictKind {
+			// A rival ship that came back wrong lies out from the landing,
+			// never off the map (FTL plan, stage 6).
+			ox = (h%61 - 30) * 2
+			oy = ((h/61)%61 - 30) * 2
+			hw, hh := f.StructW/2+2, f.StructH/2+2
+			ox = min(max(ax+ox, hw), level.GetWidth()-1-hw) - ax
+			oy = min(max(ay+oy, hh), level.GetHeight()-1-hh) - ay
 		} else if f.Kind == campaign.GateControlsKind {
 			// The gate's vault: a walk from the landing, not beside it, on
 			// ground the landing reaches (vaultSite).
@@ -1256,6 +1280,9 @@ func spawnLocationFixtures(c *campaign.Campaign, loc *campaign.Location, level *
 			}
 			p := ctx.topParams()
 			p["quest_id"] = f.QuestID
+			for k, v := range f.Params { // a derelict's class, crew, occupants (FTL plan, stage 6)
+				p[k] = v
+			}
 			if f.Kind == campaign.GateControlsKind {
 				for k, v := range gateVaultParams(c, loc) {
 					p[k] = v
@@ -1320,43 +1347,70 @@ func fixtureHash(id string, i int) int {
 // Travel makes locID the current location, resuming or loading/generating it
 // (parked). The location left behind stays in memory if staffed, else it is frozen
 // to disk. Fuel/roster are handled by the caller. The Star Map stays open afterward.
+//
+// The jump is instant: its days are added to the star date in one step and
+// the levels left behind do not see them. A journey the player makes from
+// the Star Map is played instead (BeginJourney, journey.go); Travel stays for
+// the debug console, boarding a ship met in space, a resumed orbit and the
+// tests.
 func (wm *WorldManager) Travel(locID string) error {
 	c := wm.Campaign
-	dest := c.Locations[locID]
-	if dest == nil {
+	if c.Locations[locID] == nil {
 		return fmt.Errorf("travel: unknown location %q", locID)
 	}
+	jumpDays := c.TravelDays(locID)
+	met, here, err := wm.leave(locID, jumpDays)
+	if err != nil || here {
+		return err
+	}
+	// The jump takes time on the campaign clock; levels left behind don't see it.
+	c.AdvanceDays(jumpDays)
+	// The factions live through the jump's days (the level left behind is
+	// still loaded if staffed, and skipped).
+	c.StepFactions(wm.IsLoaded)
+	return wm.arrive(locID, met)
+}
+
+// leave is the first half of a jump to locID taking days: the faction ship
+// it will meet (found where the fleets are as it starts; a gate jump meets
+// none), the level in orbit frozen unless staffed or viewed, the route
+// recorded. here is true when locID is already the loaded orbit (nothing
+// done).
+func (wm *WorldManager) leave(locID string, days int) (met *campaign.Encounter, here bool, err error) {
+	c := wm.Campaign
+	dest := c.Locations[locID]
 	from := c.CurrentLocationID // origin of this jump, for the travel-route log
 	// A jump between two lit gates takes the gates' jump_days (none) and
 	// spends no time in flight, so nothing can meet it.
-	gateJump := c.GateJump(locID)
-	jumpDays := c.TravelDays(locID)
-	// A faction ship the jump meets, found where the fleets are as it
-	// starts; answered once in orbit (phase D, interception).
-	var met *campaign.Encounter
-	if dest.Kind != campaign.EncounterKind && !gateJump {
-		met = c.DetectInterception(from, locID, c.StarDate, jumpDays)
+	if dest.Kind != campaign.EncounterKind && !c.GateJump(locID) {
+		met = c.DetectInterception(from, locID, c.StarDate, days)
 	}
 	if cur := wm.Current(); cur != nil {
 		if c.CurrentLocationID == locID {
-			return nil // already loaded
+			return nil, true, nil // already loaded
 		}
 		if isStaffed(cur) || wm.currentID == wm.viewedID {
 			// Staffed, or the viewer is on it: it stays loaded (a viewed
 			// one is frozen when the viewer leaves, view.go).
 			wm.currentID = ""
 		} else if err := wm.Freeze(c.Locations[wm.currentID], cur); err != nil {
-			return err
+			return nil, false, err
 		}
 	}
+	wm.currentID = ""
+	wm.landSet = false
 	// Log the traversed route (both real, distinct locations) so the Star Map
 	// can draw trade lines that darken with repeated use.
 	c.RecordTravel(from, locID)
-	// The jump takes time on the campaign clock; levels left behind don't see it.
-	c.AdvanceDays(jumpDays)
-	// The factions live through the jump's days (the level left behind is
-	// still loaded if staffed, and skipped).
-	c.StepFactions(wm.IsLoaded)
+	return met, false, nil
+}
+
+// arrive is the second half of a jump: the ship at locID, in orbit of its
+// level (loaded or built) unless it is empty space, what it sees and learns
+// there, the faction ship met on the way, and the travel roll.
+func (wm *WorldManager) arrive(locID string, met *campaign.Encounter) error {
+	c := wm.Campaign
+	dest := c.Locations[locID]
 	// The Wreck Site and the gates are empty space: the ship sits there with
 	// no level, nothing to orbit and nothing to land on. (The Star Map
 	// refuses the jump to the Wreck Site; this keeps the state consistent if
@@ -1415,6 +1469,11 @@ func (wm *WorldManager) EnterStartingOrbit() error {
 	if wm.Current() != nil || c == nil || c.CurrentLocationID == "" {
 		return nil
 	}
+	if c.InTransit() {
+		// Between locations: nothing in orbit. Away planets still come back.
+		wm.restoreLoaded()
+		return nil
+	}
 	loc := c.Locations[c.CurrentLocationID]
 	if !loc.HasSite() {
 		// Adrift at the Wreck Site or the gate: no level to park. Away planets
@@ -1465,6 +1524,9 @@ func (wm *WorldManager) EnterCurrent() (*MainState, error) {
 		}
 		if wm.Campaign.IsAdrift() {
 			return nil, fmt.Errorf("adrift at the Wreck Site: nothing to land on — Travel to a world first")
+		}
+		if wm.Campaign.InTransit() {
+			return nil, fmt.Errorf("in transit: nothing to land on until the ship arrives") // DRAFT
 		}
 		if err := wm.Travel(wm.Campaign.CurrentLocationID); err != nil {
 			return nil, err

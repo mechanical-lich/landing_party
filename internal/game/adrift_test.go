@@ -12,6 +12,7 @@ import (
 // ticking. Beam Down and To Site are refused with a reason; Travel to the
 // nearest system works and lands normally; the total-wipe check does not fire.
 func TestAdriftStart(t *testing.T) {
+	instantTravel(t) // the jump itself, not the journey (FTL plan, stage 2)
 	loadTutorialData(t)
 	isolateSettlements(t)
 	noWakeOnSeed(t)

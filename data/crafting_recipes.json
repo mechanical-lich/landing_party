@@ -619,6 +619,15 @@
         "station": "robot_workbench",
         "requires_tech": "construction_robotics"
     },
+    "repair_shield": {
+        "name": "Repair Shield",
+        "description": "DRAFT. A Crafter works metal and crystal into the transit shield: it regains condition.",
+        "output": "",
+        "build_time": 40,
+        "cost": { "metal_ore": 4, "crystal": 2 },
+        "station": "transit_shield",
+        "feed_station": true
+    },
     "hive_pod_viner": {
         "name": "Feed Viner Pod",
         "description": "DRAFT. Carry the biomass a pod needs to its side and feed it: the unit inside ripens into a Viner.",

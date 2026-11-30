@@ -85,7 +85,7 @@ func (d *Data) rollTraits(rng *rand.Rand) []string {
 	pick := func(group string) {
 		var pool []Trait
 		for _, t := range d.Traits {
-			if (group == "" || t.Group == group) && !clash(t) {
+			if t.Group != GroupMarked && (group == "" || t.Group == group) && !clash(t) {
 				pool = append(pool, t)
 			}
 		}
@@ -194,6 +194,57 @@ func PersonOf(e *ecs.Entity) components.Person {
 		p.Life.Moods = append([]components.MoodReason(nil), l.Moods...)
 	}
 	return p
+}
+
+// Mark gives e the mark id (a marked trait, ftl_travel_plan.md stage 3):
+// added to their traits and its effect applied now. False when they have
+// it already or it is no trait.
+func Mark(e *ecs.Entity, id string) bool {
+	l := components.LifeOf(e)
+	t := Get().Trait(id)
+	if l == nil || t == nil || HasTrait(l, id) {
+		return false
+	}
+	l.Traits = append(l.Traits, id)
+	applyEffect(e, t.Effect)
+	return true
+}
+
+// HasTrait reports whether l has the trait id.
+func HasTrait(l *components.LifeComponent, id string) bool {
+	if l == nil {
+		return false
+	}
+	for _, x := range l.Traits {
+		if x == id {
+			return true
+		}
+	}
+	return false
+}
+
+// Behaves reports whether l holds a trait with the behaviour target.
+func Behaves(l *components.LifeComponent, target string) bool {
+	if l == nil {
+		return false
+	}
+	for _, id := range l.Traits {
+		if t := Get().Trait(id); t != nil && t.Effect.Kind == EffectBehaviour && t.Effect.Target == target {
+			return true
+		}
+	}
+	return false
+}
+
+// Marks is every marked trait, in data order.
+func (d *Data) Marks() []Trait {
+	var out []Trait
+	for _, t := range d.Traits {
+		if t.Group == GroupMarked {
+			out = append(out, t)
+		}
+	}
+	return out
 }
 
 // ApplyTraits applies the stat, need and work effects of e's traits to e.

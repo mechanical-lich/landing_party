@@ -141,7 +141,20 @@ func TestTutorialWalkthrough(t *testing.T) {
 	if !p.travelBtn.IsEnabled() {
 		t.Fatal("Travel to the Training Ground is locked")
 	}
+	// Travel Here offers both modes; FTL with the three awake warns and
+	// asks once more (FTL plan, design 7), then the hop is played.
 	p.travel()
+	if !p.travelOpen || !strings.Contains(p.tmAwake.Text, "Awake through the hop") {
+		t.Fatalf("travel modal open %v, awake line %q", p.travelOpen, p.tmAwake.Text)
+	}
+	p.travelFTL()
+	if !p.ftlArmed || wm.InTransit() {
+		t.Fatal("an FTL hop with three awake went without the warning")
+	}
+	p.travelFTL()
+	for i := 0; wm.InTransit() && i < 20000; i++ {
+		wm.TickBackground(nil)
+	}
 	if c.CurrentLocationID != campaign.TutorialLocationID {
 		t.Fatalf("travel failed: %s (%s)", c.CurrentLocationID, p.status)
 	}
@@ -429,6 +442,18 @@ func TestTutorialWalkthrough(t *testing.T) {
 		}
 	}
 	w.dash("starmap", "crew_up")
+	// All to pods before the second hop (FTL plan, design 7).
+	if w.stepID() != "all_to_pods" {
+		t.Fatalf("after crew up: %s", w.stepID())
+	}
+	p.allToPods()
+	for i := 0; i < 3000 && len(wm.ShipColonists()) > 0; i++ {
+		wm.TickBackground(nil)
+	}
+	if len(wm.ShipColonists()) > 0 {
+		t.Fatalf("%d still awake after All to pods", len(wm.ShipColonists()))
+	}
+	w.dash("starmap", "all_to_pods")
 	if w.stepID() != "next_jump" || !c.Tutorial.IsUnlocked(startID) {
 		t.Fatalf("after crew up: %s unlocked=%v", w.stepID(), c.Tutorial.Unlocked)
 	}
@@ -458,6 +483,13 @@ func TestTutorialWalkthrough(t *testing.T) {
 		t.Fatalf("Travel to the start system locked: %s", p.travelLock)
 	}
 	p.travel()
+	p.travelFTL() // everyone asleep: no warning, and the hop runs by itself
+	if !wm.AutoForward() {
+		t.Fatal("the asleep hop did not run by itself")
+	}
+	for i := 0; wm.InTransit() && i < 20000; i++ {
+		wm.TickBackground(nil)
+	}
 	if c.CurrentLocationID != startID {
 		t.Fatalf("second jump failed: %s", p.status)
 	}
@@ -468,6 +500,24 @@ func TestTutorialWalkthrough(t *testing.T) {
 		t.Error("cargo did not survive the jump")
 	}
 	w.dash("starmap", "next_jump")
+
+	// wake_again: the three come out of their pods as they were.
+	if w.stepID() != "wake_again" {
+		t.Fatalf("after the second jump: %s", w.stepID())
+	}
+	for _, pod := range wm.shipPods() {
+		if sp := components.StasisPodOf(pod); sp.Sleeper != nil && len(sp.Body) > 0 {
+			if _, err := wm.WakeSleeper(pod); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	for i := 0; i < tutorialScanEvery+15 && w.stepID() == "wake_again"; i++ {
+		w.b.step(tutorial.ContextShip, wm.shipLevel, nil)
+	}
+	if w.stepID() != "land_again" {
+		t.Fatalf("after waking the three: %s (%d awake)", w.stepID(), len(wm.ShipColonists()))
+	}
 
 	// 22 land_again: all three.
 	crew = wm.ShipColonists()

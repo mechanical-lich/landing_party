@@ -96,16 +96,24 @@ func TestLivesWorkWaitsForItsJob(t *testing.T) {
 // rubbleNear is a rubble-blocked doorway of the ship's start room.
 func rubbleNear(t *testing.T, ms *MainState) (int, int, int) {
 	t.Helper()
+	// The nearest to the start room's centre: one of its side doorways (the
+	// one up to the crew's pods is open, ftl_travel_plan.md stage 1).
+	hx, hy, _ := ship.HullCenter()
+	bx, by, best := 0, 0, -1
 	for y := 30; y < 70; y++ {
 		for x := 30; x < 70; x++ {
 			tile := ms.level.GetTilePtr(x, y, 0)
 			if tile != nil && !tile.Middle.IsEmpty() && worldTileName(tile.Middle.Type) == "rubble_pile" {
-				return x, y, 0
+				if d := absI(x-hx) + absI(y-hy); best < 0 || d < best {
+					bx, by, best = x, y, d
+				}
 			}
 		}
 	}
-	t.Fatal("no rubble aboard")
-	return 0, 0, 0
+	if best < 0 {
+		t.Fatal("no rubble aboard")
+	}
+	return bx, by, 0
 }
 
 // The day: at a sleeping hour the tired go to bed or the floor; at a free

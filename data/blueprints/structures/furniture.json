@@ -319,13 +319,13 @@
             "B": 255,
             "Bounces": false,
             "Resource": "colony_structures",
-            "SpriteX": 32,
+            "SpriteX": 64,
             "SpriteY": 160
         },
         "Description": {
             "Name": "Stasis Pod",
             "Faction": "",
-            "LongDescription": "DRAFT. A sleeper of the expedition, held in stasis since the crossing."
+            "LongDescription": "DRAFT. A stasis pod. Whoever sleeps in it eats nothing and does not age, and rides out a hop safe."
         },
         "Inanimate": {},
         "Solid": {},

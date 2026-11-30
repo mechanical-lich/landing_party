@@ -318,12 +318,18 @@ func PhaseAt(name string, l *components.LifeComponent, hour int) Phase {
 
 // Mood reason ids the code sets.
 const (
-	MoodSleptInBed   = "slept_in_bed"
-	MoodSleptRough   = "slept_rough"
-	MoodAteAtTable   = "ate_at_table"
-	MoodFreeTime     = "had_free_time"
-	MoodNoFreeTime   = "no_free_time"
-	MoodSawDeath     = "saw_death"
+	MoodSleptInBed = "slept_in_bed"
+	MoodSleptRough = "slept_rough"
+	MoodAteAtTable = "ate_at_table"
+	MoodFreeTime   = "had_free_time"
+	MoodNoFreeTime = "no_free_time"
+	MoodSawDeath   = "saw_death"
+	// MoodFTLAwake: awake through an FTL hop (ftl_travel_plan.md, stage 2).
+	MoodFTLAwake = "ftl_awake"
+	// MoodFTLShaken: shaken by an awake hop (stage 3).
+	MoodFTLShaken = "ftl_shaken"
+	// MoodShipWrong: a thing a hop left is aboard (stage 5).
+	MoodShipWrong    = "ship_wrong"
 	MoodHungry       = "hungry"
 	MoodDislikedJob  = "disliked_job"
 	MoodDrafted      = "drafted"

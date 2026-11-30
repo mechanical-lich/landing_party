@@ -1,0 +1,187 @@
+package game
+
+import (
+	"fmt"
+	"image/color"
+	"strings"
+
+	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/hajimehoshi/ebiten/v2/vector"
+	"github.com/mechanical-lich/landing_party/internal/campaign"
+	"github.com/mechanical-lich/mlge/ui/minui"
+)
+
+// The Star Map's travel control (docs/brainstorm/ftl_travel_plan.md, stage
+// 2): Travel Here opens a modal offering both modes for the destination,
+// each with its fuel, its days and its warning. Before an FTL hop it lists
+// who is awake aboard; with anyone on the list the FTL button reads as a
+// warning and asks once to confirm. It never forbids the hop.
+
+const (
+	tmW = 600
+	tmH = 260
+)
+
+// tmWarn is the FTL button's colour-free warning text marker.
+var tmWarnColor = color.RGBA{240, 170, 90, 255}
+
+func (p *starMapPanel) buildTravelModal(sw, sh int) {
+	m := minui.NewModal("sm_travel_modal", "Travel", tmW, tmH)
+	m.SetPosition((sw-tmW)/2, (sh-tmH)/2-60)
+	m.OnClose = func() { p.closeTravelModal() }
+	p.tmFTL = minui.NewLabel("sm_tm_ftl", "")
+	p.tmFTL.SetSize(tmW-180, 40)
+	p.tmFTL.SetPosition(20, 16)
+	m.AddChild(p.tmFTL)
+	p.tmAwake = minui.NewLabelWithColor("sm_tm_awake", "", tmWarnColor)
+	p.tmAwake.SetSize(tmW-40, 40)
+	p.tmAwake.SetPosition(20, 44)
+	m.AddChild(p.tmAwake)
+	p.tmRegular = minui.NewLabel("sm_tm_regular", "")
+	p.tmRegular.SetSize(tmW-180, 22)
+	p.tmRegular.SetPosition(20, 112)
+	m.AddChild(p.tmRegular)
+	p.tmFTLBtn = minui.NewButton("sm_tm_ftl_btn", "FTL jump") // DRAFT
+	p.tmFTLBtn.SetPosition(tmW-160, 12)
+	p.tmFTLBtn.SetSize(140, 28)
+	p.tmFTLBtn.OnClick = p.travelFTL
+	m.AddChild(p.tmFTLBtn)
+	p.tmRegularBtn = minui.NewButton("sm_tm_regular_btn", "Regular speed") // DRAFT
+	p.tmRegularBtn.SetPosition(tmW-160, 108)
+	p.tmRegularBtn.SetSize(140, 28)
+	p.tmRegularBtn.OnClick = p.travelRegular
+	m.AddChild(p.tmRegularBtn)
+	note := minui.NewLabelWithColor("sm_tm_note", "Regular speed is safe with people awake. FTL is safe only asleep; a gate is safe either way.", color.RGBA{150, 170, 195, 255}) // DRAFT
+	note.SetSize(tmW-40, 22)
+	note.SetPosition(20, 150)
+	m.AddChild(note)
+	cancel := minui.NewButton("sm_tm_cancel", "Cancel")
+	cancel.SetPosition((tmW-100)/2, tmH-80)
+	cancel.SetSize(100, 28)
+	cancel.OnClick = p.closeTravelModal
+	m.AddChild(cancel)
+	m.SetVisible(false)
+	p.travelModal = m
+}
+
+// openTravelModal shows the two modes for loc.
+func (p *starMapPanel) openTravelModal(loc *campaign.Location) {
+	p.travelTo = loc.ID
+	p.ftlArmed = false
+	p.travelModal.Title = "Travel to " + p.campaign.KnownName(loc) // DRAFT
+	p.fillTravelModal()
+	p.travelModal.SetVisible(true)
+	p.travelOpen = true
+}
+
+func (p *starMapPanel) closeTravelModal() {
+	p.travelModal.SetVisible(false)
+	p.travelOpen = false
+	p.ftlArmed = false
+}
+
+// planDays is a plan's length for a line: "4 to 5 days", "16 days".
+func planDays(pl campaign.TravelPlan) string {
+	lo, hi := pl.MinDays(), pl.MaxDays()
+	s := fmt.Sprintf("%d days", hi) // DRAFT
+	if lo != hi {
+		s = fmt.Sprintf("%d to %d days", max(lo, 1), hi) // DRAFT
+	}
+	if pl.CanRunLong {
+		s += ", sometimes longer" // DRAFT
+	}
+	return s
+}
+
+// fillTravelModal writes the modes' lines and buttons for the destination
+// as things stand (fuel and who is awake change while it is open).
+func (p *starMapPanel) fillTravelModal() {
+	ftl := p.campaign.Plan(p.travelTo, campaign.ModeFTL)
+	reg := p.campaign.Plan(p.travelTo, campaign.ModeRegular)
+	fuel := p.fuelAvailable()
+	p.tmFTL.Text = fmt.Sprintf("FTL: fuel %d / %d, %s", ftl.Fuel, fuel, planDays(ftl)) // DRAFT
+	if p.wm.hasShieldRun() {
+		// What the hop costs the shield (stage 4).
+		cond := p.wm.ShieldCondition()
+		after := max(0, cond-shieldWear(ftl.Fuel))
+		p.tmFTL.Text += fmt.Sprintf(", shield %d to %d (%s)", cond, after, shieldBand(after)) // DRAFT
+	}
+	p.tmRegular.Text = fmt.Sprintf("Regular speed: fuel %d / %d, %s", reg.Fuel, fuel, planDays(reg)) // DRAFT
+	awake := p.wm.awakeAboard()
+	switch {
+	case len(awake) == 0:
+		p.tmAwake.Text = "Everyone aboard is asleep." // DRAFT
+		p.tmFTLBtn.Text = "FTL jump"                  // DRAFT
+	case p.ftlArmed:
+		p.tmAwake.Text = fmt.Sprintf("Awake through the hop: %s. Click again to jump anyway.", strings.Join(awake, ", ")) // DRAFT
+		p.tmFTLBtn.Text = fmt.Sprintf("Jump: %d awake", len(awake))                                                       // DRAFT
+	default:
+		p.tmAwake.Text = fmt.Sprintf("Awake through the hop: %s.", strings.Join(awake, ", ")) // DRAFT
+		p.tmFTLBtn.Text = fmt.Sprintf("FTL (%d awake)", len(awake))                           // DRAFT
+	}
+	p.tmFTLBtn.SetEnabled(fuel >= ftl.Fuel)
+	p.tmRegularBtn.SetEnabled(fuel >= reg.Fuel)
+}
+
+func (p *starMapPanel) updateTravelModal() {
+	p.fillTravelModal()
+	p.travelModal.Update()
+}
+
+// travelFTL is the FTL button: with people awake the first click arms it
+// (the warning), the second jumps.
+func (p *starMapPanel) travelFTL() {
+	if len(p.wm.awakeAboard()) > 0 && !p.ftlArmed {
+		p.ftlArmed = true
+		p.fillTravelModal()
+		return
+	}
+	p.beginJourney(campaign.ModeFTL)
+}
+
+func (p *starMapPanel) travelRegular() { p.beginJourney(campaign.ModeRegular) }
+
+// beginJourney sets off in mode and closes the modal.
+func (p *starMapPanel) beginJourney(mode string) {
+	to := p.travelTo
+	p.closeTravelModal()
+	if err := p.wm.BeginJourney(to, mode); err != nil {
+		p.status = "Travel failed: " + err.Error()
+		return
+	}
+	if p.campaign.InTransit() {
+		p.status = p.wm.transitLine() + "." // DRAFT
+	} else {
+		p.status = fmt.Sprintf("In orbit over %s.", p.campaign.KnownName(p.campaign.CurrentLocation()))
+	}
+	p.refreshLocations()
+	p.refreshCrew()
+}
+
+// drawTransit draws the ship between its two ends while in transit: a line
+// from where it left to where it is bound, and the ship where it is along
+// it.
+func (p *starMapPanel) drawTransit(canvas *ebiten.Image) {
+	t := p.campaign.Transit
+	if t == nil {
+		return
+	}
+	a, b := p.campaign.Locations[t.From], p.campaign.Locations[t.To]
+	if a == nil || b == nil {
+		return
+	}
+	ax, ay := p.worldToScreen(a.X, a.Y)
+	bx, by := p.worldToScreen(b.X, b.Y)
+	col := color.RGBA{120, 220, 255, 220}
+	if t.Mode == campaign.ModeFTL {
+		col = color.RGBA{200, 150, 255, 220}
+	}
+	drawDashedLine(canvas, ax, ay, bx, by, 2, 4, 1, color.RGBA{col.R, col.G, col.B, 120})
+	f := float32(0)
+	if t.Ticks > 0 {
+		f = float32(t.Done) / float32(t.Ticks)
+	}
+	sx, sy := ax+(bx-ax)*f, ay+(by-ay)*f
+	vector.DrawFilledCircle(canvas, sx, sy, 5, col, true)
+	vector.StrokeCircle(canvas, sx, sy, 8, 1.5, col, true)
+}

@@ -379,6 +379,9 @@ func (b *tutorialBridge) evalWithFlags(ctx string, s *MainState, d *DashboardSta
 	flags["ui.at_site"] = ctx == tutorial.ContextSite
 	flags["ui.crew_aboard"] = len(b.wm.PlanetColonists()) == 0 && len(b.wm.ShipColonists()) > 0
 	flags["ui.awake_3"] = len(b.wm.PlanetColonists())+len(b.wm.ShipColonists()) >= 3 // the wake step (colonist lives)
+	// Everyone back in the pods (FTL plan, design 7: All to pods before the
+	// second hop).
+	flags["ui.all_asleep"] = len(b.wm.PlanetColonists())+len(b.wm.ShipColonists()) == 0 && b.wm.SleepersLeft() > 0
 	flags["ui.at_starmap"] = ctx == "dash:starmap"
 	if cur := b.wm.Current(); cur != nil && cur.level != nil {
 		// Someone on the site holds a job the player set (colonist lives:

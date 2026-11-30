@@ -142,7 +142,7 @@ func Inherit(a, b *components.LifeComponent, n uint32) []string {
 	var out []string
 	ok := func(id string) bool {
 		t := d.Trait(id)
-		if t == nil {
+		if t == nil || t.Group == GroupMarked { // a mark is not inherited
 			return false
 		}
 		for _, have := range out {

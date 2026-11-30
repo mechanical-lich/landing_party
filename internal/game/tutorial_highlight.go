@@ -142,6 +142,20 @@ func (b *tutorialBridge) dashWidget(name string) minui.Element {
 			return p.beamUpBtn
 		case "scanBtn":
 			return p.scanBtn
+		case "podsBtn":
+			return p.podsBtn
+		case "tmFTL":
+			if p.travelOpen {
+				return p.tmFTLBtn
+			}
+		case "tmRegular":
+			if p.travelOpen {
+				return p.tmRegularBtn
+			}
+		case "tmCancel":
+			if p.travelOpen {
+				return p.travelModal.FindChildByID("sm_tm_cancel")
+			}
 		}
 	}
 	return nil

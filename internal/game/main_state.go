@@ -149,6 +149,9 @@ type MainState struct {
 	tick             int
 	day              int
 	lastDay          int
+	// clockTick is the tick advanceClock last ran on: a fast-forwarded
+	// frame may call it more than once a tick (journey.go).
+	clockTick int
 	// familyDay is the star date + 1 the families on this level were last
 	// stepped (colonist lives, stage 4).
 	familyDay int
@@ -206,6 +209,9 @@ type MainState struct {
 	panelStructure *ecs.Entity
 	panelWorld     bool
 	dashboardBtn      *minui.Button
+	// ffBtn is a journey's fast forward (FTL plan, stage 2), left of the
+	// dashboard button while the ship is in transit.
+	ffBtn *minui.Button
 	// forceQuestEval requests an immediate quest re-check next Update (set when
 	// a quest target dies) so completion isn't delayed by the periodic tick —
 	// important in Rogue mode where ticks only advance per player action.
@@ -475,6 +481,14 @@ func newMainStateBase(cfg SettlementConfig) (*MainState, error) {
 	s.dashboardBtn.SetPosition(followBtnX-dashboardBtnW-6, smallMapMargin)
 	s.dashboardBtn.SetSize(dashboardBtnW, dashboardBtnH)
 	s.dashboardBtn.OnClick = func() { s.openDashboard() }
+	s.ffBtn = minui.NewButton("ff_btn", "Fast forward") // DRAFT
+	s.ffBtn.SetPosition(followBtnX-2*dashboardBtnW-12, smallMapMargin)
+	s.ffBtn.SetSize(dashboardBtnW, dashboardBtnH)
+	s.ffBtn.OnClick = func() {
+		if s.wm != nil {
+			s.wm.SetFastForward(!s.wm.fastForward)
+		}
+	}
 
 	return s, nil
 }
@@ -889,6 +903,13 @@ func (s *MainState) Update() state.StateInterface {
 	s.guiManager.SetObserverIndicator(observerMode())
 	s.syncObserverReveal()
 	view := s.wm.viewLabel(s)
+	if t := s.wm.transitLine(); t != "" {
+		// A journey under way shows wherever the player is (journey.go).
+		if view != "" {
+			view += "  ·  "
+		}
+		view += t
+	}
 	s.guiManager.SetViewIndicator(view)
 	// The way out of a viewed planet is back to the Star Map.
 	switch {
@@ -921,6 +942,10 @@ func (s *MainState) Update() state.StateInterface {
 	}
 	if s.wm != nil && !s.mapModal.Visible && !s.guiManager.GetInputFocused() {
 		s.dashboardBtn.Update()
+		if s.ffShown() {
+			s.syncFFBtn()
+			s.ffBtn.Update()
+		}
 	}
 	s.mapModal.Update()
 	s.cheatModal.Update()
@@ -954,6 +979,8 @@ func (s *MainState) Update() state.StateInterface {
 		// Advance The Ship (and other background levels) alongside the live one.
 		if s.wm != nil {
 			s.wm.TickBackground(s)
+			// A fast-forwarded journey runs more of its days this frame.
+			s.wm.fastForwardFrame(s)
 		}
 	}
 	if e := s.wm.takeEnd(); e != nil {
@@ -1039,9 +1066,10 @@ func (s *MainState) dateLine() string {
 
 // advanceClock moves this level's hour and day on, every 750 ticks.
 func (s *MainState) advanceClock() {
-	if s.tick%750 != 0 || s.tick == 0 || s.level == nil {
+	if s.tick%750 != 0 || s.tick == 0 || s.level == nil || s.tick == s.clockTick {
 		return
 	}
+	s.clockTick = s.tick
 	if s.level.LightMode == world.LightModedayNight {
 		s.level.NextHour()
 	} else {
@@ -1077,6 +1105,10 @@ func (s *MainState) Draw(screen *ebiten.Image) {
 	}
 	if s.wm != nil && !s.mapModal.Visible {
 		s.dashboardBtn.Draw(screen)
+		if s.ffShown() {
+			s.syncFFBtn()
+			s.ffBtn.Draw(screen)
+		}
 	}
 	s.mapModal.Draw(screen)
 	s.cheatModal.Draw(screen)
@@ -3120,6 +3152,8 @@ func (s *MainState) openInspector(e *ecs.Entity) {
 	}
 	s.inspector.canWake = s.wakeReason
 	s.inspector.onWake = s.wakeFromInspector
+	s.inspector.sleepers = s.podCandidates
+	s.inspector.onSleep = s.sleepFromInspector
 	previewLevel = s.level // a sleeper's job lean is weighed here
 	s.inspector.Open(s.campaign, s.level, e)
 }

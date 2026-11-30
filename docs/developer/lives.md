@@ -390,6 +390,107 @@ six started awake; the zero-awake tests clear it (`noWakeOnSeed`).
 vmtest: the human-run scripts wait for the ship, `debug wake 6`, and go to
 the Star Map.
 
+## Reusable pods (FTL plan, stage 1)
+
+[ftl_travel_plan.md](../brainstorm/ftl_travel_plan.md) stage 1: waking is
+no longer permanent. Code: `internal/game/stasis.go`,
+`internal/workerai/stasis.go`, `internal/lives/stasis.go`.
+
+**The pod keeps the whole person.** `StasisPodComponent` gains `Body` (the
+person's `world.SaveEntity` as JSON, made by `world.EntityToSaveEntity`
+when they go in) and `Since` (`lives.Now` then); `Sleeper` is their
+`Person` (name, look, life) for the inspector and the wake list. A pod
+from the start has no `Body`, and waking makes a `colonist` from
+`Sleeper` as before. `WakeSleeper` rebuilds a `Body` (`wakeBody`: stats,
+gear, skills, stable id, job, ties, kin, mood as they were), moves their
+clocks on by the time asleep (`lives.Slept`: mood reasons' `Until`, `Born`,
+`LastChild`, `Withdrawn`, a tie's `LastTalk` and `CloseSince`), and puts
+them in the start room as before. A sleeper is on no level, so they eat
+nothing, age nothing and run no day.
+
+**Going in.** `WorldManager.SendToStasis(e)` (nearest free pod by steps)
+or `SendToPod(e, pod)` gives a person a directly assigned
+`task_requests.StasisAction` (`StasisRequest`: the pod's tile and the open
+tile beside it, `AX`, `AY`), not interruptible; a resting person is woken,
+other work goes back to the queue, a drafted one stands down.
+`handleStasisTask` walks them (the pathfinder, else `floodStep`: a flood
+over open floor through people, since the pathfinder plans through a bed
+and then refuses the plan), gives up after `stasisGiveUp` turns that do not
+advance, and beside the pod calls `workerai.EnterPod` (the world manager's
+`enterPodHook`), which queues them (`podQueue`); `settlePods` (at the top
+of `TickBackground`) puts them in (`PutInPod`). One with no worker (a baby,
+a youngster) goes in at once. A pod is claimed while someone walks to it
+or waits beside it (`podClaimed`), so two people never pick the same one.
+Reach is a flood of the ship's deck (`reachTiles`): a pod behind rubble is
+not offered.
+
+**The hull.** The doorway from the start room up to the room above it is
+open from the start (`ship.isOpenDoor`) and that room fills first
+(`podRooms`), so the crew's own pods can be walked to without digging.
+The other doorways are rubble as before.
+
+**More pods.** `stasis_pod` is buildable (`data/build.json`, ship only,
+10 metal ore and 6 crystal, Structures; in the colony doctrine's
+buildables). The blueprint now draws the empty look (64,160); a seeded pod
+is drawn full by `setPodSprite`. `ship.MaxPods` is only how many the
+starting hull places, not a cap.
+
+**Interface.** The entity inspector on an empty pod lists who aboard
+could go in (`MainState.podCandidates`): **Who:** cycles them (`ei_pick`),
+**Put to sleep** sends one (`ei_sleep`). The unit modal's Work tab has
+`[ Return to stasis ]` (action `stasis`, disabled with the reason when no
+pod is free or reachable). The Star Map has **All to pods** (`sm_pods`,
+above the planetside list; `WorldManager.AllToPods` returns who went and
+who was left over) and the ship column's title counts awake and asleep.
+
+**vmtest.** Script `ftl_pods`. State `pods`, `free_pods`, `to_pods`
+(names walking to a pod), `entity_inspector.pick`. Targets `inspect:sleep`,
+`inspect:pick`, `dash:podsBtn`. `debug stasis <name|all>` sends people
+walking; `debug stasis now <name|all>` puts them in at once.
+
+**Not done.** A sleeper's kin are not told of a death while they sleep
+(`grieve` walks the levels): they wake not knowing. The pod inspector's
+stat preview for a re-slept person is read from the blueprint and their
+traits, as for a sleeper from the start, not from their kept stats.
+
+## Exposure (FTL plan, stage 3)
+
+[ftl_travel_plan.md](../brainstorm/ftl_travel_plan.md) stage 3. Code:
+`internal/game/exposure.go`; data in `data/lives.json` and
+`data/generation.json` `travel`.
+
+**Moments.** `BeginJourney` schedules an FTL hop's exposure moments
+(`scheduleExposure`): one every `exposure_every` ticks (375, half a day),
+never on the last tick, as `TransitEvent`s of kind `exposure` (`Arg` the
+moment's number). Regular speed and gates schedule none. At each moment
+(`exposure`) everyone with a life awake aboard then (`exposedPeople`, by
+name) rolls `exposure_chance` (0.18, times `shieldExposure`: 1 until stage
+4) from the journey's own source (`Campaign.JourneyRNG`, salted by the
+moment), so a save mid-hop replays the same rolls. A hit draws an outcome
+by weight (`outcomes`: shaken 85, marked 15; `rollOutcome`). Someone sent
+to a pod before a moment is not exposed at it. Robots are not exposed yet
+(stage 5).
+
+**Outcomes** (`exposeOutcome`): **shaken** is the mood `ftl_shaken`
+("Slept badly since the hop", -12 for 5 days) and a message line;
+**marked** is a mark the person does not have yet, drawn from the
+`marked` group (`lives.Mark`: added to `Life.Traits`, its effect applied
+now), a message line and the live Legends event `marked_by_hop`. Someone
+with every mark is shaken instead. The stage 2 mood `ftl_awake` still comes
+to everyone awake at the hop's middle.
+
+**Marks** (`data/lives.json` traits, `group: "marked"`; DRAFT text in the
+crew's words): `hears_things` (mood base -6), `fears_the_dark` ("Won't
+sleep in the dark": max exhaustion x0.8), `pod_dread` ("Can't bear the
+pods": the new effect kind `behaviour`, target `no_pods`: they will not go
+into a pod; `canSleep` refuses, `stasisReason` says so, All to pods names
+them left over). A mark is never rolled at birth (`rollTraits` skips the
+group), never inherited (`Inherit`), never lost. `lives.HasTrait`,
+`lives.Behaves`, `Data.Marks`.
+
+**vmtest.** Script `ftl_exposure`. `debug expose <name> shaken|marked|<mark
+id>`.
+
 ## The unit modal's tabs
 
 The unit modal's left column is the unit's name (fixed, full width) above a

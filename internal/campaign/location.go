@@ -131,6 +131,10 @@ type QuestFixture struct {
 	// carries only that (no quest) and is placed at the event's resolved
 	// origin; a quest datapad carries its quest and the site's story event.
 	EventID string `json:"event_id,omitempty"`
+
+	// Params are passed to the Structure's script (a derelict's class,
+	// crew and occupants: ftl_travel_plan.md, stage 6).
+	Params map[string]string `json:"params,omitempty"`
 }
 
 // AddFixture appends a fixture for this location unless one already exists for

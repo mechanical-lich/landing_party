@@ -1,0 +1,286 @@
+{
+    "transit_shade": {
+        "AIMemory": {},
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": true,
+            "Resource": "transit",
+            "SpriteX": 0,
+            "SpriteY": 0,
+            "SpriteWidth": 32,
+            "SpriteHeight": 48
+        },
+        "Description": {
+            "Name": "Shade",
+            "Faction": "transit",
+            "Species": "unknown",
+            "Classification": "unknown",
+            "LongDescription": "DRAFT. The crew could not say what it was."
+        },
+        "Health": {
+            "MaxHealth": 24
+        },
+        "Initiative": {
+            "DefaultValue": 12,
+            "Ticks": 1
+        },
+        "NeverSleep": {},
+        "ScriptedAI": {
+            "script": "data/scripts/ai/humanoid_v2.basic",
+            "vars": {
+                "ignored_factions": "transit"
+            }
+        },
+        "Hearing": {
+            "sensitivity": 1.0
+        },
+        "Vision": {
+            "range": 12
+        },
+        "Emote": {},
+        "Skills": {},
+        "Solid": {},
+        "Stats": {
+            "Str": 14,
+            "Int": 6,
+            "Dex": 12,
+            "AC": 12,
+            "BasicAttackDice": "1d6"
+        }
+    },
+    "transit_crawler": {
+        "AIMemory": {},
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": true,
+            "Resource": "transit",
+            "SpriteX": 64,
+            "SpriteY": 0,
+            "SpriteWidth": 32,
+            "SpriteHeight": 48
+        },
+        "Description": {
+            "Name": "Crawling thing",
+            "Faction": "transit",
+            "Species": "unknown",
+            "Classification": "unknown",
+            "LongDescription": "DRAFT. The crew could not say what it was."
+        },
+        "Health": {
+            "MaxHealth": 18
+        },
+        "Initiative": {
+            "DefaultValue": 10,
+            "Ticks": 1
+        },
+        "NeverSleep": {},
+        "ScriptedAI": {
+            "script": "data/scripts/ai/humanoid_v2.basic",
+            "vars": {
+                "ignored_factions": "transit"
+            }
+        },
+        "Hearing": {
+            "sensitivity": 1.0
+        },
+        "Vision": {
+            "range": 12
+        },
+        "Emote": {},
+        "Skills": {},
+        "Solid": {},
+        "Stats": {
+            "Str": 14,
+            "Int": 6,
+            "Dex": 12,
+            "AC": 12,
+            "BasicAttackDice": "1d8"
+        }
+    },
+    "transit_tall_one": {
+        "AIMemory": {},
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": true,
+            "Resource": "transit",
+            "SpriteX": 128,
+            "SpriteY": 0,
+            "SpriteWidth": 32,
+            "SpriteHeight": 48
+        },
+        "Description": {
+            "Name": "Tall figure",
+            "Faction": "transit",
+            "Species": "unknown",
+            "Classification": "unknown",
+            "LongDescription": "DRAFT. The crew could not say what it was."
+        },
+        "Health": {
+            "MaxHealth": 30
+        },
+        "Initiative": {
+            "DefaultValue": 14,
+            "Ticks": 1
+        },
+        "NeverSleep": {},
+        "ScriptedAI": {
+            "script": "data/scripts/ai/humanoid_v2.basic",
+            "vars": {
+                "ignored_factions": "transit"
+            }
+        },
+        "Hearing": {
+            "sensitivity": 1.0
+        },
+        "Vision": {
+            "range": 12
+        },
+        "Emote": {},
+        "Skills": {},
+        "Solid": {},
+        "Stats": {
+            "Str": 14,
+            "Int": 6,
+            "Dex": 12,
+            "AC": 12,
+            "BasicAttackDice": "2d6"
+        }
+    },
+    "transit_flicker": {
+        "AIMemory": {},
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": true,
+            "Resource": "transit",
+            "SpriteX": 192,
+            "SpriteY": 0,
+            "SpriteWidth": 32,
+            "SpriteHeight": 48
+        },
+        "Description": {
+            "Name": "Flicker",
+            "Faction": "transit",
+            "Species": "unknown",
+            "Classification": "unknown",
+            "LongDescription": "DRAFT. The crew could not say what it was."
+        },
+        "Health": {
+            "MaxHealth": 16
+        },
+        "Initiative": {
+            "DefaultValue": 16,
+            "Ticks": 1
+        },
+        "NeverSleep": {},
+        "ScriptedAI": {
+            "script": "data/scripts/ai/humanoid_v2.basic",
+            "vars": {
+                "ignored_factions": "transit"
+            }
+        },
+        "Hearing": {
+            "sensitivity": 1.0
+        },
+        "Vision": {
+            "range": 12
+        },
+        "Emote": {},
+        "Skills": {},
+        "Solid": {},
+        "Stats": {
+            "Str": 14,
+            "Int": 6,
+            "Dex": 12,
+            "AC": 12,
+            "BasicAttackDice": "1d6"
+        }
+    },
+    "found_stone": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "props",
+            "SpriteX": 0,
+            "SpriteY": 64
+        },
+        "Choppable": {
+            "Health": 6
+        },
+        "Description": {
+            "Name": "Dark shard",
+            "Faction": "",
+            "LongDescription": "DRAFT. A dark shard with violet flecks. Nobody remembers bringing it aboard."
+        },
+        "FoundThing": {},
+        "Inanimate": {}
+    },
+    "found_growth": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "props",
+            "SpriteX": 32,
+            "SpriteY": 64
+        },
+        "Choppable": {
+            "Health": 6
+        },
+        "Description": {
+            "Name": "Pale growth",
+            "Faction": "",
+            "LongDescription": "DRAFT. A pale growth. It was not there before the hop."
+        },
+        "FoundThing": {},
+        "Inanimate": {}
+    },
+    "found_stain": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "props",
+            "SpriteX": 64,
+            "SpriteY": 64
+        },
+        "Choppable": {
+            "Health": 6
+        },
+        "Description": {
+            "Name": "Stain",
+            "Faction": "",
+            "LongDescription": "DRAFT. A dark mark on the deck that will not scrub out."
+        },
+        "FoundThing": {},
+        "Inanimate": {}
+    },
+    "found_door": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "props",
+            "SpriteX": 96,
+            "SpriteY": 64
+        },
+        "Choppable": {
+            "Health": 6
+        },
+        "Description": {
+            "Name": "Empty doorframe",
+            "Faction": "",
+            "LongDescription": "DRAFT. A door frame that opens on nothing."
+        },
+        "FoundThing": {},
+        "Inanimate": {}
+    }
+}

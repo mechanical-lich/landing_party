@@ -107,6 +107,44 @@ dexterity, intelligence and health, and the job they would lean to), and
 The ship holds only so many people awake at once; beam someone down to make
 room. When the pods are empty, there is no one else.
 
+**Back to sleep.** Pods can be used again. Anyone aboard the ship can go
+back into an empty pod and be woken later, the same person: their job,
+friends and feuds, family, mood, gear and skills are kept, and the time
+asleep does not count (a child does not grow, a bad mood keeps the days it
+had left). A sleeper eats nothing and costs nothing. Three ways:
+
+- Click an **empty pod**: it offers the people aboard who can reach it.
+  **Who:** cycles through them, **Put to sleep** sends that one.
+- In a person's panel, the **Work** tab has **Return to stasis** while a
+  pod is free and they can reach one.
+- **All to pods** on the Star Map sends everyone aboard to the free pods,
+  and names anyone left over when the pods run out.
+
+They walk to the pod, so it must be reachable: the crew's own pods stand in
+the room above the bridge, whose door is open; the other pod rooms open
+once their rubble is dug out. A baby or child is carried and goes in at
+once. More pods can be built aboard the ship (**Structures > Stasis Pod**,
+ship only); they are costly, and there is no limit but materials and room.
+The number of pods is how many can ride out a hop asleep.
+
+**Awake through a hop.** Anyone awake aboard during an FTL hop is exposed.
+At moments along the way some of them are **shaken** (they say they slept
+badly since the hop: a mood for some days), and now and then one comes back
+**marked**, with a lasting trait in their Life section that never goes
+away: they hear things, won't sleep in the dark, or can't bear the pods
+(and will not go into one again). The longer the hop, the more moments. You
+can still send people to the pods mid-hop. Regular speed and the gates
+expose nobody.
+
+Rarely, worse. Someone can come back not themselves: nothing shows, but
+they fall out with everyone around them, and some are drawn to them all
+the same. Robots awake through a hop can come back working wrongly or not
+answering orders at all. The ship can come back wrong too: the crew will
+not work in one corner of it and everyone is uneasy aboard until what is
+there is found and destroyed (click it to order it cleared). On a long hop
+behind a worn shield, something can come through and have to be fought.
+The more people awake, the likelier.
+
 ### Graves
 
 When one of your people dies, a **grave marker** is left where they fell
