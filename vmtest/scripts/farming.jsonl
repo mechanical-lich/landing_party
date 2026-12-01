@@ -1,0 +1,55 @@
+{"name":"farming","seed":777,"config":{"rivalsByCount":true}}
+# Farming, stage 1 (docs/developer/farming.md): the ship starts with an
+# algae vat. Woken, someone takes the Farmer's job (a vat stands aboard and
+# its tend is queued), tends it, and harvests it when it is ripe: algae in
+# the hold. A Cook stocks algae mash from it. With the Farmer back on
+# labour the vat waits and the dashboard's food line says why. A digester
+# opens the Refiner's job.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"VM Farm"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"777"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"wait","ticks":20}
+{"op":"assert","path":"farm.ship.vats.0.look","eq":"empty"}
+{"op":"assert","path":"farm.ship.vats.0.tended","eq":false}
+{"op":"assert","path":"farm.ship.farm_tasks","eq":1}
+{"op":"debug","cmd":"wake 6"}
+{"op":"debug","cmd":"hour 9"}
+{"op":"wait_until","path":"farm.ship.farmers","gte":1,"max_ticks":300}
+{"op":"wait_until","path":"farm.ship.vats.0.tended","eq":true,"max_ticks":1500}
+{"op":"screenshot","name":"vat_tended"}
+{"op":"debug","cmd":"vat ripe"}
+{"op":"wait","ticks":12}
+{"op":"assert","path":"farm.ship.vats.0.look","eq":"ripe"}
+{"op":"screenshot","name":"vat_ripe"}
+{"op":"wait_until","path":"farm.ship.vats.0.look","eq":"empty","max_ticks":1500}
+{"op":"wait_until","path":"farm.ship.algae","gte":1,"max_ticks":1500}
+{"op":"screenshot","name":"harvested"}
+# A stove and a Cook: the stock is made from algae first.
+{"op":"debug","cmd":"place stove 2 2"}
+{"op":"debug","cmd":"setjob Idris cook"}
+{"op":"wait_until","path":"farm.ship.algae","lte":11,"max_ticks":1500}
+# The Farmers sent to labour: the vat waits, and the dashboard says why.
+{"op":"debug","cmd":"setjob @farmer labourer"}
+{"op":"debug","cmd":"vat untend"}
+{"op":"wait","ticks":20}
+{"op":"assert","path":"farm.ship.line","contains":"vat"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"assert","path":"farm.line","contains":"Ship food"}
+{"op":"screenshot","name":"dash_food_line"}
+# A digester opens the Refiner's job.
+{"op":"click","target":"dash:returnShipBtn"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":60}
+{"op":"debug","cmd":"place digester -2 2"}
+{"op":"debug","cmd":"focus name:Idris"}
+{"op":"click","target":"focused"}
+{"op":"click","target":"unittab:work"}
+{"op":"assert","path":"hud.unit_jobs","contains":"job:refiner"}
+{"op":"assert","path":"hud.unit_jobs","contains":"job:farmer"}
+{"op":"screenshot","name":"jobs_refiner"}

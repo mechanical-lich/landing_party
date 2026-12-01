@@ -2,6 +2,7 @@ package workerai
 
 import (
 	"github.com/mechanical-lich/landing_party/internal/components"
+	"github.com/mechanical-lich/landing_party/internal/crafting"
 	"github.com/mechanical-lich/landing_party/internal/emotes"
 	"github.com/mechanical-lich/landing_party/internal/factory"
 	"github.com/mechanical-lich/landing_party/internal/lives"
@@ -85,6 +86,29 @@ func taskIsFood(t *task.Task) bool {
 	return false
 }
 
+// taskStation is a craft task's station ("" for anything else).
+func taskStation(t *task.Task) string {
+	if t.Action != task_requests.CraftAction {
+		return ""
+	}
+	id := ""
+	switch cr := t.Data.(type) {
+	case task_requests.CraftRequest:
+		id = cr.RecipeID
+	case *task_requests.CraftRequest:
+		id = cr.RecipeID
+	}
+	if r, ok := getRecipe(id); ok {
+		return r.Station
+	}
+	return ""
+}
+
+// jobTakesTask reports whether job j takes queue task t.
+func jobTakesTask(j *lives.Job, t *task.Task) bool {
+	return j.Takes(string(t.Action), taskIsFood(t), taskStation(t))
+}
+
 // jobTakes reports whether a person with l takes queue task t now: the
 // player's own clicks always; a drafted person attacks; else only what the
 // job takes.
@@ -99,7 +123,7 @@ func jobTakes(l *components.LifeComponent, t *task.Task) bool {
 	if j == nil {
 		return false
 	}
-	return j.Takes(string(t.Action), taskIsFood(t))
+	return jobTakesTask(j, t)
 }
 
 // lifeTaskFilter is pickAffordableTask's filter for a person (nil for
@@ -482,7 +506,7 @@ func ChooseJob(level *world.Level, entity *ecs.Entity, l *components.LifeCompone
 			if t.Completed || t.InProgress {
 				continue
 			}
-			if j.Takes(string(t.Action), taskIsFood(t)) {
+			if jobTakesTask(j, t) {
 				demand++
 			}
 		}
@@ -492,7 +516,7 @@ func ChooseJob(level *world.Level, entity *ecs.Entity, l *components.LifeCompone
 		}
 		if j.Default {
 			score += 1
-		} else if demand == 0 && len(j.Actions) > 0 && j.ID != "guard" && j.ID != "cook" {
+		} else if demand == 0 && len(j.Actions) > 0 && !j.Keep {
 			score -= 2 // nothing queued for it
 		}
 		if j.ID == disliked {
@@ -586,20 +610,36 @@ func guardPatrol(level *world.Level, s *settlement.Settlement, radius int) {
 	}
 }
 
-// stockMeals queues the meal recipe at a stove while the settlement's meals
-// in storage are fewer than its people and none is being cooked.
+// stockMeals queues a meal recipe at a stove while the settlement's meals
+// in storage (every meal item, counted together) are fewer than its people
+// and none is being cooked. The recipe is the first of the day rules' meal
+// recipes the stores can pay for (algae before biomass: farming_plan.md),
+// else the first; a queued one the stores can no longer pay for gives way
+// to one they can.
 func stockMeals(level *world.Level, s *settlement.Settlement) {
 	r := lives.Get().Day
+	if len(r.MealRecipes) == 0 {
+		return
+	}
+	isMealRecipe := map[string]bool{}
+	for _, id := range r.MealRecipes {
+		isMealRecipe[id] = true
+	}
+	var queued *task.Task
 	for _, t := range s.Tasks.GetTasks() {
 		if t.Completed || t.Action != task_requests.CraftAction {
 			continue
 		}
-		if cr, ok := t.Data.(task_requests.CraftRequest); ok && cr.RecipeID == r.MealRecipe {
-			return
+		if cr, ok := t.Data.(task_requests.CraftRequest); ok && isMealRecipe[cr.RecipeID] {
+			queued = t
+			break
 		}
 	}
+	isMeal := map[string]bool{}
+	for _, id := range r.MealItems {
+		isMeal[id] = true
+	}
 	people, meals := 0, 0
-	var stove *ecs.Entity
 	for _, e := range level.Entities {
 		if components.IsColonyWorker(e, s.Name) && components.LifeOf(e) != nil {
 			people++
@@ -608,16 +648,42 @@ func stockMeals(level *world.Level, s *settlement.Settlement) {
 			sc := e.GetComponent(components.Storage).(*components.StorageComponent)
 			if sc.OwnedBy == s.Name {
 				for _, it := range sc.Items {
-					if it != nil && it.Blueprint == r.MealItem {
+					if it != nil && isMeal[it.Blueprint] {
 						meals++
 					}
 				}
 			}
 		}
 	}
-	if meals >= people {
+	if meals >= people && queued == nil {
 		return
 	}
+	pick, ok := "", false
+	var recipe crafting.Recipe
+	for _, id := range r.MealRecipes {
+		rc, found := getRecipe(id)
+		if !found {
+			continue
+		}
+		if pick == "" {
+			pick, recipe = id, rc
+		}
+		if checkSettlementStorageForCraft(level, s.Name, rc.Cost) {
+			pick, recipe, ok = id, rc, true
+			break
+		}
+	}
+	if queued != nil {
+		cr := queued.Data.(task_requests.CraftRequest)
+		if queued.InProgress || !ok || cr.RecipeID == pick || len(cr.Delivered) > 0 {
+			return // being cooked, or nothing better to cook
+		}
+		queued.Complete() // the stores cannot pay for it: cook what they can
+		if meals >= people {
+			return
+		}
+	}
+	var stove *ecs.Entity
 	for _, list := range [][]*ecs.Entity{level.StaticEntities, level.Entities} {
 		for _, e := range list {
 			if e.Blueprint == r.MealStation && e.HasComponent(rlcomponents.Position) {
@@ -625,15 +691,14 @@ func stockMeals(level *world.Level, s *settlement.Settlement) {
 			}
 		}
 	}
-	recipe, ok := getRecipe(r.MealRecipe)
-	if stove == nil || !ok {
+	if stove == nil || pick == "" {
 		return
 	}
 	pc := stove.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent)
 	s.Tasks.AddTask(&task.Task{
 		Action: task_requests.CraftAction,
 		X:      pc.GetX(), Y: pc.GetY(), Z: pc.GetZ(),
-		Data: task_requests.CraftRequest{RecipeID: r.MealRecipe, WorkbenchX: pc.GetX(), WorkbenchY: pc.GetY(),
+		Data: task_requests.CraftRequest{RecipeID: pick, WorkbenchX: pc.GetX(), WorkbenchY: pc.GetY(),
 			WorkbenchZ: pc.GetZ(), Required: recipe.BuildTime},
 	})
 }
@@ -1046,6 +1111,7 @@ func binge(level *world.Level, entity *ecs.Entity) bool {
 				if nc != nil {
 					nc.Eat(it.GetComponent(rlcomponents.Food).(*rlcomponents.FoodComponent).Amount)
 				}
+				NoteAte(level, entity, it, it.GetComponent(rlcomponents.Food).(*rlcomponents.FoodComponent).Amount)
 				emotes.Set(entity, emotes.Drops, 8, 2)
 				return true
 			}
@@ -1067,6 +1133,7 @@ func binge(level *world.Level, entity *ecs.Entity) bool {
 	if nc != nil {
 		nc.Eat(it.GetComponent(rlcomponents.Food).(*rlcomponents.FoodComponent).Amount)
 	}
+	NoteAte(level, entity, it, it.GetComponent(rlcomponents.Food).(*rlcomponents.FoodComponent).Amount)
 	emotes.Set(entity, emotes.Drops, 8, 2)
 	return true
 }

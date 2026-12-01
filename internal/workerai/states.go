@@ -187,7 +187,10 @@ func pickAffordableTask(level *world.Level, entity *ecs.Entity, tasks *task.Task
 		if t == nil {
 			return nil
 		}
-		if (takes == nil || takes(t)) && canAffordTask(level, entity, t, settlementName, checked) {
+		// A Farmer's work is a person's (farming_plan.md): a robot or anyone
+		// without a life passes it by, so it waits for a Farmer.
+		if (takes == nil && !task_requests.IsFarmAction(t.Action) || takes != nil && takes(t)) &&
+			canAffordTask(level, entity, t, settlementName, checked) {
 			t.Start()
 			return t
 		}
@@ -270,6 +273,8 @@ func HandleTaskState(level *world.Level, entity *ecs.Entity) {
 		handlePassoutTask(level, entity, wc, aiMemory)
 	case task_requests.StasisAction:
 		handleStasisTask(level, entity, wc, aiMemory)
+	case task_requests.TendAction, task_requests.HarvestAction:
+		handleFarmTask(level, entity, wc, aiMemory)
 	default:
 		handleMoveTask(level, entity, wc, aiMemory)
 	}
@@ -786,11 +791,16 @@ func HandleFindFood(level *world.Level, entity *ecs.Entity) {
 	// Eat from own inventory first before walking to storage. A settlement's
 	// diet (the hive's biomass) is eaten a unit of a stack at a time.
 	diet := dietOf(entity)
+	// A person with no food in reach eats raw algae (farming_plan.md).
+	raw := len(diet) == 0 && eatsRaw(level, entity)
 	eatHere := aiMemory.TargetX == -2 && aiMemory.TargetY == -2 // came from a table walk
 	if entity.HasComponent(rlcomponents.Inventory) {
 		inv := entity.GetComponent(rlcomponents.Inventory).(*rlcomponents.InventoryComponent)
 		for i, item := range inv.Bag {
 			amount, ok := edible(item, diet)
+			if !ok && raw {
+				amount, ok = rawFood(item)
+			}
 			if !ok {
 				continue
 			}
@@ -815,6 +825,7 @@ func HandleFindFood(level *world.Level, entity *ecs.Entity) {
 			if eatOne(item) {
 				inv.Bag = append(inv.Bag[:i], inv.Bag[i+1:]...)
 			}
+			NoteAte(level, entity, item, amount)
 			chatter.Post(rlentity.GetName(entity), "Ate "+item.Blueprint)
 			aiMemory.TargetX = -1
 			aiMemory.TargetY = -1
@@ -825,9 +836,12 @@ func HandleFindFood(level *world.Level, entity *ecs.Entity) {
 
 	if eatHere || aiMemory.TargetX == -1 && aiMemory.TargetY == -1 {
 		var storage *ecs.Entity
-		if len(diet) > 0 {
+		switch {
+		case len(diet) > 0:
 			storage = closestStorageWithDiet(level, sc.Name, diet, pc.GetX(), pc.GetY())
-		} else {
+		case raw:
+			storage = closestStorageWithRaw(level, sc.Name, pc.GetX(), pc.GetY(), pc.GetZ())
+		default:
 			storage = FindClosestStorageWithComponent(level, sc.Name, rlcomponents.Food, pc.GetX(), pc.GetY(), pc.GetZ())
 		}
 		if storage != nil {
@@ -862,7 +876,11 @@ func HandleFindFood(level *world.Level, entity *ecs.Entity) {
 				}
 			}
 			foodEntity, amount := takeEdible(storageC, diet)
+			if foodEntity == nil && raw {
+				foodEntity, amount = takeRaw(storageC)
+			}
 			if foodEntity != nil {
+				NoteAte(level, entity, foodEntity, amount)
 				ateHere(level, entity)
 				hc := entity.GetComponent(rlcomponents.Health).(*rlcomponents.HealthComponent)
 				hc.Energy += amount

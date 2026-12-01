@@ -26,8 +26,10 @@ import (
 // fields); an older save is refused. Version 9 is FTL travel
 // (ftl_travel_plan.md, stages 1 and 2: reusable pods that hold the whole
 // person, a ship in transit, the hull's open first pod room); an older save
-// is refused.
-const CampaignVersion = 9
+// is refused. Version 10 is farming (farming_plan.md, stage 1: the algae
+// vat's growth, the Farmer's tend and harvest orders, the ship's starting
+// vat); an older save is refused.
+const CampaignVersion = 10
 
 type Campaign struct {
 	// Version is the save-schema version (see CampaignVersion).

@@ -30,7 +30,7 @@ type savedTask struct {
 // persistableData reports whether a task's Data can be restored from JSON alone.
 func persistableData(data any) bool {
 	switch d := data.(type) {
-	case nil, task_requests.BuildRequest, task_requests.DigRequest, task_requests.ConvertRequest, task_requests.CraftRequest,
+	case nil, task_requests.BuildRequest, task_requests.DigRequest, task_requests.ConvertRequest, task_requests.CraftRequest, task_requests.FarmRequest,
 		*task_requests.ResearchRequest, *task_requests.SleepRequest:
 		return true
 	case task_requests.MineRequest:
@@ -208,6 +208,9 @@ func decodeTaskData(action task.TaskAction, raw json.RawMessage) (any, error) {
 		var d task_requests.CraftRequest
 		err := json.Unmarshal(raw, &d)
 		return d, err
+	case task_requests.TendAction, task_requests.HarvestAction:
+		var d task_requests.FarmRequest
+		return d, json.Unmarshal(raw, &d)
 	case task_requests.ResearchAction:
 		d := &task_requests.ResearchRequest{}
 		return d, json.Unmarshal(raw, d)

@@ -57,6 +57,9 @@ type WorkerComponent struct {
 	// DigMult multiplies its digging work rate only (the greys' tunnelling;
 	// a type's dig); 0 is 1.
 	DigMult float64 `json:",omitempty"`
+	// FarmMult multiplies its farm work (tending and harvesting a vat) only
+	// (the green thumb trait: farming_plan.md).
+	FarmMult float64 `json:",omitempty"`
 	// Bore: a dig it finishes carries on Bore-1 tiles straight through rock
 	// (the greys' tunnelling bore; a type's bore); 0 or 1 is none.
 	Bore int `json:",omitempty"`

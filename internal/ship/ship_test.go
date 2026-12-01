@@ -287,3 +287,61 @@ func TestBunkSpots(t *testing.T) {
 		t.Errorf("%d bunks", len(BunkSpots()))
 	}
 }
+
+// The starting vat stands on open floor of the start room, on no bunk, the
+// hold or a doorway's tile, and shuts no floor tile in.
+func TestVatSpot(t *testing.T) {
+	lvl := BuildShipLevel("ship")
+	v := VatSpot()
+	rx, ry := startRoom()
+	ix, iy := roomInterior(rx, ry)
+	if v[0] < ix || v[0] >= ix+roomW || v[1] < iy || v[1] >= iy+roomH {
+		t.Fatalf("vat %v outside the start room", v)
+	}
+	tile := lvl.GetTilePtr(v[0], v[1], v[2])
+	if floorName(tile) != "hull_floor" || midName(tile) != "" || lvl.GetEntityAt(v[0], v[1], v[2]) != nil {
+		t.Fatalf("vat tile %v: floor %q middle %q", v, floorName(tile), midName(tile))
+	}
+	used := map[[3]int]bool{v: true}
+	for _, b := range BunkSpots() {
+		for _, dy := range []int{0, -1} {
+			p := [3]int{b[0], b[1] + dy, b[2]}
+			if p == v {
+				t.Fatalf("vat on bunk tile %v", p)
+			}
+			used[p] = true
+		}
+		if below := [3]int{b[0], b[1] + 1, b[2]}; below == v {
+			t.Fatalf("vat blocks bunk %v", b)
+		}
+	}
+	for _, p := range [][3]int{{ix + 3, iy, HullDeck}, {ix, iy + 3, HullDeck}, {ix + roomW - 1, iy + 3, HullDeck}} {
+		if p == v {
+			t.Fatalf("vat on doorway tile %v", p)
+		}
+	}
+	open := func(x, y int) bool {
+		return x >= ix && x < ix+roomW && y >= iy && y < iy+roomH && !used[[3]int{x, y, HullDeck}] &&
+			lvl.GetEntityAt(x, y, HullDeck) == nil
+	}
+	seen := map[[2]int]bool{{ix, iy + 2}: true}
+	queue := [][2]int{{ix, iy + 2}}
+	for len(queue) > 0 {
+		c := queue[0]
+		queue = queue[1:]
+		for _, d := range [][2]int{{1, 0}, {-1, 0}, {0, 1}, {0, -1}} {
+			n := [2]int{c[0] + d[0], c[1] + d[1]}
+			if !seen[n] && open(n[0], n[1]) {
+				seen[n] = true
+				queue = append(queue, n)
+			}
+		}
+	}
+	for y := iy; y < iy+roomH; y++ {
+		for x := ix; x < ix+roomW; x++ {
+			if open(x, y) && !seen[[2]int{x, y}] {
+				t.Errorf("floor tile %d,%d is shut in", x, y)
+			}
+		}
+	}
+}

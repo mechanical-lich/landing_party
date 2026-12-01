@@ -491,6 +491,20 @@ group), never inherited (`Inherit`), never lost. `lives.HasTrait`,
 **vmtest.** Script `ftl_exposure`. `debug expose <name> shaken|marked|<mark
 id>`.
 
+## Farming (farming plan, stage 1)
+
+Two more jobs (see [farming.md](farming.md)): **Farmer** (`tend`,
+`harvest` at an `algae_vat`) and **Refiner** (`craft` at the `digester`
+only). Jobs gain `stations` (of craft, only recipes at those stations; a
+named station is that job's alone: `Job.Takes(action, food, station)`) and
+`keep` (no "nothing queued" penalty in `ChooseJob`: the guard, the cook and
+the farmer, in place of the guard and cook ids in code). A new work trait
+`green_thumb` (work target `farm`) joins the roll, so who rolls which
+traits, and the disliked job (a hash over the non-default jobs), moved for
+everyone. The cook's stock is `day.meal_recipes` and `day.meal_items`
+(algae mash first, then meals). Raw algae and algae mash carry moods
+(`ate_raw_algae`, `ate_algae_mash`).
+
 ## The unit modal's tabs
 
 The unit modal's left column is the unit's name (fixed, full width) above a

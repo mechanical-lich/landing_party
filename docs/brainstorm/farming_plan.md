@@ -1,6 +1,6 @@
 # Farming plan
 
-Status: plan, first decisions settled (see Decisions), not built. Written
+Status: stage 1 built (see "As built"); the rest planned. Written
 2026-11-29 against dev at 1df61ca.
 
 ## Goal
@@ -272,3 +272,143 @@ cell. Generator: `scripts/art/young.py`.
 - Soil quality, seasons and weather.
 - Selective breeding or engineered crops.
 - Trade in crops and animals beyond what the item system already allows.
+
+## As built
+
+### Stage 1 (as built)
+
+**Built.** (Developer detail: `docs/developer/farming.md`; player guide:
+`docs/player/farming.md`.)
+
+- **The algae vat** (`algae_vat`): one tile, solid, buildable aboard and on
+  a site (Structures), no research. It grows by the campaign clock while
+  tended, so it grows the same live, in the background, in transit and on
+  a frozen level (counted when it next steps). Untended, it holds what it
+  has; ripe, it holds and waits. Three looks from the owner's sprites:
+  empty, growing (from a quarter grown), ripe.
+- **The Farmer**, the eighth job: open once a vat stands on the level;
+  tend and harvest orders (`tend`, `harvest`), queued for each vat by the
+  level's step (a tend 8 hours before the last one runs out, a harvest
+  when ripe); stat Con; traits green thumb (new: farm work x1.25) and
+  diligent; shift 6 to 16. Work waits for a Farmer: no robot, and nobody
+  of another job, takes it. A harvest goes into the Farmer's bag and to
+  the stores like any carried material.
+- **Algae** is its own material (sprite on `items.png`). Eaten raw by a
+  person with no food item in reach, one unit at a time, at a mood ("Ate
+  raw algae", -6 for a day). Cooked at the stove into **algae mash**
+  (`cook_algae`, 1 algae), a food item with a small mood ("Algae again",
+  -2 for a day). The Cook's stock counts meals and mash together and
+  cooks algae first. Refined into biomass at the **digester**
+  (`digest_algae`, 2 algae to 2 biomass).
+- **The Refiner**, a ninth job: works the digester and only it; opens once
+  a digester stands; stat Int; traits sharp and diligent; shift 8 to 18.
+  The fuel refiner still makes only fuel and is still the Crafter's.
+- **Every human ship starts with one vat**, in the start room's bottom
+  right corner. The 20 rations stay.
+- **The food line**, at the foot of the dashboard: the ship's food, then
+  the current site's, as meals grown against meals eaten yesterday ("today
+  so far" on the first day), amber with a plain reason when a vat is not
+  growing ("a vat has no Farmer", "a vat waits to be tended", "2 vats wait
+  to be harvested").
+- **Field Manual:** a "Farming" article.
+- **Tutorial:** one step added (owner, after the first build), `vat`, after
+  waking three: the ship's vat is framed and the player clicks it; its
+  inspector shows how it grows and who farms it. 32 steps.
+- **Saves:** campaign version 10; older saves are refused. Each level's
+  food line counts (and the day they belong to) are saved with it, for the
+  ship and every site, so the line reads the same after a load (owner,
+  before merge).
+
+**The numbers** (all draft, all in `data/lives.json` `farm` and the
+recipes and builds):
+
+| What | Draft |
+|---|---|
+| Days for a tended vat to ripen | 4 |
+| Algae a harvest gives | 12 (3 a day a vat) |
+| A tend keeps a vat growing | 1 day (750 ticks), the next queued 8 hours before it runs out |
+| Work: a tend, a harvest | 5 and 10 steps (a person acts about every 10 ticks: about 1.5 and 3 hours) |
+| Raw algae feeds | 30 a unit |
+| Algae mash | 1 algae, Food 40, 20 work at the stove |
+| Digester | 2 algae to 2 biomass, 30 work |
+| What a person eats | about 37 food a day (hunger rises one point every 20 ticks) |
+| So one tended vat feeds | about 3.2 people on mash, 2.4 eating it raw |
+| Moods | raw algae -6, algae mash -2, each for a day |
+| Vat cost | 6 metal ore, 2 crystal, 20 build |
+| Digester cost | 5 metal ore, 2 crystal, 20 build |
+| Green thumb | farm work x1.25 |
+
+One Farmer's day, with four vats (twelve awake): four tends (about 6
+hours) and a harvest a day on average (about 3 hours), so one Farmer on a
+10-hour shift keeps up with four vats.
+
+**Choices on open points.**
+
+- **Cooked algae is its own item, algae mash,** with a small mood, not a
+  meal. The plan's design says a crew living on algae "is fed and not
+  happy" and that crops "cook into meals with no mood cost", which reads
+  as cooked algae costing something too. The Cook cooks algae before
+  biomass, since the vat is renewable and biomass is also fuel; the order
+  is data (`day.meal_recipes`).
+- **"Someone with nothing better"** is a person with no food item in their
+  bag or the stores. Algae mash is a food item, so raw algae is eaten only
+  when there is nothing cooked at all.
+- **Tending:** a tend keeps a vat growing for a day; a harvest tends it
+  too. The plan says only that it needs a Farmer's tending.
+- **The starting vat starts empty and untended.** The crew starts asleep;
+  the first people woken take the Farmer's job on their own (a vat needs
+  tending and nobody holds the job), as for any job with waiting work.
+- **Where the starting vat stands:** the start room, not the pod room
+  above it. The pod room's only way in is the start room's top doorway,
+  and the crew just woken stand in its path; the pathfinder's search gives
+  up around them and the Farmer never got there (found by the vmtest).
+  The start room's bottom right corner blocks no bunk, doorway or tile
+  (`TestVatSpot`).
+- **"Food made"** is built as food grown in vats (in meals: one algae
+  cooks into one meal's worth). Meals cooked from the hold's biomass are a
+  stock being used, not food made, so they are not counted.
+- **The food line sits at the foot of the dashboard.** The header line is
+  full (fuel, shield, date, where) and the tab bar and buttons fill the
+  rest. There is **no Site panel** in the game to put it on; the line
+  shows the current site's food beside the ship's instead.
+- **Craft stations belong to jobs** (`stations` in a job's data): the
+  digester is the Refiner's alone. This is the general form the materials
+  plan's other machines (smelter, loom, press) will need.
+- **A job worth keeping** (`keep`): the guard, the cook and the farmer are
+  not drawn away for having nothing queued. The guard and cook were ids in
+  code; they are data now.
+- **Only the player's human ship gets a vat.** Observer runs' and rival
+  human expeditions' ships are abstract fleets, and the plan leaves rival
+  colonies' farming to stage 4.
+
+**Differs from the plan.** Nothing in the Decisions. Stage 1's list is
+built as written; "food made" and the Site panel are as above. The plan's
+"The tutorial is unchanged at first" gave way to one step at the owner's
+asking: the `vat` step after waking three.
+
+**Not built.** Farm plots, trays, crops, seed, animals, pens, research
+gates, wood or fruit, other factions, rival colonies farming (stages 2 to
+4 and the materials plan). No HUD slot for algae (it shows in the storage
+screens). The young are fed food items only, never raw algae.
+
+**Known problems.**
+
+- Adding the green thumb trait and two jobs moved every person's rolled
+  traits and disliked job (both come from the roll and a hash over the job
+  list), so seeded crews differ from before.
+- The pathfinder's search gives up around a crowd standing in a doorway
+  (above). It is older than farming; the vat's place avoids it, but a vat
+  built behind a crowded doorway would wait the same way.
+- A Farmer between tends may still change job at dawn or after standing
+  idle with other work queued; the next tend then waits until someone
+  takes the job again (a few hours at most, since the empty job draws).
+- The food line's "grown" counts growth, not harvests, so it reads
+  smoothly; the algae arrives in harvests every four days.
+
+**Sprites.** Used: the vat's three looks (0,224), (32,224), (64,224) and
+the digester (96,224) on `colony_structures.png`; algae (112,96) on
+`items.png`. **Still needed:** algae mash, a 16x16 item on
+`assets/items/items.png` (a free cell of the owner's choosing; it borrows
+the meal's (96,96) tinted green). The Farmer (128,0) and Refiner (144,0)
+icons are drawn; the interface draws no job icons yet, so they are not
+wired.

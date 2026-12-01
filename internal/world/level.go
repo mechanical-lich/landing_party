@@ -122,6 +122,10 @@ type Level struct {
 	// and belong to the level in view.
 	Background bool
 
+	// Food is the level's food line (farming_plan.md, stage 1): food grown
+	// and eaten today and the day before. Saved with the level (SaveData.Food).
+	Food FoodLedger
+
 	// Events is this level's own simulation event bus. Each planet fires and
 	// consumes its own sim events (deaths, structures, research, etc.) here so
 	// background planets don't cross-contaminate the live one. UI/input events

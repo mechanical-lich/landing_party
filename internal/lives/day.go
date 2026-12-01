@@ -79,6 +79,13 @@ type Job struct {
 	// those that do not (the crafter).
 	Food   bool `json:"food,omitempty"`
 	NoFood bool `json:"no_food,omitempty"`
+	// Stations, when set: of craft, only recipes at these stations (the
+	// refiner's digester). A station a job names is worked by that job
+	// alone (farming_plan.md, decision 5).
+	Stations []string `json:"stations,omitempty"`
+	// Keep: the job is worth holding with nothing queued (the guard, the
+	// cook, the farmer: their work comes and goes).
+	Keep bool `json:"keep,omitempty"`
 	// Workplaces are blueprints one of which must stand on the level for the
 	// job to be open there (none: always open).
 	Workplaces []string `json:"workplaces,omitempty"`
@@ -123,10 +130,12 @@ type DayRules struct {
 	GuardRadius int `json:"guard_radius"`
 	// DeathRadius is how near a death must be to be seen.
 	DeathRadius int `json:"death_radius"`
-	// MealRecipe and MealStation: what the cook stocks, and where.
-	MealRecipe  string `json:"meal_recipe"`
-	MealStation string `json:"meal_station"`
-	MealItem    string `json:"meal_item"`
+	// MealRecipes and MealStation: what the cook stocks (the first the
+	// stores can pay for), and where; MealItems are counted together as
+	// the stock.
+	MealRecipes []string `json:"meal_recipes"`
+	MealStation string   `json:"meal_station"`
+	MealItems   []string `json:"meal_items"`
 	// DraftedToHit is what a drafted non-guard loses to hit.
 	DraftedToHit int `json:"drafted_to_hit"`
 }
@@ -178,16 +187,43 @@ func JobName(id string) string {
 }
 
 // Takes reports whether job takes a queue task of action (food: a craft of
-// food).
-func (j *Job) Takes(action string, food bool) bool {
+// food; station: a craft's station, "" for none or not a craft).
+func (j *Job) Takes(action string, food bool, station string) bool {
 	for _, a := range j.Actions {
 		if a != action {
 			continue
 		}
-		if action == "craft" && (j.Food && !food || j.NoFood && food) {
-			return false
+		if action == "craft" {
+			if j.Food && !food || j.NoFood && food {
+				return false
+			}
+			if len(j.Stations) > 0 {
+				return hasString(j.Stations, station)
+			}
+			if station != "" && Get().StationClaimed(station) {
+				return false // another job's machine
+			}
 		}
 		return true
+	}
+	return false
+}
+
+// StationClaimed reports whether a job names station as its own.
+func (d *Data) StationClaimed(station string) bool {
+	for _, j := range d.Jobs {
+		if hasString(j.Stations, station) {
+			return true
+		}
+	}
+	return false
+}
+
+func hasString(list []string, s string) bool {
+	for _, v := range list {
+		if v == s {
+			return true
+		}
 	}
 	return false
 }

@@ -583,5 +583,24 @@
         "cost": { "metal_ore": 2 },
         "category": "structures",
         "order": 20
+    },
+    "algae_vat": {
+        "name": "Algae Vat",
+        "description": "DRAFT. Grows algae, aboard or on a site, as long as a Farmer tends it. Ripe algae waits for the Farmer to harvest it.",
+        "build_time": 20,
+        "is_entity": true,
+        "allow_multiple": true,
+        "cost": { "metal_ore": 6, "crystal": 2 },
+        "category": "structures",
+        "order": 23
+    },
+    "digester": {
+        "name": "Digester",
+        "description": "DRAFT. The Refiner's machine: breaks algae down into biomass.",
+        "build_time": 20,
+        "is_entity": true,
+        "cost": { "metal_ore": 5, "crystal": 2 },
+        "category": "structures",
+        "order": 24
     }
 }

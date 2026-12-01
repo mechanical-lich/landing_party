@@ -11,7 +11,7 @@ same for a given seed either way, apart from one extra planet.
 You start the normal way: adrift at the Wreck Site, with your whole
 expedition asleep in the ship's stasis pods. The tutorial opens aboard, adds
 one small, safe planet nearer than anything else, the **Training Ground**,
-and walks you through 31 short steps in five phases:
+and walks you through 32 short steps in five phases:
 
 1. **Travel asleep.** Nobody is awake. Click a pod to see who sleeps in
    it; they stay asleep for the jump. Press Dashboard for the Star Map. The
@@ -24,7 +24,8 @@ and walks you through 31 short steps in five phases:
    "Travel locked" and the status line says where to go instead.
 2. **Wake.** In orbit, press To Ship and choose three to wake: they make
    your first landing. The rest stay asleep until you need them, and there
-   will never be more.
+   will never be more. Then click the ship's algae vat, the one food aboard
+   that grows (see [Farming](farming.md)).
 3. **Land.** Beam all three down, learn the camera, depth levels, pausing,
    a colonist's panel (their Life section: who they are, job, day, mood),
    hauling the rations lying on the ground, beaming the metal down from the

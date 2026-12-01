@@ -270,3 +270,14 @@ func ShieldSpot() [3]int {
 	ix, iy := roomInterior(r[0], r[1])
 	return [3]int{ix + roomW - 1, iy + 2, HullDeck}
 }
+
+// VatSpot is where the starting hull's algae vat stands (farming_plan.md,
+// decision 7): in the start room's bottom right corner (interior column 5,
+// row 5), clear of the bunks' sides, the hold and the doorways, where the
+// crew wake and a Farmer reaches it without crossing the room (the room
+// above is reached through one doorway the waking crew can stand in).
+func VatSpot() [3]int {
+	rx, ry := startRoom()
+	ix, iy := roomInterior(rx, ry)
+	return [3]int{ix + roomW - 1, iy + roomH - 1, HullDeck}
+}

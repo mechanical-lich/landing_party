@@ -64,7 +64,8 @@ type Origin struct {
 
 // Effect is what a trait does. Target names the stat ("Str", "Dex", "Int",
 // "Con", "MaxHealth"), the need ("hunger_rate", "max_exhaustion"), the work
-// ("all", "mine", "dig"), or for the unused kinds what a later stage reads.
+// ("all", "mine", "dig", "farm"), or for the unused kinds what a later stage
+// reads.
 type Effect struct {
 	Kind   string  `json:"kind"`
 	Target string  `json:"target"`
@@ -110,6 +111,9 @@ type Data struct {
 
 	// Stage 4: families.
 	Family FamilyRules `json:"family"`
+
+	// Farming, stage 1 (farming_plan.md): the algae vat.
+	Farm FarmRules `json:"farm"`
 }
 
 var (
@@ -185,7 +189,7 @@ func (d *Data) Check() error {
 				return fmt.Errorf("trait %s: need %q x%v", t.ID, t.Effect.Target, t.Effect.Mult)
 			}
 		case EffectWork:
-			if t.Effect.Target != "all" && t.Effect.Target != "mine" && t.Effect.Target != "dig" || t.Effect.Mult <= 0 {
+			if t.Effect.Target != "all" && t.Effect.Target != "mine" && t.Effect.Target != "dig" && t.Effect.Target != "farm" || t.Effect.Mult <= 0 {
 				return fmt.Errorf("trait %s: work %q x%v", t.ID, t.Effect.Target, t.Effect.Mult)
 			}
 		case EffectTie, EffectMood:
@@ -217,6 +221,18 @@ func (d *Data) Check() error {
 		if j.Shift.Start == j.Shift.End {
 			return fmt.Errorf("job %s: empty shift", j.ID)
 		}
+	}
+	for _, j := range d.Jobs {
+		for _, st := range j.Stations {
+			for _, o := range d.Jobs {
+				if o.ID != j.ID && hasString(o.Stations, st) {
+					return fmt.Errorf("jobs %s and %s both name station %s", j.ID, o.ID, st)
+				}
+			}
+		}
+	}
+	if f := d.Farm; f.Vat != "" && (f.GrowDays <= 0 || f.Yield <= 0 || f.TendTicks <= 0 || f.Crop == "") {
+		return fmt.Errorf("farm: %+v", f)
 	}
 	if len(d.Jobs) > 0 && defaults != 1 {
 		return fmt.Errorf("jobs: %d defaults, want 1", defaults)

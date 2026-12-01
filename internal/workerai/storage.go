@@ -190,7 +190,31 @@ func FoodAvailable(level *world.Level, entity *ecs.Entity) bool {
 	if len(diet) > 0 {
 		return closestStorageWithDiet(level, sc.Name, diet, pc.GetX(), pc.GetY()) != nil
 	}
-	return FindClosestStorageWithComponent(level, sc.Name, rlcomponents.Food, pc.GetX(), pc.GetY(), pc.GetZ()) != nil
+	if FindClosestStorageWithComponent(level, sc.Name, rlcomponents.Food, pc.GetX(), pc.GetY(), pc.GetZ()) != nil {
+		return true
+	}
+	return rawAvailable(level, entity)
+}
+
+// rawAvailable reports whether a person with no food in reach has raw food
+// (algae) in their bag or the stores.
+func rawAvailable(level *world.Level, entity *ecs.Entity) bool {
+	if !eatsRaw(level, entity) {
+		return false
+	}
+	if entity.HasComponent(rlcomponents.Inventory) {
+		for _, it := range entity.GetComponent(rlcomponents.Inventory).(*rlcomponents.InventoryComponent).Bag {
+			if _, ok := rawFood(it); ok {
+				return true
+			}
+		}
+	}
+	if !entity.HasComponent(components.Settlement) {
+		return false
+	}
+	sc := entity.GetComponent(components.Settlement).(*components.SettlementComponent)
+	pc := entity.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent)
+	return closestStorageWithRaw(level, sc.Name, pc.GetX(), pc.GetY(), pc.GetZ()) != nil
 }
 
 // checkSettlementStorageForCraft answers "is there any point starting" at task

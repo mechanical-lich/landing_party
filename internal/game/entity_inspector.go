@@ -289,6 +289,10 @@ func inspectEntity(c *campaign.Campaign, level *world.Level, e *ecs.Entity) (str
 		section("Life") // DRAFT
 		out = append(out, lines...)
 	}
+	if lines := vatLines(level, e); len(lines) > 0 {
+		section("Vat") // DRAFT
+		out = append(out, lines...)
+	}
 	inspectStats(e, add, section)
 	inspectActivity(e, add, section)
 	inspectCarried(e, add, section)

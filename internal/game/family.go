@@ -493,6 +493,7 @@ func (s *MainState) feedFromStore(e *ecs.Entity, nc *components.NeedsComponent) 
 		return false
 	}
 	nc.Eat(it.GetComponent(rlcomponents.Food).(*rlcomponents.FoodComponent).Amount)
+	workerai.NoteAte(s.level, e, it, it.GetComponent(rlcomponents.Food).(*rlcomponents.FoodComponent).Amount)
 	return true
 }
 

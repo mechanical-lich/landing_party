@@ -14,7 +14,8 @@ Each workbench is specialized. You will need to build the right one for what you
 | **Gun Bench** | Ranged weapons — pistols, rifles, shotguns, plasma cutters |
 | **Armor Bench** | Light armor — enviro suits |
 | **Advanced Armor Bench** | Heavy armor (requires Advanced Metallurgy research) |
-| **Stove** | Meals (2 biomass each); the Cook keeps a stock without being asked |
+| **Stove** | Meals (2 biomass each) and algae mash (1 algae each); the Cook keeps a stock without being asked, algae first |
+| **Digester** | Biomass from algae (2 for 2); worked by a Refiner, not a Crafter |
 | **Robot Workbench** | Hauler, excavator, security, and construction robots (requires Robotics research; each chassis has its own tech) |
 
 Place a bench in a secure room, ideally near a storage locker so colonists can pick up materials quickly.
@@ -41,7 +42,8 @@ Recipes consume resources gathered or salvaged from the world:
 - **Metal ore** — mined from ore deposits
 - **Crystal** — mined from crystal veins
 - **Stone** — mined from rock
-- **Biomass** — gathered from alien flora and critters
+- **Biomass** — gathered from alien flora and critters, or made from algae at a digester
+- **Algae** — grown in an algae vat by a Farmer
 
 Some recipes are currently free (testing phase). Others, like medkits, require biomass.
 

@@ -124,5 +124,26 @@
         "Item": {
             "Description": "DRAFT. A cooked meal. Restores 40 energy."
         }
+    },
+    "algae_mash": {
+        "Appearance": {
+            "R": 150,
+            "G": 230,
+            "B": 130,
+            "Resource": "items",
+            "SpriteX": 96,
+            "SpriteY": 96,
+            "SpriteSize": 16
+        },
+        "Description": {
+            "Name": "Algae Mash",
+            "Faction": ""
+        },
+        "Food": {
+            "Amount": 40
+        },
+        "Item": {
+            "Description": "DRAFT. Algae cooked at the stove. Restores 40 energy. It fills you up, and that is all you can say for it."
+        }
     }
 }

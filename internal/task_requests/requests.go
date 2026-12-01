@@ -228,7 +228,23 @@ const (
 	// task list (a type's, the player's filters) still takes it
 	// (workerai's task pick).
 	MoveHereAction task.TaskAction = ""
+	// TendAction and HarvestAction are a Farmer's work at an algae vat
+	// (farming_plan.md, stage 1): the task's tile is the vat, its Data a
+	// FarmRequest.
+	TendAction    task.TaskAction = "tend"
+	HarvestAction task.TaskAction = "harvest"
 )
+
+// FarmRequest is a tend or a harvest at the vat on the task's tile.
+type FarmRequest struct {
+	Progress int
+	Required int
+}
+
+// IsFarmAction reports a Farmer's action: only people with the job take it.
+func IsFarmAction(action task.TaskAction) bool {
+	return action == TendAction || action == HarvestAction
+}
 
 // StasisRequest is a StasisAction's Data: the pod's tile, and the open
 // tile beside it the walker heads for (a pod is solid: no path ends on it).

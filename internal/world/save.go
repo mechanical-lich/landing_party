@@ -188,6 +188,12 @@ type SaveData struct {
 	// faction, game flags read by the objective evaluator). Values are
 	// float64/string, so JSON round-trips cleanly.
 	Flags map[string]any `json:"Flags,omitempty"`
+
+	// Food is the level's food line (farming, stage 1): grown and eaten
+	// today and on the last whole day, with the day the counts belong to,
+	// so a load mid-day neither counts twice nor rolls the day early.
+	// Absent when nothing was counted.
+	Food *FoodLedger `json:"Food,omitempty"`
 }
 
 // encodeSlotRuns RLE-compresses one slot across a tile array.
@@ -460,6 +466,7 @@ func SaveLevel(level *Level, settlementNames ...string) SaveData {
 		Rooms:           level.Rooms,
 		Modules:         level.Modules,
 		Flags:           level.Flags,
+		Food:            level.Food.saved(),
 	}
 }
 
@@ -514,6 +521,9 @@ func LoadSaveData(data SaveData) *Level {
 	}
 	if data.Flags != nil {
 		level.Flags = data.Flags
+	}
+	if data.Food != nil {
+		level.Food = *data.Food
 	}
 
 	for _, saveEntity := range data.Entities {

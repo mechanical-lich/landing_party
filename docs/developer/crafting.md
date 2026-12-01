@@ -65,6 +65,8 @@ A station is also a buildable structure — add an entry in `data/build.json` wi
 | `gun_bench` | Firearms (pistol, rifle, shotgun, plasma cutter, etc.) |
 | `basic_armor_bench` | Light armor (enviro suit) |
 | `advanced_armor_bench` | Heavy armor (gated behind `advanced_metallurgy`) |
+| `stove` | `cook_meal`, `cook_algae` (the Cook's; food) |
+| `digester` | `digest_algae` (the Refiner's alone: a job's `stations`, see [farming.md](farming.md)) |
 
 ---
 

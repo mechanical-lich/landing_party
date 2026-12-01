@@ -58,7 +58,7 @@
       "past": []
     }
   ],
-  "_traits": "group work: changes a work rate, a need or a stat (applied when the person becomes an entity). group others: changes ties or mood, recorded for stages 1 and 2 and unused now. effect kinds: stat (target Str, Dex, Int, Con, MaxHealth; add), need (target hunger_rate: turns between hunger ticks, so a mult above 1 is slower hunger; max_exhaustion; mult), work (target all, mine, dig; mult), tie and mood (unused).",
+  "_traits": "group work: changes a work rate, a need or a stat (applied when the person becomes an entity). group others: changes ties or mood, recorded for stages 1 and 2 and unused now. effect kinds: stat (target Str, Dex, Int, Con, MaxHealth; add), need (target hunger_rate: turns between hunger ticks, so a mult above 1 is slower hunger; max_exhaustion; mult), work (target all, mine, dig, farm; mult), tie and mood (unused).",
   "traits": [
     {
       "id": "strong_back",
@@ -329,6 +329,17 @@
         "kind": "behaviour",
         "target": "no_pods"
       }
+    },
+    {
+      "id": "green_thumb",
+      "name": "Green thumb",
+      "description": "Things grow for them.",
+      "group": "work",
+      "effect": {
+        "kind": "work",
+        "target": "farm",
+        "mult": 1.25
+      }
     }
   ],
   "_past": "Shared line templates: each person rolls one or two after their origin's line.",
@@ -385,7 +396,7 @@
       "a dog they had"
     ]
   },
-  "_jobs": "Stage 1 (plan decisions 3, 4, 13 to 17). actions: the queue task actions the job takes (craft with food: only recipes that make food; no_food: all others). workplaces: one of these must stand on the level for the job to be open there (none: always). stat and traits draw people to it. shift: work hours (0 to 23; end below start runs past midnight); night_shift: half the job's people work it. default: the job of anyone without one. DRAFT: names and descriptions.",
+  "_jobs": "Stage 1 (plan decisions 3, 4, 13 to 17). actions: the queue task actions the job takes (craft with food: only recipes that make food; no_food: all others; stations: only crafts at these stations, and a station a job names is worked by that job alone). keep: the job is worth holding with nothing queued (its work comes and goes). workplaces: one of these must stand on the level for the job to be open there (none: always). stat and traits draw people to it. shift: work hours (0 to 23; end below start runs past midnight); night_shift: half the job's people work it. default: the job of anyone without one. DRAFT: names and descriptions.",
   "jobs": [
     {
       "id": "labourer",
@@ -475,7 +486,8 @@
       "shift": {
         "start": 6,
         "end": 16
-      }
+      },
+      "keep": true
     },
     {
       "id": "researcher",
@@ -515,7 +527,8 @@
       "night_shift": {
         "start": 18,
         "end": 6
-      }
+      },
+      "keep": true
     },
     {
       "id": "minder",
@@ -533,9 +546,54 @@
         "start": 8,
         "end": 18
       }
+    },
+    {
+      "id": "farmer",
+      "name": "Farmer",
+      "description": "Tends the algae vats and harvests them.",
+      "actions": [
+        "tend",
+        "harvest"
+      ],
+      "workplaces": [
+        "algae_vat"
+      ],
+      "stat": "Con",
+      "traits": [
+        "green_thumb",
+        "diligent"
+      ],
+      "shift": {
+        "start": 6,
+        "end": 16
+      },
+      "keep": true
+    },
+    {
+      "id": "refiner",
+      "name": "Refiner",
+      "description": "Works the digester, breaking algae down into biomass.",
+      "actions": [
+        "craft"
+      ],
+      "stations": [
+        "digester"
+      ],
+      "workplaces": [
+        "digester"
+      ],
+      "stat": "Int",
+      "traits": [
+        "sharp",
+        "diligent"
+      ],
+      "shift": {
+        "start": 8,
+        "end": 18
+      }
     }
   ],
-  "_day": "Stage 1: a person's day is the star-date day (750 ticks, 24 hours of 31.25 ticks). start_hour: the hour of each day's first tick (a campaign begins at the start of the ordinary shift; star dates are not moved). dawn: the hour people may change job. sleep_hours: how long people sleep; bedtime is that long before their shift starts, and free time runs from the shift's end to bedtime. free_turns: turns of free time at a seat (a person acts about every 10 ticks) that earn had_free_time. early/late: the hours an early riser or night owl moves their day, and the percent of people who are one. seats: where free time is spent; tables: where meals are eaten (within table_reach). guard_radius: how far from home a guard answers. death_radius: how near a death is seen. The cook stocks meal_item by meal_recipe at meal_station. drafted_to_hit: a drafted non-guard's loss to hit (rolled as Dex: two points a step).",
+  "_day": "Stage 1: a person's day is the star-date day (750 ticks, 24 hours of 31.25 ticks). start_hour: the hour of each day's first tick (a campaign begins at the start of the ordinary shift; star dates are not moved). dawn: the hour people may change job. sleep_hours: how long people sleep; bedtime is that long before their shift starts, and free time runs from the shift's end to bedtime. free_turns: turns of free time at a seat (a person acts about every 10 ticks) that earn had_free_time. early/late: the hours an early riser or night owl moves their day, and the percent of people who are one. seats: where free time is spent; tables: where meals are eaten (within table_reach). guard_radius: how far from home a guard answers. death_radius: how near a death is seen. The cook stocks meal_items (counted together) by the first of meal_recipes the stores can pay for, at meal_station. drafted_to_hit: a drafted non-guard's loss to hit (rolled as Dex: two points a step).",
   "day": {
     "dawn": 5,
     "start_hour": 8,
@@ -555,9 +613,15 @@
     "table_reach": 25,
     "guard_radius": 12,
     "death_radius": 10,
-    "meal_recipe": "cook_meal",
+    "meal_recipes": [
+      "cook_algae",
+      "cook_meal"
+    ],
     "meal_station": "stove",
-    "meal_item": "meal",
+    "meal_items": [
+      "meal",
+      "algae_mash"
+    ],
     "drafted_to_hit": 2
   },
   "_mood": "Stage 1: mood is base plus the mood traits' base shift plus the reasons, 0 to 100. Work speed is work_low at 0, 1 at base, work_high at 100. reasons: label (DRAFT), value, ticks it lasts (0: while its condition holds).",
@@ -680,6 +744,16 @@
         "label": "Grieving",
         "value": -30,
         "ticks": 10500
+      },
+      "ate_raw_algae": {
+        "label": "Ate raw algae",
+        "value": -6,
+        "ticks": 750
+      },
+      "ate_algae_mash": {
+        "label": "Algae again",
+        "value": -2,
+        "ticks": 750
       }
     }
   },
@@ -796,5 +870,39 @@
     "toy_chest": "toy_chest",
     "baby": "baby",
     "child": "youngster"
+  },
+  "_farm": "Farming stage 1 (docs/brainstorm/farming_plan.md, docs/developer/farming.md). DRAFT numbers for the owner. vat: the vat blueprint; crop: what it grows (a material). A vat grows by the campaign clock while tended: grow_days to ripen, then yield of the crop at harvest. A Farmer's tend keeps it growing for tend_ticks; a tend is queued tend_lead ticks before that runs out, a harvest when it is ripe (a harvest tends it too). tend_work, harvest_work: work steps each. looks: the vat's sprite (SpriteX, SpriteY) empty, growing (from growing_at percent) and ripe. raw_food: materials a person eats when no food is in reach, and what one unit feeds. eat_moods: the mood reason eating an item gives. meal_worth: food points in a meal, the unit of the dashboard's food line.",
+  "farm": {
+    "vat": "algae_vat",
+    "crop": "algae",
+    "grow_days": 4,
+    "yield": 12,
+    "tend_ticks": 750,
+    "tend_lead": 250,
+    "tend_work": 5,
+    "harvest_work": 10,
+    "looks": {
+      "empty": [
+        0,
+        224
+      ],
+      "growing": [
+        32,
+        224
+      ],
+      "ripe": [
+        64,
+        224
+      ]
+    },
+    "growing_at": 25,
+    "raw_food": {
+      "algae": 30
+    },
+    "eat_moods": {
+      "algae": "ate_raw_algae",
+      "algae_mash": "ate_algae_mash"
+    },
+    "meal_worth": 40
   }
 }

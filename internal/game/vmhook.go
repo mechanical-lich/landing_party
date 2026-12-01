@@ -25,6 +25,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/lives"
 	"github.com/mechanical-lich/landing_party/internal/settlement"
 	"github.com/mechanical-lich/landing_party/internal/storage"
+	"github.com/mechanical-lich/landing_party/internal/task_requests"
 	"github.com/mechanical-lich/landing_party/internal/tutorial"
 	"github.com/mechanical-lich/landing_party/internal/workerai"
 	"github.com/mechanical-lich/landing_party/internal/world"
@@ -471,6 +472,7 @@ func vmWorldState(out map[string]any, wm *WorldManager) {
 		}
 	}
 	out["young"] = young
+	out["farm"] = vmFarmState(wm)
 	out["life_hour"] = lives.HourOf(wm.Campaign.StarTick)
 	at := map[string]any{}
 	for _, r := range crew {
@@ -720,6 +722,9 @@ func vmBridgeTarget(b *tutorialBridge, name string) (guest.Rect, bool) {
 	case "ship":
 		if rest == "pod" { // the first occupied pod on screen (colonist lives)
 			return fromHL(b.shipPodHighlight())
+		}
+		if rest == "vat" { // the first algae vat on screen (farming)
+			return fromHL(b.shipVatHighlight())
 		}
 		return fromHL(b.shipHoldHighlight())
 	case "inspector":
@@ -1583,6 +1588,62 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 		factory.ApplyMaterial(e, f[1])
 		k := components.KinOf(e)
 		return fmt.Sprintf("%s %s %s at %d,%d", f[0], k.Material, k.Tier, x, y), nil
+	case "vat":
+		// "vat ripe|empty|tend|untend": every vat on the level on screen
+		// ripens, is emptied, is tended for a day, or loses its tending
+		// (farming, stage 1).
+		s, ok := cur.(*MainState)
+		if !ok || s.level == nil || lives.Now == nil {
+			return "", fmt.Errorf("usage: vat ripe|empty|tend|untend (needs a level and a campaign)")
+		}
+		now := lives.Now()
+		vats := workerai.Vats(s.level)
+		for _, e := range vats {
+			v := components.VatOf(e)
+			lives.VatGrow(v, now)
+			switch rest {
+			case "ripe":
+				v.Grown = lives.Get().Farm.GrowTicks()
+			case "empty":
+				v.Grown = 0
+			case "tend":
+				lives.TendVat(v, now)
+			case "untend":
+				v.TendedUntil = now
+			default:
+				return "", fmt.Errorf("usage: vat ripe|empty|tend|untend")
+			}
+			setVatLook(e)
+		}
+		return fmt.Sprintf("%d vats %s", len(vats), rest), nil
+	case "setjob":
+		// "setjob <name> <job>": the player's choice of job for a person on
+		// the level on screen ("auto" gives it back).
+		s, ok := cur.(*MainState)
+		f := strings.Fields(rest)
+		if !ok || s.level == nil || len(f) != 2 {
+			return "", fmt.Errorf("usage: setjob <name> <job|auto>")
+		}
+		job := f[1]
+		if job == "auto" {
+			job = ""
+		}
+		n := 0
+		for _, e := range s.level.Entities {
+			l := components.LifeOf(e)
+			if l == nil {
+				continue
+			}
+			// "@<job>": everyone holding that job.
+			if colonistName(e) == f[0] || strings.HasPrefix(f[0], "@") && l.Job == f[0][1:] {
+				workerai.SetJob(e, job)
+				n++
+			}
+		}
+		if n == 0 {
+			return "", fmt.Errorf("no person %q here", f[0])
+		}
+		return fmt.Sprintf("%d set to %s", n, f[1]), nil
 	case "place":
 		// "place <blueprint> <dx> <dy>": put a structure at the player
 		// settlement's centre plus (dx, dy), as built (a script showing a
@@ -2573,4 +2634,40 @@ func vmVaultGuards(s *MainState) (int, bool) {
 		}
 	}
 	return n, true
+}
+
+// vmFarmState is the ship's and the site on screen's vats, Farmers and food
+// lines (farming, stage 1).
+func vmFarmState(wm *WorldManager) map[string]any {
+	out := map[string]any{"line": wm.dashFoodLine()}
+	for key, ms := range map[string]*MainState{"ship": wm.shipLevel, "site": wm.Current()} {
+		if ms == nil || ms.level == nil || key == "site" && ms == wm.shipLevel {
+			continue
+		}
+		vats := []any{}
+		now := 0
+		if lives.Now != nil {
+			now = lives.Now()
+		}
+		for _, e := range workerai.Vats(ms.level) {
+			v := components.VatOf(e)
+			vats = append(vats, map[string]any{"grown": lives.VatPercent(v), "look": lives.VatLook(v),
+				"tended": lives.VatTended(v, now), "ripe": lives.VatRipe(v)})
+		}
+		tasks := 0
+		if ms.MainSettlement != nil {
+			for _, t := range ms.MainSettlement.Tasks.GetTasks() {
+				if !t.Completed && task_requests.IsFarmAction(t.Action) {
+					tasks++
+				}
+			}
+		}
+		algae := 0
+		if ms.MainSettlement != nil {
+			algae = storage.Summarize(storage.LevelProvider{Level: ms.level}, []string{ms.MainSettlement.Name})[lives.Get().Farm.Crop]
+		}
+		out[key] = map[string]any{"vats": vats, "farmers": farmersOn(ms.level), "farm_tasks": tasks,
+			"algae": algae, "line": foodLine(key, ms.level)}
+	}
+	return out
 }

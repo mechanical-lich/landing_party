@@ -67,6 +67,22 @@
       }
     },
     {
+      "id": "vat",
+      "at": "tutorial",
+      "context": "ship",
+      "_text": "DRAFT: farming, stage 1 (farming_plan.md).",
+      "title": "The algae vat",
+      "text": "In the corner of this room is the ship's algae vat: the only food aboard that grows. It grows only while a Farmer tends it, and someone awake will take the job once it needs tending. One vat feeds about three people. Click the vat to see how it is doing.",
+      "highlight": [
+        "ship:vat"
+      ],
+      "topic": "farming",
+      "done": {
+        "trigger": "flag_set",
+        "flag": "ui.vat_inspected"
+      }
+    },
+    {
       "id": "beam_party",
       "at": "tutorial",
       "context": "dash:starmap",
@@ -577,6 +593,12 @@
       "_text": "DRAFT: colonist lives (tutorial_lives_plan.md, section 6).",
       "title": "People",
       "body": "Time together makes ties: talk in free time and over meals, working and fighting side by side. Friends lift each other's mood, and a friend's death is grief. Dislike and a bad mood make arguments, and worse, brawls; enemies feud and avoid each other. Close friends may become partners, and a couple in a fed and housed colony with a free crib may have a child, who needs a Minder or a parent near and grows up in a few dozen days."
+    },
+    {
+      "id": "farming",
+      "_text": "DRAFT: farming, stage 1 (farming_plan.md).",
+      "title": "Farming",
+      "body": "The ship carries one algae vat, and more can be built aboard or on a site (Structures). A vat grows algae by the day, wherever the ship is, but only while a Farmer tends it: untended, it keeps what it has grown and grows no more. A Farmer tends each vat once a day and harvests it when it is ripe, every few days. The job opens once a vat stands, and like any work it waits for someone to take it. One vat feeds about three people. Algae can be eaten raw, which nobody enjoys and people do only when there is nothing else; a Cook at the stove makes it into algae mash, plain but filling; and a Refiner at a digester breaks it down into biomass, for fuel and anything else that needs biomass. The food line at the foot of the dashboard shows food grown against food eaten, and says when a vat has no Farmer."
     }
   ]
 }

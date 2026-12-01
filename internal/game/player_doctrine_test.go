@@ -75,7 +75,7 @@ var (
 			// Colonist lives, stage 1: somewhere to eat, to sit, to cook.
 			"dining_table", "bench", "stove",
 			// Stage 4: a child's bed and the Minder's workplace.
-			"crib", "toy_chest", "stasis_pod", "transit_shield"}},
+			"crib", "toy_chest", "stasis_pod", "transit_shield", "algae_vat", "digester"}},
 		// The bio-printer joined the menu after C0 and left it with the
 		// humans' printing (colonist lives, stage 0).
 		{ID: "doors", Label: "Doors", Types: []string{"airlock", "blast_door"}},
@@ -92,7 +92,7 @@ var (
 	// phase D, deliberately: the food rung's food source (biomass into a
 	// protein bar at the workbench), the player's as well as a rival's.
 	oldRecipes = []string{
-		"autorifle", "construction_robot", "cook_meal", "energy_sword", "enviro_boots", "enviro_helmet", "enviro_legs", "enviro_suit",
+		"autorifle", "construction_robot", "cook_algae", "cook_meal", "digest_algae", "energy_sword", "enviro_boots", "enviro_helmet", "enviro_legs", "enviro_suit",
 		"excavator_robot", "flag_rifle_blue", "flag_rifle_red", "flamethrower", "hauler_robot",
 		"heat_resistant_feet", "heat_resistant_head", "heat_resistant_legs", "heat_resistant_torso", "heavy_feet",
 		"heavy_head", "heavy_legs", "heavy_torso", "knife", "laser_pistol", "laser_sword", "marine_feet",

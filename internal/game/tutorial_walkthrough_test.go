@@ -15,6 +15,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/gui"
 	"github.com/mechanical-lich/landing_party/internal/task_requests"
 	"github.com/mechanical-lich/landing_party/internal/tutorial"
+	"github.com/mechanical-lich/landing_party/internal/workerai"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
 	"github.com/mechanical-lich/mlge/ecs"
 	"github.com/mechanical-lich/mlge/task"
@@ -182,7 +183,7 @@ func walkTutorial(t *testing.T, awake bool) {
 
 	// wake_crew: aboard in orbit, a pod is framed, its inspector's Wake is
 	// framed, three are woken (the awake run has its three already).
-	if w.stepID() != "wake_crew" && !(awake && w.stepID() == "beam_party") {
+	if w.stepID() != "wake_crew" && !(awake && (w.stepID() == "vat" || w.stepID() == "beam_party")) {
 		t.Fatalf("after the first jump: %s", w.stepID())
 	}
 	if !awake {
@@ -213,11 +214,34 @@ func walkTutorial(t *testing.T, awake bool) {
 		for i := 0; i < tutorialScanEvery+15 && w.stepID() == "wake_crew"; i++ {
 			w.b.step(tutorial.ContextShip, ship, nil)
 		}
-	} else {
+	} else if w.stepID() == "wake_crew" {
 		w.dash("starmap", "wake_crew")
 	}
-	if w.stepID() != "beam_party" {
+	if w.stepID() != "vat" {
 		t.Fatalf("after waking three: %s", w.stepID())
+	}
+
+	// vat: aboard, the algae vat is framed; its inspector passes the step.
+	{
+		ship, err := wm.EnterShip()
+		if err != nil {
+			t.Fatal(err)
+		}
+		w.b.step(tutorial.ContextShip, ship, nil)
+		if _, ok := w.b.shipVatHighlight(); !ok {
+			t.Fatal("no vat framed aboard")
+		}
+		vats := workerai.Vats(ship.level)
+		if len(vats) == 0 {
+			t.Fatal("no vat aboard")
+		}
+		ship.openInspector(vats[0])
+		w.b.step(tutorial.ContextShip, ship, nil)
+		ship.inspector.Close()
+		w.b.step(tutorial.ContextShip, ship, nil)
+	}
+	if w.stepID() != "beam_party" {
+		t.Fatalf("after the vat: %s", w.stepID())
 	}
 
 	// 5 beam_party: all three land (decision 2).

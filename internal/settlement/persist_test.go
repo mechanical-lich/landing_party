@@ -36,6 +36,8 @@ func TestTaskDataRoundTripsWithExactType(t *testing.T) {
 		{task_requests.CraftAction, task_requests.CraftRequest{RecipeID: "r", WorkbenchX: 7, Progress: 2, Required: 9}},
 		{task_requests.ResearchAction, &task_requests.ResearchRequest{TechKey: "k", Building: "b", Progress: 3, Required: 8}},
 		{task_requests.SleepAction, &task_requests.SleepRequest{X: 1, Y: 2, Z: 3, Required: 10}},
+		{task_requests.TendAction, task_requests.FarmRequest{Progress: 2, Required: 5}},
+		{task_requests.HarvestAction, task_requests.FarmRequest{Required: 10}},
 		{task_requests.ForageAction, nil},
 	}
 	for _, c := range cases {

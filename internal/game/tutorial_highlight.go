@@ -10,6 +10,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/campaign"
 	"github.com/mechanical-lich/landing_party/internal/components"
 	"github.com/mechanical-lich/landing_party/internal/tutorial"
+	"github.com/mechanical-lich/landing_party/internal/workerai"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
 	"github.com/mechanical-lich/mlge/ecs"
 	mlge_text "github.com/mechanical-lich/mlge/text"
@@ -57,6 +58,8 @@ func (b *tutorialBridge) highlightTargets() []highlight {
 		case "ship":
 			if name == "pod" {
 				hl, found = b.shipPodHighlight()
+			} else if name == "vat" {
+				hl, found = b.shipVatHighlight()
 			} else {
 				hl, found = b.shipHoldHighlight()
 			}
@@ -419,6 +422,22 @@ func (b *tutorialBridge) shipPodHighlight() (highlight, bool) {
 			continue
 		}
 		pc := p.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent)
+		if s.camera.Contains(pc.GetX(), pc.GetY(), pc.GetZ()) {
+			return b.tileHighlight(s, pc.GetX(), pc.GetY(), pc.GetZ(), 0)
+		}
+	}
+	return highlight{}, false
+}
+
+// shipVatHighlight frames the ship's first algae vat on screen aboard, while
+// no inspector is open (farming: the vat step).
+func (b *tutorialBridge) shipVatHighlight() (highlight, bool) {
+	s := b.lastSite
+	if s == nil || s != b.wm.shipLevel || s.level == nil || b.openInspector() != nil || s.inspectorUp() {
+		return highlight{}, false
+	}
+	for _, v := range workerai.Vats(s.level) {
+		pc := v.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent)
 		if s.camera.Contains(pc.GetX(), pc.GetY(), pc.GetZ()) {
 			return b.tileHighlight(s, pc.GetX(), pc.GetY(), pc.GetZ(), 0)
 		}

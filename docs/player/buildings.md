@@ -52,7 +52,13 @@ Colonists work at whichever bench matches the queued recipe. See [Crafting](craf
 
 - **Dining Table** — meals eaten here lift a colonist's mood; people also spend free time at it.
 - **Bench** — somewhere to spend free time.
-- **Stove** — the Cook's workplace: meals from biomass, kept in stock.
+- **Stove** — the Cook's workplace: meals from biomass, and algae mash from algae, kept in stock.
+
+### Algae Vat, Digester
+
+<!-- DRAFT: farming, stage 1. -->
+- **Algae Vat** — grows algae while a Farmer tends it, aboard or on a site. The ship starts with one. See [Farming](farming.md).
+- **Digester** — the Refiner's machine: algae into biomass.
 
 ### Crib, Toy Chest
 

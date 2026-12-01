@@ -72,6 +72,7 @@ structure, tech, blueprint and highlight the file names exists in `data/`.
 | `region:<tag>` | `level.Regions[tag]`, a 5x5 tile frame when the camera shows it |
 | `entity:<blueprint>` | The first such entity in view (on the planet in orbit) |
 | `ship:pod` | The first occupied stasis pod on screen aboard, while no inspector is open (colonist lives) |
+| `ship:vat` | The first algae vat on screen aboard, while no inspector is open (farming) |
 | `inspect:wake` | The entity inspector's Wake button, when it shows |
 | `job:<job id>` | That job's button in the open colonist panel; drawn over the panel (the one target a covering modal does not hide) |
 | `btn:dashboard` | The site or ship's Dashboard button |
@@ -100,6 +101,7 @@ clear when it changes; the rest are computed each frame.
 | `ui.locker_added` | Site `storage_locker` count above baseline |
 | `ui.carrying:<blueprint>` | In any colonist's bag (craft output, which the eval context misses) |
 | `ui.pod_inspected` | The entity inspector was open on a stasis pod aboard (latched) |
+| `ui.vat_inspected` | The entity inspector was open on an algae vat aboard (latched; farming) |
 | `ui.awake_3` | Three or more people awake (ship and planet) |
 | `ui.at_starmap` | Context is `dash:starmap` |
 | `ui.job_set:<job>` | Someone on the site holds that job by the player's choice |
@@ -263,3 +265,15 @@ now runs in its tick helper, so the later steps run under the real day);
 `vmtest/scripts/tutorial.jsonl` the same with real input. The older bridge
 tests start past the steps aboard (`newTutorialWorld` with the crew-waking
 test hook on).
+
+## Farming (as built)
+
+Farming stage 1 adds one step, `vat` (`at: tutorial`, `context: ship`),
+after `wake_crew`: the ship's algae vat is framed (`ship:vat`), and clicking
+it opens the entity inspector with its Vat section (grown, tended or not,
+Farmers aboard), which latches `ui.vat_inspected` and passes the step.
+Topic `farming`. 32 steps. A click on a vat now opens the entity inspector
+anywhere. `TestTutorialWalkthrough` and `TestTutorialWalkthroughAwakeHop`
+open the vat's inspector aboard (the awake run reaches the step on the
+Star Map, `wake_crew` passed silently); vmtest `tutorial` clicks `ship:vat`
+(frame `s04b_vat`).

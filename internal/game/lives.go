@@ -85,6 +85,7 @@ func seedShipLives(c *campaign.Campaign, lvl *world.Level, crew []*ecs.Entity) {
 		log.Printf("[lives] %d sleepers, the hull holds %d pods", n, ship.MaxPods())
 	}
 	seedShield(lvl) // the transit shield (FTL plan, stage 4)
+	seedVat(lvl)    // the starting algae vat (farming plan, decision 7)
 	for i, at := range ship.PodSpots(n) {
 		origin := ""
 		if i < lives.Get().ExpeditionSleepers {

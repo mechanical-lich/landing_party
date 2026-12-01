@@ -1972,7 +1972,8 @@ func (s *MainState) handleMouseClick(e input.MouseClickEvent) {
 						event.GetQueuedInstance().QueueEvent(gui.ColonistSelectedEvent{Entity: ent})
 					} else if ent.HasComponent(components.Storage) && s.storageInspector != nil {
 						s.storageInspector.Open(ent)
-					} else if components.StasisPodOf(ent) != nil || components.GraveOf(ent) != nil || components.LifeOf(ent) != nil {
+					} else if components.StasisPodOf(ent) != nil || components.GraveOf(ent) != nil || components.LifeOf(ent) != nil ||
+						components.VatOf(ent) != nil { // an algae vat: how it grows (farming)
 						// Who sleeps in a pod (and Wake), who lies under a
 						// marker (colonist lives, stage 0), a baby or child
 						// (stage 4: not a worker).

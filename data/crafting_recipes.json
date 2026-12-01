@@ -894,5 +894,22 @@
         "build_time": 20,
         "cost": { "biomass": 2 },
         "station": "stove"
+    },
+    "cook_algae": {
+        "name": "Algae Mash",
+        "description": "DRAFT. Algae cooked at the stove: food, if not much of a meal. The cook keeps a stock of these, and of meals.",
+        "output": "algae_mash",
+        "build_time": 20,
+        "cost": { "algae": 1 },
+        "station": "stove"
+    },
+    "digest_algae": {
+        "name": "Digest Algae",
+        "description": "DRAFT. Algae broken down into biomass, for fuel and anything else that asks for biomass.",
+        "output": "biomass",
+        "build_time": 30,
+        "cost": { "algae": 2 },
+        "station": "digester",
+        "count": 2
     }
 }

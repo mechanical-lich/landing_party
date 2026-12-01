@@ -182,6 +182,13 @@ doorway from the start room up to the room above it starts open, with the
 first pods in that room, so a person can walk back to one without digging
 (lives.md, "Reusable pods").
 
+## The algae vat (farming plan, stage 1)
+
+A human run's ship starts with one algae vat (`seedVat`, at `ship.VatSpot()`:
+the start room's bottom right corner, interior 5,5), so a Farmer can feed
+about three people from the start. It grows by the campaign clock and so
+grows the same in the background and in transit. See [farming.md](farming.md).
+
 ## Future
 
 - **Scenario `ship_effects`** — opt-in block letting a location's scenario drive

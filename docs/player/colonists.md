@@ -32,9 +32,11 @@ mark); the colonist's panel and the message log tell them apart.
 <!-- DRAFT: this section's wording is a placeholder for the owner. -->
 Each person holds one **job**: Labourer (hauls and builds), Miner (digs and
 mines), Crafter (the benches), Cook (the stove), Researcher (the lab), Guard
-(patrols and answers anything hostile near home), and Minder (children,
-later). Anyone without a job is a labourer. A job opens once its workplace
-stands where they are (a workbench, a stove, a research lab).
+(patrols and answers anything hostile near home), Minder (children),
+Farmer (tends and harvests the algae vats) and Refiner (works the
+digester). Anyone without a job is a labourer. A job opens once its
+workplace stands where they are (a workbench, a stove, a research lab, an
+algae vat, a digester). See [Farming](farming.md).
 
 People choose their own jobs from what they are good at, their traits and
 the work waiting. You can set someone's job in their panel, give them back
@@ -200,6 +202,10 @@ Colonists have two needs that must be managed: **Hunger** and **Exhaustion**. Bo
 ### Hunger
 
 Hunger builds up over time. When it crosses the **hunger threshold** a colonist stops what they are doing and looks for something to eat — first checking their own inventory, then searching nearby settlement storage. If hunger reaches the **starvation threshold** with no food available, the colonist takes damage each turn.
+
+With no food item anywhere in reach, a person eats raw **algae** from the
+stores if there is any: it feeds them, and they mind it. See
+[Farming](farming.md).
 
 Keep a stockpile of food items (ration packs, etc.) in a **Bio Silo** or generic **Storage Locker** near your workers (the silo's food tag is the more specific fit). Colonists start with a ration pack in their inventory, which buys time before storage is established. See [Storage & Materials](storage.md) for container details.
 

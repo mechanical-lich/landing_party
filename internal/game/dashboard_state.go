@@ -3,6 +3,7 @@ package game
 import (
 	"fmt"
 	"image/color"
+	"strings"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/inpututil"
@@ -281,6 +282,15 @@ func (d *DashboardState) Draw(screen *ebiten.Image) {
 
 	if d.status != "" {
 		mlge_text.Draw(screen, d.status, 13, 20, cfg.ScreenHeight-30, color.RGBA{230, 160, 90, 255})
+	}
+	// The food line (farming, stage 1): grown against eaten, and why the
+	// vats are not growing when they are not (amber then).
+	if line := d.wm.dashFoodLine(); line != "" {
+		c := color.RGBA{150, 190, 160, 255}
+		if strings.Contains(line, "(") {
+			c = color.RGBA{230, 190, 110, 255}
+		}
+		mlge_text.Draw(screen, line, 12, 20, cfg.ScreenHeight-15, c)
 	}
 	d.storageInspector.Draw(screen)
 	d.drawNotifications(screen)

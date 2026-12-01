@@ -214,5 +214,26 @@
             ],
             "MaxStack": 100
         }
+    },
+    "algae": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "items",
+            "SpriteX": 112,
+            "SpriteY": 96,
+            "SpriteSize": 16
+        },
+        "Description": {
+            "Name": "Algae",
+            "Faction": "",
+            "LongDescription": "DRAFT. Green and wet, from an algae vat. Food at a pinch, better cooked, or broken down into biomass."
+        },
+        "Item": {},
+        "Material": {
+            "Tags": ["algae", "organic", "raw_material"],
+            "MaxStack": 500
+        }
     }
 }

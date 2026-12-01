@@ -328,6 +328,10 @@ func (b *tutorialBridge) updateLatches(ctx string, s *MainState, d *DashboardSta
 	if s != nil && s == b.wm.shipLevel && s.inspectorUp() && components.StasisPodOf(s.inspector.target) != nil {
 		b.flags["ui.pod_inspected"] = true
 	}
+	// Aboard (farming): the vat's inspector was opened.
+	if s != nil && s == b.wm.shipLevel && s.inspectorUp() && components.VatOf(s.inspector.target) != nil {
+		b.flags["ui.vat_inspected"] = true
+	}
 	if s == nil || s != b.wm.Current() {
 		return
 	}

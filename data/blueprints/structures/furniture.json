@@ -436,5 +436,43 @@
             "LongDescription": "DRAFT. Where a Minder keeps the children busy."
         },
         "Solid": {}
+    },
+    "algae_vat": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "colony_structures",
+            "SpriteX": 0,
+            "SpriteY": 224
+        },
+        "Description": {
+            "Name": "Algae Vat",
+            "Faction": "",
+            "LongDescription": "DRAFT. A tank of algae under a lamp. It grows while a Farmer tends it."
+        },
+        "Vat": {},
+        "Solid": {}
+    },
+    "digester": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "colony_structures",
+            "SpriteX": 96,
+            "SpriteY": 224
+        },
+        "Description": {
+            "Name": "Digester",
+            "Faction": "",
+            "LongDescription": "DRAFT. The Refiner's machine. It breaks organics down into biomass."
+        },
+        "CraftingStation": {
+            "StationID": "digester"
+        },
+        "Solid": {}
     }
 }

@@ -57,9 +57,10 @@ func TestRealDefinition(t *testing.T) {
 	}
 	// The 24 of before and, for colonist lives, sleepers, wake_crew,
 	// to_bridge (aboard, first), set_job and meal (the_day is folded into
-	// workbench), and for FTL travel all_to_pods and wake_again.
-	if len(def.Steps) != 31 {
-		t.Errorf("%d steps, want 31", len(def.Steps))
+	// workbench), for FTL travel all_to_pods and wake_again, and for
+	// farming the vat.
+	if len(def.Steps) != 32 {
+		t.Errorf("%d steps, want 32", len(def.Steps))
 	}
 	if def.Steps[0].ID != "sleepers" || def.Steps[len(def.Steps)-1].ID != "first_build" {
 		t.Errorf("steps run %s .. %s", def.Steps[0].ID, def.Steps[len(def.Steps)-1].ID)
@@ -142,7 +143,7 @@ func TestRealDefinition(t *testing.T) {
 					t.Errorf("step %s: highlight %q", s.ID, h)
 				}
 			case "ship":
-				if name != "hold" && name != "pod" {
+				if name != "hold" && name != "pod" && name != "vat" {
 					t.Errorf("step %s: highlight %q", s.ID, h)
 				}
 			case "inspect":

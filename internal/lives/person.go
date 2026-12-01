@@ -324,6 +324,8 @@ func applyEffect(e *ecs.Entity, ef Effect) {
 			mul(&wc.MineMult)
 		case "dig":
 			mul(&wc.DigMult)
+		case "farm":
+			mul(&wc.FarmMult)
 		}
 	}
 }
