@@ -63,6 +63,10 @@ type GenConfig struct {
 	// ftl_travel_plan.md).
 	Travel TravelConfig `json:"travel"`
 
+	// Opening is the damaged opening's tuning (opening.go,
+	// expedition_setup_plan.md stage 0).
+	Opening OpeningConfig `json:"opening"`
+
 	// SafeStartRadius is how far from the Wreck Site a site counts as a first
 	// jump, whose history only ends in a safe chapter (see
 	// history.BindSiteSafe). 0 means start_radius: the start system only.
@@ -140,6 +144,7 @@ func defaultGenConfig() GenConfig {
 			{Range: 110},
 		},
 		Galaxy:          defaultGalaxyConfig(),
+		Opening:         defaultOpeningConfig(),
 		SightRange:      60,
 		SightBonus:      []float64{10, 20, 30},
 		ScanFuelCosts:   []int{40, 25, 15},
@@ -180,6 +185,7 @@ func genConfig() GenConfig {
 	cfg.SightBonus = slices.Clone(cfg.SightBonus)
 	cfg.Galaxy.Sizes = slices.Clone(cfg.Galaxy.Sizes)
 	cfg.Galaxy.Shapes = slices.Clone(cfg.Galaxy.Shapes)
+	cfg.Opening.PoweredStations = slices.Clone(cfg.Opening.PoweredStations)
 	return cfg
 }
 

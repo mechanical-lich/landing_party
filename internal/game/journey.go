@@ -70,6 +70,11 @@ func (wm *WorldManager) BeginJourney(toID, mode string) error {
 		return fmt.Errorf("%s", r)
 	}
 	plan := c.Plan(toID, mode)
+	if plan.Mode != campaign.ModeGate {
+		if r := wm.openingRefuses(plan.Mode); r != "" {
+			return fmt.Errorf("%s", r)
+		}
+	}
 	if plan.Mode == campaign.ModeGate || plan.MaxTicks == 0 {
 		return wm.TravelPaying(toID)
 	}

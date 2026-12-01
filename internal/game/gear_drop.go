@@ -2,6 +2,7 @@ package game
 
 import (
 	"math/rand"
+	"slices"
 
 	"github.com/mechanical-lich/landing_party/internal/components"
 	"github.com/mechanical-lich/landing_party/internal/world"
@@ -109,4 +110,72 @@ func hasGearDrop(body *ecs.Entity) bool {
 		}
 	}
 	return false
+}
+
+// ownBody reports a dying body that is one of the player's own: a worker of
+// this level's player settlement (the colony on a site, the ship's aboard),
+// person or robot, in a run the player commands (not an observer run).
+func (s *MainState) ownBody(e *ecs.Entity) bool {
+	if s.campaign == nil || s.campaign.Observer || !e.HasComponents(components.Worker, components.Settlement) {
+		return false
+	}
+	return e.GetComponent(components.Settlement).(*components.SettlementComponent).Name == s.colonyName()
+}
+
+// dropCarried leaves everything a dead body of the player's carried on the
+// ground where it fell (the owner's rule, 2026-11-30: what someone carried
+// is gathered and used by others): the bag, both hands and the worn gear.
+// Nothing is ordered: the player gathers it by the ordinary rules (a click
+// on an item, or a Store order), so nobody is sent walking to a body by
+// itself, into whatever killed it. Returns how many items were left.
+func dropCarried(level *world.Level, body *ecs.Entity) int {
+	inv, ok := body.GetComponent(rlcomponents.Inventory).(*rlcomponents.InventoryComponent)
+	pc, okp := entityPos(body)
+	if !ok || inv == nil || !okp {
+		return 0
+	}
+	x, y, z := dropSpot(level, pc.GetX(), pc.GetY(), pc.GetZ())
+	items := append([]*ecs.Entity(nil), inv.Bag...)
+	for _, it := range wornGear(inv) {
+		if !slices.Contains(items, it) {
+			items = append(items, it)
+		}
+	}
+	inv.Bag = nil
+	for _, it := range wornGear(inv) {
+		unslot(inv, it)
+	}
+	n := 0
+	for _, it := range items {
+		if it == nil {
+			continue
+		}
+		dropToKiller(level, nil, it, x, y, z)
+		n++
+	}
+	return n
+}
+
+// dropSpot is where a body's things fall: its tile when the ground there
+// holds things (a floor, not solid, water or space; the body and anything
+// already there do not matter), else the nearest such tile within
+// graveReach (ring by ring), else its tile anyway.
+func dropSpot(level *world.Level, x, y, z int) (int, int, int) {
+	holds := func(x, y int) bool {
+		t := level.GetTilePtr(x, y, z)
+		return t != nil && !t.Floor.IsEmpty() && !t.IsSolid() && !t.IsWater() && !world.IsSpaceTile(t)
+	}
+	if holds(x, y) {
+		return x, y, z
+	}
+	for r := 1; r <= graveReach; r++ {
+		for dy := -r; dy <= r; dy++ {
+			for dx := -r; dx <= r; dx++ {
+				if (absI(dx) == r || absI(dy) == r) && holds(x+dx, y+dy) {
+					return x + dx, y + dy, z
+				}
+			}
+		}
+	}
+	return x, y, z
 }

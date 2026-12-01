@@ -126,6 +126,14 @@ func (p *starMapPanel) fillTravelModal() {
 		p.tmFTLBtn.Text = fmt.Sprintf("FTL (%d awake)", len(awake))                           // DRAFT
 	}
 	p.tmFTLBtn.SetEnabled(fuel >= ftl.Fuel)
+	if r := p.wm.openingRefuses(campaign.ModeFTL); r != "" {
+		// The damaged opening: no FTL on auxiliary power (opening.go).
+		p.tmFTL.Text = "FTL: drive down" // DRAFT
+		p.tmShield.Text = ""
+		p.tmAwake.Text = "The FTL drive is down. Regular speed only until it is repaired." // DRAFT
+		p.tmFTLBtn.Text = "Drive down"                                                     // DRAFT
+		p.tmFTLBtn.SetEnabled(false)
+	}
 	p.tmRegularBtn.SetEnabled(fuel >= reg.Fuel)
 }
 

@@ -223,7 +223,7 @@ driven by data templates + a tuning file:
   locations in `Campaign.Locations`. `GenSeq`/`TravelSeq` number systems and
   quests and count jumps. Loading a save **replays** the persisted data and
   `BindQuests()` rebuilds runtime indices/evaluators — content is never
-  re-derived. `CampaignVersion` is 9 (see `campaign.go` for each step); older saves are refused.
+  re-derived. `CampaignVersion` is 11 (see `campaign.go` for each step); older saves are refused.
 - **Star charts:** a quest reward with `spawn_systems > 0` calls
   `Campaign.RevealCharts(n)`: the n nearest systems the player does not know
   become known. Nothing is created.
@@ -387,6 +387,11 @@ parks nothing (away planets still come back), Beam, To Site and Scan are
 refused. Remote command (View, the Colonies tab) works as before. The
 incident popup's Travel serves only an incident aboard; for a colony it
 says to View it instead (the ship cannot be there now).
+
+**The drive down** (the damaged opening, [the_ship.md](the_ship.md)):
+while `Campaign.DriveDown`, `BeginJourney` refuses `ModeFTL`
+(`openingRefuses`) and the Star Map's Scan is refused; regular speed and
+gate jumps go.
 
 **Stage 2's only consequence.** An FTL hop schedules `awake_mood` at its
 middle: every person awake aboard then takes `ftl_awake` ("Awake through

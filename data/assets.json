@@ -84,6 +84,7 @@
     "robots_corrupt": "assets/entities/robots_corrupt_32x48.png",
     "zombies": "assets/entities/zombies_32x48.png",
     "items": "assets/items/items.png",
+    "icons": "assets/interface/icons.png",
     "autonz_structures": "assets/structures/autonz_structures.png",
     "grey_structures": "assets/structures/grey_structures.png",
     "hive_structures": "assets/structures/hive_structures.png",

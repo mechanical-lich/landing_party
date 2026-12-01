@@ -1,6 +1,8 @@
 {"name":"tutorial","seed":11,"config":{"rivalsByCount":true}}
-# The guided first landing, all 32 steps, with real input in the order of
+# The guided first landing, all 36 steps, with real input in the order of
 # TestTutorialWalkthrough. A frame per step; tutorial.step checked at each.
+# It opens damaged (expedition plan, stage 0): the drive down, the first
+# trip at regular speed, the part salvaged and the drive repaired.
 {"op":"wait","ticks":10}
 {"op":"click","target":"title:new"}
 {"op":"click","target":"title:name"}
@@ -8,26 +10,35 @@
 {"op":"click","target":"title:seed"}
 {"op":"type","text":"11"}
 {"op":"assert","path":"title_fields.tutorial","eq":true}
+{"op":"debug","cmd":"opening damaged"}
 {"op":"click","target":"title:launch"}
 # 1 sleepers (colonist lives): the run opens aboard, nobody awake.
 {"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
 {"op":"wait","ticks":5}
 {"op":"assert","path":"tutorial.step","eq":"sleepers"}
-{"op":"assert","path":"tutorial.count","eq":32}
+{"op":"assert","path":"tutorial.count","eq":36}
 {"op":"assert","path":"crew","eq":[]}
-{"op":"assert","path":"sleepers","eq":30}
+{"op":"assert","path":"opening.drive_down","eq":true}
+{"op":"assert","path":"opening.part_at","eq":"tutorial"}
+{"op":"assert","path":"sleepers","gte":27}
 {"op":"screenshot","name":"s01_sleepers"}
-{"op":"click","target":"entity:stasis_pod"}
+{"op":"click","target":"ship:pod"}
+# drive (the damaged opening): the drive is framed; a click orders the repair.
+{"op":"wait_until","path":"tutorial.step","eq":"drive","max_ticks":60}
+{"op":"click","target":"inspect:close"}
+{"op":"screenshot","name":"s01b_drive"}
+{"op":"click","target":"ship:drive"}
+{"op":"wait_until","path":"opening.repair_ordered","eq":true,"max_ticks":30}
 # 2 to_bridge: they stay asleep; the Dashboard button.
 {"op":"wait_until","path":"tutorial.step","eq":"to_bridge","max_ticks":60}
-{"op":"click","target":"inspect:close"}
 {"op":"screenshot","name":"s02_to_bridge"}
 # Played journeys, as a player has them (the guest starts with them instant).
 {"op":"debug","cmd":"journeys played"}
 {"op":"click","target":"btn:dashboard"}
 {"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
-# 3 choose_planet: the Training Ground is preselected; the jump costs 6 of
-# 200 fuel; everyone asleep, the FTL jump runs by itself.
+# 3 choose_planet: the Training Ground is preselected; the drive is down,
+# so FTL is refused and regular speed (3 of 200 fuel, 8 days) goes;
+# everyone asleep, the journey runs by itself.
 {"op":"wait_until","path":"tutorial.step","eq":"choose_planet","max_ticks":60}
 {"op":"assert","path":"selected_location.id","eq":"tutorial"}
 {"op":"assert","path":"selected_location.fuel_cost","eq":6}
@@ -35,13 +46,13 @@
 {"op":"screenshot","name":"s03_choose_planet"}
 {"op":"click","target":"dash:travelBtn"}
 {"op":"wait","ticks":2}
-{"op":"assert","path":"travel_modal.awake","contains":"asleep"}
-{"op":"screenshot","name":"s03_travel_asleep"}
-{"op":"click","target":"dash:tmFTL"}
-{"op":"wait_until","path":"transit","eq":null,"max_ticks":120}
+{"op":"assert","path":"travel_modal.awake","contains":"drive is down"}
+{"op":"screenshot","name":"s03_travel_drive_down"}
+{"op":"click","target":"dash:tmRegular"}
+{"op":"wait_until","path":"transit","eq":null,"max_ticks":600}
 # 4 wake_crew: in orbit; aboard, the pod's Wake is framed; three are woken.
 {"op":"wait_until","path":"tutorial.step","eq":"wake_crew","max_ticks":60}
-{"op":"assert","path":"fuel","eq":194}
+{"op":"assert","path":"fuel","eq":197}
 {"op":"click","target":"dash:returnShipBtn"}
 {"op":"wait_until","path":"state","eq":"ship","max_ticks":60}
 {"op":"click","target":"ship:pod"}
@@ -171,6 +182,12 @@
 {"op":"click","target":"hud:order_mine"}
 {"op":"click","target":"settle:5,0"}
 {"op":"click","target":"settle:5,1"}
+# salvage (the damaged opening): a click on the wreck orders it cleared; the
+# Miner frees the part.
+{"op":"wait_until","path":"tutorial.step","eq":"salvage","max_ticks":20000}
+{"op":"click","target":"hud:order_default"}
+{"op":"screenshot","name":"s13b_salvage"}
+{"op":"click","target":"entity:drive_wreck"}
 # 14 storage: open the locker's inspector.
 {"op":"wait_until","path":"tutorial.step","eq":"storage","max_ticks":20000}
 {"op":"screenshot","name":"s14_storage"}
@@ -276,8 +293,19 @@
 {"op":"click","target":"inspector:beam"}
 {"op":"screenshot","name":"s19_packed"}
 {"op":"click","target":"inspector:close"}
+# part_up (the damaged opening): the part, in the pad by now, goes up.
+{"op":"wait_until","path":"tutorial.step","eq":"part_up","max_ticks":120}
+{"op":"wait_until","path":"site_storage.drive_part","gte":1,"max_ticks":6000}
+{"op":"click","target":"holding:drive_part"}
+{"op":"assert","path":"modal","contains":"inspector"}
+{"op":"click","target":"inspector:item:drive_part"}
+{"op":"click","target":"inspector:all"}
+{"op":"screenshot","name":"s19b_part_up"}
+{"op":"click","target":"inspector:beam"}
+{"op":"click","target":"inspector:close"}
 # 20 crew_up
 {"op":"wait_until","path":"tutorial.step","eq":"crew_up","max_ticks":120}
+{"op":"assert","path":"opening.part_aboard","eq":true}
 {"op":"assert","path":"hold.metal_ore","eq":6}
 {"op":"key","key":"O"}
 {"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
@@ -288,12 +316,32 @@
 {"op":"click","target":"dash:beamUpBtn"}
 {"op":"click","target":"row:planList:0"}
 {"op":"click","target":"dash:beamUpBtn"}
+# repair_drive (the damaged opening): aboard, one of the three is made a
+# Labourer (their jobs were the player's), who fits the part; the power
+# comes back.
+{"op":"wait_until","path":"tutorial.step","eq":"repair_drive","max_ticks":120}
+{"op":"click","target":"dash:returnShipBtn"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":60}
+{"op":"screenshot","name":"s20b_repair_drive"}
+{"op":"click","target":"entity:colonist"}
+{"op":"assert","path":"modal","contains":"colonistModal"}
+{"op":"click","target":"unittab:work"}
+{"op":"click","target":"job:labourer"}
+{"op":"click","target":"modal:colonistModal:close"}
+{"op":"wait_until","path":"opening.drive_down","eq":false,"max_ticks":20000}
+{"op":"assert","path":"opening.sealed_doors","eq":0}
+{"op":"assert","path":"opening.dark_pods","eq":0}
+{"op":"assert","path":"opening.ambient","eq":100}
+{"op":"wait","ticks":5}
+{"op":"screenshot","name":"s20c_drive_restored"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
 # all_to_pods: everyone back to a pod before the hop (FTL plan, design 7).
 {"op":"wait_until","path":"tutorial.step","eq":"all_to_pods","max_ticks":120}
 {"op":"assert","path":"crew_at.ship","eq":3}
-{"op":"screenshot","name":"s20b_all_to_pods"}
+{"op":"screenshot","name":"s20d_all_to_pods"}
 {"op":"click","target":"dash:podsBtn"}
-{"op":"wait_until","path":"sleepers","eq":30,"max_ticks":3000}
+{"op":"wait_until","path":"crew","eq":[],"max_ticks":3000}
 # 21 next_jump: the landfall system (sys_1) is preselected; 13 fuel.
 {"op":"wait_until","path":"tutorial.step","eq":"next_jump","max_ticks":120}
 {"op":"assert","path":"crew_on_site","eq":0}
@@ -323,7 +371,7 @@
 {"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
 # 22 land_again: the cargo survived the jump.
 {"op":"wait_until","path":"tutorial.step","eq":"land_again","max_ticks":120}
-{"op":"assert","path":"fuel","eq":181}
+{"op":"assert","path":"fuel","eq":184}
 {"op":"assert","path":"hold.metal_ore","eq":6}
 {"op":"screenshot","name":"s22_land_again"}
 {"op":"click","target":"row:shipList:0"}

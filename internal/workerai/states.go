@@ -190,6 +190,7 @@ func pickAffordableTask(level *world.Level, entity *ecs.Entity, tasks *task.Task
 		// A Farmer's work is a person's (farming_plan.md): a robot or anyone
 		// without a life passes it by, so it waits for a Farmer.
 		if (takes == nil && !task_requests.IsFarmAction(t.Action) || takes != nil && takes(t)) &&
+			(Unpowered == nil || !Unpowered(level, t)) &&
 			canAffordTask(level, entity, t, settlementName, checked) {
 			t.Start()
 			return t

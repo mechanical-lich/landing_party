@@ -163,6 +163,10 @@ type StasisPodComponent struct {
 	Sleeper *Person         `json:"sleeper,omitempty"`
 	Body    json.RawMessage `json:"body,omitempty"`
 	Since   int             `json:"since,omitempty"`
+	// Unpowered: the pod stands in a room with no power while the drive is
+	// down (the damaged opening, expedition_setup_plan.md stage 0); it can
+	// be neither opened nor slept in until the power comes back.
+	Unpowered bool `json:"unpowered,omitempty"`
 }
 
 func (p *StasisPodComponent) GetType() ecs.ComponentType { return StasisPod }

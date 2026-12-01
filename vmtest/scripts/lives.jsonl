@@ -59,7 +59,8 @@
 {"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
 {"op":"click","target":"tab:crew"}
 {"op":"screenshot","name":"crew_list"}
-# A death: Tam dies aboard. A grave marker holds them; Legends names them.
+# A death: Tam dies aboard. A grave marker holds them; Legends names them;
+# what they carried stays where they fell.
 {"op":"click","target":"dash:returnShipBtn"}
 {"op":"wait_until","path":"state","eq":"ship","max_ticks":60}
 {"op":"key","key":"Space"}
@@ -73,6 +74,9 @@
 {"op":"assert","path":"entity_inspector.text","contains":"Here lies Tam."}
 {"op":"screenshot","name":"grave"}
 {"op":"click","target":"inspect:close"}
+# What Tam carried and wore lies where they fell, to be gathered (the
+# owner's rule, 2026-11-30).
+{"op":"screenshot","name":"grave_dropped"}
 {"op":"click","target":"btn:dashboard"}
 {"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
 {"op":"click","target":"tab:legends"}

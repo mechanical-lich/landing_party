@@ -57,6 +57,10 @@ func TestMain(m *testing.M) {
 	// Tests written when six started awake get them woken (colonist lives,
 	// after play); the zero-awake tests clear it (noWakeOnSeed).
 	testWakeOnSeed = true
+	// Tests written before the damaged opening start with a sound ship
+	// (expedition plan, stage 0); the opening's own tests turn it on
+	// (openingOn).
+	soundOpening = true
 	// The lives data loads lazily from data/; prime it before tests chdir to
 	// their temp dirs.
 	if lives.Get().Sleepers == 0 {

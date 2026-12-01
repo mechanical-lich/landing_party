@@ -43,6 +43,10 @@ func init() {
 		// The scripts written before played journeys travel at once;
 		// `debug journeys played` turns journeys on (journey.go).
 		instantJourneys = true
+		// And with a sound ship (the damaged opening, expedition plan
+		// stage 0); `debug opening damaged` turns the opening on for the
+		// next new run.
+		soundOpening = true
 		return &lpHook{g: g}
 	}
 }
@@ -127,6 +131,7 @@ func vmState(cur state.StateInterface) map[string]any {
 					"travel_days": s.campaign.TravelDays(loc.ID)}
 			}
 			out["travel_button"] = p.travelBtn.Text
+			out["scan_button"] = p.scanBtn.Text
 			if p.travelOpen {
 				modals = append(modals, "travel")
 				out["travel_modal"] = map[string]any{"to": p.travelTo, "ftl": p.tmFTL.Text, "shield": p.tmShield.Text, "regular": p.tmRegular.Text,
@@ -300,6 +305,7 @@ func vmWorldState(out map[string]any, wm *WorldManager) {
 	if wm.hasShieldRun() {
 		out["shield"] = map[string]any{"condition": wm.ShieldCondition(), "band": wm.ShieldBand()}
 	}
+	out["opening"] = vmOpeningState(wm) // the damaged opening (expedition plan, stage 0)
 	if loc != nil {
 		camp["location_name"] = loc.Name
 		camp["scenario"] = loc.ScenarioID
@@ -726,6 +732,9 @@ func vmBridgeTarget(b *tutorialBridge, name string) (guest.Rect, bool) {
 		if rest == "vat" { // the first algae vat on screen (farming)
 			return fromHL(b.shipVatHighlight())
 		}
+		if rest == "drive" { // the FTL drive (the damaged opening)
+			return fromHL(b.shipDriveHighlight())
+		}
 		return fromHL(b.shipHoldHighlight())
 	case "inspector":
 		if rest == "beam" || rest == "list" {
@@ -742,6 +751,10 @@ func vmBridgeTarget(b *tutorialBridge, name string) (guest.Rect, bool) {
 			return fromHL(b.entityHighlightOn(b.lastSite, rest)) // aboard (a grey run's vat)
 		}
 		return fromHL(b.entityHighlight(rest))
+	case "holding":
+		// "holding:<blueprint>" is the first container on the site on screen
+		// that holds some (the damaged opening: wherever the part was put).
+		return vmHolding(b, rest)
 	case "tutorial":
 		return vmTutorialTarget(rest)
 	case "popup":
@@ -1045,6 +1058,30 @@ func vmNthEntity(b *tutorialBridge, bp, nth string) (guest.Rect, bool) {
 	return guest.Rect{}, false
 }
 
+// vmHolding is the first storage container on the live site, on screen,
+// that holds some of bp.
+func vmHolding(b *tutorialBridge, bp string) (guest.Rect, bool) {
+	s := b.liveSite()
+	if s == nil || s.level == nil {
+		return guest.Rect{}, false
+	}
+	for _, ents := range [][]*ecs.Entity{s.level.Entities, s.level.StaticEntities} {
+		for _, e := range ents {
+			if e == nil || !e.HasComponent(components.Storage) || !e.HasComponent(rlcomponents.Position) ||
+				e.GetComponent(components.Storage).(*components.StorageComponent).CountResource(bp) == 0 {
+				continue
+			}
+			pc := e.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent)
+			if !s.camera.Contains(pc.GetX(), pc.GetY(), pc.GetZ()) {
+				continue
+			}
+			hl, ok := b.tileHighlight(s, pc.GetX(), pc.GetY(), pc.GetZ(), 0)
+			return guest.Rect{X: float64(hl.x), Y: float64(hl.y), W: float64(hl.w), H: float64(hl.h)}, ok
+		}
+	}
+	return guest.Rect{}, false
+}
+
 // vmTileTarget resolves tile:x,y,z to that tile's screen square.
 func vmTileTarget(s *MainState, rest string) (guest.Rect, bool) {
 	parts := strings.Split(rest, ",")
@@ -1211,8 +1248,8 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 		woke := 0
 		for _, p := range wm.shipPods() {
 			sp := components.StasisPodOf(p)
-			if sp.Sleeper == nil {
-				continue
+			if sp.Sleeper == nil || err == nil && sp.Unpowered {
+				continue // a dark pod (the damaged opening) cannot be opened
 			}
 			if err != nil && sp.Sleeper.Name != rest {
 				continue
@@ -1242,6 +1279,40 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 			return "", fmt.Errorf("usage: journeys played|instant")
 		}
 		return "journeys " + rest, nil
+	case "opening":
+		// "opening damaged" makes the next new human run open damaged (the
+		// drive down: expedition plan, stage 0); "opening sound" with a
+		// sound ship, the guest's default.
+		switch strings.TrimSpace(rest) {
+		case "damaged":
+			soundOpening = false
+		case "sound":
+			soundOpening = true
+		default:
+			return "", fmt.Errorf("usage: opening damaged|sound")
+		}
+		return "opening " + rest, nil
+	case "drive":
+		// "drive restore" repairs the drive now; "drive part" puts its part
+		// in the ship's hold (the damaged opening).
+		wm := vmWorld(cur)
+		if wm == nil {
+			return "", fmt.Errorf("no campaign")
+		}
+		switch strings.TrimSpace(rest) {
+		case "restore":
+			if !wm.Campaign.DriveDown() {
+				return "", fmt.Errorf("the drive is not down")
+			}
+			wm.restoreDrive()
+			return "drive restored", nil
+		case "part":
+			if !wm.putPartAboard() {
+				return "", fmt.Errorf("the hold refused the part")
+			}
+			return "part aboard", nil
+		}
+		return "", fmt.Errorf("usage: drive restore|part")
 	case "arrive":
 		// "arrive" ends the journey under way now (the ship arrives).
 		wm := vmWorld(cur)
@@ -2669,5 +2740,69 @@ func vmFarmState(wm *WorldManager) map[string]any {
 		out[key] = map[string]any{"vats": vats, "farmers": farmersOn(ms.level), "farm_tasks": tasks,
 			"algae": algae, "line": foodLine(key, ms.level)}
 	}
+	return out
+}
+
+// vmOpeningState is the damaged opening's state: the drive, where its part
+// lies and whether it is aboard, the dead, the dark pods and sealed doors,
+// the ship's light, the repair order. nil on a run that opened sound.
+func vmOpeningState(wm *WorldManager) map[string]any {
+	op := wm.Campaign.Opening
+	if op == nil {
+		return nil
+	}
+	out := map[string]any{"drive_down": op.DriveDown, "part_at": op.PartAt, "dead": vmList(op.Dead),
+		"part_aboard": wm.partAboard(), "restored_day": op.RestoredDay, "part_carried": false}
+	for _, e := range append(wm.ShipColonists(), wm.PlanetColonists()...) {
+		if carries(e, campaign.DrivePartItem) {
+			out["part_carried"] = true
+		}
+	}
+	dark, doors, failed, graves, debris, breaches := 0, 0, 0, 0, 0, 0
+	if wm.shipLevel != nil && wm.shipLevel.level != nil {
+		lvl := wm.shipLevel.level
+		for _, p := range wm.shipPods() {
+			if components.StasisPodOf(p).Unpowered {
+				dark++
+			}
+		}
+		for _, list := range [][]*ecs.Entity{lvl.StaticEntities, lvl.Entities} {
+			for _, e := range list {
+				switch {
+				case e == nil:
+				case e.Blueprint == sealedDoorBlueprint:
+					doors++
+				case e.Blueprint == failedPodBlueprint:
+					failed++
+				case e.Blueprint == graveMarkerBlueprint:
+					graves++
+				case e.Blueprint == debrisBlueprint:
+					debris++
+				}
+			}
+		}
+		for y := 0; y < lvl.GetHeight(); y++ {
+			for x := 0; x < lvl.GetWidth(); x++ {
+				if t := lvl.GetTilePtr(x, y, 0); t != nil && !t.Middle.IsEmpty() && world.TileDefinitions[t.Middle.Type].Name == breachTile {
+					breaches++
+				}
+			}
+		}
+		out["ambient"] = lvl.FixedAmbient
+		if d := wm.shipDrive(); d != nil {
+			out["drive"] = d.Blueprint
+			out["part_fitted"] = d.Blueprint == driveDownBlueprint && wm.partFitted(d)
+			repair := false
+			if pc, ok := entityPos(d); ok && wm.shipLevel.MainSettlement != nil {
+				for _, t := range wm.shipLevel.MainSettlement.Tasks.GetTasks() {
+					if t.Action == task_requests.BuildAction && t.X == pc.GetX() && t.Y == pc.GetY() && !t.Completed {
+						repair = true
+					}
+				}
+			}
+			out["repair_ordered"] = repair
+		}
+	}
+	out["dark_pods"], out["sealed_doors"], out["failed_pods"], out["graves"], out["debris"], out["breaches"] = dark, doors, failed, graves, debris, breaches
 	return out
 }

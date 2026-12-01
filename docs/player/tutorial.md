@@ -11,17 +11,20 @@ same for a given seed either way, apart from one extra planet.
 You start the normal way: adrift at the Wreck Site, with your whole
 expedition asleep in the ship's stasis pods. The tutorial opens aboard, adds
 one small, safe planet nearer than anything else, the **Training Ground**,
-and walks you through 32 short steps in five phases:
+and walks you through 36 short steps in five phases. It opens damaged, as
+every human run does (see [the damaged opening](star_map.md#the-damaged-opening)).
 
-1. **Travel asleep.** Nobody is awake. Click a pod to see who sleeps in
-   it; they stay asleep for the jump. Press Dashboard for the Star Map. The
-   Training Ground is marked in magenta and already selected. Press Travel
-   Here, then FTL jump: crews make FTL jumps asleep (those who jump awake
-   come back sleeping badly or hearing things, and nobody can say why), and
-   with everyone asleep the jump runs by itself. If you wake anyone first,
-   the game warns you before the jump; it is your choice. Every other
-   destination is locked until the first landing is done: its button reads
-   "Travel locked" and the status line says where to go instead.
+<!-- DRAFT: the damaged opening changes (expedition_setup_plan.md, stage 0), for the owner. -->
+1. **Out of the crossing.** The ship is dark and nobody is awake. Click a
+   pod to see who sleeps in it; they stay asleep for now. The FTL drive is
+   down: click it to order its repair, which waits for a part the hold does
+   not carry. Press Dashboard for the Star Map. The Training Ground, where
+   an old wreck lies, is marked in magenta and already selected. Press
+   Travel Here, then **Regular speed** (FTL is down): the crew travel
+   asleep, because in the pods nobody eats or grows older, and the days pass
+   by themselves. Every other destination is locked until the first landing
+   is done: its button reads "Travel locked" and the status line says where
+   to go instead.
 2. **Wake.** In orbit, press To Ship and choose three to wake: they make
    your first landing. The rest stay asleep until you need them, and there
    will never be more. Then click the ship's algae vat, the one food aboard
@@ -31,16 +34,21 @@ and walks you through 32 short steps in five phases:
    hauling the rations lying on the ground, beaming the metal down from the
    ship's supply pad, building a locker, digging, **giving someone a job**
    (nobody digs until someone is a Miner: work waits for its worker),
-   mining, storage, a bed, **a dining table**, **the day** (until then the
-   clock holds at mid-morning; from here your people work their shift, take
-   free time and sleep), crafting and research (each opens a job; if nobody
-   takes it up, set someone to it).
-4. **Pack up.** Beam your mined ore and crystal up to the ship, beam the crew
-   up, send everyone back to the pods with **All to pods** (anyone who will
-   not go stays awake, and the tutorial goes on without them), and make the
-   FTL jump to the system nearest the wreck, which is the one new
-   destination: asleep it is safe and runs by itself; with anyone awake you
-   are warned first.
+   mining, **freeing the drive part** from the old wreck north of the
+   landing (a click orders it cleared; your Miner works it), storage, a
+   bed, **a dining table**, **the day** (until then the clock holds at
+   mid-morning; from here your people work their shift, take free time and
+   sleep), crafting and research (each opens a job; if nobody takes it up,
+   set someone to it).
+4. **Pack up and repair.** Beam your mined ore and crystal up to the ship,
+   then the drive part, then the crew. Aboard, a Labourer fits the part (if
+   all three hold other jobs, make one a Labourer): the lights come up, the
+   sealed rooms open and FTL is back. Send everyone back to the pods with
+   **All to pods** (anyone who will not go stays awake, and the tutorial
+   goes on without them), and make the first **FTL jump** to the system
+   nearest the wreck: crews jump asleep (those who jump awake come back
+   sleeping badly or hearing things, and nobody can say why); asleep it is
+   safe and runs by itself; with anyone awake you are warned first.
 5. **Build.** Wake three aboard (anyone still awake counts), land all three there, beam the metal down and build a storage
    locker from it. The clock runs there now; the supply pad holds a few
    rations for the landing party. The tutorial ends, the lock lifts everywhere, and the random campaign

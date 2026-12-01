@@ -22,6 +22,29 @@
         "resource": "tiles_hull"
     },
     {
+        "name": "hull_breach",
+        "label": "Hull breach",
+        "space": true,
+        "variants": [
+            {
+                "variant": 0,
+                "spriteX": 128,
+                "spriteY": 0
+            },
+            {
+                "variant": 1,
+                "spriteX": 160,
+                "spriteY": 0
+            },
+            {
+                "variant": 2,
+                "spriteX": 192,
+                "spriteY": 0
+            }
+        ],
+        "resource": "tiles_hull"
+    },
+    {
         "name": "hull_wall",
         "solid": true,
         "autoTile": 2,

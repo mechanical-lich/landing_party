@@ -1,0 +1,26 @@
+{
+    "drive_part": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "items",
+            "SpriteX": 80,
+            "SpriteY": 112,
+            "SpriteSize": 16
+        },
+        "Description": {
+            "Name": "Drive Part",
+            "Faction": ""
+        },
+        "Item": {
+            "Description": "DRAFT. A field regulator from an older ship's drive. Yours wants one like it."
+        },
+        "Material": {
+            "Tags": [
+                "drive_part"
+            ],
+            "MaxStack": 1
+        }
+    }
+}

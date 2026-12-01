@@ -268,6 +268,10 @@ func (d *DashboardState) Draw(screen *ebiten.Image) {
 	if d.wm.hasShieldRun() {
 		// The transit shield beside fuel (FTL plan, stage 4).
 		info = fmt.Sprintf("Fuel: %d      Shield: %d (%s)      Star Date: %d      %s", d.fuelAvailable(), d.wm.ShieldCondition(), d.wm.ShieldBand(), d.campaign.Day(), site) // DRAFT
+		if dl := driveLine(d.campaign); dl != "" {
+			// The damaged opening (opening.go).
+			info = fmt.Sprintf("Fuel: %d      %s      Shield: %d (%s)      Star Date: %d      %s", d.fuelAvailable(), dl, d.wm.ShieldCondition(), d.wm.ShieldBand(), d.campaign.Day(), site) // DRAFT
+		}
 	}
 	if observerRun() {
 		info = fmt.Sprintf("OBSERVER      Star Date: %d      %s", d.campaign.Day(), expeditionLine(d.campaign))

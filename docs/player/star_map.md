@@ -12,6 +12,40 @@ expedition does is choose a destination on the Star Map and spend a little
 fuel to reach it. The nearest system, your landfall, is a short, cheap jump
 away, and it is always a safe first landing.
 
+<!-- DRAFT: the damaged opening (expedition_setup_plan.md, stage 0), for the owner. -->
+### The damaged opening
+
+A human expedition comes out of the crossing late and hurt. The ship is
+dark, an alarm pulses round the screen, and nobody is awake. The ship's
+clocks disagree. Then:
+
+- **The FTL drive is down,** and the ship runs on **auxiliary power**. The
+  Star Map's header reads "Drive: down (auxiliary power)". Travel Here still
+  offers both modes, but the FTL button reads **Drive down** and only
+  **regular speed** goes, so the ship is never stranded.
+- **Some systems are dark** until the drive runs: the long scanner (Scan
+  reads "no power"), two pod rooms (their doors are shut, their pods show a
+  struck-out bolt and cannot be opened), and the workstations aboard
+  (benches, the digester, the shield's repair and research wait; the galley
+  stove works).
+- **Some damage is different every run:** fallen plating to clear with
+  Mine/Chop (it gives metal), sometimes a breached corner of a sealed room,
+  and the transit shield worn.
+- **One to three sleepers died in the crossing.** Their pods failed; graves
+  stand beside them, and Legends records them.
+- **The drive wants a part** the hold does not carry. Before the long
+  scanner died it caught an older human ship wrecked on your landfall
+  system, the nearest world, marked "[the drive's part]" in the destination
+  list. Fly there at regular speed (asleep, nobody eats on the way), land,
+  and click the **Old Wreckage** near the landing to have it cleared: a
+  Miner frees the part and carries it. Bring it aboard (beam it up from a
+  container, or beam up whoever carries it). If its carrier dies, the part
+  lies where they fell: click it and someone else picks it up.
+- **Repair is ordinary work.** Click the drive (in the engine room, right
+  of the start room) to order its repair; the order waits until the part is
+  aboard, then a Labourer aboard fits it. The lights come up, the sealed
+  rooms open, and FTL and the scanner come back.
+
 While adrift, Beam Down, To Site and Beam Resources are unavailable and say
 so; the crew stays aboard and eats from the hold; Travel Here is the live
 action. The Wreck Site stays on the map as a dim cross, but you cannot

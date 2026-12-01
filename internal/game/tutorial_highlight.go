@@ -60,6 +60,8 @@ func (b *tutorialBridge) highlightTargets() []highlight {
 				hl, found = b.shipPodHighlight()
 			} else if name == "vat" {
 				hl, found = b.shipVatHighlight()
+			} else if name == "drive" {
+				hl, found = b.shipDriveHighlight()
 			} else {
 				hl, found = b.shipHoldHighlight()
 			}
@@ -418,8 +420,8 @@ func (b *tutorialBridge) shipPodHighlight() (highlight, bool) {
 		return highlight{}, false
 	}
 	for _, p := range b.wm.shipPods() {
-		if components.StasisPodOf(p).Sleeper == nil {
-			continue
+		if sp := components.StasisPodOf(p); sp.Sleeper == nil || sp.Unpowered {
+			continue // empty, or dark: no power to open it (the damaged opening)
 		}
 		pc := p.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent)
 		if s.camera.Contains(pc.GetX(), pc.GetY(), pc.GetZ()) {
@@ -479,4 +481,22 @@ func (b *tutorialBridge) jobHighlight(job string) (highlight, bool) {
 	x, y := el.GetAbsolutePosition()
 	r := el.GetBounds()
 	return highlight{x: float32(x), y: float32(y), w: float32(r.Width), h: float32(r.Height)}, true
+}
+
+// shipDriveHighlight frames the ship's FTL drive aboard (the damaged
+// opening), while no inspector is open.
+func (b *tutorialBridge) shipDriveHighlight() (highlight, bool) {
+	s := b.lastSite
+	if s == nil || s != b.wm.shipLevel || b.openInspector() != nil || s.inspectorUp() {
+		return highlight{}, false
+	}
+	d := b.wm.shipDrive()
+	if d == nil {
+		return highlight{}, false
+	}
+	pc := d.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent)
+	if !s.camera.Contains(pc.GetX(), pc.GetY(), pc.GetZ()) {
+		return highlight{}, false
+	}
+	return b.tileHighlight(s, pc.GetX(), pc.GetY(), pc.GetZ(), 0)
 }

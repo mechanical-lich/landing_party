@@ -118,6 +118,29 @@
     "rival_cryo_percent": 40
   },
 
+  "opening": {
+    "_note": "DRAFT, every number for the owner. The damaged opening of a human run (docs/brainstorm/expedition_setup_plan.md, stage 0; internal/campaign/opening.go, internal/game/opening.go). Rolled once from the campaign seed. dead_min..dead_max sleepers die in the crossing (decision 2), never so many that fewer than min_survivors are left alive or fewer than min_wakeable can be woken before the drive is restored. dark_pod_rooms of the pod rooms other than the crew's own have no power until then: their pods cannot be woken and their doorways are sealed. debris_min..debris_max pieces of fallen plating lie in the lit rooms; one hull breach in breach_one_in runs, of breach_tiles_min..breach_tiles_max tiles in a dark pod room's corners; the transit shield starts between shield_min and shield_max. aux_ambient is the ship's light on auxiliary power (restored: 100). powered_stations are the crafting stations aboard that wait for power, and research_powered the research labs aboard; the galley stove is on the auxiliary circuit. The part lies part_distance_min..part_distance_max tiles from the landing on its world; on the Training Ground at tutorial_part_offset from the landing. alarm_frames is the ticks of play the red alarm frame pulses aboard at the start.",
+    "dead_min": 1,
+    "dead_max": 3,
+    "min_survivors": 6,
+    "min_wakeable": 4,
+    "dark_pod_rooms": 2,
+    "debris_min": 2,
+    "debris_max": 4,
+    "breach_one_in": 2,
+    "breach_tiles_min": 2,
+    "breach_tiles_max": 4,
+    "shield_min": 45,
+    "shield_max": 80,
+    "aux_ambient": 45,
+    "powered_stations": ["basic_workbench", "basic_armor_bench", "advanced_armor_bench", "gun_bench", "robot_workbench", "fuel_refiner", "digester", "transit_shield"],
+    "research_powered": true,
+    "part_distance_min": 6,
+    "part_distance_max": 12,
+    "tutorial_part_offset": [-1, -7],
+    "alarm_frames": 480
+  },
+
   "safe_start_radius": 8,
 
   "factions_default": 1,

@@ -4270,6 +4270,24 @@
       "text": "{date}: after the hop the crew said {colonist} was not themselves."
     },
     {
+      "id": "died_in_crossing",
+      "live": true,
+      "_text": "DRAFT: the damaged opening (expedition_setup_plan.md, stage 0), a sleeper whose pod failed in the crossing.",
+      "fills": [
+        "colonist"
+      ],
+      "text": "{date}: the ship came out of the crossing with {colonist} dead in their pod."
+    },
+    {
+      "id": "drive_restored",
+      "live": true,
+      "_text": "DRAFT: the damaged opening (expedition_setup_plan.md, stage 0), the drive repaired with the part from a nearby world.",
+      "fills": [
+        "part_from"
+      ],
+      "text": "{date}: the crew fitted the part from {part_from} and the ship's drive came back to life."
+    },
+    {
       "id": "ship_unsettled",
       "live": true,
       "_text": "DRAFT: FTL travel stage 5, something stayed aboard after a hop.",

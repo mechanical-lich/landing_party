@@ -121,6 +121,23 @@ water, not space, no solid wall, no structure or item there); otherwise on
 the nearest tile within `graveReach` (8) on the same level, ring by ring;
 otherwise none (logged), and the Legends line still names them.
 
+**What they carried** (the owner's rule, 2026-11-30): a dead body of the
+player's own (`MainState.ownBody`: a worker of the level's player
+settlement, the colony on a site or the ship's aboard, person or robot, in
+a run that is not an observer run) leaves everything it carried on the
+ground where it fell (`dropCarried`, `internal/game/gear_drop.go`): its
+bag, both hands and its worn gear, as loose items on the death tile, or the
+nearest tile within `graveReach` that holds things (`dropSpot`: a floor,
+not solid, water or space). Nothing is ordered: the player gathers them by
+the ordinary rules (a click on an item, a Store order), so nobody walks to
+a body by themself, into whatever killed it (an automatic order did that
+in the gate vault and was dropped). The rule runs in the clean-up's death
+hook, so it is the same live, aboard and on a background level; a frozen
+level runs no deaths. Rivals', the other factions' and wild bodies keep the
+old rule: what they carried goes with them, except a worn `GearDrop` item
+that survives its roll (greyish_plan.md); changing them would move every
+faction soak and was not asked. Tests: `death_drop_test.go`.
+
 ## Interface
 
 - `lives.Page(life)` is the Life page as titled sections (Who, Traits,
@@ -541,3 +558,16 @@ child and grows them. State `young` (name, stage, days, blueprint). Crew rows ca
 to opinion).
 `debug focus` specs `sleeper`, `empty_pod`, `person`, `grave`,
 `name:<name>`; `debug kill <spec>`.
+
+## The damaged opening (expedition plan, stage 0)
+
+A human run opens with one to three sleepers dead in the crossing
+(`killInCrossing`, `internal/game/opening.go`): the pod is replaced by a
+`stasis_pod_failed` (not a pod), the sleeper's `Person` goes into a grave
+marker beside it (`graveSpot`; place "the ship", cause "in the crossing,
+asleep in stasis"), and Legends records `died_in_crossing`. Nobody grieves
+them (no one is awake). Pods in the dark rooms carry
+`StasisPodComponent.Unpowered` until the drive is repaired: `wakeReason`,
+`SendToPod`, `PutInPod`, `FreePods` and the free-pod search refuse them, the
+inspector says why, and `ship:pod` passes them over. See
+[the_ship.md](the_ship.md), "The damaged opening".

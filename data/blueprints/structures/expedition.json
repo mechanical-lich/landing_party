@@ -1,0 +1,164 @@
+{
+    "ftl_drive_down": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "colony_structures",
+            "SpriteX": 64,
+            "SpriteY": 288
+        },
+        "Description": {
+            "Name": "FTL Drive (down)",
+            "Faction": "",
+            "LongDescription": "DRAFT. The ship's FTL drive, and its power. Its windings are cracked and its core is dark. Nothing aboard can mend it: it wants a part the hold does not carry. Click it to order the repair; it waits until the part is aboard."
+        },
+        "Repairable": {
+            "Into": "ftl_drive",
+            "SetsFlag": "power:drive"
+        },
+        "Inanimate": {},
+        "Solid": {}
+    },
+    "ftl_drive": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": true,
+            "Resource": "colony_structures",
+            "SpriteX": 128,
+            "SpriteY": 288
+        },
+        "Description": {
+            "Name": "FTL Drive",
+            "Faction": "",
+            "LongDescription": "DRAFT. The ship's FTL drive, running. It powers the ship and makes the jumps."
+        },
+        "Inanimate": {},
+        "Initiative": {
+            "DefaultValue": 8,
+            "Ticks": 1
+        },
+        "Light": {
+            "Level": 90,
+            "Range": 4
+        },
+        "NeverSleep": {},
+        "Solid": {}
+    },
+    "aux_generator": {
+        "Appearance": {
+            "R": 255,
+            "G": 220,
+            "B": 160,
+            "Bounces": true,
+            "Resource": "colony_structures",
+            "SpriteX": 32,
+            "SpriteY": 128
+        },
+        "Description": {
+            "Name": "Auxiliary Generator",
+            "Faction": "",
+            "LongDescription": "DRAFT. The ship's auxiliary power: enough for the lights, life support, the pods in the lit rooms and the galley. Not enough for the drive, the long scanner or the workstations."
+        },
+        "Inanimate": {},
+        "Initiative": {
+            "DefaultValue": 8,
+            "Ticks": 1
+        },
+        "Light": {
+            "Level": 70,
+            "Range": 3
+        },
+        "NeverSleep": {},
+        "Solid": {}
+    },
+    "sealed_door": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "colony_structures",
+            "SpriteX": 0,
+            "SpriteY": 320
+        },
+        "Description": {
+            "Name": "Sealed Door (no power)",
+            "Faction": "",
+            "LongDescription": "DRAFT. A pod room's door, shut and dark. It opens when the drive is restored and the power comes back."
+        },
+        "Inanimate": {},
+        "Solid": {}
+    },
+    "stasis_pod_failed": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "colony_structures",
+            "SpriteX": 160,
+            "SpriteY": 288
+        },
+        "Description": {
+            "Name": "Failed Stasis Pod",
+            "Faction": "",
+            "LongDescription": "DRAFT. This pod failed in the crossing. Its sleeper did not wake. It is broken past using."
+        },
+        "Inanimate": {},
+        "Solid": {}
+    },
+    "ship_debris": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "colony_structures",
+            "SpriteX": 64,
+            "SpriteY": 320
+        },
+        "Choppable": {
+            "Health": 3
+        },
+        "Description": {
+            "Name": "Fallen Plating",
+            "Faction": "",
+            "LongDescription": "DRAFT. Plating and cable brought down in the crossing. Clear it with a Mine/Chop order for its metal."
+        },
+        "Drops": {
+            "Items": [
+                "metal_ore"
+            ]
+        },
+        "Inanimate": {}
+    },
+    "drive_wreck": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "colony_structures",
+            "SpriteX": 96,
+            "SpriteY": 320
+        },
+        "Choppable": {
+            "Health": 6
+        },
+        "Description": {
+            "Name": "Old Wreckage",
+            "Faction": "",
+            "LongDescription": "DRAFT. Wreckage of a ship like yours, older, half buried. Its drive housing is intact. Clear it with a Mine/Chop order to free the part."
+        },
+        "Drops": {
+            "Items": [
+                "drive_part"
+            ]
+        },
+        "Inanimate": {}
+    }
+}

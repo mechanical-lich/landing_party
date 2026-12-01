@@ -252,6 +252,8 @@ func (p *starMapPanel) refreshLocations() {
 			}
 		} else if t := p.campaign.Transit; t != nil && loc.ID == t.To {
 			tag = "  [bound here]" // DRAFT
+		} else if op := p.campaign.Opening; op != nil && op.DriveDown && loc.ID == op.PartAt && loc.ID != p.campaign.CurrentLocationID {
+			tag = "  [the drive's part]" // DRAFT
 		} else if p.campaign.InTransit() && loc.ID == p.campaign.CurrentLocationID {
 			tag = "  [left]" // DRAFT
 		} else if loc.ID == p.campaign.CurrentLocationID && p.wm.Current() != nil {
@@ -580,6 +582,10 @@ func (p *starMapPanel) scan() {
 		p.status = "In transit: the scanner sweeps from orbit." // DRAFT
 		return
 	}
+	if r := scanRefuses(p.campaign); r != "" {
+		p.showScanResult("The long scanner is dark.", "No power until the drive is restored.") // DRAFT
+		return
+	}
 	level := p.campaign.ScannerLevel()
 	if level < 1 {
 		p.showScanResult("No ship scanner installed.", "Research Ship Scanner to identify the systems around you.") // DRAFT
@@ -761,7 +767,10 @@ func (p *starMapPanel) Update() {
 	// Ship scanner: label shows the fuel cost; disabled without a scanner or
 	// enough fuel. Level/cost are cached (see refreshLocations); only fuel is
 	// read live here, and it's in-memory.
-	if p.scanLevel < 1 {
+	if p.campaign.DriveDown() {
+		p.scanBtn.Text = "Scan (no power)" // DRAFT
+		p.scanBtn.SetEnabled(false)
+	} else if p.scanLevel < 1 {
 		p.scanBtn.Text = "Scan (locked)"
 		p.scanBtn.SetEnabled(false)
 	} else {

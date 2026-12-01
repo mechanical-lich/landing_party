@@ -277,3 +277,49 @@ anywhere. `TestTutorialWalkthrough` and `TestTutorialWalkthroughAwakeHop`
 open the vat's inspector aboard (the awake run reaches the step on the
 Star Map, `wake_crew` passed silently); vmtest `tutorial` clicks `ship:vat`
 (frame `s04b_vat`).
+
+## The damaged opening (as built)
+
+[expedition_setup_plan.md](../brainstorm/expedition_setup_plan.md) stage 0
+(developer detail: [the_ship.md](the_ship.md), "The damaged opening"). The
+tutorial opens damaged like every human run; the part lies on the Training
+Ground (`Opening.PartAt`), placed by the fixture code at
+`tutorial_part_offset` (-1, -7) from the landing, north of the plaza and
+clear of the pad, rations and outcrop. 36 steps; every existing id kept.
+
+**The order.** `sleepers` (text: out of the crossing, failed pods, sealed
+rooms), **`drive`** (aboard: the drive framed, `ship:drive`; a click orders
+its repair; done on `ui.drive_ordered`), `to_bridge`, `choose_planet`
+(regular speed: highlights `dash:travelBtn`, `dash:tmRegular`,
+`star:tutorial`; the crew's reason for travelling asleep at regular speed is
+food and age, never the hop), `wake_crew` ... `mine_cargo`, **`salvage`**
+(site: `entity:drive_wreck`; a click orders it cleared, the Miner frees the
+part; done on `ui.part_found`; the status line waits on a Miner),
+`storage` ... `pack_cargo`, **`part_up`** (beam the part up from the
+container holding it, or beam up its carrier: `ui.part_aboard`),
+`crew_up`, **`repair_drive`** (aboard: `ship:drive`, `job:labourer`; done on
+`ui.drive_restored`; the status line says what it waits on: no order, the
+part not aboard, nobody aboard a Labourer), `all_to_pods`, `next_jump` (now
+the first FTL jump, carrying the crew's words on why crews jump asleep),
+`wake_again` and on. Topic `drive` in the Field Manual.
+
+**Flags.** `ui.drive_ordered` (a repair order at the drive in the ship's
+queue), `ui.part_found` (the part aboard, or on the site: storage, the
+ground, a bag), `ui.part_aboard` (in the hold or carried aboard),
+`ui.drive_restored`. Each is also true on a run that opened sound, so a
+sound tutorial passes the four steps silently.
+
+**Nothing stalls on a choice.** The first trip is regular speed, safe
+awake: whoever is woken early only eats (measured: three awake for the 8 to
+12 days reach peak hunger 45 of the 70 that sends them to eat; no ration is
+used). No haunt or mark can exist before the repair, since no FTL hop can be
+made before it. A pod-dreading or marked person, a found thing and a turned
+robot (the awake walkthrough injects them after the repair) hold nothing
+up as before. The repair needs a Labourer aboard: if the player gave all
+three other jobs, the step's text and status line say so.
+
+**Tests.** `TestTutorialWalkthrough` and `TestTutorialWalkthroughAwakeHop`
+open damaged (`openingOn`): FTL refused, regular speed, the wreck cleared,
+the part beamed up, a Labourer fitting it; the awake run takes three awake
+through the regular-speed trip. vmtest `tutorial` does the same with real
+input.

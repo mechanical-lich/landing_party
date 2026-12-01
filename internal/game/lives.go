@@ -85,6 +85,7 @@ func seedShipLives(c *campaign.Campaign, lvl *world.Level, crew []*ecs.Entity) {
 		log.Printf("[lives] %d sleepers, the hull holds %d pods", n, ship.MaxPods())
 	}
 	seedShield(lvl) // the transit shield (FTL plan, stage 4)
+	seedDrive(lvl)  // the FTL drive and the auxiliary generator (expedition plan, stage 0)
 	seedVat(lvl)    // the starting algae vat (farming plan, decision 7)
 	for i, at := range ship.PodSpots(n) {
 		origin := ""
@@ -163,6 +164,8 @@ func (wm *WorldManager) wakeReason(pod *ecs.Entity) string {
 		return "the pod is not aboard the ship" // DRAFT
 	case wm.Campaign != nil && wm.Campaign.Observer:
 		return "an observer run commands no one" // DRAFT
+	case sp.Unpowered:
+		return noPowerPod // DRAFT
 	}
 	if s := wm.Campaign.Ship; s != nil && s.RosterCap > 0 && len(wm.ShipColonists()) >= s.RosterCap {
 		return fmt.Sprintf("the ship holds %d awake; beam someone down first", s.RosterCap) // DRAFT
@@ -348,7 +351,11 @@ func lifeLines(e *ecs.Entity) []string {
 		if sp.Sleeper == nil {
 			return []string{"Empty. Its sleeper is awake."} // DRAFT
 		}
-		return append(append([]string{"Asleep: " + sp.Sleeper.Name}, sleeperPreview(sp.Sleeper)...), // DRAFT
+		head := []string{"Asleep: " + sp.Sleeper.Name} // DRAFT
+		if sp.Unpowered {
+			head = append(head, "No power: "+noPowerPod+".") // DRAFT
+		}
+		return append(append(head, sleeperPreview(sp.Sleeper)...),
 			append([]string{""}, lives.Lines(lives.Page(sp.Sleeper.Name, &sp.Sleeper.Life))...)...)
 	}
 	if g := components.GraveOf(e); g != nil {

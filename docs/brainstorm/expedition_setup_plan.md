@@ -1,6 +1,6 @@
 # Expedition setup plan
 
-Status: plan, decisions settled (see Decisions), not built. Written 2026-11-28
+Status: plan, decisions settled (see Decisions); stage 0 built (see "Stage 0 (as built)" at the end), stages 1 to 4 not built. Written 2026-11-28
 against `claude/lives-stage0-e581f9` at 8d15194 (colonist lives, about to be
 merged). Build after that merge.
 
@@ -286,3 +286,223 @@ drawn procedurally.
 - Winning or ending a run by completing the mission.
 - Building or choosing further ships during a run.
 - The FTL mechanics themselves (`ftl_travel_plan.md`).
+
+## Stage 0 (as built)
+
+Built on `claude/expedition-opening-bb7b6b` (2026-11-30). Developer detail:
+`docs/developer/the_ship.md`, "The damaged opening"; the tutorial's part in
+`docs/developer/tutorial.md`. Save version 11 (older saves refused). All
+text and numbers DRAFT for the owner.
+
+### What was built
+
+- **The opening.** Every new human run (not an observer run, not another
+  race) opens aboard, dark: the ship dimmed, a red alarm frame pulsing round
+  the screen for its first 480 ticks, nobody awake. The first-run message
+  (Alert) says the clocks disagree with each other and with the stars, the
+  drive is down, systems are failing, how many pods failed, and that the
+  long scanner caught an older human ship wrecked on the part's world, in
+  reach at regular speed. It never gives a number for how late (decision 9).
+- **The drive and auxiliary power** (decisions 3, 4). The hull's bottom
+  right room is now the engine room, its doorway from the start room open,
+  with the FTL drive and the auxiliary generator. While the drive is down:
+  no FTL (refused in the travel modal and in `BeginJourney`; regular speed
+  and gate jumps go), no scan, two pod rooms dark (doors sealed, pods
+  refusing to open or take a sleeper), the powered workstations aboard
+  waiting, the ship's light at 45. Restoring the drive lifts all of it at
+  once.
+- **Rolled damage** from the seed: fallen plating (2 to 4, cleared with
+  Mine/Chop for a metal ore each), one run in two a hull breach (2 to 4
+  corners of a dark room open to space), the shield's condition 45 to 80,
+  and which pod rooms are dark.
+- **The dead in the crossing** (decision 2): 1 to 3, rolled, their pods left
+  failed, graves beside them by the lives rules' grave, a Legends line
+  each.
+- **The part** on the landfall system (the Training Ground in the
+  tutorial): an Old Wreckage 6 to 12 tiles from the landing on ground the
+  landing walks to; clearing it gives the part to whoever cleared it.
+- **Repair** is the ordinary repair order (a click on the drive, as the
+  station generator and the gate controls): a Labourer aboard fits the part.
+  The drive shows its auxiliary cell while the part is fitted and the work
+  goes on, then its restored cell.
+- **The tutorial** (36 steps, every old id kept): `drive` (order the repair)
+  after `sleepers`; `choose_planet` at regular speed; `salvage` after
+  `mine_cargo`; `part_up` after `pack_cargo`; `repair_drive` after
+  `crew_up`; `next_jump` is now the first FTL jump and carries the crew's
+  words on why crews jump asleep. A Field Manual article, "The drive".
+
+### Numbers (DRAFT, `data/generation.json` `opening`, `data/build.json`)
+
+| | |
+|---|---|
+| Dead in the crossing | 1 to 3 (`dead_min`, `dead_max`) |
+| Floors | at least 6 left alive (`min_survivors`), at least 4 in lit pods (`min_wakeable`) |
+| Dark pod rooms | 2 of the three pod rooms other than the crew's own (`dark_pod_rooms`) |
+| Fallen plating | 2 to 4 (`debris_min`, `debris_max`), 1 metal ore each |
+| Hull breach | 1 run in 2 (`breach_one_in`), 2 to 4 corner tiles (`breach_tiles_min`, `_max`) |
+| Shield at the start | 45 to 80 (`shield_min`, `shield_max`) |
+| Light on auxiliary power | 45 of 100 (`aux_ambient`); the dimming is (100 - light) x 2 alpha |
+| Powered workstations | `basic_workbench`, `basic_armor_bench`, `advanced_armor_bench`, `gun_bench`, `robot_workbench`, `fuel_refiner`, `digester`, `transit_shield`, and research (`research_powered`); the stove is not |
+| The part's place | 6 to 12 tiles from the landing (`part_distance_min`, `_max`); Training Ground (-1, -7) (`tutorial_part_offset`) |
+| Alarm | 480 ticks (`alarm_frames`) |
+| Repair | 1 drive part, 120 work (`build.json` `ftl_drive`) |
+| Wreck | Choppable 6 |
+| Pods the hull holds | 32 (was 40: the fifth pod room is the engine room) |
+
+**The first trip, measured** (`TestOpeningFirstTripFood`, seeds 1 to 3):
+the landfall system is 8 away, so regular speed costs 4 fuel of 200 and 12
+days. Asleep it costs no food. With three awake the whole way, peak hunger
+reached 45 of the 70 that sends a person to eat: not one of the 20 rations
+was used, and the vat (one of the three took the Farmer's job on two seeds)
+had 24 algae in the hold on arrival. The Training Ground (tutorial) is 5 to
+7 away: 3 to 4 fuel, 8 to 12 days; three awake through it used no rations
+either. A new run cannot starve before its first landing on these numbers.
+(Hunger rises about 3.75 a day in play, much slower than its rate field
+suggests, because needs tick on a person's turn.)
+
+### Choices on open points
+
+- **What "dark" means:** the ship dimmed as a whole (it draws revealed, so
+  the level's light alone did not show), the drawn struck-out bolt over
+  every dark structure aboard (dark pods, powered workstations, labs), the
+  drawn unpowered door on every doorway into a dark room, the drawn drive
+  "down" cell, Scan reading "no power", the FTL button reading "Drive down",
+  "Drive: down (auxiliary power)" on the dashboard header. **Restoring:**
+  the sealed doors are removed (the doorway is open floor), the bolts go,
+  the light comes up to 100, the drive shows its restored cell, a message
+  and a Legends line.
+- **Which world and where:** the landfall system, always the nearest world,
+  a safe start (its history ends quiet) and in reach (8 at regular speed);
+  in the tutorial the Training Ground. The wreck lies near the landing, on
+  ground the landing walks to, so no walk through anything and no guard.
+  **Told:** the first-run message names the world, the Star Map's list tags
+  it "[the drive's part]", and the wreck is in view from the landing.
+- **Which pod rooms are dark:** rolled, never the crew's own room, so the
+  first choice of who to wake is the crew's room and one lit room (14 to 16
+  pods less the dead).
+- **The floor:** the dead are rolled from all pods but never so many that
+  fewer than 6 live or fewer than 4 can be woken before the repair (three
+  to land, one to repair). With 30 sleepers it never binds; it is there
+  for stage 1's small crews.
+- **Who repairs:** the Build order is a Labourer's work, as every repair.
+  The tutorial's `repair_drive` frames the Labourer button and its status
+  line says when nobody aboard is one (the walkthrough's three hold the
+  player's jobs by then).
+- **The part carried home:** clearing the wreck puts the part in the
+  clearer's bag (a first landing has no container), and a part carried
+  aboard by anyone not fitting it goes into the hold, so beaming the carrier
+  up is enough.
+- **The breach** is a middle tile with the space flag (impassable), in the
+  corners of a dark room only, so nothing is cut off. It stays after the
+  repair.
+- **Tests and vmtest** start with a sound ship (`soundOpening`, as `journeys
+  instant` does for travel); `openingOn(t)` and `debug opening damaged` turn
+  the opening on.
+
+### What differs from the plan and why
+
+- **"Other damage rolled from a list by vessel":** one list for the one
+  hull; vessels come in stage 1.
+- **"Damaged structures"** is the shield only (its condition) plus the
+  fallen plating; bunks, the vat and the hold are left whole so nothing the
+  first hour needs is broken.
+- **"Failed pods" and "the dead" are the same thing:** a failed pod is one
+  whose sleeper died.
+- **The hull lost a pod room** to the engine room (40 pods to 32): the
+  drive needed a room the crew can reach without digging, and the start
+  room is full. Stage 2's hulls will place it per vessel.
+- **The tutorial travels asleep at regular speed for the crew's reason of
+  food and age,** since regular speed is safe awake; the FTL reason moved
+  to `next_jump`, now the first FTL jump.
+
+### The part changing hands (owner, 2026-11-30)
+
+The owner's fix for the lost part, as a general rule: **a person who dies
+drops everything they carried.** Built for the player's own (a worker of
+the level's player settlement, person or robot, not in an observer run):
+the bag, both hands and the worn gear stay as loose items where they fell
+(or the nearest tile that holds things), on a site, aboard and on a
+background level alike, since all deaths go through the clean-up's death
+hook (a frozen level runs no deaths). Before, every death lost all of it,
+save the greys' rare `GearDrop` gear.
+
+- **Worn gear and weapons drop too:** the owner said everything, and armour
+  and a weapon are as useful to the next person as a bag of ore.
+- **Nothing is ordered automatically:** an automatic gather order (as a
+  harvest's drop gets) sent the last survivor in the gate vault off the
+  repair toward the bodies, into the guards; so the player gathers by the
+  ordinary rules (a click on an item, a Store order).
+- **Rivals, the other factions and wild bodies are unchanged** (their
+  things go with them); changing them would move every faction soak, and
+  the rule asked was for people others can use.
+- **The part:** dropped on a death, it is clicked, picked up by another and
+  carried home (no container on a first landing: they keep it), beamed up
+  with them and handed into the hold; aboard, a part lying on the deck
+  counts as aboard and the tutorial's repair line says to click it. The
+  tutorial's `part_up` text says so too; its flags already counted a part
+  loose on the site.
+- **Unreachable ground:** a body's things never land on water, space (a
+  breach) or a solid tile; they can land somewhere walled or dug off later,
+  which digging reaches again.
+- **Ways it can still go missing, none for good:** someone who goes back
+  into a pod while carrying it takes it into stasis (waking them brings it
+  back; the opening's flags do not see it meanwhile); a colony left or
+  wiped leaves it on its world, to land for again. No way to lose it for
+  good was found, so no second part or fallback fixture was built.
+
+Tests: `death_drop_test.go` (a loaded colonist's death on a site and on a
+background level leaves the ore, ration and knife where they fell, with no
+order, and a click has another gather them into the locker; a rival's body
+keeps the old rule; the part's carrier dies on the landfall system, another
+picks it up, beams up with it and a Labourer aboard fits it). vmtest
+`lives` gains a frame of Tam's things on the grave tile.
+
+### Not built
+
+- No alarm sound (none in the game); the alarm is the red frame.
+- No dark look per workstation or for the scanner (the plan's "Not drawn"):
+  the bolt stands in.
+- No quest-log entry or dashboard line for the part beyond the list tag,
+  the header and the first-run message.
+- No way to patch a hull breach (a Dig order clears the tile, since it is
+  a middle tile; nothing teaches it).
+- Rivals, observer runs and other races are unchanged.
+
+### Known problems
+
+- A repair order cancelled with Cancel Task needs the drive clicked again;
+  the tutorial's status line says so.
+- The engine room's open doorway removes two random draws from building
+  every hull, so the global random stream shifts for every run: the soaks'
+  rows move a little (see below), with no change in behaviour.
+- The "Built ftl_drive" line in the message log uses the id, as every
+  build's line does.
+
+### Checks
+
+`make test` passes (the game package 443 tests, campaign 162). `make
+vmtest-all` passes (62 scripts, two new or reworked: `expedition_opening`,
+`tutorial`); `make vmtest-check` ok. `make soak-observer` and `make
+soak-expedition` pass their thresholds. Against the base commit their rows
+moved slightly (observer: first-build ticks by up to 100, stairs, tunnels
+and mines by up to 4, a stair or two more built on two seeds, cancelled
+orders by up to 3, nobody lost on any seed; expedition: director orders by
+up to 3, everything else the same). Both soaks run observer worlds, which
+get no opening. The moves come from the random-stream shift above: adding
+the two missing draws back moved the same columns by the same amounts.
+The part-changing-hands rule (above) left both soaks' tables exactly as
+they were before it: their worlds have no player's bodies.
+
+### Sprites
+
+Used, as drawn: the drive down (64, 288), auxiliary (96, 288), restored
+(128, 288); failed pod (160, 288); unpowered door (0, 320); ship debris
+(64, 320); the part where found (96, 320); the hull breach (128..192, 0) on
+`tiles_hull` (as a middle tile with `space`, not a floor tile, so it is
+impassable); the drive part item (80, 112); the no-power icon (112, 16),
+with `assets/interface/icons.png` now registered as texture `icons`. The
+auxiliary generator reuses the station generator's working cell (32, 128),
+tinted amber. **Still needed:** an auxiliary generator of its own, 32x32
+on `colony_structures` (optional; the tinted generator stands in); an alarm
+sound (`data/audio.json`, optional). Not used: the armoury rack, cargo
+stack and the row y = 48 vessel and mission icons (stages 1 to 3).

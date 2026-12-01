@@ -154,10 +154,10 @@ type MainState struct {
 	clockTick int
 	// familyDay is the star date + 1 the families on this level were last
 	// stepped (colonist lives, stage 4).
-	familyDay int
-	mouseDragging    bool
-	lastDragTileX    int
-	lastDragTileY    int
+	familyDay     int
+	mouseDragging bool
+	lastDragTileX int
+	lastDragTileY int
 	// marquee is the KeeperRL-style rectangle drag-select for Dig/Mine: press to
 	// anchor a corner, drag to the opposite corner, release to queue a task on
 	// every eligible tile in the box. A plain click is just a 1x1 marquee.
@@ -208,7 +208,7 @@ type MainState struct {
 	// panelWorld, that the open panel is the world's (interface.world_panel).
 	panelStructure *ecs.Entity
 	panelWorld     bool
-	dashboardBtn      *minui.Button
+	dashboardBtn   *minui.Button
 	// ffBtn is a journey's fast forward (FTL plan, stage 2), left of the
 	// dashboard button while the ship is in transit.
 	ffBtn *minui.Button
@@ -286,7 +286,7 @@ func (s *MainState) registerLevelListeners() {
 		return
 	}
 	ev := s.level.Events
-	ev.RegisterListener(s, eventsystem.ResearchDone) // state: unlock tech
+	ev.RegisterListener(s, eventsystem.ResearchDone)   // state: unlock tech
 	ev.RegisterListener(s, eventsystem.StructureBuilt) // stats: builtHere
 	ev.RegisterListener(&listeners.KillListener{Post: s.present}, eventsystem.EntityKilled)
 	ev.RegisterListener(&listeners.StructureListener{Post: s.present}, eventsystem.StructureBuilt)
@@ -386,7 +386,11 @@ func newMainStateBase(cfg SettlementConfig) (*MainState, error) {
 				// Rare intact gear (greyish_plan.md, GearDrop): only items
 				// carrying a chance roll; everything else is lost as before.
 				gp := entity.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent)
-				if hasGearDrop(entity) {
+				if s.ownBody(entity) {
+					// One of the player's: everything they carried stays
+					// where they fell, to be gathered (gear_drop.go).
+					dropCarried(level, entity)
+				} else if hasGearDrop(entity) {
 					dropSurvivingGear(level, entity, findAdjacentWorker(level, s.colonyName(), gp.GetX(), gp.GetY(), gp.GetZ()))
 				}
 			}
@@ -398,6 +402,14 @@ func newMainStateBase(cfg SettlementConfig) (*MainState, error) {
 				for _, drop := range dropsC.Items {
 					dropEntity, err := factory.Create(drop, pc.GetX(), pc.GetY(), pc.GetZ())
 					if err != nil {
+						continue
+					}
+					if entity.Blueprint == campaign.DriveWreckBlueprint && killer != nil && killer.HasComponent(rlcomponents.Inventory) {
+						killer.GetComponent(rlcomponents.Inventory).(*rlcomponents.InventoryComponent).AddItem(dropEntity)
+						// The drive's part (the damaged opening) goes to the
+						// one who freed it: a landing with no container still
+						// carries it home.
+						message.PostMessage("Orders", colonistName(killer)+" frees the drive part from the wreckage.") // DRAFT
 						continue
 					}
 					if isChoppable {
@@ -1097,8 +1109,10 @@ func (s *MainState) Draw(screen *ebiten.Image) {
 
 	s.drawTasks(s.worldImage)
 	drawStackLabels(s.worldImage, s.level, s.camera)
+	s.drawOpening(s.worldImage) // the damaged opening's dark structures aboard
 	effect.GetEffectManager().Draw(s.worldImage, s.camera)
 	screen.DrawImage(s.worldImage, nil)
+	s.drawAlarm(screen)
 	s.guiManager.Draw(screen)
 	if !s.mapModal.Visible {
 		s.smallMap.Draw(screen)

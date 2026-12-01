@@ -90,8 +90,12 @@ func TestBuildShipLevel_DoorwaysAreRubble(t *testing.T) {
 		for rx := 0; rx < roomsX-1; rx++ {
 			lx := (rx + 1) * (roomW + 1)
 			ly := ry*(roomH+1) + 1 + roomH/2
-			if got := midName(lvl.GetTilePtr(gx+lx, gy+ly, HullDeck)); got != "rubble_pile" {
-				t.Errorf("h-doorway (%d,%d) = %q, want rubble_pile", gx+lx, gy+ly, got)
+			want := "rubble_pile"
+			if isOpenDoor(lx, ly) {
+				want = "" // the start room's door across to the engine room
+			}
+			if got := midName(lvl.GetTilePtr(gx+lx, gy+ly, HullDeck)); got != want {
+				t.Errorf("h-doorway (%d,%d) = %q, want %q", gx+lx, gy+ly, got, want)
 			}
 		}
 	}
@@ -342,6 +346,43 @@ func TestVatSpot(t *testing.T) {
 			if open(x, y) && !seen[[2]int{x, y}] {
 				t.Errorf("floor tile %d,%d is shut in", x, y)
 			}
+		}
+	}
+}
+
+// The engine room (expedition plan, stage 0) is beside the start room with
+// its doorway open, holds no pods, and its drive and generator spots are
+// on its open floor, apart, clear of the doorway.
+func TestEngineRoom(t *testing.T) {
+	lvl := BuildShipLevel("ship")
+	er := EngineRoom()
+	for _, p := range PodSpots(1000) {
+		if er.In(p[0], p[1]) {
+			t.Fatalf("pod %v in the engine room", p)
+		}
+	}
+	open := 0
+	for _, d := range Doorways() {
+		if d.Joins(er) && d.Joins(StartRoom()) {
+			if !d.Open || midName(lvl.GetTilePtr(d.X, d.Y, HullDeck)) != "" {
+				t.Fatalf("the engine room's doorway from the start room is not open")
+			}
+			open++
+		}
+	}
+	if open != 1 {
+		t.Fatalf("%d doorways between the start and engine rooms", open)
+	}
+	d, a := DriveSpot(), AuxSpot()
+	if d == a || !er.In(d[0], d[1]) || !er.In(a[0], a[1]) {
+		t.Fatalf("drive %v and generator %v not apart in the engine room", d, a)
+	}
+	for _, p := range [][3]int{d, a} {
+		if tile := lvl.GetTilePtr(p[0], p[1], p[2]); floorName(tile) != "hull_floor" || midName(tile) != "" {
+			t.Fatalf("spot %v is not open floor", p)
+		}
+		if p[0] == er.X && p[1] == er.Y+3 {
+			t.Fatalf("spot %v blocks the doorway", p)
 		}
 	}
 }

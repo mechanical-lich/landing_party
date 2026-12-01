@@ -81,7 +81,7 @@ func (wm *WorldManager) podClaimed(pod *ecs.Entity, except *ecs.Entity) bool {
 func (wm *WorldManager) FreePods() int {
 	n := 0
 	for _, p := range wm.shipPods() {
-		if components.StasisPodOf(p).Sleeper == nil && !wm.podClaimed(p, nil) {
+		if sp := components.StasisPodOf(p); sp.Sleeper == nil && !sp.Unpowered && !wm.podClaimed(p, nil) {
 			n++
 		}
 	}
@@ -140,7 +140,7 @@ func (wm *WorldManager) podApproach(e, want *ecs.Entity) (*ecs.Entity, int, int)
 	var best *ecs.Entity
 	bestD, ax, ay := -1, 0, 0
 	for _, p := range wm.shipPods() {
-		if (want != nil && p != want) || components.StasisPodOf(p).Sleeper != nil || wm.podClaimed(p, e) {
+		if (want != nil && p != want) || components.StasisPodOf(p).Sleeper != nil || components.StasisPodOf(p).Unpowered || wm.podClaimed(p, e) {
 			continue
 		}
 		ppc, _ := entityPos(p)
@@ -219,6 +219,8 @@ func (wm *WorldManager) SendToPod(e, pod *ecs.Entity) error {
 		return fmt.Errorf("not a pod aboard the ship") // DRAFT
 	case sp.Sleeper != nil || wm.podClaimed(pod, e):
 		return fmt.Errorf("the pod is taken") // DRAFT
+	case sp.Unpowered:
+		return fmt.Errorf("%s", noPowerPod) // DRAFT
 	}
 	wc, ok := e.GetComponent(components.Worker).(*components.WorkerComponent)
 	if !ok || !e.HasComponent(rlcomponents.AIMemory) {
@@ -348,6 +350,8 @@ func (wm *WorldManager) PutInPod(e *ecs.Entity, pod *ecs.Entity) error {
 		return fmt.Errorf("not a pod aboard the ship") // DRAFT
 	case sp.Sleeper != nil:
 		return fmt.Errorf("the pod is taken") // DRAFT
+	case sp.Unpowered:
+		return fmt.Errorf("%s", noPowerPod) // DRAFT
 	}
 	if wc, ok := e.GetComponent(components.Worker).(*components.WorkerComponent); ok {
 		if wc.CurrentTask != nil && !wc.CurrentTask.Completed && wc.CurrentTask.Action != task_requests.StasisAction {

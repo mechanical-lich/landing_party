@@ -3,9 +3,9 @@
     {
       "id": "sleepers",
       "context": "ship",
-      "_text": "DRAFT: FTL travel, the tutorial travels asleep (owner, 2026-11-29).",
-      "title": "Nobody is awake",
-      "text": "Nobody is awake. Your whole expedition is in these pods, and there will never be more of them: people are not printed. Click a pod to see who is inside. They stay asleep for now: the ship makes its jumps with everyone in the pods.",
+      "_text": "DRAFT: the damaged opening (expedition_setup_plan.md, stage 0): the run opens out of FTL, dark, the drive down; travel is still taught asleep.",
+      "title": "Out of the crossing",
+      "text": "The ship is out of the crossing, dark and on auxiliary power, and nobody is awake. Your whole expedition is in these pods, and there will never be more of them: people are not printed. Some pods failed on the way; some rooms have no power and stay sealed. Click a pod to see who is inside. They stay asleep for now.",
       "highlight": [
         "ship:pod"
       ],
@@ -16,11 +16,26 @@
       }
     },
     {
+      "id": "drive",
+      "context": "ship",
+      "_text": "DRAFT: the damaged opening (expedition_setup_plan.md, stage 0): the drive and its repair order.",
+      "title": "The drive is down",
+      "text": "The FTL drive, in the room to the right, is down: the ship runs on auxiliary power, with no FTL, no long scanner and some rooms sealed. Nothing aboard can mend it: it wants a part the hold does not carry. Click the drive to order its repair. The order waits until the part is aboard.",
+      "highlight": [
+        "ship:drive"
+      ],
+      "topic": "drive",
+      "done": {
+        "trigger": "flag_set",
+        "flag": "ui.drive_ordered"
+      }
+    },
+    {
       "id": "to_bridge",
       "context": "ship",
-      "_text": "DRAFT: FTL travel, the tutorial travels asleep (owner, 2026-11-29).",
+      "_text": "DRAFT: the damaged opening (expedition_setup_plan.md, stage 0): the Star Map next.",
       "title": "To the bridge",
-      "text": "Leave them asleep. Press Dashboard (top right) to open the Star Map and choose where to go.",
+      "text": "Leave the sleepers asleep. Press Dashboard (top right) to open the Star Map and choose where to go.",
       "highlight": [
         "btn:dashboard"
       ],
@@ -34,11 +49,11 @@
       "id": "choose_planet",
       "context": "dash:starmap",
       "target": "tutorial",
-      "title": "Adrift: travel to the Training Ground",
-      "text": "Adrift at the Wreck Site, with nothing to land on. The Training Ground, in magenta, is selected. Press Travel Here, then FTL jump. Crews jump asleep: those who jump awake come back sleeping badly, hearing things, not quite themselves, and nobody can say why. Asleep, the jump runs by itself. Anyone awake, and you are warned first.",
+      "title": "Travel to the Training Ground at regular speed",
+      "text": "Adrift at the Wreck Site. The Training Ground, in magenta, holds an old wreck that may give up the part. With the drive down there is no FTL: press Travel Here, then Regular speed. It is slow, so the crew travel asleep: in the pods nobody eats and nobody grows older, and the days pass by themselves.",
       "highlight": [
         "dash:travelBtn",
-        "dash:tmFTL",
+        "dash:tmRegular",
         "star:tutorial"
       ],
       "topic": "star_map",
@@ -46,7 +61,7 @@
         "trigger": "flag_set",
         "flag": "ui.at_tutorial"
       },
-      "_text": "DRAFT: FTL travel, the tutorial travels asleep and says why in the crew's words, never confirming what it is (setting_lore.md decision 8; owner, 2026-11-29)."
+      "_text": "DRAFT: the damaged opening (expedition_setup_plan.md, stage 0): the first trip is at regular speed, the drive down, asleep for the crew's reason (food, age); FTL's reason moved to next_jump."
     },
     {
       "id": "wake_crew",
@@ -281,6 +296,22 @@
       }
     },
     {
+      "id": "salvage",
+      "at": "tutorial",
+      "context": "site",
+      "_text": "DRAFT: the damaged opening (expedition_setup_plan.md, stage 0): the part is found on the Training Ground.",
+      "title": "Free the part",
+      "text": "North of the landing lies an old wreck: a ship like yours, older. Click it to order it cleared (it is a Mine/Chop order): your Miner works it free and carries the drive part away.",
+      "highlight": [
+        "entity:drive_wreck"
+      ],
+      "topic": "drive",
+      "done": {
+        "trigger": "flag_set",
+        "flag": "ui.part_found"
+      }
+    },
+    {
       "id": "storage",
       "at": "tutorial",
       "context": "site",
@@ -397,6 +428,23 @@
       }
     },
     {
+      "id": "part_up",
+      "at": "tutorial",
+      "context": "site",
+      "_text": "DRAFT: the damaged opening (expedition_setup_plan.md, stage 0): the part goes up to the ship.",
+      "title": "Beam the part up",
+      "text": "Send the drive part to the ship: click the container that holds it, pick Drive Part and press Beam Up. If your Miner still carries it, select them and press B: it goes up with them. If it lies where someone fell, click it to have it gathered first.",
+      "highlight": [
+        "inspector:list",
+        "inspector:beam"
+      ],
+      "topic": "drive",
+      "done": {
+        "trigger": "flag_set",
+        "flag": "ui.part_aboard"
+      }
+    },
+    {
       "id": "crew_up",
       "at": "tutorial",
       "context": "dash:starmap",
@@ -410,6 +458,24 @@
       "done": {
         "trigger": "flag_set",
         "flag": "ui.crew_aboard"
+      }
+    },
+    {
+      "id": "repair_drive",
+      "at": "tutorial",
+      "context": "ship",
+      "_text": "DRAFT: the damaged opening (expedition_setup_plan.md, stage 0): repair is ordinary work by woken crew.",
+      "title": "Repair the drive",
+      "text": "The part is aboard. Fitting it is work for a Labourer: someone aboard whose job is Labourer fetches the part from the hold and fits it. If everyone aboard holds another job, open one and make them a Labourer. When the drive runs, the lights come up, the sealed rooms open and FTL is back.",
+      "highlight": [
+        "dash:returnShipBtn",
+        "ship:drive",
+        "job:labourer"
+      ],
+      "topic": "drive",
+      "done": {
+        "trigger": "flag_set",
+        "flag": "ui.drive_restored"
       }
     },
     {
@@ -434,7 +500,7 @@
       "target": "next",
       "unlock_next": true,
       "title": "Back to {next}",
-      "text": "{next}, nearest the wreck, is now open and selected. Press Travel Here, then FTL jump: asleep, the jump is safe and runs by itself. Anyone still awake, and you are warned; jumping anyway is your call. After the next landing the whole map opens.",
+      "text": "{next}, nearest the wreck, is now open and selected. With the drive running, press Travel Here, then FTL jump. Crews jump asleep: those who jump awake come back sleeping badly, hearing things, not quite themselves, and nobody can say why. Asleep, the jump is safe and runs by itself. Anyone still awake, and you are warned; jumping anyway is your call. After the next landing the whole map opens.",
       "highlight": [
         "dash:travelBtn",
         "dash:tmFTL",
@@ -444,7 +510,8 @@
       "done": {
         "trigger": "flag_set",
         "flag": "ui.at_next"
-      }
+      },
+      "_text": "DRAFT: the damaged opening (expedition_setup_plan.md, stage 0): the first FTL jump, after the repair, says why crews jump asleep in the crew's words (setting_lore.md decision 8)."
     },
     {
       "id": "wake_again",
@@ -599,6 +666,12 @@
       "_text": "DRAFT: farming, stage 1 (farming_plan.md).",
       "title": "Farming",
       "body": "The ship carries one algae vat, and more can be built aboard or on a site (Structures). A vat grows algae by the day, wherever the ship is, but only while a Farmer tends it: untended, it keeps what it has grown and grows no more. A Farmer tends each vat once a day and harvests it when it is ripe, every few days. The job opens once a vat stands, and like any work it waits for someone to take it. One vat feeds about three people. Algae can be eaten raw, which nobody enjoys and people do only when there is nothing else; a Cook at the stove makes it into algae mash, plain but filling; and a Refiner at a digester breaks it down into biomass, for fuel and anything else that needs biomass. The food line at the foot of the dashboard shows food grown against food eaten, and says when a vat has no Farmer."
+    },
+    {
+      "id": "drive",
+      "_text": "DRAFT: the damaged opening (expedition_setup_plan.md, stage 0): Field Manual article.",
+      "title": "The drive",
+      "body": "The ship came out of the crossing with its FTL drive down. The drive is also the ship's power: until it runs, the ship is on auxiliary power, with no FTL, no long scanner, some pod rooms sealed and their sleepers out of reach, and the workstations aboard waiting. Regular speed still works, so the ship is never stranded. The drive wants a part the hold does not carry; an older ship's wreck on a nearby world has one. Free it, bring it aboard, and order the repair by clicking the drive: a Labourer aboard fits it."
     }
   ]
 }

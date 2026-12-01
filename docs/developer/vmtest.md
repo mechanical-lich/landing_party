@@ -132,6 +132,12 @@ flight or at the Wreck Site), `to`, `crew`, `fuel`, `last_move`), `viewing`
 (the HUD's `VIEWING …` line), `observer` (observer mode: a run or the lock),
 `rival` (the faction settlement on the level, an observer run's expedition
 included) and
+`opening` (the damaged opening, null on a run that opened sound:
+`drive_down`, `drive` (its blueprint), `part_at`, `part_aboard`,
+`part_carried` (someone carries it), `part_fitted`, `repair_ordered`, `dead`
+(names), `dark_pods`, `sealed_doors`, `failed_pods`, `graves`, `debris`,
+`breaches`, `ambient` (the ship's light), `restored_day`), `scan_button`
+(the Star Map's Scan text), and
 `settlement_stats`: `alive` and `dead` (colonists alive on the level, and
 who died on it), `beds`, `lockers` (storage the colony owns), `food` (food
 items stored or carried), `build_queue` and `tasks` (open build orders, all
@@ -162,7 +168,7 @@ make vmtest-targets SCRIPT=new_expedition
 | `legends:` | `chronicle` (the Legends tab's scrolling chronicle), `datapads` (its "Datapads read" filter row, once a datapad was read) |
 | `gi:` | `beam_down`, `beam_up` (Global Inventory tab) |
 | `inspector:` | `beam`, `list`, `amount`, `all`, `close`, `item:<blueprint>` |
-| `ship:` | `hold` (the supply pad, aboard the ship) |
+| `ship:` | `hold` (the supply pad, aboard the ship), `drive` (the FTL drive: the damaged opening) |
 | `hud:` | any HUD element ID: `cat_orders`, `cat_structures`, `order_dig`, `order_mine`, `order_default`, `build_<type>`, `sub_back` |
 | `menu:` | the Esc menu: `save`, `load`, `newgame`, `quit` |
 | `modal:` | `<modal>:close`, `<modal>:<element id>`, `<modal>:row:<list id>:<n>`, `<modal>:item:<list id>:<text>` for `colonistModal`, `craftingModal`, `researchModal`, `mainMenu`, `saveModal`, `loadModal` (mlge's `minuitarget.Modal` grammar) |
@@ -171,7 +177,8 @@ make vmtest-targets SCRIPT=new_expedition
 | `tile:` | `x,y,z` (on screen, camera level) |
 | `focused` | the tile the entity the last `debug focus` found stands on now (pause first so it holds still) |
 | `inspect:` | `close` (the entity inspector's Close button), `wake` (its Wake button, on an occupied stasis pod), `pick` and `sleep` (Who and Put to sleep, on an empty pod) |
-| `ship:pod` | the first occupied stasis pod on screen aboard (the tutorial's wake step) |
+| `ship:pod` | the first occupied stasis pod on screen aboard that can be opened (the tutorial's wake step; a dark pod of the damaged opening is passed over) |
+| `holding:` | `<blueprint>`: the first storage container on the site on screen holding some (the damaged opening: wherever the drive part was put) |
 | `unittab:` | `who`, `work`, `status`, `gear`: the unit modal's tabs, when shown |
 | `job:` | `<job id>`: that job's button in the unit modal, or the Work tab while another tab is open |
 | `settle:` | `dx,dy` from the colony centre |
@@ -232,6 +239,8 @@ starting fuel (200).
 | `stasis [now] <name\|all>` | Sends a person aboard (or everyone, as All to pods) walking to a free stasis pod; with `now`, puts them in at once (FTL plan, stage 1) |
 | `journeys played\|instant` | The guest starts with `instant`: the Star Map's Travel is the old instant jump, so the scripts written before journeys keep their timing. `played` turns on the travel modal, transit and fast forward (FTL plan, stage 2) |
 | `arrive` | Ends the journey under way now: the ship arrives |
+| `opening damaged\|sound` | The guest starts with `sound`: a new human run opens with the drive running and nothing broken, so the scripts written before the damaged opening keep their start. `damaged`, before New Expedition, makes the next run open damaged (expedition plan, stage 0) |
+| `drive restore\|part` | Repairs the drive now, or puts its part in the ship's hold (the damaged opening) |
 | `expose <name> shaken\|marked\|<mark id>` | Gives a person aboard an exposure outcome now (FTL plan, stage 3) |
 | `shield <0-100>` | Puts the ship's transit shield at that condition (FTL plan, stage 4) |
 | `outcome haunt\|incursion\|corrupt <name>\|turned <name>` | Plays a rare outcome now: the ship's, or a robot's (FTL plan, stage 5); focus specs `found` and `transit` find what it left |
@@ -307,7 +316,7 @@ variants follow catalogue indices).
 | `encyclopedia_hive` | The hive in the Encyclopedia: as `factions_hive`, a colony lands beside the grown hive on Ashen Basin; the cursor rests on the Grafting Bed (`debug focus`, `move` to `focused`: catalogued on hover) and its Encyclopedia card is opened (its row clicked by position): it names the hive plainly, "Faction: hive" and `id: evolution_chamber`. Frames: the bed hovered, the card |
 | `wild_hunters`, `wild_thicket` | A hive scenario's wild Mother Plant (`exterminate_xenos` on seed 13 sys_23, `troid_outbreak` on seed 199 sys_61): the landing, the plant on its lichen with its first creatures (`debug origin walk wild_patch`), and 2,000 ticks on (the Hunters' Guards roaming, the Thicket's Spitters and Lobbers round the plant). `debug wild` reports the plants, the living kin and the cap |
 | `factions_site` | Seed 777, Rival factions 3: `debug travel sys_25` (the hive's landfall, Ashen Basin; 69 days), the HIVE OVERGROWTH tag and the seed it fired drawn in flight; land and `debug faction walk`: the hive_core chamber, the hive's drones, scouts and warriors by type (a settlement since phase E2), eggs and the Resin Spire launcher |
-| `tutorial` | All 24 tutorial steps with real input, a frame per step, ends on the end panel and closes it |
+| `tutorial` | All 36 tutorial steps with real input from the damaged opening (`debug opening damaged`), a frame per step, ends on the end panel and closes it |
 | `incident` | Away-damage popup on the ship: clock stops, Travel goes to the planet; again, Ignore resumes the clock |
 | `save_load` | Land, save, relaunch, load: day, location, fuel, hold, storage and crew match; back to title via the Esc menu; Q exits with status 0 |
 | `storage_beam` | Ship hold inspector beams metal down, site locker inspector beams some back; totals conserved |
@@ -343,6 +352,7 @@ variants follow catalogue indices).
 | `race_greyish` | Phase F step 6: a grey run (the Race row stepped three times): a ship run, the dashboard adrift with three greys aboard and no tutorial; aboard the saucer (`hud.slots`: metal, crystal, alloy, plastic, specimens), the vat opens its print rows and the console the grey tree with its Hull section (`hud.research_hull`); a locker placed aboard lists the hold (the pocket); Expand Hull clicked on deck 1 and 3000 ticks: the rim breached and the ring's floor spreading; then travel, all three beamed down (`hud.orders` without Sleep), standing after 600 ticks. Frames: the race row, adrift, the saucer, the vat, the console, the locker, the hull growing, the site, the site after 600 ticks |
 | `rivals_title` | Rival selection step 3: an observer run (seed 321) with Rival factions 4 picked in the boxes: rival 1 Hive, rival 2 Hive moved into rival 1's group, rival 3 Random, rival 4 Rival Colony (`title_fields.rivals`, `rival_groups`); after launch `campaign.factions` (the hive in group 2, slot 1; the rival colony `colony!rival` in group 5). Frames: the boxes, the Factions tab (HIVE and THE ASH BROOD apart, the second hive by its draft instance name; the rolled Random, the rival colony) |
 | `race_hive_vs_hive` | Rival selection step 3: a hive run (seed 777) with rival 1 picked as Hive: `campaign.factions.hive` (doctrine hive, group 2) beside `campaign.factions.player` (group 1); its brood put on the player's world (`debug presence start hive 8`) and viewed. Frames: the boxes, the two broods, the Factions tab (HIVE beside YOUR HIVE) |
+| `expedition_opening` | The damaged opening outside the tutorial, seed 21 (`debug opening damaged`): the ship dark with its dead, dark pods and sealed doors; the repair ordered at once; FTL and Scan refused; three woken travel at regular speed to the landfall system, land, a Miner clears the old wreck and carries the part; all beam up, a Labourer aboard fits it: the doors open, the light comes up. Frames: aboard at the start, the travel modal with the drive down, the wreck on the site, the part freed, the ship restored |
 | `lore_station` | Seed 114: a blind jump to the quiet station `sys_73`, land at the dock (`view_module` dock, room "Docking Bay"), `debug module walk generator` (room "Main Generator", a `station_generator_broken` in view), then decks 0-2 from the main stair column; lighting off |
 
 Seeds for the lore scripts come from `make history-dump HFIND=<terms>`

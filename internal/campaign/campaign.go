@@ -28,8 +28,11 @@ import (
 // person, a ship in transit, the hull's open first pod room); an older save
 // is refused. Version 10 is farming (farming_plan.md, stage 1: the algae
 // vat's growth, the Farmer's tend and harvest orders, the ship's starting
-// vat); an older save is refused.
-const CampaignVersion = 10
+// vat); an older save is refused. Version 11 is the damaged opening
+// (expedition_setup_plan.md, stage 0: the drive down, its part on a world,
+// the hull's engine room, the dark pod rooms, the dead in the crossing);
+// an older save is refused.
+const CampaignVersion = 11
 
 type Campaign struct {
 	// Version is the save-schema version (see CampaignVersion).
@@ -119,6 +122,10 @@ type Campaign struct {
 	// Tutorial is the guided first landing's progress; nil when the expedition
 	// started without it (and on every older save).
 	Tutorial *TutorialProgress `json:"tutorial,omitempty"`
+
+	// Opening is a human run's damaged opening (opening.go,
+	// expedition_setup_plan.md stage 0); nil on a run that opened sound.
+	Opening *Opening `json:"opening,omitempty"`
 
 	// FactionCount is the New Expedition "Rival factions" choice the campaign
 	// was created with; it scales spread pressure (see faction.go).

@@ -261,6 +261,15 @@
         "hidden": true,
         "cost": {}
     },
+    "ftl_drive": {
+        "name": "FTL Drive (repair)",
+        "type": "ftl_drive",
+        "description": "DRAFT. Repairs the ship's FTL drive: fit the part fetched from a nearby world and the drive, the ship's power and FTL come back (expedition_setup_plan.md, stage 0).",
+        "build_time": 120,
+        "is_entity": true,
+        "hidden": true,
+        "cost": { "drive_part": 1 }
+    },
     "station_generator": {
         "name": "Main Generator (repair)",
         "type": "station_generator",

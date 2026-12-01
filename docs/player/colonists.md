@@ -109,6 +109,14 @@ dexterity, intelligence and health, and the job they would lean to), and
 The ship holds only so many people awake at once; beam someone down to make
 room. When the pods are empty, there is no one else.
 
+<!-- DRAFT: the damaged opening (expedition_setup_plan.md, stage 0). -->
+**After the crossing.** A new run starts with one to three pods failed:
+their sleepers died on the way, and graves stand beside them. Two pod rooms
+have no power until the ship's drive is repaired: their doors are shut and
+their pods (marked with a struck-out bolt) cannot be opened, so at first you
+choose from the crew's own room and the one other lit room. See
+[the damaged opening](star_map.md#the-damaged-opening).
+
 **Back to sleep.** Pods can be used again. Anyone aboard the ship can go
 back into an empty pod and be woken later, the same person: their job,
 friends and feuds, family, mood, gear and skills are kept, and the time
@@ -153,6 +161,14 @@ When one of your people dies, a **grave marker** is left where they fell
 (or on the nearest open floor if they fell somewhere it cannot stand), and
 Legends records their death with their name, age and origin. Click a marker
 to read who they were. Robots leave no grave.
+
+<!-- DRAFT: the owner's rule, 2026-11-30. -->
+Everything one of your people (or robots) carried and wore is left on the
+ground where they fell: their bag, what was in their hands, their gear.
+Nobody goes for it by themselves; click an item to have it carried to
+storage, or use **Store**, and someone else can use it. Anything they were
+taking somewhere, the drive's part included, can be picked up and carried
+on.
 
 ### The colonist panel
 

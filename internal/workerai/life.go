@@ -104,6 +104,15 @@ func taskStation(t *task.Task) string {
 	return ""
 }
 
+// TaskStation is the crafting station a craft task is worked at ("" for
+// any other task).
+func TaskStation(t *task.Task) string { return taskStation(t) }
+
+// Unpowered, when set, reports a task whose workstation has no power (the
+// damaged opening aboard, expedition_setup_plan.md stage 0): nobody takes
+// it until the power is back.
+var Unpowered func(level *world.Level, t *task.Task) bool
+
 // jobTakesTask reports whether job j takes queue task t.
 func jobTakesTask(j *lives.Job, t *task.Task) bool {
 	return j.Takes(string(t.Action), taskIsFood(t), taskStation(t))

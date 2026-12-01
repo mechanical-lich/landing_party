@@ -114,6 +114,9 @@ type WorldManager struct {
 	// arrived is set when a journey ends (journey.go).
 	fastForward bool
 	arrived     bool
+	// alarmLeft is the frames the damaged opening's alarm still pulses
+	// aboard (opening.go); not saved.
+	alarmLeft int
 
 	// Cached landing zone for the loaded location so every beam-down arrives
 	// at the same plaza (recomputed on Travel).
@@ -284,8 +287,9 @@ func NewWorldManager(c *campaign.Campaign) *WorldManager {
 		c.EnsureFactionTable()
 	}
 	setLivesClock(c)
-	workerai.EnterPod = wm.enterPodHook // reusable pods (stasis.go)
-	wm.installStrangeHooks()            // a hop's rare outcomes (strange.go)
+	workerai.EnterPod = wm.enterPodHook   // reusable pods (stasis.go)
+	workerai.Unpowered = wm.unpoweredWork // the damaged opening (opening.go)
+	wm.installStrangeHooks()              // a hop's rare outcomes (strange.go)
 	setFactionRelation(c)
 	syncFactionHostility(c)
 	setFactionDoctrines(c)
@@ -308,7 +312,7 @@ func (wm *WorldManager) buildShip() error {
 		// The ship is an enclosed, powered hull — it lights itself, independent
 		// of whatever location the campaign is orbiting.
 		LightingMode:    "fixed",
-		LightingAmbient: 100,
+		LightingAmbient: shipAmbient(c), // auxiliary while the drive is down (opening.go)
 	}
 	// Resume the saved ship if this campaign has one, else build a fresh hull.
 	// The ship is its OWN settlement (distinct from the colony) so its build/task
@@ -400,6 +404,7 @@ func (wm *WorldManager) TickBackground(live *MainState) {
 		wm.hauntDaily() // a thing a hop left aboard weighs on the crew (strange.go)
 	}
 	wm.checkGate()
+	wm.checkDrive() // the damaged opening: the drive repaired (opening.go)
 	if wm.shipLevel != nil && wm.shipLevel != live {
 		// The live level's Update reset the per-frame pathfinding budget for
 		// itself; each background tick needs its own.
@@ -1255,6 +1260,10 @@ func spawnLocationFixtures(c *campaign.Campaign, loc *campaign.Location, level *
 			hw, hh := f.StructW/2+2, f.StructH/2+2
 			ox = min(max(ax+ox, hw), level.GetWidth()-1-hw) - ax
 			oy = min(max(ay+oy, hh), level.GetHeight()-1-hh) - ay
+		} else if f.Kind == campaign.DrivePartKind {
+			// The drive's part (the damaged opening): near the landing, on
+			// ground it walks to, findable without a long trek.
+			ox, oy = partOffset(loc, level, ax, ay, az, h)
 		} else {
 			ox = h%25 - 12
 			oy = (h/25)%25 - 12
@@ -1311,6 +1320,8 @@ func spawnLocationFixtures(c *campaign.Campaign, loc *campaign.Location, level *
 		}
 		if f.Kind == "datapad" || f.Kind == campaign.LoreDatapadKind {
 			e.AddComponent(&components.DatapadComponent{QuestID: f.QuestID, EventID: f.EventID})
+		} else if f.Kind == campaign.DrivePartKind {
+			// No quest: the drive's repair order is what waits on it.
 		} else {
 			e.AddComponent(&components.QuestTargetComponent{QuestID: f.QuestID})
 		}

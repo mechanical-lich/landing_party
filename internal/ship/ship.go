@@ -89,14 +89,28 @@ func BuildShipLevel(storageOwner string) *world.Level {
 	return level
 }
 
-// isOpenDoor reports whether grid-local (lx, ly) is the one doorway the
-// hull starts with open: from the start room up into the room above it,
+// isOpenDoor reports whether grid-local (lx, ly) is one of the doorways
+// the hull starts with open: from the start room up into the room above it,
 // where the crew's own pods stand (ftl_travel_plan.md, stage 1: a person
 // walks back to a pod, so the first pods must be reachable without
-// digging).
+// digging), and from the start room across into the engine room, where the
+// FTL drive stands (expedition_setup_plan.md, stage 0: the drive is
+// repaired by ordinary work, so it must be reachable without digging).
 func isOpenDoor(lx, ly int) bool {
 	rx, ry := startRoom()
-	return ry > 0 && ly == ry*(roomH+1) && lx == rx*(roomW+1)+1+roomW/2
+	if ry > 0 && ly == ry*(roomH+1) && lx == rx*(roomW+1)+1+roomW/2 {
+		return true
+	}
+	ex, ey := engineRoom()
+	return ey == ry && ex == rx+1 && lx == ex*(roomW+1) && ly == ry*(roomH+1)+1+roomH/2
+}
+
+// engineRoom is the room the FTL drive stands in (expedition_setup_plan.md,
+// stage 0): beside the start room, to its right, where the fifth pod room
+// was.
+func engineRoom() (int, int) {
+	rx, ry := startRoom()
+	return rx + 1, ry
 }
 
 // isWallCell reports whether grid-local (lx, ly) falls on a separating wall line.
@@ -146,6 +160,9 @@ func placeDoorways(level *world.Level) {
 		for rx := 0; rx < roomsX-1; rx++ {
 			lx := (rx + 1) * (roomW + 1)
 			ly := ry*(roomH+1) + 1 + roomH/2
+			if isOpenDoor(lx, ly) {
+				continue
+			}
 			rubble(lx, ly)
 		}
 	}
@@ -209,9 +226,10 @@ func BuildSaucerLevel(storageOwner string, s Saucer) *world.Level {
 // podRooms is the order the stasis pods fill the hull's rooms: the room
 // above the start room first (its doorway is open: the crew's own pods,
 // reachable without digging), then the rest of the top row, then the
-// bottom row's sides (the start room, bottom middle, holds the bunks and
-// the hold).
-var podRooms = [][2]int{{1, 0}, {0, 0}, {2, 0}, {0, 1}, {2, 1}}
+// bottom row's left side (the start room, bottom middle, holds the bunks
+// and the hold; the bottom right is the engine room since
+// expedition_setup_plan.md stage 0).
+var podRooms = [][2]int{{1, 0}, {0, 0}, {2, 0}, {0, 1}}
 
 // podsPerRoom is a room's pods: two rows of four (interior rows 1 and
 // roomH-2, columns 1 to 4), so an aisle runs round every pod.
@@ -280,4 +298,89 @@ func VatSpot() [3]int {
 	rx, ry := startRoom()
 	ix, iy := roomInterior(rx, ry)
 	return [3]int{ix + roomW - 1, iy + roomH - 1, HullDeck}
+}
+
+// Rooms (expedition_setup_plan.md, stage 0: the damaged opening rolls its
+// damage by room).
+
+// Room is one of the hull's rooms: its grid place and its interior.
+type Room struct {
+	RX, RY int // the room's place in the grid
+	X, Y   int // its top-left interior tile
+	W, H   int // its interior size
+}
+
+// In reports whether (x, y) is inside the room's interior.
+func (r Room) In(x, y int) bool {
+	return x >= r.X && x < r.X+r.W && y >= r.Y && y < r.Y+r.H
+}
+
+func roomAt(rx, ry int) Room {
+	ix, iy := roomInterior(rx, ry)
+	return Room{RX: rx, RY: ry, X: ix, Y: iy, W: roomW, H: roomH}
+}
+
+// PodRooms is the hull's pod rooms in fill order: the first is the crew's
+// own (its doorway open).
+func PodRooms() []Room {
+	out := make([]Room, 0, len(podRooms))
+	for _, r := range podRooms {
+		out = append(out, roomAt(r[0], r[1]))
+	}
+	return out
+}
+
+// StartRoom is the room the crew wake in, with the hold and the bunks.
+func StartRoom() Room { return roomAt(startRoom()) }
+
+// EngineRoom is the room the FTL drive stands in.
+func EngineRoom() Room { return roomAt(engineRoom()) }
+
+// Doorway is a gap in a shared wall between two rooms.
+type Doorway struct {
+	X, Y int    // the doorway tile
+	A, B [2]int // the grid places of the two rooms it joins
+	Open bool   // it starts open (no rubble)
+}
+
+// Doorways is every doorway between adjacent rooms, in a fixed order.
+func Doorways() []Doorway {
+	gx, gy := gridOrigin()
+	var out []Doorway
+	for ry := 0; ry < roomsY; ry++ {
+		for rx := 0; rx < roomsX-1; rx++ {
+			lx := (rx + 1) * (roomW + 1)
+			ly := ry*(roomH+1) + 1 + roomH/2
+			out = append(out, Doorway{X: gx + lx, Y: gy + ly, A: [2]int{rx, ry}, B: [2]int{rx + 1, ry}, Open: isOpenDoor(lx, ly)})
+		}
+	}
+	for rx := 0; rx < roomsX; rx++ {
+		for ry := 0; ry < roomsY-1; ry++ {
+			ly := (ry + 1) * (roomH + 1)
+			lx := rx*(roomW+1) + 1 + roomW/2
+			out = append(out, Doorway{X: gx + lx, Y: gy + ly, A: [2]int{rx, ry}, B: [2]int{rx, ry + 1}, Open: isOpenDoor(lx, ly)})
+		}
+	}
+	return out
+}
+
+// Joins reports whether the doorway opens into room r.
+func (d Doorway) Joins(r Room) bool {
+	p := [2]int{r.RX, r.RY}
+	return d.A == p || d.B == p
+}
+
+// DriveSpot is where the FTL drive stands: the middle of the engine room
+// (interior column 2, row 2), with open floor all round it.
+func DriveSpot() [3]int {
+	r := EngineRoom()
+	return [3]int{r.X + 2, r.Y + 2, HullDeck}
+}
+
+// AuxSpot is where the auxiliary generator stands: in the engine room
+// below the drive (interior column 2, row 4), so the room's two machines
+// read together and the doorway (row 3, column 0) stays clear.
+func AuxSpot() [3]int {
+	r := EngineRoom()
+	return [3]int{r.X + 2, r.Y + 4, HullDeck}
 }

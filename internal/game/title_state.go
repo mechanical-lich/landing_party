@@ -355,7 +355,7 @@ func StartNewExpeditionSized(name string, seed int64, tutorial bool, factions in
 			log.Printf("race start view: %v", err)
 		}
 	}
-	if !observer && campaign.PlayerDoctrineKey(c) == campaign.DefaultPlayerDoctrine {
+	if !observer && campaign.PlayerDoctrineKey(c) == campaign.DefaultPlayerDoctrine && !c.DriveDown() {
 		message.PostMessage("Mission", humansArrival) // DRAFT
 	}
 	if livesRun(c) {
@@ -363,7 +363,11 @@ func StartNewExpeditionSized(name string, seed int64, tutorial bool, factions in
 		// aboard, among the pods, for the player to choose who to wake. The
 		// guided first landing opens on the Star Map as before and has its
 		// own step aboard.
-		if !tutorial {
+		if c.DriveDown() {
+			// The damaged opening (opening.go): the clocks disagree,
+			// systems are failing, and where the part may be.
+			message.PostMessage("Alert", openingFirstRun(c)) // DRAFT
+		} else if !tutorial {
 			message.PostMessage("Mission", livesFirstRun) // DRAFT
 		}
 		{ // the guided first landing opens aboard too: its first steps are there
@@ -438,6 +442,7 @@ func newExpeditionOpts(name string, seed int64, tutorial bool, opts campaign.Gen
 	wm := NewWorldManager(c)
 	wm.SeedShipCrew(cfg.StartColonists)     // crew spawns aboard the ship
 	wm.StockShipLocker(cfg.StartFuel, hold) // and the hold is stocked
+	wm.applyOpening()                       // a human run opens damaged (opening.go)
 	if err := wm.EnterStartingOrbit(); err != nil {
 		log.Printf("EnterStartingOrbit: %v", err)
 	}

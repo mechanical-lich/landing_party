@@ -1,0 +1,95 @@
+{"name":"expedition_opening","seed":21,"config":{"rivalsByCount":true}}
+# The damaged opening (expedition_setup_plan.md, stage 0; docs/developer/
+# the_ship.md, "The damaged opening"), outside the tutorial. The run opens
+# aboard, dark, the alarm frame pulsing, the drive down: dead in failed
+# pods with graves beside them, dark pods behind sealed doors. FTL and the
+# scanner are refused; the drive's repair is ordered at once and waits for
+# the part. Three woken travel at regular speed to the landfall system,
+# land, clear the old wreck near the landing (the Miner keeps the part: no
+# container there), beam up with it, and a Labourer aboard fits it: the
+# lights come up, the doors open, FTL is offered.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"VM Opening"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"21"}
+{"op":"click","target":"title:tutorial"}
+{"op":"debug","cmd":"opening damaged"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"opening.drive_down","eq":true}
+{"op":"assert","path":"opening.drive","eq":"ftl_drive_down"}
+{"op":"assert","path":"opening.failed_pods","gte":1}
+{"op":"assert","path":"opening.graves","gte":1}
+{"op":"assert","path":"opening.dark_pods","gte":1}
+{"op":"assert","path":"opening.sealed_doors","gte":1}
+{"op":"assert","path":"opening.ambient","eq":45}
+{"op":"screenshot","name":"opening_aboard"}
+{"op":"click","target":"ship:drive"}
+{"op":"wait_until","path":"opening.repair_ordered","eq":true,"max_ticks":30}
+{"op":"debug","cmd":"wake 3"}
+{"op":"debug","cmd":"journeys played"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"assert","path":"scan_button","contains":"no power"}
+{"op":"click","target":"row:locList:start"}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"travel_modal.awake","contains":"drive is down"}
+{"op":"screenshot","name":"travel_drive_down"}
+{"op":"click","target":"dash:tmFTL"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"transit","eq":null}
+{"op":"click","target":"dash:tmRegular"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"transit.mode","eq":"regular"}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"wait_until","path":"transit","eq":null,"max_ticks":3000}
+# Land the three, find the wreck, make a Miner, clear it.
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait_until","path":"crew_on_site","eq":3,"max_ticks":60}
+{"op":"click","target":"dash:returnSiteBtn"}
+{"op":"wait_until","path":"state","eq":"site","max_ticks":60}
+{"op":"wait","ticks":5}
+{"op":"screenshot","name":"wreck_on_site"}
+{"op":"click","target":"entity:colonist"}
+{"op":"assert","path":"modal","contains":"colonistModal"}
+{"op":"click","target":"unittab:work"}
+{"op":"click","target":"job:miner"}
+{"op":"click","target":"modal:colonistModal:close"}
+{"op":"click","target":"entity:drive_wreck"}
+{"op":"wait_until","path":"opening.part_carried","eq":true,"max_ticks":8000}
+{"op":"screenshot","name":"part_freed"}
+# Everyone up, the part in the Miner's hands; a Labourer aboard fits it.
+{"op":"key","key":"O"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"row:planList:0"}
+{"op":"click","target":"dash:beamUpBtn"}
+{"op":"click","target":"row:planList:0"}
+{"op":"click","target":"dash:beamUpBtn"}
+{"op":"click","target":"row:planList:0"}
+{"op":"click","target":"dash:beamUpBtn"}
+{"op":"wait_until","path":"opening.part_aboard","eq":true,"max_ticks":60}
+{"op":"click","target":"dash:returnShipBtn"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":60}
+{"op":"click","target":"entity:colonist"}
+{"op":"assert","path":"modal","contains":"colonistModal"}
+{"op":"click","target":"unittab:work"}
+{"op":"click","target":"job:labourer"}
+{"op":"click","target":"modal:colonistModal:close"}
+{"op":"wait_until","path":"opening.drive_down","eq":false,"max_ticks":20000}
+{"op":"assert","path":"opening.sealed_doors","eq":0}
+{"op":"assert","path":"opening.dark_pods","eq":0}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"opening.ambient","eq":100}
+{"op":"screenshot","name":"drive_restored"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"assert","path":"scan_button","contains":"Scan ("}

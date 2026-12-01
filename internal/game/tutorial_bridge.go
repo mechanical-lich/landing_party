@@ -16,6 +16,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/storage"
 	"github.com/mechanical-lich/landing_party/internal/task_requests"
 	"github.com/mechanical-lich/landing_party/internal/tutorial"
+	"github.com/mechanical-lich/landing_party/internal/workerai"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
 	"github.com/mechanical-lich/mlge/message"
 )
@@ -71,6 +72,9 @@ type tutorialBridge struct {
 	// minutes.
 	siteMeta int
 	siteCrys int
+	// sitePart: the drive's part is on the site (storage, the ground or a
+	// bag) at the last scan (the damaged opening).
+	sitePart bool
 	scanned  bool
 	// jobs counts the site's colony workers by job; mineOrders counts pending
 	// Dig and Mine orders; craftQueued and researchPct describe the craft and
@@ -246,6 +250,7 @@ func (b *tutorialBridge) rescan() {
 	b.scanned = true
 	b.carrying = map[string]bool{}
 	b.siteMeta, b.siteCrys = 0, 0
+	b.sitePart = false
 	b.jobs = map[string]int{}
 	b.mineOrders, b.craftQueued, b.researchPct = 0, false, -1
 	if cur := b.wm.Current(); cur != nil && cur.level != nil {
@@ -264,6 +269,8 @@ func (b *tutorialBridge) rescan() {
 					b.siteMeta += qty
 				case "crystal":
 					b.siteCrys += qty
+				case campaign.DrivePartItem:
+					b.sitePart = true
 				}
 			}
 			if !components.IsColonyWorker(e, cur.colonyName()) {
@@ -282,6 +289,9 @@ func (b *tutorialBridge) rescan() {
 			}
 		}
 		b.scanTasks(cur)
+		if b.scan.ResourceCounts[campaign.DrivePartItem] > 0 || b.carrying[campaign.DrivePartItem] {
+			b.sitePart = true
+		}
 	} else {
 		b.scan = objective.EvalContext{}
 	}
@@ -388,6 +398,15 @@ func (b *tutorialBridge) evalWithFlags(ctx string, s *MainState, d *DashboardSta
 	// no pod to reach, or a robot, does not hold the step up.
 	flags["ui.all_asleep"] = b.wm.SleepersLeft() > 0 && len(b.wm.PlanetColonists()) == 0 && b.wm.couldSleep() == 0
 	flags["ui.at_starmap"] = ctx == "dash:starmap"
+	// The damaged opening (expedition plan, stage 0): the drive's repair
+	// ordered, its part found and aboard, the drive running. A run that
+	// opened sound passes them all.
+	down := b.c.DriveDown()
+	aboard := !down || b.wm.partAboard()
+	flags["ui.drive_restored"] = !down
+	flags["ui.drive_ordered"] = !down || b.wm.driveRepairOrdered()
+	flags["ui.part_aboard"] = aboard
+	flags["ui.part_found"] = aboard || b.sitePart
 	if cur := b.wm.Current(); cur != nil && cur.level != nil {
 		// Someone on the site holds a job the player set (colonist lives:
 		// ui.job_set:miner).
@@ -632,6 +651,16 @@ func (b *tutorialBridge) statusText() (text string, warn bool) {
 			return "Waiting: nobody is the Researcher", true
 		}
 		return fmt.Sprintf("Basic Metallurgy %d%%", b.researchPct), false
+	case "salvage":
+		if !b.c.DriveDown() || b.sitePart {
+			return "", false
+		}
+		if b.jobs["miner"] == 0 {
+			return "Waiting: nobody is a Miner", true
+		}
+		return "", false
+	case "repair_drive":
+		return b.repairStatus()
 	case "pack_cargo":
 		metalNeed := max(b.lockerCost, base[baseHoldMetal]+1)
 		crys := max(b.holdCrys-base[baseHoldCrystal], 0)
@@ -788,4 +817,22 @@ func (b *tutorialBridge) landRations() {
 	t.RationsLanded = true
 	message.PostMessage("Tutorial", "The supply pad holds a few rations for the landing party.") // DRAFT
 	b.rescan()
+}
+
+// repairStatus is the repair_drive step's line: what the repair waits on.
+func (b *tutorialBridge) repairStatus() (string, bool) {
+	wm := b.wm
+	switch {
+	case !b.c.DriveDown():
+		return "", false
+	case !wm.driveRepairOrdered():
+		return "Waiting: no repair order: click the drive", true // DRAFT
+	case !wm.partAboard():
+		return "Waiting: the part is not aboard", true // DRAFT
+	case wm.partOnDeck():
+		return "Waiting: the part lies on the deck: click it to have it stored", true // DRAFT
+	case wm.shipLevel != nil && wm.shipLevel.level != nil && workerai.JobHolders(wm.shipLevel.level, wm.shipSettlementName(), "labourer", nil) == 0:
+		return "Waiting: nobody aboard is a Labourer", true // DRAFT
+	}
+	return "Fitting the part", false // DRAFT
 }

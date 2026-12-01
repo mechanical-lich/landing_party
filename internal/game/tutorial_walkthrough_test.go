@@ -56,6 +56,7 @@ func TestTutorialWalkthroughAwakeHop(t *testing.T) { walkTutorial(t, true) }
 func walkTutorial(t *testing.T, awake bool) {
 	builds, recipes := useRealCosts(t)
 	noWakeOnSeed(t) // the walkthrough wakes its crew itself (wake_crew)
+	openingOn(t)    // and opens damaged (expedition plan, stage 0)
 	w := newTutorialWorld(t, 11)
 	c, wm, b := w.c, w.wm, w.b
 	startID := c.StartID
@@ -68,6 +69,9 @@ func walkTutorial(t *testing.T, awake bool) {
 	}
 	if len(wm.ShipColonists()) != 0 || !c.Tutorial.ClockHeld {
 		t.Fatalf("start: %d awake, clock held %v", len(wm.ShipColonists()), c.Tutorial.ClockHeld)
+	}
+	if !c.DriveDown() || c.Opening.PartAt != campaign.TutorialLocationID {
+		t.Fatalf("opening: %+v", c.Opening)
 	}
 
 	// 1 sleepers (colonist lives): aboard, nobody awake; a pod is framed;
@@ -84,10 +88,24 @@ func walkTutorial(t *testing.T, awake bool) {
 	for i := 0; i < tutorialScanEvery+5 && w.stepID() == "sleepers"; i++ {
 		w.b.step(tutorial.ContextShip, ship, nil)
 	}
-	if w.stepID() != "to_bridge" {
+	if w.stepID() != "drive" {
 		t.Fatalf("after inspecting a pod: %s", w.stepID())
 	}
 	ship.inspector.Close()
+
+	// drive (the damaged opening): the drive is framed; clicking it orders
+	// its repair, which passes the step (the order waits for the part).
+	w.b.step(tutorial.ContextShip, ship, nil)
+	if _, ok := w.b.shipDriveHighlight(); !ok {
+		t.Fatal("the drive is not framed")
+	}
+	ship.addRepairTask(wm.shipDrive())
+	for i := 0; i < tutorialScanEvery+5 && w.stepID() == "drive"; i++ {
+		w.b.step(tutorial.ContextShip, ship, nil)
+	}
+	if w.stepID() != "to_bridge" {
+		t.Fatalf("after ordering the repair: %s", w.stepID())
+	}
 	if awake {
 		// Against the tutorial's advice: three woken before the jump.
 		wakeCrew(t, wm, 3)
@@ -126,59 +144,49 @@ func walkTutorial(t *testing.T, awake bool) {
 		t.Fatalf("locked Home: enabled=%v text=%q status=%q", p.travelBtn.IsEnabled(), p.travelBtn.Text, p.status)
 	}
 	w.dashStays("starmap", "choose_planet")
-	cost := c.FuelCost(campaign.TutorialLocationID)
+	cost := c.Plan(campaign.TutorialLocationID, campaign.ModeRegular).Fuel
 	p.selectByID(campaign.TutorialLocationID)
 	p.refreshTravelLock()
 	if !p.travelBtn.IsEnabled() {
 		t.Fatal("Travel to the Training Ground is locked")
 	}
-	// Travel Here offers both modes. Asleep, FTL jumps at once and the hop
-	// runs by itself; with three awake it warns and asks once more, and the
-	// hop is played (the ordinary rules: nothing tutorial-only).
+	// Travel Here offers both modes; with the drive down FTL is refused
+	// and regular speed goes. Asleep, the journey runs by itself; with
+	// three awake it is played (regular speed is safe awake), and they eat.
 	p.travel()
-	if awake {
-		if !p.travelOpen || !strings.Contains(p.tmAwake.Text, "Awake through the hop") {
-			t.Fatalf("travel modal open %v, awake line %q", p.travelOpen, p.tmAwake.Text)
-		}
-		p.travelFTL()
-		if !p.ftlArmed || wm.InTransit() {
-			t.Fatal("an FTL hop with three awake went without the warning")
-		}
-	} else if !p.travelOpen || !strings.Contains(p.tmAwake.Text, "asleep") {
-		t.Fatalf("travel modal open %v, awake line %q", p.travelOpen, p.tmAwake.Text)
+	if !p.travelOpen || p.tmFTLBtn.IsEnabled() || !strings.Contains(p.tmAwake.Text, "drive is down") {
+		t.Fatalf("travel modal open %v, FTL enabled %v, line %q", p.travelOpen, p.tmFTLBtn.IsEnabled(), p.tmAwake.Text)
 	}
-	p.travelFTL()
+	p.travelFTL() // refused: the drive is down
+	if wm.InTransit() {
+		t.Fatal("an FTL hop with the drive down")
+	}
+	p.travel()
+	p.travelRegular()
+	if !wm.InTransit() || c.Transit.Mode != campaign.ModeRegular {
+		t.Fatalf("not under way at regular speed: %s", p.status)
+	}
 	if !awake && !wm.AutoForward() {
-		t.Fatal("the asleep first jump did not run by itself")
+		t.Fatal("the asleep first journey did not run by itself")
 	}
-	for i := 0; wm.InTransit() && i < 20000; i++ {
+	for i := 0; wm.InTransit() && i < 40000; i++ {
 		wm.TickBackground(nil)
+	}
+	if awake {
+		for _, e := range wm.ShipColonists() {
+			if e.HasComponent(rlcomponents.Dead) {
+				t.Fatalf("%s died on the regular-speed journey", colonistName(e))
+			}
+		}
+		t.Logf("three awake through the first journey: %d rations left", holdCount(wm, "ration_pack"))
 	}
 	if c.CurrentLocationID != campaign.TutorialLocationID {
 		t.Fatalf("travel failed: %s (%s)", c.CurrentLocationID, p.status)
 	}
 	if got := holdCount(wm, "fuel"); got != fuel-cost {
-		t.Errorf("fuel after the first jump = %d, want %d", got, fuel-cost)
+		t.Errorf("fuel after the first journey = %d, want %d", got, fuel-cost)
 	}
 	fuel -= cost
-	if awake {
-		// The hop marked one of them, whatever the rolls gave; it left a
-		// thing aboard; and a robot aboard came back turned.
-		lives.Mark(wm.ShipColonists()[0], "pod_dread")
-		wm.haunt(rand.New(rand.NewSource(3)))
-		hx, hy, hz := hull.HullCenter()
-		x, y, z := freeLandingTile(wm.shipLevel.level, hx, hy, hz)
-		robot, err := factory.Create("hauler_robot", x, y, z)
-		if err != nil {
-			t.Fatal(err)
-		}
-		tagColonistSettlement(robot, wm.shipSettlementName())
-		wm.shipLevel.level.AddEntity(robot)
-		wm.robotOutcome(robot, outcomeTurned)
-		if len(wm.foundAboard()) != 1 || len(wm.robotsAboard()) != 1 {
-			t.Fatal("the haunt or the robot did not take")
-		}
-	}
 	w.dash("starmap", "choose_planet")
 
 	// wake_crew: aboard in orbit, a pod is framed, its inspector's Wake is
@@ -406,6 +414,33 @@ func walkTutorial(t *testing.T, awake bool) {
 		}
 	}
 
+	// salvage (the damaged opening): the wreck is framed; a click orders it
+	// cleared; the Miner frees the part and carries it.
+	if w.stepID() != "salvage" {
+		t.Fatalf("after mining: %s", w.stepID())
+	}
+	var wreck *ecs.Entity
+	for _, e := range site.level.Entities {
+		if e != nil && e.Blueprint == campaign.DriveWreckBlueprint {
+			wreck = e
+		}
+	}
+	if wreck == nil {
+		for _, e := range site.level.StaticEntities {
+			if e != nil && e.Blueprint == campaign.DriveWreckBlueprint {
+				wreck = e
+			}
+		}
+	}
+	if wreck == nil {
+		t.Fatal("no wreck on the Training Ground")
+	}
+	wpc := wreck.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent)
+	if !site.addMineTask(wpc.GetX(), wpc.GetY()) {
+		t.Fatal("the wreck's clear order was refused")
+	}
+	t.Logf("salvage took %d ticks", w.tickUntilStep("salvage", 20000))
+
 	// 14 storage: open a locker's inspector.
 	locker := containerWith(site, "", 0)
 	site.storageInspector.Open(locker)
@@ -510,10 +545,35 @@ func walkTutorial(t *testing.T, awake bool) {
 		t.Fatal(err)
 	}
 	w.siteFrames(tutorialScanEvery + 2)
-	if w.stepID() != "crew_up" {
+	if w.stepID() != "part_up" {
 		t.Fatalf("after packing: %s (hold metal %d crystal %d)", w.stepID(), holdCount(wm, "metal_ore"), holdCount(wm, "crystal"))
 	}
 	packedMetal, packedCrystal := holdCount(wm, "metal_ore"), holdCount(wm, "crystal")
+
+	// part_up (the damaged opening): the part, in a container by now or in
+	// its finder's hands, goes up.
+	ticks = 0
+	for ; ticks < 6000 && containerWith(site, campaign.DrivePartItem, 1) == nil; ticks++ {
+		w.tickUntilStepOnce()
+	}
+	if src := containerWith(site, campaign.DrivePartItem, 1); src != nil {
+		if err := wm.BeamResourceUpFrom(src, campaign.DrivePartItem, 1); err != nil {
+			t.Fatal(err)
+		}
+	} else {
+		t.Logf("the part is still carried after %d ticks: it goes up with its carrier", ticks)
+		for _, e := range wm.PlanetColonists() {
+			if carries(e, campaign.DrivePartItem) {
+				if err := wm.BeamUp(e); err != nil {
+					t.Fatal(err)
+				}
+			}
+		}
+	}
+	w.siteFrames(tutorialScanEvery + 2)
+	if w.stepID() != "crew_up" {
+		t.Fatalf("after the part went up: %s (aboard %v)", w.stepID(), wm.partAboard())
+	}
 
 	// 20 crew_up
 	for _, e := range wm.PlanetColonists() {
@@ -522,9 +582,80 @@ func walkTutorial(t *testing.T, awake bool) {
 		}
 	}
 	w.dash("starmap", "crew_up")
+
+	// repair_drive (the damaged opening): the repair ordered at the start
+	// is a Labourer's work; the three hold jobs the player gave, so the
+	// status line says so until one is made a Labourer, who fits the part.
+	if w.stepID() != "repair_drive" {
+		t.Fatalf("after crew up: %s", w.stepID())
+	}
+	{
+		ship, err := wm.EnterShip()
+		if err != nil {
+			t.Fatal(err)
+		}
+		w.b.step(tutorial.ContextShip, ship, nil)
+		if txt, warn := w.b.statusText(); warn {
+			t.Logf("repair waits: %s", txt)
+			labourer := false
+			for _, e := range wm.ShipColonists() {
+				if l := components.LifeOf(e); l != nil && l.Job == "labourer" {
+					labourer = true
+				}
+			}
+			if !labourer {
+				workerai.SetJob(wm.ShipColonists()[0], "labourer")
+			}
+		}
+		tick := tickClock(t)
+		for i := 0; i < 30000 && c.DriveDown(); i++ {
+			tick()
+			wm.TickBackground(nil)
+		}
+		if c.DriveDown() {
+			var why []string
+			for _, e := range wm.ShipColonists() {
+				l := components.LifeOf(e)
+				task := "none"
+				if wc, ok := e.GetComponent(components.Worker).(*components.WorkerComponent); ok && wc.CurrentTask != nil {
+					task = string(wc.CurrentTask.Action)
+				}
+				if l != nil {
+					why = append(why, colonistName(e)+":"+l.Job+":"+task)
+				} else {
+					why = append(why, colonistName(e)+":nolife:"+task)
+				}
+			}
+			txt, _ := w.b.statusText()
+			t.Fatalf("the drive was not repaired: aboard %v, part aboard %v, ordered %v, status %q", why, wm.partAboard(), wm.driveRepairOrdered(), txt)
+		}
+		for i := 0; i < tutorialScanEvery+5 && w.stepID() == "repair_drive"; i++ {
+			w.b.step(tutorial.ContextShip, ship, nil)
+		}
+	}
+	if awake {
+		// What an awake FTL hop can leave, which before the damaged opening
+		// the first hop could (now the first FTL hop is the second jump,
+		// after the repair): one of them marked, a thing aboard, a robot
+		// turned.
+		lives.Mark(wm.ShipColonists()[0], "pod_dread")
+		wm.haunt(rand.New(rand.NewSource(3)))
+		hx, hy, hz := hull.HullCenter()
+		x, y, z := freeLandingTile(wm.shipLevel.level, hx, hy, hz)
+		robot, err := factory.Create("hauler_robot", x, y, z)
+		if err != nil {
+			t.Fatal(err)
+		}
+		tagColonistSettlement(robot, wm.shipSettlementName())
+		wm.shipLevel.level.AddEntity(robot)
+		wm.robotOutcome(robot, outcomeTurned)
+		if len(wm.foundAboard()) != 1 || len(wm.robotsAboard()) != 1 {
+			t.Fatal("the haunt or the robot did not take")
+		}
+	}
 	// All to pods before the second hop (FTL plan, design 7).
 	if w.stepID() != "all_to_pods" {
-		t.Fatalf("after crew up: %s", w.stepID())
+		t.Fatalf("after the repair: %s", w.stepID())
 	}
 	stay := 0 // who will not or cannot go (the awake run's marked one, its robot)
 	for _, e := range wm.ShipColonists() {

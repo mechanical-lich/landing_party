@@ -172,7 +172,7 @@ the first container if no teleporter exists. ("If present, the beam prefers it."
 
 A human run's ship holds the sleepers' stasis pods (`data/lives.json`
 `sleepers`, 24) in the rooms other than the start room, eight to a room
-(`ship.PodSpots`, `ship.MaxPods`: 40), and its level is drawn revealed so
+(`ship.PodSpots`, `ship.MaxPods`: 32 since the engine room), and its level is drawn revealed so
 the pods behind the rubble show. After play: everyone starts asleep (30
 pods, the first six the ship's crew) and the start room has seven bunks
 (`ship.BunkSpots`). The saucer has neither. See [lives.md](lives.md).
@@ -201,3 +201,97 @@ grows the same in the background and in transit. See [farming.md](farming.md).
   original Phase 2 Part B), once the 2-level case is proven.
 - **Ship expansion** beyond the fixed 10×10 (build out rooms, more storage,
   research/crafting stations aboard).
+
+## The damaged opening (expedition plan, stage 0)
+
+[expedition_setup_plan.md](../brainstorm/expedition_setup_plan.md) stage 0.
+Code: `internal/campaign/opening.go` (what is saved, the part's place),
+`internal/game/opening.go` (the damage aboard, power, repair, drawing),
+tuning `data/generation.json` `opening` (`campaign.OpeningConfig`), text and
+numbers DRAFT.
+
+**The hull.** The bottom right room is now the **engine room**
+(`ship.EngineRoom`), no longer a pod room, so `ship.MaxPods` is 32 (30
+sleepers). Its doorway from the start room starts open (`isOpenDoor`), like
+the crew's pod room's. Every human hull places the FTL drive at
+`ship.DriveSpot` (running, `ftl_drive`) and the auxiliary generator
+(`aux_generator`, the station generator's working cell, tinted) at
+`ship.AuxSpot`, from `seedDrive` in `seedShipLives`. `ship.PodRooms`,
+`ship.StartRoom`, `ship.Doorways` (each with the two rooms it joins) expose
+the geometry the opening rolls on.
+
+**Laid.** `WorldManager.applyOpening`, from `newExpeditionOpts` after the
+crew and hold are seeded, for a human run (`livesRun`: not an observer run,
+not another race) unless `soundOpening` is set. `Campaign.BeginOpening`
+saves `Campaign.Opening{DriveDown, PartAt, Dead, RestoredDay}` and adds the
+part's fixture to `PartAt` (the Training Ground when the tutorial is on,
+else `StartID`). Then, from `Campaign.OpeningRNG` (the seed alone, its own
+stream: the galaxy, the crew and the simulation draw nothing different):
+
+- the drive is swapped for `ftl_drive_down` (`Repairable` into `ftl_drive`,
+  setting the ship level's flag `power:drive`);
+- `dark_pod_rooms` (2) of the pod rooms holding pods, never the crew's own,
+  go dark: their pods `StasisPodComponent.Unpowered`, every doorway into
+  them a `sealed_door` (solid; the rubble there is cleared);
+- `dead_min..dead_max` (1 to 3) sleepers die (`killInCrossing`), never
+  leaving fewer than `min_survivors` (6) alive or `min_wakeable` (4) in lit
+  pods: the pod becomes `stasis_pod_failed` (no longer a pod), a grave
+  marker goes beside it (`graveSpot`, cause "in the crossing, asleep in
+  stasis"), Legends records `died_in_crossing`;
+- `debris_min..debris_max` (2 to 4) `ship_debris` (Choppable, not solid,
+  drops a metal ore) on open floor in the crew's room and the engine room;
+- one run in `breach_one_in` (2), `breach_tiles` (2 to 4) corners of a dark
+  room become `hull_breach` (a middle tile with `space: true`: impassable);
+- the shield's health is rolled between `shield_min` and `shield_max`;
+- the ship's light is `aux_ambient` (45; `shipAmbient` also sets it when a
+  save is loaded) and the alarm runs `alarm_frames` ticks.
+
+**While the drive is down** (`Campaign.DriveDown`):
+
+- FTL is refused (`openingRefuses` in `BeginJourney`; the travel modal's FTL
+  line and button read "drive down"); regular speed and gate jumps go. The
+  debug and test instant `Travel` is not checked.
+- The scanner is refused (`scanRefuses`; the button reads "Scan (no
+  power)").
+- A dark pod cannot be woken (`wakeReason`) or slept in (`SendToPod`,
+  `PutInPod`, the free-pod search); its inspector says so.
+- `workerai.Unpowered` (`unpoweredWork`): aboard, craft at a station in
+  `powered_stations` and, with `research_powered`, research wait; checked in
+  `pickAffordableTask` for everyone, robots too.
+- Drawing (`drawOpening`, aboard): the world image is dimmed by
+  `(100 - ambient) * 2` alpha, then the no-power icon (icons.png (112,16))
+  over each dark structure (`unpoweredEntity`); `drawAlarm` pulses a red
+  frame while `alarmLeft` lasts (counted down per tick in `checkDrive`).
+- The dashboard header shows "Drive: down (auxiliary power)"; the Star Map
+  list tags `PartAt` "[the drive's part]".
+
+**The part.** `spawnLocationFixtures` places the `drive_wreck` fixture
+(`DrivePartKind`, no quest component) by `partOffset`: on the Training
+Ground at `tutorial_part_offset` (-1, -7) from the landing; elsewhere
+`partSite`, a tile the landing walks to (4-way flood) at
+`part_distance_min..max` (6 to 12) from it, in a direction from the fixture
+hash. The landfall system is a safe start, so nothing guards it. The wreck
+is Choppable (6) and drops `drive_part` (a material, tag `drive_part`); in
+the clean-up, the drive wreck's drop goes into the clearer's bag instead of
+the ground (a landing with no container still carries it home).
+`handInPart` (every tick while down) moves a part carried aboard by anyone
+not on a task or carrying it to storage into the hold. A carrier who dies
+drops it where they fell, like everything they carried (lives.md, "Death"):
+on a site the player clicks it and another picks it up; aboard it counts
+as aboard (`partAboard`) and the tutorial's repair status says to click it
+(`partOnDeck`).
+
+**Repair.** The ordinary repair order: a click on the drive aboard
+(`addRepairTask`), a build of `ftl_drive` (`build.json`: cost 1
+`drive_part`, 120 work) that waits until the part can be had. While the part
+is delivered and the work under way the drive shows its auxiliary cell
+(`partFitted`). The finished build sets `power:drive`; `checkDrive` (from
+`TickBackground`) then calls `restoreDrive`: `Campaign.RestoreDrive`, the
+sealed doors removed, every pod powered, the light to 100, the alarm off, a
+message and the Legends line `drive_restored`.
+
+**Tests and vmtest.** The game package's `TestMain` sets `soundOpening`
+(older tests get a sound ship); `openingOn(t)` turns the opening on
+(`opening_test.go`, the tutorial walkthroughs). The vmtest guest also starts
+sound: `debug opening damaged` before New Expedition turns it on; scripts
+`expedition_opening` and `tutorial` play it. See vmtest.md.
