@@ -279,6 +279,154 @@ Each line is its own plan when its turn comes. Sizes are guesses.
 | 10 | **More minor kinds:** human worlds with and without memory, mutants and the risen dead as peoples, the gate builders. | 3 | medium |
 | later | **Lives:** individuals with personalities and wants of their own. **Done** 2026-11-29 for the player's humans (see [colonist_lives_plan.md](colonist_lives_plan.md)). | its own direction | large |
 
+**Art for steps 3 and 10: native peoples** (drawn 2026-11-29, art only;
+owner's direction: natives are outfits on the paper doll's bodies, with
+new bodies for other species, so any people can wear any outfit). The
+pieces are on the layer sheets of all four builds (`mid`, `slim`, `teen`,
+`child` under `assets/entities/`), in columns the manifest
+(`data/colonist_layers.json`) does not name yet:
+
+| Sheet | Columns | Pieces, in order |
+|---|---|---|
+| `Body.png` | 5 to 9 | lizard green, lizard ochre, azure, furred, chitin |
+| `Shirt.png` | 8 to 26 | hide tunic, scale mantle, robe, tooth harness, fur vest, quilted tabard, leaf mantle, shell plate, mail shirt, merchant coat, smock and apron, shirt and braces, waistcoat, greatcoat, jumpsuit top, hazard coat, flak vest, shimmer suit, shell cuirass |
+| `Pants.png` | 6 to 17 | hide wrap, hide leggings, woven kilt, wrapped trousers, woven breeches, hose, long skirt, striped trousers, canvas trousers, jumpsuit legs, denim, shimmer leggings |
+| `Shoes.png` | 6 to 15 | foot wraps, sandals, fur boots, hide boots, buckle shoes, hobnail boots, spats, rubber boots, trainers, mag boots |
+| `Headwear.png` | 7 to 24 | crystal crown, bone mask, spore cap, hood, headwrap, circlet, horn crest, leaf cowl, iron cap, veil, flat cap, goggles, stovepipe, gas mask, steel helmet, headset, halo visor, bubble helm |
+
+By tech level (`data/history/tech.json`), as a draft for outfit tables;
+a piece can serve more than one level:
+
+| Level | Shirts | Pants | Shoes | Headwear |
+|---|---|---|---|---|
+| primitive | hide tunic, tooth harness, fur vest, leaf mantle, shell plate, scale mantle | hide wrap, hide leggings, woven breeches | foot wraps, sandals, fur boots | crystal crown, bone mask, horn crest, leaf cowl, spore cap |
+| medieval | robe, quilted tabard, mail shirt, merchant coat, smock and apron | woven kilt, wrapped trousers, hose, long skirt | hide boots, buckle shoes, sandals | hood, headwrap, circlet, iron cap, veil |
+| industrial | shirt and braces, waistcoat, greatcoat, smock and apron | striped trousers, canvas trousers, long skirt | hobnail boots, spats | flat cap, goggles, stovepipe |
+| atomic | jumpsuit top, hazard coat, flak vest | jumpsuit legs, denim | rubber boots, trainers | gas mask, steel helmet, headset |
+| spacefaring | shimmer suit, shell cuirass, and the crew's clothes | shimmer leggings | mag boots | halo visor, bubble helm |
+
+Notes for wiring:
+
+- Every piece is generated from each build's own body outline
+  (`scripts/art/natives.py`, then `scripts/art/lives_builds.py` for the
+  young builds), so every outfit fits every body, human or not, and the
+  existing crew clothes fit the new bodies too.
+- **Adding the bodies to `Bodies` makes colonists roll them:** `RollLook`
+  picks a body from the whole table. A species needs its own list of
+  bodies (and no hair) before the manifest names these.
+- The new bodies have no hair; give them `Hair` "". Crests, ears and
+  antennae are part of the body and show above or through a hat.
+- The hood, headwrap, veil, leaf cowl, iron cap and steel helmet cover
+  the head and should set `HidesHair`.
+- The robe, merchant coat, greatcoat and hazard coat are shirts that
+  hang below the hips and cover the pants there.
+- The tooth harness, sandals, circlet, goggles, halo visor and bubble
+  helm are drawn over what is under them with no outline of their own.
+- Body columns 5 to 9 held unused copies of a human body.
+- The sheets are wider: `Shirt.png` 27 columns, `Pants.png` 18,
+  `Shoes.png` 16, `Headwear.png` 25.
+- The young builds are shrunk from `mid`, so their detail is coarse.
+
+**Native dwellings, stalls and weapons** (drawn 2026-11-29, art only;
+generator `scripts/art/native_gear.py`).
+
+A new sheet, `assets/structures/native_props.png` (256x64, not in
+`data/assets.json`), 32x32 sprites with colour baked in:
+
+| Row | x = 0, 32, 64, 96, 128, 160, 192, 224 |
+|---|---|
+| y = 0, dwellings | rib shelter, reed dome, grown pod, stone roundhouse, timber cottage, brick house, prefab cabin, dome habitat |
+| y = 32 | trade stall (mat and awning), trade stall (canopy), trade kiosk, standard, baskets, drying rack, well, banner |
+
+The dwellings run from primitive to spacefaring left to right; the
+three stalls are primitive, medieval, and industrial or atomic. Each
+dwelling is one tile, so it is a marker for a home and not a building a
+person walks into. The walk-in kind is the village and house scripts
+with the wall styles of `content_variety_plan.md`.
+
+Twelve weapons, each as a worn piece and an item icon in the same order:
+stone spear, stone axe, bone club, short bow, iron sword, mace, crossbow,
+halberd, musket, sabre, revolver, crystal staff.
+
+- Worn: `Weapons.png` columns 17 to 28 on all four builds (the sheet is
+  now 29 columns). One-handed and pole weapons are in the left hand, as
+  the knife is; the crossbow and musket lie across the body, as the
+  rifle does.
+- Icons, 16x16 on `assets/items/items.png`: the first eight at
+  (128 to 240, 112), the last four at (0 to 48, 128).
+- A weapon is wired as the knife is: an item blueprint with a `Weapon`
+  whose `Display` is a name under `Weapons` in the layer manifest.
+
+**Tiles to build dwellings from** (drawn 2026-11-29, art only; generator
+`scripts/art/native_tiles.py`). Dwellings are generated structures, so
+this is the kit for them. A new sheet,
+`assets/tilesets/tiles_native.png` (512x384, not in `data/assets.json`):
+
+- **Walls,** six styles, each a 16-piece bitmask set (`autoTile` 2: N=1,
+  S=2, W=4, E=8) like the rows of `tiles_ruins.png`. Style k is on row
+  y = k * 32, piece m at x = m * 32:
+
+  | k | Style | Look | Level |
+  |---|---|---|---|
+  | 0 | hide | hide over ribs, laced panels | primitive |
+  | 1 | reed | bundled reeds, bound twice | primitive |
+  | 2 | daub | plaster in a timber frame | medieval |
+  | 3 | adobe | sun-dried mud brick | primitive, medieval |
+  | 4 | grown | a violet cap on a pale stalk, lit spots | any; the alien one |
+  | 5 | habitat | pale shell with a light line | spacefaring |
+
+  Four later styles sit below the first floor row, same piece order:
+
+  | y | Style | Look | Level |
+  |---|---|---|---|
+  | 224 | concrete | poured, board marks, tie holes | atomic |
+  | 256 | prefab | green pressed panels on a frame | atomic |
+  | 320 | brick | red running bond, stone coping, soot | industrial |
+  | 352 | clapboard | pale lapped boards, shingle top | industrial |
+
+- **Floors,** three variants each, floor k at x = k * 96 + v * 32,
+  y = 192: 0 packed earth, 1 reed mat, 2 grown floor, 3 habitat floor,
+  4 rushes strewn on earth. Four more at y = 288, three
+  variants each: chequered lino at x = 0, concrete slab at x = 96
+  (atomic), waxed floorboards at x = 192, red and black quarry tile at
+  x = 288 (industrial).
+
+On `assets/structures/native_props.png` (now 256x288), seven more rows
+of 32x32 sprites:
+
+| Row | x = 0, 32, 64, 96, 128, 160, 192, 224 |
+|---|---|
+| y = 64, doors (closed, open) | hide flap, hide flap open, reed screen, reed screen open, grown membrane, membrane open, habitat iris, iris open |
+| y = 96 | sleeping furs, straw bed, cot, clay pots, chest, stool, low table, hearth |
+| y = 128 | shelf, glow lamp, rug (flat, no outline), shrine, water jar, grown seat, cook pot, cradle |
+| y = 160, habitat | sleep pod, float seat, console table, storage cell, dispenser, light column, plant bubble, display |
+| y = 192, industrial | iron bed, cast stove, cupboard, table and lamp, chair, wardrobe, washstand, clock |
+| y = 224, atomic | steel bed, fridge, television, sofa, kitchen table, cooker, floor lamp, radio set |
+| y = 256, later doors (closed, open) | panel door, steel door (atomic), panelled door, shop door (industrial); each closed then open |
+
+Doors wire like the others: the closed look in `Appearance`, the open
+one in `Door.OpenedSpriteX/Y`. The eight one-tile dwelling sprites on row
+y = 0 of this sheet are now spare; they could mark a settlement on a map
+or be dropped.
+
+**Native armour** (generator `scripts/art/native_armour.py`): six sets,
+each a head, torso, legs and feet piece, in columns 11 to 16 of
+`Armor_Head.png`, `Armor_Torso.png`, `Armor_Legs.png` and
+`Armor_Feet.png` on all four builds (each sheet is now 17 columns):
+bone, shell, studded leather, iron plate, cuirassier, crystal. One item
+icon per set, 16x16 on `assets/items/items.png` at (64 to 144, 128), in
+that order. An armour set is wired as the others are: a name under
+`Armour` in the layer manifest and an item per slot.
+
+
+**Art for step 9** (drawn 2026-11-29, art only, in no blueprint). The
+finds carried over from `campaign_objectives_plan.md`: `black_box` at
+(96, 112) and `specimen_sample` at (112, 112) on `assets/items/items.png`
+(`SpriteSize` 16, white tint); the relic is the `carved_idol` already in
+the game. The Outpost Beacon, 32x32 on
+`assets/structures/colony_structures.png`: lit (128, 320), dark
+(160, 320). Generator: `scripts/art/aims.py` (local).
+
 Steps 0 to 2 change little structurally and can start now. Step 3 is the
 first that makes the galaxy feel alive and is the best early test of the
 whole direction: if one living people on one world is interesting to

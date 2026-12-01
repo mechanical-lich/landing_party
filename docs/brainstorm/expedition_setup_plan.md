@@ -227,8 +227,58 @@ The player learns it from what they find.
   start room, the hold pad, the shield and drive, the tutorial's highlights
   (the tutorial is fixed to the colony ship, which limits that last one).
   Five hulls are also five layouts for the owner to judge by eye.
-- **Art:** whether hulls need new tiles or structures (a drive, a power
-  core, an auxiliary generator, breached-room debris).
+- **Art:** drawn; see "Art". Hulls need no new tiles.
+
+## Art
+
+Drawn 2026-11-29, in the game's style. **Art only: none of it is in any
+blueprint.** Positions are (SpriteX, SpriteY). The generator is
+`scripts/art/expedition.py` (local, not in the repo); its positions are
+also in `scripts/art/expedition.layout.json`.
+
+**Structures,** 32x32 on `assets/structures/colony_structures.png`
+(texture `colony_structures`, now 256x352):
+
+| Sprite | Position | For |
+|---|---|---|
+| FTL drive, down | (64, 288) | the opening: dark, cracked windings |
+| FTL drive, auxiliary power | (96, 288) | amber, dim core |
+| FTL drive, restored | (128, 288) | violet, lit core |
+| stasis pod, failed | (160, 288) | decision 2: a sleeper who died in the crossing |
+| armoury rack | (192, 288) | the military hull |
+| cargo stack | (224, 288) | the transport hull |
+| door, unpowered | (0, 320) | decision 4: a pod room that will not open |
+| ship debris | (64, 320) | rolled damage: fallen plating and live cable |
+| drive part, where found | (96, 320) | decision 3: the part on the nearby world |
+
+Already in the game or drawn: the auxiliary generator (station generator,
+broken (0, 128) and working (32, 128)), the reactor idle (0, 288) and
+running (32, 288) from `materials_plan.md`, the grave marker, the transit
+shield, and the hull tile set, which covers five hull shapes.
+
+**Hull breach,** a floor tile: three variants at (128, 0), (160, 0) and
+(192, 0) on `assets/tilesets/tiles_hull.png` (texture `tiles_hull`),
+beside `hull_floor`'s own three at (0 to 64, 0). Each is the hull floor
+with a ragged hole to space. It needs a tile definition like
+`hull_floor` in `data/tiledefinitions/hull.json`. The cell at (32, 320)
+on `colony_structures` is empty.
+
+**Item:** the drive part, 16x16 at (80, 112) on `assets/items/items.png`.
+
+**Icons,** 16x16 on `assets/interface/icons.png` (not yet in
+`data/assets.json`):
+
+- **No power** at (112, 16): a struck-out bolt, to draw over any powered
+  structure that is dark. This is the cheap answer to "what dark means
+  per system"; only the door has a dark look of its own.
+- **Row y = 48,** x = 16 * its place in this list: vessels colony,
+  science, military, exploration, transport; then missions deliver
+  goods, distress signal, discover the gates, find something, survey and
+  settle. New Expedition is text today, so using them is a choice.
+
+**Not drawn:** a dark look per workstation and for the long scanner (the
+no-power icon stands in); a mission marker for the Star Map, which is
+drawn procedurally.
 
 ## Out of scope
 

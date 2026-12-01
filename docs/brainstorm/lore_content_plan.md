@@ -880,6 +880,13 @@ mechanics in step 7.
   2026-11-07: `city_grows` and `silos_dug` follow an industrial or atomic
   people's advances (see `docs/developer/lore.md`, Tech levels).
 - One sentry-turret sprite (tinted), not one per tech level.
+  Art for one per level is drawn (2026-11-29, art only, in no blueprint):
+  32x32 on `assets/structures/props.png` (texture `props`, now 256x128),
+  row y = 96, colour baked in so the tint is white: primitive (0, 96), a
+  carved stone head that spits darts; medieval (32, 96), a ballista;
+  industrial (64, 96), a brass crank gun; atomic (96, 96), an olive
+  automatic gun; spacefaring (128, 96), a white beam emitter. All aim
+  left, like the turret at (32, 0). Generator: `scripts/art/turrets.py`.
 - `find_nearest_worker(r)` searched a box exclusive on its far side, so r=1
   missed a colonist one tile east; the touch-range AI scripts searched 2 and
   checked distance. Fixed 2026-11-07: every finder is inclusive at r (and a
