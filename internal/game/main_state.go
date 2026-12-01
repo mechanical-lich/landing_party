@@ -2333,6 +2333,11 @@ func (s *MainState) updateHovered() {
 	if cX < view.SidebarWidth || cX >= cfg.WorldWidth || cY < 0 || cY >= cfg.WorldHeight {
 		s.guiManager.ClearHover()
 		s.hoverActive = false
+		// Off the map a left-click does nothing there, so the default
+		// context ("Move Here", "Inspect: ...") goes with the hover.
+		if s.CursorMode == gui.CursorModeDefault {
+			s.SetContext("", "", "")
+		}
 		return
 	}
 	tX, tY := s.camera.ScreenToWorld(cX, cY)

@@ -1,0 +1,52 @@
+{"name":"trailer_03_starmap","seed":777,"config":{"musicVolume":0,"rivalsByCount":true}}
+# Trailer shot 3: the Star Map, zooming out over a large spiral galaxy,
+# then an FTL jump to the landfall system.
+{"op":"record","on":false}
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"Landing Party"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"5"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:size_next"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":300}
+{"op":"debug","cmd":"wake 3"}
+{"op":"debug","cmd":"journeys played"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"move","at":[576,335]}
+{"op":"wait","ticks":5}
+{"op":"record","on":true}
+{"op":"wait","ticks":60}
+{"op":"scroll","dx":0,"dy":-1}
+{"op":"wait","ticks":12}
+{"op":"scroll","dx":0,"dy":-1}
+{"op":"wait","ticks":12}
+{"op":"scroll","dx":0,"dy":-1}
+{"op":"wait","ticks":12}
+{"op":"scroll","dx":0,"dy":-1}
+{"op":"wait","ticks":12}
+{"op":"scroll","dx":0,"dy":-1}
+{"op":"wait","ticks":90}
+{"op":"screenshot","name":"galaxy"}
+{"op":"scroll","dx":0,"dy":1}
+{"op":"wait","ticks":12}
+{"op":"scroll","dx":0,"dy":1}
+{"op":"wait","ticks":12}
+{"op":"scroll","dx":0,"dy":1}
+{"op":"wait","ticks":12}
+{"op":"scroll","dx":0,"dy":1}
+{"op":"wait","ticks":12}
+{"op":"scroll","dx":0,"dy":1}
+{"op":"wait","ticks":30}
+{"op":"click","target":"row:locList:start"}
+{"op":"wait","ticks":30}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"wait","ticks":30}
+{"op":"click","target":"dash:tmFTL"}
+{"op":"wait","ticks":20}
+{"op":"click","target":"dash:tmFTL"}
+{"op":"wait","ticks":120}
+{"op":"screenshot","name":"ftl"}

@@ -1,0 +1,29 @@
+{"name":"trailer_05_hive","seed":777,"config":{"musicVolume":0,"observerMode":true,"rivalsByCount":true}}
+# Trailer shot 5: you are not alone. A hive settlement 36 days on, watched
+# in observer mode, then sped up.
+{"op":"record","on":false}
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"Swarm Watch"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"777"}
+{"op":"click","target":"title:factions_plus"}
+{"op":"click","target":"title:factions_plus"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":120}
+{"op":"debug","cmd":"days 36"}
+{"op":"click","target":"tab:factions"}
+{"op":"click","target":"factions:site:sys_25"}
+{"op":"click","target":"dash:viewBtn"}
+{"op":"wait_until","path":"state","eq":"site","max_ticks":120}
+{"op":"wait","ticks":10}
+{"op":"debug","cmd":"messages off"}
+{"op":"move","at":[110,600]}
+{"op":"wait","ticks":5}
+{"op":"record","on":true}
+{"op":"wait","ticks":360}
+{"op":"screenshot","name":"hive"}
+{"op":"record","every":6}
+{"op":"wait","ticks":1800}
+{"op":"screenshot","name":"hive_later"}

@@ -1,0 +1,34 @@
+{"name":"trailer_04_landing","seed":777,"config":{"musicVolume":0,"rivalsByCount":true}}
+# Trailer shot 4: two colonists beam down to an alien world and step out
+# of the lander.
+{"op":"record","on":false}
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"Landing Party"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"777"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":240}
+{"op":"debug","cmd":"wake 6"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"row:locList:start"}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"wait","ticks":5}
+{"op":"wait_until","path":"transit","eq":null,"max_ticks":2000}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":5}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":5}
+{"op":"click","target":"dash:returnSiteBtn"}
+{"op":"wait_until","path":"state","eq":"site","max_ticks":60}
+{"op":"debug","cmd":"messages off"}
+{"op":"move","at":[110,600]}
+{"op":"wait","ticks":5}
+{"op":"record","on":true}
+{"op":"wait","ticks":300}
+{"op":"screenshot","name":"landed"}

@@ -1,0 +1,4 @@
+{"name":"trailer_01_title","seed":777,"config":{"musicVolume":0}}
+# Trailer shot 1: the title screen, held about four seconds.
+{"op":"wait","ticks":240}
+{"op":"screenshot","name":"title"}

@@ -1185,6 +1185,15 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 		wpc.SetPosition(best.GetX(), best.GetY(), best.GetZ())
 		s.camera.CenterOn(best.GetX(), best.GetY(), best.GetZ())
 		return fmt.Sprintf("%d,%d,%d", best.GetX(), best.GetY(), best.GetZ()), nil
+	case "messages":
+		// "messages off" hides the site's message log, "messages on" shows
+		// it again (trailer footage: vmtest/trailer/).
+		s, ok := cur.(*MainState)
+		if !ok || (rest != "on" && rest != "off") {
+			return "", fmt.Errorf("usage: messages on|off (on a site)")
+		}
+		s.guiManager.SetMessagesVisible(rest == "on")
+		return rest, nil
 	case "wake":
 		// "wake <n>" wakes the first n occupied pods aboard, in order; "wake
 		// <name>" the one with that sleeper (colonist lives: a human run

@@ -1,0 +1,27 @@
+{"name":"trailer_06_colony","seed":777,"config":{"musicVolume":0,"observerMode":true,"rivalsByCount":true}}
+# Trailer shot 6: the colony on day 36, run by the settlement director,
+# watched in observer mode and sped up. The expedition lifts off for sys_2
+# about day 40, leaving the site empty, so the shot ends before that.
+{"op":"record","on":false}
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"Landing Party"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"777"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":120}
+{"op":"wait_until","path":"expedition.site","eq":"sys_55","max_ticks":3000}
+{"op":"click","target":"row:locList:start"}
+{"op":"click","target":"dash:viewBtn"}
+{"op":"wait_until","path":"state","eq":"site","max_ticks":120}
+{"op":"wait","ticks":24000}
+{"op":"debug","cmd":"messages off"}
+{"op":"move","at":[110,600]}
+{"op":"wait","ticks":5}
+{"op":"record","on":true}
+{"op":"wait","ticks":300}
+{"op":"screenshot","name":"colony"}
+{"op":"record","every":6}
+{"op":"wait","ticks":1800}
+{"op":"screenshot","name":"colony_later"}

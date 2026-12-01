@@ -225,6 +225,7 @@ starting fuel (200).
 | `focus <spec>` | Centres the camera on the first living entity on the level matching spec (a blueprint, `kin:<unit type>`, `datapad`, `storage`, `structure`: a static entity with health or storage, `sleeper`: an occupied stasis pod, `empty_pod`, `person`: a human with a life, `grave`, or `name:<name>`) and returns its blueprint and tile; click target `focused` to open the inspector on it |
 | `kill <spec>` | Kills the first living entity on the level on screen that `focus` would find (a death with no fight: the grave and Legends line of colonist lives); the level must be unpaused for the clean-up to run |
 | `hour <h>` | Moves the campaign clock to hour h (0 to 23) of the day, the next day if h has passed: a person's day (colonist lives) without waiting |
+| `messages on\|off` | Shows or hides the site's message log (the trailer shots hide it) |
 | `wake <n\|name>` | Wakes the first n sleepers aboard in pod order, or the one by name (colonist lives: a human run starts with nobody awake; the human-run scripts wake six) |
 | `stasis [now] <name\|all>` | Sends a person aboard (or everyone, as All to pods) walking to a free stasis pod; with `now`, puts them in at once (FTL plan, stage 1) |
 | `journeys played\|instant` | The guest starts with `instant`: the Star Map's Travel is the old instant jump, so the scripts written before journeys keep their timing. `played` turns on the travel modal, transit and fast forward (FTL plan, stage 2) |
@@ -345,6 +346,28 @@ Seeds for the lore scripts come from `make history-dump HFIND=<terms>`
 (comma-separated, all required: tier, map, location ID, event type, `stamped:<type>` for an event that keeps its structure, `<var>=<value>` for an event var such as `purpose=warship`), which
 lists New Expedition seeds with a matching site on the opening Star Map and
 the jump's fuel; pick one with low fuel so its row is on screen.
+
+## Recording a trailer
+
+`make trailer` records the shots in `vmtest/trailer/` (one script per shot,
+named in the order they play) with mlge's `-record` flag: every frame at 60
+fps, into `vmtest/out/<shot>/trailer/rec/`. With ffmpeg installed
+(`brew install ffmpeg`) it encodes each shot to `vmtest/out/trailer/<shot>.mp4`
+and joins them into `vmtest/out/trailer/trailer.mp4`; titles, cuts and music
+are an editor's job. `make trailer SHOTS=vmtest/trailer/05_hive.jsonl`
+re-records one shot. The scripts are not in `vmtest-all` and assert nothing:
+they are footage, not tests.
+
+A shot script starts with `{"op":"record","on":false}`, does its setup off
+camera (title, New Expedition, debug commands, long waits), parks the cursor
+over the empty left panel (`{"op":"move","at":[110,600]}`) so no tile
+tooltip shows, then `{"op":"record","on":true}` and waits. `{"op":"record",
+"every":6}` speeds a stretch up sixfold. Fixed seeds mean the same build
+records the same footage, so a shot can be tuned run by run.
+
+The recording plays at game time, so anything drawn from the wall clock
+(tile animation) moves at the host's pace, not the game's. A recorded tick
+costs about 30-60 ms, so a minute of footage takes a minute or two.
 
 ## Release builds
 

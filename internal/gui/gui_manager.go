@@ -99,6 +99,10 @@ func (gm *GUIManager) ModalElement(modal, id string) minui.Element {
 	return gm.hud.ModalElement(modal, id)
 }
 
+// SetMessagesVisible shows or hides the message log (vmtest's "messages"
+// debug command, for clean trailer footage).
+func (gm *GUIManager) SetMessagesVisible(v bool) { gm.hud.messagesTextArea.SetVisible(v) }
+
 func (gm *GUIManager) SetHoveredEntity(entity *ecs.Entity) { gm.hud.SetHoveredEntity(entity) }
 func (gm *GUIManager) SetHoveredTile(info HoveredTileInfo) { gm.hud.SetHoveredTile(info) }
 func (gm *GUIManager) ClearHover()                         { gm.hud.ClearHover() }

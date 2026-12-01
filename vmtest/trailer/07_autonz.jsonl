@@ -1,0 +1,43 @@
+{"name":"trailer_07_autonz","seed":65,"config":{"musicVolume":0,"rivalsByCount":true}}
+# Trailer shot 7: an autonz hub 120 days grown, its machines at work
+# (as factions_autonz_hub, the autonz set neutral).
+{"op":"record","on":false}
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"Lattice"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"65"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:factions_plus"}
+{"op":"click","target":"title:factions_plus"}
+{"op":"click","target":"title:factions_plus"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"debug","cmd":"wake 6"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"debug","cmd":"days 120"}
+{"op":"debug","cmd":"see sys_46"}
+{"op":"click","target":"row:locList:sys_46"}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"wait","ticks":5}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":5}
+{"op":"debug","cmd":"stance autonz neutral"}
+{"op":"click","target":"dash:returnSiteBtn"}
+{"op":"wait_until","path":"state","eq":"site","max_ticks":60}
+{"op":"debug","cmd":"stance autonz neutral"}
+{"op":"debug","cmd":"rival walk"}
+{"op":"wait","ticks":20}
+{"op":"debug","cmd":"autonz 0 -2"}
+{"op":"debug","cmd":"messages off"}
+{"op":"move","at":[110,600]}
+{"op":"wait","ticks":10}
+{"op":"record","on":true}
+{"op":"wait","ticks":300}
+{"op":"screenshot","name":"hub"}
+{"op":"record","every":6}
+{"op":"wait","ticks":1500}
+{"op":"screenshot","name":"hub_later"}

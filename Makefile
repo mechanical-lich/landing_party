@@ -172,7 +172,7 @@ LABEL ?=
 VMTEST := go tool vmtest
 VMTEST_FLAGS := $(if $(LABEL),-label $(LABEL))
 
-.PHONY: vmtest vmtest-all vmtest-diff vmtest-targets vmtest-check
+.PHONY: vmtest vmtest-all vmtest-diff vmtest-targets vmtest-check trailer
 vmtest:
 	$(VMTEST) run $(VMTEST_FLAGS) $(SCRIPT)
 
@@ -186,6 +186,14 @@ vmtest-all:
 
 vmtest-diff:
 	$(VMTEST) diff $(SCRIPT) $(A) $(B)
+
+# The trailer shots in vmtest/trailer/, recorded frame by frame and, with
+# ffmpeg, encoded and joined into vmtest/out/trailer/trailer.mp4
+# (scripts/trailer.sh). make trailer SHOTS="vmtest/trailer/05_hive.jsonl"
+# re-records one.
+SHOTS ?=
+trailer:
+	@sh scripts/trailer.sh $(VMJOBS) $(SHOTS)
 
 # Proves release builds carry no guest code (see vmtest.json's check_symbols).
 # Both binaries are left in vmtest/out/.bin (gitignored).
