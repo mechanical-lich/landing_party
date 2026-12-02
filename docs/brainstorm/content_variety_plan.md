@@ -1103,6 +1103,162 @@ Still not drawn: multi-cell canopy blocks and spire ranges (a multi-cell
 scatter, about 80 lines, would be needed to place them), and planet
 portraits for the Star Map (open question 9).
 
+## More variety, drawn ahead (2026-12-01)
+
+Drawn at the owner's request to get ahead on assets. **Art only: no sheet
+here is in `data/assets.json` and nothing is in a biome, tile definition
+or blueprint.** Seen on the sheets and in mock scenes, not in the game.
+Generators (local, not in the repo): `scripts/art/biomes2.py` and
+`scripts/art/hulls.py`.
+
+### Twelve surface biomes
+
+`assets/tilesets/tiles_biomes.png` (512x64). Each biome has a ground in
+two variants: biome i at x = (i % 8) * 64, y = (i // 8) * 32, the second
+variant 32 to the right. A solid terrain where listed is a 47-piece set
+in `assets/tilesets/autotile_source/<name>.png` (352x160, the layout of
+`rock.png`, wired like `rock` with `autoTile` 3). Props are 32x32 on
+`assets/structures/biome_props.png` (256x96), two per biome: biome i's
+at x = (i % 4) * 64 and x + 32, y = (i // 4) * 32.
+
+| i | Biome | Ground | Solid terrain | Props |
+|---|---|---|---|---|
+| 0 | salt_flat | white, cracked | `salt_rock` | salt pillar, salt crust |
+| 1 | obsidian_waste | black glass | `obsidian` | shard, boulder |
+| 2 | fungal_marsh | teal muck, spores | `fungal_mound` | cap tree, spore stalks |
+| 3 | coral_shelf | pale sand, shells | `coral_rock` | fan coral, brain coral |
+| 4 | crimson_jungle | dark red leaf litter | | crimson tree, crimson fern |
+| 5 | tar_pits | cracked brown | | tar bubble, bones in tar |
+| 6 | methane_ice | pale blue ice | `methane_ice` | ice spire, frost vent |
+| 7 | rust_dunes | orange rippled sand | `rust_rock` | arch, hoodoo |
+| 8 | glass_desert | green fused glass | `glass_rock` | glass spike, fulgurite |
+| 9 | bone_field | tan, strewn bones | | ribcage, giant skull |
+| 10 | swamp | dark green, tufted | | mangrove, reeds |
+| 11 | lichen_tundra | grey-green, lichen rings | | lichen rock, dwarf shrub |
+
+Liquids, two variants each, on row y = 32 of `tiles_biomes.png`: tar
+(256), swamp water (320), spore pool (384), brine (448).
+
+### Eight underground biomes
+
+`assets/tilesets/tiles_caves.png` (512x64): a cave floor in two variants,
+cave i at x = i * 64 (and + 32), y = 0. Each cave's rock is a 47-piece
+set, `assets/tilesets/autotile_source/cave_<name>.png`. Props are on
+`assets/structures/cave_props.png` (256x64), cave i's at
+x = (i % 4) * 64 and x + 32, y = (i // 4) * 32.
+
+| i | Cave | Rock and floor | Props |
+|---|---|---|---|
+| 0 | crystal | violet, shards | crystal cluster, geode |
+| 1 | mushroom | dark blue-green, glowing spores | glow cap, shelf fungus |
+| 2 | magma | black basalt, lit cracks, a glowing lip | lava vent, basalt columns |
+| 3 | ice | blue ice | icicles, frozen pillar |
+| 4 | flooded | wet dark teal | wet stalagmite, pale weed |
+| 5 | fossil | tan, fossil rings and bones | fossil slab, bone pile |
+| 6 | slime | olive, a bright green face | slime pod, ooze drip |
+| 7 | root | dark earth, roots | hanging roots, grub nest |
+
+Liquids on row y = 32 of `tiles_caves.png`, two variants each: cave
+water (0), glow pool (64), magma (128), ooze (192).
+
+A biome's `underground` and `cavern` lines name a tile today (`rock`,
+`air`), so a cave biome is a new solid tile and a new floor tile.
+
+### Ship hulls, clean and corrupted
+
+Every style is a 16-piece wall set (`autoTile` 2, like `hull_wall`) and
+three floor variants.
+
+- Walls: `assets/tilesets/tiles_ships.png` (512x896), piece m at
+  x = m * 32, row y = (style * 4 + state) * 32.
+- Floors: `assets/tilesets/tiles_ship_floors.png` (384x224), at
+  x = state * 96 + v * 32, y = style * 32.
+- States: 0 clean, 1 corruption creeping, 2 spreading, 3 consuming.
+
+| Style | Look | Floor |
+|---|---|---|
+| 0 standard | the game's own hull, copied from `tiles_hull.png` | its floor |
+| 1 liner | cream panels, wood trim | red carpet |
+| 2 warship | olive armour slabs, hazard band | grating |
+| 3 freighter | rust-orange corrugated steel, stencils | tread plate |
+| 4 science | white and teal, seamless | glossy tile |
+| 5 builder | pale stone-metal, gold rim, blue light (the Keeper's makers) | gold inlay |
+| 6 scrap | mismatched welded plate | patched plate |
+
+### Station shells, decayed and corrupted
+
+- Walls: `assets/tilesets/tiles_stations.png` (512x896), row
+  y = (style * 7 + state) * 32.
+- Floors: `assets/tilesets/tiles_station_floors.png` (672x128), at
+  x = state * 96 + v * 32, y = style * 32.
+- States: 0 clean; 1 stained, 2 failing, 3 derelict (decay); 4 creeping,
+  5 spreading, 6 consuming (corruption).
+- Styles: 0 industrial (grey-blue grating), 1 research (white, cyan
+  line), 2 bastion (dark armour, red band), 3 habitat (warm panels,
+  green trim, teal carpet).
+
+Decay is rust, grime streaks, dead lights, missing panels with wiring
+showing, and cracks. Corruption is violet growth with veins, pustules
+and, at the last level, the odd eye. Both are generated from the clean
+tile, so any future style can be put through the same states.
+
+### Corruption growths
+
+`assets/structures/corruption_props.png` (256x32), 32x32, x = 0 to 224:
+pustules, tendril, eye stalk, flesh mound, maw, spore sac, vein node,
+taken console.
+
+### Doors for every hull and station style
+
+32x32, the style's colours, closed and open, put through the same states
+as its walls. Wire like any door (`Door.OpenedSpriteX/Y`).
+
+- `assets/structures/ship_doors.png` (256x224): row y = ship style * 32;
+  state t at x = t * 64 (closed) and x + 32 (open); states as the ship
+  walls (0 clean, 1 to 3 corruption).
+- `assets/structures/station_doors.png` (448x128): row y = station
+  style * 32; x = t * 64 and + 32; states as the station walls (0 clean,
+  1 to 3 decay, 4 to 6 corruption).
+
+### Variants of existing sheets
+
+Each has its source's size and layout, so a variant keeps its SpriteX and
+SpriteY and only swaps texture. Generator: `scripts/art/variants.py`.
+
+| Source | Variants | Use |
+|---|---|---|
+| `tiles_ruins.png` | `tiles_ruins_overgrown.png`, `_scorched.png`, `_frosted.png` | the same ruin on a jungle, burnt or frozen world |
+| `tiles_native.png` | `tiles_native_overgrown.png`, `_scorched.png`, `_frosted.png` | an abandoned, razed or snowbound settlement |
+| `flora.png` | `flora_dead.png`, `flora_frost.png`, `flora_scorched.png`, `flora_alien.png` | dead, winter, burnt, and off-world colours (magenta leaves, blue wood) |
+| `colony_structures.png` | `colony_structures_derelict.png`, `colony_structures_corrupt.png` | fixtures aboard a derelict or a taken ship |
+| `ruin_props.png` | `ruin_props_overgrown.png` | |
+| `wildlife_32x48.png` | `wildlife_corrupt_32x48.png` | animals the growth has got into |
+
+All tile variants are under `assets/tilesets/`, structures under
+`assets/structures/`, the wildlife under `assets/entities/`.
+
+### Wildlife for the new biomes
+
+`assets/entities/wildlife2_32x48.png` (512x144): 32x48 cells, each animal
+with its second frame beside it; animal i at x = (i % 8) * 64,
+y = (i // 8) * 48. Wire like `yetis.json`. Generator:
+`scripts/art/wildlife2.py`.
+
+| i | Animal | Biome | i | Animal | Cave |
+|---|---|---|---|---|---|
+| 0 | salt_skitter | salt flat | 12 | crystal_mite | crystal |
+| 1 | obsidian_stalker | obsidian waste | 13 | glow_moth | mushroom |
+| 2 | spore_drifter | fungal marsh | 14 | magma_newt | magma |
+| 3 | reef_crawler | coral shelf | 15 | frost_bat | ice |
+| 4 | crimson_prowler | crimson jungle | 16 | blind_eel | flooded |
+| 5 | tar_lurker | tar pits | 17 | fossil_crab | fossil |
+| 6 | ice_strider | methane ice | 18 | slime_blob | slime |
+| 7 | dune_ray | rust dunes | 19 | root_grub | root |
+| 8 | glass_beetle | glass desert | | | |
+| 9 | bone_picker | bone field | | | |
+| 10 | swamp_croaker | swamp | | | |
+| 11 | tundra_grazer | lichen tundra | | | |
+
 ## Open questions
 
 Each with a recommended default.
