@@ -31,6 +31,8 @@ github.com/mechanical-lich/ml-rogue-lib v1.16.0 h1:THBEw48kbWFk1StRJ2JvISKw81hrQ
 github.com/mechanical-lich/ml-rogue-lib v1.16.0/go.mod h1:61D9MwCRiSt46x83UrmNZzltrUncni1mB8W2lN06mGc=
 github.com/mechanical-lich/mlge v1.16.2 h1:Hz/iQ+C5CYMGTvBJrs6xdmzUFxRkSJ//JsWKOUgRTL0=
 github.com/mechanical-lich/mlge v1.16.2/go.mod h1:h2RSSUTL+psjZ6N7SNYsMLlOn4rvlQIuyBMa0D5+OWk=
+github.com/mechanical-lich/mlge v1.16.3 h1:Q7ddUWWSJrwjUm7Pv3uQkcOveg1+j/1BiqiwDmCEdBE=
+github.com/mechanical-lich/mlge v1.16.3/go.mod h1:h2RSSUTL+psjZ6N7SNYsMLlOn4rvlQIuyBMa0D5+OWk=
 github.com/pierrec/lz4/v4 v4.1.29 h1:CDQY6qZOLI4DW0Nx6R1vRrifrCeQHnNXkMb0hZWXFjg=
 github.com/pierrec/lz4/v4 v4.1.29/go.mod h1:EoQMVJgeeEOMsCqCzqFm2O0cJvljX2nGZjcRIPL34O4=
 github.com/srwiley/rasterx v0.0.0-20220730225603-2ab79fcdd4ef h1:Ch6Q+AZUxDBCVqdkI8FSpFyZDtCVBc2VmejdNrm5rRQ=

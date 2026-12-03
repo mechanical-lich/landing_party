@@ -20,7 +20,7 @@ require (
 	github.com/hajimehoshi/ebiten/v2 v2.10.5
 	github.com/mechanical-lich/mechanical-basic v1.2.0
 	github.com/mechanical-lich/ml-rogue-lib v1.16.0
-	github.com/mechanical-lich/mlge v1.16.2
+	github.com/mechanical-lich/mlge v1.16.3
 	github.com/stretchr/testify v1.12.1
 	golang.org/x/image v0.47.0
 )
