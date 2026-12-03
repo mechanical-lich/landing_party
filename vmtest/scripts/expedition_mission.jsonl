@@ -1,0 +1,58 @@
+{"name":"expedition_mission","seed":606,"config":{"rivalsByCount":true}}
+# The mission's place (expedition_setup_plan.md, stage 3; docs/developer/
+# expedition.md): a story, never an objective. Sent to answer a distress
+# signal: the dashboard's line says so and the Star Map shows the old
+# charts. The outcome set to the derelict, the ship goes there: the line
+# changes to what they found, and a few of the derelict's people still
+# sleep in their pods on the site; with one of the crew beamed down, one
+# wakes into the landing party.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"VM Mission"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"606"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:mission_next"}
+{"op":"click","target":"title:mission_next"}
+{"op":"assert","path":"title_fields.setup.1","eq":"Answer a distress signal"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"mission.id","eq":"distress"}
+{"op":"assert","path":"mission.found","eq":false}
+{"op":"assert","path":"mission.line","eq":"Sent to answer a distress signal."}
+{"op":"debug","cmd":"mission derelict"}
+{"op":"assert","path":"mission.outcome","eq":"derelict"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"old_charts"}
+{"op":"debug","cmd":"wake 2"}
+{"op":"debug","cmd":"travel mission"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"campaign.location_id","eq":"mission"}
+{"op":"assert","path":"mission.found","eq":true}
+{"op":"assert","path":"mission.line","contains":"A few of its people still sleep"}
+{"op":"assert","path":"mission.found_pods","gte":2}
+{"op":"screenshot","name":"found"}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":2}
+{"op":"click","target":"dash:returnSiteBtn"}
+{"op":"wait_until","path":"state","eq":"site","max_ticks":60}
+{"op":"key","key":"Space"}
+{"op":"debug","cmd":"reveal map"}
+{"op":"debug","cmd":"focus sleeper"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"derelict"}
+{"op":"click","target":"focused"}
+{"op":"assert","path":"entity_inspector.blueprint","eq":"stasis_pod"}
+{"op":"assert","path":"entity_inspector.wake","eq":true}
+{"op":"screenshot","name":"survivor_pod"}
+{"op":"click","target":"inspect:wake"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"entity_inspector.wake","eq":false}
+{"op":"click","target":"inspect:close"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"survivor_awake"}

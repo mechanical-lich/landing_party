@@ -176,6 +176,8 @@ A human run's ship holds the sleepers' stasis pods (`data/lives.json`
 the pods behind the rubble show. After play: everyone starts asleep (30
 pods, the first six the ship's crew) and the start room has seven bunks
 (`ship.BunkSpots`). The saucer has neither. See [lives.md](lives.md).
+Since stage 2 of the expedition plan the pods, beds and rooms are the
+vessel's hull's ("Hulls", below); the numbers here are the colony's.
 
 Since the FTL plan's stage 1 the pods are reusable and buildable, and the
 doorway from the start room up to the room above it starts open, with the
@@ -255,6 +257,9 @@ stream: the galaxy, the crew and the simulation draw nothing different):
   power)").
 - A dark pod cannot be woken (`wakeReason`) or slept in (`SendToPod`,
   `PutInPod`, the free-pod search); its inspector says so.
+  The one exception, so a run cannot lock: `emergencyRelease` opens a dark
+  pod by hand once no lit pod holds anyone and nobody of the player's is
+  awake anywhere (aboard, on a loaded level, or counted on a parked one).
 - `workerai.Unpowered` (`unpoweredWork`): aboard, craft at a station in
   `powered_stations` and, with `research_powered`, research wait; checked in
   `pickAffordableTask` for everyone, robots too.
@@ -295,3 +300,97 @@ message and the Legends line `drive_restored`.
 (`opening_test.go`, the tutorial walkthroughs). The vmtest guest also starts
 sound: `debug opening damaged` before New Expedition turns it on; scripts
 `expedition_opening` and `tutorial` play it. See vmtest.md.
+
+## Hulls (expedition plan, stage 2)
+
+[expedition_setup_plan.md](../brainstorm/expedition_setup_plan.md) stage 2.
+Each vessel (`data/expeditions.json` `hull`) has its own starting hull, an
+ASCII map in `data/hulls.json`, every shape and room DRAFT. Code:
+`internal/ship/hull.go` (`ship.HullsPath`, on the game package's `TestMain`
+absolute-path list; the ship tests set it themselves).
+
+**The map.** One glyph a tile, centred on the bottom deck
+(`Hull.OX`/`OY` = `(100 - w) / 2`, `(100 - h) / 2`):
+
+| Glyph | Tile |
+|---|---|
+| ` ` | space |
+| `#` | wall |
+| `+` | a doorway shut by rubble |
+| `/` | a doorway open from the start |
+| `.` | floor |
+| `p` | a stasis pod spot |
+| `b`, `B` | a bed's lower tile (where it is placed) and its head above |
+| `H` | the hold (teleporter) |
+| `D`, `A` | the FTL drive, the auxiliary generator |
+| `T` | the transit shield |
+| `V` | the algae vat |
+| others | a fixture, by the file's `fixtures` (glyph to blueprint) |
+
+`ship.ParseHull` refuses a map that breaks its rules: a room (4-connected
+floor between walls) that is not a rectangle or touches space; a doorway not
+in a wall between two different rooms; not exactly one of `H`, `D`, `A`,
+`T`, `V`; the hold and drive in one room; a bed without its head; an
+unknown glyph; no pod room with an open doorway to the start room. Rooms are
+indexed in reading order of their top-left tile (`Room.Index`); a
+`Doorway` names the two it joins (`A` left or above, `B` right or below).
+
+- **Start room:** the room holding `H`. `Hull.Center` is its middle (crew
+  spawn, the camera, the ship settlement's centre, where the woken step
+  out).
+- **Engine room:** the room holding `D`.
+- **Pod rooms:** rooms with `p`. The crew's own is the pod room with an open
+  doorway to the start room (the lowest index if several); it fills first,
+  then the others in reading order, each room's pods in reading order
+  (`PodSpots`). The opening darkens only the others.
+
+**Built.** `Hull.Build(owner)`: `hull_floor` under every tile, `hull_wall`
+on `#` and `+`, then one in `wallDamageOneIn` (4) inner walls (not touching
+space on any of eight sides, open doorways never) become rubble walls (a
+wall run up and down is vertical, facing its open side; any other
+horizontal), rubble in every `+`, the hold and the fixtures (storage owned
+by the ship). The draws from `math/rand` and their order are the old
+colony grid's (doorways: vertical walls' in reading order, then horizontal
+walls' column by column), so the colony hull builds tile for tile and
+variant for variant as before, and leaves the source where it did (checked
+when it was written). The game places the rest from the hull: beds, pods,
+shield, drive and generator, vat (`seedShipLives`).
+
+**Which hull.** `hullOf(c)` / `WorldManager.hull()`: the run's vessel's
+(`setupVessel`, the colony when there is no setup: another race's colony
+grid, a campaign built by hand). `buildShipLevelFor`, `seedShipLives`,
+`applyOpening`, the camera, the ship settlement, `wakePod`, `SeedShipCrew`,
+the strange person and a colonist beamed up all ask it. The package
+functions (`ship.HullCenter`, `ship.PodSpots`, `ship.BuildShipLevel` and the
+rest) are the colony hull's, for the other races and older tests.
+
+**Stowage.** `seedStowed` fills a vessel's `stowed`: for each fixture
+blueprint named, each thing is shared across that hull's fixtures in level
+order (a stackable split evenly, the remainder to the first; anything else
+one at a time round them). The armoury rack and cargo stack
+(`data/blueprints/structures/expedition.json`, the owner's sprites at
+(192, 288) and (224, 288)) are unrestricted storage (6 and 8 slots), so the
+haulers use them like lockers and the stowage counts in the ship's stock.
+
+| Hull | Size | Pods | Beds | Fixtures |
+|---|---|---|---|---|
+| colony | 22 x 15 | 32 | 7 | none |
+| science | 25 x 24 (a cross) | 20 | 5 | a research lab |
+| military | 25 x 21 (wings, an armoury) | 24 | 8 | 4 armoury racks |
+| exploration | 31 x 7 (a dart) | 14 | 4 | none |
+| transport | 30 x 19 (a tower on a bay) | 12 | 4 | 8 cargo stacks |
+
+**Tests.** `internal/ship`: every hull in the file parses, the file's
+colony is the built-in map, the parser refuses each broken rule, and the
+colony tests written for the grid. `internal/game/hulls_test.go`, per
+vessel: every feature is there (pods for a large crew, two or more pod
+rooms, beds in the start room, the hold, the drive and generator in the
+engine room, the shield, the vat, the fixtures, the stowage); walking four
+ways (the path search's moves) from the centre without digging reaches the
+start, crew, engine, shield and vat rooms and every needed structure;
+dug out, every room, structure and pod spot, with no floor shut in; a dark
+room's corners are bare and opening them cuts nothing off; there is room
+for at least four more pods outside the start room. `TestHullsOpening`
+runs the opening on every vessel at every crew size. vmtest: `debug hull`
+frames the whole hull (16px tiles); state `setup.hull`; script
+`expedition_hulls`.

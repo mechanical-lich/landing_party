@@ -2,6 +2,7 @@ package ship
 
 import (
 	"os"
+	"slices"
 	"testing"
 
 	"github.com/mechanical-lich/landing_party/internal/components"
@@ -12,6 +13,7 @@ import (
 )
 
 func TestMain(m *testing.M) {
+	HullsPath = "../../data/hulls.json"
 	if err := world.LoadTileDefinitionsDir("../../data/tiledefinitions"); err != nil {
 		panic("load tile definitions: " + err.Error())
 	}
@@ -383,6 +385,85 @@ func TestEngineRoom(t *testing.T) {
 		}
 		if p[0] == er.X && p[1] == er.Y+3 {
 			t.Fatalf("spot %v blocks the doorway", p)
+		}
+	}
+}
+
+// The colony hull is the old 3x2 grid of 6x6 rooms (hulls.go's colonyMap);
+// these helpers name its places for the tests above, written for the grid.
+const (
+	roomsX = 3
+	roomsY = 2
+	roomW  = 6
+	roomH  = 6
+)
+
+func gridOrigin() (int, int) { return Colony().OX, Colony().OY }
+func gridW() int             { return Colony().W() }
+func gridH() int             { return Colony().H() }
+func startRoom() (int, int)  { return 1, 1 }
+
+func roomInterior(rx, ry int) (int, int) {
+	gx, gy := gridOrigin()
+	return gx + 1 + rx*(roomW+1), gy + 1 + ry*(roomH+1)
+}
+
+func isOpenDoor(lx, ly int) bool {
+	gx, gy := gridOrigin()
+	return Colony().Glyph(gx+lx, gy+ly) == glyphOpen
+}
+
+// The built-in colony map is the file's colony, and every hull in the file
+// parses.
+func TestHullsFile(t *testing.T) {
+	hulls, err := LoadHullsFile("../../data/hulls.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	c := hulls[ColonyID]
+	if c == nil {
+		t.Fatal("no colony hull in the file")
+	}
+	for y, row := range colonyMap {
+		if string(c.grid[y]) != row {
+			t.Fatalf("the file's colony row %d is %q, built in %q", y, c.grid[y], row)
+		}
+	}
+	for _, id := range []string{"science", "military", "exploration", "transport"} {
+		if hulls[id] == nil {
+			t.Errorf("no %s hull", id)
+		}
+	}
+}
+
+// ParseHull refuses a map that breaks its rules.
+func TestParseHullRefuses(t *testing.T) {
+	good := []string{
+		"##########",
+		"#p.#..#D.#",
+		"#p./H./A.#",
+		"#.T#V.#..#",
+		"##########",
+	}
+	if _, err := ParseHull(HullDef{ID: "x", Map: good}, nil); err != nil {
+		t.Fatalf("good map: %v", err)
+	}
+	with := func(y int, row string) []string {
+		m := slices.Clone(good)
+		m[y] = row
+		return m
+	}
+	for name, m := range map[string][]string{
+		"no crew door":    with(2, "#p.+H./A.#"),
+		"open to space":   with(0, "# ########"),
+		"not a rectangle": with(3, "#.T#V##..#"),
+		"two holds":       with(1, "#pH#..#D.#"),
+		"unknown glyph":   with(1, "#pQ#..#D.#"),
+		"headless bunk":   with(1, "#pb#..#D.#"),
+		"drive with hold": with(2, "#p./HD/A.#"),
+	} {
+		if _, err := ParseHull(HullDef{ID: "x", Map: m}, nil); err == nil {
+			t.Errorf("%s: parsed", name)
 		}
 	}
 }

@@ -3,6 +3,7 @@ package campaign
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/mechanical-lich/landing_party/internal/expedition"
 	"math"
 	"math/rand"
 	"os"
@@ -922,6 +923,10 @@ type GenOptions struct {
 	// rolls it, as the game always does).
 	Size  string
 	Shape string
+	// Expedition is a human run's three rows (expedition_setup_plan.md
+	// stage 1; Random as ""). Generation never reads it: the galaxy for a
+	// seed does not change with them. The game resolves it.
+	Expedition expedition.Picks
 }
 
 // FactionCountRange is the stepper's default and maximum, from
@@ -937,7 +942,7 @@ func FactionCountRange() (def, max int) {
 // the player's (the safe start, firstJump). seeding also refuses first-jump
 // sites already visited (there are none at generation; the rule is explicit).
 func (c *Campaign) FactionSiteOK(loc *Location, seeding bool) bool {
-	if loc == nil || !loc.HasSite() || loc.Tutorial || loc.Kind == AdriftKind || loc.Kind == EncounterKind {
+	if loc == nil || !loc.HasSite() || loc.Tutorial || loc.Mission || loc.Kind == AdriftKind || loc.Kind == EncounterKind {
 		return false
 	}
 	if c.firstJump(loc) && (seeding || !loc.Visited) {

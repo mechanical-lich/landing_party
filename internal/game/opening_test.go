@@ -6,6 +6,7 @@ import (
 
 	"github.com/mechanical-lich/landing_party/internal/campaign"
 	"github.com/mechanical-lich/landing_party/internal/components"
+	"github.com/mechanical-lich/landing_party/internal/expedition"
 	"github.com/mechanical-lich/landing_party/internal/lives"
 	"github.com/mechanical-lich/landing_party/internal/ship"
 	"github.com/mechanical-lich/landing_party/internal/task_requests"
@@ -359,5 +360,53 @@ func TestOpeningFirstTripFood(t *testing.T) {
 				t.Errorf("seed %d: the asleep trip ate rations", seed)
 			}
 		}
+	}
+}
+
+// No soft lock: once every lit pod is empty and nobody of the player's is
+// awake anywhere, a dark pod opens by its manual release; before that it
+// stays shut.
+func TestOpeningEmergencyRelease(t *testing.T) {
+	openingOn(t)
+	_, wm := newSetupRun(t, 75, expedition.Picks{Vessel: "transport", Crew: "small"})
+	var dark *ecs.Entity
+	for _, p := range wm.shipPods() {
+		if sp := components.StasisPodOf(p); sp.Sleeper != nil && sp.Unpowered && dark == nil {
+			dark = p
+		}
+	}
+	if dark == nil {
+		t.Fatal("no dark pod with a sleeper")
+	}
+	if wm.wakeReason(dark) != noPowerPod {
+		t.Fatalf("a dark pod opens at the start: %q", wm.wakeReason(dark))
+	}
+	var awake []*ecs.Entity
+	for _, p := range wm.shipPods() {
+		if sp := components.StasisPodOf(p); sp.Sleeper != nil && !sp.Unpowered {
+			e, err := wm.WakeSleeper(p)
+			if err != nil {
+				t.Fatal(err)
+			}
+			awake = append(awake, e)
+		}
+	}
+	if len(awake) == 0 {
+		t.Fatal("nobody in a lit pod")
+	}
+	if wm.wakeReason(dark) != noPowerPod {
+		t.Fatal("a dark pod opens while someone is awake")
+	}
+	for _, e := range awake {
+		wm.shipLevel.level.RemoveEntity(e) // all of them lost
+	}
+	if r := wm.wakeReason(dark); r != "" {
+		t.Fatalf("soft lock: the dark pod still refuses (%q)", r)
+	}
+	if _, err := wm.WakeSleeper(dark); err != nil {
+		t.Fatal(err)
+	}
+	if !wm.Campaign.DriveDown() {
+		t.Fatal("the drive came back")
 	}
 }

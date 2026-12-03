@@ -15,7 +15,25 @@ import (
 // weighted roll among the origins when origin is ""), traits and past. The
 // same rng state gives the same person.
 func Roll(rng *rand.Rand, origin string) components.Person {
+	return RollWith(rng, RollOptions{Origin: origin})
+}
+
+// RollOptions is what shapes a roll beyond the seed: the origin ("" rolls
+// it by weight), the crew's leaning (nil: none), the line templates that
+// replace the origin's own for the first line of the past (the mission's;
+// nil: the origin's), and extra fill pools for the templates ({vessel}).
+type RollOptions struct {
+	Origin string
+	Lean   *Lean
+	Past   []string
+	Fills  map[string][]string
+}
+
+// RollWith is Roll shaped by o (expedition_setup_plan.md, stage 1). With no
+// lean, past or fills it draws exactly as Roll always has.
+func RollWith(rng *rand.Rand, o RollOptions) components.Person {
 	d := Get()
+	origin := o.Origin
 	p := components.Person{Name: lore.RandomNameSeeded(rng, "colonist")}
 	look := components.EquipmentAppearanceComponent{Layers: true,
 		Build: components.Random, Body: components.Random, Hair: components.Random}
@@ -30,8 +48,9 @@ func Roll(rng *rand.Rand, origin string) components.Person {
 	if d.Age.Max >= d.Age.Min && d.Age.Min > 0 {
 		p.Life.Age = d.Age.Min + rng.Intn(d.Age.Max-d.Age.Min+1)
 	}
-	p.Life.Traits = d.rollTraits(rng)
-	p.Life.Past = d.rollPast(rng, origin)
+	p.Life.Traits = d.rollTraits(rng, o.Lean)
+	p.StatBonus = d.rollStatBonus(rng, o.Lean)
+	p.Life.Past = d.rollPast(rng, origin, o.Past, o.Fills)
 	p.Life.Chrono = RollChrono(p.Name, p.Life.Age) // no draw: the rng stays as stage 0 left it
 	RecomputeMood(&p.Life, 0)
 	return p
@@ -58,7 +77,7 @@ func (d *Data) rollOrigin(rng *rand.Rand) string {
 // rollTraits picks one work trait, one others trait, then more from either
 // up to a count rolled in traits_per_person, never two that exclude each
 // other.
-func (d *Data) rollTraits(rng *rand.Rand) []string {
+func (d *Data) rollTraits(rng *rand.Rand, lean *Lean) []string {
 	var picked []string
 	clash := func(t Trait) bool {
 		for _, id := range picked {
@@ -90,7 +109,11 @@ func (d *Data) rollTraits(rng *rand.Rand) []string {
 			}
 		}
 		if len(pool) > 0 {
-			picked = append(picked, pool[rng.Intn(len(pool))].ID)
+			weights := make([]int, len(pool))
+			for i, t := range pool {
+				weights[i] = d.traitWeight(lean, t.ID)
+			}
+			picked = append(picked, pool[weightedIndex(rng, weights)].ID)
 		}
 	}
 	if len(d.Traits) == 0 {
@@ -112,18 +135,25 @@ func (d *Data) rollTraits(rng *rand.Rand) []string {
 	return picked
 }
 
-// rollPast is one line from the origin's templates, then one or two from
-// the shared ones (never the same twice), each filled.
-func (d *Data) rollPast(rng *rand.Rand, origin string) []string {
+// rollPast is one line from the origin's templates (or own, when given:
+// the mission's), then one or two from the shared ones (never the same
+// twice), each filled from the pools and extra.
+func (d *Data) rollPast(rng *rand.Rand, origin string, own []string, extra map[string][]string) []string {
 	var lines []string
-	if o := d.Origin(origin); o != nil && len(o.Past) > 0 {
-		lines = append(lines, d.fill(rng, o.Past[rng.Intn(len(o.Past))]))
+	first := own
+	if len(first) == 0 {
+		if o := d.Origin(origin); o != nil {
+			first = o.Past
+		}
+	}
+	if len(first) > 0 {
+		lines = append(lines, d.fill(rng, first[rng.Intn(len(first))], extra))
 	}
 	if len(d.Past) > 0 {
 		order := rng.Perm(len(d.Past))
 		n := 1 + rng.Intn(2)
 		for i := 0; i < n && i < len(order); i++ {
-			lines = append(lines, d.fill(rng, d.Past[order[i]]))
+			lines = append(lines, d.fill(rng, d.Past[order[i]], extra))
 		}
 	}
 	return lines
@@ -131,7 +161,7 @@ func (d *Data) rollPast(rng *rand.Rand, origin string) []string {
 
 // fill replaces each {key} in t, left to right, with a pick from the
 // key's pool; an unknown key stays as written so a typo shows.
-func (d *Data) fill(rng *rand.Rand, t string) string {
+func (d *Data) fill(rng *rand.Rand, t string, extra map[string][]string) string {
 	var b strings.Builder
 	for {
 		i := strings.IndexByte(t, '{')
@@ -146,7 +176,11 @@ func (d *Data) fill(rng *rand.Rand, t string) string {
 		}
 		key := t[i+1 : i+j]
 		b.WriteString(t[:i])
-		if pool := d.Fills[key]; len(pool) > 0 {
+		pool := extra[key]
+		if len(pool) == 0 {
+			pool = d.Fills[key]
+		}
+		if len(pool) > 0 {
 			b.WriteString(pool[rng.Intn(len(pool))])
 		} else {
 			b.WriteString(t[i : i+j+1])
@@ -165,6 +199,13 @@ func Apply(e *ecs.Entity, p components.Person) {
 	if e.HasComponent(components.EquipmentAppearance) && p.Build != "" {
 		ea := e.GetComponent(components.EquipmentAppearance).(*components.EquipmentAppearanceComponent)
 		ea.Build, ea.Body, ea.Hair = p.Build, p.Body, p.Hair
+	}
+	if len(p.StatBonus) > 0 && e.HasComponent(rlcomponents.Stats) {
+		sc := e.GetComponent(rlcomponents.Stats).(*rlcomponents.StatsComponent)
+		sc.Str += p.StatBonus["Str"]
+		sc.Dex += p.StatBonus["Dex"]
+		sc.Int += p.StatBonus["Int"]
+		sc.Con += p.StatBonus["Con"]
 	}
 	life := p.Life
 	life.Traits = append([]string(nil), p.Life.Traits...)

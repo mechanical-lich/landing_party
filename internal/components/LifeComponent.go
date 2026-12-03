@@ -148,6 +148,9 @@ type Person struct {
 	Body  string        `json:"body,omitempty"`
 	Hair  string        `json:"hair,omitempty"`
 	Life  LifeComponent `json:"life"`
+	// StatBonus is the crew's leaning's stat points (expedition_setup_plan.md
+	// stage 1: Str, Dex, Int, Con), added to the stats when they wake.
+	StatBonus map[string]int `json:"stat_bonus,omitempty"`
 }
 
 // StasisPodComponent is a stasis pod aboard the ship: who sleeps in it, nil
@@ -167,6 +170,10 @@ type StasisPodComponent struct {
 	// down (the damaged opening, expedition_setup_plan.md stage 0); it can
 	// be neither opened nor slept in until the power comes back.
 	Unpowered bool `json:"unpowered,omitempty"`
+	// Found: a pod found on a site with someone still asleep in it (the
+	// mission's derelict, expedition_setup_plan.md stage 3), woken where it
+	// stands, into the landing party.
+	Found bool `json:"found,omitempty"`
 }
 
 func (p *StasisPodComponent) GetType() ecs.ComponentType { return StasisPod }

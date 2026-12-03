@@ -1,8 +1,10 @@
 package game
 
 import (
+	"github.com/mechanical-lich/landing_party/internal/expedition"
 	"github.com/mechanical-lich/landing_party/internal/lives"
 	"github.com/mechanical-lich/landing_party/internal/paperdoll"
+	"github.com/mechanical-lich/landing_party/internal/ship"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -37,7 +39,8 @@ func TestMain(m *testing.M) {
 		&campaign.GenerationConfigPath, &campaign.FactionsPath,
 		&campaign.LocationTemplatePath, &campaign.QuestTemplatePath,
 		&generation.LoreBudgetPath, &LootPath, &lives.Path, &lore.NamesPath,
-		&paperdoll.ManifestPath, &tutorial.DefinitionPath,
+		&paperdoll.ManifestPath, &tutorial.DefinitionPath, &expedition.Path,
+		&ship.HullsPath,
 	} {
 		abs, err := filepath.Abs(*p)
 		if err != nil {
@@ -61,6 +64,12 @@ func TestMain(m *testing.M) {
 	// (expedition plan, stage 0); the opening's own tests turn it on
 	// (openingOn).
 	soundOpening = true
+	// And the colony ship with a standard crew when the rows are left on
+	// Random (expedition plan, stage 1); the setup's own tests clear it.
+	randomIsColony = true
+	if len(expedition.Get().Vessels) == 0 {
+		panic("expedition data did not load")
+	}
 	// The lives data loads lazily from data/; prime it before tests chdir to
 	// their temp dirs.
 	if lives.Get().Sleepers == 0 {

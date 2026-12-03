@@ -235,6 +235,13 @@ func TestLivesCookSeatTable(t *testing.T) {
 	setHour(wm, sh.Start)
 	nc := e.GetComponent(components.Needs).(*components.NeedsComponent)
 	nc.Hunger = nc.HungerThreshold + 5
+	// The table's corner is reached along the room's open front row (the
+	// bunks and the stove close it from above): start them there, as the
+	// crew this test was written with happened to be, so whose free time
+	// ended where does not decide it.
+	if pc, ok := entityPos(e); ok {
+		pc.SetPosition(cx-2, cy+2, cz)
+	}
 	for i := 0; i < 3000 && !lives.HasMood(l, lives.MoodAteAtTable); i++ {
 		shipTicks(wm, 1)
 	}

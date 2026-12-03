@@ -6,6 +6,7 @@ Architecture notes, system references, and guides for extending the game.
 
 - [Entities & Blueprints](entities.md) — adding and configuring entities via JSON
 - [Colonist Lives](lives.md) — the humans' age, origin, traits and past (`data/lives.json`), the sleepers' stasis pods, waking, grave markers
+- [The Expedition's Setup](expedition.md) — New Expedition's Vessel, Mission and Crew rows, `data/expeditions.json`, the crew's lean, the hold per vessel, a hull per vessel (`data/hulls.json`)
 - [Farming](farming.md) — the algae vat, the Farmer and the Refiner, algae as food, the digester, the food line (farming plan, stage 1)
 - [Colonist Layers](colonist_layers.md) — the 32x48 layered colonist sheets, the manifest, drawing order and the doll viewer
 - [AI Systems](ai.md) — worker AI states and faction hostile behavior

@@ -296,6 +296,12 @@ func (d *DashboardState) Draw(screen *ebiten.Image) {
 		}
 		mlge_text.Draw(screen, line, 12, 20, cfg.ScreenHeight-15, c)
 	}
+	// The mission (expedition plan, stage 3): one sentence of story,
+	// bottom right; what the crew were sent to do, or what they found.
+	if line := missionLine(d.campaign); line != "" && !observerRun() && !spreadRun() {
+		w, _ := mlge_text.Measure(line, 12)
+		mlge_text.Draw(screen, line, 12, cfg.ScreenWidth-14-int(w), cfg.ScreenHeight-15, missionColor) // DRAFT
+	}
 	d.storageInspector.Draw(screen)
 	d.drawNotifications(screen)
 	tutorialDraw(screen)

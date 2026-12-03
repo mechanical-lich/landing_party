@@ -66,8 +66,8 @@ var soundOpening bool
 // seedDrive puts the FTL drive (running) and the auxiliary generator in the
 // engine room of a human run's hull. The damaged opening swaps the drive
 // for a broken one.
-func seedDrive(lvl *world.Level) {
-	for bp, at := range map[string][3]int{driveBlueprint: ship.DriveSpot(), auxBlueprint: ship.AuxSpot()} {
+func seedDrive(lvl *world.Level, h *ship.Hull) {
+	for bp, at := range map[string][3]int{driveBlueprint: h.DriveSpot(), auxBlueprint: h.AuxSpot()} {
 		if e, err := factory.Create(bp, at[0], at[1], at[2]); err == nil {
 			lvl.AddEntity(e)
 		} else {
@@ -85,6 +85,7 @@ func (wm *WorldManager) applyOpening() {
 		return
 	}
 	lvl := wm.shipLevel.level
+	h := wm.hull()
 	cfg := campaign.OpeningConfiguration()
 	op := c.BeginOpening()
 	rng := c.OpeningRNG()
@@ -93,13 +94,13 @@ func (wm *WorldManager) applyOpening() {
 	if d := wm.shipDrive(); d != nil {
 		lvl.RemoveEntity(d)
 	}
-	at := ship.DriveSpot()
+	at := h.DriveSpot()
 	if e, err := factory.Create(driveDownBlueprint, at[0], at[1], at[2]); err == nil {
 		lvl.AddEntity(e)
 	}
 
 	// Dark pod rooms: of the pod rooms with pods other than the crew's own.
-	rooms := ship.PodRooms()
+	rooms := h.PodRooms()
 	var cand []ship.Room
 	for _, r := range rooms[1:] {
 		if len(podsIn(wm.shipPods(), r)) > 0 {
@@ -113,13 +114,13 @@ func (wm *WorldManager) applyOpening() {
 		}
 		dark = append(dark, cand[i])
 	}
-	slices.SortFunc(dark, func(a, b ship.Room) int { return (a.RY*10 + a.RX) - (b.RY*10 + b.RX) })
+	slices.SortFunc(dark, func(a, b ship.Room) int { return a.Index - b.Index })
 	for _, r := range dark {
 		for _, p := range podsIn(wm.shipPods(), r) {
 			components.StasisPodOf(p).Unpowered = true
 		}
 	}
-	for _, d := range ship.Doorways() {
+	for _, d := range h.Doorways() {
 		for _, r := range dark {
 			if d.Joins(r) {
 				sealDoorway(lvl, d.X, d.Y)
@@ -133,7 +134,7 @@ func (wm *WorldManager) applyOpening() {
 
 	// Rolled damage: fallen plating in the lit rooms, a breach in a dark
 	// room, the shield worn.
-	placeDebris(lvl, rng, randIn(rng, cfg.DebrisMin, cfg.DebrisMax))
+	placeDebris(lvl, h, rng, randIn(rng, cfg.DebrisMin, cfg.DebrisMax))
 	if len(dark) > 0 && cfg.BreachOneIn > 0 && rng.Intn(cfg.BreachOneIn) == 0 {
 		breach(lvl, rng, dark[rng.Intn(len(dark))], randIn(rng, cfg.BreachTilesMin, cfg.BreachTilesMax))
 	}
@@ -244,9 +245,9 @@ func buryCrossingDead(c *campaign.Campaign, lvl *world.Level, p components.Perso
 // placeDebris drops n pieces of fallen plating on open floor in the crew's
 // pod room and the engine room. They block nothing (not solid); a Mine/Chop
 // order clears them for their metal.
-func placeDebris(lvl *world.Level, rng *rand.Rand, n int) {
+func placeDebris(lvl *world.Level, h *ship.Hull, rng *rand.Rand, n int) {
 	var free [][2]int
-	for _, r := range []ship.Room{ship.PodRooms()[0], ship.EngineRoom()} {
+	for _, r := range []ship.Room{h.PodRooms()[0], h.EngineRoom()} {
 		for y := r.Y; y < r.Y+r.H; y++ {
 			for x := r.X; x < r.X+r.W; x++ {
 				t := lvl.GetTilePtr(x, y, ship.HullDeck)
@@ -660,4 +661,34 @@ func (wm *WorldManager) partOnDeck() bool {
 		}
 	}
 	return false
+}
+
+// emergencyRelease reports whether a dark pod may be opened by hand: the
+// drive is down, no lit pod still holds anyone, and nobody of the player's
+// is awake anywhere (aboard or on any world). Without it a run whose lit
+// sleepers are all woken and whose awake have all died could never wake
+// anyone to restore the power: a soft lock.
+func (wm *WorldManager) emergencyRelease() bool {
+	c := wm.Campaign
+	if c == nil || !c.DriveDown() {
+		return false
+	}
+	for _, p := range wm.shipPods() {
+		if sp := components.StasisPodOf(p); sp.Sleeper != nil && !sp.Unpowered {
+			return false
+		}
+	}
+	if len(wm.shipPeople()) > 0 {
+		return false
+	}
+	for id, loc := range c.Locations {
+		if ms := wm.loaded[id]; ms != nil && ms.level != nil {
+			if countLevelColonists(ms.level, locationColonyName(c, loc)) > 0 {
+				return false
+			}
+		} else if loc.Colonists > 0 {
+			return false
+		}
+	}
+	return true
 }

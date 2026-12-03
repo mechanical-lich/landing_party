@@ -273,10 +273,10 @@ func (p *starMapPanel) refreshLocations() {
 		}
 		if !loc.Identified {
 			// Seen, not identified: where it is and what the jump costs.
-			labels = append(labels, fmt.Sprintf("%s — fuel %d%s", campaign.UnidentifiedName, p.campaign.FuelCost(loc.ID), tag))
+			labels = append(labels, fmt.Sprintf("%s — fuel %d%s%s", campaign.UnidentifiedName, p.campaign.FuelCost(loc.ID), tag, missionTag(p.campaign, loc)))
 			continue
 		}
-		labels = append(labels, fmt.Sprintf("%s (%s%s) — fuel %d%s%s", loc.Name, kindLabel(loc), scenarioName, p.campaign.FuelCost(loc.ID), tag, factionListTag(p.campaign, loc)))
+		labels = append(labels, fmt.Sprintf("%s (%s%s) — fuel %d%s%s%s", loc.Name, kindLabel(loc), scenarioName, p.campaign.FuelCost(loc.ID), tag, missionTag(p.campaign, loc), factionListTag(p.campaign, loc)))
 	}
 	p.locList.SetItems(labels)
 
@@ -1030,6 +1030,7 @@ func (p *starMapPanel) Draw(screen *ebiten.Image) {
 			vector.StrokeCircle(canvas, cx, cy, float32(r*p.zoom), 1.5, color.RGBA{120, 200, 255, 200}, true)
 		}
 	}
+	p.drawOldCharts(canvas)
 	for _, id := range p.locIDs {
 		loc := p.campaign.Locations[id]
 		if loc == nil {
@@ -1116,6 +1117,9 @@ func (p *starMapPanel) Draw(screen *ebiten.Image) {
 		mlge_text.Draw(screen, campaign.UnidentifiedName, 16, infoX, lblY, color.RGBA{220, 230, 255, 255})
 		mlge_text.Draw(screen, fmt.Sprintf("fuel %d / %d", p.campaign.FuelCost(sel.ID), p.fuelAvailable()), 13, infoX, lblY+24, dashBodyColor)
 		y := lblY + 46
+		if missionTag(p.campaign, sel) != "" {
+			y = drawTag(screen, "THE MISSION", missionColor, infoX, y) // DRAFT
+		}
 		if p.travelLock != "" {
 			y = drawWrappedClip(screen, p.travelLock, 12, infoX, y, infoW, 16, infoMaxY, color.RGBA{230, 160, 90, 255}) + 4
 		}

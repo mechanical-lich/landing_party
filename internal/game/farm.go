@@ -76,12 +76,12 @@ func setVatLook(vat *ecs.Entity) {
 
 // seedVat places the starting hull's algae vat (decision 7: every human
 // ship starts with one).
-func seedVat(lvl *world.Level) {
+func seedVat(lvl *world.Level, h *ship.Hull) {
 	f := lives.Get().Farm
 	if f.Vat == "" {
 		return
 	}
-	at := ship.VatSpot()
+	at := h.VatSpot()
 	e, err := factory.Create(f.Vat, at[0], at[1], at[2])
 	if err != nil {
 		log.Printf("[farm] vat: %v", err)

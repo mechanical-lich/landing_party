@@ -40,10 +40,11 @@
 {"op":"click","target":"inspect:close"}
 {"op":"wait","ticks":2}
 {"op":"screenshot","name":"woken_aboard"}
-# Tam (seed 777's first pod) is aboard beside the pod, with the life they
-# slept with: 51, of this expedition, strong back, cheerful, quick hands.
+# Soren (seed 777's seventh pod: the six woken first are the crew) is aboard
+# beside the pod, with the life they
+# slept with.
 {"op":"assert","path":"crew_at.ship","eq":7}
-{"op":"debug","cmd":"focus name:Tam"}
+{"op":"debug","cmd":"focus name:Soren"}
 {"op":"click","target":"focused"}
 {"op":"assert","path":"modal","contains":"colonistModal"}
 {"op":"assert","path":"hud.unit_modal","contains":"life"}
@@ -59,26 +60,26 @@
 {"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
 {"op":"click","target":"tab:crew"}
 {"op":"screenshot","name":"crew_list"}
-# A death: Tam dies aboard. A grave marker holds them; Legends names them;
+# A death: Soren dies aboard. A grave marker holds them; Legends names them;
 # what they carried stays where they fell.
 {"op":"click","target":"dash:returnShipBtn"}
 {"op":"wait_until","path":"state","eq":"ship","max_ticks":60}
 {"op":"key","key":"Space"}
-{"op":"debug","cmd":"kill name:Tam"}
+{"op":"debug","cmd":"kill name:Soren"}
 {"op":"wait","ticks":5}
 {"op":"key","key":"Space"}
 {"op":"assert","path":"crew_at.ship","eq":6}
 {"op":"debug","cmd":"focus grave"}
 {"op":"click","target":"focused"}
 {"op":"assert","path":"entity_inspector.blueprint","eq":"grave_marker"}
-{"op":"assert","path":"entity_inspector.text","contains":"Here lies Tam."}
+{"op":"assert","path":"entity_inspector.text","contains":"Here lies Soren."}
 {"op":"screenshot","name":"grave"}
 {"op":"click","target":"inspect:close"}
-# What Tam carried and wore lies where they fell, to be gathered (the
+# What Soren carried and wore lies where they fell, to be gathered (the
 # owner's rule, 2026-11-30).
 {"op":"screenshot","name":"grave_dropped"}
 {"op":"click","target":"btn:dashboard"}
 {"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
 {"op":"click","target":"tab:legends"}
-{"op":"assert","path":"legends_text","contains":"Tam, 51, of this expedition, died on the ship"}
+{"op":"assert","path":"legends_text","contains":"Soren, 43, of this expedition, died on the ship"}
 {"op":"screenshot","name":"legends"}

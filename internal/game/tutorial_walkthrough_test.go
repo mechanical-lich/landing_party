@@ -719,8 +719,9 @@ func walkTutorial(t *testing.T, awake bool) {
 	if got := holdCount(wm, "fuel"); got != fuel-cost {
 		t.Errorf("fuel after the second jump = %d, want %d", got, fuel-cost)
 	}
-	if holdCount(wm, "metal_ore") != packedMetal || holdCount(wm, "crystal") != packedCrystal {
-		t.Error("cargo did not survive the jump")
+	// Nothing lost (one awake may stow an ore they carried on the way).
+	if holdCount(wm, "metal_ore") < packedMetal || holdCount(wm, "crystal") < packedCrystal {
+		t.Errorf("cargo did not survive the jump: metal %d want %d, crystal %d want %d", holdCount(wm, "metal_ore"), packedMetal, holdCount(wm, "crystal"), packedCrystal)
 	}
 	w.dash("starmap", "next_jump")
 

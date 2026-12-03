@@ -84,6 +84,16 @@ the same people. The crew are still made by `factory.Create`, which draws a
 throwaway name and look from the global source as before, so the
 simulation's global source sees the same draws as it did before lives.
 
+## The crew's lean (expedition plan, stage 1)
+
+A human run's starting sleepers number the vessel's crew size, not
+`sleepers` (which is now the count for a campaign with no setup), and are
+all of this expedition (decision 8: `earlier` and `forgotten` are kept for
+people found later). Each is `lives.RollWith` the vessel's and mission's
+`lives.Lean` (stat points, trait and job weights), the mission's `past` as
+the first line, `{vessel}` filled: [expedition.md](expedition.md).
+`Person.StatBonus` holds the stat points; `lives.Apply` adds them.
+
 ## Sleepers
 
 `stasis_pod` (`data/blueprints/structures/furniture.json`) is a static,

@@ -609,7 +609,7 @@ func (c *Campaign) HeldBy(loc *Location) []string {
 // observer run it is the player's).
 func (c *Campaign) fleetSiteOK(f *Fleet, loc *Location) bool {
 	if f.IsExpedition() {
-		return loc != nil && loc.HasSite() && !loc.Tutorial && loc.Kind != EncounterKind
+		return loc != nil && loc.HasSite() && !loc.Tutorial && !loc.Mission && loc.Kind != EncounterKind
 	}
 	return c.FactionSiteOK(loc, false)
 }

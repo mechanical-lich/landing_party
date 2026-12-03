@@ -552,7 +552,7 @@ func (c *Campaign) safeStart(loc *Location) bool {
 func (c *Campaign) Systems() []*Location {
 	var out []*Location
 	for _, l := range c.Locations {
-		if l.HasSite() && l.Kind != EncounterKind && !l.Tutorial {
+		if l.HasSite() && l.Kind != EncounterKind && !l.Tutorial && !l.Mission {
 			out = append(out, l)
 		}
 	}

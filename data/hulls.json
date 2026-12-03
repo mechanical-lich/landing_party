@@ -1,0 +1,127 @@
+{
+  "_draft": "DRAFT: expedition_setup_plan.md stage 2 (docs/developer/the_ship.md, \"Hulls\"). Every hull's shape, size and room layout is a first guess for the owner.",
+  "_legend": "Each hull is an ASCII map, centred on the ship level's bottom deck. ' ' space, '#' wall, '+' a doorway shut by rubble, '/' a doorway open from the start, '.' floor, 'p' a stasis pod, 'b' a bed (its lower tile) with 'B' its head above, 'H' the hold, 'D' the FTL drive, 'A' the auxiliary generator, 'T' the transit shield, 'V' the algae vat; any other glyph is a fixture below. Rooms are the floor between walls and must be rectangles. The start room holds H, the engine room D; the crew's own pod room is the pod room with an open doorway to the start room, and it fills first, then the other pod rooms in reading order. A vessel's large crew must fit its pods. Tests: internal/ship (parsing) and internal/game hulls_test.go (every feature, reachability).",
+  "fixtures": {
+    "L": "research_lab",
+    "R": "armoury_rack",
+    "C": "cargo_stack"
+  },
+  "hulls": [
+    {
+      "id": "colony",
+      "name": "Colony ship",
+      "map": [
+        "######################",
+        "#......#......#......#",
+        "#.pppp.#.pppp.#.pppp.#",
+        "#......#.....T#......#",
+        "#......+......+......#",
+        "#.pppp.#.pppp.#.pppp.#",
+        "#......#......#......#",
+        "####+######/######+###",
+        "#......#..B.BB#......#",
+        "#.pppp.#.Hb.bb#......#",
+        "#......#......#..D...#",
+        "#......+.BBBB./......#",
+        "#.pppp.#.bbbb.#..A...#",
+        "#......#.....V#......#",
+        "######################"
+      ]
+    },
+    {
+      "id": "science",
+      "name": "Science vessel",
+      "map": [
+        "       ###########       ",
+        "       #..L......#       ",
+        "       #.........#       ",
+        "       #.........#       ",
+        "       #.........#       ",
+        "       #####+#####       ",
+        "       #.........#       ",
+        "       #.ppp.ppp.#       ",
+        "       #.........#       ",
+        "       #........T#       ",
+        "       #.........#       ",
+        "############/############",
+        "#......#.BB...BBB#......#",
+        "#.pppp.#.bb...bbb#..ppp.#",
+        "#......#.........#......#",
+        "#......+.........+......#",
+        "#.pppp.#.........#..ppp.#",
+        "#......#H.......V#......#",
+        "############/############",
+        "       #.........#       ",
+        "       #......D..#       ",
+        "       #.........#       ",
+        "       #......A..#       ",
+        "       ###########       "
+      ]
+    },
+    {
+      "id": "military",
+      "name": "Military ship",
+      "map": [
+        "##################       ",
+        "#......#.........#       ",
+        "#.pppp.#.ppp.ppp.#       ",
+        "#......+.........#       ",
+        "#.pppp.#........T#       ",
+        "#......#.........#       ",
+        "###+########/#####       ",
+        "#......#.BB...BB.########",
+        "#......#.bb...bb.#..RR..#",
+        "#..D...#.........#......#",
+        "#....../.........+......#",
+        "#..A...#.BB...BB.#......#",
+        "#......#.bb...bb.#..RR..#",
+        "#......#H.......V########",
+        "###+########+#####       ",
+        "#......#.........#       ",
+        "#.pppp.#.ppp.ppp.#       ",
+        "#......+.........#       ",
+        "#......#.........#       ",
+        "#......#.........#       ",
+        "##################       "
+      ]
+    },
+    {
+      "id": "exploration",
+      "name": "Exploration ship",
+      "map": [
+        "###########################    ",
+        "#....#.BB.BB.#.....T#.....#####",
+        "#.D..#.bb.bb.#.ppp..#.ppp.#.p.#",
+        "#..../......./......+.....+...#",
+        "#.A..#.......#.ppp..#.ppp.#.p.#",
+        "#....#H.....V#......#.....#####",
+        "###########################    "
+      ]
+    },
+    {
+      "id": "transport",
+      "name": "Transport",
+      "map": [
+        "           ########           ",
+        "           #......#           ",
+        "           #.pppp.#           ",
+        "           #......#           ",
+        "           #.....T#           ",
+        "    ###########/##########    ",
+        "    #......#BB..BB#......#    ",
+        "    #..D...#bb..bb#.pppp.#    ",
+        "    #....../......+......#    ",
+        "    #..A...#......#.pppp.#    ",
+        "    #......#H....V#......#    ",
+        "########+######/#####+########",
+        "#............................#",
+        "#..CC....................CC..#",
+        "#............................#",
+        "#............................#",
+        "#..CC....................CC..#",
+        "#............................#",
+        "##############################"
+      ]
+    }
+  ]
+}

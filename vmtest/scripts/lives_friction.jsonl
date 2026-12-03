@@ -4,7 +4,7 @@
 # (debug tie, sour talks) and both have a hard day (debug mood). Their
 # evening: made to argue (debug argue), they come to blows (rivals at -45: message lines,
 # health down, never dead); they are enemies and feuding (the life page);
-# Legends records the brawl. Sera, miserable, reaches the breaking point.
+# Legends records the brawl. Ryn, miserable, reaches the breaking point.
 {"op":"wait","ticks":10}
 {"op":"click","target":"title:new"}
 {"op":"click","target":"title:name"}
@@ -31,7 +31,7 @@
 {"op":"debug","cmd":"hour 19"}
 {"op":"debug","cmd":"mood Asha -22"}
 {"op":"debug","cmd":"mood Ysel -22"}
-{"op":"debug","cmd":"mood Sera -60"}
+{"op":"debug","cmd":"mood Ryn -60"}
 {"op":"wait","ticks":20}
 {"op":"debug","cmd":"argue Asha Ysel"}
 {"op":"wait","ticks":2}

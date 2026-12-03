@@ -14,7 +14,7 @@ import (
 // A changed person sours on those near and draws them: over a day aboard
 // their opinions of the others fall and the others' of them rise.
 func TestStrangeChangedPerson(t *testing.T) {
-	_, wm := livesExpedition(t, 61)
+	_, wm := livesExpedition(t, 64)
 	people := wm.ShipColonists()
 	a := people[0]
 	if !wm.laterOutcome(a, outcomeChanged, rand.New(rand.NewSource(1))) || !components.LifeOf(a).Changed {

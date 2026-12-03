@@ -15,6 +15,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/buildinfo"
 	"github.com/mechanical-lich/landing_party/internal/campaign"
 	"github.com/mechanical-lich/landing_party/internal/config"
+	"github.com/mechanical-lich/landing_party/internal/expedition"
 	"github.com/mechanical-lich/landing_party/internal/generation"
 	"github.com/mechanical-lich/landing_party/internal/lore"
 	"github.com/mechanical-lich/landing_party/internal/mapdef"
@@ -80,6 +81,9 @@ type TitleState struct {
 	rivals                    []*rivalRow
 	playerGroup               int
 	playerGMinus, playerGPlus *minui.Button
+
+	// setupRows are the Vessel, Mission and Crew rows (title_expedition.go).
+	setupRows []*setupRow
 
 	generateBtn *minui.Button
 	cancelBtn   *minui.Button
@@ -274,13 +278,14 @@ func (ts *TitleState) buildNewSettlementScreen() {
 	ts.raceNext.OnClick = func() { ts.stepRace(1) }
 
 	ts.buildRivalRows()
+	ts.buildSetupRows()
 
 	ts.generateBtn = minui.NewButton("generate", "Launch Expedition")
-	ts.generateBtn.SetPosition(cx-80, 524)
+	ts.generateBtn.SetPosition(cx-80, setupLaunchTop)
 	ts.generateBtn.SetSize(160, 36)
 	ts.generateBtn.OnClick = func() { ts.startNewSettlement() }
 	ts.cancelBtn = minui.NewButton("cancel", "Cancel")
-	ts.cancelBtn.SetPosition(cx-80, 568)
+	ts.cancelBtn.SetPosition(cx-80, setupLaunchTop+44)
 	ts.cancelBtn.SetSize(160, 36)
 	ts.cancelBtn.OnClick = func() { ts.screen = screenMain }
 }
@@ -299,7 +304,7 @@ func (ts *TitleState) startNewSettlement() {
 		seed = rand.Int63()
 	}
 
-	ms, err := StartNewExpeditionSized(name, seed, ts.tutorialToggle.IsOn() && !ts.raceIsNotColony(), ts.factions, ts.raceKey(), ts.rivalPicks(), ts.playerGroup, ts.sizeID())
+	ms, err := StartNewExpeditionSetup(name, seed, ts.tutorialToggle.IsOn() && !ts.raceIsNotColony(), ts.factions, ts.raceKey(), ts.rivalPicks(), ts.playerGroup, ts.sizeID(), ts.setupPicks())
 	if err != nil {
 		ts.errMsg = "Generate failed: " + err.Error()
 		return
@@ -335,6 +340,12 @@ func StartNewExpeditionWith(name string, seed int64, tutorial bool, factions int
 // StartNewExpeditionSized is StartNewExpeditionWith in a galaxy of size ("":
 // the default; the New Expedition Galaxy size row).
 func StartNewExpeditionSized(name string, seed int64, tutorial bool, factions int, race string, rivals []campaign.RivalPick, playerGroup int, size string) (state.StateInterface, error) {
+	return StartNewExpeditionSetup(name, seed, tutorial, factions, race, rivals, playerGroup, size, expedition.Picks{})
+}
+
+// StartNewExpeditionSetup is StartNewExpeditionSized with a human run's
+// Vessel, Mission and Crew rows (expedition plan, stage 1; Random as "").
+func StartNewExpeditionSetup(name string, seed int64, tutorial bool, factions int, race string, rivals []campaign.RivalPick, playerGroup int, size string, picks expedition.Picks) (state.StateInterface, error) {
 	// Observer mode at New Expedition makes the whole run an observer run:
 	// no player ship, the expedition a fleet (campaign/observer.go). An
 	// observer run is always the colony's.
@@ -344,7 +355,7 @@ func StartNewExpeditionSized(name string, seed int64, tutorial bool, factions in
 		race = ""
 	}
 	c, wm, err := newExpeditionOpts(name, seed, tutorial, campaign.GenOptions{Factions: factions, Observer: observer, Doctrine: race,
-		Rivals: rivals, PlayerGroup: playerGroup, Size: size})
+		Rivals: rivals, PlayerGroup: playerGroup, Size: size, Expedition: picks})
 	if err != nil {
 		return nil, err
 	}
@@ -366,9 +377,9 @@ func StartNewExpeditionSized(name string, seed int64, tutorial bool, factions in
 		if c.DriveDown() {
 			// The damaged opening (opening.go): the clocks disagree,
 			// systems are failing, and where the part may be.
-			message.PostMessage("Alert", openingFirstRun(c)) // DRAFT
+			message.PostMessage("Alert", setupPremise(c)+openingFirstRun(c)) // DRAFT
 		} else if !tutorial {
-			message.PostMessage("Mission", livesFirstRun) // DRAFT
+			message.PostMessage("Mission", setupPremise(c)+livesFirstRun) // DRAFT
 		}
 		{ // the guided first landing opens aboard too: its first steps are there
 			if ms, err := wm.EnterShip(); err == nil {
@@ -404,7 +415,17 @@ func newExpeditionOpts(name string, seed int64, tutorial bool, opts campaign.Gen
 		return nil, nil, fmt.Errorf("campaign has no starting location")
 	}
 	cfg := campaign.GenerationConfig()
+	if livesRun(c) {
+		// The vessel, mission and crew size (expedition plan, stage 1).
+		c.Setup = resolveSetup(seed, opts.Expedition, tutorial)
+	}
 	SeedNewCampaign(c)
+	applySetupKnowledge(c)
+	if !tutorial {
+		// The mission's place in the galaxy (expedition plan, stage 3), on
+		// its own stream; the guided first landing keeps its galaxy.
+		campaign.AddMission(c)
+	}
 	if c.SpreadRun() {
 		// A spreading race (phase F): no ship crew, no hold, no tutorial,
 		// no quests (they pay fuel into a hold the run has not got). The
@@ -439,10 +460,14 @@ func newExpeditionOpts(name string, seed int64, tutorial bool, opts campaign.Gen
 	if st := campaign.PlayerDoctrine(c).ShipStart(); st != nil && st.Stockpile != nil && hold == nil {
 		hold = st.Stockpile // a ship race's own hold (the greys)
 	}
+	fuel, rations := cfg.StartFuel, startingRations
+	if f, r, stock, ok := setupHold(c); ok && !tutorial {
+		fuel, rations, hold = f, r, stock // the vessel's hold
+	}
 	wm := NewWorldManager(c)
-	wm.SeedShipCrew(cfg.StartColonists)     // crew spawns aboard the ship
-	wm.StockShipLocker(cfg.StartFuel, hold) // and the hold is stocked
-	wm.applyOpening()                       // a human run opens damaged (opening.go)
+	wm.SeedShipCrew(cfg.StartColonists)            // crew spawns aboard the ship
+	wm.stockShipLockerRations(fuel, hold, rations) // and the hold is stocked
+	wm.applyOpening()                              // a human run opens damaged (opening.go)
 	if err := wm.EnterStartingOrbit(); err != nil {
 		log.Printf("EnterStartingOrbit: %v", err)
 	}
@@ -486,6 +511,7 @@ func (ts *TitleState) Update() state.StateInterface {
 		ts.sizePrev.Update()
 		ts.sizeNext.Update()
 		ts.updateRivalRows()
+		ts.updateSetupRows()
 		if ts.raceChoice() {
 			ts.racePrev.Update()
 			ts.raceNext.Update()
@@ -567,6 +593,7 @@ func (ts *TitleState) Draw(screen *ebiten.Image) {
 				mlge_text.Draw(screen, b, 12, lx, 506, color.RGBA{150, 170, 195, 255})
 			}
 		}
+		ts.drawSetupRows(screen)
 		ts.generateBtn.Draw(screen)
 		ts.cancelBtn.Draw(screen)
 	}

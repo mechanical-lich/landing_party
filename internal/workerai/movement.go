@@ -71,9 +71,12 @@ func MoveTowardsTarget(level *world.Level, entity *ecs.Entity, targetX, targetY,
 		aiMemory.TargetX != targetX || aiMemory.TargetY != targetY || aiMemory.TargetZ != targetZ
 
 	if !needNewPath {
-		firstStep := level.Level.GetTilePtrIndex(aiMemory.CurrentSteps[1])
-		fsX, fsY, fsZ := firstStep.Coords()
-		if pc.GetX() != fsX || pc.GetY() != fsY || pc.GetZ() != fsZ {
+		// A path kept from another level (someone beamed between levels
+		// with the same target coordinates) can name tiles this level has
+		// not got: plan again.
+		if firstStep := level.Level.GetTilePtrIndex(aiMemory.CurrentSteps[1]); firstStep == nil {
+			needNewPath = true
+		} else if fsX, fsY, fsZ := firstStep.Coords(); pc.GetX() != fsX || pc.GetY() != fsY || pc.GetZ() != fsZ {
 			needNewPath = true
 		}
 	}
@@ -96,6 +99,10 @@ func MoveTowardsTarget(level *world.Level, entity *ecs.Entity, targetX, targetY,
 
 	for len(aiMemory.CurrentSteps) > 1 {
 		next := level.Level.GetTilePtrIndex(aiMemory.CurrentSteps[1])
+		if next == nil {
+			aiMemory.CurrentSteps = aiMemory.CurrentSteps[:0]
+			return false, false
+		}
 		ntX, ntY, ntZ := next.Coords()
 		if pc.GetX() == ntX && pc.GetY() == ntY && pc.GetZ() == ntZ {
 			aiMemory.CurrentSteps = aiMemory.CurrentSteps[1:]

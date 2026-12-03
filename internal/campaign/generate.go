@@ -450,7 +450,7 @@ func (c *Campaign) uniqueName(rng *rand.Rand) string {
 // if set, asks for a history ending in that chapter (a contract's threat). On a
 // failure the site keeps its archetype summary and the map's base scenario.
 func (c *Campaign) bindHistory(loc *Location, wantEvent string) {
-	if !loc.HasSite() || loc.Tutorial {
+	if !loc.HasSite() || loc.Tutorial || loc.Mission {
 		return
 	}
 	lib, err := history.DefaultLibrary()

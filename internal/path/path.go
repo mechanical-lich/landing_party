@@ -181,7 +181,7 @@ func getPossiblePath(level *world.Level, faction string, vacuumResist bool, from
 		if !found {
 			continue
 		}
-		if crossesSolid(level, steps) {
+		if crossesSolid(level, steps) || crossesSolidEntity(level, faction, steps) {
 			// The level's heuristic (squared distance) outweighs a wall's cost
 			// over a long walk, so the search went through one: a worker
 			// cannot follow that. Search again with a step cost and a
@@ -249,6 +249,21 @@ func crossesSolid(level *world.Level, steps []int) bool {
 	for i := 1; i < len(steps)-1; i++ {
 		st := level.Level.GetTilePtrIndex(steps[i])
 		if !st.Middle.IsEmpty() && world.TileDefinitions[st.Middle.Type].Solid {
+			return true
+		}
+	}
+	return false
+}
+
+// crossesSolidEntity reports whether a path steps through a solid entity
+// a walker cannot pass on the way (a bed, a pod, a machine; not a door its
+// faction opens, not a worker): the search's heuristic can outweigh such a
+// step's cost as it can a wall's, and the path is then refused (a Labourer
+// at the start room's far side found no way round the bunks to the drive).
+func crossesSolidEntity(level *world.Level, faction string, steps []int) bool {
+	for i := 1; i < len(steps)-1; i++ {
+		sx, sy, sz := level.Level.GetTilePtrIndex(steps[i]).Coords()
+		if e := level.GetSolidEntityAt(sx, sy, sz); e != nil && !world.IsDoorPassableByFaction(e, faction) && !e.HasComponent(components.Worker) {
 			return true
 		}
 	}

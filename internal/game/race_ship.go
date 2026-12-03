@@ -74,10 +74,10 @@ func equipStart(e *ecs.Entity, items []string) {
 }
 
 // buildShipLevelFor is a fresh ship level in the player doctrine's layout:
-// the colony's grid of rooms, or a saucer (the greys, phase F step 6c).
+// the vessel's hull (the colony's for another race), or a saucer (the greys, phase F step 6c).
 func buildShipLevelFor(c *campaign.Campaign, owner string) *world.Level {
 	if sp := playerSettlementOf(c).SaucerShip(); sp != nil {
 		return ship.BuildSaucerLevel(owner, ship.Saucer{Radius: sp.Start.Radius, Decks: sp.Start.Decks, Floor: sp.Floor, Wall: sp.Wall})
 	}
-	return ship.BuildShipLevel(owner)
+	return hullOf(c).Build(owner)
 }

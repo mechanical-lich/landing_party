@@ -4,6 +4,7 @@ import (
 	"math"
 	"strings"
 
+	"github.com/mechanical-lich/landing_party/internal/expedition"
 	"github.com/mechanical-lich/landing_party/internal/history"
 	"github.com/mechanical-lich/landing_party/internal/objective"
 )
@@ -31,8 +32,12 @@ import (
 // vat); an older save is refused. Version 11 is the damaged opening
 // (expedition_setup_plan.md, stage 0: the drive down, its part on a world,
 // the hull's engine room, the dark pod rooms, the dead in the crossing);
-// an older save is refused.
-const CampaignVersion = 11
+// an older save is refused. Version 12 is the expedition's setup
+// (expedition_setup_plan.md, stages 1 and 2: the vessel, mission and crew
+// size, a hull per vessel); an older save is refused. Version 13 is the
+// mission's place (stage 3: the mission's world or vault, what is there
+// now, the old charts); an older save is refused.
+const CampaignVersion = 13
 
 type Campaign struct {
 	// Version is the save-schema version (see CampaignVersion).
@@ -126,6 +131,17 @@ type Campaign struct {
 	// Opening is a human run's damaged opening (opening.go,
 	// expedition_setup_plan.md stage 0); nil on a run that opened sound.
 	Opening *Opening `json:"opening,omitempty"`
+
+	// Setup is a human run's vessel, mission and crew size
+	// (expedition_setup_plan.md, stages 1 and 2), resolved from New
+	// Expedition's rows; nil for an observer run, another race and a
+	// campaign built by hand (which get the colony ship).
+	Setup *expedition.Chosen `json:"setup,omitempty"`
+
+	// Mission is the mission's place in the galaxy (mission.go,
+	// expedition_setup_plan.md stage 3); nil without a setup or with the
+	// guided first landing.
+	Mission *Mission `json:"mission,omitempty"`
 
 	// FactionCount is the New Expedition "Rival factions" choice the campaign
 	// was created with; it scales spread pressure (see faction.go).
@@ -552,7 +568,7 @@ func (c *Campaign) Identify(loc *Location) bool {
 // player has identified, and how many there are.
 func (c *Campaign) IdentifiedCount() (known, total int) {
 	for _, l := range c.Locations {
-		if l.Kind == GateKind || (l.HasSite() && l.Kind != EncounterKind && !l.Tutorial) {
+		if l.Kind == GateKind || (l.HasSite() && l.Kind != EncounterKind && !l.Tutorial && !l.Mission) {
 			total++
 			if l.Identified {
 				known++

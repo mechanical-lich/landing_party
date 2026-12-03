@@ -369,10 +369,10 @@
 {"op":"wait_until","path":"tutorial.step","eq":"land_again","max_ticks":120}
 {"op":"click","target":"btn:dashboard"}
 {"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
-# 22 land_again: the cargo survived the jump.
+# 22 land_again: the cargo survived the jump. Nothing was lost (one woken may stow ore they carried).
 {"op":"wait_until","path":"tutorial.step","eq":"land_again","max_ticks":120}
 {"op":"assert","path":"fuel","eq":184}
-{"op":"assert","path":"hold.metal_ore","eq":6}
+{"op":"assert","path":"hold.metal_ore","gte":6}
 {"op":"screenshot","name":"s22_land_again"}
 {"op":"click","target":"row:shipList:0"}
 {"op":"click","target":"dash:beamDownBtn"}
@@ -393,7 +393,7 @@
 # 24 first_build: the second world under the real day, hostiles as they are;
 # the tutorial put rations on its pad.
 {"op":"wait_until","path":"tutorial.step","eq":"first_build","max_ticks":120}
-{"op":"assert","path":"site_storage.metal_ore","eq":6}
+{"op":"assert","path":"site_storage.metal_ore","gte":6}
 {"op":"key","key":"O"}
 {"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
 {"op":"click","target":"dash:returnSiteBtn"}

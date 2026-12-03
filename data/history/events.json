@@ -4279,6 +4279,15 @@
       "text": "{date}: the ship came out of the crossing with {colonist} dead in their pod."
     },
     {
+      "id": "mission_found",
+      "live": true,
+      "_text": "DRAFT: the mission's place found (expedition_setup_plan.md, stage 3). found is the outcome's legends line from data/expeditions.json.",
+      "fills": [
+        "found"
+      ],
+      "text": "{date}: {found}."
+    },
+    {
       "id": "drive_restored",
       "live": true,
       "_text": "DRAFT: the damaged opening (expedition_setup_plan.md, stage 0), the drive repaired with the part from a nearby world.",

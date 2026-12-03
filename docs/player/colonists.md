@@ -11,7 +11,10 @@ Each of your humans is a person, not a spare part. Click one to open their
 panel: under their name are their **age**, their **origin** (which arrival
 they belong to: this expedition, an earlier crossing, or a world that forgot
 where it came from), two or three **traits** and a few lines of their past.
-The Crew tab lists everyone's age and origin.
+The Crew tab lists everyone's age and origin. Everyone asleep in the pods
+at the start is of this expedition; their pasts speak of the mission they
+signed on for, and the vessel's crew leans its own way (see
+[the Star Map](star_map.md), "Your vessel, mission and crew").
 
 Traits do something. Some change how a person works or what they need: a
 strong back makes them stronger, a light eater gets hungry more slowly, a
@@ -22,7 +25,7 @@ Adults do not age. Their age is part of who they are.
 
 ### Bunks
 
-The ship's main room has seven bunks. People sleep in a bed if they can find
+The ship's main room has its bunks (seven on a colony ship, four to eight on the others). People sleep in a bed if they can find
 a free one; otherwise on the floor, which they mind. Sleeping on the floor
 and passing out from exhaustion look alike on screen (the same sleeping
 mark); the colonist's panel and the message log tell them apart.
@@ -101,7 +104,8 @@ who came of age.
 ### Sleepers
 
 People cannot be printed. Everyone on the ship starts asleep in **stasis
-pods**: thirty people, the first six the ship's own crew. A new expedition
+pods**: as many as your vessel and crew size say (thirty on a colony ship
+with a standard crew). A new expedition
 opens aboard, among the pods, and you choose who to wake first. Click a pod
 to see who is inside (their age, origin, traits, past, their strength,
 dexterity, intelligence and health, and the job they would lean to), and
@@ -114,7 +118,9 @@ room. When the pods are empty, there is no one else.
 their sleepers died on the way, and graves stand beside them. Two pod rooms
 have no power until the ship's drive is repaired: their doors are shut and
 their pods (marked with a struck-out bolt) cannot be opened, so at first you
-choose from the crew's own room and the one other lit room. See
+choose from the crew's own room and the one other lit room. If every lit
+pod is empty and nobody of yours is left awake, a dark pod can still be
+opened by its manual release, so you are never stuck. See
 [the damaged opening](star_map.md#the-damaged-opening).
 
 **Back to sleep.** Pods can be used again. Anyone aboard the ship can go

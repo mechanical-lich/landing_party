@@ -51,6 +51,11 @@ type Location struct {
 	// it (see MaybeTravelQuests).
 	Tutorial bool `json:"tutorial,omitempty"`
 
+	// Mission marks a mission's new world (mission.go): kept out of
+	// contracts, faction sites, fleets and history like the Training Ground,
+	// but seen and identified like any system.
+	Mission bool `json:"mission,omitempty"`
+
 	// SaveFile is "" until the location has been visited and frozen; once set
 	// it is the relative path of the per-location level save inside the
 	// campaign directory.

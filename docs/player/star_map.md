@@ -12,6 +12,67 @@ expedition does is choose a destination on the Star Map and spend a little
 fuel to reach it. The nearest system, your landfall, is a short, cheap jump
 away, and it is always a safe first landing.
 
+<!-- DRAFT: the expedition's setup (expedition_setup_plan.md, stages 1 and 2), for the owner. -->
+### Your vessel, mission and crew
+
+A human expedition sets three things on the New Expedition screen, under
+Race: the **Vessel**, the **Mission** and the **Crew**. Each starts on
+**Random**, rolled from the seed when you launch; use **<** and **>** to
+choose instead. The line under each row says what the choice changes. The
+same seed with the same choices gives the same run, and your choices never
+change the galaxy itself.
+
+- **Vessel:** a colony ship, science vessel, military ship, exploration
+  ship or transport. Each has its own hull, hold, crew sizes, a few things
+  its crew already knows how to do, and a crew that leans its own way (a
+  science vessel's people run sharper, a military ship's stronger and
+  hardier). People stay individuals.
+- **Mission:** what the crew was sent to do. It colours who they are and
+  what their pasts say. Any vessel can take any mission. It also has a
+  place out in the galaxy (below).
+- **Crew:** small, standard or large, with the number shown once a vessel
+  is chosen. It is how many pods are full; everyone still starts asleep. A
+  small crew is a harder run with fewer mouths; a large one is safer and
+  hungrier.
+
+The guided first landing always sails a colony ship with a standard crew,
+and the rows are locked while it is on. Other races have no rows.
+
+| Vessel | Crew (small / standard / large) | The ship | Hold | Already known |
+|---|---|---|---|---|
+| Colony ship | 18 / 30 / 32 | a grid of six rooms, 32 pods, 7 bunks | 200 fuel, 20 rations, 100 of each material | nothing |
+| Science vessel | 10 / 16 / 20 | a cross, a research lab up front, 20 pods, 5 bunks | 160 fuel, 16 rations, little material | Ship Scanner, Geological Survey |
+| Military ship | 12 / 20 / 24 | two wings and an armoury (4 laser pistols, 2 marine torsos), 24 pods, 8 bunks | 240 fuel, 30 rations, some metal | Combat Armor, Tactical Systems |
+| Exploration ship | 9 / 12 / 14 | a long narrow dart, 14 pods, 4 bunks | 400 fuel, 16 rations, 40 of each material | Ship Scanner, Fuel Refining |
+| Transport | 8 / 10 / 12 | a tower over a cargo bay of crates, 12 pods, 4 bunks | 200 fuel, 24 rations, a large hold, and more in the bay's crates | Basic Metallurgy |
+
+Every ship has the same essentials, laid out its own way: the room you
+wake in, with the hold, the bunks and the algae vat; the crew's own pod
+room beside it, through an open doorway, with the transit shield; the
+engine room with the drive and the auxiliary generator, also open; and
+more pod rooms behind rubble. The armoury's racks and the bay's crates are
+storage like any locker, already full.
+
+<!-- DRAFT: the mission's place (expedition_setup_plan.md, stage 3), for the owner. -->
+### Where the mission was
+
+The crew remember where they were sent. The Star Map draws it as the old
+charts had it: a dashed circle, labelled ("where the colony should be"),
+somewhere inward of where the ship came out, and the dashboard's bottom
+line says what they were sent to do. The place itself shows when the ship's
+sight or a scan reaches it, like any system, and the list tags it.
+
+The ship arrived far later than anyone planned, so what is there now is
+rarely what the crew expected: a colony long dead or long gone, a derelict,
+the thing that made a ship call for help, a lost expedition's wreck, a
+promised world taken or overgrown, a gate's vault that proves the stories
+true. Going there is never required and never "completes" anything.
+When the ship first arrives, the dashboard line becomes what they found,
+Legends records it, and everyone of this expedition who is awake feels it
+and remembers it (those still asleep feel it when they wake). Some places
+change your odds: a derelict may still have a few people asleep in its
+pods, who wake to join you once one of your people is there to open them.
+
 <!-- DRAFT: the damaged opening (expedition_setup_plan.md, stage 0), for the owner. -->
 ### The damaged opening
 

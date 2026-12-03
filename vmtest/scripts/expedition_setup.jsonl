@@ -1,0 +1,47 @@
+{"name":"expedition_setup","seed":404,"config":{"rivalsByCount":true}}
+# The expedition's setup (expedition_setup_plan.md, stage 1; docs/developer/
+# expedition.md). New Expedition's Vessel, Mission and Crew rows under Race:
+# locked to the colony ship with a standard crew while the guided first
+# landing is on, Random on all three once it is off, hidden for another
+# race. Picked: a science vessel, sent to deliver goods, a small crew; the
+# run opens damaged aboard with that crew asleep, the hold the vessel's.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"VM Setup"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"404"}
+{"op":"assert","path":"title_fields.tutorial","eq":true}
+{"op":"assert","path":"title_fields.setup_locked","eq":true}
+{"op":"assert","path":"title_fields.setup","eq":["Colony ship","Survey and settle","Standard (30)"]}
+{"op":"screenshot","name":"rows_locked"}
+{"op":"click","target":"title:tutorial"}
+{"op":"assert","path":"title_fields.setup_locked","eq":false}
+{"op":"assert","path":"title_fields.setup","eq":["Random","Random","Random"]}
+{"op":"screenshot","name":"rows_random"}
+{"op":"click","target":"title:race_next"}
+{"op":"assert","path":"title_fields.setup","eq":null}
+{"op":"screenshot","name":"rows_other_race"}
+{"op":"click","target":"title:race_prev"}
+{"op":"click","target":"title:vessel_next"}
+{"op":"click","target":"title:vessel_next"}
+{"op":"click","target":"title:mission_next"}
+{"op":"click","target":"title:crew_next"}
+{"op":"assert","path":"title_fields.setup","eq":["Science vessel","Deliver goods","Small (10)"]}
+{"op":"screenshot","name":"rows_picked"}
+{"op":"debug","cmd":"expedition random"}
+{"op":"debug","cmd":"opening damaged"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"setup.vessel","eq":"science"}
+{"op":"assert","path":"setup.mission","eq":"deliver"}
+{"op":"assert","path":"setup.crew","eq":"small"}
+{"op":"assert","path":"setup.sleepers","eq":10}
+{"op":"assert","path":"setup.asleep","gte":6}
+{"op":"assert","path":"opening.drive_down","eq":true}
+{"op":"screenshot","name":"aboard"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"assert","path":"fuel","eq":160}
+{"op":"screenshot","name":"dashboard"}

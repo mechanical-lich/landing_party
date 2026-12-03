@@ -9,7 +9,6 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/components"
 	"github.com/mechanical-lich/landing_party/internal/factory"
 	"github.com/mechanical-lich/landing_party/internal/lives"
-	"github.com/mechanical-lich/landing_party/internal/ship"
 	"github.com/mechanical-lich/landing_party/internal/workerai"
 	"github.com/mechanical-lich/landing_party/internal/world"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
@@ -178,7 +177,7 @@ func (wm *WorldManager) shipFloorTiles() [][3]int {
 		return nil
 	}
 	lvl := wm.shipLevel.level
-	hx, hy, hz := ship.HullCenter()
+	hx, hy, hz := wm.hull().Center()
 	reach := reachTiles(lvl, hx, hy, hz)
 	var out [][3]int
 	for y := 0; y < lvl.Height; y++ {

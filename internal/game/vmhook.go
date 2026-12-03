@@ -10,9 +10,9 @@ package game
 
 import (
 	"fmt"
+	"math/rand"
 	"slices"
 	"sort"
-	"math/rand"
 	"strconv"
 	"strings"
 
@@ -24,9 +24,11 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/history"
 	"github.com/mechanical-lich/landing_party/internal/lives"
 	"github.com/mechanical-lich/landing_party/internal/settlement"
+	"github.com/mechanical-lich/landing_party/internal/ship"
 	"github.com/mechanical-lich/landing_party/internal/storage"
 	"github.com/mechanical-lich/landing_party/internal/task_requests"
 	"github.com/mechanical-lich/landing_party/internal/tutorial"
+	"github.com/mechanical-lich/landing_party/internal/view"
 	"github.com/mechanical-lich/landing_party/internal/workerai"
 	"github.com/mechanical-lich/landing_party/internal/world"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
@@ -47,6 +49,9 @@ func init() {
 		// stage 0); `debug opening damaged` turns the opening on for the
 		// next new run.
 		soundOpening = true
+		// And the colony ship with a standard crew for rows left on Random
+		// (expedition plan, stage 1); `debug expedition random` rolls them.
+		randomIsColony = true
 		return &lpHook{g: g}
 	}
 }
@@ -85,6 +90,10 @@ func vmState(cur state.StateInterface) map[string]any {
 		out["state"] = "title"
 		out["title_screen"] = titleScreenNames[s.screen]
 		out["title_fields"] = map[string]any{"name": s.nameInput.Text, "seed": s.seedInput.Text, "tutorial": s.tutorialToggle.IsOn(), "factions": s.factions, "size": s.sizeID()}
+		if s.setupShown() {
+			tf := out["title_fields"].(map[string]any)
+			tf["setup"], tf["setup_locked"] = s.setupNames(), s.setupLocked()
+		}
 		if s.rivalBoxes() {
 			var names []any
 			var groups []any
@@ -306,6 +315,18 @@ func vmWorldState(out map[string]any, wm *WorldManager) {
 		out["shield"] = map[string]any{"condition": wm.ShieldCondition(), "band": wm.ShieldBand()}
 	}
 	out["opening"] = vmOpeningState(wm) // the damaged opening (expedition plan, stage 0)
+	out["setup"] = nil // the vessel, mission and crew size (expedition plan, stages 1 and 2)
+	if st := c.Setup; st != nil {
+		out["setup"] = map[string]any{"vessel": st.Vessel, "mission": st.Mission, "crew": st.Crew, "sleepers": st.Sleepers,
+			"asleep": wm.SleepersLeft(), "pods": len(wm.shipPods()), "hull": wm.hull().ID}
+	}
+	out["mission"] = nil // the mission's place (expedition plan, stage 3)
+	if m := c.Mission; m != nil {
+		ml := c.Locations[m.LocationID]
+		out["mission"] = map[string]any{"id": m.ID, "outcome": m.Outcome, "location": m.LocationID, "found": m.Found(),
+			"line": missionLine(c), "seen": ml != nil && c.IsSeen(ml), "identified": ml != nil && ml.Identified,
+			"survivors": m.Survivors, "found_pods": vmFoundPods(wm)}
+	}
 	if loc != nil {
 		camp["location_name"] = loc.Name
 		camp["scenario"] = loc.ScenarioID
@@ -797,6 +818,16 @@ func vmTitleTarget(s *TitleState, name string) (guest.Rect, bool) {
 			el = s.racePrev
 		case "race_next":
 			el = s.raceNext
+		case "vessel_prev", "vessel_next", "mission_prev", "mission_next", "crew_prev", "crew_next":
+			for _, r := range s.setupRows {
+				if s.setupShown() && !s.setupLocked() {
+					if name == r.key+"_prev" {
+						el = r.prev
+					} else if name == r.key+"_next" {
+						el = r.next
+					}
+				}
+			}
 		case "launch":
 			el = s.generateBtn
 		case "cancel":
@@ -1108,7 +1139,8 @@ func vmTileTarget(s *MainState, rest string) (guest.Rect, bool) {
 func vmCandidates(cur state.StateInterface) []string {
 	names := []string{
 		"title:new", "title:load", "title:settings", "title:quit", "title:name", "title:seed",
-		"title:tutorial", "title:factions_minus", "title:factions_plus", "title:launch", "title:cancel", "title:load_confirm", "title:load_cancel",
+		"title:tutorial", "title:factions_minus", "title:factions_plus", "title:launch",
+		"title:vessel_prev", "title:vessel_next", "title:mission_prev", "title:mission_next", "title:crew_prev", "title:crew_next", "title:cancel", "title:load_confirm", "title:load_cancel",
 		"tab:starmap", "tab:crew", "tab:inventory", "tab:quests", "tab:encyclopedia",
 		"dash:returnSiteBtn", "dash:returnShipBtn", "dash:saveBtn", "dash:locList", "dash:locateBtn",
 		"dash:travelBtn", "dash:viewBtn", "dash:shipList", "dash:planList", "dash:beamDownBtn", "dash:beamUpBtn", "dash:scanBtn",
@@ -1178,7 +1210,17 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 	switch verb {
 	case "reveal":
 		// "reveal all" marks every history event known, as if every datapad
-		// had been read: a long chronicle for the Legends tab.
+		// had been read: a long chronicle for the Legends tab. "reveal map"
+		// draws the whole level on screen, seen or not (a frame of a site
+		// beyond the party's sight).
+		if strings.TrimSpace(rest) == "map" {
+			s, ok := cur.(*MainState)
+			if !ok || s.level == nil {
+				return "", fmt.Errorf("reveal map needs a level on screen")
+			}
+			s.level.RevealAll = true
+			return "map revealed", nil
+		}
 		wm := vmWorld(cur)
 		if wm == nil || wm.Campaign.History == nil || rest != "all" {
 			return "", fmt.Errorf("usage: reveal all (needs a campaign)")
@@ -1292,6 +1334,46 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 			return "", fmt.Errorf("usage: opening damaged|sound")
 		}
 		return "opening " + rest, nil
+	case "expedition":
+		// "expedition random" makes the next new human run roll the rows
+		// left on Random from the seed (expedition plan, stage 1);
+		// "expedition colony" makes Random the colony ship with a standard
+		// crew, the guest's default.
+		switch strings.TrimSpace(rest) {
+		case "random":
+			randomIsColony = false
+		case "colony":
+			randomIsColony = true
+		default:
+			return "", fmt.Errorf("usage: expedition random|colony")
+		}
+		return "expedition " + rest, nil
+	case "mission":
+		// "mission <outcome>" makes that outcome what is at the mission's
+		// place (expedition plan, stage 3), before anyone has been there.
+		wm := vmWorld(cur)
+		id := strings.TrimSpace(rest)
+		if wm == nil || !campaign.SetMissionOutcome(wm.Campaign, id) {
+			return "", fmt.Errorf("usage: mission <outcome> (a mission not yet found)")
+		}
+		return "mission outcome " + id + " at " + wm.Campaign.Mission.LocationID, nil
+	case "hull":
+		// "hull" frames the ship's whole starting hull (expedition plan,
+		// stage 2): the tile size halved until it fits beside the sidebar
+		// with room round it for the minimap and the messages (so every
+		// hull fits at 16px, one scale for all), the camera on its middle.
+		s, ok := cur.(*MainState)
+		if !ok || s.wm == nil || s.level == nil {
+			return "", fmt.Errorf("usage: hull (needs the ship on screen)")
+		}
+		h := s.wm.hull()
+		tw := 32
+		for tw > view.MinTileSize && (h.W()*tw > s.camera.CanvasW-view.SidebarWidth-16*tw || h.H()*tw > s.camera.CanvasH-12*tw) {
+			tw /= 2
+		}
+		s.camera.TileW, s.camera.TileH = tw, tw
+		s.camera.CenterOn(h.OX+h.W()/2, h.OY+h.H()/2, ship.HullDeck)
+		return fmt.Sprintf("%s %dx%d tile %d", h.ID, h.W(), h.H(), tw), nil
 	case "drive":
 		// "drive restore" repairs the drive now; "drive part" puts its part
 		// in the ship's hold (the damaged opening).
@@ -2805,4 +2887,21 @@ func vmOpeningState(wm *WorldManager) map[string]any {
 	}
 	out["dark_pods"], out["sealed_doors"], out["failed_pods"], out["graves"], out["debris"], out["breaches"] = dark, doors, failed, graves, debris, breaches
 	return out
+}
+
+// vmFoundPods is how many found sleepers' pods (the mission's derelict)
+// still hold someone on the level in orbit.
+func vmFoundPods(wm *WorldManager) int {
+	n := 0
+	if wm.Current() != nil && wm.Current().level != nil {
+		lvl := wm.Current().level
+		for _, list := range [][]*ecs.Entity{lvl.Entities, lvl.StaticEntities} {
+			for _, e := range list {
+				if sp := components.StasisPodOf(e); sp != nil && sp.Found && sp.Sleeper != nil {
+					n++
+				}
+			}
+		}
+	}
+	return n
 }

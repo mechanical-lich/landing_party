@@ -1,0 +1,132 @@
+{"name":"expedition_hulls","seed":505,"config":{"rivalsByCount":true}}
+# Every vessel's hull (expedition_setup_plan.md, stage 2; docs/developer/
+# the_ship.md, "Hulls"), each launched with a large crew so every pod is
+# full, the opening sound, and framed whole: the start room with the hold,
+# the bunks and the vat; the crew's pod room with the shield; the engine
+# room with the drive and the generator; the other pod rooms behind rubble;
+# the science vessel's lab, the military ship's armoury racks and the
+# transport's cargo stacks.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"VM Hull"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"505"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:vessel_next"}
+{"op":"click","target":"title:crew_next"}
+{"op":"click","target":"title:crew_next"}
+{"op":"click","target":"title:crew_next"}
+{"op":"assert","path":"title_fields.setup.0","eq":"Colony ship"}
+{"op":"assert","path":"title_fields.setup.2","eq":"Large (32)"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"setup.vessel","eq":"colony"}
+{"op":"assert","path":"setup.hull","eq":"colony"}
+{"op":"assert","path":"setup.pods","eq":32}
+{"op":"debug","cmd":"hull"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"hull_colony"}
+{"op":"relaunch"}
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"VM Hull"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"505"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:vessel_next"}
+{"op":"click","target":"title:vessel_next"}
+{"op":"click","target":"title:crew_next"}
+{"op":"click","target":"title:crew_next"}
+{"op":"click","target":"title:crew_next"}
+{"op":"assert","path":"title_fields.setup.0","eq":"Science vessel"}
+{"op":"assert","path":"title_fields.setup.2","eq":"Large (20)"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"setup.vessel","eq":"science"}
+{"op":"assert","path":"setup.hull","eq":"science"}
+{"op":"assert","path":"setup.pods","eq":20}
+{"op":"debug","cmd":"hull"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"hull_science"}
+{"op":"relaunch"}
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"VM Hull"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"505"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:vessel_next"}
+{"op":"click","target":"title:vessel_next"}
+{"op":"click","target":"title:vessel_next"}
+{"op":"click","target":"title:crew_next"}
+{"op":"click","target":"title:crew_next"}
+{"op":"click","target":"title:crew_next"}
+{"op":"assert","path":"title_fields.setup.0","eq":"Military ship"}
+{"op":"assert","path":"title_fields.setup.2","eq":"Large (24)"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"setup.vessel","eq":"military"}
+{"op":"assert","path":"setup.hull","eq":"military"}
+{"op":"assert","path":"setup.pods","eq":24}
+{"op":"debug","cmd":"hull"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"hull_military"}
+{"op":"relaunch"}
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"VM Hull"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"505"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:vessel_next"}
+{"op":"click","target":"title:vessel_next"}
+{"op":"click","target":"title:vessel_next"}
+{"op":"click","target":"title:vessel_next"}
+{"op":"click","target":"title:crew_next"}
+{"op":"click","target":"title:crew_next"}
+{"op":"click","target":"title:crew_next"}
+{"op":"assert","path":"title_fields.setup.0","eq":"Exploration ship"}
+{"op":"assert","path":"title_fields.setup.2","eq":"Large (14)"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"setup.vessel","eq":"exploration"}
+{"op":"assert","path":"setup.hull","eq":"exploration"}
+{"op":"assert","path":"setup.pods","eq":14}
+{"op":"debug","cmd":"hull"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"hull_exploration"}
+{"op":"relaunch"}
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"VM Hull"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"505"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:vessel_next"}
+{"op":"click","target":"title:vessel_next"}
+{"op":"click","target":"title:vessel_next"}
+{"op":"click","target":"title:vessel_next"}
+{"op":"click","target":"title:vessel_next"}
+{"op":"click","target":"title:crew_next"}
+{"op":"click","target":"title:crew_next"}
+{"op":"click","target":"title:crew_next"}
+{"op":"assert","path":"title_fields.setup.0","eq":"Transport"}
+{"op":"assert","path":"title_fields.setup.2","eq":"Large (12)"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"setup.vessel","eq":"transport"}
+{"op":"assert","path":"setup.hull","eq":"transport"}
+{"op":"assert","path":"setup.pods","eq":12}
+{"op":"debug","cmd":"hull"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"hull_transport"}

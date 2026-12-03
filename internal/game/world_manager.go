@@ -26,7 +26,6 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/research"
 	"github.com/mechanical-lich/landing_party/internal/scenario"
 	"github.com/mechanical-lich/landing_party/internal/settlement"
-	"github.com/mechanical-lich/landing_party/internal/ship"
 	"github.com/mechanical-lich/landing_party/internal/storage"
 	"github.com/mechanical-lich/landing_party/internal/systems"
 	"github.com/mechanical-lich/landing_party/internal/workerai"
@@ -338,7 +337,7 @@ func (wm *WorldManager) buildShip() error {
 		level.RevealAll = true
 	}
 	// Frame the camera on the starting hull — the level is mostly empty void.
-	hx, hy, hz := ship.HullCenter()
+	hx, hy, hz := hullOf(c).Center()
 	ms.camera.CenterOn(hx, hy, hz)
 	ms.refreshResourceScanner()
 	ms.storageInspector = newStorageInspectorModal(wm)
@@ -363,7 +362,7 @@ func (wm *WorldManager) ensureShipSettlement(name string) *settlement.Settlement
 	if existing, ok := settlement.Settlements[name]; ok {
 		return existing
 	}
-	hx, hy, hz := ship.HullCenter()
+	hx, hy, hz := wm.hull().Center()
 	s := settlement.NewSettlement(hx, hy, hz)
 	delete(settlement.Settlements, s.Name) // drop the auto-generated name key
 	s.Name = name
@@ -666,11 +665,13 @@ func (wm *WorldManager) IsShipEntity(e *ecs.Entity) bool {
 // addToShipHold drops qty of a resource blueprint into the ship's storage and
 // returns how many units actually landed.
 func (wm *WorldManager) addToShipHold(blueprint string, qty int) int {
-	if qty <= 0 {
-		return 0
-	}
-	sc := wm.shipLocker()
-	if sc == nil {
+	return addToStorage(wm.shipLocker(), blueprint, qty)
+}
+
+// addToStorage puts qty of blueprint into sc: a stackable material as one
+// stack, anything else one entity per unit. It returns how many went in.
+func addToStorage(sc *components.StorageComponent, blueprint string, qty int) int {
+	if qty <= 0 || sc == nil {
 		return 0
 	}
 	e, err := factory.Create(blueprint, 0, 0, 0)
@@ -710,6 +711,12 @@ const startingRations = 20
 // given stock of each resource (nil means the normal defaultHoldStock), and a
 // supply of rations. Call once after the ship is built.
 func (wm *WorldManager) StockShipLocker(fuel int, stock map[string]int) {
+	wm.stockShipLockerRations(fuel, stock, startingRations)
+}
+
+// stockShipLockerRations is StockShipLocker with the rations given (a
+// vessel's hold: expedition plan, stage 1).
+func (wm *WorldManager) stockShipLockerRations(fuel int, stock map[string]int, rations int) {
 	wm.addToShipHold("fuel", fuel)
 	if stock == nil {
 		stock = defaultHoldStock()
@@ -737,7 +744,7 @@ func (wm *WorldManager) StockShipLocker(fuel int, stock map[string]int) {
 		return
 	}
 	if sc := wm.shipLocker(); sc != nil {
-		for i := 0; i < startingRations; i++ {
+		for i := 0; i < rations; i++ {
 			if e, err := factory.Create("ration_pack", 0, 0, 0); err == nil {
 				sc.AddItem(e)
 			}
@@ -1156,6 +1163,7 @@ func (wm *WorldManager) buildParked(locID string) (*MainState, error) {
 	}
 	loc.Visited = true
 	spawnLocationFixtures(c, loc, ms.level)
+	wm.missionLanded(loc, ms.level) // the mission's place, the first landing (expedition plan, stage 3)
 	// Faction presences go on top of the history (built with the level) and
 	// the fixtures: their stamps keep clear of both.
 	materialiseFactions(c, loc, ms.level, ms.scenario)
@@ -1217,6 +1225,7 @@ func spawnLocationFixtures(c *campaign.Campaign, loc *campaign.Location, level *
 	if ax == -1 {
 		ax, ay, az = level.GetWidth()/2, level.GetHeight()/2, level.SurfaceZ
 	}
+	var mission missionCursor // the mission's structures, in a row (stage 3)
 	for i := range loc.Fixtures {
 		f := &loc.Fixtures[i]
 		if f.Spawned || (f.Blueprint == "" && f.Structure == "") {
@@ -1260,6 +1269,10 @@ func spawnLocationFixtures(c *campaign.Campaign, loc *campaign.Location, level *
 			hw, hh := f.StructW/2+2, f.StructH/2+2
 			ox = min(max(ax+ox, hw), level.GetWidth()-1-hw) - ax
 			oy = min(max(ay+oy, hh), level.GetHeight()-1-hh) - ay
+		} else if f.Kind == campaign.MissionKind {
+			// The mission's place (stage 3): a walk from the landing, each
+			// structure beside the one before, never off the map.
+			ox, oy = missionOffset(level, ax, ay, az, f, &mission)
 		} else if f.Kind == campaign.DrivePartKind {
 			// The drive's part (the damaged opening): near the landing, on
 			// ground it walks to, findable without a long trek.
@@ -1297,9 +1310,13 @@ func spawnLocationFixtures(c *campaign.Campaign, loc *campaign.Location, level *
 					p[k] = v
 				}
 			}
+			missionFirst := f.Kind == campaign.MissionKind && mission.n == 1
 			generation.ClearFootprint(level, x-sw/2, y-sh/2, sw, sh)
 			if err := runGenStructure(ctx, f.Structure, x-sw/2, y-sh/2, sw, sh); err != nil {
 				log.Printf("[fixture] structure %q for quest %s: %v", f.Structure, f.QuestID, err)
+			}
+			if missionFirst {
+				placeSurvivors(c, loc, level, x, y+sh/2+2, z) // the derelict's sleepers, outside it
 			}
 			f.Spawned = true
 			log.Printf("[fixture] generated structure %q for quest %s at %s [%d,%d,%d]",
@@ -1612,7 +1629,7 @@ func (wm *WorldManager) SeedShipCrew(n int) {
 	}
 	lvl := wm.shipLevel.level
 	shipName := wm.shipSettlementName()
-	cx, cy, cz := ship.HullCenter()
+	cx, cy, cz := wm.hull().Center()
 	if st := campaign.PlayerDoctrine(wm.Campaign).ShipStart(); st != nil {
 		wm.seedRaceCrew(lvl, st, shipName, cx, cy, cz)
 		return
@@ -1718,7 +1735,7 @@ func (wm *WorldManager) BeamUp(e *ecs.Entity) error {
 	// Transfer the entity from the planet level to a free tile in the ship hull.
 	wm.Current().level.RemoveEntity(e)
 	shipLvl := wm.shipLevel.level
-	cx, cy, cz := ship.HullCenter()
+	cx, cy, cz := wm.hull().Center()
 	x, y, z := freeLandingTile(shipLvl, cx, cy, cz)
 	if e.HasComponent(rlcomponents.Position) {
 		e.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent).SetPosition(x, y, z)

@@ -45,8 +45,8 @@ const shieldSpriteY = 192
 const eventPodOpens = "pod_opens"
 
 // seedShield places the starting hull's shield (a human run's ship).
-func seedShield(lvl *world.Level) {
-	at := ship.ShieldSpot()
+func seedShield(lvl *world.Level, h *ship.Hull) {
+	at := h.ShieldSpot()
 	e, err := factory.Create(shieldBlueprint, at[0], at[1], at[2])
 	if err != nil {
 		log.Printf("[ftl] shield: %v", err)

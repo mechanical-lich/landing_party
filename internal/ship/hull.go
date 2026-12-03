@@ -1,0 +1,569 @@
+package ship
+
+import (
+	"encoding/json"
+	"fmt"
+	"log"
+	"math/rand"
+	"os"
+	"slices"
+	"strings"
+	"sync"
+
+	"github.com/mechanical-lich/landing_party/internal/components"
+	"github.com/mechanical-lich/landing_party/internal/factory"
+	"github.com/mechanical-lich/landing_party/internal/world"
+)
+
+// Hulls (expedition_setup_plan.md, stage 2): each vessel's starting hull is
+// an ASCII map in data/hulls.json. See docs/developer/the_ship.md, "Hulls".
+
+// HullsPath is where the hulls are read from (tests set it absolute).
+var HullsPath = "data/hulls.json"
+
+// ColonyID is the colony ship's hull: the hull of every run with no vessel
+// (another race's colony grid, a campaign built by hand) and the fallback
+// when the file or a hull is missing.
+const ColonyID = "colony"
+
+// The map's fixed glyphs. A fixture glyph (a structure placed with the
+// hull, such as a lab or a rack) is set by the file's "fixtures".
+const (
+	glyphVoid     = ' '
+	glyphWall     = '#'
+	glyphRubble   = '+' // a doorway blocked by rubble
+	glyphOpen     = '/' // a doorway that starts open
+	glyphFloor    = '.'
+	glyphPod      = 'p'
+	glyphBunk     = 'b' // a bed's lower tile, where it is placed
+	glyphBunkHead = 'B' // the floor above a bed, its head
+	glyphHold     = 'H'
+	glyphDrive    = 'D'
+	glyphAux      = 'A'
+	glyphShield   = 'T'
+	glyphVat      = 'V'
+)
+
+// colonyMap is the colony ship's hull, built in so a run always has a hull
+// (the file's colony is the same map).
+var colonyMap = []string{
+	"######################",
+	"#......#......#......#",
+	"#.pppp.#.pppp.#.pppp.#",
+	"#......#.....T#......#",
+	"#......+......+......#",
+	"#.pppp.#.pppp.#.pppp.#",
+	"#......#......#......#",
+	"####+######/######+###",
+	"#......#..B.BB#......#",
+	"#.pppp.#.Hb.bb#......#",
+	"#......#......#..D...#",
+	"#......+.BBBB./......#",
+	"#.pppp.#.bbbb.#..A...#",
+	"#......#.....V#......#",
+	"######################",
+}
+
+// HullDef is one hull in data/hulls.json.
+type HullDef struct {
+	ID   string   `json:"id"`
+	Name string   `json:"name"`
+	Map  []string `json:"map"`
+}
+
+// HullsFile is data/hulls.json.
+type HullsFile struct {
+	Fixtures map[string]string `json:"fixtures"` // glyph -> blueprint
+	Hulls    []HullDef         `json:"hulls"`
+}
+
+// Fixture is a structure placed with the hull (a lab, a rack, a stack).
+type Fixture struct {
+	Blueprint string
+	At        [3]int
+}
+
+// Room is one of the hull's rooms: its index (reading order of its
+// top-left tile) and its interior.
+type Room struct {
+	Index int
+	X, Y  int // its top-left interior tile
+	W, H  int // its interior size
+}
+
+// In reports whether (x, y) is inside the room's interior.
+func (r Room) In(x, y int) bool {
+	return x >= r.X && x < r.X+r.W && y >= r.Y && y < r.Y+r.H
+}
+
+// Doorway is a gap in a shared wall between two rooms.
+type Doorway struct {
+	X, Y int  // the doorway tile
+	A, B int  // the rooms it joins (left or above, then right or below)
+	Open bool // it starts open (no rubble)
+}
+
+// Joins reports whether the doorway opens into room r.
+func (d Doorway) Joins(r Room) bool { return d.A == r.Index || d.B == r.Index }
+
+// Hull is a parsed hull, placed at the centre of the ship level.
+type Hull struct {
+	ID, Name string
+	OX, OY   int      // the map's top-left on the level
+	grid     [][]byte // the map, padded to a rectangle
+	rooms    []Room
+	start    int
+	engine   int
+	podRooms []int // crew's own first
+	pods     [][3]int
+	bunks    [][3]int
+	hold     [3]int
+	drive    [3]int
+	aux      [3]int
+	shield   [3]int
+	vat      [3]int
+	fixtures []Fixture
+	doorways []Doorway
+}
+
+var (
+	hullsMu   sync.Mutex
+	hullsByID map[string]*Hull
+	colony    *Hull
+)
+
+// Colony is the colony ship's hull.
+func Colony() *Hull {
+	hullsMu.Lock()
+	defer hullsMu.Unlock()
+	loadHullsLocked()
+	return colony
+}
+
+// HullFor is the hull with id, or the colony's when there is none.
+func HullFor(id string) *Hull {
+	hullsMu.Lock()
+	defer hullsMu.Unlock()
+	loadHullsLocked()
+	if h := hullsByID[id]; h != nil {
+		return h
+	}
+	return colony
+}
+
+func loadHullsLocked() {
+	if hullsByID != nil {
+		return
+	}
+	hullsByID = map[string]*Hull{}
+	var f HullsFile
+	if b, err := os.ReadFile(HullsPath); err != nil {
+		log.Printf("[ship] %s: %v; the colony hull only", HullsPath, err)
+	} else if err := json.Unmarshal(b, &f); err != nil {
+		log.Printf("[ship] %s: %v; the colony hull only", HullsPath, err)
+	}
+	for _, d := range f.Hulls {
+		h, err := ParseHull(d, f.Fixtures)
+		if err != nil {
+			log.Printf("[ship] hull %q: %v", d.ID, err)
+			continue
+		}
+		hullsByID[d.ID] = h
+	}
+	if hullsByID[ColonyID] == nil {
+		h, err := ParseHull(HullDef{ID: ColonyID, Name: "Colony ship", Map: colonyMap}, nil)
+		if err != nil {
+			panic("ship: built-in colony hull: " + err.Error())
+		}
+		hullsByID[ColonyID] = h
+	}
+	colony = hullsByID[ColonyID]
+}
+
+// LoadHullsFile parses every hull in a file, failing on the first bad one
+// (the hull test).
+func LoadHullsFile(path string) (map[string]*Hull, error) {
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	var f HullsFile
+	if err := json.Unmarshal(b, &f); err != nil {
+		return nil, err
+	}
+	out := map[string]*Hull{}
+	for _, d := range f.Hulls {
+		h, err := ParseHull(d, f.Fixtures)
+		if err != nil {
+			return nil, fmt.Errorf("hull %q: %w", d.ID, err)
+		}
+		out[d.ID] = h
+	}
+	return out, nil
+}
+
+func isWallish(c byte) bool  { return c == glyphWall || c == glyphRubble || c == glyphOpen }
+func isFloorish(c byte) bool { return c != glyphVoid && !isWallish(c) }
+
+// ParseHull reads a hull's map. Rooms are the floor regions between walls
+// and must be rectangles; a doorway joins the two rooms either side of it;
+// the start room holds the hold (H), the engine room the drive (D); the
+// crew's own pod room is the pod room with an open doorway to the start
+// room, filled first, then the other pod rooms in reading order.
+func ParseHull(d HullDef, fixtures map[string]string) (*Hull, error) {
+	w := 0
+	for _, row := range d.Map {
+		w = max(w, len(row))
+	}
+	hgt := len(d.Map)
+	if w == 0 || hgt == 0 || w > LevelWidth-2 || hgt > LevelHeight-2 {
+		return nil, fmt.Errorf("map size %dx%d", w, hgt)
+	}
+	h := &Hull{ID: d.ID, Name: d.Name, OX: (LevelWidth - w) / 2, OY: (LevelHeight - hgt) / 2}
+	h.grid = make([][]byte, hgt)
+	for y, row := range d.Map {
+		h.grid[y] = []byte(row + strings.Repeat(" ", w-len(row)))
+	}
+	at := func(x, y int) byte {
+		if x < 0 || y < 0 || y >= hgt || x >= w {
+			return glyphVoid
+		}
+		return h.grid[y][x]
+	}
+	pos := func(x, y int) [3]int { return [3]int{h.OX + x, h.OY + y, HullDeck} }
+
+	// Rooms: 4-connected floor, each a rectangle.
+	roomOf := make([][]int, hgt)
+	for y := range roomOf {
+		roomOf[y] = make([]int, w)
+		for x := range roomOf[y] {
+			roomOf[y][x] = -1
+		}
+	}
+	for y := 0; y < hgt; y++ {
+		for x := 0; x < w; x++ {
+			if !isFloorish(at(x, y)) || roomOf[y][x] >= 0 {
+				continue
+			}
+			idx := len(h.rooms)
+			minX, minY, maxX, maxY, n := x, y, x, y, 0
+			stack := [][2]int{{x, y}}
+			roomOf[y][x] = idx
+			for len(stack) > 0 {
+				p := stack[len(stack)-1]
+				stack = stack[:len(stack)-1]
+				n++
+				minX, minY, maxX, maxY = min(minX, p[0]), min(minY, p[1]), max(maxX, p[0]), max(maxY, p[1])
+				for _, dd := range [][2]int{{1, 0}, {-1, 0}, {0, 1}, {0, -1}} {
+					nx, ny := p[0]+dd[0], p[1]+dd[1]
+					if nx < 0 || ny < 0 || nx >= w || ny >= hgt || roomOf[ny][nx] >= 0 {
+						continue
+					}
+					if c := at(nx, ny); c == glyphVoid {
+						return nil, fmt.Errorf("floor at (%d,%d) open to space", p[0], p[1])
+					} else if isFloorish(c) {
+						roomOf[ny][nx] = idx
+						stack = append(stack, [2]int{nx, ny})
+					}
+				}
+				if p[0] == 0 || p[1] == 0 || p[0] == w-1 || p[1] == hgt-1 {
+					return nil, fmt.Errorf("floor at (%d,%d) on the map's edge", p[0], p[1])
+				}
+			}
+			if n != (maxX-minX+1)*(maxY-minY+1) {
+				return nil, fmt.Errorf("room at (%d,%d) is not a rectangle", x, y)
+			}
+			o := pos(minX, minY)
+			h.rooms = append(h.rooms, Room{Index: idx, X: o[0], Y: o[1], W: maxX - minX + 1, H: maxY - minY + 1})
+		}
+	}
+
+	// Doorways: vertical walls' first (reading order), then horizontal
+	// walls' (column by column), the colony grid's order, so its rubble is
+	// laid as before.
+	var vert, horiz []Doorway
+	for y := 0; y < hgt; y++ {
+		for x := 0; x < w; x++ {
+			c := at(x, y)
+			if c != glyphRubble && c != glyphOpen {
+				continue
+			}
+			p := pos(x, y)
+			dw := Doorway{X: p[0], Y: p[1], Open: c == glyphOpen}
+			switch {
+			case isFloorish(at(x-1, y)) && isFloorish(at(x+1, y)) && isWallish(at(x, y-1)) && isWallish(at(x, y+1)):
+				dw.A, dw.B = roomOf[y][x-1], roomOf[y][x+1]
+				vert = append(vert, dw)
+			case isFloorish(at(x, y-1)) && isFloorish(at(x, y+1)) && isWallish(at(x-1, y)) && isWallish(at(x+1, y)):
+				dw.A, dw.B = roomOf[y-1][x], roomOf[y+1][x]
+				horiz = append(horiz, dw)
+			default:
+				return nil, fmt.Errorf("doorway at (%d,%d) is not between two rooms in a wall", x, y)
+			}
+			if dw.A == dw.B {
+				return nil, fmt.Errorf("doorway at (%d,%d) joins a room to itself", x, y)
+			}
+		}
+	}
+	slices.SortStableFunc(horiz, func(a, b Doorway) int {
+		if a.X != b.X {
+			return a.X - b.X
+		}
+		return a.Y - b.Y
+	})
+	h.doorways = append(vert, horiz...)
+
+	// The single spots, the pods, bunks and fixtures.
+	singles := map[byte]*[3]int{glyphHold: &h.hold, glyphDrive: &h.drive, glyphAux: &h.aux, glyphShield: &h.shield, glyphVat: &h.vat}
+	seen := map[byte]int{}
+	podsByRoom := map[int][][3]int{}
+	for y := 0; y < hgt; y++ {
+		for x := 0; x < w; x++ {
+			c := at(x, y)
+			switch {
+			case singles[c] != nil:
+				*singles[c] = pos(x, y)
+				seen[c]++
+			case c == glyphPod:
+				podsByRoom[roomOf[y][x]] = append(podsByRoom[roomOf[y][x]], pos(x, y))
+			case c == glyphBunk:
+				if at(x, y-1) != glyphBunkHead {
+					return nil, fmt.Errorf("bunk at (%d,%d) without its head above", x, y)
+				}
+				h.bunks = append(h.bunks, pos(x, y))
+			case c == glyphBunkHead:
+				if at(x, y+1) != glyphBunk {
+					return nil, fmt.Errorf("bunk head at (%d,%d) without its bunk below", x, y)
+				}
+			case c == glyphFloor || c == glyphVoid || isWallish(c):
+			default:
+				bp, ok := fixtures[string(c)]
+				if !ok {
+					return nil, fmt.Errorf("unknown glyph %q at (%d,%d)", c, x, y)
+				}
+				h.fixtures = append(h.fixtures, Fixture{Blueprint: bp, At: pos(x, y)})
+			}
+		}
+	}
+	for c := range singles {
+		if seen[c] != 1 {
+			return nil, fmt.Errorf("%d of %q (want exactly 1)", seen[c], c)
+		}
+	}
+	h.start = h.roomAt(h.hold)
+	h.engine = h.roomAt(h.drive)
+	if h.start == h.engine {
+		return nil, fmt.Errorf("the hold and the drive share a room")
+	}
+	crew := -1
+	for _, dw := range h.doorways {
+		if !dw.Open {
+			continue
+		}
+		other := -1
+		switch h.start {
+		case dw.A:
+			other = dw.B
+		case dw.B:
+			other = dw.A
+		}
+		if other >= 0 && len(podsByRoom[other]) > 0 && (crew < 0 || other < crew) {
+			crew = other
+		}
+	}
+	if crew < 0 {
+		return nil, fmt.Errorf("no pod room with an open doorway to the start room")
+	}
+	h.podRooms = []int{crew}
+	for _, r := range h.rooms {
+		if r.Index != crew && len(podsByRoom[r.Index]) > 0 {
+			h.podRooms = append(h.podRooms, r.Index)
+		}
+	}
+	for _, r := range h.podRooms {
+		h.pods = append(h.pods, podsByRoom[r]...)
+	}
+	return h, nil
+}
+
+func (h *Hull) roomAt(p [3]int) int {
+	for _, r := range h.rooms {
+		if r.In(p[0], p[1]) {
+			return r.Index
+		}
+	}
+	return -1
+}
+
+// W and H are the map's size.
+func (h *Hull) W() int { return len(h.grid[0]) }
+func (h *Hull) H() int { return len(h.grid) }
+
+// Glyph is the map's glyph at level tile (x, y) (a space off the map).
+func (h *Hull) Glyph(x, y int) byte {
+	lx, ly := x-h.OX, y-h.OY
+	if lx < 0 || ly < 0 || ly >= len(h.grid) || lx >= len(h.grid[0]) {
+		return glyphVoid
+	}
+	return h.grid[ly][lx]
+}
+
+// Center is the centre tile of the start room (crew spawn + camera).
+func (h *Hull) Center() (x, y, z int) {
+	r := h.StartRoom()
+	return r.X + r.W/2, r.Y + r.H/2, HullDeck
+}
+
+// MaxPods is how many pods the starting hull has room for.
+func (h *Hull) MaxPods() int { return len(h.pods) }
+
+// PodSpots is the tiles of n stasis pods, at most MaxPods, in fill order:
+// the crew's own room first, then the others in reading order, each
+// room's pods in reading order.
+func (h *Hull) PodSpots(n int) [][3]int {
+	return slices.Clone(h.pods[:min(max(n, 0), len(h.pods))])
+}
+
+// BunkSpots is where the beds go, each by its lower tile (its head is the
+// tile above), in reading order.
+func (h *Hull) BunkSpots() [][3]int { return slices.Clone(h.bunks) }
+
+// HoldSpot is where the hold (a teleporter pad) stands.
+func (h *Hull) HoldSpot() [3]int { return h.hold }
+
+// ShieldSpot is where the transit shield stands.
+func (h *Hull) ShieldSpot() [3]int { return h.shield }
+
+// VatSpot is where the starting algae vat stands.
+func (h *Hull) VatSpot() [3]int { return h.vat }
+
+// DriveSpot is where the FTL drive stands.
+func (h *Hull) DriveSpot() [3]int { return h.drive }
+
+// AuxSpot is where the auxiliary generator stands.
+func (h *Hull) AuxSpot() [3]int { return h.aux }
+
+// Fixtures is the structures placed with the hull, in reading order.
+func (h *Hull) Fixtures() []Fixture { return slices.Clone(h.fixtures) }
+
+// Rooms is every room, by index.
+func (h *Hull) Rooms() []Room { return slices.Clone(h.rooms) }
+
+// PodRooms is the pod rooms in fill order: the first is the crew's own
+// (its doorway to the start room open).
+func (h *Hull) PodRooms() []Room {
+	out := make([]Room, 0, len(h.podRooms))
+	for _, i := range h.podRooms {
+		out = append(out, h.rooms[i])
+	}
+	return out
+}
+
+// StartRoom is the room the crew wake in, with the hold and the bunks.
+func (h *Hull) StartRoom() Room { return h.rooms[h.start] }
+
+// EngineRoom is the room the FTL drive stands in.
+func (h *Hull) EngineRoom() Room { return h.rooms[h.engine] }
+
+// RoomOf is the room whose interior holds (x, y).
+func (h *Hull) RoomOf(x, y int) (Room, bool) {
+	if i := h.roomAt([3]int{x, y, HullDeck}); i >= 0 {
+		return h.rooms[i], true
+	}
+	return Room{}, false
+}
+
+// Doorways is every doorway, in a fixed order.
+func (h *Hull) Doorways() []Doorway { return slices.Clone(h.doorways) }
+
+// outer reports whether map tile (x, y) touches space (or the map's edge)
+// on any of its eight sides: the outer hull, never damaged.
+func (h *Hull) outer(x, y int) bool {
+	for dy := -1; dy <= 1; dy++ {
+		for dx := -1; dx <= 1; dx++ {
+			nx, ny := x+dx, y+dy
+			if nx < 0 || ny < 0 || ny >= len(h.grid) || nx >= len(h.grid[0]) || h.grid[ny][nx] == glyphVoid {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// Build is the ship level with this hull at its centre of the bottom deck:
+// hull_floor under every tile of the hull, hull_wall on its walls, some
+// inner walls damaged (rubble walls), rubble in the shut doorways, the hold
+// (owned by owner) and the fixtures (storage owned by owner). The pods,
+// beds, drive, generator, shield and vat are placed by the game.
+//
+// The draws from math/rand are the colony grid's, in its order, so the
+// colony hull's level is as it was: a floor variant per tile and a wall
+// variant per wall in reading order, one damage roll per inner wall tile
+// (doorways too), then a rubble variant per shut doorway.
+func (h *Hull) Build(owner string) *world.Level {
+	level := world.NewLevel(LevelWidth, LevelHeight, LevelDepth)
+	for ly, row := range h.grid {
+		for lx, c := range row {
+			if c == glyphVoid {
+				continue
+			}
+			x, y := h.OX+lx, h.OY+ly
+			level.SetFloor(x, y, HullDeck, "hull_floor", world.RandomTileVariant("hull_floor"))
+			if c == glyphWall || c == glyphRubble {
+				level.SetMiddle(x, y, HullDeck, "hull_wall", world.RandomTileVariant("hull_wall"))
+			}
+		}
+	}
+	h.damageWalls(level)
+	for _, dw := range h.doorways {
+		if !dw.Open {
+			level.SetMiddle(dw.X, dw.Y, HullDeck, "rubble_pile", world.RandomTileVariant("rubble_pile"))
+		}
+	}
+	placeShipHold(level, h.hold[0], h.hold[1], h.hold[2], owner)
+	for _, f := range h.fixtures {
+		e, err := factory.Create(f.Blueprint, f.At[0], f.At[1], f.At[2])
+		if err != nil {
+			log.Printf("[ship] fixture %s: %v", f.Blueprint, err)
+			continue
+		}
+		if e.HasComponent(components.Storage) {
+			e.GetComponent(components.Storage).(*components.StorageComponent).OwnedBy = owner
+		}
+		level.AddEntity(e)
+	}
+	return level
+}
+
+// damageWalls turns 1 in wallDamageOneIn of the inner walls (never the
+// outer hull, never an open doorway) into rubble walls the player must
+// clear: a wall run up and down is a vertical rubble wall (facing the
+// room on its open side), any other a horizontal one.
+func (h *Hull) damageWalls(level *world.Level) {
+	at := func(x, y int) byte {
+		if x < 0 || y < 0 || y >= len(h.grid) || x >= len(h.grid[0]) {
+			return glyphVoid
+		}
+		return h.grid[y][x]
+	}
+	for ly, row := range h.grid {
+		for lx, c := range row {
+			if !isWallish(c) || h.outer(lx, ly) {
+				continue
+			}
+			if rand.Intn(wallDamageOneIn) != 0 || c == glyphOpen {
+				continue
+			}
+			x, y := h.OX+lx, h.OY+ly
+			name := "rubble_wall_h"
+			if isWallish(at(lx, ly-1)) && isWallish(at(lx, ly+1)) && !isWallish(at(lx-1, ly)) && !isWallish(at(lx+1, ly)) {
+				if middleEmpty(level, x+1, y) {
+					name = "rubble_wall_vl"
+				} else {
+					name = "rubble_wall_vr"
+				}
+			}
+			level.SetMiddle(x, y, HullDeck, name, world.RandomTileVariant(name))
+		}
+	}
+}

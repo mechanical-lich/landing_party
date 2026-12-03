@@ -13,7 +13,6 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/gui"
 	"github.com/mechanical-lich/landing_party/internal/history"
 	"github.com/mechanical-lich/landing_party/internal/lives"
-	"github.com/mechanical-lich/landing_party/internal/ship"
 	"github.com/mechanical-lich/landing_party/internal/workerai"
 	"github.com/mechanical-lich/landing_party/internal/world"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
@@ -75,24 +74,35 @@ func seedShipLives(c *campaign.Campaign, lvl *world.Level, crew []*ecs.Entity) {
 		}
 		lives.Apply(e, lives.Roll(rng, lives.OriginExpedition))
 	}
-	for _, at := range ship.BunkSpots() {
+	h := hullOf(c)
+	for _, at := range h.BunkSpots() {
 		if bed, err := factory.Create("bed", at[0], at[1], at[2]); err == nil {
 			lvl.AddEntity(bed)
 		}
 	}
 	n := lives.Get().Sleepers
-	if n > ship.MaxPods() {
-		log.Printf("[lives] %d sleepers, the hull holds %d pods", n, ship.MaxPods())
+	opts, setupN, setup := setupRoll(c)
+	if setup {
+		n = setupN // the vessel's crew size: how many pods are full
 	}
-	seedShield(lvl) // the transit shield (FTL plan, stage 4)
-	seedDrive(lvl)  // the FTL drive and the auxiliary generator (expedition plan, stage 0)
-	seedVat(lvl)    // the starting algae vat (farming plan, decision 7)
-	for i, at := range ship.PodSpots(n) {
-		origin := ""
-		if i < lives.Get().ExpeditionSleepers {
-			origin = lives.OriginExpedition // the ship's own crew
+	if n > h.MaxPods() {
+		log.Printf("[lives] %d sleepers, the hull holds %d pods", n, h.MaxPods())
+	}
+	seedShield(lvl, h) // the transit shield (FTL plan, stage 4)
+	seedDrive(lvl, h)  // the FTL drive and the auxiliary generator (expedition plan, stage 0)
+	seedVat(lvl, h)    // the starting algae vat (farming plan, decision 7)
+	seedStowed(c, lvl) // what the vessel's racks and stacks hold (expedition plan, stage 2)
+	for i, at := range h.PodSpots(n) {
+		var p components.Person
+		if setup {
+			p = lives.RollWith(rng, opts) // all of this expedition, leaning (expedition plan, stage 1)
+		} else {
+			origin := ""
+			if i < lives.Get().ExpeditionSleepers {
+				origin = lives.OriginExpedition // the ship's own crew
+			}
+			p = lives.Roll(rng, origin)
 		}
-		p := lives.Roll(rng, origin)
 		pod, err := factory.Create(stasisPodBlueprint, at[0], at[1], at[2])
 		if err != nil {
 			log.Printf("[lives] pod: %v", err)
@@ -160,12 +170,20 @@ func (wm *WorldManager) wakeReason(pod *ecs.Entity) string {
 		return "not a stasis pod"
 	case sp.Sleeper == nil:
 		return "the pod is empty" // DRAFT
-	case !wm.isShipPod(pod):
+	case !wm.isShipPod(pod) && !wm.isFoundPod(pod):
 		return "the pod is not aboard the ship" // DRAFT
 	case wm.Campaign != nil && wm.Campaign.Observer:
 		return "an observer run commands no one" // DRAFT
-	case sp.Unpowered:
+	case sp.Unpowered && !wm.emergencyRelease():
 		return noPowerPod // DRAFT
+	}
+	if wm.isFoundPod(pod) {
+		// Woken into the landing party, where it stands: someone of the
+		// player's must be there to open it (expedition plan, stage 3).
+		if countLevelColonists(wm.Current().level, wm.currentColonyName()) == 0 {
+			return "nobody of yours is here to open it" // DRAFT
+		}
+		return ""
 	}
 	if s := wm.Campaign.Ship; s != nil && s.RosterCap > 0 && len(wm.ShipColonists()) >= s.RosterCap {
 		return fmt.Sprintf("the ship holds %d awake; beam someone down first", s.RosterCap) // DRAFT
@@ -179,6 +197,9 @@ func (wm *WorldManager) wakeReason(pod *ecs.Entity) string {
 func (wm *WorldManager) WakeSleeper(pod *ecs.Entity) (*ecs.Entity, error) {
 	if r := wm.wakeReason(pod); r != "" {
 		return nil, fmt.Errorf("%s", r)
+	}
+	if wm.isFoundPod(pod) {
+		return wm.wakeFoundPod(pod)
 	}
 	return wm.wakePod(pod)
 }
@@ -198,7 +219,7 @@ func (wm *WorldManager) wakePod(pod *ecs.Entity) (*ecs.Entity, error) {
 	lvl := wm.shipLevel.level
 	// They step out into the start room, where the hold and the bunks are
 	// (their pod's room may be sealed by rubble until someone digs).
-	cx, cy, cz := ship.HullCenter()
+	cx, cy, cz := wm.hull().Center()
 	x, y, z := freeLandingTile(lvl, cx, cy, cz)
 	var e *ecs.Entity
 	if len(sp.Body) > 0 {
@@ -221,9 +242,14 @@ func (wm *WorldManager) wakePod(pod *ecs.Entity) (*ecs.Entity, error) {
 		tagColonistSettlement(e, wm.shipSettlementName())
 		lives.Apply(e, *sp.Sleeper)
 	}
+	if sp.Unpowered {
+		message.PostMessage("Ship", "With no one else awake, the pod is opened by its manual release.") // DRAFT
+	}
 	sp.Sleeper, sp.Body, sp.Since = nil, nil, 0
 	setPodSprite(pod)
 	lvl.AddEntity(e)
+	// The mission's place found while they slept (stage 3).
+	missionOnWake(wm.Campaign, e)
 	message.PostMessage("Ship", fmt.Sprintf("%s wakes from stasis.", colonistName(e))) // DRAFT
 	return e, nil
 }

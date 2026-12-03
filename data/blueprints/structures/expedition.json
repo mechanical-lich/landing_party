@@ -160,5 +160,45 @@
             ]
         },
         "Inanimate": {}
+    },
+    "armoury_rack": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "colony_structures",
+            "SpriteX": 192,
+            "SpriteY": 288
+        },
+        "Description": {
+            "Name": "Armoury Rack",
+            "Faction": "",
+            "LongDescription": "DRAFT. A military ship's weapons rack. It came aboard stocked."
+        },
+        "Solid": {},
+        "Storage": {
+            "Capacity": 6
+        }
+    },
+    "cargo_stack": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "colony_structures",
+            "SpriteX": 224,
+            "SpriteY": 288
+        },
+        "Description": {
+            "Name": "Cargo Stack",
+            "Faction": "",
+            "LongDescription": "DRAFT. A transport's cargo, crated and strapped down in the bay. It came aboard full."
+        },
+        "Solid": {},
+        "Storage": {
+            "Capacity": 8
+        }
     }
 }
