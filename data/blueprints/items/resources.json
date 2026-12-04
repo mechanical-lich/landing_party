@@ -235,5 +235,47 @@
             "Tags": ["algae", "organic", "raw_material"],
             "MaxStack": 500
         }
+    },
+    "wood": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "items",
+            "SpriteX": 224,
+            "SpriteY": 96,
+            "SpriteSize": 16
+        },
+        "Description": {
+            "Name": "Wood",
+            "Faction": "",
+            "LongDescription": "DRAFT. Cut from a tree by a forager. Furniture is built of it, and a digester breaks it down into biomass."
+        },
+        "Item": {},
+        "Material": {
+            "Tags": ["wood", "organic", "raw_material"],
+            "MaxStack": 500
+        }
+    },
+    "fruit": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "items",
+            "SpriteX": 240,
+            "SpriteY": 96,
+            "SpriteSize": 16
+        },
+        "Description": {
+            "Name": "Fruit",
+            "Faction": "",
+            "LongDescription": "DRAFT. Picked from a fruit tree by a forager. Good to eat as it is, cooked into meals at the stove, or broken down into biomass."
+        },
+        "Item": {},
+        "Material": {
+            "Tags": ["fruit", "organic", "raw_material"],
+            "MaxStack": 500
+        }
     }
 }

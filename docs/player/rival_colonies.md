@@ -13,7 +13,7 @@ Star Map and turn hostile.
 ## How a human expedition moves
 
 A human expedition lives on its ship. It starts landed on a world with **4
-colonists** and a kit of 30 metal ore, 15 crystal and 12 ration packs.
+colonists** and a kit of 30 metal ore, 15 crystal, 12 wood and 12 ration packs.
 
 - While landed, it builds a camp, grows its crew toward what the world can
   hold, mines and researches.
@@ -44,7 +44,7 @@ The Destinations list notes `[human expedition]`. Legends records it landing
 
 The camp is a bunker room well away from your landing, with an airlock on
 its south side, a storage locker and a workbench. Its colonists look like
-yours. They put up beds, lockers, a workbench, a research lab and a gun
+yours. They forage wood for their beds and fruit to eat, and put up beds, lockers, a workbench, a research lab and a gun
 bench, research the humans' tree, craft stun batons, and hunt critters for
 food when they get hungry. They never join your crew.
 

@@ -77,6 +77,7 @@ type directorOrders struct{ s *MainState }
 
 func (o directorOrders) Build(kind string, x, y, z int) bool { return o.s.queueBuild(kind, x, y, z) }
 func (o directorOrders) Mine(x, y, z int) bool               { return o.s.queueMine(x, y, z) }
+func (o directorOrders) Forage(x, y, z int) bool             { return o.s.queueForage(x, y, z) }
 func (o directorOrders) Dig(x, y, z int) bool                { return o.s.queueDig(x, y, z) }
 func (o directorOrders) Convert(x, y, z int, tile string) bool {
 	return o.s.queueConvert(x, y, z, tile)

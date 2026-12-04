@@ -71,6 +71,14 @@ Select an order from the Build menu. The active order is shown in the tooltip ne
 | Left click + drag | Paint the order across multiple tiles (Build / Dig) |
 | Right click | Cancel the active order and return to Default mode |
 
+### Forage and Mine
+
+<!-- DRAFT: materials stage 1. -->
+Orders → **Forage** gathers wild plants (trees give wood, fruit trees
+fruit): drag a box, or click a plant in the default mode. Labourers do
+it. Orders → **Mine** takes ore, crystal and rocks and leaves plants
+alone; Miners do it. See [Wood, Fruit and Foraging](materials.md).
+
 ### Store order
 
 Orders → **Store** is a two-click order for placing a specific loose item into a specific container:

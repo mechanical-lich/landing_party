@@ -445,7 +445,7 @@ func (s *MainState) stepFactionDirectors() {
 		if isGreyishDoctrine(d) {
 			greyishSiteFields(s, loc, d, p, st, site) // faction_greyish_settle.go
 		}
-		site.Level, site.Colony = s.level, name
+		site.Level, site.Colony, site.Presence = s.level, name, p.ID
 		site.CX, site.CY, site.CZ = st.CenterX, st.CenterY, st.CenterZ
 		site.Tasks, site.Known = &st.Tasks, st.KnownTechs
 		site.Doctrine = d.StageSettlementAt(p.Stage, loc, st.KnownTechs)

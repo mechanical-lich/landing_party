@@ -30,7 +30,9 @@
 {"op":"wait_until","path":"farm.ship.vats.0.look","eq":"empty","max_ticks":1500}
 {"op":"wait_until","path":"farm.ship.algae","gte":1,"max_ticks":1500}
 {"op":"screenshot","name":"harvested"}
-# A stove and a Cook: the stock is made from algae first.
+# A stove and a Cook: with no fruit aboard (meals from fruit come first:
+# materials stage 1) the stock is made from algae.
+{"op":"debug","cmd":"strip fruit"}
 {"op":"debug","cmd":"place stove 2 2"}
 {"op":"debug","cmd":"setjob Idris cook"}
 {"op":"wait_until","path":"farm.ship.algae","lte":11,"max_ticks":1500}

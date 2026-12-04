@@ -44,7 +44,7 @@ func TestObserverMode(t *testing.T) {
 	}
 
 	// The world step runs the director.
-	c.addChest(t, 1, 1, map[string]int{"metal_ore": 20})
+	c.addChest(t, 1, 1, map[string]int{"metal_ore": 20, "wood": 10})
 	for i := 0; i < 5; i++ {
 		ms.stepWorld()
 	}

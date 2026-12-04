@@ -92,7 +92,7 @@ var (
 	// phase D, deliberately: the food rung's food source (biomass into a
 	// protein bar at the workbench), the player's as well as a rival's.
 	oldRecipes = []string{
-		"autorifle", "construction_robot", "cook_algae", "cook_meal", "digest_algae", "energy_sword", "enviro_boots", "enviro_helmet", "enviro_legs", "enviro_suit",
+		"autorifle", "construction_robot", "cook_algae", "cook_meal", "digest_algae", "digest_fruit", "digest_wood", "energy_sword", "enviro_boots", "enviro_helmet", "enviro_legs", "enviro_suit",
 		"excavator_robot", "flag_rifle_blue", "flag_rifle_red", "flamethrower", "hauler_robot",
 		"heat_resistant_feet", "heat_resistant_head", "heat_resistant_legs", "heat_resistant_torso", "heavy_feet",
 		"heavy_head", "heavy_legs", "heavy_torso", "knife", "laser_pistol", "laser_sword", "marine_feet",

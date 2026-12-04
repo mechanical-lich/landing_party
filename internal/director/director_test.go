@@ -11,6 +11,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/construction"
 	"github.com/mechanical-lich/landing_party/internal/crafting"
 	"github.com/mechanical-lich/landing_party/internal/factory"
+	"github.com/mechanical-lich/landing_party/internal/lives"
 	"github.com/mechanical-lich/landing_party/internal/lore"
 	"github.com/mechanical-lich/landing_party/internal/research"
 	"github.com/mechanical-lich/landing_party/internal/task_requests"
@@ -32,6 +33,7 @@ func TestMain(m *testing.M) {
 	must(research.Load("../../data/research.json"))
 	must(crafting.Load("../../data/crafting_recipes.json"))
 	campaign.FactionsPath = "../../data/factions.json"
+	lives.Path = "../../data/lives.json"
 	lore.NamesPath = "../../data/names.json"
 	os.Exit(m.Run())
 }
@@ -70,6 +72,21 @@ func (o *fakeOrders) Mine(x, y, z int) bool {
 	o.log = append(o.log, "mine")
 	o.s.Tasks.AddTask(&task.Task{Action: task_requests.MineAction, X: x, Y: y, Z: z,
 		Data: task_requests.MineRequest{X: x, Y: y, Z: z, Required: 50}})
+	return true
+}
+
+func (o *fakeOrders) Forage(x, y, z int) bool {
+	o.log = append(o.log, "forage")
+	var here []*ecs.Entity
+	o.s.Level.GetEntitiesAt(x, y, z, &here)
+	var target *ecs.Entity
+	for _, e := range here {
+		if components.IsForageable(e) {
+			target = e
+		}
+	}
+	o.s.Tasks.AddTask(&task.Task{Action: task_requests.ForageAction, X: x, Y: y, Z: z,
+		Data: task_requests.MineRequest{X: x, Y: y, Z: z, Required: 10, Target: target}})
 	return true
 }
 
@@ -226,7 +243,7 @@ func testSite(t *testing.T, n int, stock map[string]int) (*Site, *fakeOrders) {
 // and craft share max_open (2) orders per plan. Mining waits while the stock
 // covers the doctrine's targets.
 func TestDirectorPriorityOrder(t *testing.T) {
-	s, o := testSite(t, 2, map[string]int{"metal_ore": 50, "crystal": 20})
+	s, o := testSite(t, 2, map[string]int{"metal_ore": 50, "crystal": 20, "wood": 20, "fruit": 10})
 	o.instant = true
 	d := New(1)
 	for tick := 0; tick < 6; tick++ {
@@ -244,7 +261,7 @@ func TestDirectorPriorityOrder(t *testing.T) {
 		t.Errorf("orders\n got %v\nwant %v", o.log, want)
 	}
 	for _, l := range o.log {
-		if l == "mine" {
+		if l == "mine" || l == "forage" {
 			t.Error("mined with the stock already covering the targets")
 		}
 	}
@@ -331,7 +348,7 @@ func TestDirectorDeterministic(t *testing.T) {
 // An order that makes no progress for stuck_ticks is cancelled and its site
 // not used again.
 func TestDirectorCancelsStuckOrders(t *testing.T) {
-	s, o := testSite(t, 1, map[string]int{"metal_ore": 50, "crystal": 20})
+	s, o := testSite(t, 1, map[string]int{"metal_ore": 50, "crystal": 20, "wood": 20})
 	d := New(1)
 	d.Plan(s, 0)
 	var bed *task.Task

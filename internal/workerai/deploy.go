@@ -87,6 +87,7 @@ func handleDeployTask(level *world.Level, entity *ecs.Entity, wc *components.Wor
 	wc.CurrentTask = nil
 	aiMemory.State = "idle"
 	level.RemoveEntity(entity)
+	clearGathered(level, out, req.X, req.Y, req.Z) // a stump where it stands
 	level.AddEntity(out)
 	if OnDeployed != nil {
 		OnDeployed(level, entity, out)

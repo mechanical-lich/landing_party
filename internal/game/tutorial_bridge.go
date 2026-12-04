@@ -45,7 +45,10 @@ const (
 const (
 	tutorialSupplyMetal   = tutorialHoldMetal
 	tutorialSupplyBiomass = 3
-	tutorialDayStep       = "workbench"
+	// tutorialSupplyWood is the wood for the needs and meal steps' bed and
+	// table (materials stage 1: furniture is built of wood).
+	tutorialSupplyWood = 4
+	tutorialDayStep    = "workbench"
 )
 
 // tutorialBridge is the game side of the tutorial: it reads the live state
@@ -309,7 +312,7 @@ func (b *tutorialBridge) scanTasks(cur *MainState) {
 			continue
 		}
 		switch t.Action {
-		case task_requests.DigAction, task_requests.MineAction:
+		case task_requests.DigAction, task_requests.MineAction, task_requests.ForageAction:
 			b.mineOrders++
 		case task_requests.CraftAction:
 			if cr, ok := t.Data.(task_requests.CraftRequest); ok && cr.RecipeID == "sleeping_bag" {
@@ -364,7 +367,7 @@ func (b *tutorialBridge) updateLatches(ctx string, s *MainState, d *DashboardSta
 	if s.clockStopped() {
 		b.flags["ui.paused"] = true
 	}
-	if s.marqueeActive && (s.CursorMode == gui.CursorModeDig || s.CursorMode == gui.CursorModeMine) {
+	if s.marqueeActive && (s.CursorMode == gui.CursorModeDig || s.CursorMode == gui.CursorModeMine || s.CursorMode == gui.CursorModeForage) {
 		b.marqueeSeen = true
 	} else if b.marqueeSeen && !s.marqueeActive {
 		b.flags["ui.marquee_committed"] = true
@@ -416,7 +419,8 @@ func (b *tutorialBridge) evalWithFlags(ctx string, s *MainState, d *DashboardSta
 			}
 		}
 	}
-	flags["ui.supplies_landed"] = ev.ResourceCounts["metal_ore"] >= tutorialSupplyMetal && ev.ResourceCounts["biomass"] >= tutorialSupplyBiomass
+	flags["ui.supplies_landed"] = ev.ResourceCounts["metal_ore"] >= tutorialSupplyMetal && ev.ResourceCounts["biomass"] >= tutorialSupplyBiomass &&
+		ev.ResourceCounts["wood"] >= tutorialSupplyWood
 	flags["ui.cargo_mined"] = b.siteMeta > base[baseSiteMetal] && b.siteCrys >= 3
 	flags["ui.cargo_packed"] = b.holdMeta > base[baseHoldMetal] && b.holdMeta >= b.lockerCost && b.holdCrys > base[baseHoldCrystal]
 	flags["ui.cargo_landed"] = b.siteMeta > base[baseSiteMetal]
@@ -436,6 +440,8 @@ func (b *tutorialBridge) evalWithFlags(ctx string, s *MainState, d *DashboardSta
 				flags["ui.dig_queued"] = true
 			case task_requests.MineAction:
 				flags["ui.mine_queued"] = true
+			case task_requests.ForageAction:
+				flags["ui.forage_queued"] = true
 			}
 		}
 	}
@@ -621,9 +627,10 @@ func (b *tutorialBridge) statusText() (text string, warn bool) {
 	case "haul_food":
 		return fmt.Sprintf("Food in storage %d/3", min(b.scan.ResourceCounts["food"], 3)), false
 	case "beam_metal":
-		return fmt.Sprintf("Metal ore %d/%d    Biomass %d/%d",
+		return fmt.Sprintf("Metal ore %d/%d    Biomass %d/%d    Wood %d/%d",
 			min(b.scan.ResourceCounts["metal_ore"], tutorialSupplyMetal), tutorialSupplyMetal,
-			min(b.scan.ResourceCounts["biomass"], tutorialSupplyBiomass), tutorialSupplyBiomass), false
+			min(b.scan.ResourceCounts["biomass"], tutorialSupplyBiomass), tutorialSupplyBiomass,
+			min(b.scan.ResourceCounts["wood"], tutorialSupplyWood), tutorialSupplyWood), false
 	case "mine_cargo":
 		metal := max(b.siteMeta-base[baseSiteMetal], 0)
 		if metal < 1 || b.siteCrys < 3 {
@@ -631,7 +638,7 @@ func (b *tutorialBridge) statusText() (text string, warn bool) {
 				return "Waiting: nobody is a Miner", true
 			}
 			if b.mineOrders == 0 {
-				return "Waiting: no Mine/Chop orders", true
+				return "Waiting: no Mine orders", true
 			}
 		}
 		return fmt.Sprintf("New metal ore %d/1    Crystal %d/3", min(metal, 1), min(b.siteCrys, 3)), false

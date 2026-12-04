@@ -301,7 +301,7 @@ func (d *Director) stairSite(s *Site, snap *snapshot, p [3]int) bool {
 	if ti == nil || !open(s.Level, p[0], p[1], p[2]) {
 		return false
 	}
-	if s.Level.GetEntityAt(p[0], p[1], p[2]) != nil {
+	if entityAt(s.Level, p) {
 		return false
 	}
 	// Not on the build grid, where the ladder puts its structures.

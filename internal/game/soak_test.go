@@ -38,8 +38,10 @@ const (
 	soakMinAlive = 3
 )
 
-// soakKit is beamed down with the party.
-var soakKit = map[string]int{"metal_ore": 30, "crystal": 15}
+// soakKit is beamed down with the party: the colony doctrine's expedition
+// kit (data/factions.json, colony expedition.kit), wood for the first beds
+// since materials stage 1.
+var soakKit = map[string]int{"metal_ore": 30, "crystal": 15, "wood": 12}
 
 type soakRow struct {
 	Seed                         int64

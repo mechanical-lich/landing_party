@@ -593,7 +593,7 @@
       }
     }
   ],
-  "_day": "Stage 1: a person's day is the star-date day (750 ticks, 24 hours of 31.25 ticks). start_hour: the hour of each day's first tick (a campaign begins at the start of the ordinary shift; star dates are not moved). dawn: the hour people may change job. sleep_hours: how long people sleep; bedtime is that long before their shift starts, and free time runs from the shift's end to bedtime. free_turns: turns of free time at a seat (a person acts about every 10 ticks) that earn had_free_time. early/late: the hours an early riser or night owl moves their day, and the percent of people who are one. seats: where free time is spent; tables: where meals are eaten (within table_reach). guard_radius: how far from home a guard answers. death_radius: how near a death is seen. The cook stocks meal_items (counted together) by the first of meal_recipes the stores can pay for, at meal_station. drafted_to_hit: a drafted non-guard's loss to hit (rolled as Dex: two points a step).",
+  "_day": "Stage 1: a person's day is the star-date day (750 ticks, 24 hours of 31.25 ticks). start_hour: the hour of each day's first tick (a campaign begins at the start of the ordinary shift; star dates are not moved). dawn: the hour people may change job. sleep_hours: how long people sleep; bedtime is that long before their shift starts, and free time runs from the shift's end to bedtime. free_turns: turns of free time at a seat (a person acts about every 10 ticks) that earn had_free_time. early/late: the hours an early riser or night owl moves their day, and the percent of people who are one. seats: where free time is spent; tables: where meals are eaten (within table_reach). guard_radius: how far from home a guard answers. death_radius: how near a death is seen. The cook stocks meal_items (counted together) by the first of meal_recipes the stores can pay for, at meal_station (materials stage 1: meals from fruit first, then algae mash). drafted_to_hit: a drafted non-guard's loss to hit (rolled as Dex: two points a step).",
   "day": {
     "dawn": 5,
     "start_hour": 8,
@@ -614,8 +614,8 @@
     "guard_radius": 12,
     "death_radius": 10,
     "meal_recipes": [
-      "cook_algae",
-      "cook_meal"
+      "cook_meal",
+      "cook_algae"
     ],
     "meal_station": "stove",
     "meal_items": [
@@ -871,7 +871,7 @@
     "baby": "baby",
     "child": "youngster"
   },
-  "_farm": "Farming stage 1 (docs/brainstorm/farming_plan.md, docs/developer/farming.md). DRAFT numbers for the owner. vat: the vat blueprint; crop: what it grows (a material). A vat grows by the campaign clock while tended: grow_days to ripen, then yield of the crop at harvest. A Farmer's tend keeps it growing for tend_ticks; a tend is queued tend_lead ticks before that runs out, a harvest when it is ripe (a harvest tends it too). tend_work, harvest_work: work steps each. looks: the vat's sprite (SpriteX, SpriteY) empty, growing (from growing_at percent) and ripe. raw_food: materials a person eats when no food is in reach, and what one unit feeds. eat_moods: the mood reason eating an item gives. meal_worth: food points in a meal, the unit of the dashboard's food line.",
+  "_farm": "Farming stage 1 (docs/brainstorm/farming_plan.md, docs/developer/farming.md). DRAFT numbers for the owner. vat: the vat blueprint; crop: what it grows (a material). A vat grows by the campaign clock while tended: grow_days to ripen, then yield of the crop at harvest. A Farmer's tend keeps it growing for tend_ticks; a tend is queued tend_lead ticks before that runs out, a harvest when it is ripe (a harvest tends it too). tend_work, harvest_work: work steps each. looks: the vat's sprite (SpriteX, SpriteY) empty, growing (from growing_at percent) and ripe. raw_food: materials a person eats when no food is in reach, and what one unit feeds (materials stage 1: fruit, with no mood; one without an eat mood is eaten first). eat_moods: the mood reason eating an item gives. meal_worth: food points in a meal, the unit of the dashboard's food line.",
   "farm": {
     "vat": "algae_vat",
     "crop": "algae",
@@ -897,7 +897,8 @@
     },
     "growing_at": 25,
     "raw_food": {
-      "algae": 30
+      "algae": 30,
+      "fruit": 20
     },
     "eat_moods": {
       "algae": "ate_raw_algae",

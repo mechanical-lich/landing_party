@@ -308,7 +308,9 @@
         "Storage": {
             "Capacity": 6,
             "AllowedTags": [
-                "biomass"
+                "biomass",
+                "wood",
+                "fruit"
             ]
         }
     },

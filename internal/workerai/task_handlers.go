@@ -868,8 +868,8 @@ func dropTileNear(level *world.Level, cx, cy, cz int) (int, int, int) {
 		if !standable(x, y) {
 			continue
 		}
-		if level.GetEntityAt(x, y, cz) == nil {
-			return x, y, cz // empty standable neighbour
+		if !entityBesidesGathered(level, x, y, cz) {
+			return x, y, cz // empty standable neighbour (a stump counts as empty)
 		}
 		if !haveFallback {
 			fx, fy, haveFallback = x, y, true
@@ -1102,6 +1102,7 @@ func handleBuildTask(level *world.Level, entity *ecs.Entity, wc *components.Work
 						}
 					}
 					if canPlace {
+						clearGathered(level, newEntity, buildRequest.X, buildRequest.Y, buildRequest.Z)
 						if k := components.KinOf(newEntity); k != nil {
 							// A Kin structure (a hive's) is its builder's
 							// settlement's and presence's: the plant wall
@@ -1138,6 +1139,7 @@ func handleBuildTask(level *world.Level, entity *ecs.Entity, wc *components.Work
 				}
 				// PaintTile dispatches into the slot declared by the tile def.
 				level.PaintTile(buildRequest.X, buildRequest.Y, buildRequest.Z, buildRequest.Type, variant)
+				clearGatheredTile(level, buildRequest.X, buildRequest.Y, buildRequest.Z) // a stump under the new tile
 				if tileDef.StairsUp {
 					level.PaintTile(buildRequest.X, buildRequest.Y, buildRequest.Z+1, "stairs_down", 0)
 					markSeenAroundStairs(level, buildRequest.X, buildRequest.Y, buildRequest.Z+1)
@@ -1534,3 +1536,58 @@ func deployWorker(output *ecs.Entity, name string) {
 // maxFootprintWait is how many turns finished build work waits on someone
 // else standing in its footprint before the builder lets the task go.
 const maxFootprintWait = 300
+
+// entityBesidesGathered reports whether anything but a gathered plant (a
+// stump) stands at (x, y, z).
+func entityBesidesGathered(level *world.Level, x, y, z int) bool {
+	var here []*ecs.Entity
+	level.GetEntitiesAt(x, y, z, &here)
+	for _, e := range here {
+		if components.GatheredOf(e) == nil {
+			return true
+		}
+	}
+	return false
+}
+
+// clearGatheredTile removes the gathered plants on one tile (a wall, floor
+// or stair built over a stump).
+func clearGatheredTile(level *world.Level, x, y, z int) {
+	var here, gone []*ecs.Entity
+	level.GetEntitiesAt(x, y, z, &here)
+	for _, e := range here {
+		if components.GatheredOf(e) != nil {
+			gone = append(gone, e)
+		}
+	}
+	for _, e := range gone {
+		level.RemoveEntity(e)
+	}
+}
+
+// clearGathered removes the gathered plants (stumps, a picked fruit tree:
+// materials stage 1) on the tiles a new structure covers: building over a
+// stump clears it.
+func clearGathered(level *world.Level, structure *ecs.Entity, x, y, z int) {
+	x0, y0, w, h := x, y, 1, 1
+	if structure.HasComponent(rlcomponents.Size) {
+		if sz := structure.GetComponent(rlcomponents.Size).(*rlcomponents.SizeComponent); sz.Width > 0 && sz.Height > 0 {
+			x0, y0, w, h = x-sz.Width/2, y-sz.Height/2, sz.Width, sz.Height
+		}
+	}
+	var gone []*ecs.Entity
+	for dx := 0; dx < w; dx++ {
+		for dy := 0; dy < h; dy++ {
+			var here []*ecs.Entity
+			level.GetEntitiesAt(x0+dx, y0+dy, z, &here)
+			for _, e := range here {
+				if components.GatheredOf(e) != nil {
+					gone = append(gone, e)
+				}
+			}
+		}
+	}
+	for _, e := range gone {
+		level.RemoveEntity(e)
+	}
+}

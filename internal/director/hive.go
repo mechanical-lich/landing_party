@@ -274,7 +274,7 @@ func hostileNear(s *Site, r int) *ecs.Entity {
 	var best *ecs.Entity
 	bestD := 1 << 30
 	for _, e := range s.Level.Entities {
-		if e == nil || e.HasComponent(rlcomponents.Dead) || !e.HasComponent(rlcomponents.Health) {
+		if e == nil || e.HasComponent(rlcomponents.Dead) || !e.HasComponent(rlcomponents.Health) || s.Owns(e) {
 			continue
 		}
 		x, y, z, ok := pos(e)

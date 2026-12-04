@@ -11,6 +11,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/settlement"
 	"github.com/mechanical-lich/landing_party/internal/world"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
+	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlsystems"
 	"github.com/mechanical-lich/mlge/ecs"
 )
 
@@ -238,4 +239,62 @@ func hiveSpriteX(t *testing.T, blueprint string) int {
 		t.Fatal(err)
 	}
 	return e.GetComponent(components.Appearance).(*components.AppearanceComponent).SpriteX
+}
+
+// The hive does not sleep (hive_plan.md): every morph's crew body is granted
+// its turn at night, as the greyish and autonz crews are. Without NeverSleep a
+// hive on a day/night level stood still for the whole night (9,000 ticks), its
+// workers holding whatever they carried at dusk.
+func TestHiveCrewActsAtNight(t *testing.T) {
+	lvl, _ := hiveTestLevel(t)
+	lvl.Hour = 0
+	if !lvl.IsNight() {
+		t.Fatal("hour 0 is not night")
+	}
+	init := tileInitiative{&rlsystems.InitiativeSystem{Speed: 1}}
+	for id, d := range campaign.LoadFactionData().Doctrines {
+		for morph, m := range d.Morphs {
+			bp := m.Blueprint + "_crew"
+			if m.Blueprint == "" || !factory.BlueprintExists(bp) {
+				continue
+			}
+			e, err := factory.Create(bp, 10, 6, 1)
+			if err != nil {
+				t.Fatalf("%s: %v", bp, err)
+			}
+			got := false
+			for i := 0; i < 100 && !got; i++ {
+				if err := init.UpdateEntity(lvl, e); err != nil {
+					t.Fatal(err)
+				}
+				got = e.HasComponent(rlcomponents.MyTurn)
+			}
+			if !got {
+				t.Errorf("%s (%s morph %s) sleeps through the night", bp, id, morph)
+			}
+		}
+	}
+}
+
+// An old save's crew body, saved before its blueprint carried NeverSleep,
+// gets it when its presence adopts its bodies on load.
+func TestHiveAdoptionWakesOldSaveCrew(t *testing.T) {
+	lvl, _ := hiveTestLevel(t)
+	d := campaign.LoadFactionData().Doctrine("hive")
+	p := &campaign.FactionPresence{ID: "fp_old_sleep", Faction: "f_old_sleep"}
+	var typ string
+	for name := range d.Types {
+		if crewBlueprint(d, name) != "" && (typ == "" || name < typ) {
+			typ = name
+		}
+	}
+	e := spawnHiveCrew(lvl, d, p, "hive:site", typ, 10, 6, 1, false)
+	if e == nil {
+		t.Fatalf("no crew body of %s", typ)
+	}
+	e.RemoveComponent(rlcomponents.NeverSleep)
+	adoptHiveBodies(lvl, d, p, "hive:site", false)
+	if !e.HasComponent(rlcomponents.NeverSleep) {
+		t.Error("an old save's crew body still sleeps after adoption")
+	}
 }

@@ -10,6 +10,7 @@ package game
 
 import (
 	"fmt"
+	"math"
 	"math/rand"
 	"slices"
 	"sort"
@@ -137,7 +138,12 @@ func vmState(cur state.StateInterface) map[string]any {
 				out["selected_location"] = map[string]any{"id": loc.ID, "name": loc.Name, "fuel_cost": s.campaign.FuelCost(loc.ID),
 					"summary": loc.Summary, "history_summary": vmHistorySummary(s.campaign, loc), "tier": s.campaign.LocationTier(loc),
 					"known_factions": len(loc.KnownPresences()), "gate_jump": s.campaign.GateJump(loc.ID),
-					"travel_days": s.campaign.TravelDays(loc.ID)}
+					"travel_days": s.campaign.TravelDays(loc.ID), "map_id": loc.MapID}
+				if y, ok := yieldFor(loc.MapID); ok && loc.Identified {
+					// The Star Map's resource hint, in its words (starmap_yield.go).
+					out["selected_location"].(map[string]any)["yield"] = map[string]any{
+						"wood": yieldWord(y.Wood), "biomass": yieldWord(y.Biomass), "metal": yieldWord(y.Metal)}
+				}
 			}
 			out["travel_button"] = p.travelBtn.Text
 			out["scan_button"] = p.scanBtn.Text
@@ -500,6 +506,7 @@ func vmWorldState(out map[string]any, wm *WorldManager) {
 	}
 	out["young"] = young
 	out["farm"] = vmFarmState(wm)
+	out["materials"] = vmMaterialsState(wm)
 	out["life_hour"] = lives.HourOf(wm.Campaign.StarTick)
 	at := map[string]any{}
 	for _, r := range crew {
@@ -1797,6 +1804,58 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 			return "", fmt.Errorf("no person %q here", f[0])
 		}
 		return fmt.Sprintf("%d set to %s", n, f[1]), nil
+	case "strip":
+		// "strip <blueprint>": every unit of it gone from the stores on the
+		// level on screen (the farming script's cook, with no fruit aboard,
+		// stocks algae mash).
+		s, ok := cur.(*MainState)
+		if !ok || s.level == nil || rest == "" {
+			return "", fmt.Errorf("usage: strip <blueprint> (needs a level on screen)")
+		}
+		n := 0
+		for _, e := range s.level.Entities {
+			if e.HasComponent(components.Storage) {
+				sc := e.GetComponent(components.Storage).(*components.StorageComponent)
+				c := sc.OwnCount(rest)
+				sc.OwnDeduct(rest, c)
+				n += c
+			}
+		}
+		return fmt.Sprintf("%d %s gone", n, rest), nil
+	case "hungry":
+		// "hungry": every food item on the level on screen gone (stores and
+		// bags) and every person nearly starving, so they eat raw food
+		// (materials stage 1: fruit before algae).
+		s, ok := cur.(*MainState)
+		if !ok || s.level == nil {
+			return "", fmt.Errorf("usage: hungry (needs a level on screen)")
+		}
+		strip := func(items []*ecs.Entity) []*ecs.Entity {
+			var keep []*ecs.Entity
+			for _, it := range items {
+				if !it.HasComponent(rlcomponents.Food) {
+					keep = append(keep, it)
+				}
+			}
+			return keep
+		}
+		n := 0
+		for _, e := range s.level.Entities {
+			if e.HasComponent(components.Storage) {
+				sc := e.GetComponent(components.Storage).(*components.StorageComponent)
+				sc.Items = strip(sc.Items)
+			}
+			if e.HasComponent(rlcomponents.Inventory) {
+				inv := e.GetComponent(rlcomponents.Inventory).(*rlcomponents.InventoryComponent)
+				inv.Bag = strip(inv.Bag)
+			}
+			if components.LifeOf(e) != nil && e.HasComponent(components.Needs) {
+				nc := e.GetComponent(components.Needs).(*components.NeedsComponent)
+				nc.Hunger = nc.MaxHunger - 5
+				n++
+			}
+		}
+		return fmt.Sprintf("%d hungry", n), nil
 	case "place":
 		// "place <blueprint> <dx> <dy>": put a structure at the player
 		// settlement's centre plus (dx, dy), as built (a script showing a
@@ -2266,6 +2325,43 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 			}
 		}
 		return "in orbit over " + wm.Campaign.Locations[id].Name, nil
+	case "chart":
+		// "chart <map id>": the system of that map type nearest the ship is
+		// seen, identified and selected on the Star Map (a script showing the
+		// resource hint of a given kind of world).
+		wm := vmWorld(cur)
+		mapID := strings.TrimSpace(rest)
+		if wm == nil || mapID == "" {
+			return "", fmt.Errorf("usage: chart <map id> (needs a campaign)")
+		}
+		c := wm.Campaign
+		var sx, sy float64
+		if here := c.CurrentLocation(); here != nil {
+			sx, sy = here.X, here.Y
+		}
+		var best *campaign.Location
+		bestD := math.MaxFloat64
+		for _, l := range c.Locations {
+			if l.MapID != mapID || l.Tutorial || l.Mission || l.Kind == campaign.EncounterKind {
+				continue
+			}
+			if d := (l.X-sx)*(l.X-sx) + (l.Y-sy)*(l.Y-sy); d < bestD || (d == bestD && best != nil && l.ID < best.ID) {
+				best, bestD = l, d
+			}
+		}
+		if best == nil {
+			return "", fmt.Errorf("chart: no system with map %q", mapID)
+		}
+		c.See(best)
+		c.Identify(best)
+		if d, ok := cur.(*DashboardState); ok {
+			if p := d.starMapPanel(); p != nil {
+				p.refreshLocations()
+				p.selectByID(best.ID)
+				p.centerOn(best)
+			}
+		}
+		return "charted " + best.ID + " " + best.Name, nil
 	case "see":
 		// "see <id>": put a system on the Star Map (a script that clicks a
 		// named system's row beyond the ship's sight).
@@ -2787,6 +2883,65 @@ func vmVaultGuards(s *MainState) (int, bool) {
 		}
 	}
 	return n, true
+}
+
+// vmMaterialsState is materials stage 1 on the ship and the site on screen:
+// wood, fruit and biomass in the stores, open forage orders, the plants
+// still standing to forage, the beds and tables built, the people with the
+// raw algae mood, wood and fruit held (stores and bags), and the gathered
+// plants standing (stumps, picked fruit trees).
+func vmMaterialsState(wm *WorldManager) map[string]any {
+	out := map[string]any{}
+	for key, ms := range map[string]*MainState{"ship": wm.shipLevel, "site": wm.Current()} {
+		if ms == nil || ms.level == nil || key == "site" && ms == wm.shipLevel {
+			continue
+		}
+		stock := map[string]int{}
+		forage := 0
+		if ms.MainSettlement != nil {
+			stock = storage.Summarize(storage.LevelProvider{Level: ms.level}, []string{ms.MainSettlement.Name})
+			for _, t := range ms.MainSettlement.Tasks.GetTasks() {
+				if !t.Completed && t.Action == task_requests.ForageAction {
+					forage++
+				}
+			}
+		}
+		plants, beds, tables, rawAlgae, gathered := 0, 0, 0, 0, 0
+		carried := map[string]int{}
+		for _, list := range [][]*ecs.Entity{ms.level.StaticEntities, ms.level.Entities} {
+			for _, e := range list {
+				if l := components.LifeOf(e); l != nil && lives.HasMood(l, "ate_raw_algae") {
+					rawAlgae++
+				}
+				if e != nil && e.HasComponent(rlcomponents.Inventory) && e.HasComponent(components.Worker) {
+					for _, it := range e.GetComponent(rlcomponents.Inventory).(*rlcomponents.InventoryComponent).Bag {
+						if it != nil && (it.Blueprint == "wood" || it.Blueprint == "fruit") {
+							n := 1
+							if it.HasComponent(components.Material) {
+								n = max(it.GetComponent(components.Material).(*components.MaterialComponent).Quantity, 1)
+							}
+							carried[it.Blueprint] += n
+						}
+					}
+				}
+				switch {
+				case e == nil || e.HasComponent(rlcomponents.Dead):
+				case components.IsForageable(e):
+					plants++
+				case components.GatheredOf(e) != nil:
+					gathered++
+				case e.Blueprint == "bed":
+					beds++
+				case e.Blueprint == "dining_table":
+					tables++
+				}
+			}
+		}
+		out[key] = map[string]any{"wood": stock["wood"], "fruit": stock["fruit"], "biomass": stock["biomass"],
+			"forage_tasks": forage, "plants": plants, "beds": beds, "tables": tables, "raw_algae": rawAlgae, "gathered": gathered,
+			"wood_held": stock["wood"] + carried["wood"], "fruit_held": stock["fruit"] + carried["fruit"]}
+	}
+	return out
 }
 
 // vmFarmState is the ship's and the site on screen's vats, Farmers and food

@@ -477,7 +477,7 @@ overgrowth: the bed, the Seed Spire, 16 walls; DRAFT stage names).
 **Settlement block.** Crew (viner, crawler); `diet` `["biomass"]`; build menu
 `Orders` and `Hive` (pool, Hive Node, Grafting Bed, Seed Spire, Thornwall,
 each `required_floor: hive_resin`); research, the twenty hive grafts; units,
-the seven pod feed recipes; `pod`; `spawn`; `walls`; `kill_drops`
+the seven pod feed recipes; `pod`; `spawn`; `walls`; `converts` (materials stage 1: wood and fruit become biomass in its stores, docs/developer/materials.md); `kill_drops`
 (`biomass: 3`); `bloom`; a staged camp with the pool as its storage.
 
 **Maturing** (`internal/game/hive_pods.go`). `Orders.Mature` (`orderMature`)
@@ -544,7 +544,7 @@ own feed is not the director's order and does not use its budget):
 | Rung | What it orders |
 |---|---|
 | `viners` | a Crawler into a Viner where it stands while Viners are under 2 + 0.35 × bodies, leaving 0.5 biomass a body |
-| `forage`, `haul` | chop biomass flora and blooms while stock is under 40; loose biomass into a pool |
+| `forage`, `haul` | forage plants while stock is under 40 (fruit and wood count as biomass: the pools convert them, materials stage 1); loose biomass into a pool |
 | `lichen` | `ConvertAction`s outward until 60 + 15 per worker tiles are lichen |
 | `pools` | a pool (1 + 0.1 per worker) |
 | `chamber`, `evolve` | the Grafting Bed from the nest; the next graft at it |
@@ -561,7 +561,7 @@ own feed is not the director's order and does not use its budget):
 | `scythes` | idle Scythes patrol a ring 30 out; one near the player sets the contact flag |
 | `excavate` | dig rock near the centre when the lichen rung has no ground left (Viners and Slashers) |
 | `raid` | after contact: Hive Guards and Scythes |
-| `hunt` | attack the nearest creature of another faction while stock is low |
+| `hunt` | attack the nearest creature of another faction (never the site's own: `Site.Owns`) while stock is low |
 
 The `mature` rung (`internal/director/mature.go`): with a `type`, mature
 into it while under `min + share × bodies` (`none`: only while none
@@ -774,7 +774,7 @@ physical storage holds. Phase C1 runs it on the player's settlement only
 | `max_mines`, `max_hauls` | open mining orders per resource, open haul orders |
 | `stuck_ticks` | an order of its own with no progress (work done or materials delivered) for this long is cancelled and its site avoided |
 | `dig_depth`, `dig_reach` | how many levels below the centre, and how far across, it digs for ore (phase C2; 0 depth: never) |
-| `priorities` | the needs ladder, walked in order every plan; each rung is one of `build` (wanted `min + per_colonist × colonists` within `radius`, built or ordered), `research` (the next tech of the doctrine's tree that is unlocked, not known and within the cleverest colonist's Int; one at a time, at a research building within `radius`), `craft` (a recipe at its station within `radius`, until `min + per_colonist × colonists` of its output are stored or carried), `mine` (resource → stock wanted beyond what open orders need; the nearest deposit face or choppable that drops it, on the surface, else below down the settlement's stairs), `haul` (`food`, anything edible, or a blueprint: loose items brought into storage, nearest first), `dig` (see "The director digs"), `convert` (a floor tile: ConvertActions until `min + per_colonist × colonists` tiles within `radius` are it; see "ConvertAction"), and since phase D `hunt`, `raid` (see "Raids and hunts") and `grow` (see "The greyish") |
+| `priorities` | the needs ladder, walked in order every plan; each rung is one of `build` (wanted `min + per_colonist × colonists` within `radius`, built or ordered), `research` (the next tech of the doctrine's tree that is unlocked, not known and within the cleverest colonist's Int; one at a time, at a research building within `radius`), `craft` (a recipe at its station within `radius`, until `min + per_colonist × colonists` of its output are stored or carried), `mine` (resource → stock wanted beyond what open orders need; the nearest deposit face or choppable that drops it (or drops what the settlement's `converts` turns into it), on the surface, else below down the settlement's stairs; a wild plant gets the forage order, anything else the mine order: materials stage 1, docs/developer/materials.md), `haul` (`food`, anything edible, or a blueprint: loose items brought into storage, nearest first), `dig` (see "The director digs"), `convert` (a floor tile: ConvertActions until `min + per_colonist × colonists` tiles within `radius` are it; see "ConvertAction"), and since phase D `hunt`, `raid` (see "Raids and hunts") and `grow` (see "The greyish") |
 | `max_hunts`, `hunt_ticks`, `hunt_reach` | the hunt rung's open orders, how long one may run, how far it hunts (phase D) |
 
 **Rules.** A build, research or craft is ordered only when the stock and
@@ -1422,6 +1422,19 @@ in its units or recipes whose output is food, at its station, when the
 stock covers it, its inputs chopped or mined first. The colony's is the new
 `protein_press` (2 biomass into a protein bar at the workbench), which the
 player can craft too. The haul rung brings the drops home.
+
+**Never their own** (materials stage 1's hive run soak). The hunt rung's
+kill-drop prey and the guard rung's hostile (`hostileNear`) both skip
+anything the site owns (`Site.Owns`): a worker of its settlement, a body or
+structure whose Kin names its settlement (a structure its workers built)
+or its presence (`Site.Presence`, one materialise placed), or one of its
+stores. The faction test alone let a player's hive in a hive run hunt and
+guard against its own Seed Spire: the player's settlement is
+`player:<loc>` and its bodies are faction `player`, while a spire keeps its
+blueprint's faction, `hive`. The rule is by settlement, not faction name,
+so it is the same for every race a player runs and for rivals, and a
+second hive (which shares the blueprint faction) is still another
+settlement's.
 
 Fixes made on the way: a rival's kill or chop drops into the rival's bag
 (the killer search took only the player's workers); the director's chop

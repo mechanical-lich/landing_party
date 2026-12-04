@@ -1,0 +1,63 @@
+{"name":"materials","seed":778,"config":{"rivalsByCount":true}}
+# Materials, stage 1 (docs/developer/materials.md): plants drop what they
+# are and are gathered by the Forage order, the Labourer's. Aboard a new
+# ship a pointed tree and a fruit tree are placed and clicked (a click on a
+# plant forages it): wood and fruit reach the hold. The Build menu's Orders
+# list Mine and Forage apart. A dining table is built of wood. With every
+# food item gone, the hungry crew eats fruit, before raw algae.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"VM Wood"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"778"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"wait","ticks":20}
+{"op":"assert","path":"materials.ship.wood","gte":1}
+{"op":"assert","path":"materials.ship.fruit","gte":1}
+{"op":"debug","cmd":"wake 6"}
+{"op":"debug","cmd":"hour 9"}
+{"op":"debug","cmd":"place pointed_tree 2 1"}
+{"op":"debug","cmd":"place fruit_tree 2 0"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"materials.ship.plants","eq":2}
+{"op":"screenshot","name":"plants_placed"}
+{"op":"debug","cmd":"focus pointed_tree"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"focused"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"materials.ship.forage_tasks","eq":1}
+{"op":"debug","cmd":"focus fruit_tree"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"focused"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"materials.ship.forage_tasks","eq":2}
+{"op":"screenshot","name":"forage_ordered"}
+{"op":"click","target":"hud:cat_orders"}
+{"op":"assert","path":"hud.orders","contains":"forage"}
+{"op":"screenshot","name":"orders_menu"}
+{"op":"click","target":"hud:sub_back"}
+{"op":"wait_until","path":"materials.ship.plants","eq":0,"max_ticks":2000}
+{"op":"wait_until","path":"materials.ship.forage_tasks","eq":0,"max_ticks":200}
+# Each leaves its gathered look: a stump, a picked fruit tree.
+{"op":"assert","path":"materials.ship.gathered","eq":2}
+# The colony ship's hold starts with 80 wood and 30 fruit: one of each more
+# (in the hold or still in a forager's bag).
+{"op":"wait_until","path":"materials.ship.wood_held","gte":81,"max_ticks":1500}
+{"op":"wait_until","path":"materials.ship.fruit_held","gte":31,"max_ticks":1500}
+{"op":"screenshot","name":"foraged"}
+# A dining table of wood.
+{"op":"click","target":"hud:cat_structures"}
+{"op":"click","target":"hud:build_dining_table"}
+{"op":"click","target":"settle:2,-1"}
+{"op":"click","target":"hud:sub_back"}
+{"op":"wait_until","path":"materials.ship.tables","gte":1,"max_ticks":2500}
+{"op":"assert","path":"materials.ship.wood_held","lte":79}
+{"op":"screenshot","name":"wood_table"}
+# No food item anywhere: the hungry eat fruit.
+{"op":"debug","cmd":"hungry"}
+{"op":"wait_until","path":"materials.ship.fruit_held","lte":25,"max_ticks":600}
+{"op":"assert","path":"materials.ship.raw_algae","eq":0}
+{"op":"screenshot","name":"ate_fruit"}

@@ -623,6 +623,11 @@ func adoptHiveBodies(level *world.Level, d *campaign.Doctrine, p *campaign.Facti
 	for _, e := range hiveBodies(level, p.ID, name) {
 		k := components.KinOf(e)
 		if e.HasComponent(components.Worker) {
+			if !e.HasComponent(rlcomponents.NeverSleep) {
+				// An old save's crew body, from before the blueprint's
+				// NeverSleep: the hive does not sleep.
+				e.AddComponent(&rlcomponents.NeverSleepComponent{})
+			}
 			if k.Type != "" && d.Types[k.Type] == nil {
 				// An old save's body (a drone, a scout): replaced on its
 				// tile by a crew body of the type that took its place.

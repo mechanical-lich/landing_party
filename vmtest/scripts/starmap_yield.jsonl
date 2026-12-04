@@ -1,0 +1,46 @@
+{"name":"starmap_yield","seed":777,"config":{"rivalsByCount":true}}
+# The Star Map's resource hint (starmap_yield.go): an identified world's
+# panel shows three bars, Wood, Biomass and Metal, read from its map type.
+# An unidentified system shows none. The landfall (on seed 2 the nearest
+# temperate world: wood rich), then the nearest alien world (biomass rich),
+# ocean world and moon (no trees: no wood), each charted and selected with
+# debug chart.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"Yield"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"2"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":240}
+{"op":"debug","cmd":"wake 6"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"row:locList:unidentified:0"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"selected_location.yield","eq":null}
+{"op":"screenshot","name":"unidentified"}
+{"op":"debug","cmd":"chart earth_like"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"selected_location.map_id","eq":"earth_like"}
+{"op":"assert","path":"selected_location.yield.wood","eq":"rich"}
+{"op":"assert","path":"selected_location.yield.metal","eq":"rich"}
+{"op":"screenshot","name":"landfall_wooded"}
+{"op":"debug","cmd":"chart alien"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"selected_location.map_id","eq":"alien"}
+{"op":"assert","path":"selected_location.yield.biomass","eq":"rich"}
+{"op":"assert","path":"selected_location.yield.wood","eq":"some"}
+{"op":"screenshot","name":"alien"}
+{"op":"debug","cmd":"chart ocean_planet"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"selected_location.map_id","eq":"ocean_planet"}
+{"op":"assert","path":"selected_location.yield.wood","eq":"none"}
+{"op":"assert","path":"selected_location.yield.biomass","eq":"none"}
+{"op":"screenshot","name":"treeless_ocean"}
+{"op":"debug","cmd":"chart moon"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"selected_location.map_id","eq":"moon"}
+{"op":"assert","path":"selected_location.yield.wood","eq":"none"}
+{"op":"screenshot","name":"treeless_moon"}

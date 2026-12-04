@@ -217,7 +217,8 @@
       "at": "tutorial",
       "context": "ship",
       "title": "Beam supplies down",
-      "text": "This is your ship. Click the highlighted supply pad to open the hold. Pick Metal Ore, set the amount to 10 and press Beam Down; then pick Biomass, set 3 and beam that too. Both land on the supply pad on the surface. That is all the metal the ship carries.",
+      "_text_materials": "DRAFT: materials stage 1 (materials_plan.md): wood for the bed and the table.",
+      "text": "This is your ship. Click the highlighted supply pad to open the hold. Pick Metal Ore, set the amount to 10 and press Beam Down; then pick Biomass, set 3, and Wood, set 4, and beam those too. All of it lands on the supply pad on the surface. That is all the metal the ship carries; the wood is for your first bed and table.",
       "highlight": [
         "dash:returnShipBtn",
         "ship:hold",
@@ -283,7 +284,7 @@
       "at": "tutorial",
       "context": "site",
       "title": "Mine ore and crystal",
-      "text": "The outcrop's west face holds ore and crystal. Open Build > Orders > Mine/Chop and drag over them; your Miner does the work. This step ends when 1 more metal ore and 3 crystal have been mined (the count is below). Leave the orders running: you will beam this cargo up at the end.",
+      "text": "The outcrop's west face holds ore and crystal. Open Build > Orders > Mine and drag over them; your Miner does the work. This step ends when 1 more metal ore and 3 crystal have been mined (the count is below). Leave the orders running: you will beam this cargo up at the end.",
       "highlight": [
         "hud:cat_orders",
         "hud:order_mine",
@@ -301,7 +302,7 @@
       "context": "site",
       "_text": "DRAFT: the damaged opening (expedition_setup_plan.md, stage 0): the part is found on the Training Ground.",
       "title": "Free the part",
-      "text": "North of the landing lies an old wreck: a ship like yours, older. Click it to order it cleared (it is a Mine/Chop order): your Miner works it free and carries the drive part away.",
+      "text": "North of the landing lies an old wreck: a ship like yours, older. Click it to order it cleared (it is a Mine order): your Miner works it free and carries the drive part away.",
       "highlight": [
         "entity:drive_wreck"
       ],
@@ -605,7 +606,7 @@
     {
       "id": "orders",
       "title": "Orders",
-      "body": "Build > Orders holds the cursor modes. Dig clears solid rock and mines anything with a yield inside the box; Mine/Chop takes ore, crystal and plants. Drag a box to mark many tiles, or click to mark one. Store carries a chosen item to a chosen container, Cancel Task removes a pending order, and Attack sends colonists at a target."
+      "body": "Build > Orders holds the cursor modes. Dig clears solid rock and mines or forages anything with a yield inside the box; Mine takes ore and crystal, and Forage gathers plants (wood, fruit), which is a Labourer's work. Drag a box to mark many tiles, or click to mark one. Store carries a chosen item to a chosen container, Cancel Task removes a pending order, and Attack sends colonists at a target."
     },
     {
       "id": "building",

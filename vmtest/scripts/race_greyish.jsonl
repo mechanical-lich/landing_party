@@ -82,7 +82,7 @@
 {"op":"assert","path":"crew_on_site","eq":3}
 {"op":"click","target":"dash:returnSiteBtn"}
 {"op":"wait_until","path":"state","eq":"site","max_ticks":60}
-{"op":"assert","path":"hud.orders","eq":["default","dig","mine","store","drop","cancel","attack","expand_hull","add_deck"]}
+{"op":"assert","path":"hud.orders","eq":["default","dig","mine","forage","store","drop","cancel","attack","expand_hull","add_deck"]}
 {"op":"screenshot","name":"site"}
 {"op":"wait","ticks":600}
 {"op":"assert","path":"crew_on_site","eq":3}

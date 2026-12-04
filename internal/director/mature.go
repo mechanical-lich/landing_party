@@ -297,7 +297,7 @@ func (d *Director) podFree(s *Site, snap *snapshot, x, y int, unit *ecs.Entity) 
 	var buf []*ecs.Entity
 	s.Level.GetEntitiesAt(x, y, z, &buf)
 	for _, e := range buf {
-		if e != unit {
+		if e != unit && components.GatheredOf(e) == nil { // a stump: the pod clears it
 			return false
 		}
 	}

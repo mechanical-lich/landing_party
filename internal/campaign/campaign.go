@@ -36,8 +36,11 @@ import (
 // (expedition_setup_plan.md, stages 1 and 2: the vessel, mission and crew
 // size, a hull per vessel); an older save is refused. Version 13 is the
 // mission's place (stage 3: the mission's world or vault, what is there
-// now, the old charts); an older save is refused.
-const CampaignVersion = 13
+// now, the old charts); an older save is refused. Version 14 is materials
+// stage 1 (materials_plan.md: plants drop wood and fruit, the forage order,
+// furniture of wood, the hive's and autonz' conversion); an older save is
+// refused.
+const CampaignVersion = 14
 
 type Campaign struct {
 	// Version is the save-schema version (see CampaignVersion).

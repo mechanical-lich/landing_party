@@ -19,6 +19,7 @@ There is no fixed ending: the run goes on for as long as your people last.
 - [Storage & Materials](storage.md) — tagged materials, typed containers, beam, store, relocate
 - [Crafting](crafting.md) — workbenches, recipes, and gear
 - [Farming](farming.md) — the algae vat, the Farmer, eating and cooking algae, the digester
+- [Wood, Fruit and Foraging](materials.md) — what plants drop, the Forage order, furniture of wood, fruit as food
 - [Research](research.md) — the tech tree and how to unlock new structures
 - [Encyclopedia](encyclopedia.md) — the campaign-wide bestiary and the Field Manual
 - [Legends](legends.md) — the chronicle of each world's history and your expedition's

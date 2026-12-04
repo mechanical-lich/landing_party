@@ -49,8 +49,10 @@ func (s *MainState) stepWorld() {
 	s.stepWildPatches()
 	s.linkPlayerPockets()
 	s.stepHull()
-	s.stepFamily() // colonist lives, stage 4
-	s.stepFarms()  // farming, stage 1
+	s.stepFamily()      // colonist lives, stage 4
+	s.stepFarms()       // farming, stage 1
+	s.stepConversions() // materials, stage 1: the hive's and autonz' stores
+	s.stepRegrowth()    // materials: picked fruit trees grow their fruit back
 	s.collectDatapads()
 	effect.GetEffectManager().Update()
 	// A quest target may have just died during cleanup — resolve immediately
@@ -96,8 +98,10 @@ func (s *MainState) stepBackground() {
 	s.stepWildPatches()
 	s.linkPlayerPockets()
 	s.stepHull()
-	s.stepFamily() // colonist lives, stage 4
-	s.stepFarms()  // farming, stage 1
+	s.stepFamily()      // colonist lives, stage 4
+	s.stepFarms()       // farming, stage 1
+	s.stepConversions() // materials, stage 1: the hive's and autonz' stores
+	s.stepRegrowth()    // materials: picked fruit trees grow their fruit back
 	s.advanceClock()
 	if s.tick%30 == 0 {
 		s.purgeCompletedTasks()

@@ -576,6 +576,8 @@ var startingResources = []string{
 	"biomass",
 	"stone",
 	"radioactive_material",
+	"wood",  // materials stage 1: the first beds and tables
+	"fruit", // materials stage 1: food the cook makes meals of
 }
 
 const startingResourceQty = 100

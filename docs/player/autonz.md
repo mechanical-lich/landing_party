@@ -133,8 +133,8 @@ time, and comes out one step more metal (flesh to grafted, grafted to
 metal), bringing the biomass home. A grafted wire placer's step costs 2
 metal ore and gives back 2 biomass. A rival reforges with ore it can
 spare, its fleshiest machines first. A grafted or flesh machine leaves biomass in place of some or all
-of its ferrite when destroyed. The autonz cut plants for biomass, and their
-kills yield it.
+of its ferrite when destroyed. The autonz forage plants, and their stores
+take wood and fruit in as biomass, unit for unit; their kills yield it too.
 
 ## Structures
 

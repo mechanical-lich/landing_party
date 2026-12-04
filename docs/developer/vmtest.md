@@ -208,7 +208,8 @@ the gate on the map), `campaign.sight_range`, `campaign.gate_identified`,
 `campaign.controls_id` (those four the first gate's), `campaign.gates` (each
 gate's `id`, `controls_id`, `on`, `on_by`, `seen`, `identified`,
 `guardians`), `campaign.gate_count`, `campaign.gates_lit`,
-`selected_location.gate_jump` and `.travel_days`, `travel_button` (the Star
+`selected_location.gate_jump` and `.travel_days`, `.map_id` and `.yield`
+(the resource hint's `wood`, `biomass`, `metal` words, identified only), `travel_button` (the Star
 Map's Travel button text), `vault_guards` (on a controls world: the living
 keeper and guardian set on the vault's floor), and `title_fields.size` on New Expedition
 (targets `title:size_prev`, `title:size_next`). A site a script needs is
@@ -224,6 +225,7 @@ starting fuel (200).
 | `fuel <n>` | n more fuel in the ship's hold (a script travelling without refining it first) |
 | `light_gate <n>` | Lights gate n (1-based) by the player, as its controls' repair would: the reveal, the Legends line, the Star Map list rebuilt |
 | `travel <location id>` | Jumps the ship there for no fuel, as Travel Here does (a script reaching a site of the pregenerated galaxy beyond the starting fuel) |
+| `chart <map id>` | Sees, identifies and selects on the Star Map the system of that map type (`earth_like`, `ocean_planet`, ...) nearest the ship; returns its id |
 | `see <id>` | Puts that system on the Star Map (seen), so a script can click its row beyond the ship's sight |
 | `unlock <tech>` | The player knows the tech (a script scanning without researching the scanner) |
 | `cheat <console command>` | Runs a cheat-console command on the live level (site or ship on screen) and returns the new message-log lines |
@@ -234,6 +236,8 @@ starting fuel (200).
 | `hour <h>` | Moves the campaign clock to hour h (0 to 23) of the day, the next day if h has passed: a person's day (colonist lives) without waiting |
 | `messages on\|off` | Shows or hides the site's message log (the trailer shots hide it) |
 | `vat ripe\|empty\|tend\|untend` | Every algae vat on the level on screen ripens, is emptied, is tended for a day, or loses its tending (farming) |
+| `hungry` | Every food item on the level on screen gone (stores and bags) and every person nearly starving, so they eat raw food (materials) |
+| `strip <blueprint>` | Every unit of that item gone from the stores on the level on screen (materials; the farming script strips fruit so its Cook stocks algae mash) |
 | `setjob <name\|@job> <job\|auto>` | The player's choice of job for a person on the level on screen, or for everyone holding `@job` (`auto` gives the choice back) |
 | `wake <n\|name>` | Wakes the first n sleepers aboard in pod order, or the one by name (colonist lives: a human run starts with nobody awake; the human-run scripts wake six) |
 | `stasis [now] <name\|all>` | Sends a person aboard (or everyone, as All to pods) walking to a free stasis pod; with `now`, puts them in at once (FTL plan, stage 1) |
@@ -326,7 +330,9 @@ variants follow catalogue indices).
 | `lives_friction` | Colonist lives, stage 3 (seed 777): Asha and Ysel set against each other (`debug tie -15`) and given a hard day (`debug mood`), made to argue (`debug argue`): they come to blows (message, health down, never dead); the life page shows the brawl and the rivalry; Legends records the brawl; Sera, miserable, breaks. Frames: brawl, feud page, legends |
 | `unit_tab_tooltips` | The colonist panel's tabs (seed 777, aboard): with the cursor on Idris's Torso row, the Gear tab shows its tooltip (`hud.unit_tooltip` Enviro Suit); on the Who tab, the cursor on the same spot shows none. The state is the check: minui keeps a tooltip inside `ebiten.WindowSize()`, which the guest sets to 320x240, so the tooltip is not drawn by its row in the frames. Frames: the Gear tab, the row hovered, the Who tab hovered |
 | `lives_family` | Colonist lives, stage 4 (seed 777): a crib and a toy chest aboard; Idris and Dax made partners (`debug pair`) and have a child, Brix (`debug birth`); the baby's inspector (life, family); aged (`debug age`) into a child of the child build, then a teen labourer of the teen build; the crew list's young and summary; the birth in Legends. Frames: baby, baby inspector, child, teen, crew family, legends |
-| `farming` | Farming, stage 1 (seed 777): the ship's vat empty and untended at the start; six woken, one takes the Farmer's job and tends it; ripened (`debug vat ripe`), harvested into the hold; a stove and a Cook stock algae mash; the Farmers sent to labour (`debug setjob @farmer labourer`), the dashboard's food line says why; a digester opens the Refiner's job. State `farm`. Frames: vat tended, vat ripe, harvested, dashboard food line, jobs with the Refiner |
+| `farming` | Farming, stage 1 (seed 777): the ship's vat empty and untended at the start; six woken, one takes the Farmer's job and tends it; ripened (`debug vat ripe`), harvested into the hold; with the fruit stripped (meals from fruit come first) a stove and a Cook stock algae mash; the Farmers sent to labour (`debug setjob @farmer labourer`), the dashboard's food line says why; a digester opens the Refiner's job. State `farm`. Frames: vat tended, vat ripe, harvested, dashboard food line, jobs with the Refiner |
+| `materials` | Materials, stage 1 (seed 778): a pointed tree and a fruit tree placed aboard and clicked (a click forages a plant): two forage orders in leaf green, the Orders menu with Mine and Forage apart; both foraged, one wood and one fruit more held; a dining table built of wood; with every food item gone (`debug hungry`) the crew eats fruit and nobody gets the raw algae mood. State `materials`. Frames: plants placed, forage ordered, orders menu, foraged, wood table, ate fruit |
+| `starmap_yield` | The Star Map's resource hint (seed 2, medium ring): an unidentified system shows no bars (`selected_location.yield` null); `debug chart earth_like` (the landfall on this seed), then the nearest alien, ocean and moon worlds, each asserting its `selected_location.yield` words (temperate wood rich, alien biomass rich, ocean and moon wood none). Frames: unidentified, landfall_wooded, alien, treeless ocean, treeless moon |
 | `remote_command` | Seed 777: found a colony on the start world (two crew, 20 metal beamed down), jump blind away, View it from the Star Map (`VIEWING … · SHIP AT …`), order a locker and see it built, the locker inspector's Beam Up greyed with "The ship is at …" and the hold unchanged, Tab back to the ship (the colony stays loaded), the Colonies tab opens it again, an incident there answered View (no jump, fuel unchanged). Frames: the Star Map's View, the viewed colony, the build, the greyed beam, the ship, the dashboard tabs, the Colonies tab, the popup, the viewed incident |
 | `esc_menu` | Land on the start site, open the Esc menu (title, button labels), close it with Esc |
 | `colonist_layers` | Colonists drawn from stacked pieces (`internal/paperdoll`): land two colonists (seed 777), open one's Colonist modal (Legs: Enviro Pants, Feet: Enviro Boots) and unequip the helmet, then the suit. The Unequip rows have no target name, so they are clicked `at` coordinates; unequipping closes the modal. Frames: both in full enviro gear, the modal, the bare head on the suit, the modal again, the default uniform shirt over the enviro pants and boots |

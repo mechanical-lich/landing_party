@@ -14,6 +14,9 @@ import (
 type InterfaceSpec struct {
 	// Resources is the resource bar's slot IDs, in order.
 	Resources []string
+	// ResourceGroups is a slot's group (raw, made, food) where the doctrine
+	// names one; the rest take DefaultResourceGroup.
+	ResourceGroups map[string]string
 	// UnitLabel titles the unit modal; UnitsLabel heads the population tab
 	// ("Colonists: n").
 	UnitLabel, UnitsLabel string
@@ -149,6 +152,10 @@ func (h *HUDScreen) SetInterface(spec InterfaceSpec) {
 			ids = defaultResources
 		}
 		h.resourceBar.Clear()
+		h.resourceBar.groups = map[string]string{}
+		for id, g := range spec.ResourceGroups {
+			h.resourceBar.groups[id] = g
+		}
 		for _, id := range ids {
 			h.resourceBar.AddResource(id, nil, 0)
 		}
@@ -163,7 +170,7 @@ func (h *HUDScreen) SetInterface(spec InterfaceSpec) {
 }
 
 // defaultResources is the colony's resource bar.
-var defaultResources = []string{"metal_ore", "crystal", "food", "biomass"}
+var defaultResources = []string{"metal_ore", "crystal", "wood", "biomass", "fruit", "food"}
 
 // orderItems is the Orders category's entries for the current interface.
 func (h *HUDScreen) orderItems() []hudBuildOrderItem {

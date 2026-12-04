@@ -53,6 +53,9 @@ type DoctrineInterface struct {
 type InterfaceResource struct {
 	ID     string `json:"id"`
 	Source string `json:"source,omitempty"`
+	// Group is the slot's group on the bar (raw, made, food); empty takes
+	// the HUD's default for the id.
+	Group string `json:"group,omitempty"`
 }
 
 // InterfaceOrder is one Orders category entry.

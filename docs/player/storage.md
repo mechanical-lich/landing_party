@@ -19,6 +19,8 @@ The starting resources and their tags:
 | Crystal | crystal, mineral, raw_material | 500 |
 | Stone | stone, mineral, raw_material | 500 |
 | Biomass | biomass, organic, raw_material | 500 |
+| Wood | wood, organic, raw_material | 500 |
+| Fruit | fruit, organic, raw_material | 500 |
 | Fuel Cell | fuel, energy | 200 |
 | Radioactive Material | radioactive, mineral, raw_material | 200 |
 

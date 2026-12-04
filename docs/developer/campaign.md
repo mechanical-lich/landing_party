@@ -280,6 +280,25 @@ driven by data templates + a tuning file:
   of its flight is seen (`fleetOnMap`), with no line to an unseen
   destination (its tag reads DEEP SPACE); the Factions tab names an unseen
   world "an unseen world" and does not link it.
+- **The resource hint** (`starmap_yield.go`): an identified world's info
+  column draws three labelled bars, Wood, Biomass and Metal
+  (`drawYieldGraph`, between the tags and the summary, 26 px). The values
+  come from the location's map type alone (`Location.MapID`), never from
+  generating the level: `rawYield` sums, over the map's own features and
+  each listed biome's (`biome_map.biomes`/`single`, unless
+  `skip_biome_features`), every `scatter_entity`'s mean count
+  (`count..count_max` averaged) times the `wood` and `biomass` its
+  blueprint's `Drops` hold, and every `ore_vein` whose tile's `material` is
+  `metal` as mean count times mean radius squared. Each resource is then
+  scaled by its largest value across all map types (`yieldFor`, built once
+  after `mapdef.Load`), so a full bar is the richest kind of world. The seed
+  only rolls counts and size, so two worlds of one type read alike; history
+  overlays, fruit and salvage are not counted. Nothing shows before a
+  world is identified (no vaguer pre-scan reading). Words for the state and
+  the guide (`yieldWord`, DRAFT): 0 none, under 0.34 scarce, under 0.67
+  some, else rich. Data changes (a new tree in a biome, a new map type)
+  move the bars with no code change; `TestWorldYieldEstimate` pins the
+  treeless worlds at no wood.
 - **Spreading races** have a milestone, not a win: `race.milestone` (sites,
   title, text) in a doctrine's race block; `Campaign.SpreadMilestone` fires
   once (`MilestoneReached`), recording a `race_milestone` Legends event, and
@@ -498,7 +517,7 @@ moments (stage 3), after the people's rolls.
   `lifeTaskFilter`; the order on its own tile is taken), and each day
   everyone aboard takes `ship_wrong` (-6, `hauntDaily`) while one remains:
   it never fades (decision 4). Found and removed: a click orders it
-  chopped (the ordinary Mine/Chop order), and destroying it ends both.
+  mined (the ordinary Mine order), and destroying it ends both.
 - **Incursion** (25, only on a hop of `long_hop_days` (6) or more behind a
   shield that is not sound; otherwise a haunt): one to three hostiles
   (`transit_shade`, `transit_crawler`, `transit_tall_one`,

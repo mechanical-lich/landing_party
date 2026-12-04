@@ -86,8 +86,9 @@ jobs naming one station is a data error.
 
 ## Eating algae
 
-A person (a life) with no food item in their bag or the stores eats raw
-food (`farm.raw_food`): `eatsRaw`, `rawAvailable` (in `FoodAvailable`),
+A person with no food item in their bag or the stores eats raw food (since
+materials stage 1 anyone without a diet, not only a life, and fruit before
+algae: docs/developer/materials.md) (`farm.raw_food`): `eatsRaw`, `rawAvailable` (in `FoodAvailable`),
 `closestStorageWithRaw`, `takeRaw` in `HandleFindFood`. One unit of the
 stack is eaten at a time, like the hive's diet. Every meal ends in
 `workerai.NoteAte`: the item's eat mood (`farm.eat_moods`) and the food
@@ -95,8 +96,8 @@ ledger (`workerai.OnAte`, also from a binge and a young one fed from the
 store). The young are fed food items only.
 
 **The cook** (`stockMeals`) counts every meal item together against the
-people and queues the first meal recipe the stores can pay for (algae mash
-before biomass meals), else the first; a queued meal recipe the stores can
+people and queues the first meal recipe the stores can pay for (since
+materials stage 1: meals from fruit, then algae mash), else the first; a queued meal recipe the stores can
 no longer pay for, not yet started, gives way to one they can.
 
 ## The starting vat

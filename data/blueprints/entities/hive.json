@@ -590,6 +590,7 @@
     },
     "xeno_crew": {
         "AIMemory": {},
+        "NeverSleep": {},
         "Appearance": {
             "R": 255,
             "G": 255,
@@ -647,6 +648,7 @@
     },
     "troid_crew": {
         "AIMemory": {},
+        "NeverSleep": {},
         "Appearance": {
             "R": 255,
             "G": 255,

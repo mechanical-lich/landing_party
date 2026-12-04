@@ -32,7 +32,7 @@ func mirrorOnStart(t *testing.T, seed int64, pop int) (*WorldManager, *MainState
 	}
 	loc.Factions = append(loc.Factions, campaign.FactionPresence{
 		ID: "fpm", Faction: "mirror", Doctrine: campaign.RivalColonyDoctrine, Population: pop,
-		Stockpile: map[string]int{"metal_ore": 30, "crystal": 15}, Seed: seed*31 + 7,
+		Stockpile: map[string]int{"metal_ore": 30, "crystal": 15, "wood": 12}, Seed: seed*31 + 7,
 		LastShotDay: campaign.NeverFired,
 	})
 	if err := wm.Travel(c.StartID); err != nil {

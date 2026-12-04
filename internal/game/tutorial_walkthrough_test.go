@@ -341,8 +341,12 @@ func walkTutorial(t *testing.T, awake bool) {
 	if !config.Global().UnlockAllResearch && c.HasTech(techGlobalInvCurrent) {
 		t.Fatal("a new expedition already has the Global Inventory")
 	}
-	// The biomass for the craft step comes down with the metal.
+	// The biomass for the craft step, and the wood for the bed and table
+	// (materials stage 1), come down with the metal.
 	if err := wm.BeamResourceDown("biomass", tutorialSupplyBiomass); err != nil {
+		t.Fatal(err)
+	}
+	if err := wm.BeamResourceDown("wood", tutorialSupplyWood); err != nil {
 		t.Fatal(err)
 	}
 	w.beamFromShip("beam_metal", "metal_ore", tutorialHoldMetal)

@@ -127,7 +127,7 @@ func decodeBoundData(action task.TaskAction, raw json.RawMessage) (taskLink, err
 			e := resolve(d.TargetID)
 			return e, e != nil
 		}, nil
-	case task_requests.MineAction:
+	case task_requests.MineAction, task_requests.ForageAction:
 		var d savedMine
 		if err := json.Unmarshal(raw, &d); err != nil {
 			return nil, err
@@ -200,7 +200,7 @@ func decodeTaskData(action task.TaskAction, raw json.RawMessage) (any, error) {
 	case task_requests.ConvertAction:
 		var d task_requests.ConvertRequest
 		return d, json.Unmarshal(raw, &d)
-	case task_requests.MineAction:
+	case task_requests.MineAction, task_requests.ForageAction:
 		var d task_requests.MineRequest
 		err := json.Unmarshal(raw, &d)
 		return d, err

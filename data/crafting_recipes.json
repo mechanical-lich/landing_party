@@ -889,10 +889,10 @@
     },
     "cook_meal": {
         "name": "Meal",
-        "description": "DRAFT. A cooked meal from biomass. The cook keeps a stock of these.",
+        "description": "DRAFT. A cooked meal from fruit. The cook keeps a stock of these.",
         "output": "meal",
         "build_time": 20,
-        "cost": { "biomass": 2 },
+        "cost": { "fruit": 2 },
         "station": "stove"
     },
     "cook_algae": {
@@ -909,6 +909,24 @@
         "output": "biomass",
         "build_time": 30,
         "cost": { "algae": 2 },
+        "station": "digester",
+        "count": 2
+    },
+    "digest_wood": {
+        "name": "Digest Wood",
+        "description": "DRAFT. Wood broken down into biomass, for fuel and anything else that asks for biomass.",
+        "output": "biomass",
+        "build_time": 30,
+        "cost": { "wood": 2 },
+        "station": "digester",
+        "count": 2
+    },
+    "digest_fruit": {
+        "name": "Digest Fruit",
+        "description": "DRAFT. Fruit broken down into biomass, for fuel and anything else that asks for biomass.",
+        "output": "biomass",
+        "build_time": 30,
+        "cost": { "fruit": 2 },
         "station": "digester",
         "count": 2
     }

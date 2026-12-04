@@ -30,7 +30,7 @@ import (
 //     awake aboard (decision 3), scaled by the shield. A haunt leaves a found
 //     thing somewhere aboard: nobody works within shun_reach of it, and
 //     everyone aboard takes the ship_wrong mood each day until it is
-//     destroyed (a Mine/Chop order: decision 4, found and removed). An
+//     destroyed (a Mine order: decision 4, found and removed). An
 //     incursion, only on a long hop behind a shield that is not sound, puts
 //     hostiles aboard mid-hop.
 //

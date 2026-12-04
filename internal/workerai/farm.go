@@ -176,10 +176,12 @@ func rawFood(item *ecs.Entity) (int, bool) {
 	return n, true
 }
 
-// eatsRaw reports whether entity is a person who would eat raw food now:
-// they have a life and no food item in their bag or the stores.
+// eatsRaw reports whether entity would eat raw food now: no food item in
+// their bag or the stores. Materials stage 1: anyone, not only a person
+// with a life, so an observer run's and a rival colony's people eat fruit
+// too (a settlement with a diet never asks: HandleFindFood).
 func eatsRaw(level *world.Level, entity *ecs.Entity) bool {
-	if components.LifeOf(entity) == nil || len(lives.Get().Farm.RawFood) == 0 {
+	if len(lives.Get().Farm.RawFood) == 0 {
 		return false
 	}
 	if entity.HasComponent(rlcomponents.Inventory) {
@@ -223,17 +225,34 @@ func closestStorageWithRaw(level *world.Level, settlementName string, x, y, z in
 }
 
 // takeRaw takes one unit of raw food from storage (the stack stays while
-// any is left): the item and what it fed.
+// any is left): the item and what it fed. Raw food with no eat mood (fruit)
+// is taken before raw food with one (algae).
 func takeRaw(sc *components.StorageComponent) (*ecs.Entity, int) {
+	best := -1
 	for i, it := range sc.Items {
-		if amount, ok := rawFood(it); ok {
-			if eatOne(it) {
-				sc.Items = append(sc.Items[:i], sc.Items[i+1:]...)
-			}
-			return it, amount
+		if _, ok := rawFood(it); !ok {
+			continue
+		}
+		if best < 0 || rawMood(sc.Items[best]) && !rawMood(it) {
+			best = i
 		}
 	}
-	return nil, 0
+	if best < 0 {
+		return nil, 0
+	}
+	it := sc.Items[best]
+	amount, _ := rawFood(it)
+	if eatOne(it) {
+		sc.Items = append(sc.Items[:best], sc.Items[best+1:]...)
+	}
+	return it, amount
+}
+
+// rawMood reports whether eating item gives a mood (raw algae does, fruit
+// does not).
+func rawMood(item *ecs.Entity) bool {
+	_, ok := lives.Get().Farm.EatMoods[item.Blueprint]
+	return ok
 }
 
 // NoteAte is the after of any meal: the mood the item gives (raw algae,

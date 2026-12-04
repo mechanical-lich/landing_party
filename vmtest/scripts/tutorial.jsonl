@@ -147,6 +147,14 @@
 {"op":"type","text":"3"}
 {"op":"click","target":"inspector:beam"}
 {"op":"assert","path":"site_storage.biomass","eq":3}
+{"op":"click","target":"inspector:item:wood"}
+{"op":"click","target":"inspector:amount"}
+{"op":"key","key":"Backspace"}
+{"op":"key","key":"Backspace"}
+{"op":"key","key":"Backspace"}
+{"op":"type","text":"4"}
+{"op":"click","target":"inspector:beam"}
+{"op":"assert","path":"site_storage.wood","eq":4}
 {"op":"click","target":"inspector:close"}
 # 11 build_locker
 {"op":"wait_until","path":"tutorial.step","eq":"build_locker","max_ticks":90}

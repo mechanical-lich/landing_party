@@ -21,6 +21,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/construction"
 	"github.com/mechanical-lich/landing_party/internal/crafting"
 	"github.com/mechanical-lich/landing_party/internal/factory"
+	"github.com/mechanical-lich/landing_party/internal/lives"
 	"github.com/mechanical-lich/landing_party/internal/research"
 	"github.com/mechanical-lich/landing_party/internal/task_requests"
 	"github.com/mechanical-lich/landing_party/internal/world"
@@ -35,6 +36,9 @@ import (
 type Orders interface {
 	Build(kind string, x, y, z int) bool
 	Mine(x, y, z int) bool
+	// Forage is the forage order on the wild plant at (x, y, z)
+	// (materials_plan.md, decision 2).
+	Forage(x, y, z int) bool
 	// Dig is the Dig order on a solid tile.
 	Dig(x, y, z int) bool
 	// Convert is a ConvertAction laying tile at (x, y, z).
@@ -79,6 +83,10 @@ type Orders interface {
 type Site struct {
 	Level  *world.Level
 	Colony string
+	// Presence is the settlement's presence id ("" for the player's colony
+	// run by observer mode): a structure materialise placed carries it on
+	// its Kin (Owns).
+	Presence string
 	// CX, CY, CZ is the settlement centre (the landing).
 	CX, CY, CZ int
 	Tasks      *task.TaskScheduler
@@ -471,7 +479,7 @@ func (d *Director) look(s *Site, cfg *campaign.DoctrineDirector) *snapshot {
 				}
 				if e.HasComponent(rlcomponents.Inventory) {
 					for _, it := range e.GetComponent(rlcomponents.Inventory).(*rlcomponents.InventoryComponent).Bag {
-						snap.carried[it.Blueprint] += units(it)
+						snap.carried[s.Doctrine.ConvertsTo(it.Blueprint)] += units(it)
 						if it.HasComponent(rlcomponents.Food) {
 							snap.food++
 						}
@@ -483,7 +491,7 @@ func (d *Director) look(s *Site, cfg *campaign.DoctrineDirector) *snapshot {
 				sc := e.GetComponent(components.Storage).(*components.StorageComponent)
 				if sc.OwnedBy == s.Colony {
 					for _, it := range sc.Items {
-						snap.stock[it.Blueprint] += units(it)
+						snap.stock[s.Doctrine.ConvertsTo(it.Blueprint)] += units(it)
 						if it.HasComponent(rlcomponents.Food) {
 							snap.food++
 						}
@@ -556,7 +564,7 @@ func (d *Director) look(s *Site, cfg *campaign.DoctrineDirector) *snapshot {
 				promise(tc.Cost, r.Delivered)
 			}
 		case task_requests.MineRequest:
-			snap.mines[mineYield(lvl, r)]++
+			snap.mines[s.Doctrine.ConvertsTo(mineYield(lvl, r))]++
 		case task_requests.DigRequest:
 			snap.digging = true
 		case task_requests.ConvertRequest:
@@ -792,14 +800,22 @@ func (d *Director) mine(s *Site, cfg *campaign.DoctrineDirector, snap *snapshot,
 				break
 			}
 			before := len(s.Tasks.GetTasks())
-			if !s.Orders.Mine(x, y, z) {
+			verb, ordered := "mine", false
+			if plantAt(s.Level, x, y, z) {
+				// A wild plant is foraged, not mined (materials_plan.md,
+				// decision 2).
+				verb, ordered = "forage", s.Orders.Forage(x, y, z)
+			} else {
+				ordered = s.Orders.Mine(x, y, z)
+			}
+			if !ordered {
 				d.avoid[[3]int{x, y, z}] = true
 				break
 			}
 			snap.mines[res]++
 			snap.taskAt[[3]int{x, y, z}] = true
 			d.watchNew(s, before, tick)
-			d.note("mine:"+res, fmt.Sprintf("mine %s at %d,%d,%d", res, x, y, z), tick)
+			d.note("mine:"+res, fmt.Sprintf("%s %s at %d,%d,%d", verb, res, x, y, z), tick)
 		}
 	}
 	snap.short = append(snap.short, low...) // short ones first
@@ -840,13 +856,13 @@ func (d *Director) haul(s *Site, cfg *campaign.DoctrineDirector, snap *snapshot,
 			}
 			switch p.Haul {
 			case "food":
-				if !e.HasComponent(rlcomponents.Food) {
+				if !e.HasComponent(rlcomponents.Food) && !rawFood(e) {
 					continue
 				}
 			case "any":
 				// Loose things of any kind (the greys' spilled pocket).
 			default:
-				if e.Blueprint != p.Haul {
+				if s.Doctrine.ConvertsTo(e.Blueprint) != p.Haul {
 					continue
 				}
 			}
@@ -973,7 +989,7 @@ func (d *Director) free(s *Site, snap *snapshot, kind string, entity bool, x, y 
 		}
 		buf = buf[:0]
 		s.Level.GetEntitiesAt(t[0], t[1], z, &buf)
-		if len(buf) > 0 {
+		if occupied(buf) {
 			return false
 		}
 	}
@@ -1143,7 +1159,7 @@ func (d *Director) nearestSource(s *Site, cfg *campaign.DoctrineDirector, snap *
 			if !ok || ez != z || cheb(x-s.CX, y-s.CY) > cfg.Reach {
 				continue
 			}
-			if has(e.GetComponent(components.Drops).(*components.DropsComponent).Items, res) && (snap.reach[[2]int{x, y}] || face(snap.reach, x, y)) {
+			if dropsAs(s.Doctrine, e.GetComponent(components.Drops).(*components.DropsComponent).Items, res) && (snap.reach[[2]int{x, y}] || face(snap.reach, x, y)) {
 				consider(x, y)
 			}
 		}
@@ -1175,7 +1191,56 @@ func yields(lvl *world.Level, x, y, z int) string {
 	return world.DepositDrop(world.TileDefinitions[t.Middle.Type].Name)
 }
 
-// mineYield is what a mine order yields: its target's drops or its tile's.
+// dropsAs reports whether drops hold something that is res once ds's
+// stores take it in (its conversion: the hive's wood and fruit are biomass).
+func dropsAs(ds *campaign.DoctrineSettlement, drops []string, res string) bool {
+	for _, it := range drops {
+		if ds.ConvertsTo(it) == res {
+			return true
+		}
+	}
+	return false
+}
+
+// entityAt reports whether anything but a gathered plant stands at p.
+func entityAt(lvl *world.Level, p [3]int) bool {
+	var here []*ecs.Entity
+	lvl.GetEntitiesAt(p[0], p[1], p[2], &here)
+	return occupied(here)
+}
+
+// occupied reports whether anything stands among here but gathered plants
+// (stumps: a build or a deploy clears them, materials stage 1).
+func occupied(here []*ecs.Entity) bool {
+	for _, e := range here {
+		if components.GatheredOf(e) == nil {
+			return true
+		}
+	}
+	return false
+}
+
+// rawFood reports whether e is a material people eat as it is (fruit,
+// algae: lives.json farm.raw_food), which the food haul fetches too.
+func rawFood(e *ecs.Entity) bool {
+	return lives.Get().Farm.RawFood[e.Blueprint] > 0
+}
+
+// plantAt reports whether a wild plant (gathered by the forage order)
+// stands at (x, y, z).
+func plantAt(lvl *world.Level, x, y, z int) bool {
+	var here []*ecs.Entity
+	lvl.GetEntitiesAt(x, y, z, &here)
+	for _, e := range here {
+		if components.IsForageable(e) && !e.HasComponent(rlcomponents.Dead) {
+			return true
+		}
+	}
+	return false
+}
+
+// mineYield is what a mine or forage order yields: its target's drops or
+// its tile's.
 func mineYield(lvl *world.Level, r task_requests.MineRequest) string {
 	if r.Target != nil && r.Target.HasComponent(components.Drops) {
 		if items := r.Target.GetComponent(components.Drops).(*components.DropsComponent).Items; len(items) > 0 {
@@ -1294,7 +1359,7 @@ func (d *Director) buildNearMines(s *Site, snap *snapshot, kind string, tick int
 	}
 	best, bestD, found := [3]int{}, 1<<30, false
 	consider := func(p [3]int) {
-		if snap.taskAt[p] || s.Level.GetEntityAt(p[0], p[1], p[2]) != nil || !open(s.Level, p[0], p[1], p[2]) {
+		if snap.taskAt[p] || entityAt(s.Level, p) || !open(s.Level, p[0], p[1], p[2]) {
 			return
 		}
 		if up, down := stairs(s.Level, p[0], p[1], p[2]); up || down {
@@ -1336,4 +1401,25 @@ func (d *Director) buildNearMines(s *Site, snap *snapshot, kind string, tick int
 	d.watchNew(s, before, tick)
 	d.note("build:"+kind, fmt.Sprintf("build %s by the mine at %d,%d,%d", kind, best[0], best[1], best[2]), tick)
 	return true
+}
+
+// Owns reports whether e is the site's own: a worker of its settlement, a
+// body or structure whose Kin names its settlement or its presence, or one
+// of its stores. The hunt and guard rungs never pick their own (the hive's
+// Seed Spire carries the blueprint's faction, hive, which is not the
+// player's in a hive run: materials stage 1's soak found it hunted).
+func (s *Site) Owns(e *ecs.Entity) bool {
+	if e == nil {
+		return false
+	}
+	if e.HasComponent(components.Settlement) && e.GetComponent(components.Settlement).(*components.SettlementComponent).Name == s.Colony {
+		return true
+	}
+	if k := components.KinOf(e); k != nil && (k.Settlement != "" && k.Settlement == s.Colony || k.Presence != "" && k.Presence == s.Presence) {
+		return true
+	}
+	if e.HasComponent(components.Storage) && e.GetComponent(components.Storage).(*components.StorageComponent).OwnedBy == s.Colony {
+		return true
+	}
+	return false
 }

@@ -9,7 +9,9 @@
             "SpriteY": 0
         },
         "Choppable": {
-            "Health": 1
+            "Health": 1,
+            "Forage": true,
+            "Gathered": "alien_flora_cut"
         },
         "Description": {
             "Name": "Alien Flora",
@@ -32,7 +34,9 @@
             "SpriteY": 0
         },
         "Choppable": {
-            "Health": 1
+            "Health": 1,
+            "Forage": true,
+            "Gathered": "frosted_pointed_tree_stump"
         },
         "Description": {
             "Name": "Frosted Pointed Tree",
@@ -40,7 +44,7 @@
         },
         "Drops": {
             "Items": [
-                "biomass"
+                "wood"
             ]
         },
         "Inanimate": {}
@@ -55,7 +59,9 @@
             "SpriteY": 0
         },
         "Choppable": {
-            "Health": 1
+            "Health": 1,
+            "Forage": true,
+            "Gathered": "fruit_tree_picked"
         },
         "Description": {
             "Name": "Fruit Tree",
@@ -63,7 +69,7 @@
         },
         "Drops": {
             "Items": [
-                "biomass"
+                "fruit"
             ]
         },
         "Inanimate": {}
@@ -78,7 +84,9 @@
             "SpriteY": 0
         },
         "Choppable": {
-            "Health": 1
+            "Health": 1,
+            "Forage": true,
+            "Gathered": "orange_tree_stump"
         },
         "Description": {
             "Name": "Orange Tree",
@@ -86,7 +94,7 @@
         },
         "Drops": {
             "Items": [
-                "biomass"
+                "fruit"
             ]
         },
         "Inanimate": {}
@@ -101,7 +109,9 @@
             "SpriteY": 0
         },
         "Choppable": {
-            "Health": 1
+            "Health": 1,
+            "Forage": true,
+            "Gathered": "pointed_tree_stump"
         },
         "Description": {
             "Name": "Pointed Tree",
@@ -109,7 +119,7 @@
         },
         "Drops": {
             "Items": [
-                "biomass"
+                "wood"
             ]
         },
         "Inanimate": {}
@@ -124,7 +134,9 @@
             "SpriteY": 0
         },
         "Choppable": {
-            "Health": 1
+            "Health": 1,
+            "Forage": true,
+            "Gathered": "round_tree_stump"
         },
         "Description": {
             "Name": "Round Tree",
@@ -132,7 +144,7 @@
         },
         "Drops": {
             "Items": [
-                "biomass"
+                "wood"
             ]
         },
         "Inanimate": {}
@@ -147,7 +159,9 @@
             "SpriteY": 0
         },
         "Choppable": {
-            "Health": 1
+            "Health": 1,
+            "Forage": true,
+            "Gathered": "spikey_tree_cut"
         },
         "Description": {
             "Name": "Spikey Tree",
@@ -155,7 +169,7 @@
         },
         "Drops": {
             "Items": [
-                "biomass"
+                "wood"
             ]
         },
         "Inanimate": {}
@@ -170,7 +184,9 @@
             "SpriteY": 0
         },
         "Choppable": {
-            "Health": 1
+            "Health": 1,
+            "Forage": true,
+            "Gathered": "resin_bloom_tapped"
         },
         "Description": {
             "Name": "Lichen Bloom",
@@ -184,5 +200,144 @@
             ]
         },
         "Inanimate": {}
+    },
+    "alien_flora_cut": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "flora",
+            "SpriteX": 0,
+            "SpriteY": 128
+        },
+        "Description": {
+            "Name": "Cut Alien Flora",
+            "Faction": "",
+            "LongDescription": "DRAFT. Alien flora cut down to stubs."
+        },
+        "Inanimate": {},
+        "Gathered": {}
+    },
+    "frosted_pointed_tree_stump": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "flora",
+            "SpriteX": 32,
+            "SpriteY": 128
+        },
+        "Description": {
+            "Name": "Frosted Stump",
+            "Faction": "",
+            "LongDescription": "DRAFT. A tall snapped stump in a snow drift, one frosted twig left."
+        },
+        "Inanimate": {},
+        "Gathered": {}
+    },
+    "fruit_tree_picked": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "flora",
+            "SpriteX": 64,
+            "SpriteY": 128
+        },
+        "Description": {
+            "Name": "Picked Fruit Tree",
+            "Faction": "",
+            "LongDescription": "DRAFT. A fruit tree picked bare. Its fruit grows back in a few days."
+        },
+        "Inanimate": {},
+        "Gathered": {
+            "RegrowInto": "fruit_tree",
+            "RegrowDays": 4
+        }
+    },
+    "orange_tree_stump": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "flora",
+            "SpriteX": 96,
+            "SpriteY": 128
+        },
+        "Description": {
+            "Name": "Orange Tree Stump",
+            "Faction": "",
+            "LongDescription": "DRAFT. A slant-cut stump, its orange leaves heaped beside it."
+        },
+        "Inanimate": {},
+        "Gathered": {}
+    },
+    "pointed_tree_stump": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "flora",
+            "SpriteX": 128,
+            "SpriteY": 128
+        },
+        "Description": {
+            "Name": "Pointed Tree Stump",
+            "Faction": "",
+            "LongDescription": "DRAFT. A low stump with one live branch, resin and a cone."
+        },
+        "Inanimate": {},
+        "Gathered": {}
+    },
+    "round_tree_stump": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "flora",
+            "SpriteX": 160,
+            "SpriteY": 128
+        },
+        "Description": {
+            "Name": "Round Tree Stump",
+            "Faction": "",
+            "LongDescription": "DRAFT. A wide old stump: roots, rings, moss and new shoots."
+        },
+        "Inanimate": {},
+        "Gathered": {}
+    },
+    "spikey_tree_cut": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "flora",
+            "SpriteX": 192,
+            "SpriteY": 128
+        },
+        "Description": {
+            "Name": "Cut Spikey Tree",
+            "Faction": "",
+            "LongDescription": "DRAFT. A cactus cut down to its base."
+        },
+        "Inanimate": {},
+        "Gathered": {}
+    },
+    "resin_bloom_tapped": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "flora",
+            "SpriteX": 224,
+            "SpriteY": 128
+        },
+        "Description": {
+            "Name": "Tapped Resin Bloom",
+            "Faction": "",
+            "LongDescription": "DRAFT. Tapped stalks and a fallen cap."
+        },
+        "Inanimate": {},
+        "Gathered": {}
     }
 }

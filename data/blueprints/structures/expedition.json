@@ -127,7 +127,7 @@
         "Description": {
             "Name": "Fallen Plating",
             "Faction": "",
-            "LongDescription": "DRAFT. Plating and cable brought down in the crossing. Clear it with a Mine/Chop order for its metal."
+            "LongDescription": "DRAFT. Plating and cable brought down in the crossing. Clear it with a Mine order for its metal."
         },
         "Drops": {
             "Items": [
@@ -152,7 +152,7 @@
         "Description": {
             "Name": "Old Wreckage",
             "Faction": "",
-            "LongDescription": "DRAFT. Wreckage of a ship like yours, older, half buried. Its drive housing is intact. Clear it with a Mine/Chop order to free the part."
+            "LongDescription": "DRAFT. Wreckage of a ship like yours, older, half buried. Its drive housing is intact. Clear it with a Mine order to free the part."
         },
         "Drops": {
             "Items": [

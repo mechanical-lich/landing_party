@@ -72,7 +72,7 @@ func (c *Campaign) DriveDown() bool {
 const DrivePartKind = "drive_part"
 
 // DriveWreckBlueprint is the structure the part is found in: an older
-// ship's wreckage, cleared with a Mine/Chop order, which drops the part.
+// ship's wreckage, cleared with a Mine order, which drops the part.
 const DriveWreckBlueprint = "drive_wreck"
 
 // DrivePartItem is the part itself, a material: the drive's repair cost.

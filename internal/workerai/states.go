@@ -250,7 +250,7 @@ func HandleTaskState(level *world.Level, entity *ecs.Entity) {
 		handleDeployTask(level, entity, wc, aiMemory)
 	case task_requests.ReforgeAction:
 		handleReforgeTask(level, entity, wc, aiMemory)
-	case task_requests.MineAction:
+	case task_requests.MineAction, task_requests.ForageAction:
 		handleMineTask(level, entity, wc, aiMemory)
 	case task_requests.PickupAction:
 		handlePickupTask(level, entity, wc, aiMemory)
@@ -972,7 +972,7 @@ func workerQualifiesForTask(entity *ecs.Entity, t *task.Task) bool {
 }
 
 func isExtractionAction(action task.TaskAction) bool {
-	return action == task_requests.DigAction || action == task_requests.MineAction
+	return action == task_requests.DigAction || action == task_requests.MineAction || action == task_requests.ForageAction
 }
 
 // isActionAllowed reports whether action is currently enabled for the

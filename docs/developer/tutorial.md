@@ -93,7 +93,7 @@ clear when it changes; the rest are computed each frame.
 | `ui.colonist_panel_open`, `ui.colonist_panel_closed` | The site's colonist modal is up, or not |
 | `ui.marquee_committed` | A Dig or Mine marquee was active, then released (latched) |
 | `ui.inspector_opened` | A site storage inspector was open (latched) |
-| `ui.dig_queued`, `ui.mine_queued` | Such a task is in the site's queue |
+| `ui.dig_queued`, `ui.mine_queued`, `ui.forage_queued` | Such a task is in the site's queue |
 | `ui.cargo_mined` | Site metal (stored plus loose on the ground) above baseline and site crystal at least 3 |
 | `ui.cargo_packed` | Hold metal above baseline and at least a locker's cost, hold crystal above baseline |
 | `ui.crew_aboard` | Nobody planetside, someone aboard |
@@ -105,7 +105,7 @@ clear when it changes; the rest are computed each frame.
 | `ui.awake_3` | Three or more people awake (ship and planet) |
 | `ui.at_starmap` | Context is `dash:starmap` |
 | `ui.job_set:<job>` | Someone on the site holds that job by the player's choice |
-| `ui.supplies_landed` | Site storage holds the hold's 10 metal and 3 biomass (`beam_metal`) |
+| `ui.supplies_landed` | Site storage holds the hold's 10 metal, 3 biomass and 4 wood (`beam_metal`; the wood since materials stage 1) |
 
 Baselines (`TutorialProgress.Baselines`) are captured when a step starts and
 saved, so a reload mid-step does not move the goalposts. The entity scan runs
@@ -220,7 +220,8 @@ the real day (decision 4). `lives.HourNow` is the hour the rules read.
   `workbench`; it is now `workbench`'s text, and the clock is released as
   that step starts.
 - `beam_metal` also lands 3 biomass (`ui.supplies_landed`), so `craft` needs
-  no trip back to the ship.
+  no trip back to the ship, and (materials stage 1) 4 wood for the `needs`
+  step's bed and the `meal` step's table, which are built of wood.
 - Supplies: the Training Ground's 12 rations cover three; the hold's metal
   stays 10 (the walkthrough mines 17 more before the bed, table, bench and
   lab). The rations on the second world were not covered: under the real
@@ -246,7 +247,7 @@ the real day (decision 4). `lives.HourNow` is the hour the rules read.
 
 **Status line.** `statusText` draws one line on the panel's button row:
 a live count (`haul_food`, `beam_metal`, `mine_cargo`, `research`,
-`pack_cargo`) or, in amber, what the step waits on (no Miner or no Mine/Chop
+`pack_cargo`) or, in amber, what the step waits on (no Miner or no Mine
 orders while mining, no Crafter or Researcher once the work is queued,
 short of metal with no Miner while packing). Jobs and orders come from the
 throttled scan (`scanTasks`).

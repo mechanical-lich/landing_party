@@ -1,6 +1,7 @@
 # Materials plan
 
-Status: plan, first decisions settled (see Decisions), not built. Written
+Status: plan, first decisions settled (see Decisions); stage 1 built (see
+"Stage 1 (as built)" at the end). Written
 2026-11-29 against dev at 1df61ca. Follows `farming_plan.md`, which made
 algae its own item and added the digester.
 
@@ -283,3 +284,234 @@ conversion, which use the biomass pool and converter node they have.
 - Item quality, wear and decay.
 - Trade prices for the new items.
 - Power as a system (`expedition_setup_plan.md` owns auxiliary power).
+
+## Stage 1 (as built)
+
+**Built.** (Developer detail: `docs/developer/materials.md`; player guide:
+`docs/player/materials.md`.)
+
+- **Wood and fruit** are their own materials (the owner's sprites on
+  `items.png`). Trees drop wood, fruit and orange trees drop fruit.
+- **The forage order** (decision 2): a Forage order in Build > Orders
+  (drag a box, or click a plant), done by the Labourer, using the `forage`
+  action the Labourer already listed. Mine no longer takes plants; Dig
+  forages any plant in its box. The order shows as a leaf-green marker,
+  and hovering over a plant says who gathers it and what it gives. Mine's
+  label lost "/Chop", and its description says plants are foraged.
+- **Furniture is built of wood:** bed, dining table, bench, crib and toy
+  chest. Nothing else is re-priced.
+- **Meals from food:** `cook_meal` is 2 fruit. The Cook makes meals from
+  fruit first, then algae mash (`cook_algae`, unchanged) from algae.
+- **Fruit is eaten as it is,** with no mood, by anyone with nothing cooked
+  in reach, before raw algae.
+- **The digester** takes wood and fruit too (`digest_wood`,
+  `digest_fruit`). The fuel refiner still takes biomass.
+- **The hive and the autonz convert directly** (decisions 4 and 8): their
+  stores turn wood and fruit into biomass, unit for unit, every 10 ticks,
+  with nobody to staff it. Their directors count a plant that drops wood
+  or fruit as a biomass source, and carried or stored wood and fruit as
+  biomass. The hive's units' `chop` is now the forage action; the autonz
+  wire placer and harvester forage.
+- **Other humans:** the settlement director forages wood (and fruit) with
+  a forage rung, and its people eat fruit. The rival human kit and the
+  observer expedition kit carry 12 wood.
+- **Holds** (decision 5): every vessel's hold and the default (tutorial)
+  hold carry wood and fruit.
+- **The tutorial:** `beam_metal` also beams down 4 wood for the bed and
+  the table (`ui.supplies_landed` waits for it). Step ids are unchanged.
+  The texts that named Mine/Chop say Mine, and the orders topic names
+  Forage.
+- **The HUD:** two slots, wood and fruit, between crystal and food.
+- **Saves:** campaign version 14; older saves are refused.
+
+**The numbers** (all draft, all in data):
+
+| What | Draft | Where |
+|---|---|---|
+| A plain tree drops | 1 wood | `flora.json` |
+| A fruit or orange tree drops | 1 fruit | `flora.json` |
+| Alien flora, resin bloom | 1, 2 biomass (unchanged) | `flora.json` |
+| Bed, dining table, bench, crib, toy chest | 2, 2, 1, 2, 2 wood | `build.json` |
+| A meal | 2 fruit (Food 40) | `crafting_recipes.json` |
+| Fruit eaten raw | 20 food, no mood | `lives.json` `farm.raw_food` |
+| Digester | 2 wood to 2 biomass; 2 fruit to 2 biomass; 30 work | `crafting_recipes.json` |
+| Hive and autonz conversion | 1 wood or fruit to 1 biomass | `factions.json` `converts` |
+| Holds: wood / fruit | colony 80/30, science 30/16, military 24/16, exploration 30/20, transport 100/40; default and tutorial 100/100 | `expeditions.json`, `startingResources` |
+| Tutorial beam | 4 wood (with 10 metal, 3 biomass) | `tutorial_bridge.go` |
+| Rival and observer kit | + 12 wood | `factions.json` |
+| Colony director forage rung | wood 6, fruit 4 | `factions.json` |
+
+**Choices on open points.**
+
+- **Gathered plants stay, in their gathered look** (the owner, 2026-12-03:
+  use the drawn sprites, with regrowth). A foraged plant leaves its
+  gathered blueprint where it stood (the Choppable's `Gathered`: a stump,
+  a cut cactus, a picked fruit tree, a tapped bloom), not solid, never
+  foraged again, and cleared when a structure is built over it. Only the
+  picked fruit tree regrows (its drawing is the tree with no fruit, the
+  others are stumps): a fruit tree again 4 days after it was picked
+  (draft, `RegrowDays` on `fruit_tree_picked`), by the campaign clock, so
+  a frozen or background level catches up when it steps.
+- **One unit a plant.** Keeping one unit keeps the hive's and the autonz'
+  foraging worth what it was (one plant, one biomass), as decision 8 and
+  "economies close to today's" need. Furniture keeps the counts it had in
+  metal ore.
+- **Alien flora and the resin bloom still drop biomass** until stage 2
+  gives them fibre and resin. They are foraged like every plant.
+- **Where the conversion happens:** in the hive's and the autonz' stores.
+  The hive's stores are its biomass pools (they now accept wood and fruit
+  as they arrive). The autonz converter node is a wire pylon with no store,
+  standing only from stage 1 behind research, so the autonz would have
+  gathered nothing at stage 0; their lockers convert. A doctrine field,
+  `converts`, says what becomes what.
+- **The Cook makes meals from fruit before algae mash,** since a meal has
+  no mood cost and mash does (farming's order was algae first, before fruit
+  existed). The protein press (biomass to a protein bar, the workbench) is
+  unchanged; it turns biomass into food, an exception to the plan's rule
+  the owner accepts ("a valid break of the rule", 2026-12-03).
+- **Raw food for everyone:** an observer run's and a rival colony's people
+  have no lives, so `eatsRaw` no longer asks for one; the hive, with a
+  diet, never asks.
+- **The colony director's forage rung sits after `dig`,** so a world with
+  no trees never sends the dig rung down a shaft for wood.
+- **HUD grouping** (the owner, 2026-12-03: yes): the resource bar draws
+  each group's icon (raw, made, food: icons.png row y = 32) where the group
+  starts, then each slot's item sprite and its count (it drew bare numbers
+  before). A slot's group is its doctrine's `group` or the HUD's default
+  for the id; the hive's brood and cap counts have none. The colony's bar
+  is raw (metal ore, crystal, wood, biomass), then food (fruit, food). The
+  storage inspector lists wood and fruit like any material.
+- **The protein press** turns biomass into food: an exception the owner
+  accepts (2026-12-03).
+- **The greys** get the forage task (so their biomass rung still finds
+  flora and blooms) but no conversion: their chains are stage 5.
+
+**Differs from the plan.** The Refiner and the digester came with farming
+stage 1. The settlement director learns foraging here, not in stage 3 (the
+brief asked for it now).
+
+**Not built.** Fibre, resin, hide, cloth, plastic, leather and their
+machines; the smelter, metal, stone, radioactive uses; made parts; the
+greys' chains; regrowth of anything but the fruit tree; farm plots.
+
+**Known problems.**
+
+- Foraging is slower than chopping was where the Labourer is also the
+  builder: a forage order can wait while the only Labourer builds. The
+  observer soak's kit had to carry wood (it now mirrors the doctrine's
+  kit) for its beds to come on time.
+- A world with no trees has no wood: beds there wait for wood beamed down
+  from the hold. That is the plan's design ("a world with no trees has no
+  wood") and may want a warning. Answered (2026-12-03): the Star Map's
+  resource hint (Wood, Biomass, Metal bars for an identified world, from
+  its map type; `docs/developer/campaign.md`).
+
+**Soaks** (`make soak`, all eight pass; compared with the same run on the
+base commit 45ea2d4):
+
+- **Observer:** failed at first (6 of 10 seeds missed "bed by 5000": beds
+  now need wood, foraged one unit a tree by a Labourer who also builds).
+  The soak's kit (`soakKit`) mirrors the doctrine's expedition kit, which
+  now has 12 wood; with it, beds and lockers come at the base's ticks on
+  every seed. Labs come up to ~750 ticks later on 3 seeds (2, 3, 7) and a
+  little earlier on 3; more mine-rung orders (the forage rung's), more
+  techs on most seeds, and every seed builds the gun bench (base: 7 of 10).
+- **Expedition:** the same landings, builds, fuel and days; a few fewer
+  orders on 3 seeds.
+- **Autonz** (node and hub): identical to the base.
+- **Hive:** nearly identical; small shifts on 5 of 10 seeds (seed 5: one
+  hive guard, not four, and its first graft at 24780, not 16800; seed 10's
+  graft earlier, 7260 against 16680; end biomass up or down a few).
+- **Greyish:** passes. Fewer mine orders on most seeds (plain trees no
+  longer drop biomass, so the biomass rung's tree chops are gone), and
+  `hull_plating` later or not reached on several scouts (seeds 1, 4, 5,
+  7): their plastic comes from biomass, now only from flora and blooms.
+  Expected until the greys' chains (stage 5).
+- **Hive run:** passes, but three seeds (2, 7, 10) that launched late in
+  the base (23250, 23250, 25500) do not launch before the end; seed 7 has
+  3 starved. **Cause: an older defect, which this stage's timing shifts
+  expose, not a loss in the conversion.** In a hive run the director's hunt
+  rung and guard rung take the player's own Seed Spire for prey: the prey
+  rule (`internal/director/raid.go`, `hunt`) counts any creature with a
+  ScriptedAI whose faction is not the settlement's, and for the player's
+  settlement (no "faction:" prefix) "own" is empty, while the spire's
+  faction is `hive` (the player's bodies are `player`). The hunt runs
+  whenever biomass stored and carried is under the rung's want, and the
+  spire stands by the centre, so it is the nearest prey. Traced (a debug
+  run per seed on the base and the branch, logging the director, the
+  spire's health and what stood beside it):
+  - On the base too: seed 10's first spire is killed by its own guards at
+    21271, 120 ticks after it stands; seed 2's spire is attacked from
+    23191 and fires at 23250 just before it falls; seed 7's spire stood
+    while biomass was high, fired at 23250, then was hunted from 24437.
+    A launch is a race between the shot reaching the spire and the hive's
+    own bodies killing it.
+  - On the branch: seed 7's spire stands earlier (21276, base 22627) while
+    biomass is low, is hunted at 21301 and dies at 21437; seed 10's dies at
+    21205 and its rebuild at 25080; seed 2 reaches its spawn cap sooner (22
+    bodies by 21750, base 17), so the Hive Node rung ("a Hive Node at the
+    cap") and a pool take the biomass first and the spire is ordered at
+    24661 (base 19501), too late to be supplied.
+  - Not the conversion: stored plus carried biomass is close to the base's
+    at each sample (the director counts carried wood and fruit as biomass,
+    which holds). The wood and fruit seen riding in viners' bags for
+    thousands of ticks are an older drop-off stall: the base's same viners
+    hold one biomass each over the same ticks, with pools that accept the
+    item and have room.
+  **Fixed** (the owner: "Fix it first"): the hunt rung's prey and the
+  guard rung's hostile skip anything the site owns (`Site.Owns`: a worker
+  of its settlement, a Kin body or structure naming its settlement or its
+  presence, one of its stores). By settlement, not faction name: two hives
+  share the blueprint faction `hive`, and a player of any race runs a
+  `player:<loc>` settlement, so a faction rule could not tell its own from
+  a rival's. The only other scripted structure, the greys' emitter, is
+  placed only by a boarding onto another ship and belongs to nobody.
+  Tests: `internal/director/own_test.go`. After the fix (`make soak`, all
+  eight pass), the hive run's spire and first launch ticks, base /
+  branch before the fix / fixed:
+
+  | Seed | Base | Before the fix | Fixed |
+  |---|---|---|---|
+  | 1 | 18000 / - | 18000 / - | 18000 / 18750 |
+  | 2 | 23190 / 23250 | - / - | - / - |
+  | 3 | 18390 / 18750 | same | same |
+  | 4 | 17970 / 18000 | same | same |
+  | 5 | 17880 / 18000 | same | same |
+  | 6 | 18780 / - | 18780 / - | 18780 / 19500 |
+  | 7 | 22650 / 23250 | 21300 / - | 21300 / 21750 |
+  | 8 | 20070 / 20250 | same | same |
+  | 9 | 7170 / 7500 | same | same |
+  | 10 | 21150 / 25500 | 21090 / - | 21090 / 21750 |
+
+  Nine of ten launch (the base: eight; seeds 1 and 6 never fired on the
+  base either, their spires hunted). No body starves or dies now (the base
+  had 5 on seed 6 and 3 on seed 10), and the second world comes earlier on
+  seeds 1, 6, 7 and 10. Seed 2 still builds no spire: it reaches its spawn
+  cap sooner, the Hive Node rung and a pool spend the biomass first, and
+  the spire ordered at 24661 is not supplied before the end (order of
+  work, no rule). Every other soak is identical to the branch before the
+  fix (the rival hive, the greys, the autonz, the colony). The hive run's
+  only threshold (no run lost in the live forty days) passes and was never
+  near failing, so it means what it meant. The drop-off stall is
+  unchanged by the fix: the same viners hold one item beside pools with
+  room through the same ticks (a follow-up for the owner).
+- **Autonz run, grey run:** identical to the base.
+- **Gathered plants** (stumps left where plants were foraged, after the
+  owner's go-ahead): all eight soaks pass. Stumps first held tiles that
+  had come free when a tree vanished: the director's build, deploy, pod,
+  stair and dig site checks and the drop placer refused any tile with
+  anything on it. They now ignore a gathered plant, and a build, deploy
+  (a pod) or tile build clears the stump it covers. What stays moved is
+  order of work in the hive run: the runs drift apart by a few ticks from
+  tick ~1600, the hive reaches its spawn cap sooner on some seeds, and the
+  "Hive Node at the cap" rung then takes the biomass before the spire
+  (seed 9's first launch 7500 -> 18750, seed 3's 18750 -> 24000; others a
+  little earlier). No rule refuses the spire. The hive night fix (hive
+  bodies never sleep, merged next) reshapes the hive run in any case.
+
+**Sprites.** Used: wood (224,96) and fruit (240,96) on `items.png`.
+Used since the owner's go-ahead: the eight gathered plant looks
+(flora.png, y = 128) and the raw, made and food group icons (icons.png,
+y = 32). Still needed: nothing for
+stage 1. The forage marker is a tint of `task_reticle` (leaf green), as
+the plan's art section expected.

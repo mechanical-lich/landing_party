@@ -59,6 +59,13 @@ type DoctrineSettlement struct {
 	Walls *DoctrineWalls `json:"walls,omitempty"`
 	// Larvae is the larva timer (the hive's grey eggs); nil for none.
 	Larvae *DoctrineLarvae `json:"larvae,omitempty"`
+	// Converts is the settlement's direct conversion (materials_plan.md,
+	// decisions 4 and 8): a material its stores take in (by blueprint) and
+	// the material it becomes there, unit for unit, with nobody to staff it
+	// (the hive's pools and the autonz' lockers turn wood and fruit into
+	// biomass). The director's mine rung counts a source that drops one as
+	// yielding what it becomes.
+	Converts map[string]string `json:"converts,omitempty"`
 	// KillDrops are items a kill by one of its workers drops into the
 	// killer's bag, on top of the victim's own drops (corpses as biomass).
 	KillDrops map[string]int `json:"kill_drops,omitempty"`
@@ -830,4 +837,15 @@ type DoctrineWalls struct {
 	RegrowEvery int    `json:"regrow_every"`
 	RegrowHP    int    `json:"regrow_hp"`
 	StumpTicks  int    `json:"stump_ticks"`
+}
+
+// ConvertsTo is what material becomes in the settlement's stores: its
+// conversion, or itself.
+func (s *DoctrineSettlement) ConvertsTo(material string) string {
+	if s != nil {
+		if to, ok := s.Converts[material]; ok {
+			return to
+		}
+	}
+	return material
 }

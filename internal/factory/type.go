@@ -80,8 +80,8 @@ func TypeOf(faction, typ, presence string) *UnitType {
 	return TypeSource(faction, typ, presence)
 }
 
-// TaskActions maps a type's task names to task actions ("chop" is the mine
-// order on a choppable, "haul" the retrieve order).
+// TaskActions maps a type's task names to task actions ("chop" is the forage
+// order on a plant, "haul" the retrieve order).
 func TaskActions(names []string) []task.TaskAction {
 	if names == nil {
 		return nil
@@ -92,7 +92,7 @@ func TaskActions(names []string) []task.TaskAction {
 		a := task.TaskAction(n)
 		switch n {
 		case "chop":
-			a = task_requests.MineAction
+			a = task_requests.ForageAction
 		case "haul":
 			a = task_requests.RetrieveAction
 		}

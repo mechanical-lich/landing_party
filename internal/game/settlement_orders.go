@@ -110,10 +110,12 @@ func orderDig(st *settlement.Settlement, level *world.Level, x, y, z int) bool {
 	return true
 }
 
-// orderMine posts a Mine/Chop at (x, y, z) when it holds something worth
-// collecting: a Choppable entity (its Required from the entity's health) or
-// a deposit tile. It reports whether such an order is (now) open; plain rock
-// yields nothing, so it is false there.
+// orderMine posts a Mine at (x, y, z) when it holds something worth
+// collecting: a Choppable entity that is not a plant (a crystal, a rock, a
+// wreck; its Required from the entity's health) or a deposit tile. It
+// reports whether such an order is (now) open; plain rock yields nothing,
+// so it is false there, and so does a plant, which is foraged
+// (orderForage; materials_plan.md, decision 2).
 func orderMine(st *settlement.Settlement, level *world.Level, x, y, z int) bool {
 	if st == nil || level == nil {
 		return false
@@ -127,7 +129,7 @@ func orderMine(st *settlement.Settlement, level *world.Level, x, y, z int) bool 
 	var entBuf []*ecs.Entity
 	level.GetEntitiesAt(x, y, z, &entBuf)
 	for _, e := range entBuf {
-		if !e.HasComponent(components.Choppable) {
+		if !e.HasComponent(components.Choppable) || components.IsForageable(e) {
 			continue
 		}
 		ch := e.GetComponent(components.Choppable).(*components.ChoppableComponent)
@@ -152,6 +154,35 @@ func orderMine(st *settlement.Settlement, level *world.Level, x, y, z int) bool 
 		X:      x, Y: y, Z: z,
 	})
 	return true
+}
+
+// orderForage posts a Forage at (x, y, z) when a wild plant stands there
+// (materials_plan.md, decision 2: the Labourer's order; its Required from
+// the plant's health). It reports whether such an order is (now) open.
+func orderForage(st *settlement.Settlement, level *world.Level, x, y, z int) bool {
+	if st == nil || level == nil {
+		return false
+	}
+	for _, t := range st.Tasks.GetTasks() {
+		if t.X == x && t.Y == y && t.Z == z && t.Action == task_requests.ForageAction {
+			return true
+		}
+	}
+	var entBuf []*ecs.Entity
+	level.GetEntitiesAt(x, y, z, &entBuf)
+	for _, e := range entBuf {
+		if !components.IsForageable(e) || e.HasComponent(rlcomponents.Dead) {
+			continue
+		}
+		ch := e.GetComponent(components.Choppable).(*components.ChoppableComponent)
+		st.Tasks.AddTask(&task.Task{
+			Action: task_requests.ForageAction,
+			Data:   task_requests.MineRequest{X: x, Y: y, Z: z, Required: ch.Health * 10, Target: e},
+			X:      x, Y: y, Z: z,
+		})
+		return true
+	}
+	return false
 }
 
 // orderRetrieve posts a haul of a loose item into storage.
@@ -278,8 +309,11 @@ func (o settlementOrders) Build(kind string, x, y, z int) bool {
 	return orderBuild(o.st, o.level, kind, x, y, z)
 }
 func (o settlementOrders) Mine(x, y, z int) bool { return orderMine(o.st, o.level, x, y, z) }
-func (o settlementOrders) Dig(x, y, z int) bool  { return orderDig(o.st, o.level, x, y, z) }
-func (o settlementOrders) Cancel(t *task.Task)   { cancelOrder(o.st, t) }
+func (o settlementOrders) Forage(x, y, z int) bool {
+	return orderForage(o.st, o.level, x, y, z)
+}
+func (o settlementOrders) Dig(x, y, z int) bool { return orderDig(o.st, o.level, x, y, z) }
+func (o settlementOrders) Cancel(t *task.Task)  { cancelOrder(o.st, t) }
 
 func (o settlementOrders) Retrieve(item *ecs.Entity) bool {
 	if o.st == nil || !item.HasComponent(rlcomponents.Position) {

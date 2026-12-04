@@ -187,6 +187,7 @@ type FilterableAction struct {
 var FilterableActions = []FilterableAction{
 	{DigAction, "Dig"},
 	{MineAction, "Mine"},
+	{ForageAction, "Forage"},
 	{BuildAction, "Build"},
 	{CraftAction, "Craft"},
 	{ResearchAction, "Research"},

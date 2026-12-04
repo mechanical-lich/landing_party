@@ -142,7 +142,7 @@
         "build_time": 5,
         "is_entity": true,
         "allow_multiple": true,
-        "cost": { "metal_ore": 2 },
+        "cost": { "wood": 2 },
         "category": "structures",
         "order": 8
     },
@@ -530,7 +530,7 @@
         "build_time": 5,
         "is_entity": true,
         "allow_multiple": true,
-        "cost": { "metal_ore": 2 },
+        "cost": { "wood": 2 },
         "category": "structures",
         "order": 16
     },
@@ -540,7 +540,7 @@
         "build_time": 3,
         "is_entity": true,
         "allow_multiple": true,
-        "cost": { "metal_ore": 1 },
+        "cost": { "wood": 1 },
         "category": "structures",
         "order": 17
     },
@@ -580,7 +580,7 @@
         "build_time": 5,
         "is_entity": true,
         "allow_multiple": true,
-        "cost": { "metal_ore": 2 },
+        "cost": { "wood": 2 },
         "category": "structures",
         "order": 19
     },
@@ -589,7 +589,7 @@
         "description": "DRAFT. The Minder's workplace.",
         "build_time": 5,
         "is_entity": true,
-        "cost": { "metal_ore": 2 },
+        "cost": { "wood": 2 },
         "category": "structures",
         "order": 20
     },

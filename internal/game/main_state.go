@@ -379,6 +379,7 @@ func newMainStateBase(cfg SettlementConfig) (*MainState, error) {
 				grantKillDrops(level, entity) // the hive's corpses as biomass
 			}
 			plantWallFell(level, entity) // a hive's plant wall leaves its stump
+			leaveGathered(level, entity) // a foraged plant leaves its stump or picked look
 			if entity.HasComponent(components.Storage) {
 				pocketDoorLost(level, entity) // a grey locker: its slice to the others, or the spill
 			}
@@ -1938,8 +1939,11 @@ func (s *MainState) handleMouseClick(e input.MouseClickEvent) {
 					Action: task_requests.AttackAction, Data: ent,
 					X: tX, Y: tY, Z: s.camera.Z, Escalated: true,
 				})
+			} else if orders && ent != nil && components.IsForageable(ent) && s.MainSettlement != nil {
+				// Forage a wild plant (the Labourer's order).
+				s.addForageTask(tX, tY)
 			} else if orders && ent != nil && ent.HasComponent(components.Choppable) && s.MainSettlement != nil {
-				// Harvest choppable entity (flora, crystals, etc.)
+				// Mine a choppable thing that is not a plant (crystals, rocks, wrecks).
 				s.addMineTask(tX, tY)
 			} else if orders && ent != nil && ent.HasComponent(rlcomponents.Item) && s.MainSettlement != nil {
 				// Retrieve dropped item
@@ -2031,6 +2035,8 @@ func (s *MainState) handleMouseClick(e input.MouseClickEvent) {
 			case gui.CursorModeDig:
 				s.startMarquee(tX, tY)
 			case gui.CursorModeMine:
+				s.startMarquee(tX, tY)
+			case gui.CursorModeForage:
 				s.startMarquee(tX, tY)
 			case gui.CursorModeMature:
 				s.matureAt(tX, tY, s.camera.Z)
@@ -2289,7 +2295,7 @@ func (s *MainState) startMarquee(x, y int) {
 	s.marqueeEndX, s.marqueeEndY = x, y
 }
 
-// commitMarquee queues a Dig or Mine task on every tile in the selected box.
+// commitMarquee queues a Dig, Mine or Forage task on every tile in the selected box.
 // addDigTask/addMineTask self-filter ineligible tiles and dedup, so a sweep over
 // the whole rectangle is safe; a plain click commits a 1x1 box (one tile).
 func (s *MainState) commitMarquee() {
@@ -2302,13 +2308,15 @@ func (s *MainState) commitMarquee() {
 		for x := minX; x <= maxX; x++ {
 			switch s.CursorMode {
 			case gui.CursorModeDig:
-				// Mine/chop anything with drops (ore, flora, crystals) and
+				// Mine anything with drops (ore, crystals), forage plants and
 				// plain-dig the rest, so clearing a room also collects its loot.
-				if !s.addMineTask(x, y) {
+				if !s.addMineTask(x, y) && !s.addForageTask(x, y) {
 					s.addDigTask(x, y)
 				}
 			case gui.CursorModeMine:
 				s.addMineTask(x, y)
+			case gui.CursorModeForage:
+				s.addForageTask(x, y)
 			}
 		}
 	}
@@ -2329,17 +2337,27 @@ func (s *MainState) queueDig(x, y, z int) bool {
 	return orderDig(s.MainSettlement, s.level, x, y, z)
 }
 
-// addMineTask queues a Mine/Chop order at (x,y) when the tile holds something
-// worth collecting — a Choppable entity (flora, crystals) or a deposit tile
-// (ore). It reports whether it queued (or already had) such a task, so the Dig
-// sweep can mine/chop those tiles and plain-dig the rest. Plain rock/dirt yields
-// nothing, so it returns false there.
+// addMineTask queues a Mine order at (x,y) when the tile holds something
+// worth collecting — a Choppable entity that is not a plant (crystals, rocks)
+// or a deposit tile (ore). It reports whether it queued (or already had) such
+// a task, so the Dig sweep can mine those tiles and plain-dig the rest. Plain
+// rock/dirt and plants (foraged: addForageTask) return false.
 func (s *MainState) addMineTask(x, y int) bool { return s.queueMine(x, y, s.camera.Z) }
 
 // queueMine is addMineTask on level z (the Mine and Dig cursors and the
 // director).
 func (s *MainState) queueMine(x, y, z int) bool {
 	return orderMine(s.MainSettlement, s.level, x, y, z)
+}
+
+// addForageTask queues a Forage order at (x,y) when a wild plant stands
+// there (materials_plan.md, decision 2), reporting whether one is open.
+func (s *MainState) addForageTask(x, y int) bool { return s.queueForage(x, y, s.camera.Z) }
+
+// queueForage is addForageTask on level z (the Forage and Dig cursors and
+// the director).
+func (s *MainState) queueForage(x, y, z int) bool {
+	return orderForage(s.MainSettlement, s.level, x, y, z)
 }
 
 func (s *MainState) updateHovered() {
@@ -2461,12 +2479,20 @@ func (s *MainState) updateDefaultContext(tX, tY int) {
 			s.SetContextEntity("Attack: "+name, "Order "+s.unitsWord()+" to attack this target.", entity)
 			return
 		}
+		if components.IsForageable(entity) {
+			name := "Plant"
+			if entity.HasComponent(rlcomponents.Description) {
+				name = entity.GetComponent(rlcomponents.Description).(*rlcomponents.DescriptionComponent).Name
+			}
+			s.SetContext("Forage: "+name, forageHint(entity), entity.Blueprint) // DRAFT
+			return
+		}
 		if entity.HasComponent(components.Choppable) {
 			name := "Flora"
 			if entity.HasComponent(rlcomponents.Description) {
 				name = entity.GetComponent(rlcomponents.Description).(*rlcomponents.DescriptionComponent).Name
 			}
-			s.SetContext("Harvest: "+name, "Order "+s.unitsWord()+" to harvest this.", entity.Blueprint)
+			s.SetContext("Mine: "+name, "Order "+s.unitsWord()+" to mine this.", entity.Blueprint) // DRAFT
 			return
 		}
 		if entity.HasComponent(rlcomponents.Item) {
@@ -2868,6 +2894,8 @@ func (s *MainState) drawTasks(screen *ebiten.Image) {
 				tint = color.RGBA{R: 220, G: 140, B: 40, A: 255} // orange
 			case task_requests.MineAction:
 				tint = color.RGBA{R: 200, G: 200, B: 50, A: 255} // yellow
+			case task_requests.ForageAction:
+				tint = color.RGBA{R: 150, G: 230, B: 60, A: 255} // leaf green
 			case task_requests.AttackAction:
 				tint = color.RGBA{R: 220, G: 60, B: 60, A: 255} // red
 			case task_requests.RetrieveAction:
@@ -3047,6 +3075,9 @@ func (s *MainState) drawMarquee(screen *ebiten.Image) {
 	case gui.CursorModeMine:
 		fill = color.NRGBA{R: 200, G: 200, B: 50, A: 45}
 		border = color.NRGBA{R: 200, G: 200, B: 50, A: 160}
+	case gui.CursorModeForage:
+		fill = color.NRGBA{R: 150, G: 230, B: 60, A: 45}
+		border = color.NRGBA{R: 150, G: 230, B: 60, A: 160}
 	default:
 		return
 	}

@@ -53,7 +53,9 @@
           "crystal": 100,
           "biomass": 100,
           "stone": 100,
-          "radioactive_material": 100
+          "radioactive_material": 100,
+          "wood": 80,
+          "fruit": 30
         }
       },
       "knowledge": [],
@@ -83,7 +85,9 @@
           "crystal": 60,
           "biomass": 40,
           "stone": 30,
-          "radioactive_material": 30
+          "radioactive_material": 30,
+          "wood": 30,
+          "fruit": 16
         }
       },
       "knowledge": [
@@ -121,7 +125,9 @@
           "crystal": 20,
           "biomass": 20,
           "stone": 20,
-          "radioactive_material": 20
+          "radioactive_material": 20,
+          "wood": 24,
+          "fruit": 16
         }
       },
       "knowledge": [
@@ -167,7 +173,9 @@
           "crystal": 40,
           "biomass": 40,
           "stone": 40,
-          "radioactive_material": 40
+          "radioactive_material": 40,
+          "wood": 30,
+          "fruit": 20
         }
       },
       "knowledge": [
@@ -207,7 +215,9 @@
           "crystal": 100,
           "biomass": 150,
           "stone": 150,
-          "radioactive_material": 100
+          "radioactive_material": 100,
+          "wood": 100,
+          "fruit": 40
         }
       },
       "knowledge": [

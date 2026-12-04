@@ -99,7 +99,7 @@ func (d *Director) deploySite(s *Site, cfg *campaign.DoctrineDirector, snap *sna
 		}
 		var buf []*ecs.Entity
 		s.Level.GetEntitiesAt(x, y, s.CZ, &buf)
-		if len(buf) > 0 {
+		if occupied(buf) {
 			continue
 		}
 		a := float64(dist)

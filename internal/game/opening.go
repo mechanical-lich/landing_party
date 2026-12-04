@@ -243,7 +243,7 @@ func buryCrossingDead(c *campaign.Campaign, lvl *world.Level, p components.Perso
 }
 
 // placeDebris drops n pieces of fallen plating on open floor in the crew's
-// pod room and the engine room. They block nothing (not solid); a Mine/Chop
+// pod room and the engine room. They block nothing (not solid); a Mine
 // order clears them for their metal.
 func placeDebris(lvl *world.Level, h *ship.Hull, rng *rand.Rand, n int) {
 	var free [][2]int

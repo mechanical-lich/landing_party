@@ -33,8 +33,8 @@ mark); the colonist's panel and the message log tell them apart.
 ### Jobs and the day
 
 <!-- DRAFT: this section's wording is a placeholder for the owner. -->
-Each person holds one **job**: Labourer (hauls and builds), Miner (digs and
-mines), Crafter (the benches), Cook (the stove), Researcher (the lab), Guard
+Each person holds one **job**: Labourer (hauls, builds and forages plants),
+Miner (digs and mines), Crafter (the benches), Cook (the stove), Researcher (the lab), Guard
 (patrols and answers anything hostile near home), Minder (children),
 Farmer (tends and harvests the algae vats) and Refiner (works the
 digester). Anyone without a job is a labourer. A job opens once its

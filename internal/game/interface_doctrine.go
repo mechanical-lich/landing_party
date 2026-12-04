@@ -25,6 +25,12 @@ func interfaceSpec(st *campaign.DoctrineSettlement) gui.InterfaceSpec {
 		ResearchLabel: ui.ResearchLabel, UnitModal: ui.UnitModal}
 	for _, r := range ui.Resources {
 		spec.Resources = append(spec.Resources, r.ID)
+		if r.Group != "" {
+			if spec.ResourceGroups == nil {
+				spec.ResourceGroups = map[string]string{}
+			}
+			spec.ResourceGroups[r.ID] = r.Group
+		}
 	}
 	for _, o := range ui.Orders {
 		spec.Orders = append(spec.Orders, gui.OrderSpec{ID: o.ID, Label: o.Label, Description: o.Description})
@@ -70,7 +76,7 @@ func (s *MainState) resourceValues() map[string]int {
 	ui := s.doctrineSettlement().UI()
 	slots := ui.Resources
 	if len(slots) == 0 {
-		for _, id := range []string{"metal_ore", "crystal", "food", "fuel", "biomass"} {
+		for _, id := range []string{"metal_ore", "crystal", "wood", "biomass", "fruit", "food", "fuel"} {
 			slots = append(slots, campaign.InterfaceResource{ID: id, Source: colonyResourceSource(id)})
 		}
 	}

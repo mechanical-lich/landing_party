@@ -1153,6 +1153,8 @@ func (p *starMapPanel) Draw(screen *ebiten.Image) {
 			y = drawTierTag(screen, p.campaign.LocationTier(sel), infoX, y)
 			y = drawFactionTags(screen, p.campaign, sel, infoX, y)
 			y = p.drawInboundTags(screen, sel, infoX, y)
+			// What the world holds, from its type: known with the summary.
+			y = drawYieldGraph(screen, sel.MapID, infoX, y, infoW, infoMaxY)
 			y = drawWrappedClip(screen, sel.Summary, 12, infoX, y, infoW, 16, infoMaxY, color.RGBA{150, 170, 195, 255}) + 6
 		}
 		if sel.Visited {

@@ -90,7 +90,7 @@ clocks disagree. Then:
   (benches, the digester, the shield's repair and research wait; the galley
   stove works).
 - **Some damage is different every run:** fallen plating to clear with
-  Mine/Chop (it gives metal), sometimes a breached corner of a sealed room,
+  Mine (it gives metal), sometimes a breached corner of a sealed room,
   and the transit shield worn.
 - **One to three sleepers died in the crossing.** Their pods failed; graves
   stand beside them, and Legends records them.
@@ -233,7 +233,7 @@ until you have seen them. Every system is in one of four states:
 |---|---|---|
 | **Unseen** | nothing: only the haze | |
 | **Seen** | a dim point, no name, only its fuel cost | coming within the ship's sight range of it, a scan, a contract or quest that names it, your race's worlds |
-| **Identified** | its name, type, danger tag, story and who holds it (once seen) | a scan in range, arriving there, a contract or star chart that names it |
+| **Identified** | its name, type, danger tag, story, who holds it (once seen) and its [resources](#what-a-world-holds) | a scan in range, arriving there, a contract or star chart that names it |
 | **Visited** | as identified, and its level is yours | landing |
 
 Once seen, a system stays on the map.
@@ -248,6 +248,34 @@ At the start you can see what lies near your landfall, and you have
 identified only your landfall system. The header above the map counts the
 systems in the galaxy, how many you have found, and how many you have
 identified.
+
+<!-- DRAFT: the resource hint, for the owner. -->
+### What a world holds
+
+An identified world shows three small bars under its name: **Wood**,
+**Biomass** and **Metal**. They are a hint of what that *kind* of world
+holds, not a count of one site: every temperate world reads alike, every
+moon alike. A full bar is as much as any kind of world has; an empty bar
+with a dim label means none at all. An unidentified system shows no bars.
+
+- **Wood** comes from trees (see [Materials](materials.md)). A world with no
+  trees, such as an ocean world, a moon, an asteroid field or a station,
+  shows no wood: anything built of wood there needs wood brought in.
+- **Biomass** comes from alien flora. Fruit is food and is not counted.
+- **Metal** comes from ore deposits under the ground.
+
+| World | Wood | Biomass | Metal |
+|---|---|---|---|
+| Temperate (earth-like) | rich | scarce | rich |
+| Alien | some | rich | rich |
+| Frozen | scarce | none | rich |
+| Scorched desert | scarce | none | rich |
+| Ocean | none | none | rich |
+| Moon | none | none | rich |
+| Asteroid belt | none | none | rich |
+| Derelict station | none | none | none |
+
+A derelict's salvage and a ruin's stores are not counted.
 
 ### Scanning
 

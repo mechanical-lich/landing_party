@@ -14,6 +14,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/workerai"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
 	"github.com/mechanical-lich/mlge/ecs"
+	"github.com/mechanical-lich/mlge/task"
 )
 
 // shipVat is the ship's one vat.
@@ -166,7 +167,7 @@ func TestFarmEatingAlgae(t *testing.T) {
 	noFood := func(items []*ecs.Entity) []*ecs.Entity {
 		var keep []*ecs.Entity
 		for _, it := range items {
-			if !it.HasComponent(rlcomponents.Food) {
+			if !it.HasComponent(rlcomponents.Food) && it.Blueprint != "fruit" { // fruit is eaten before algae
 				keep = append(keep, it)
 			}
 		}
@@ -208,8 +209,8 @@ func TestFarmEatingAlgae(t *testing.T) {
 	}
 }
 
-// The cook's stock reaches for algae first, and for biomass meals when
-// there is no algae.
+// The cook's stock reaches for meals from fruit first (materials stage 1),
+// and for algae mash when there is no fruit.
 func TestFarmCookStocksAlgae(t *testing.T) {
 	_, wm := livesExpedition(t, 5)
 	ms := wm.shipLevel
@@ -230,15 +231,25 @@ func TestFarmCookStocksAlgae(t *testing.T) {
 	}
 	workerai.StockMealsForTest(ms.level, s)
 	if got := recipeQueued(); got != "cook_meal" {
-		t.Errorf("with biomass and no algae the cook queued %q, want cook_meal", got)
+		t.Errorf("with fruit in the hold the cook queued %q, want cook_meal", got)
+	}
+	var crafts []*task.Task
+	for _, tk := range s.Tasks.GetTasks() {
+		if _, ok := tk.Data.(task_requests.CraftRequest); ok {
+			crafts = append(crafts, tk)
+		}
+	}
+	for _, tk := range crafts {
+		s.Tasks.RemoveTask(tk)
 	}
 	hold := wm.ShipHoldEntity().GetComponent(components.Storage).(*components.StorageComponent)
+	hold.DeductResource("fruit", hold.CountResource("fruit"))
 	algae, _ := factory.Create("algae", 0, 0, 0)
 	algae.GetComponent(components.Material).(*components.MaterialComponent).Quantity = 5
 	hold.Items = append(hold.Items, algae)
 	workerai.StockMealsForTest(ms.level, s)
 	if got := recipeQueued(); got != "cook_algae" {
-		t.Errorf("with algae in the hold the cook queued %q, want cook_algae", got)
+		t.Errorf("with algae and no fruit the cook queued %q, want cook_algae", got)
 	}
 }
 

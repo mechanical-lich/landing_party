@@ -130,7 +130,7 @@ type HUDScreen struct {
 
 	// HUD elements
 	messagesTextArea *minui.ScrollingTextArea
-	resourceBar      *minui.ResourceBar
+	resourceBar      *groupedResourceBar
 	// iface is the player's doctrine's interface (interface.go).
 	iface InterfaceSpec
 	// unitShown is the sections the unit modal drew last (tests, the vmtest
@@ -279,12 +279,11 @@ func (h *HUDScreen) setupHUDElements() {
 	h.messagesTextArea.SetPosition(sw-msgW-16, sh-msgH-10)
 	h.uiGUI.AddElement(h.messagesTextArea)
 
-	h.resourceBar = minui.NewResourceBar("resourceBar")
+	h.resourceBar = newGroupedResourceBar("resourceBar")
 	h.resourceBar.SetBounds(minui.Rect{X: hudSidebarW + 4, Y: sh - 35, Width: 400, Height: 30})
-	h.resourceBar.AddResource("metal_ore", nil, 0)
-	h.resourceBar.AddResource("crystal", nil, 0)
-	h.resourceBar.AddResource("food", nil, 0)
-	h.resourceBar.AddResource("biomass", nil, 0)
+	for _, id := range defaultResources {
+		h.resourceBar.AddResource(id, nil, 0)
+	}
 	h.uiGUI.AddElement(h.resourceBar)
 
 	theme := h.uiGUI.GetTheme()
@@ -454,8 +453,10 @@ const OrdersCategory = "orders"
 // They stay in code because they bind to CursorMode constants.
 var buildOrderItems = []hudBuildOrderItem{
 	{id: "default", label: "Default", description: "Default cursor mode. Select and inspect entities.", mode: CursorModeDefault},
-	{id: "dig", label: "Dig", description: "Drag to dig out an area — deposits and flora inside are mined/chopped for loot, the rest is cleared.", mode: CursorModeDig},
-	{id: "mine", label: "Mine/Chop", description: "Drag to mine ore deposits and chop flora and crystals for resources.", mode: CursorModeMine},
+	// DRAFT: the dig, mine and forage descriptions (materials_plan.md, stage 1).
+	{id: "dig", label: "Dig", description: "Drag to dig out an area: deposits and crystals inside are mined and plants foraged for their yield, the rest is cleared.", mode: CursorModeDig},
+	{id: "mine", label: "Mine", description: "Drag to mine ore deposits and break crystals and rocks. Miners do it. Plants are not mined: use Forage.", mode: CursorModeMine},
+	{id: "forage", label: "Forage", description: "Drag to gather plants: trees give wood, fruit trees fruit, other plants biomass. Labourers do it.", mode: CursorModeForage},
 	{id: "store", label: "Store", description: "Pick an item, then choose a storage container to put it in.", mode: CursorModeStore},
 	{id: "drop", label: "Drop", description: "Open a colonist, pick something from their bag, then click a destination (ground or storage).", mode: CursorModeDrop},
 	{id: "cancel", label: "Cancel Task", description: "Cancel a pending construction or mining order.", mode: CursorModeCancel},
