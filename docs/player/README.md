@@ -24,13 +24,13 @@ There is no fixed ending: the run goes on for as long as your people last.
 - [Encyclopedia](encyclopedia.md) — the campaign-wide bestiary and the Field Manual
 - [Legends](legends.md) — the chronicle of each world's history and your expedition's
 - [Dangers, Ruins and Relics](dangers_and_ruins.md) — Calm / Hazard / Threat tags, hazards, old structures, relics
-- [Scenarios](scenarios.md) — the world types a location can use
+- [Scenarios](scenarios.md) — what is happening on a world: base and threat scenarios
 - [Factions](factions.md) — the other factions on the map, groups, the New Expedition options, and playing another race
   - [The Hive](the_hive.md) — an invasive plant that fires its seeds at other worlds
   - [Autonz](autonz.md) — machines that wire a world and signal the next
   - [Greys](greys.md) — saucers, a mothership, and a crew you can play
   - [Human Expeditions](rival_colonies.md) — another ship of humans like yours
-- [Quests](star_map.md#quests) — objectives, rewards, and unlocking new locations
+- [Quests](star_map.md#quests) — contracts and leads, rewards, and star charts
 
 ---
 
@@ -62,7 +62,7 @@ with **View** on the Star Map, the dashboard's **Colonies** tab or the **Tab**
 key. Beaming and the ship's hold stay with the ship. See
 [Commanding your colonies from afar](star_map.md#commanding-your-colonies-from-afar).
 
-Hostile alien creatures will spawn outside and attempt to push into your colony, and other [factions](factions.md) may already hold the world or land on it later. There is no per-planet "win" — your objectives come from [quests](star_map.md#quests) accepted at the ship. Keep your landing party alive; if everyone planetside dies you simply lose that party until you beam more down.
+Hostile alien creatures will spawn outside and attempt to push into your colony, and other [factions](factions.md) may already hold the world or land on it later. There is no per-planet "win": a world is as dangerous as what lives on it, and [quests](star_map.md#quests) are work you can take up or leave. Keep your landing party alive; if everyone planetside dies you simply lose that party until you beam more down.
 
 ### The World
 
@@ -81,7 +81,7 @@ Use **Q** and **E** to move between Z-levels. A small minimap widget is always v
 
 Most scenarios use a **day/night cycle**. At night visibility is reduced and hostile spawns become more active. Build `work_light` structures to maintain visibility around your colony at night.
 
-A few scenarios (notably abandoned-station modes) use **pitch dark** lighting — there is no ambient light at all and you depend entirely on placed lights and equipped colonist lights to see anything.
+Places with no sun (asteroids and stations) use a **fixed** light level instead, and most of them are dim to dark: you depend on placed work lights and equipped colonist lights to see. See [Scenarios](scenarios.md).
 
 ### Biomes
 

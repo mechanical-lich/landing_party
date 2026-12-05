@@ -426,13 +426,17 @@ about it.
 
 ## Quests
 
-Quests are your objectives — there is no per-planet win or loss any more.
-Open the **Quest Log** from the Star Map:
+Quests are work and leads the galaxy turns up: contracts, requests, and
+threads from a world's past. Take them up or leave them; no world is won or
+lost by them. They are on the dashboard's
+**Quests** tab (**O**, or the Dashboard button):
 
-- **Offered** quests can be **accepted** (some auto-accept).
-- **Active** quests track an objective: gather/stockpile a resource, research a
-  tech, build a structure, clear out a hostile, survive N days, etc. Resource
-  objectives count the campaign-wide ship hold, not just on-planet crates.
+- **Offered** quests can be **accepted** with **Accept Quest** (some
+  auto-accept).
+- An **active** quest asks for something: gather or stockpile a resource,
+  research a tech, build a structure, clear out a hostile, survive some
+  days, and so on. Resources count the campaign-wide ship hold, not just
+  on-planet crates.
 - Completing a quest grants its **reward** (fuel and/or resources into the ship
   hold) and some pay in **star charts**, identifying the nearest systems you
   do not know yet. Some quests unlock follow-up quests.
@@ -441,8 +445,9 @@ Open the **Quest Log** from the Star Map:
   their system, and accepting one identifies it.
 
 Active quests and a completed count also show in the in-game **Goals** tab.
-Objectives are evaluated continuously while you play a location, so a quest
-completes within moments of you meeting it.
+Quests are checked continuously while you play a location, so one
+completes within moments of you meeting it. Completing one also tells you
+the history behind it in [Legends](legends.md).
 
 ## The galaxy and the end of a run
 

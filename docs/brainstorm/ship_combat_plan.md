@@ -32,8 +32,9 @@ and the people in them.
 - **The transit shield** protects against FTL exposure only.
 - **Art drawn, not wired** (`ship_stations_art.md`): a tactical console,
   a sensor console, a helm, a damage control locker, an armoury row, and
-  icons for Gunner, Pilot, Sensors and Engineer. There is no art for a
-  ship's guns or for a combat shield.
+  icons for Gunner, Pilot, Sensors and Engineer. Added 2026-12-04, also unwired: three ship guns,
+  two munitions stores, damage and fire for tiles, panel icons and a
+  munitions item (same file, "Added for the plans").
 - **Planned, not built:** more than one player ship
   (`multiple_ships_plan.md`), derelicts and ships that came back wrong
   (`derelicts_corruption_plan.md`), spacefaring civilizations with ships
@@ -178,7 +179,8 @@ ships' numbers, with the player called to it first when they can be.
 - How a hit chooses its room on either ship, and how aiming changes it.
 - What munitions are made of and where (`materials_plan.md`, made
   parts).
-- Art: guns, damage and fire on tiles, the fight panel.
+- Art: the fight panel. Guns, munitions stores, damage and fire on tiles
+  and the panel's icons are drawn (`ship_stations_art.md`).
 
 ## Out of scope
 

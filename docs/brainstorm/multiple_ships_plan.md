@@ -109,7 +109,8 @@ All three routes (decision 1):
   whatever was found.
 - **Build one** at a shipyard, on a world or a claimed station, from a
   great deal of material (`materials_plan.md`), in any make the
-  expedition knows.
+  expedition knows. Art drawn, not wired (`ship_stations_art.md`): a
+  shipyard console, a welding arm and a hull on the slip in three stages.
 - **Be joined by one:** survivors found with a working ship, or a people
   who join the player (`civilizations_plan.md`).
 

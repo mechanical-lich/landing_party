@@ -37,7 +37,8 @@ work, and the crew aboard have reasons to be awake.
   wound, sickness or treatment.
 - **No air.** Breaches are impassable tiles; nothing needs life support.
 - **Art drawn, none wired** (`ship_stations_art.md`): 120 stations in 15
-  departments, each also in dark, derelict and corrupt looks; a shuttle
+  departments (and, since 2026-12-04, a row of guns, munitions stores,
+  shipyard pieces and the open cell door), each also in dark, derelict and corrupt looks; a shuttle
   two tiles square; 18 job icons; a draft of which job works where.
 
 ## Design

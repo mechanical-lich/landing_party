@@ -234,7 +234,14 @@ Meat (32, 96) and hide (48, 96) were already drawn for
 `flora`, now 256x128), row y = 96: wild grain (0, 96), wild tuber
 (32, 96), wild gourd (64, 96). They match the three crop items, as a
 draft answer to the first open question (new crop plants placed by
-biome). 
+biome).
+
+**Gathered looks and seed packets** (drawn 2026-12-04, not wired): each
+wild crop plant after its seed is taken is 96 to the right of the plant
+on the same row: wild grain (96, 96), wild tuber (128, 96), wild gourd
+(160, 96). A seed packet per crop, 16x16 on `items.png`: grain (208, 128),
+tuber (224, 128), gourd (240, 128). The shared packet stays at (128, 96).
+
 **A look per crop species:** a new sheet, `assets/structures/crops.png`
 (256x96), 32x32 cells. One row per species (grain y = 0, tuber y = 32,
 gourd y = 64). Columns are the farm plot tilled, sprouting, growing and

@@ -127,8 +127,9 @@ This plan is built before air and works without it.
 - How much slower a suited person works, and how much less they carry.
 - Whether a person in a full enviro outfit also takes vacuum work by
   themselves, or only someone suited from a rack does.
-- Art: a space suit as a worn layer and as an item (the layers have an
-  "eva helmet"; the suit rack is drawn).
+- Art is drawn, not wired (`ship_stations_art.md`, "Added for the
+  plans"): the space suit as a worn layer (column 17 of the four armour
+  sheets) and as an item at (176, 128); the suit rack was drawn before.
 
 ## Out of scope
 
