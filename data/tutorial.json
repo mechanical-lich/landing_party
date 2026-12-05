@@ -35,7 +35,7 @@
       "context": "ship",
       "_text": "DRAFT: hull_breach_plan.md, stage 1 (decision 5): one breached tile and its Patch order, which also teaches the suit rack. The step passes on the order: nobody is awake to do it yet, so it waits.",
       "title": "A hull breach",
-      "text": "One tile in the corner of the engine room is open to space: a hull breach. Nobody can stand there without enviro gear or a space suit. Choose Orders, then Patch, and click the breach. A Labourer will patch the hole with 2 metal ore from the hold: the enviro gear the crew wake in lets them work in vacuum, and anyone without it takes a space suit from the suit rack beside the drive and hangs it back after, all by themselves. Nobody is awake yet, so the order waits until someone is.",
+      "text": "One tile in the corner of the engine room is open to space: a hull breach. Nobody can stand there without enviro gear or a space suit. Choose Orders, then Patch, and click the breach. A Labourer will patch the hole with 2 metal from the hold: the enviro gear the crew wake in lets them work in vacuum, and anyone without it takes a space suit from the suit rack beside the drive and hangs it back after, all by themselves. Nobody is awake yet, so the order waits until someone is.",
       "highlight": [
         "hud:cat_orders",
         "hud:order_patch",
@@ -234,8 +234,8 @@
       "at": "tutorial",
       "context": "ship",
       "title": "Beam supplies down",
-      "_text_materials": "DRAFT: materials stage 1 (materials_plan.md): wood for the bed and the table; stage 2: cloth (was biomass) for the sleeping bag.",
-      "text": "This is your ship. Click the highlighted supply pad to open the hold. Pick Metal Ore, set the amount to 10 and press Beam Down; then pick Cloth, set 2, and Wood, set 4, and beam those too. All of it lands on the supply pad on the surface. That is all the metal the ship carries; the wood is for your first bed and table.",
+      "_text_materials": "DRAFT: materials stage 1 (materials_plan.md): wood for the bed and the table; stage 2: cloth (was biomass) for the sleeping bag; stage 3: metal (was metal ore), 15 for the locker, workbench, lab and Basic Metallurgy, and stone for the smelter.",
+      "text": "This is your ship. Click the highlighted supply pad to open the hold. Pick Metal, set the amount to 15 and press Beam Down; then pick Cloth, set 2, Wood, set 4, and Stone, set 8, and beam those too. All of it lands on the supply pad on the surface. That is all the metal the ship carries; the wood is for your first bed and table, the stone for a smelter.",
       "highlight": [
         "dash:returnShipBtn",
         "ship:hold",
@@ -301,7 +301,7 @@
       "at": "tutorial",
       "context": "site",
       "title": "Mine ore and crystal",
-      "text": "The outcrop's west face holds ore and crystal. Open Build > Orders > Mine and drag over them; your Miner does the work. This step ends when 1 more metal ore and 3 crystal have been mined (the count is below). Leave the orders running: you will beam this cargo up at the end.",
+      "text": "The outcrop's west face holds ore and crystal. Open Build > Orders > Mine and drag over them; your Miner does the work. This step ends when 1 more metal ore and 3 crystal have been mined (the count is below). Leave the orders running: ore is smelted into metal, and you will beam the cargo up at the end.",
       "highlight": [
         "hud:cat_orders",
         "hud:order_mine",
@@ -383,7 +383,7 @@
       "at": "tutorial",
       "context": "site",
       "title": "The day begins: build a workbench",
-      "text": "Until now the clock has held at mid-morning. From now on your people keep a day: they work their shift, take free time, then sleep, and work waits while they rest. Build > Structures > Workbench: benches turn raw material into gear. If the pad is short of metal, mined ore in your locker counts too.",
+      "text": "Until now the clock has held at mid-morning. From now on your people keep a day: they work their shift, take free time, then sleep, and work waits while they rest. Build > Structures > Workbench: benches turn materials into gear.",
       "highlight": [
         "hud:cat_structures",
         "hud:build_basic_workbench"
@@ -430,11 +430,29 @@
       "_text": "DRAFT: colonist lives (tutorial_lives_plan.md, section 4): a line on the job it opens."
     },
     {
+      "id": "smelt",
+      "at": "tutorial",
+      "context": "site",
+      "title": "Smelt the ore",
+      "_text": "DRAFT: materials stage 3 (materials_plan.md): costs ask for metal, so the ore mined for the next world is smelted first. After the first build, as the stage asks.",
+      "text": "Ore is raw: structures are built of metal. Build > Structures > Smelter (it is built of the stone you beamed down), then click it and queue Smelt Metal. A smelter opens the Refiner job: make someone the Refiner, not your Miner. The smelter takes ore from your locker. The step ends when 2 metal have been smelted.",
+      "highlight": [
+        "hud:cat_structures",
+        "hud:build_smelter",
+        "entity:smelter"
+      ],
+      "topic": "crafting",
+      "done": {
+        "trigger": "flag_set",
+        "flag": "ui.metal_smelted"
+      }
+    },
+    {
       "id": "pack_cargo",
       "at": "tutorial",
       "context": "site",
       "title": "Pack the cargo",
-      "text": "Click a container holding mined ore and press Beam Up to send it to the ship. Send at least 2 metal and some crystal. The next world has no metal of its own waiting for you; what you carry is what you build with. If metal runs short, check someone is still a Miner.",
+      "text": "Click a container holding the metal you smelted and press Beam Up to send it to the ship. Send at least 2 metal and some crystal. The next world has no metal of its own waiting for you; what you carry is what you build with. If metal runs short, smelt more ore.",
       "highlight": [
         "entity:storage_locker",
         "inspector:beam"
@@ -573,7 +591,7 @@
       "at": "next",
       "context": "ship",
       "title": "Land the cargo",
-      "text": "Click the highlighted supply pad and beam the metal you mined down to site storage. The site has no metal of its own. Your people keep a day there and must eat: the pad on the ground holds a few rations, and you can beam more down.",
+      "text": "Click the highlighted supply pad and beam the metal you smelted down to site storage. The site has no metal of its own. Your people keep a day there and must eat: the pad on the ground holds a few rations, and you can beam more down.",
       "highlight": [
         "dash:returnShipBtn",
         "ship:hold",
@@ -671,7 +689,7 @@
       "id": "jobs",
       "_text": "DRAFT: colonist lives (tutorial_lives_plan.md, section 6).",
       "title": "Jobs",
-      "body": "Everyone holds one job: Labourer (haul and build; anyone without a job), Miner (dig and mine), Crafter (opens with a workbench), Cook (a stove), Refiner (a digester, loom, press or tannery: turns raw things into materials), Researcher (a research lab), Guard (patrols and answers hostiles near home), Minder (children; a toy chest). Work waits for its worker: nobody covers another job. People choose their own job from their skills, traits and the work waiting; in their panel you can set it, give the choice back, set how many places a job has, and draft anyone to fight in an emergency."
+      "body": "Everyone holds one job: Labourer (haul and build; anyone without a job), Miner (dig and mine), Crafter (opens with a workbench), Cook (a stove), Refiner (a digester, loom, press, tannery or smelter: turns raw things into materials), Researcher (a research lab), Guard (patrols and answers hostiles near home), Minder (children; a toy chest). Work waits for its worker: nobody covers another job. People choose their own job from their skills, traits and the work waiting; in their panel you can set it, give the choice back, set how many places a job has, and draft anyone to fight in an emergency."
     },
     {
       "id": "people",
@@ -695,7 +713,7 @@
       "id": "suits",
       "_text": "DRAFT: hull_breach_plan.md, stage 1.",
       "title": "Suits and breaches",
-      "body": "A hull breach is a tile open to space. Nobody stands there without enviro gear or a space suit, and nothing is stored there. Choose Orders, then Patch, and click or drag over breaches: a Labourer patches each tile with 2 metal ore, and it is hull again, floor where it was floor. Work in vacuum needs protection. The enviro gear the crew wake in is enough; anyone without it walks to a suit rack, puts a space suit on over their gear, does the work and hangs the suit back once no work in vacuum is left, all without an order. A suit's air does not run out, but the wearer works slower and carries less. Every ship starts with a rack and a few suits; without enviro gear, how many people work in vacuum at once is how many suits there are. Hover over a waiting Patch to see why it waits: no suit free, no rack, or nobody to do it. A breach never grows."
+      "body": "A hull breach is a tile open to space. Nobody stands there without enviro gear or a space suit, and nothing is stored there. Choose Orders, then Patch, and click or drag over breaches: a Labourer patches each tile with 2 metal, and it is hull again, floor where it was floor. Work in vacuum needs protection. The enviro gear the crew wake in is enough; anyone without it walks to a suit rack, puts a space suit on over their gear, does the work and hangs the suit back once no work in vacuum is left, all without an order. A suit's air does not run out, but the wearer works slower and carries less. Every ship starts with a rack and a few suits; without enviro gear, how many people work in vacuum at once is how many suits there are. Hover over a waiting Patch to see why it waits: no suit free, no rack, or nobody to do it. A breach never grows."
     }
   ]
 }

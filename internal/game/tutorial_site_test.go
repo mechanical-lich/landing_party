@@ -190,8 +190,9 @@ func TestTutorialSiteScript(t *testing.T) {
 		t.Error("Mine order accepted on plain rock")
 	}
 
-	if n := countBlueprint(ms, "ration_pack"); n != 12 {
-		t.Errorf("%d rations on the ground, want 12", n)
+	// 16 since materials stage 3 (the smelt step keeps the crew there longer).
+	if n := countBlueprint(ms, "ration_pack"); n != 16 {
+		t.Errorf("%d rations on the ground, want 16", n)
 	}
 	for _, tag := range []string{"tut_pad", "tut_outcrop", "tut_rations"} {
 		if len(ms.level.Regions[tag]) == 0 {
@@ -254,9 +255,9 @@ func TestTutorialSiteBootstrap(t *testing.T) {
 	}
 	pad := tutorialPad(ms)
 	padSc := pad.GetComponent(components.Storage).(*components.StorageComponent)
-	ore, _ := factory.Create("metal_ore", 0, 0, 0)
-	ore.GetComponent(components.Material).(*components.MaterialComponent).Quantity = 20
-	if !padSc.AddItem(ore) {
+	metal, _ := factory.Create("metal", 0, 0, 0)
+	metal.GetComponent(components.Material).(*components.MaterialComponent).Quantity = 20
+	if !padSc.AddItem(metal) {
 		t.Fatal("pad refused metal")
 	}
 	stock := func() map[string]int {
@@ -264,7 +265,7 @@ func TestTutorialSiteBootstrap(t *testing.T) {
 	}
 
 	// Locker two tiles north of the plaza.
-	lockerCost := builds["storage_locker"].Cost["metal_ore"]
+	lockerCost := builds["storage_locker"].Cost["metal"]
 	if lockerCost <= 0 || lockerCost > 20 {
 		t.Fatalf("storage_locker metal cost %d, test assumes 1..20", lockerCost)
 	}
@@ -275,7 +276,7 @@ func TestTutorialSiteBootstrap(t *testing.T) {
 	})
 	ticks := tickSite(t, ms, 6000, "locker built", func() bool { return countStatic(ms, "storage_locker") == 1 })
 	t.Logf("locker built at tick %d", ticks)
-	if got := stock()["metal_ore"]; got != 20-lockerCost {
+	if got := stock()["metal"]; got != 20-lockerCost {
 		t.Errorf("pad holds %d metal after the build, want %d", got, 20-lockerCost)
 	}
 
@@ -297,8 +298,8 @@ func TestTutorialSiteBootstrap(t *testing.T) {
 	})
 	ticks = tickSite(t, ms, 4000, "ration stored", func() bool { return stock()["ration_pack"] >= 1 })
 	t.Logf("ration stored at tick %d", ticks)
-	if n := countBlueprint(ms, "ration_pack"); n != 11 {
-		t.Errorf("%d rations left on the ground, want 11", n)
+	if n := countBlueprint(ms, "ration_pack"); n != 15 {
+		t.Errorf("%d rations left on the ground, want 15", n)
 	}
 	if ms.buildEvalContext().ResourceCounts["food"] < 1 {
 		t.Error("eval context does not count the stored ration as food")

@@ -8,7 +8,8 @@
 # Stage 2: alien flora drops fibre and a lichen bloom resin; a Refiner
 # weaves cloth at a loom, presses plastic at a press and tans leather at a
 # tannery; a Crafter makes a sleeping bag (cloth) and a medkit (cloth and
-# biomass) at the workbench.
+# biomass) at the workbench. Stage 3: a Refiner smelts metal ore into metal
+# at a smelter.
 {"op":"wait","ticks":10}
 {"op":"click","target":"title:new"}
 {"op":"click","target":"title:name"}
@@ -139,3 +140,49 @@
 {"op":"wait_until","path":"materials.ship.fruit_held","lte":25,"max_ticks":600}
 {"op":"assert","path":"materials.ship.raw_algae","eq":0}
 {"op":"screenshot","name":"ate_fruit"}
+# Stage 3: a smelter (built of stone) turns metal ore into metal, which a
+# Refiner works; the colony ship's hold carries 100 metal and 25 ore. Two
+# smelts make 4 metal of 4 ore. (Builds paid in metal are the tutorial
+# script's: its locker, workbench and lab, and the second world's locker of
+# smelted metal. Aboard here, late in the run, the labourers' bags are too
+# full of algae and gear to fetch a build's materials.)
+{"op":"assert","path":"materials.ship.metal","eq":100}
+{"op":"debug","cmd":"place smelter -3 0"}
+{"op":"debug","cmd":"stock metal_ore 4"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"materials.ship.machines.smelter","eq":1}
+{"op":"assert","path":"materials.ship.metal_ore","eq":29}
+{"op":"debug","cmd":"setjob Cress refiner"}
+{"op":"debug","cmd":"hour 9"}
+{"op":"click","target":"entity:smelter"}
+{"op":"assert","path":"modal","contains":"craftingModal"}
+{"op":"click","target":"modal:craftingModal:item:craftRecipeList:smelt metal"}
+{"op":"click","target":"modal:craftingModal:item:craftRecipeList:smelt metal"}
+{"op":"screenshot","name":"smelter_modal"}
+{"op":"click","target":"modal:craftingModal:close"}
+{"op":"wait_until","path":"materials.ship.metal_held","gte":104,"max_ticks":4000}
+{"op":"assert","path":"materials.ship.metal_ore_held","eq":25}
+{"op":"screenshot","name":"smelted"}
+# The reactor (the owner's option A): a Refiner enriches radioactive
+# material with metal into fuel, 3 cells a batch, and the reactor shows its
+# running look while worked. The colony ship's hold has 100 radioactive
+# material.
+# Food again after the hungry check above, so the Refiner works.
+{"op":"debug","cmd":"stock fruit 40"}
+{"op":"debug","cmd":"place reactor 0 -1"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"materials.ship.machines.reactor","eq":1}
+{"op":"assert","path":"materials.ship.reactors_running","eq":0}
+{"op":"debug","cmd":"hour 9"}
+{"op":"click","target":"entity:reactor"}
+{"op":"assert","path":"modal","contains":"craftingModal"}
+{"op":"click","target":"modal:craftingModal:item:craftRecipeList:enrich fuel"}
+{"op":"screenshot","name":"reactor_modal"}
+{"op":"click","target":"modal:craftingModal:close"}
+{"op":"wait_until","path":"materials.ship.radioactive_material","eq":98,"max_ticks":3000}
+{"op":"debug","cmd":"hour 9"}
+{"op":"wait_until","path":"materials.ship.reactors_running","eq":1,"max_ticks":6000}
+{"op":"screenshot","name":"reactor_running"}
+{"op":"wait_until","path":"materials.ship.radioactive_material_held","eq":98,"max_ticks":3000}
+{"op":"wait_until","path":"materials.ship.reactors_running","eq":0,"max_ticks":600}
+{"op":"screenshot","name":"reactor_idle"}

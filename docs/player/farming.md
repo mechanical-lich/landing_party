@@ -9,7 +9,7 @@ the worlds you visit feed them better.
 ## The algae vat
 
 - The ship starts with **one vat**, in the room where the crew wake. More
-  can be built aboard or on a site (Structures; 6 metal ore and 2 crystal),
+  can be built aboard or on a site (Structures; 6 metal and 2 crystal),
   with no research.
 - A vat grows algae **by the day**, wherever the ship is: watched, out of
   sight or between stars.
@@ -67,7 +67,7 @@ Three crops grow wild, each on its own kind of ground:
   seed in its hold.
 - **Agronomy** (research, at a research lab) unlocks the **farm plot**
   (Structures, on a site; 2 wood) and the **grow tray** (Structures,
-  aboard; 4 metal ore, 1 crystal, 1 wood). The algae vat needs no research.
+  aboard; 4 metal, 1 crystal, 1 wood). The algae vat needs no research.
 - **A plot has what its ground gives**: each kind of land has its light,
   warmth, ground and air. A tundra plot grows tubers, not grain; nothing
   grows on bare rock or without air. **A grow tray** is lit, temperate and

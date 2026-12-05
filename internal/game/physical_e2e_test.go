@@ -324,7 +324,7 @@ func startPartialBuild(t *testing.T, builds map[string]construction.Buildable) (
 		}
 		inv.AddItem(knife)
 	}
-	c.addChest(t, 2, 0, map[string]int{"metal_ore": 20, "crystal": 10})
+	c.addChest(t, 2, 0, map[string]int{"metal": 20, "crystal": 10})
 	before := c.stock()
 
 	x, y := e2eWidth-3, 2
@@ -334,7 +334,7 @@ func startPartialBuild(t *testing.T, builds map[string]construction.Buildable) (
 
 	ticks := c.tickUntil(t, "partly delivered with a load in the bag", func() bool {
 		d := total(tk.Data.(task_requests.BuildRequest).Delivered)
-		return d > 0 && d < total(builds[kind].Cost) && c.bagUnits("metal_ore")+c.bagUnits("crystal") > 0
+		return d > 0 && d < total(builds[kind].Cost) && c.bagUnits("metal")+c.bagUnits("crystal") > 0
 	})
 	t.Logf("partial after %d ticks: delivered %v", ticks, tk.Data.(task_requests.BuildRequest).Delivered)
 	return c, tk, before
@@ -344,7 +344,7 @@ func assertMaterialsReturned(t *testing.T, c *e2eColony, tk *task.Task, before m
 	t.Helper()
 	delivered := tk.Data.(task_requests.BuildRequest).Delivered
 	ticks := c.tickUntil(t, "carried materials back in storage", func() bool {
-		return c.bagUnits("metal_ore")+c.bagUnits("crystal") == 0
+		return c.bagUnits("metal")+c.bagUnits("crystal") == 0
 	})
 	t.Logf("returned in %d ticks", ticks)
 	stock := c.stock()

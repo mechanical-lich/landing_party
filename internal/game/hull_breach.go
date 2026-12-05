@@ -75,18 +75,25 @@ func (s *MainState) patchContext(x, y, z int) {
 	s.SetContext("Patch: Hull breach", body, "") // DRAFT
 }
 
-// taskWaitingAt is why the order at (x, y, z) waits on someone to do it,
-// for the tile hover panel: today only vacuum work says (a Patch), "" for
-// anything else, or when someone is on it.
+// taskWaitingAt is why the order at (x, y, z) waits, for the tile hover
+// panel: vacuum work with nobody to do it (a Patch), or an order short of
+// metal with none in store (materials stage 3); "" for anything else.
 func (s *MainState) taskWaitingAt(x, y, z int) string {
 	if s.MainSettlement == nil {
 		return ""
 	}
 	for _, t := range s.MainSettlement.Tasks.GetTasks() {
-		if t.Completed || t.InProgress || t.X != x || t.Y != y || t.Z != z || !workerai.TaskInVacuum(s.level, t) {
+		if t.Completed || t.X != x || t.Y != y || t.Z != z {
 			continue
 		}
-		return vacuumTaskWaiting(s.level, s.colonyName(), t)
+		if !t.InProgress && workerai.TaskInVacuum(s.level, t) {
+			if why := vacuumTaskWaiting(s.level, s.colonyName(), t); why != "" {
+				return why
+			}
+		}
+		if why := metalWaiting(s.level, s.colonyName(), t); why != "" {
+			return why
+		}
 	}
 	return ""
 }

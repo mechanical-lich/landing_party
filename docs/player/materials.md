@@ -1,6 +1,6 @@
 # Materials and Foraging
 
-<!-- DRAFT: materials stages 1 and 2 (docs/brainstorm/materials_plan.md).
+<!-- DRAFT: materials stages 1 to 3 (docs/brainstorm/materials_plan.md).
 Every name, number and line here is a placeholder for the owner. -->
 
 Not everything is biomass. A thing drops what it is:
@@ -34,7 +34,7 @@ Hovering over a plant says who gathers it and what it gives.
 
 The bar at the bottom of the screen groups what you hold under three
 icons: raw materials (metal ore, crystal, wood, fibre, biomass), made
-materials (cloth), then food (fruit, and the food items: meals, rations).
+materials (metal, cloth), then food (fruit, and the food items: meals, rations).
 Resin, hide, plastic and leather are not on the bar; storage lists them. Each count has its item's picture
 beside it.
 
@@ -75,9 +75,9 @@ opens once one of these stands; Crafters do not work them):
 
 | Machine | Turns | Recipe | Cost to build |
 |---|---|---|---|
-| **Loom** | fibre into **cloth** | 2 fibre: 1 cloth | 3 metal ore, 3 wood |
-| **Press** | resin into **plastic** | 2 resin: 2 plastic | 5 metal ore, 1 crystal |
-| **Tannery** | hide into **leather** | 1 hide: 1 leather | 2 metal ore, 4 wood |
+| **Loom** | fibre into **cloth** | 2 fibre: 1 cloth | 3 metal, 3 wood |
+| **Press** | resin into **plastic** | 2 resin: 2 plastic | 5 metal, 1 crystal |
+| **Tannery** | hide into **leather** | 1 hide: 1 leather | 2 metal, 4 wood |
 
 Cloth is what sleeping bags and medkits are made of:
 
@@ -92,6 +92,45 @@ Every vessel's hold carries cloth, so the first sleeping bags and medkits
 need no loom (colony ship 10, science vessel 6, military ship 6,
 exploration ship 6, transport 16).
 
+## Metal: the smelter
+
+Ore is raw. Structures, weapons, armour, machines, research and fuel cost
+**metal**, smelted from metal ore at a **smelter**, the Refiner's machine:
+
+| Machine | Turns | Recipe | Cost to build |
+|---|---|---|---|
+| **Smelter** | metal ore into **metal** | 2 metal ore: 2 metal | 8 stone |
+
+The smelter is built of stone, so a colony whose metal has run out can
+still build one. Every vessel's hold carries metal for its first builds,
+repairs and hull patches (colony ship 100, science vessel 40, military
+ship 60, exploration ship 40, transport 150), and a little ore (25, 10,
+15, 10, 40). **Ferrite** salvaged from autonz machines stands in for
+metal: your stores take it in as metal, unit for unit, with no smelter.
+
+If the metal runs out before a smelter stands, anything that costs metal
+waits. Hovering over such an order says so ("no metal in store, and no
+smelter to make it from ore").
+
+## Fuel: the reactor
+
+Once you know **Radiation Shielding**, a **reactor** (6 metal, 2 crystal, 6
+stone) lets a Refiner enrich radioactive material into fuel cells: 2
+radioactive material and 1 metal make 3 fuel, where the fuel refiner makes
+1 from 2 biomass and 1 metal. It glows while someone works it.
+
+## Stone
+
+Stone is mined from rocks. Heavy building takes it:
+
+| Structure | Cost |
+|---|---|
+| Bunker Wall, Bunker Floor | 2 stone |
+| Advanced Wall, Advanced Floor | 1 metal, 1 crystal, 2 stone |
+| Mineral Bin | 1 metal, 3 stone |
+| Hazmat Vault | 2 metal, 2 crystal, 4 stone |
+| Smelter | 8 stone |
+
 ## The digester
 
 Anything organic can be broken down into biomass at the digester, never
@@ -103,11 +142,13 @@ medkit's salve still cost biomass. No wild plant drops biomass any more.
 
 The **hive** and the **autonz** forage the same plants: their stores take
 wood, fruit, fibre, resin and hide in as biomass at once, unit for unit,
-with nobody to work a machine. **Rival human expeditions** forage wood for
-their beds and eat fruit, and land with some cloth. The **greys** forage
-alien flora and lichen blooms: for now their stores take the fibre and
-resin in as biomass, which they press into plastic, until they get
-machines of their own.
+with nobody to work a machine; the autonz' stores take metal ore in as
+metal the same way, so they need no smelter. **Rival human expeditions**
+forage wood for their beds and eat fruit, land with some cloth, metal and
+stone, and build a smelter after their lab to smelt the ore they mine.
+The **greys** forage alien flora and lichen blooms: for now their stores
+take the fibre and resin in as biomass, which they press into plastic, and
+metal ore in as metal, until they get machines of their own.
 
 See also [Crafting](crafting.md), [Farming](farming.md) and
 [Storage](storage.md).

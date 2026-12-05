@@ -27,7 +27,7 @@ func TestNewExpeditionTutorialToggle(t *testing.T) {
 	if c.Tutorial != nil || c.Locations[campaign.TutorialLocationID] != nil {
 		t.Fatalf("toggle off still added the tutorial: %+v", c.Tutorial)
 	}
-	if got := holdCount(wm, "metal_ore"); got != startingResourceQty {
+	if got := holdCount(wm, "metal"); got != startingResourceQty {
 		t.Errorf("hold metal with the tutorial off = %d, want %d", got, startingResourceQty)
 	}
 	if c.CurrentLocationID != campaign.AdriftLocationID || wm.Current() != nil {
@@ -50,7 +50,10 @@ func TestNewExpeditionTutorialToggle(t *testing.T) {
 	if c.FuelCost(campaign.TutorialLocationID) >= c.FuelCost(c.StartID) {
 		t.Errorf("Training Ground (fuel %d) is not nearer than the start (fuel %d)", c.FuelCost(campaign.TutorialLocationID), c.FuelCost(c.StartID))
 	}
-	if got := holdCount(wm, "metal_ore"); got != tutorialHoldMetal+tutorialPatchMetal() {
+	if got := holdCount(wm, "metal_ore"); got != 0 {
+		t.Errorf("hold metal ore with the tutorial on = %d, want none", got)
+	}
+	if got := holdCount(wm, "metal"); got != tutorialHoldMetal+tutorialPatchMetal() {
 		t.Errorf("hold metal with the tutorial on = %d, want %d", got, tutorialHoldMetal+tutorialPatchMetal())
 	}
 	for _, bp := range []string{"crystal", "biomass", "stone", "radioactive_material"} {

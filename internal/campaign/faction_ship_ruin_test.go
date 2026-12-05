@@ -8,7 +8,7 @@ import "testing"
 // visit (review finding 2: 61 ruins at the mothership in 300 days).
 func TestGreyishRuinsOnlyWhereItLanded(t *testing.T) {
 	c, _, _, ms := greyTestCampaign(t)
-	ms.Presence.Stockpile = map[string]int{"metal_ore": 400, "crystal": 160}
+	ms.Presence.Stockpile = map[string]int{"metal": 400, "crystal": 160}
 	mother := c.Locations["mother"]
 	for day := 0; day < 300; day++ {
 		c.StarDate++

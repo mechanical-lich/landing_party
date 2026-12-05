@@ -1,5 +1,5 @@
 {"name":"storage_beam","seed":777,"config":{"rivalsByCount":true}}
-# Ship hold inspector: beam 30 metal ore down. Site storage locker inspector:
+# Ship hold inspector: beam 30 metal down. Site storage locker inspector:
 # beam 10 back up. Hold and site storage move by the beamed amounts and the
 # total (100 at the start) is conserved. The start system is a first jump,
 # so it ends safe: here a quiet earth_like world whose setup builds the locker.
@@ -25,17 +25,17 @@
 {"op":"wait","ticks":5}
 {"op":"click","target":"dash:returnShipBtn"}
 {"op":"wait_until","path":"state","eq":"ship","max_ticks":60}
-{"op":"assert","path":"hold.metal_ore","eq":100}
+{"op":"assert","path":"hold.metal","eq":100}
 {"op":"assert","path":"site_storage","eq":{}}
 {"op":"click","target":"ship:hold"}
 {"op":"assert","path":"modal","contains":"inspector"}
-{"op":"click","target":"inspector:item:metal_ore"}
+{"op":"click","target":"inspector:item:metal"}
 {"op":"click","target":"inspector:amount"}
 {"op":"type","text":"30"}
 {"op":"screenshot","name":"hold_inspector"}
 {"op":"click","target":"inspector:beam"}
-{"op":"assert","path":"hold.metal_ore","eq":70}
-{"op":"assert","path":"site_storage.metal_ore","eq":30}
+{"op":"assert","path":"hold.metal","eq":70}
+{"op":"assert","path":"site_storage.metal","eq":30}
 {"op":"screenshot","name":"beamed_down"}
 {"op":"click","target":"inspector:close"}
 {"op":"assert","path":"modal","eq":[]}
@@ -45,17 +45,17 @@
 {"op":"wait_until","path":"state","eq":"site","max_ticks":60}
 {"op":"click","target":"entity:storage_locker"}
 {"op":"assert","path":"modal","contains":"inspector"}
-{"op":"click","target":"inspector:item:metal_ore"}
+{"op":"click","target":"inspector:item:metal"}
 {"op":"click","target":"inspector:amount"}
 {"op":"type","text":"10"}
 {"op":"screenshot","name":"site_inspector"}
 {"op":"click","target":"inspector:beam"}
-{"op":"assert","path":"hold.metal_ore","eq":80}
-{"op":"assert","path":"site_storage.metal_ore","eq":20}
+{"op":"assert","path":"hold.metal","eq":80}
+{"op":"assert","path":"site_storage.metal","eq":20}
 {"op":"screenshot","name":"beamed_up"}
 {"op":"click","target":"inspector:close"}
 {"op":"assert","path":"modal","eq":[]}
 {"op":"wait","ticks":120}
 # Nothing leaks once the colony runs a little.
-{"op":"assert","path":"hold.metal_ore","eq":80}
-{"op":"assert","path":"site_storage.metal_ore","eq":20}
+{"op":"assert","path":"hold.metal","eq":80}
+{"op":"assert","path":"site_storage.metal","eq":20}

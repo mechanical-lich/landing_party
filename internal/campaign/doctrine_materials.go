@@ -17,7 +17,7 @@ import (
 // DoctrineMaterials is a doctrine's print materials.
 type DoctrineMaterials struct {
 	// Body is the part of a type's print_cost that is its body (the
-	// autonz' metal_ore): what a substitute replaces. Fittings (crystal,
+	// autonz' metal): what a substitute replaces. Fittings (crystal,
 	// ferrite) are the rest and never change.
 	Body string `json:"body"`
 	// Substitute replaces Body (biomass), Ratio units of it per unit of

@@ -53,6 +53,7 @@ func (s *MainState) stepWorld() {
 	s.stepFarms()       // farming, stage 1
 	s.stepConversions() // materials, stage 1: the hive's and autonz' stores
 	s.stepRegrowth()    // materials: picked fruit trees grow their fruit back
+	s.stepReactors()    // materials, stage 3: a reactor glows while worked
 	s.collectDatapads()
 	effect.GetEffectManager().Update()
 	// A quest target may have just died during cleanup — resolve immediately
@@ -102,6 +103,7 @@ func (s *MainState) stepBackground() {
 	s.stepFarms()       // farming, stage 1
 	s.stepConversions() // materials, stage 1: the hive's and autonz' stores
 	s.stepRegrowth()    // materials: picked fruit trees grow their fruit back
+	s.stepReactors()    // materials, stage 3: a reactor glows while worked
 	s.advanceClock()
 	if s.tick%30 == 0 {
 		s.purgeCompletedTasks()

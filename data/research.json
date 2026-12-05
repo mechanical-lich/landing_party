@@ -3,7 +3,7 @@
         "name": "Basic Metallurgy",
         "description": "Foundational metal processing techniques.",
         "duration": 100,
-        "cost": { "metal_ore": 5 },
+        "cost": { "metal": 5 },
         "required_building": "research_lab",
         "required_int": 8
     },
@@ -11,7 +11,7 @@
         "name": "Advanced Metallurgy",
         "description": "High-grade metal fabrication and alloy synthesis.",
         "duration": 200,
-        "cost": { "metal_ore": 10 },
+        "cost": { "metal": 10 },
         "required_building": "research_lab",
         "required_int": 12,
         "requires_tech": "basic_metallurgy"
@@ -20,7 +20,7 @@
         "name": "Combat Armor",
         "description": "Standard ballistic armor construction for front-line soldiers.",
         "duration": 80,
-        "cost": { "metal_ore": 4 },
+        "cost": { "metal": 4 },
         "required_building": "research_lab",
         "required_int": 8
     },
@@ -28,7 +28,7 @@
         "name": "Tactical Systems",
         "description": "Modular armor systems with integrated gear mounts and HUD support.",
         "duration": 120,
-        "cost": { "metal_ore": 6, "crystal": 2 },
+        "cost": { "metal": 6, "crystal": 2 },
         "required_building": "research_lab",
         "required_int": 8,
         "requires_tech": "combat_armor"
@@ -37,7 +37,7 @@
         "name": "Reinforced Plating",
         "description": "Heavy ballistic plating for maximum protection at the cost of mobility.",
         "duration": 120,
-        "cost": { "metal_ore": 8 },
+        "cost": { "metal": 8 },
         "required_building": "research_lab",
         "required_int": 8,
         "requires_tech": "combat_armor"
@@ -46,7 +46,7 @@
         "name": "Stealth Module",
         "description": "Signal-dampening and thermal-masking materials for covert operations.",
         "duration": 160,
-        "cost": { "metal_ore": 6, "crystal": 4 },
+        "cost": { "metal": 6, "crystal": 4 },
         "required_building": "research_lab",
         "required_int": 10,
         "requires_tech": "tactical_systems"
@@ -55,7 +55,7 @@
         "name": "Thermal Insulation",
         "description": "Ablative and ceramic composites that protect against extreme heat and plasma.",
         "duration": 150,
-        "cost": { "metal_ore": 6, "biomass": 4 },
+        "cost": { "metal": 6, "biomass": 4 },
         "required_building": "research_lab",
         "required_int": 10
     },
@@ -63,7 +63,7 @@
         "name": "Powered Exoskeleton",
         "description": "Servo-assisted plate armor that negates the mobility penalty of heavy protection.",
         "duration": 200,
-        "cost": { "metal_ore": 12, "crystal": 4 },
+        "cost": { "metal": 12, "crystal": 4 },
         "required_building": "research_lab",
         "required_int": 12,
         "requires_tech": "reinforced_plating"
@@ -72,7 +72,7 @@
         "name": "Radiation Shielding",
         "description": "Lead-composite and field-dampening materials for radiation protection.",
         "duration": 150,
-        "cost": { "metal_ore": 6, "crystal": 2 },
+        "cost": { "metal": 6, "crystal": 2 },
         "required_building": "research_lab",
         "required_int": 10
     },
@@ -80,16 +80,16 @@
         "name": "Advanced Radiation Shielding",
         "description": "Full-spectrum radiation protection rated for reactor cores and hot zones.",
         "duration": 220,
-        "cost": { "metal_ore": 10, "crystal": 6 },
+        "cost": { "metal": 10, "crystal": 6 },
         "required_building": "research_lab",
         "required_int": 12,
         "requires_tech": "radiation_shielding"
     },
     "fuel_refining": {
         "name": "Fuel Refining",
-        "description": "Techniques for processing biomass and ore into refined fuel cells for the ship's drive.",
+        "description": "Techniques for processing biomass and metal into refined fuel cells for the ship's drive.",
         "duration": 120,
-        "cost": { "metal_ore": 4, "biomass": 8 },
+        "cost": { "metal": 4, "biomass": 8 },
         "required_building": "research_lab",
         "required_int": 8
     },
@@ -97,7 +97,7 @@
         "name": "Agronomy",
         "description": "_draft Tilling, sowing and growing crops from the seed of wild plants: farm plots on a site and grow trays aboard.",
         "duration": 100,
-        "cost": { "metal_ore": 2, "biomass": 4 },
+        "cost": { "metal": 2, "biomass": 4 },
         "required_building": "research_lab",
         "required_int": 8
     },
@@ -113,7 +113,7 @@
         "name": "Fleet Census",
         "description": "Subspace ledger that aggregates storage across the ship hold and every established site. Adds the All Sites tab.",
         "duration": 160,
-        "cost": { "crystal": 6, "metal_ore": 4 },
+        "cost": { "crystal": 6, "metal": 4 },
         "required_building": "research_lab",
         "required_int": 10,
         "requires_tech": "global_inv_current"
@@ -122,7 +122,7 @@
         "name": "Detailed Census",
         "description": "Per-site breakdown of the fleet census. Adds the By Site tab to the Global Inventory.",
         "duration": 220,
-        "cost": { "crystal": 10, "metal_ore": 6 },
+        "cost": { "crystal": 10, "metal": 6 },
         "required_building": "research_lab",
         "required_int": 12,
         "requires_tech": "global_inv_all"
@@ -131,7 +131,7 @@
         "name": "Geological Survey",
         "description": "Orbital deep-scan of the planetary crust. Plots ore, crystal, and radioactive deposits on the minimap across the whole site — even areas your colonists have not yet explored.",
         "duration": 140,
-        "cost": { "crystal": 4, "metal_ore": 3 },
+        "cost": { "crystal": 4, "metal": 3 },
         "required_building": "research_lab",
         "required_int": 9
     },
@@ -147,7 +147,7 @@
         "name": "Robotics",
         "description": "Servo control, power cells, and chassis fabrication. Unlocks the Robot Workbench and the Hauler Robot recipe.",
         "duration": 200,
-        "cost": { "metal_ore": 8, "crystal": 4 },
+        "cost": { "metal": 8, "crystal": 4 },
         "required_building": "research_lab",
         "required_int": 10,
         "requires_tech": "basic_metallurgy"
@@ -156,7 +156,7 @@
         "name": "Excavator Robotics",
         "description": "Drilling rigs and reinforced manipulators for an autonomous mining unit.",
         "duration": 180,
-        "cost": { "metal_ore": 8, "crystal": 4 },
+        "cost": { "metal": 8, "crystal": 4 },
         "required_building": "research_lab",
         "required_int": 10,
         "requires_tech": "robotics"
@@ -165,7 +165,7 @@
         "name": "Security Robotics",
         "description": "Targeting cortex and weapon mounts for an autonomous combat unit.",
         "duration": 200,
-        "cost": { "metal_ore": 8, "crystal": 6 },
+        "cost": { "metal": 8, "crystal": 6 },
         "required_building": "research_lab",
         "required_int": 12,
         "requires_tech": "robotics"
@@ -174,7 +174,7 @@
         "name": "Construction Robotics",
         "description": "Precision actuators and structural assembly routines for an autonomous builder.",
         "duration": 180,
-        "cost": { "metal_ore": 8, "crystal": 4 },
+        "cost": { "metal": 8, "crystal": 4 },
         "required_building": "research_lab",
         "required_int": 10,
         "requires_tech": "robotics"
@@ -183,7 +183,7 @@
         "name": "Ship Scanner",
         "description": "A basic long-range scanner. From the star map, a scan identifies every system within 40 fuel of the ship and shows who holds them.",
         "duration": 60,
-        "cost": { "metal_ore": 3 },
+        "cost": { "metal": 3 },
         "required_building": "research_lab",
         "required_int": 8
     },
@@ -191,7 +191,7 @@
         "name": "Enhanced Scanner Array",
         "description": "Better reach: a scan identifies every system within 70 fuel.",
         "duration": 140,
-        "cost": { "metal_ore": 8, "crystal": 3 },
+        "cost": { "metal": 8, "crystal": 3 },
         "required_building": "research_lab",
         "required_int": 10,
         "requires_tech": "ship_scanner_1"
@@ -200,7 +200,7 @@
         "name": "Deep-Space Scanner",
         "description": "Detects distant worlds: a scan identifies every system within 110 fuel.",
         "duration": 220,
-        "cost": { "metal_ore": 14, "crystal": 6 },
+        "cost": { "metal": 14, "crystal": 6 },
         "required_building": "research_lab",
         "required_int": 12,
         "requires_tech": "ship_scanner_2"
@@ -209,7 +209,7 @@
         "name": "Scan Optimization",
         "description": "Streamlines the scan cycle, cutting the fuel each sweep burns (40 to 25).",
         "duration": 100,
-        "cost": { "metal_ore": 5, "crystal": 2 },
+        "cost": { "metal": 5, "crystal": 2 },
         "required_building": "research_lab",
         "required_int": 9,
         "requires_tech": "ship_scanner_1"
@@ -218,7 +218,7 @@
         "name": "Scan Calibration",
         "description": "Fine-tunes the scanner to cut scan fuel cost further (25 to 15).",
         "duration": 180,
-        "cost": { "metal_ore": 10, "crystal": 4 },
+        "cost": { "metal": 10, "crystal": 4 },
         "required_building": "research_lab",
         "required_int": 11,
         "requires_tech": "scan_efficiency_1"
@@ -463,7 +463,7 @@
         "description": "_draft",
         "tree": "autonz",
         "duration": 900,
-        "cost": { "metal_ore": 10, "crystal": 2 },
+        "cost": { "metal": 10, "crystal": 2 },
         "required_building": "cogitator",
         "required_int": 0,
         "assimilate": {"range": 10}
@@ -473,7 +473,7 @@
         "description": "_draft",
         "tree": "autonz",
         "duration": 1200,
-        "cost": { "metal_ore": 12, "crystal": 2 },
+        "cost": { "metal": 12, "crystal": 2 },
         "required_building": "cogitator",
         "required_int": 0,
         "assimilate": {"conversion_rate": 0.5}
@@ -483,7 +483,7 @@
         "description": "_draft",
         "tree": "autonz",
         "duration": 1800,
-        "cost": { "metal_ore": 16, "crystal": 4 },
+        "cost": { "metal": 16, "crystal": 4 },
         "required_building": "cogitator",
         "required_int": 0,
         "requires_tech": "signal_range_1",
@@ -494,7 +494,7 @@
         "description": "_draft",
         "tree": "autonz",
         "duration": 2400,
-        "cost": { "metal_ore": 20, "crystal": 4, "ferrite": 4 },
+        "cost": { "metal": 20, "crystal": 4, "ferrite": 4 },
         "required_building": "cogitator",
         "required_int": 0,
         "requires_tech": "conversion_rate_1",
@@ -505,7 +505,7 @@
         "description": "_draft",
         "tree": "autonz",
         "duration": 600,
-        "cost": { "metal_ore": 8, "crystal": 2 },
+        "cost": { "metal": 8, "crystal": 2 },
         "required_building": "cogitator",
         "required_int": 0,
         "assimilate": {"unlock": "relay_drone", "build": "relay_pylon"}
@@ -515,7 +515,7 @@
         "description": "_draft",
         "tree": "autonz",
         "duration": 900,
-        "cost": { "metal_ore": 10, "crystal": 2 },
+        "cost": { "metal": 10, "crystal": 2 },
         "required_building": "cogitator",
         "required_int": 0,
         "assimilate": {"unlock": "seeker"}
@@ -525,7 +525,7 @@
         "description": "_draft",
         "tree": "autonz",
         "duration": 1200,
-        "cost": { "metal_ore": 16, "crystal": 4 },
+        "cost": { "metal": 16, "crystal": 4 },
         "required_building": "cogitator",
         "required_int": 0,
         "assimilate": {"build": "foundry", "unlock": "harvester"}
@@ -535,7 +535,7 @@
         "description": "_draft",
         "tree": "autonz",
         "duration": 1200,
-        "cost": { "metal_ore": 12, "ferrite": 2 },
+        "cost": { "metal": 12, "ferrite": 2 },
         "required_building": "cogitator",
         "required_int": 0,
         "requires_tech": "autonz_foundry_pattern",
@@ -546,7 +546,7 @@
         "description": "_draft",
         "tree": "autonz",
         "duration": 1500,
-        "cost": { "metal_ore": 14, "crystal": 2, "ferrite": 4 },
+        "cost": { "metal": 14, "crystal": 2, "ferrite": 4 },
         "required_building": "cogitator",
         "required_int": 0,
         "requires_tech": "autonz_foundry_pattern",
@@ -557,7 +557,7 @@
         "description": "_draft",
         "tree": "autonz",
         "duration": 1800,
-        "cost": { "metal_ore": 18, "crystal": 4, "ferrite": 6 },
+        "cost": { "metal": 18, "crystal": 4, "ferrite": 6 },
         "required_building": "cogitator",
         "required_int": 0,
         "requires_tech": "autonz_foundry_pattern",
@@ -569,7 +569,7 @@
         "tree": "greyish",
         "duration": 600,
         "cost": {
-            "metal_ore": 2,
+            "metal": 2,
             "plastic": 4,
             "crystal": 4,
             "grey_alloy": 1
@@ -599,7 +599,7 @@
         "tree": "greyish",
         "duration": 900,
         "cost": {
-            "metal_ore": 3,
+            "metal": 3,
             "plastic": 5,
             "crystal": 6,
             "grey_alloy": 2
@@ -616,7 +616,7 @@
         "tree": "greyish",
         "duration": 1200,
         "cost": {
-            "metal_ore": 4,
+            "metal": 4,
             "plastic": 6,
             "crystal": 8,
             "grey_alloy": 3
@@ -633,7 +633,7 @@
         "tree": "greyish",
         "duration": 500,
         "cost": {
-            "metal_ore": 2,
+            "metal": 2,
             "plastic": 4,
             "crystal": 2
         },
@@ -649,7 +649,7 @@
         "tree": "greyish",
         "duration": 700,
         "cost": {
-            "metal_ore": 4,
+            "metal": 4,
             "plastic": 6,
             "crystal": 4,
             "grey_alloy": 2
@@ -666,7 +666,7 @@
         "tree": "greyish",
         "duration": 700,
         "cost": {
-            "metal_ore": 2,
+            "metal": 2,
             "plastic": 4,
             "crystal": 4,
             "grey_alloy": 2
@@ -700,7 +700,7 @@
         "tree": "greyish",
         "duration": 800,
         "cost": {
-            "metal_ore": 3,
+            "metal": 3,
             "plastic": 5,
             "crystal": 6,
             "grey_alloy": 3
@@ -719,7 +719,7 @@
         "tree": "greyish",
         "duration": 900,
         "cost": {
-            "metal_ore": 4,
+            "metal": 4,
             "plastic": 6,
             "crystal": 8,
             "grey_alloy": 3
@@ -736,7 +736,7 @@
         "tree": "greyish",
         "duration": 1000,
         "cost": {
-            "metal_ore": 3,
+            "metal": 3,
             "plastic": 5,
             "crystal": 10,
             "grey_alloy": 4
@@ -754,7 +754,7 @@
         "tree": "greyish",
         "duration": 900,
         "cost": {
-            "metal_ore": 3,
+            "metal": 3,
             "plastic": 5,
             "crystal": 8,
             "grey_alloy": 4
@@ -772,7 +772,7 @@
         "tree": "greyish",
         "duration": 900,
         "cost": {
-            "metal_ore": 4,
+            "metal": 4,
             "plastic": 6,
             "crystal": 8,
             "grey_alloy": 3
@@ -808,7 +808,7 @@
         "tree": "greyish",
         "duration": 1000,
         "cost": {
-            "metal_ore": 4,
+            "metal": 4,
             "plastic": 8,
             "crystal": 8,
             "grey_alloy": 4
@@ -831,7 +831,7 @@
         "tree": "greyish",
         "duration": 1200,
         "cost": {
-            "metal_ore": 4,
+            "metal": 4,
             "plastic": 6,
             "crystal": 12,
             "grey_alloy": 5
@@ -851,7 +851,7 @@
         "tree": "greyish",
         "duration": 1200,
         "cost": {
-            "metal_ore": 5,
+            "metal": 5,
             "plastic": 9,
             "crystal": 10,
             "grey_alloy": 6
@@ -870,7 +870,7 @@
         "description": "_draft The saucer's frame takes a wider ring and a third deck.",
         "tree": "greyish",
         "duration": 900,
-        "cost": { "metal_ore": 4, "plastic": 6, "crystal": 6, "grey_alloy": 3 },
+        "cost": { "metal": 4, "plastic": 6, "crystal": 6, "grey_alloy": 3 },
         "required_building": "grey_console",
         "required_int": 12,
         "requires_tech": "grey_hull_plating",
@@ -881,7 +881,7 @@
         "description": "_draft The saucer's widest ring and its fourth deck.",
         "tree": "greyish",
         "duration": 1200,
-        "cost": { "metal_ore": 6, "plastic": 8, "crystal": 8, "grey_alloy": 5 },
+        "cost": { "metal": 6, "plastic": 8, "crystal": 8, "grey_alloy": 5 },
         "required_building": "grey_console",
         "required_int": 12,
         "requires_tech": "grey_hull_lattice",

@@ -170,7 +170,7 @@ func (h *HUDScreen) SetInterface(spec InterfaceSpec) {
 }
 
 // defaultResources is the colony's resource bar.
-var defaultResources = []string{"metal_ore", "crystal", "wood", "fibre", "biomass", "cloth", "fruit", "food"}
+var defaultResources = []string{"metal_ore", "crystal", "wood", "fibre", "biomass", "metal", "cloth", "fruit", "food"}
 
 // orderItems is the Orders category's entries for the current interface.
 func (h *HUDScreen) orderItems() []hudBuildOrderItem {

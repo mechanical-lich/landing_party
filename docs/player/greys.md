@@ -17,9 +17,9 @@ A grey faction is a **mothership** and up to three **ships**.
 
 | Ship | Crew | What it carries | Bought by the mothership for |
 |---|---|---|---|
-| Scout | 3 | Grey Vat, Grey Console | 60 metal ore, 20 crystal (a new ship) |
-| Freighter | 5 | Grey Vat, Grey Console, Grey Armory once they know Armory Module | 40 metal ore, 15 crystal (upgrade) |
-| Warship | 8 | as the freighter, plus two Field Emitters once they know Field Emitter | 90 metal ore, 40 crystal (upgrade) |
+| Scout | 3 | Grey Vat, Grey Console | 60 metal, 20 crystal (a new ship) |
+| Freighter | 5 | Grey Vat, Grey Console, Grey Armory once they know Armory Module | 40 metal, 15 crystal (upgrade) |
+| Warship | 8 | as the freighter, plus two Field Emitters once they know Field Emitter | 90 metal, 40 crystal (upgrade) |
 | Mothership | 10 | the hoard | — |
 
 The rhythm:
@@ -138,12 +138,12 @@ Only technicians research. Lower speed numbers act more often.
 
 | Unit | Role | Cost | Work | Health | Str | Dex | Int | AC | Attack | Speed | Unlocked by | Special |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Worker | mines, digs, hauls, builds, crafts | 8 metal ore, 3 crystal, 1 grey alloy | 450 | 18 | 10 | 12 | 8 | 10 | 1d6 | 10 | start | digs and tunnels fast |
-| Technician | researches, crafts, builds, hauls | 6 metal ore, 5 crystal, 2 grey alloy | 600 | 14 | 6 | 12 | 16 | 10 | 1d4 | 10 | start | the only researcher |
-| Soldier | fights | 10 metal ore, 4 crystal, 3 grey alloy | 600 | 32 | 14 | 14 | 8 | 14 | 1d6 | 9 | start | armed from the armory |
-| Heavy | fights, leads raids | 14 metal ore, 6 crystal, 5 grey alloy | 900 | 50 | 18 | 10 | 6 | 16 | 1d8 tentacles | 12 | Cloning | |
-| Skimmer | flies; hauls, patrols | 6 metal ore, 4 crystal, 2 grey alloy, 1 specimen | 600 | 16 | 8 | 18 | 8 | 12 | 1d6 | 6 | Skimmer Pattern | |
-| Lancer | flies; fights with its lance (2d6, range 8) | 12 metal ore, 8 crystal, 6 grey alloy, 2 specimen | 1200 | 30 | 12 | 16 | 8 | 14 | 1d6 | 8 | Lancer Pattern | posted at emitters |
+| Worker | mines, digs, hauls, builds, crafts | 8 metal, 3 crystal, 1 grey alloy | 450 | 18 | 10 | 12 | 8 | 10 | 1d6 | 10 | start | digs and tunnels fast |
+| Technician | researches, crafts, builds, hauls | 6 metal, 5 crystal, 2 grey alloy | 600 | 14 | 6 | 12 | 16 | 10 | 1d4 | 10 | start | the only researcher |
+| Soldier | fights | 10 metal, 4 crystal, 3 grey alloy | 600 | 32 | 14 | 14 | 8 | 14 | 1d6 | 9 | start | armed from the armory |
+| Heavy | fights, leads raids | 14 metal, 6 crystal, 5 grey alloy | 900 | 50 | 18 | 10 | 6 | 16 | 1d8 tentacles | 12 | Cloning | |
+| Skimmer | flies; hauls, patrols | 6 metal, 4 crystal, 2 grey alloy, 1 specimen | 600 | 16 | 8 | 18 | 8 | 12 | 1d6 | 6 | Skimmer Pattern | |
+| Lancer | flies; fights with its lance (2d6, range 8) | 12 metal, 8 crystal, 6 grey alloy, 2 specimen | 1200 | 30 | 12 | 16 | 8 | 14 | 1d6 | 8 | Lancer Pattern | posted at emitters |
 
 A rival's soldiers carry beam pistols until the greys know Beam Weapons,
 then beam rifles; heavies carry disruptors once they know Disruptor; both
@@ -153,13 +153,13 @@ wear field harnesses once they know Field Armour.
 
 | Structure | What it does | Cost | Work | Health | Needs |
 |---|---|---|---|---|---|
-| Grey Vat | Prints every grey body. | 12 metal ore, 6 crystal, 4 grey alloy | 60 | 40 | aboard the ship |
-| Grey Console | Research station. | 10 metal ore, 6 crystal, 2 grey alloy | 50 | 40 | aboard the ship |
-| Grey Armory | Workbench: refines alloy, presses plastic, makes beam weapons and field armour. | 10 metal ore, 4 crystal | 50 | 40 | — |
-| Research Array | Research station for the advanced entries. | 6 metal ore, 10 plastic, 8 crystal, 4 grey alloy | 80 | 40 | Research Array; aboard the ship |
-| Field Emitter | A turret: a beam (1d10 +2, range 8) at anything hostile. | 3 metal ore, 5 plastic, 6 crystal, 3 grey alloy | 60 | 40 | Field Emitter |
-| Grey Hull Floor | Saucer deck plating. | 1 metal ore | 1 | — | — |
-| Grey Hull Wall | Saucer rim. | 1 metal ore, 1 grey alloy | 2 | — | — |
+| Grey Vat | Prints every grey body. | 12 metal, 6 crystal, 4 grey alloy | 60 | 40 | aboard the ship |
+| Grey Console | Research station. | 10 metal, 6 crystal, 2 grey alloy | 50 | 40 | aboard the ship |
+| Grey Armory | Workbench: refines alloy, presses plastic, makes beam weapons and field armour. | 10 metal, 4 crystal | 50 | 40 | — |
+| Research Array | Research station for the advanced entries. | 6 metal, 10 plastic, 8 crystal, 4 grey alloy | 80 | 40 | Research Array; aboard the ship |
+| Field Emitter | A turret: a beam (1d10 +2, range 8) at anything hostile. | 3 metal, 5 plastic, 6 crystal, 3 grey alloy | 60 | 40 | Field Emitter |
+| Grey Hull Floor | Saucer deck plating. | 1 metal | 1 | — | — |
+| Grey Hull Wall | Saucer rim. | 1 metal, 1 grey alloy | 2 | — | — |
 | Storage Locker, Stairs | As for the colony. | see [Buildings](buildings.md) | | | — |
 
 A rival grey ship never builds a vat or console; it carries them.
@@ -174,13 +174,13 @@ A rival grey ship never builds a vat or console; it carries them.
 
 | Recipe | Makes | Cost | Work | Needs |
 |---|---|---|---|---|
-| Refine Alloy | 1 grey alloy | 3 metal ore, 2 crystal | 180 | — |
+| Refine Alloy | 1 grey alloy | 3 metal, 2 crystal | 180 | — |
 | Press Plastic | 2 plastic | 2 biomass | 120 | — |
 | Beam Pistol | beam pistol | 2 crystal, 1 grey alloy | 60 | — |
-| Beam Rifle | beam rifle | 2 metal ore, 3 crystal, 2 grey alloy | 120 | Beam Weapons |
-| Disruptor | disruptor | 4 metal ore, 8 crystal, 4 grey alloy | 240 | Disruptor |
-| Field Harness | field harness | 4 metal ore, 2 crystal, 3 grey alloy | 160 | Field Armour |
-| Field Cowl | field cowl | 2 metal ore, 1 crystal, 2 grey alloy | 100 | Field Armour |
+| Beam Rifle | beam rifle | 2 metal, 3 crystal, 2 grey alloy | 120 | Beam Weapons |
+| Disruptor | disruptor | 4 metal, 8 crystal, 4 grey alloy | 240 | Disruptor |
+| Field Harness | field harness | 4 metal, 2 crystal, 3 grey alloy | 160 | Field Armour |
+| Field Cowl | field cowl | 2 metal, 1 crystal, 2 grey alloy | 100 | Field Armour |
 
 All are made at the Grey Armory. The unit prints are listed under
 [Units](#units).
@@ -192,24 +192,24 @@ Array need the Research Array.
 
 | Research | Cost | Work | At | Requires | Effect |
 |---|---|---|---|---|---|
-| Hull Plating | 2 metal ore, 4 plastic, 4 crystal, 1 grey alloy | 600 | Console | — | soldiers, heavies and lancers: AC +2 |
-| Beam Weapons | 3 metal ore, 5 plastic, 6 crystal, 2 grey alloy | 900 | Console | — | the beam rifle |
-| Cloning | 4 metal ore, 6 plastic, 8 crystal, 3 grey alloy | 1200 | Console | — | heavies |
-| Salvage Rigs | 2 metal ore, 4 plastic, 2 crystal | 500 | Console | — | mining takes three quarters of the time |
-| Armory Module | 4 metal ore, 6 plastic, 4 crystal, 2 grey alloy | 700 | Console | — | freighters and warships carry an armory (rival only) |
-| Field Armour | 2 metal ore, 4 plastic, 4 crystal, 2 grey alloy | 700 | Console | Hull Plating | the field harness and cowl |
+| Hull Plating | 2 metal, 4 plastic, 4 crystal, 1 grey alloy | 600 | Console | — | soldiers, heavies and lancers: AC +2 |
+| Beam Weapons | 3 metal, 5 plastic, 6 crystal, 2 grey alloy | 900 | Console | — | the beam rifle |
+| Cloning | 4 metal, 6 plastic, 8 crystal, 3 grey alloy | 1200 | Console | — | heavies |
+| Salvage Rigs | 2 metal, 4 plastic, 2 crystal | 500 | Console | — | mining takes three quarters of the time |
+| Armory Module | 4 metal, 6 plastic, 4 crystal, 2 grey alloy | 700 | Console | — | freighters and warships carry an armory (rival only) |
+| Field Armour | 2 metal, 4 plastic, 4 crystal, 2 grey alloy | 700 | Console | Hull Plating | the field harness and cowl |
 | Skimmer Pattern | 4 crystal, 2 grey alloy, 2 specimen | 600 | Console | — | skimmers |
-| Field Emitter | 3 metal ore, 5 plastic, 6 crystal, 3 grey alloy | 800 | Console | Beam Weapons | the Field Emitter; warships carry two |
-| Research Array | 4 metal ore, 6 plastic, 8 crystal, 3 grey alloy | 900 | Console | — | the Research Array |
-| Hull Lattice | 4 metal ore, 6 plastic, 6 crystal, 3 grey alloy | 900 | Console | Hull Plating | saucer rings 12 and 15, the third deck |
-| Hull Spine | 6 metal ore, 8 plastic, 8 crystal, 5 grey alloy | 1200 | Console | Hull Lattice | saucer ring 18, the fourth deck |
-| Disruptor | 3 metal ore, 5 plastic, 10 crystal, 4 grey alloy | 1000 | Array | Beam Weapons | the disruptor |
-| Print Refinement | 3 metal ore, 5 plastic, 8 crystal, 4 grey alloy | 900 | Array | Cloning | prints take three quarters of the time |
-| Tractor Lock | 4 metal ore, 6 plastic, 8 crystal, 3 grey alloy | 900 | Array | — | grey ships catch evading ships 10% more often (rival only) |
+| Field Emitter | 3 metal, 5 plastic, 6 crystal, 3 grey alloy | 800 | Console | Beam Weapons | the Field Emitter; warships carry two |
+| Research Array | 4 metal, 6 plastic, 8 crystal, 3 grey alloy | 900 | Console | — | the Research Array |
+| Hull Lattice | 4 metal, 6 plastic, 6 crystal, 3 grey alloy | 900 | Console | Hull Plating | saucer rings 12 and 15, the third deck |
+| Hull Spine | 6 metal, 8 plastic, 8 crystal, 5 grey alloy | 1200 | Console | Hull Lattice | saucer ring 18, the fourth deck |
+| Disruptor | 3 metal, 5 plastic, 10 crystal, 4 grey alloy | 1000 | Array | Beam Weapons | the disruptor |
+| Print Refinement | 3 metal, 5 plastic, 8 crystal, 4 grey alloy | 900 | Array | Cloning | prints take three quarters of the time |
+| Tractor Lock | 4 metal, 6 plastic, 8 crystal, 3 grey alloy | 900 | Array | — | grey ships catch evading ships 10% more often (rival only) |
 | Lancer Pattern | 8 crystal, 4 grey alloy, 4 specimen | 1200 | Array | Skimmer Pattern | lancers |
-| Heavy Frame | 4 metal ore, 8 plastic, 8 crystal, 4 grey alloy | 1000 | Array | Cloning | heavies: health ×1.25 |
-| Cloak | 4 metal ore, 6 plastic, 12 crystal, 5 grey alloy | 1200 | Array | Tractor Lock | grey ships must pass closer to meet a ship in space (rival only) |
-| Mothership Bulwark | 5 metal ore, 9 plastic, 10 crystal, 6 grey alloy | 1200 | Array | Field Emitter | two emitters on the mothership's deck when boarded (rival only) |
+| Heavy Frame | 4 metal, 8 plastic, 8 crystal, 4 grey alloy | 1000 | Array | Cloning | heavies: health ×1.25 |
+| Cloak | 4 metal, 6 plastic, 12 crystal, 5 grey alloy | 1200 | Array | Tractor Lock | grey ships must pass closer to meet a ship in space (rival only) |
+| Mothership Bulwark | 5 metal, 9 plastic, 10 crystal, 6 grey alloy | 1200 | Array | Field Emitter | two emitters on the mothership's deck when boarded (rival only) |
 
 Entries marked rival only act on rival grey ships and motherships. They
 are not on your research screen in a grey run; you build the Grey Armory
@@ -231,11 +231,13 @@ Your saucer is one round deck, radius 8. Aboard:
 
 - three greys: a Worker, a Technician and a Soldier with a beam pistol,
 - the Grey Vat and the Grey Console,
-- in the hold: 30 metal ore, 12 crystal, 4 grey alloy, 10 biomass, 20 stone.
+- in the hold: 30 metal, 12 crystal, 4 grey alloy, 10 biomass, 20 stone.
 
 Your greys need no food and no sleep, so their panel has no needs. The
-crew panel groups them by type. The HUD shows **metal ore**, **crystal**,
-**grey alloy**, **plastic** and **specimens**.
+crew panel groups them by type. The HUD shows **crystal**, **metal**,
+**grey alloy**, **plastic** and **specimens**. The metal ore your greys mine
+becomes metal as it reaches the saucer's lockers (or while a grey carries
+it), unit for unit: the greys have no smelter yet (DRAFT, materials stage 3).
 
 You grow the crew by printing at the Grey Vat. (Humans cannot print people at all; they wake sleepers.)
 Technicians are your only researchers. Specimens come from your greys'
@@ -257,8 +259,8 @@ in the Orders menu do it:
 - **Add Deck**: add a deck above, at radius 8. Your greys build the stairs,
   the floor, the rim and the walls.
 
-Each new floor tile is a Grey Hull Floor (1 metal ore) and each rim tile a
-Grey Hull Wall (1 metal ore, 1 grey alloy).
+Each new floor tile is a Grey Hull Floor (1 metal) and each rim tile a
+Grey Hull Wall (1 metal, 1 grey alloy).
 
 | Ring | Needs |
 |---|---|

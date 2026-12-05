@@ -18,7 +18,9 @@ import (
 // metal, each 0..1 against the richest map type for that resource. Fibre took
 // biomass's place in materials stage 2: no wild plant drops biomass any more
 // (it is made in a digester). Resin has no bar: lichen blooms grow only where
-// the hive spreads its lichen, which a map type does not say.
+// the hive spreads its lichen, which a map type does not say. The metal bar
+// is labelled Ore since materials stage 3: a world holds metal ore, which a
+// smelter makes metal of.
 //
 // It is read from the map type alone (Location.MapID), never by generating
 // the level: the expected count of every scatter_entity feature (the map's own
@@ -208,7 +210,7 @@ func drawYieldGraph(screen *ebiten.Image, mapID string, x, y, w, maxY int) int {
 	}{
 		{"Wood", yl.Wood, yieldWoodColor},          // DRAFT
 		{"Fibre", yl.Fibre, yieldFibreColor},       // DRAFT
-		{"Metal", yl.Metal, yieldMetalColor},       // DRAFT
+		{"Ore", yl.Metal, yieldMetalColor},         // DRAFT: metal ore (smelted into metal since materials stage 3)
 	}
 	for i, r := range rows {
 		cx := x + i*(colW+gap)

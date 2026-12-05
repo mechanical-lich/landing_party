@@ -446,7 +446,7 @@ person; a death drops it (`dropCarried`).
 
 **The rack** (`suit_rack`, `data/blueprints/structures/expedition.json`,
 the owner's sprite on `ship_stations.png` (128, 160)): storage, 4 slots,
-`AllowedTags` `space_suit`; buildable (4 metal ore). A human run's hull
+`AllowedTags` `space_suit`; buildable (4 metal). A human run's hull
 places it at its `S` (`seedSuitRack`, owned as the hold is), and the
 vessel's `stowed` hangs its suits: colony, science and transport 2,
 military and exploration 4. Another race's ship has none.

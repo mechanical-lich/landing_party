@@ -49,7 +49,7 @@ func TestSeedingMirrorFromTwoFactions(t *testing.T) {
 		for _, f := range two.Fleets {
 			if f.Kind == FleetShip && f.Landed() && f.Presence.Doctrine == RivalColonyDoctrine {
 				ships++
-				if f.Presence.Stockpile["metal_ore"] == 0 || f.Presence.Population != 4 {
+				if f.Presence.Stockpile["metal"] == 0 || f.Presence.Population != 4 {
 					t.Errorf("seed %d: ship presence %+v lacks the kit or crew", seed, f.Presence)
 				}
 				if !two.FactionSiteOK(two.Locations[f.LandedID], true) {
@@ -93,7 +93,7 @@ func TestShipStaysLiftsOffAndLands(t *testing.T) {
 	if f.Landed() || f.ToID != "near" || f.FromID != "home" {
 		t.Fatalf("after its stay the ship should fly home -> near: %+v", f)
 	}
-	if f.Presence.Stockpile["metal_ore"] == 0 {
+	if f.Presence.Stockpile["metal"] == 0 {
 		t.Error("the hold stayed behind")
 	}
 	if f.Presence.Population < 4 {

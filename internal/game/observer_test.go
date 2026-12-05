@@ -44,7 +44,7 @@ func TestObserverMode(t *testing.T) {
 	}
 
 	// The world step runs the director.
-	c.addChest(t, 1, 1, map[string]int{"metal_ore": 20, "wood": 10})
+	c.addChest(t, 1, 1, map[string]int{"metal": 20, "wood": 10})
 	for i := 0; i < 5; i++ {
 		ms.stepWorld()
 	}
@@ -108,7 +108,7 @@ func TestSettlementStats(t *testing.T) {
 	useRealCosts(t)
 	c := newE2EColony(t)
 	ms := c.ms
-	c.addChest(t, 4, 1, map[string]int{"metal_ore": 10})
+	c.addChest(t, 4, 1, map[string]int{"metal": 10})
 	ration, _ := factory.Create("ration_pack", 0, 0, 0)
 	ms.level.Entities[len(ms.level.Entities)-1].GetComponent(components.Storage).(*components.StorageComponent).AddItem(ration)
 	bed, _ := factory.Create("bed", 10, 2, 0)

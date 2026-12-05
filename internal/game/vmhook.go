@@ -1967,7 +1967,7 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 		setFactionDoctrines(wm.Campaign)
 		wm.Campaign.FactionSeq++
 		loc.Factions = append(loc.Factions, campaign.FactionPresence{ID: fmt.Sprintf("fp%d", wm.Campaign.FactionSeq),
-			Faction: key, Doctrine: dk, Population: pop, Stockpile: map[string]int{"metal_ore": 30, "crystal": 15},
+			Faction: key, Doctrine: dk, Population: pop, Stockpile: map[string]int{"metal": 30, "crystal": 15},
 			Seed: wm.Campaign.Seed + int64(wm.Campaign.FactionSeq), LastShotDay: campaign.NeverFired, Known: true})
 		return fmt.Sprintf("%s presence of %d on %s", f[1], pop, f[0]), nil
 	case "aim":
@@ -2115,7 +2115,7 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 			}
 			p.Stockpile, p.YieldFrac = nil, nil
 			if n > 0 {
-				p.Stockpile = map[string]int{"metal_ore": n}
+				p.Stockpile = map[string]int{"metal": n}
 			}
 		case len(f) == 3 && f[1] == "tech":
 			if !containsStr(p.KnownTechs, f[2]) {
@@ -2954,13 +2954,15 @@ func vmVaultGuards(s *MainState) (int, bool) {
 // vmMaterialHeld is what the materials state counts in the stores (<id>)
 // and in the stores and workers' bags (<id>_held).
 var vmMaterialHeld = map[string]bool{"wood": true, "fruit": true, "biomass": true, "fibre": true, "resin": true,
-	"hide": true, "cloth": true, "plastic": true, "leather": true, "sleeping_bag": true, "medkit": true}
+	"hide": true, "cloth": true, "plastic": true, "leather": true, "sleeping_bag": true, "medkit": true,
+	"metal": true, "metal_ore": true, "stone": true, "ferrite": true, "fuel": true, "radioactive_material": true}
 
-// vmMaterialsState is materials stages 1 and 2 on the ship and the site on
+// vmMaterialsState is materials stages 1 to 3 on the ship and the site on
 // screen: each of vmMaterialHeld in the stores and held (stores and bags),
 // open forage orders, the plants still standing to forage, the beds and
 // tables built, the Refiner's machines standing (digester, loom, press,
-// tannery), the people holding each job, the people with the raw algae mood, and the gathered plants
+// tannery, smelter, reactor), reactors showing their running look,
+// storage lockers standing, the people holding each job, the people with the raw algae mood, and the gathered plants
 // standing (stumps, picked fruit trees).
 func vmMaterialsState(wm *WorldManager) map[string]any {
 	out := map[string]any{}
@@ -2978,7 +2980,7 @@ func vmMaterialsState(wm *WorldManager) map[string]any {
 				}
 			}
 		}
-		plants, beds, tables, rawAlgae, gathered := 0, 0, 0, 0, 0
+		plants, beds, tables, rawAlgae, gathered, lockers, running := 0, 0, 0, 0, 0, 0, 0
 		machines, jobs := map[string]int{}, map[string]int{}
 		carried := map[string]int{}
 		for _, list := range [][]*ecs.Entity{ms.level.StaticEntities, ms.level.Entities} {
@@ -3010,13 +3012,20 @@ func vmMaterialsState(wm *WorldManager) map[string]any {
 					beds++
 				case e.Blueprint == "dining_table":
 					tables++
-				case e.Blueprint == "digester" || e.Blueprint == "loom" || e.Blueprint == "resin_press" || e.Blueprint == "tannery":
+				case e.Blueprint == "digester" || e.Blueprint == "loom" || e.Blueprint == "resin_press" || e.Blueprint == "tannery" || e.Blueprint == smelterBlueprint:
 					machines[e.Blueprint]++
+				case e.Blueprint == reactorBlueprint:
+					machines[e.Blueprint]++
+					if ac, ok := e.GetComponent(components.Appearance).(*components.AppearanceComponent); ok && ac.SpriteX == reactorRunSpriteX {
+						running++
+					}
+				case e.Blueprint == "storage_locker":
+					lockers++
 				}
 			}
 		}
 		m := map[string]any{"forage_tasks": forage, "plants": plants, "beds": beds, "tables": tables, "raw_algae": rawAlgae,
-			"gathered": gathered, "machines": machines, "jobs": jobs}
+			"gathered": gathered, "machines": machines, "jobs": jobs, "lockers": lockers, "reactors_running": running}
 		for bp := range vmMaterialHeld {
 			m[bp] = stock[bp]
 			m[bp+"_held"] = stock[bp] + carried[bp]

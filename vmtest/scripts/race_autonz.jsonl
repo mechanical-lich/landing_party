@@ -24,7 +24,7 @@
 {"op":"wait_until","path":"state","eq":"site","max_ticks":300}
 {"op":"assert","path":"race","eq":"autonz"}
 {"op":"assert","path":"spread_run","eq":true}
-{"op":"assert","path":"hud.slots","eq":["metal_ore","crystal","ferrite","biomass","conversion"]}
+{"op":"assert","path":"hud.slots","eq":["crystal","biomass","metal","ferrite","conversion"]}
 {"op":"assert","path":"hud.research_title","eq":"Assimilation"}
 {"op":"assert","path":"hud.orders","contains":"deploy"}
 {"op":"wait","ticks":60}

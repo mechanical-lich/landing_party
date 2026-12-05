@@ -93,7 +93,7 @@ func undergroundFace(s *Site, snap *snapshot, res string, avoid map[[3]int]bool)
 	for p := range snap.under {
 		for _, d := range [][2]int{{1, 0}, {-1, 0}, {0, 1}, {0, -1}} {
 			q := [3]int{p[0] + d[0], p[1] + d[1], p[2]}
-			if snap.taskAt[q] || avoid[q] || yields(s.Level, q[0], q[1], q[2]) != res {
+			if snap.taskAt[q] || avoid[q] || yieldsAs(s, q[0], q[1], q[2]) != res {
 				continue
 			}
 			cost := cheb(q[0]-s.CX, q[1]-s.CY)*16 + (s.CZ - q[2])
@@ -131,7 +131,7 @@ func oreBelow(s *Site, cfg *campaign.DoctrineDirector, res string, avoid map[[3]
 				if !s.Level.InBounds(x, y, z) || avoid[[3]int{x, y, z}] {
 					return
 				}
-				if yields(s.Level, x, y, z) == res {
+				if yieldsAs(s, x, y, z) == res {
 					hits = append(hits, [3]int{x, y, z})
 				}
 			}

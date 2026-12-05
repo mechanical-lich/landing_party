@@ -281,9 +281,11 @@ driven by data templates + a tuning file:
   destination (its tag reads DEEP SPACE); the Factions tab names an unseen
   world "an unseen world" and does not link it.
 - **The resource hint** (`starmap_yield.go`): an identified world's info
-  column draws three labelled bars, Wood, Fibre and Metal (Fibre in place
+  column draws three labelled bars, Wood, Fibre and Ore (Fibre in place
   of Biomass since materials stage 2: no wild plant drops biomass; resin
-  has no bar, as lichen blooms grow only where the hive spreads lichen)
+  has no bar, as lichen blooms grow only where the hive spreads lichen;
+  the third was labelled Metal until materials stage 3 made metal a smelted
+  material: it counts ore veins, `worldYield.Metal`)
   (`drawYieldGraph`, between the tags and the summary, 26 px). The values
   come from the location's map type alone (`Location.MapID`), never from
   generating the level: `rawYield` sums, over the map's own features and
@@ -479,7 +481,7 @@ Code: `internal/game/shield.go`; tuning `generation.json`
   worn, none. `podOpens` wakes the sleeper past the cap on the awake
   (`wakeSleeperForced`), posts an alert and ends the player's fast forward;
   a journey running by itself stops doing so, since someone is now awake.
-- **Repair.** The feed-station recipe `repair_shield` (4 metal ore, 2
+- **Repair.** The feed-station recipe `repair_shield` (4 metal, 2
   crystal, the Crafter: `transit_shield` is a Crafter workplace in
   `data/lives.json`) at the shield; `workerai.OnStationFed` is now
   `onStationFed`, which restores `repair_amount` (25) on a shield and passes

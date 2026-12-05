@@ -1,11 +1,12 @@
 # Materials
 
-Stages 1 and 2 of [materials_plan.md](../brainstorm/materials_plan.md).
+Stages 1 to 3 of [materials_plan.md](../brainstorm/materials_plan.md).
 Stage 1: wood and fruit, the forage order, furniture of wood, meals from
 food, the digester's wood and fruit recipes, and the hive's and the autonz'
 direct conversion. Stage 2 (see "Stage 2" below): fibre, resin and hide,
-the loom, press and tannery, cloth for sleeping bags and medkits. Metal and
-made parts are later stages and are not built. All numbers and text are
+the loom, press and tannery, cloth for sleeping bags and medkits. Stage 3
+(see "Stage 3"): metal and the smelter, costs in metal, stone in heavy
+builds. Made parts are a later stage and are not built. All numbers and text are
 DRAFT for the owner. Player guide: `docs/player/materials.md`.
 
 Code: `internal/game/forage.go` (the conversion step, the forage hint),
@@ -214,23 +215,121 @@ and the greys convert all six items to biomass (`converts`), and the hive's
 pool accepts the `crop` and `seed` tags, so a wild crop is a biomass source
 for their gathering rungs as any plant is. See `farming.md`.
 
+## Stage 3: metal, the smelter, stone
+
+**Items.** `metal` (`resources.json`: tags metal, made_material; sprite
+(64,112) on `items`; stack 500); the mineral bin takes it (tag metal).
+Metal ore stays the raw item mined from deposits and rubble.
+
+**The smelter** (`furniture.json`, `build.json` order 30, the colony's
+buildables, `generation.json` `opening.powered_stations`): station
+`smelter`, (128,224) on `colony_structures`, 8 stone, build 20, no metal
+(a colony that has run out can build one). The Refiner lists it in
+`stations` and `workplaces`. Recipe `smelt_metal`: 2 metal ore into 2 metal,
+30 work, in the colony's recipes.
+
+**Costs (decision 7).** Every `metal_ore` in a `build.json`,
+`crafting_recipes.json` or `research.json` cost is now `metal`, count for
+count (the autonz' and the greys' entries too). Stone: `bunker_wall`,
+`bunker_floor` 2 stone (was 2 ore); `advanced_wall`, `advanced_floor` 1
+metal, 1 crystal, 2 stone (was 2 ore, 1 crystal); `mineral_bin` 1 metal, 3
+stone (was 3 ore); `hazmat_vault` 2 metal, 2 crystal, 4 stone (was 4 ore, 2
+crystal). Only `smelt_metal` takes ore in (`TestStage3NoOreInCosts`).
+
+**Ferrite stands in for metal.** The colony's `converts` is `{ferrite:
+metal}`: salvaged ferrite reaching its stores (or carried by its workers)
+becomes metal at once, with no smelter. The colony converts nothing else,
+so its ore waits for the smelter.
+
+**Holds and kits (decision 5).** Each vessel's hold carries `metal` (the
+ore it had: colony 100, science 40, military 60, exploration 40, transport
+150) and a quarter of that as `metal_ore` (25, 10, 15, 10, 40); the
+transport's cargo stack holds 100 metal and 25 ore. `startingResources`
+(the default hold) adds `metal` at 100. The tutorial's hold
+(`tutorialHoldStock`) is 15 metal plus the patch's 2, and no ore. The rival
+human kit and the observer expedition kit are 30 metal (was 30 ore) and add
+10 stone (the smelter's 8); the observer soak's `soakKit` mirrors it.
+
+**The settlement director.** After `research`: `{ "id": "smelter",
+"build": "smelter", "min": 1, "after": "research_lab" }` and `{ "id":
+"smelt", "craft": "smelt_metal", "min": 12 }`. `after` (a new rung field,
+`DirectorPriority.After`) holds a rung until a structure of that blueprint
+stands: ordered beside the lab, the smelter took the labourers from it.
+The materials rung still mines `metal_ore` (12), which the smelt rung turns
+into metal. A rival colony's people have no lives, so any of them works the
+smelter; a player's colony needs a Refiner. With no metal and no smelter
+(no stone, or no ore in reach) the colony builds nothing that costs metal:
+decision 7 allows the dead end. The player sees it on the order's hover
+(`metalWaiting`, `internal/game/metal.go`: "no metal in store, and no
+smelter to make it from ore", or "a Refiner smelts it from metal ore at the
+smelter").
+
+**Deposits through `converts`.** `yieldsAs` (`internal/director`) is what a
+deposit's ore becomes in the settlement's stores: the mine rung's nearest
+source and the dig rung's ore below use it, so a `metal` want finds ore
+deposits for the autonz and the greys.
+
+**The autonz** (decisions 4 and 8): `converts` adds `metal_ore: metal`, in
+the lockers and in a unit's bag (stage 2's step). Everything they keep is
+metal: `race.start` and `start_stock` stockpiles, print costs and the
+`print_*` recipes, `materials.body`, `print_materials.reserve`, the
+materials rung (`mine: {metal: 40}`), their builds, research and
+`refine_ferrite` (4 metal, 1 crystal). Ferrite stays ferrite.
+
+**The greys** (stopgap until stage 5): `converts` adds `metal_ore: metal`.
+Their stockpile, kit, print costs, ship tier and mothership costs, yields,
+beam stock and floor, materials rung (`mine: {metal: 200, ...}`), builds,
+research and `refine_alloy` (3 metal, 2 crystal) are in metal.
+
+**The hive** has no metal anywhere and converts none: unchanged.
+
+**The HUD.** The colony's bar adds `metal` (made) after biomass; the autonz'
+bar is crystal, biomass, metal, ferrite, conversion; the greys' crystal,
+metal, grey alloy, plastic, specimens (raw before made). The Star Map's
+third bar is labelled **Ore** (it counts ore veins, `worldYield.Metal`).
+
+**The tutorial.** See `docs/developer/tutorial.md`, "Materials stage 3": a
+`smelt` step after `research` (38 steps); `beam_metal` beams 15 metal, 2
+cloth, 4 wood and 8 stone; the Training Ground has 16 rations (four rows,
+`tutorial_setup.basic`).
+
+**The reactor** (the owner's option A, 2026-12-05): `reactor` (station
+`reactor`, (0,288) idle on `colony_structures`; `build.json` order 31, 6
+metal, 2 crystal, 6 stone, build 40, `required_tech`
+`radiation_shielding`; the colony's buildables). Recipe `enrich_fuel`: 2
+radioactive material and 1 metal into 3 fuel, 40 work, the colony's
+recipes. The Refiner lists it in `stations` and `workplaces`.
+`MainState.stepReactors` (`internal/game/metal.go`, live and background,
+every 10 ticks) sets each reactor's `SpriteX`: 32 (running) while a worker
+beside it holds a craft task there with progress, else 0. No power role
+(option B, auxiliary power aboard, is for the ship's power work, on the
+same building); not a powered station; no director rung.
+
+**Not built.** The reactor's power role; made parts (stage 4); the greys'
+chains (stage 5).
+
 ## Saves
 
 Campaign version 15 (stage 2: a saved plant or animal carries its old
-drops). Older saves are refused.
+drops). Campaign version 18 (stage 3: holds, kits and the autonz' and the
+greys' stockpiles in metal). Older saves are refused.
 
 ## vmtest
 
 Script `materials`. State `materials`: `ship` and `site` each with, for
 each of wood, fruit, biomass, fibre, resin, hide, cloth, plastic,
-leather, sleeping_bag and medkit, `<id>` (stores) and `<id>_held` (stores
+leather, sleeping_bag, medkit, metal, metal_ore, stone, ferrite, fuel and
+radioactive_material, `<id>` (stores) and `<id>_held` (stores
 and workers' bags); `forage_tasks`, `plants` (forageable, alive),
 `gathered` (stumps and picked trees standing), `beds`, `tables`,
-`machines` (digester, loom, resin_press, tannery standing), `jobs` (people
+`machines` (digester, loom, resin_press, tannery, smelter standing),
+`lockers` (storage lockers standing), `reactors_running` (reactors
+showing their running look), `jobs` (people
 per job), `raw_algae` (people with that mood). Debug `hungry` (every food
 item on the level gone and every person nearly starving), `strip
 <blueprint>` (that item gone from the level's stores), `stock <blueprint>
-<n>` (n of it into the settlement's stores).
+<n>` (n of it into the settlement's stores; stage 3's script stocks metal
+ore for the smelter).
 
 ## Tests
 
@@ -242,4 +341,10 @@ biomass, the colony forages wood), `internal/workerai/gathered_test.go`
 (stage 2: alien flora gives fibre and a bloom resin, the three machines
 open the Refiner's job and are the Refiner's alone, the re-priced and digester
 recipes, the hive's, autonz' and greys' conversion of fibre, resin and
-hide).
+hide), `internal/game/materials3_test.go` (stage 3: no ore in any cost, the
+smelter's cost and recipe and the Refiner's alone, a smelter opens the job,
+a Refiner smelts, the autonz' and greys' ore and the colony's ferrite taken
+in as metal, the holds and kits carry metal, the hover warning, the
+reactor's recipe and its running look), and
+`internal/director/smelt_test.go` (the smelter after the lab, smelting to
+the want, the autonz mine ore for their metal).

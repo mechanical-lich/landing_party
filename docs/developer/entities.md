@@ -311,4 +311,4 @@ of their own too (see [Tile Definitions](tile_definitions.md)).
 | Items — weapons (two-handed) | `rifle`, `shotgun`, `autorifle`, `rocket_launcher`, `flamethrower` |
 | Items — armor | `combat_vest`, `enviro_suit`, `helmet` |
 | Items — consumables | `ration_pack`, `protein_bar`, `medkit`, `hydration_gel` |
-| Resources | `metal_ore`, `crystal`, `stone` |
+| Resources | `metal_ore`, `metal`, `crystal`, `stone` |

@@ -160,8 +160,9 @@ func TestConversionStoresMakeBiomass(t *testing.T) {
 		t.Errorf("hive pool: biomass %d wood %d fruit %d, want 10 0 0",
 			hive.CountResource("biomass"), hive.CountResource("wood"), hive.CountResource("fruit"))
 	}
-	if autonz.CountResource("biomass") != 4 || autonz.CountResource("metal_ore") != 2 {
-		t.Errorf("autonz locker: biomass %d ore %d, want 4 2", autonz.CountResource("biomass"), autonz.CountResource("metal_ore"))
+	// Materials stage 3: the autonz' ore is their metal.
+	if autonz.CountResource("biomass") != 4 || autonz.CountResource("metal") != 2 || autonz.CountResource("metal_ore") != 0 {
+		t.Errorf("autonz locker: biomass %d metal %d ore %d, want 4 2 0", autonz.CountResource("biomass"), autonz.CountResource("metal"), autonz.CountResource("metal_ore"))
 	}
 	if mine.CountResource("wood") != 4 || mine.CountResource("fruit") != 2 || mine.CountResource("biomass") != 0 {
 		t.Error("the player's colony converted its wood or fruit")

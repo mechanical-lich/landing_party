@@ -141,11 +141,11 @@ func TestAutonzRunMaterialSelector(t *testing.T) {
 		t.Fatal("no fabricator")
 	}
 	st := ms.MainSettlement
-	fillFactionStock(ms.level, st.Name, map[string]int{"metal_ore": 20, "biomass": 20}, st.CenterX, st.CenterY, st.CenterZ)
+	fillFactionStock(ms.level, st.Name, map[string]int{"metal": 20, "biomass": 20}, st.CenterX, st.CenterY, st.CenterZ)
 	d := campaign.PlayerDoctrine(c)
 	want := map[string]map[string]int{
-		"metal": {"metal_ore": 4},
-		"mixed": {"metal_ore": 2, "biomass": 2},
+		"metal": {"metal": 4},
+		"mixed": {"metal": 2, "biomass": 2},
 		"flesh": {"biomass": 4},
 	}
 	// As available (the default): the wire placer listed as the director's
@@ -217,7 +217,7 @@ func TestAutonzRunMaterialSelector(t *testing.T) {
 			t.Errorf("%s: printed %s %s at row %d", mat, k.Type, k.Material, a.SpriteY)
 		}
 		after := autonzStock(ms)
-		for _, res := range []string{"metal_ore", "biomass"} {
+		for _, res := range []string{"metal", "biomass"} {
 			if spent := before[res] - after[res]; spent != want[mat][res] {
 				t.Errorf("%s: spent %d %s, want %d (before %v after %v)", mat, spent, res, want[mat][res], before, after)
 			}
@@ -321,7 +321,7 @@ func TestAutonzRunReforge(t *testing.T) {
 	_, wm, ms := raceRun(t, "autonz", 7, 0)
 	ms.panelToggle(worldToggle, true) // the director stays out of it
 	st := ms.MainSettlement
-	fillFactionStock(ms.level, st.Name, map[string]int{"metal_ore": 20}, st.CenterX, st.CenterY, st.CenterZ)
+	fillFactionStock(ms.level, st.Name, map[string]int{"metal": 20}, st.CenterX, st.CenterY, st.CenterZ)
 	if !contains(ms.guiManager.OrderIDs(), "reforge") {
 		t.Fatalf("orders %v", ms.guiManager.OrderIDs())
 	}
@@ -352,8 +352,8 @@ func TestAutonzRunReforge(t *testing.T) {
 			stepRun(wm, ms, 1)
 		}
 		after := autonzStock(ms)
-		if before["metal_ore"]-after["metal_ore"] != 2 || after["biomass"]-before["biomass"] != 2 {
-			t.Errorf("to %s: ore %d → %d, biomass %d → %d", to, before["metal_ore"], after["metal_ore"], before["biomass"], after["biomass"])
+		if before["metal"]-after["metal"] != 2 || after["biomass"]-before["biomass"] != 2 {
+			t.Errorf("to %s: ore %d → %d, biomass %d → %d", to, before["metal"], after["metal"], before["biomass"], after["biomass"])
 		}
 		if a := unit.GetComponent(components.Appearance).(*components.AppearanceComponent); a.SpriteY != autonzMaterialWant[to].dy {
 			t.Errorf("to %s: row %d", to, a.SpriteY)

@@ -5,7 +5,7 @@
         "description": "A reinforced metal wall panel.",
         "build_time": 1,
         "allow_multiple": true,
-        "cost": { "metal_ore": 1 },
+        "cost": { "metal": 1 },
         "category": "walls",
         "order": 1
     },
@@ -15,7 +15,7 @@
         "description": "A heavy concrete wall.",
         "build_time": 1,
         "allow_multiple": true,
-        "cost": { "metal_ore": 2 },
+        "cost": { "stone": 2 },
         "category": "walls",
         "order": 2
     },
@@ -25,7 +25,7 @@
         "description": "A reinforced advanced wall.",
         "build_time": 1,
         "allow_multiple": true,
-        "cost": { "metal_ore": 2, "crystal": 1 },
+        "cost": { "metal": 1, "crystal": 1, "stone": 2 },
         "category": "walls",
         "order": 3
     },
@@ -35,7 +35,7 @@
         "description": "A metal floor panel.",
         "build_time": 1,
         "allow_multiple": true,
-        "cost": { "metal_ore": 1 },
+        "cost": { "metal": 1 },
         "category": "floors",
         "order": 1
     },
@@ -45,7 +45,7 @@
         "description": "A reinforced concrete floor.",
         "build_time": 1,
         "allow_multiple": true,
-        "cost": { "metal_ore": 2 },
+        "cost": { "stone": 2 },
         "category": "floors",
         "order": 2
     },
@@ -55,7 +55,7 @@
         "description": "A reinforced advanced floor.",
         "build_time": 1,
         "allow_multiple": true,
-        "cost": { "metal_ore": 2, "crystal": 1 },
+        "cost": { "metal": 1, "crystal": 1, "stone": 2 },
         "category": "floors",
         "order": 3
     },
@@ -66,7 +66,7 @@
         "build_time": 5,
         "is_entity": true,
         "allow_multiple": true,
-        "cost": { "metal_ore": 2 },
+        "cost": { "metal": 2 },
         "category": "structures",
         "order": 1
     },
@@ -77,7 +77,7 @@
         "build_time": 8,
         "is_entity": true,
         "allow_multiple": true,
-        "cost": { "metal_ore": 4, "crystal": 2 },
+        "cost": { "metal": 4, "crystal": 2 },
         "category": "structures",
         "order": 3
     },
@@ -88,7 +88,7 @@
         "build_time": 5,
         "is_entity": true,
         "allow_multiple": true,
-        "cost": { "metal_ore": 3 },
+        "cost": { "metal": 1, "stone": 3 },
         "category": "structures",
         "order": 2
     },
@@ -99,7 +99,7 @@
         "build_time": 5,
         "is_entity": true,
         "allow_multiple": true,
-        "cost": { "metal_ore": 2, "crystal": 1 },
+        "cost": { "metal": 2, "crystal": 1 },
         "category": "structures",
         "order": 3
     },
@@ -110,7 +110,7 @@
         "build_time": 5,
         "is_entity": true,
         "allow_multiple": true,
-        "cost": { "metal_ore": 2, "biomass": 5 },
+        "cost": { "metal": 2, "biomass": 5 },
         "category": "structures",
         "order": 4
     },
@@ -121,7 +121,7 @@
         "build_time": 8,
         "is_entity": true,
         "allow_multiple": true,
-        "cost": { "metal_ore": 4, "crystal": 2 },
+        "cost": { "metal": 2, "crystal": 2, "stone": 4 },
         "category": "structures",
         "order": 5
     },
@@ -131,7 +131,7 @@
         "description": "A facility for conducting research.",
         "build_time": 40,
         "is_entity": true,
-        "cost": { "metal_ore": 4, "crystal": 3 },
+        "cost": { "metal": 4, "crystal": 3 },
         "category": "structures",
         "order": 6
     },
@@ -153,7 +153,7 @@
         "build_time": 3,
         "is_entity": true,
         "allow_multiple": true,
-        "cost": { "metal_ore": 1, "crystal": 1 },
+        "cost": { "metal": 1, "crystal": 1 },
         "category": "structures",
         "order": 7
     },
@@ -162,7 +162,7 @@
         "type": "stairs_up",
         "description": "Access to the level above.",
         "build_time": 3,
-        "cost": { "metal_ore": 2 },
+        "cost": { "metal": 2 },
         "category": "stairs",
         "order": 1
     },
@@ -171,7 +171,7 @@
         "type": "stairs_down",
         "description": "Access to the level below.",
         "build_time": 3,
-        "cost": { "metal_ore": 2 },
+        "cost": { "metal": 2 },
         "category": "stairs",
         "order": 2
     },
@@ -181,7 +181,7 @@
         "description": "Auto-opens for authorized factions. Keeps others out.",
         "build_time": 10,
         "is_entity": true,
-        "cost": { "metal_ore": 3, "crystal": 1 },
+        "cost": { "metal": 3, "crystal": 1 },
         "category": "doors",
         "order": 1
     },
@@ -191,7 +191,7 @@
         "description": "Heavy reinforced door. Restricted access.",
         "build_time": 15,
         "is_entity": true,
-        "cost": { "metal_ore": 4, "crystal": 1 },
+        "cost": { "metal": 4, "crystal": 1 },
         "category": "doors",
         "order": 2
     },
@@ -200,7 +200,7 @@
         "description": "A general-purpose crafting station.",
         "build_time": 20,
         "is_entity": true,
-        "cost": { "metal_ore": 4 },
+        "cost": { "metal": 4 },
         "category": "structures",
         "order": 9
     },
@@ -209,7 +209,7 @@
         "description": "Fabricates weapons and firearms.",
         "build_time": 30,
         "is_entity": true,
-        "cost": { "metal_ore": 5, "crystal": 2 },
+        "cost": { "metal": 5, "crystal": 2 },
         "category": "structures",
         "order": 10
     },
@@ -218,7 +218,7 @@
         "description": "Crafts standard armor sets.",
         "build_time": 30,
         "is_entity": true,
-        "cost": { "metal_ore": 5 },
+        "cost": { "metal": 5 },
         "category": "structures",
         "order": 11
     },
@@ -228,17 +228,17 @@
         "build_time": 50,
         "is_entity": true,
         "required_tech": "advanced_metallurgy",
-        "cost": { "metal_ore": 6, "crystal": 4 },
+        "cost": { "metal": 6, "crystal": 4 },
         "category": "structures",
         "order": 12
     },
     "fuel_refiner": {
         "name": "Fuel Refiner",
-        "description": "Refines biomass and ore into fuel cells for the ship's drive. Requires Fuel Refining research.",
+        "description": "Refines biomass and metal into fuel cells for the ship's drive. Requires Fuel Refining research.",
         "build_time": 40,
         "is_entity": true,
         "required_tech": "fuel_refining",
-        "cost": { "metal_ore": 5, "crystal": 4 },
+        "cost": { "metal": 5, "crystal": 4 },
         "category": "structures",
         "order": 13
     },
@@ -248,7 +248,7 @@
         "build_time": 50,
         "is_entity": true,
         "required_tech": "robotics",
-        "cost": { "metal_ore": 8, "crystal": 4 },
+        "cost": { "metal": 8, "crystal": 4 },
         "category": "structures",
         "order": 14
     },
@@ -286,14 +286,14 @@
         "build_time": 40,
         "hidden": true,
         "patch": true,
-        "cost": { "metal_ore": 2 }
+        "cost": { "metal": 2 }
     },
     "suit_rack": {
         "name": "Suit Rack",
         "description": "DRAFT. Holds space suits, and nothing else. Anyone sent to work in vacuum suits up from it by themselves and puts the suit back after.",
         "build_time": 15,
         "is_entity": true,
-        "cost": { "metal_ore": 4 },
+        "cost": { "metal": 4 },
         "category": "structures",
         "order": 30
     },
@@ -368,7 +368,7 @@
         "is_entity": true,
         "allow_multiple": true,
         "required_floor": ["blue_wires", "red_wires"],
-        "cost": { "metal_ore": 12, "crystal": 2 },
+        "cost": { "metal": 12, "crystal": 2 },
         "category": "autonz",
         "order": 20
     },
@@ -381,7 +381,7 @@
         "allow_multiple": true,
         "required_floor": ["blue_wires", "red_wires"],
         "required_tech": "autonz_foundry_pattern",
-        "cost": { "metal_ore": 16, "crystal": 4 },
+        "cost": { "metal": 16, "crystal": 4 },
         "category": "autonz",
         "order": 21
     },
@@ -394,7 +394,7 @@
         "allow_multiple": true,
         "required_floor": ["blue_wires", "red_wires"],
         "required_tech": "autonz_converter_node",
-        "cost": { "metal_ore": 10, "ferrite": 2 },
+        "cost": { "metal": 10, "ferrite": 2 },
         "category": "autonz",
         "order": 22
     },
@@ -407,7 +407,7 @@
         "allow_multiple": true,
         "required_floor": ["blue_wires", "red_wires"],
         "required_tech": "autonz_sentinel_pattern",
-        "cost": { "metal_ore": 10, "ferrite": 2 },
+        "cost": { "metal": 10, "ferrite": 2 },
         "category": "autonz",
         "order": 23
     },
@@ -419,7 +419,7 @@
         "is_entity": true,
         "allow_multiple": true,
         "required_floor": ["blue_wires", "red_wires"],
-        "cost": { "metal_ore": 20, "crystal": 4 },
+        "cost": { "metal": 20, "crystal": 4 },
         "category": "autonz",
         "order": 24
     },
@@ -449,7 +449,7 @@
         "allow_multiple": true,
         "module_only": true,
         "cost": {
-            "metal_ore": 12,
+            "metal": 12,
             "crystal": 6,
             "grey_alloy": 4
         },
@@ -466,7 +466,7 @@
         "allow_multiple": true,
         "module_only": true,
         "cost": {
-            "metal_ore": 10,
+            "metal": 10,
             "crystal": 6,
             "grey_alloy": 2
         },
@@ -481,7 +481,7 @@
         "is_entity": true,
         "allow_multiple": true,
         "cost": {
-            "metal_ore": 10,
+            "metal": 10,
             "crystal": 4
         },
         "category": "greyish",
@@ -497,7 +497,7 @@
         "allow_multiple": true,
         "required_tech": "grey_research_array",
         "cost": {
-            "metal_ore": 6,
+            "metal": 6,
             "plastic": 10,
             "crystal": 8,
             "grey_alloy": 4
@@ -514,7 +514,7 @@
         "allow_multiple": true,
         "required_tech": "grey_field_emitter",
         "cost": {
-            "metal_ore": 3,
+            "metal": 3,
             "plastic": 5,
             "crystal": 6,
             "grey_alloy": 3
@@ -528,7 +528,7 @@
         "description": "DRAFT. A saucer's deck plating.",
         "build_time": 1,
         "allow_multiple": true,
-        "cost": { "metal_ore": 1 },
+        "cost": { "metal": 1 },
         "category": "hull",
         "order": 1
     },
@@ -538,7 +538,7 @@
         "description": "DRAFT. A saucer's rim, alloy-laced.",
         "build_time": 2,
         "allow_multiple": true,
-        "cost": { "metal_ore": 1, "grey_alloy": 1 },
+        "cost": { "metal": 1, "grey_alloy": 1 },
         "category": "hull",
         "order": 2
     },
@@ -567,7 +567,7 @@
         "description": "DRAFT. The cook's workplace: meals from biomass.",
         "build_time": 15,
         "is_entity": true,
-        "cost": { "metal_ore": 3, "crystal": 1 },
+        "cost": { "metal": 3, "crystal": 1 },
         "category": "structures",
         "order": 18
     },
@@ -578,7 +578,7 @@
         "is_entity": true,
         "allow_multiple": true,
         "ship_only": true,
-        "cost": { "metal_ore": 10, "crystal": 6 },
+        "cost": { "metal": 10, "crystal": 6 },
         "category": "structures",
         "order": 21
     },
@@ -588,7 +588,7 @@
         "build_time": 60,
         "is_entity": true,
         "ship_only": true,
-        "cost": { "metal_ore": 20, "crystal": 10 },
+        "cost": { "metal": 20, "crystal": 10 },
         "category": "structures",
         "order": 22
     },
@@ -617,7 +617,7 @@
         "build_time": 20,
         "is_entity": true,
         "allow_multiple": true,
-        "cost": { "metal_ore": 6, "crystal": 2 },
+        "cost": { "metal": 6, "crystal": 2 },
         "category": "structures",
         "order": 23
     },
@@ -626,7 +626,7 @@
         "description": "DRAFT. A Refiner's machine: breaks algae, wood, fruit, fibre, resin and hide down into biomass.",
         "build_time": 20,
         "is_entity": true,
-        "cost": { "metal_ore": 5, "crystal": 2 },
+        "cost": { "metal": 5, "crystal": 2 },
         "category": "structures",
         "order": 24
     },
@@ -635,7 +635,7 @@
         "description": "DRAFT. A Refiner's machine: weaves fibre into cloth.",
         "build_time": 20,
         "is_entity": true,
-        "cost": { "metal_ore": 3, "wood": 3 },
+        "cost": { "metal": 3, "wood": 3 },
         "category": "structures",
         "order": 25
     },
@@ -644,7 +644,7 @@
         "description": "DRAFT. A Refiner's machine: presses resin into plastic.",
         "build_time": 20,
         "is_entity": true,
-        "cost": { "metal_ore": 5, "crystal": 1 },
+        "cost": { "metal": 5, "crystal": 1 },
         "category": "structures",
         "order": 26
     },
@@ -653,7 +653,7 @@
         "description": "DRAFT. A Refiner's machine: cures hide into leather.",
         "build_time": 20,
         "is_entity": true,
-        "cost": { "metal_ore": 2, "wood": 4 },
+        "cost": { "metal": 2, "wood": 4 },
         "category": "structures",
         "order": 27
     },
@@ -677,8 +677,27 @@
         "allow_multiple": true,
         "required_tech": "agronomy",
         "ship_only": true,
-        "cost": { "metal_ore": 4, "crystal": 1, "wood": 1 },
+        "cost": { "metal": 4, "crystal": 1, "wood": 1 },
         "category": "structures",
         "order": 29
+    },
+    "smelter": {
+        "name": "Smelter",
+        "description": "DRAFT. A Refiner's machine: smelts metal ore into metal. Built of stone, so a colony with no metal can build one.",
+        "build_time": 20,
+        "is_entity": true,
+        "cost": { "stone": 8 },
+        "category": "structures",
+        "order": 30
+    },
+    "reactor": {
+        "name": "Reactor",
+        "description": "DRAFT. A Refiner's machine: enriches radioactive material with metal into fuel cells, three to a batch. Requires Radiation Shielding research.",
+        "build_time": 40,
+        "is_entity": true,
+        "required_tech": "radiation_shielding",
+        "cost": { "metal": 6, "crystal": 2, "stone": 6 },
+        "category": "structures",
+        "order": 31
     }
 }

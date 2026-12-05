@@ -33,7 +33,7 @@
 {"op":"screenshot","name":"adrift"}
 {"op":"click","target":"dash:returnShipBtn"}
 {"op":"wait_until","path":"state","eq":"ship","max_ticks":60}
-{"op":"assert","path":"hud.slots","eq":["metal_ore","crystal","grey_alloy","plastic","specimen"]}
+{"op":"assert","path":"hud.slots","eq":["crystal","metal","grey_alloy","plastic","specimen"]}
 {"op":"wait","ticks":30}
 {"op":"screenshot","name":"ship"}
 {"op":"click","target":"entity:grey_vat"}

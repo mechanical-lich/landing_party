@@ -83,7 +83,7 @@ func TestBreachPatchedDayOneEveryVessel(t *testing.T) {
 			if want < 1 || rackSuits(wm) != want {
 				t.Fatalf("%d suits on the rack, want %d (at least one)", rackSuits(wm), want)
 			}
-			metal := holdCount(wm, "metal_ore")
+			metal := holdCount(wm, "metal")
 			orderAllPatches(t, wm, ms)
 			tick := tickClock(t)
 			suited := false
@@ -106,7 +106,7 @@ func TestBreachPatchedDayOneEveryVessel(t *testing.T) {
 			if components.WornSuit(e) != nil || rackSuits(wm) != want {
 				t.Fatalf("the suit was not hung back: worn %v, %d on the rack", components.WornSuit(e) != nil, rackSuits(wm))
 			}
-			if got := holdCount(wm, "metal_ore"); got > metal-4 {
+			if got := holdCount(wm, "metal"); got > metal-4 {
 				t.Fatalf("hold metal %d after two patches from %d", got, metal)
 			}
 			r := wm.hull().EngineRoom()

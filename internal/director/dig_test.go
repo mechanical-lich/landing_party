@@ -16,7 +16,7 @@ import (
 // on the surface.
 func digSite(t *testing.T) (*Site, *fakeOrders) {
 	t.Helper()
-	s, o := testSite(t, 2, map[string]int{"metal_ore": 6})
+	s, o := testSite(t, 2, map[string]int{"metal": 6, "metal_ore": 6})
 	old := s.Level
 	lvl := world.NewLevel(41, 41, 3)
 	lvl.AllocTerrain()

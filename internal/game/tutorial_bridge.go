@@ -33,11 +33,13 @@ const tutorialScanEvery = 30
 
 // Baseline keys saved in TutorialProgress.Baselines.
 const (
-	baseSiteMetal   = "site.metal_ore"
-	baseSiteCrystal = "site.crystal"
-	baseHoldMetal   = "hold.metal_ore"
-	baseHoldCrystal = "hold.crystal"
-	baseSiteLockers = "site.storage_locker"
+	baseSiteOre       = "site.metal_ore"
+	baseSiteMetal     = "site.metal"
+	baseSiteMetalHeld = "site.metal_held"
+	baseSiteCrystal   = "site.crystal"
+	baseHoldMetal     = "hold.metal"
+	baseHoldCrystal   = "hold.crystal"
+	baseSiteLockers   = "site.storage_locker"
 )
 
 // The beam_metal step's supplies (ui.supplies_landed), and the step that
@@ -50,7 +52,10 @@ const (
 	// tutorialSupplyWood is the wood for the needs and meal steps' bed and
 	// table (materials stage 1: furniture is built of wood).
 	tutorialSupplyWood = 4
-	tutorialDayStep    = "workbench"
+	// tutorialSupplyStone is the stone for the smelt step's smelter
+	// (materials stage 3: costs ask for metal, smelted from the mined ore).
+	tutorialSupplyStone = 8
+	tutorialDayStep     = "workbench"
 )
 
 // tutorialBridge is the game side of the tutorial: it reads the live state
@@ -77,14 +82,22 @@ type tutorialBridge struct {
 	// minutes.
 	siteMeta int
 	siteCrys int
+	// siteOre is the site's metal ore the same way (materials stage 3:
+	// mined ore is smelted into the metal siteMeta counts).
+	siteOre int
+	// siteMetaHeld is siteMeta plus the metal in colony workers' bags: a
+	// smelt's output goes to the Refiner's bag first and is stored when
+	// they are next idle, so the smelt step counts it at once.
+	siteMetaHeld int
 	// sitePart: the drive's part is on the site (storage, the ground or a
 	// bag) at the last scan (the damaged opening).
 	sitePart bool
 	scanned  bool
 	// jobs counts the site's colony workers by job; mineOrders counts pending
-	// Dig and Mine orders; craftQueued and researchPct describe the craft and
-	// research steps' work (researchPct is -1 when nothing is being
-	// researched). All from the last scan, for the panel's status line.
+	// Dig and Mine orders; craftQueued (a sleeping bag or a smelt queued) and
+	// researchPct describe the craft, smelt and research steps' work
+	// (researchPct is -1 when nothing is being researched). All from the
+	// last scan, for the panel's status line.
 	jobs        map[string]int
 	mineOrders  int
 	craftQueued bool
@@ -154,7 +167,7 @@ func startTutorial(c *campaign.Campaign, wm *WorldManager) {
 // tutorialLockerMetalCost reads the storage locker's metal cost from the
 // build registry, falling back to 2 when the registry is empty (tests).
 func tutorialLockerMetalCost() int {
-	if m := construction.GetBuildable("storage_locker").Cost["metal_ore"]; m > 0 {
+	if m := construction.GetBuildable("storage_locker").Cost["metal"]; m > 0 {
 		return m
 	}
 	return 2
@@ -254,13 +267,14 @@ func (b *tutorialBridge) at() string {
 func (b *tutorialBridge) rescan() {
 	b.scanned = true
 	b.carrying = map[string]bool{}
-	b.siteMeta, b.siteCrys = 0, 0
+	b.siteMeta, b.siteCrys, b.siteOre, b.siteMetaHeld = 0, 0, 0, 0
 	b.sitePart = false
 	b.jobs = map[string]int{}
 	b.mineOrders, b.craftQueued, b.researchPct = 0, false, -1
 	if cur := b.wm.Current(); cur != nil && cur.level != nil {
 		b.scan = cur.buildEvalContext()
-		b.siteMeta = b.scan.ResourceCounts["metal_ore"]
+		b.siteMeta = b.scan.ResourceCounts["metal"]
+		b.siteOre = b.scan.ResourceCounts["metal_ore"]
 		b.siteCrys = b.scan.ResourceCounts["crystal"]
 		for _, e := range cur.level.Entities {
 			if e == nil {
@@ -270,8 +284,10 @@ func (b *tutorialBridge) rescan() {
 			if e.HasComponent(components.Material) && e.HasComponent(rlcomponents.Position) {
 				qty := e.GetComponent(components.Material).(*components.MaterialComponent).Quantity
 				switch e.Blueprint {
-				case "metal_ore":
+				case "metal":
 					b.siteMeta += qty
+				case "metal_ore":
+					b.siteOre += qty
 				case "crystal":
 					b.siteCrys += qty
 				case campaign.DrivePartItem:
@@ -290,9 +306,13 @@ func (b *tutorialBridge) rescan() {
 			for _, item := range e.GetComponent(rlcomponents.Inventory).(*rlcomponents.InventoryComponent).Bag {
 				if item != nil {
 					b.carrying[item.Blueprint] = true
+					if item.Blueprint == "metal" && item.HasComponent(components.Material) {
+						b.siteMetaHeld += item.GetComponent(components.Material).(*components.MaterialComponent).Quantity
+					}
 				}
 			}
 		}
+		b.siteMetaHeld += b.siteMeta
 		b.scanTasks(cur)
 		if b.scan.ResourceCounts[campaign.DrivePartItem] > 0 || b.carrying[campaign.DrivePartItem] {
 			b.sitePart = true
@@ -300,7 +320,7 @@ func (b *tutorialBridge) rescan() {
 	} else {
 		b.scan = objective.EvalContext{}
 	}
-	b.holdMeta = b.holdCount("metal_ore")
+	b.holdMeta = b.holdCount("metal")
 	b.holdCrys = b.holdCount("crystal")
 }
 
@@ -317,7 +337,7 @@ func (b *tutorialBridge) scanTasks(cur *MainState) {
 		case task_requests.DigAction, task_requests.MineAction, task_requests.ForageAction:
 			b.mineOrders++
 		case task_requests.CraftAction:
-			if cr, ok := t.Data.(task_requests.CraftRequest); ok && cr.RecipeID == "sleeping_bag" {
+			if cr, ok := t.Data.(task_requests.CraftRequest); ok && (cr.RecipeID == "sleeping_bag" || cr.RecipeID == "smelt_metal") {
 				b.craftQueued = true
 			}
 		case task_requests.ResearchAction:
@@ -424,9 +444,12 @@ func (b *tutorialBridge) evalWithFlags(ctx string, s *MainState, d *DashboardSta
 			}
 		}
 	}
-	flags["ui.supplies_landed"] = ev.ResourceCounts["metal_ore"] >= tutorialSupplyMetal && ev.ResourceCounts["cloth"] >= tutorialSupplyCloth &&
-		ev.ResourceCounts["wood"] >= tutorialSupplyWood
-	flags["ui.cargo_mined"] = b.siteMeta > base[baseSiteMetal] && b.siteCrys >= 3
+	flags["ui.supplies_landed"] = ev.ResourceCounts["metal"] >= tutorialSupplyMetal && ev.ResourceCounts["cloth"] >= tutorialSupplyCloth &&
+		ev.ResourceCounts["wood"] >= tutorialSupplyWood && ev.ResourceCounts["stone"] >= tutorialSupplyStone
+	flags["ui.cargo_mined"] = b.siteOre > base[baseSiteOre] && b.siteCrys >= 3
+	// The smelt step (materials stage 3): a locker's worth of metal smelted
+	// from the mined ore since the step began.
+	flags["ui.metal_smelted"] = b.siteMetaHeld >= base[baseSiteMetalHeld]+b.lockerCost
 	flags["ui.cargo_packed"] = b.holdMeta > base[baseHoldMetal] && b.holdMeta >= b.lockerCost && b.holdCrys > base[baseHoldCrystal]
 	flags["ui.cargo_landed"] = b.siteMeta > base[baseSiteMetal]
 	flags["ui.locker_added"] = ev.StructuresBuilt["storage_locker"] > base[baseSiteLockers]
@@ -503,6 +526,8 @@ func (b *tutorialBridge) onStepChanged(s *MainState) {
 func (b *tutorialBridge) captureBaselines() {
 	base := b.c.Tutorial.Baselines
 	base[baseSiteMetal] = b.siteMeta
+	base[baseSiteOre] = b.siteOre
+	base[baseSiteMetalHeld] = b.siteMetaHeld
 	base[baseSiteCrystal] = b.siteCrys
 	base[baseHoldMetal] = b.holdMeta
 	base[baseHoldCrystal] = b.holdCrys
@@ -632,12 +657,13 @@ func (b *tutorialBridge) statusText() (text string, warn bool) {
 	case "haul_food":
 		return fmt.Sprintf("Food in storage %d/3", min(b.scan.ResourceCounts["food"], 3)), false
 	case "beam_metal":
-		return fmt.Sprintf("Metal ore %d/%d    Cloth %d/%d    Wood %d/%d", // DRAFT
-			min(b.scan.ResourceCounts["metal_ore"], tutorialSupplyMetal), tutorialSupplyMetal,
+		return fmt.Sprintf("Metal %d/%d    Cloth %d/%d    Wood %d/%d    Stone %d/%d", // DRAFT
+			min(b.scan.ResourceCounts["metal"], tutorialSupplyMetal), tutorialSupplyMetal,
 			min(b.scan.ResourceCounts["cloth"], tutorialSupplyCloth), tutorialSupplyCloth,
-			min(b.scan.ResourceCounts["wood"], tutorialSupplyWood), tutorialSupplyWood), false
+			min(b.scan.ResourceCounts["wood"], tutorialSupplyWood), tutorialSupplyWood,
+			min(b.scan.ResourceCounts["stone"], tutorialSupplyStone), tutorialSupplyStone), false
 	case "mine_cargo":
-		metal := max(b.siteMeta-base[baseSiteMetal], 0)
+		metal := max(b.siteOre-base[baseSiteOre], 0)
 		if metal < 1 || b.siteCrys < 3 {
 			if b.jobs["miner"] == 0 {
 				return "Waiting: nobody is a Miner", true
@@ -663,6 +689,12 @@ func (b *tutorialBridge) statusText() (text string, warn bool) {
 			return "Waiting: nobody is the Researcher", true
 		}
 		return fmt.Sprintf("Basic Metallurgy %d%%", b.researchPct), false
+	case "smelt":
+		made := max(b.siteMetaHeld-base[baseSiteMetalHeld], 0)
+		if made < b.lockerCost && b.craftQueued && b.jobs["refiner"] == 0 {
+			return "Waiting: nobody is the Refiner", true // DRAFT
+		}
+		return fmt.Sprintf("Metal smelted %d/%d", min(made, b.lockerCost), b.lockerCost), false // DRAFT
 	case "salvage":
 		if !b.c.DriveDown() || b.sitePart {
 			return "", false
@@ -676,8 +708,13 @@ func (b *tutorialBridge) statusText() (text string, warn bool) {
 	case "pack_cargo":
 		metalNeed := max(b.lockerCost, base[baseHoldMetal]+1)
 		crys := max(b.holdCrys-base[baseHoldCrystal], 0)
-		if b.holdMeta < metalNeed && b.siteMeta < metalNeed-b.holdMeta && b.jobs["miner"] == 0 {
-			return "Short of metal: make a Miner", true
+		if b.holdMeta < metalNeed && b.siteMeta < metalNeed-b.holdMeta {
+			if b.jobs["refiner"] == 0 {
+				return "Short of metal: make someone the Refiner", true // DRAFT
+			}
+			if b.siteOre == 0 && b.jobs["miner"] == 0 {
+				return "Short of metal: make a Miner", true
+			}
 		}
 		return fmt.Sprintf("Metal aboard %d/%d    Crystal %d/1", min(b.holdMeta, metalNeed), metalNeed, min(crys, 1)), false
 	}

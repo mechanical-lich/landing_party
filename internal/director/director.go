@@ -324,6 +324,9 @@ func (d *Director) Plan(s *Site, tick int) {
 		if p.UnlessTech != "" && has(s.Known, p.UnlessTech) {
 			continue // outgrown (pistols once rifles are known)
 		}
+		if p.After != "" && snap.built[p.After] == 0 {
+			continue // waits for that structure to stand (the colony's smelter after its lab)
+		}
 		snap.reserve = 0
 		if p.Reserve > 0 && s.HoldTarget > 0 {
 			snap.reserve = int(p.Reserve * float64(s.HoldTarget))
@@ -1143,7 +1146,7 @@ func (d *Director) nearestSource(s *Site, cfg *campaign.DoctrineDirector, snap *
 				if !s.Level.InBounds(x, y, z) {
 					continue
 				}
-				if yields(s.Level, x, y, z) == res && face(snap.reach, x, y) {
+				if yieldsAs(s, x, y, z) == res && face(snap.reach, x, y) {
 					consider(x, y)
 				}
 			}
@@ -1189,6 +1192,17 @@ func yields(lvl *world.Level, x, y, z int) string {
 		return ""
 	}
 	return world.DepositDrop(world.TileDefinitions[t.Middle.Type].Name)
+}
+
+// yieldsAs is what the deposit at (x, y, z) is once s's stores take it
+// in (materials stage 3: the autonz' and the greys' ore is their metal),
+// "" for none.
+func yieldsAs(s *Site, x, y, z int) string {
+	it := yields(s.Level, x, y, z)
+	if it == "" {
+		return ""
+	}
+	return s.Doctrine.ConvertsTo(it)
 }
 
 // dropsAs reports whether drops hold something that is res once ds's

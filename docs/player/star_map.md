@@ -90,7 +90,7 @@ clocks disagree. Then:
   (benches, the digester, the shield's repair and research wait; the galley
   stove works).
 - **Some damage is different every run:** fallen plating to clear with
-  Mine (it gives metal), one run in two a few corners of the engine room
+  Mine (it gives metal ore), one run in two a few corners of the engine room
   open to space (patch them with Orders → Patch: a Labourer in enviro
   gear, or suited from the ship's suit rack; the first message says when
   there is a breach), and
@@ -256,7 +256,7 @@ identified.
 ### What a world holds
 
 An identified world shows three small bars under its name: **Wood**,
-**Fibre** and **Metal**. They are a hint of what that *kind* of world
+**Fibre** and **Ore**. They are a hint of what that *kind* of world
 holds, not a count of one site: every temperate world reads alike, every
 moon alike. A full bar is as much as any kind of world has; an empty bar
 with a dim label means none at all. An unidentified system shows no bars.
@@ -268,9 +268,10 @@ with a dim label means none at all. An unidentified system shows no bars.
   food and is not counted. Biomass has no bar: no wild plant drops it, a
   digester makes it. Resin has none either: lichen blooms grow only where
   the hive spreads its lichen, which the kind of world does not say.
-- **Metal** comes from ore deposits under the ground.
+- **Ore** is metal ore, in deposits under the ground; a smelter makes it
+  into the metal most things are built of (see [Materials](materials.md)).
 
-| World | Wood | Fibre | Metal |
+| World | Wood | Fibre | Ore |
 |---|---|---|---|
 | Temperate (earth-like) | rich | scarce | rich |
 | Alien | some | rich | rich |

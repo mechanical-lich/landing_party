@@ -457,7 +457,7 @@ open from the start (`ship.isOpenDoor`) and that room fills first
 The other doorways are rubble as before.
 
 **More pods.** `stasis_pod` is buildable (`data/build.json`, ship only,
-10 metal ore and 6 crystal, Structures; in the colony doctrine's
+10 metal and 6 crystal, Structures; in the colony doctrine's
 buildables). The blueprint now draws the empty look (64,160); a seeded pod
 is drawn full by `setPodSprite`. `ship.MaxPods` is only how many the
 starting hull places, not a cap.

@@ -164,7 +164,7 @@ func TestBoardingTheMothership(t *testing.T) {
 	c, _ := interceptCampaign(t, 7, 0)
 	d := greyDoctrine(t)
 	ms := parkMothership(c, "greyish", d, map[string]bool{"p1": true, "n": true, "s": true})
-	ms.Presence.Stockpile = map[string]int{"metal_ore": 80}
+	ms.Presence.Stockpile = map[string]int{"metal": 80}
 	c.Encounter = c.DetectInterception("p1", ms.ToID, 0, 1)
 	e, err := c.AnswerEncounter(AnswerBoard)
 	if err != nil {

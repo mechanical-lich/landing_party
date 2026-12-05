@@ -180,12 +180,12 @@ func greySoakOne(t *testing.T, seed int64, start string, ticks int) greyRow {
 	}
 	tier, pop := 0, 3
 	units := map[string]int{"grey_worker": 1, "grey_technician": 1, "grey_soldier": 1}
-	stock := map[string]int{"metal_ore": 12, "crystal": 6}
+	stock := map[string]int{"metal": 12, "crystal": 6} // metal since materials stage 3 (the greys keep their stock in metal)
 	var techs []string
 	if start == "warship" {
 		tier, pop = 2, 8
 		units = map[string]int{"grey_worker": 3, "grey_technician": 2, "grey_soldier": 2, "grey_heavy": 1}
-		stock = map[string]int{"metal_ore": 6, "crystal": 4, "grey_alloy": 4, "specimen": 4}
+		stock = map[string]int{"metal": 6, "crystal": 4, "grey_alloy": 4, "specimen": 4}
 		techs = []string{"grey_hull_plating", "grey_beam_weapons", "grey_cloning", "grey_armory_module", "grey_field_emitter"}
 	}
 	// In flight to the site, due long after the player gets there: once the
@@ -333,7 +333,7 @@ func greySoakOne(t *testing.T, seed int64, start string, ticks int) greyRow {
 			greyCrewNow(ms, d, name, &r) // the last count before a lift-off stands
 		}
 		if r.OreTick < 0 {
-			if gd := ms.factionDirectors[name]; gd != nil && gd.Ordered["mine:metal_ore"] > 0 {
+			if gd := ms.factionDirectors[name]; gd != nil && gd.Ordered["mine:metal"] > 0 {
 				r.OreTick = tick
 			}
 		}

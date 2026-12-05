@@ -14,17 +14,21 @@ Solid wall tile. Blocks movement and line of sight. Use to define rooms and peri
 
 Passable floor tile. Required as a foundation for interior structures in most layouts.
 
+<!-- DRAFT: materials stage 3. -->
+Walls and floors come in three kinds: **hull** (1 metal a tile), **bunker**
+(2 stone, concrete) and **advanced** (1 metal, 1 crystal, 2 stone).
+
 ### Storage containers
 
 Five flavours of storage. The generic **Storage Locker** accepts anything; the four specialised containers only accept materials whose tags match — see [Storage & Materials](storage.md) for the full tag system.
 
 | Container | Accepts | Slots | Cost |
 |---|---|---|---|
-| Storage Locker | anything | 20 | 2 metal_ore |
-| Mineral Bin | metal / crystal / stone / mineral | 32 | 3 metal_ore |
-| Fuel Tank | fuel / energy | 16 | 2 metal_ore, 1 crystal |
-| Bio Silo | biomass / organic / food | 24 | 2 metal_ore, 5 biomass |
-| Hazmat Vault | radioactive | 12 | 4 metal_ore, 2 crystal |
+| Storage Locker | anything | 20 | 2 metal |
+| Mineral Bin | metal / crystal / stone / mineral | 32 | 1 metal, 3 stone |
+| Fuel Tank | fuel / energy | 16 | 2 metal, 1 crystal |
+| Bio Silo | biomass / organic / food | 24 | 2 metal, 5 biomass |
+| Hazmat Vault | radioactive | 12 | 2 metal, 2 crystal, 4 stone |
 
 A *slot* holds one stack of a stackable material (e.g. all your Metal Ore — up to 500) or one non-stackable item (e.g. a single weapon). Specialists hold more of their category than the generalist; pick them when you know what kind of stockpile you're building.
 
@@ -58,21 +62,23 @@ see [Materials and Foraging](materials.md).
 - **Bench** — somewhere to spend free time.
 - **Stove** — the Cook's workplace: meals from fruit or crops, and algae mash from algae, kept in stock.
 
-### Algae Vat, Farm Plot, Grow Tray, Digester, Loom, Press, Tannery
+### Algae Vat, Farm Plot, Grow Tray, Digester, Loom, Press, Tannery, Smelter, Reactor
 
-<!-- DRAFT: farming, stages 1 and 2; materials, stage 2. -->
+<!-- DRAFT: farming, stages 1 and 2; materials, stages 2 and 3. -->
 - **Algae Vat** — grows algae while a Farmer tends it, aboard or on a site. The ship starts with one. See [Farming](farming.md).
 - **Farm Plot** — tilled ground on a site, sown with a crop that grows there (2 wood; needs Agronomy). See [Farming](farming.md).
-- **Grow Tray** — a lit bed of soil aboard the ship, for crops that live in light, warmth and soil (4 metal ore, 1 crystal, 1 wood; needs Agronomy).
-- **Digester** — the Refiner's machine: algae, crops, wood, fruit, fibre, resin or hide into biomass (5 metal ore, 2 crystal).
-- **Loom** — the Refiner's machine: fibre into cloth (3 metal ore, 3 wood).
-- **Press** — the Refiner's machine: resin into plastic (5 metal ore, 1 crystal).
-- **Tannery** — the Refiner's machine: hide into leather (2 metal ore, 4 wood). See [Materials](materials.md).
+- **Grow Tray** — a lit bed of soil aboard the ship, for crops that live in light, warmth and soil (4 metal, 1 crystal, 1 wood; needs Agronomy).
+- **Digester** — the Refiner's machine: algae, crops, wood, fruit, fibre, resin or hide into biomass (5 metal, 2 crystal).
+- **Loom** — the Refiner's machine: fibre into cloth (3 metal, 3 wood).
+- **Press** — the Refiner's machine: resin into plastic (5 metal, 1 crystal).
+- **Tannery** — the Refiner's machine: hide into leather (2 metal, 4 wood).
+- **Smelter** — the Refiner's machine: metal ore into metal (8 stone, so a colony with no metal can build one).
+- **Reactor** — the Refiner's machine: radioactive material and metal into fuel cells (6 metal, 2 crystal, 6 stone; needs Radiation Shielding). See [Materials](materials.md).
 
 ### Suit Rack
 
 <!-- DRAFT: hull breach stage 1. -->
-Holds up to 4 space suits and nothing else (4 metal ore). Every ship
+Holds up to 4 space suits and nothing else (4 metal). Every ship
 starts with one, stocked. Anyone sent to work in vacuum without enviro
 gear suits up from a rack by themselves; see [Colonists → Space suits](colonists.md#space-suits).
 
@@ -114,4 +120,4 @@ When you place a structure:
 
 When materials are delivered, a colonist claims the construction task and works until the structure is complete. Progress is shared — multiple colonists speed up completion.
 
-Most structures require **metal ore** and some require **crystal**. Check the build menu tooltip to see the cost before placing.
+Most structures require **metal** (smelted from metal ore at a smelter, or salvaged ferrite) and some require **crystal**; heavy walls, floors and containers take **stone**. Check the build menu tooltip to see the cost before placing. An order short of metal with none in store says why when you hover over it.

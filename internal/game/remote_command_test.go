@@ -165,10 +165,10 @@ func TestRemoteCommandViewsAStaffedColony(t *testing.T) {
 	locker.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent).SetPosition(lx, ly, lz)
 	locker.GetComponent(components.Storage).(*components.StorageComponent).OwnedBy = ms.colonyName()
 	ms.level.AddEntity(locker)
-	if _, err := addToSite(ms.level, ms.colonyName(), "metal_ore", 6); err != nil {
+	if _, err := addToSite(ms.level, ms.colonyName(), "metal", 6); err != nil {
 		t.Fatal(err)
 	}
-	if err := wm.BeamResourceUpFrom(locker, "metal_ore", 1); err == nil {
+	if err := wm.BeamResourceUpFrom(locker, "metal", 1); err == nil {
 		t.Error("beamed cargo up from a viewed colony")
 	}
 	if err := wm.BeamResourceDown("fuel", 1); err == nil {
@@ -176,7 +176,7 @@ func TestRemoteCommandViewsAStaffedColony(t *testing.T) {
 	}
 	si := newStorageInspectorModal(wm)
 	si.Open(locker)
-	si.selectedBP = "metal_ore"
+	si.selectedBP = "metal"
 	si.updateActionPanel()
 	if si.actionBtn.IsEnabled() || !strings.Contains(si.selectedLbl.Text, reason) {
 		t.Errorf("inspector beam button enabled %v, line %q", si.actionBtn.IsEnabled(), si.selectedLbl.Text)

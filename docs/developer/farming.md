@@ -39,9 +39,9 @@ the sow order, the plot's inspector, the Star Map line),
   (112,96) on `items`), `algae_mash` (Food 40; the meal's sprite tinted
   green, a placeholder).
 - Structures (`furniture.json`, `build.json`, the colony doctrine's
-  buildables): `algae_vat` (component `Vat`, solid, 6 metal ore and 2
+  buildables): `algae_vat` (component `Vat`, solid, 6 metal and 2
   crystal, allow_multiple, aboard or on a site, no research) and
-  `digester` (crafting station `digester`, 5 metal ore and 2 crystal).
+  `digester` (crafting station `digester`, 5 metal and 2 crystal).
 - Recipes: `cook_algae` (1 algae: an algae mash, stove, 20) and
   `digest_algae` (2 algae: 2 biomass, digester, 30), in the colony
   doctrine's recipes.
@@ -195,10 +195,10 @@ cook's choice, the jobs that open, the food line across a save and load.
   materials stage 1's regrowth, as the picked fruit tree).
 - Structures: `farm_plot` (`Vat: {plot}`, Inanimate, not solid, sprite
   (0,0) on `crops`; build 2 wood, `required_tech` agronomy, `site_only`)
-  and `grow_tray` (`Vat: {plot, tray}`, solid, (128,0); 4 metal ore, 1
+  and `grow_tray` (`Vat: {plot, tray}`, solid, (128,0); 4 metal, 1
   crystal, 1 wood, agronomy, `ship_only`). `construction.Buildable.SiteOnly`
   is new: `MainState.queueBuild` refuses it aboard.
-- Research: `agronomy` (2 metal ore, 4 biomass, 100, research lab, Int 8),
+- Research: `agronomy` (2 metal, 4 biomass, 100, research lab, Int 8),
   last in the colony doctrine's `research` list so a director researching
   in order reaches it after everything it researched before.
 - Recipes: `cook_grain`, `cook_tuber`, `cook_gourd` (2 of the crop: a

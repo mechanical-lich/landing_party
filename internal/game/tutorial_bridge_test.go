@@ -385,10 +385,10 @@ func TestTutorialPlacesOneLocker(t *testing.T) {
 func TestTutorialStatusLine(t *testing.T) {
 	w := newTutorialWorld(t, 7)
 	w.b.dir = tutorial.New(w.b.def, "mine_cargo")
-	w.c.Tutorial.Baselines = map[string]int{baseSiteMetal: 4}
+	w.c.Tutorial.Baselines = map[string]int{baseSiteOre: 4}
 	w.b.jobs = map[string]int{"miner": 1}
 	w.b.mineOrders = 2
-	w.b.siteMeta, w.b.siteCrys = 4, 1
+	w.b.siteOre, w.b.siteCrys = 4, 1
 	if got, warn := w.b.statusText(); got != "New metal ore 0/1    Crystal 1/3" || warn {
 		t.Fatalf("status = %q warn %v", got, warn)
 	}
@@ -396,7 +396,7 @@ func TestTutorialStatusLine(t *testing.T) {
 	if got, warn := w.b.statusText(); got != "Waiting: nobody is a Miner" || !warn {
 		t.Fatalf("no miner: status = %q warn %v", got, warn)
 	}
-	w.b.siteMeta, w.b.siteCrys = 9, 5
+	w.b.siteOre, w.b.siteCrys = 9, 5
 	if got, warn := w.b.statusText(); got != "New metal ore 1/1    Crystal 3/3" || warn {
 		t.Fatalf("done: status = %q warn %v", got, warn)
 	}

@@ -582,5 +582,45 @@
             "StationID": "tannery"
         },
         "Solid": {}
+    },
+    "smelter": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "colony_structures",
+            "SpriteX": 128,
+            "SpriteY": 224
+        },
+        "Description": {
+            "Name": "Smelter",
+            "Faction": "",
+            "LongDescription": "DRAFT. A Refiner's machine. It smelts metal ore into metal."
+        },
+        "CraftingStation": {
+            "StationID": "smelter"
+        },
+        "Solid": {}
+    },
+    "reactor": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "colony_structures",
+            "SpriteX": 0,
+            "SpriteY": 288
+        },
+        "Description": {
+            "Name": "Reactor",
+            "Faction": "",
+            "LongDescription": "DRAFT. A Refiner's machine. It enriches radioactive material with metal into fuel cells. It glows while it works."
+        },
+        "CraftingStation": {
+            "StationID": "reactor"
+        },
+        "Solid": {}
     }
 }

@@ -59,9 +59,10 @@ func TestRealDefinition(t *testing.T) {
 	// to_bridge (aboard, first), set_job and meal (the_day is folded into
 	// workbench), for FTL travel all_to_pods and wake_again, and for
 	// farming the vat, and for the damaged opening drive, salvage,
-	// part_up and repair_drive, and for hull breaches patch.
-	if len(def.Steps) != 37 {
-		t.Errorf("%d steps, want 37", len(def.Steps))
+	// part_up and repair_drive, for hull breaches patch, and for materials
+	// stage 3 smelt.
+	if len(def.Steps) != 38 {
+		t.Errorf("%d steps, want 38", len(def.Steps))
 	}
 	if def.Steps[0].ID != "sleepers" || def.Steps[len(def.Steps)-1].ID != "first_build" {
 		t.Errorf("steps run %s .. %s", def.Steps[0].ID, def.Steps[len(def.Steps)-1].ID)

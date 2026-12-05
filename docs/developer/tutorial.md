@@ -95,8 +95,9 @@ clear when it changes; the rest are computed each frame.
 | `ui.marquee_committed` | A Dig or Mine marquee was active, then released (latched) |
 | `ui.inspector_opened` | A site storage inspector was open (latched) |
 | `ui.dig_queued`, `ui.mine_queued`, `ui.forage_queued` | Such a task is in the site's queue |
-| `ui.cargo_mined` | Site metal (stored plus loose on the ground) above baseline and site crystal at least 3 |
-| `ui.cargo_packed` | Hold metal above baseline and at least a locker's cost, hold crystal above baseline |
+| `ui.cargo_mined` | Site metal ore (stored plus loose on the ground) above baseline and site crystal at least 3 |
+| `ui.metal_smelted` | Site metal (stored plus loose) at least a locker's cost above baseline (`smelt`, materials stage 3) |
+| `ui.cargo_packed` | Hold metal (smelted, since materials stage 3) above baseline and at least a locker's cost, hold crystal above baseline |
 | `ui.crew_aboard` | Nobody planetside, someone aboard |
 | `ui.cargo_landed` | Site metal above baseline |
 | `ui.locker_added` | Site `storage_locker` count above baseline |
@@ -107,7 +108,7 @@ clear when it changes; the rest are computed each frame.
 | `ui.awake_3` | Three or more people awake (ship and planet) |
 | `ui.at_starmap` | Context is `dash:starmap` |
 | `ui.job_set:<job>` | Someone on the site holds that job by the player's choice |
-| `ui.supplies_landed` | Site storage holds the hold's 10 metal, 2 cloth and 4 wood (`beam_metal`; the wood since materials stage 1, the cloth, in place of 3 biomass, since stage 2) |
+| `ui.supplies_landed` | Site storage holds the hold's 15 metal, 2 cloth, 4 wood and 8 stone (`beam_metal`; the wood since materials stage 1, the cloth, in place of 3 biomass, since stage 2, metal in place of 10 metal ore and the stone since stage 3) |
 
 Baselines (`TutorialProgress.Baselines`) are captured when a step starts and
 saved, so a reload mid-step does not move the goalposts. The entity scan runs
@@ -344,3 +345,26 @@ repair), suited from the rack. The hold carries the patch's metal on top
 of the 10 the beam step asks for (`tutorialPatchMetal`, from `hull_patch`'s
 cost), so `pack_cargo` and `crew_up` see 2 more aboard until it is patched.
 37 steps; every existing id kept. Topic `suits` in the Field Manual.
+
+## Materials stage 3 (as built)
+
+Costs ask for metal, which a Refiner smelts from metal ore
+(`materials_plan.md`, stage 3). Nothing is added before the first build.
+
+- **The hold** (`tutorialHoldStock`) carries 15 metal (`tutorialHoldMetal`:
+  the locker 2, workbench 4, lab 4 and Basic Metallurgy 5), plus the patch's
+  2 (`tutorialPatchMetal`, the hull patch's metal), and no metal ore.
+- **`beam_metal`** beams 15 metal, 2 cloth, 4 wood and 8 stone
+  (`tutorialSupplyStone`, the smelter's cost); the status line counts all
+  four. The workbench text no longer says mined ore counts.
+- **`smelt`**, a new step after `research` and before `pack_cargo` (38
+  steps): build a smelter (`hud:build_smelter`, `entity:smelter`), make
+  someone the Refiner, queue Smelt Metal; done on `ui.metal_smelted`. The
+  status line counts the metal smelted, or warns that nobody is the Refiner
+  once a smelt is queued.
+- **`mine_cargo`** counts metal ore (`siteOre`, baseline `site.metal_ore`);
+  `pack_cargo` and `land_cargo` count metal (`site.metal`, `hold.metal`).
+  `pack_cargo`'s warning names the Refiner when the site is short of metal.
+- The walkthrough (`TestTutorialWalkthrough`) mines a locker's worth of ore
+  twice over, then builds the smelter, sets the Refiner and queues two
+  smelts; the vmtest `tutorial` script does the same.

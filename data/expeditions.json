@@ -49,7 +49,9 @@
         "fuel": 200,
         "rations": 20,
         "stock": {
-          "metal_ore": 100,
+          "metal": 100,
+
+          "metal_ore": 25,
           "crystal": 100,
           "biomass": 100,
           "stone": 100,
@@ -88,7 +90,9 @@
         "fuel": 160,
         "rations": 16,
         "stock": {
-          "metal_ore": 40,
+          "metal": 40,
+
+          "metal_ore": 10,
           "crystal": 60,
           "biomass": 40,
           "stone": 30,
@@ -134,7 +138,9 @@
         "fuel": 240,
         "rations": 30,
         "stock": {
-          "metal_ore": 60,
+          "metal": 60,
+
+          "metal_ore": 15,
           "crystal": 20,
           "biomass": 20,
           "stone": 20,
@@ -186,7 +192,9 @@
         "fuel": 400,
         "rations": 16,
         "stock": {
-          "metal_ore": 40,
+          "metal": 40,
+
+          "metal_ore": 10,
           "crystal": 40,
           "biomass": 40,
           "stone": 40,
@@ -234,7 +242,9 @@
         "fuel": 200,
         "rations": 24,
         "stock": {
-          "metal_ore": 150,
+          "metal": 150,
+
+          "metal_ore": 40,
           "crystal": 100,
           "biomass": 150,
           "stone": 150,
@@ -263,7 +273,9 @@
           "space_suit": 2
         },
         "cargo_stack": {
-          "metal_ore": 100,
+          "metal": 100,
+
+          "metal_ore": 25,
           "stone": 100,
           "biomass": 60,
           "crystal": 40

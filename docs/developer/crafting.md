@@ -91,7 +91,7 @@ A station is also a buildable structure — add an entry in `data/build.json` wi
        "type": "ammo_press",
        "description": "Reloads spent casings.",
        "build_time": 5,
-       "cost": { "metal_ore": 4 },
+       "cost": { "metal": 4 },
        "is_entity": true
    }
    ```

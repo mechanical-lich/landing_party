@@ -1,10 +1,10 @@
 {
     "refine_fuel": {
         "name": "Refine Fuel Cell",
-        "description": "Process raw biomass and ore into a fuel cell for the ship's drive.",
+        "description": "Process raw biomass and metal into a fuel cell for the ship's drive.",
         "output": "fuel",
         "build_time": 30,
-        "cost": { "biomass": 2, "metal_ore": 1 },
+        "cost": { "biomass": 2, "metal": 1 },
         "station": "fuel_refiner"
     },
     "medkit": {
@@ -28,20 +28,20 @@
 
     "print_wire_placer": {
         "name": "Print Wire Placer",
-        "description": "Assemble a wire placer at the autonz fabricator from ore. The autonz doctrine's unit (docs/developer/factions.md, The autonz).",
+        "description": "Assemble a wire placer at the autonz fabricator from metal. The autonz doctrine's unit (docs/developer/factions.md, The autonz).",
         "output": "wire_placer_crew",
         "build_time": 120,
-        "cost": { "metal_ore": 4 },
+        "cost": { "metal": 4 },
         "station": "autonz_fabricator",
         "deploy_on_craft": true,
         "kin_type": "wire_placer"
     },
     "print_enforcer": {
         "name": "Print Enforcer",
-        "description": "Assemble an enforcer at the autonz fabricator from ore and crystal. The autonz doctrine's unit (docs/developer/factions.md, The autonz).",
+        "description": "Assemble an enforcer at the autonz fabricator from metal and crystal. The autonz doctrine's unit (docs/developer/factions.md, The autonz).",
         "output": "enforcer_crew",
         "build_time": 160,
-        "cost": { "metal_ore": 8, "crystal": 1 },
+        "cost": { "metal": 8, "crystal": 1 },
         "station": "autonz_fabricator",
         "deploy_on_craft": true,
         "kin_type": "enforcer"
@@ -53,7 +53,7 @@
         "kin_type": "grey_heavy",
         "build_time": 900,
         "cost": {
-            "metal_ore": 14,
+            "metal": 14,
             "crystal": 6,
             "grey_alloy": 5
         },
@@ -68,7 +68,7 @@
         "kin_type": "grey_worker",
         "build_time": 450,
         "cost": {
-            "metal_ore": 8,
+            "metal": 8,
             "crystal": 3,
             "grey_alloy": 1
         },
@@ -82,7 +82,7 @@
         "kin_type": "grey_soldier",
         "build_time": 600,
         "cost": {
-            "metal_ore": 10,
+            "metal": 10,
             "crystal": 4,
             "grey_alloy": 3
         },
@@ -96,7 +96,7 @@
         "kin_type": "grey_technician",
         "build_time": 600,
         "cost": {
-            "metal_ore": 6,
+            "metal": 6,
             "crystal": 5,
             "grey_alloy": 2
         },
@@ -117,7 +117,7 @@
         "description": "A simple bladed weapon. Fast and silent.",
         "output": "knife",
         "build_time": 15,
-        "cost": { "metal_ore": 2 },
+        "cost": { "metal": 2 },
         "station": "gun_bench"
     },
     "stun_baton": {
@@ -125,7 +125,7 @@
         "description": "Delivers a powerful electric shock. Non-lethal at low settings.",
         "output": "stun_baton",
         "build_time": 15,
-        "cost": { "metal_ore": 1, "crystal": 1 },
+        "cost": { "metal": 1, "crystal": 1 },
         "station": "gun_bench"
     },
     "laser_pistol": {
@@ -141,7 +141,7 @@
         "description": "A sidearm with an integrated energy shield emitter.",
         "output": "pistol_shield",
         "build_time": 25,
-        "cost": { "metal_ore": 2, "crystal": 2 },
+        "cost": { "metal": 2, "crystal": 2 },
         "station": "gun_bench"
     },
     "flag_rifle_red": {
@@ -149,7 +149,7 @@
         "description": "Ceremonial rifle fitted with red faction markings.",
         "output": "flag_rifle_red",
         "build_time": 20,
-        "cost": { "metal_ore": 2 },
+        "cost": { "metal": 2 },
         "station": "gun_bench"
     },
     "flag_rifle_blue": {
@@ -157,7 +157,7 @@
         "description": "Ceremonial rifle fitted with blue faction markings.",
         "output": "flag_rifle_blue",
         "build_time": 20,
-        "cost": { "metal_ore": 2 },
+        "cost": { "metal": 2 },
         "station": "gun_bench"
     },
     "rifle": {
@@ -165,7 +165,7 @@
         "description": "Standard-issue ballistic rifle. Accurate at medium to long range.",
         "output": "rifle",
         "build_time": 30,
-        "cost": { "metal_ore": 4 },
+        "cost": { "metal": 4 },
         "station": "gun_bench"
     },
     "shotgun": {
@@ -173,7 +173,7 @@
         "description": "Scattershot firearm. High damage at close range, poor accuracy at distance.",
         "output": "shotgun",
         "build_time": 30,
-        "cost": { "metal_ore": 3 },
+        "cost": { "metal": 3 },
         "station": "gun_bench"
     },
     "plasma_cutter": {
@@ -197,7 +197,7 @@
         "description": "Fully automatic ballistic rifle. High rate of fire, moderate accuracy.",
         "output": "autorifle",
         "build_time": 50,
-        "cost": { "metal_ore": 6 },
+        "cost": { "metal": 6 },
         "station": "gun_bench"
     },
     "flamethrower": {
@@ -205,7 +205,7 @@
         "description": "Projects a stream of burning fuel. Effective against groups.",
         "output": "flamethrower",
         "build_time": 50,
-        "cost": { "metal_ore": 3, "crystal": 3 },
+        "cost": { "metal": 3, "crystal": 3 },
         "station": "gun_bench"
     },
     "laser_sword": {
@@ -221,7 +221,7 @@
         "description": "Fires explosive rockets. Massive area damage, slow to reload.",
         "output": "rocket_launcher",
         "build_time": 80,
-        "cost": { "metal_ore": 8, "crystal": 2 },
+        "cost": { "metal": 8, "crystal": 2 },
         "station": "gun_bench"
     },
 
@@ -230,7 +230,7 @@
         "description": "Sealed helmet with oxygen recycler for hostile atmospheres.",
         "output": "enviro_helmet",
         "build_time": 10,
-        "cost": { "metal_ore": 1, "crystal": 1 },
+        "cost": { "metal": 1, "crystal": 1 },
         "station": "basic_armor_bench"
     },
     "enviro_suit": {
@@ -238,7 +238,7 @@
         "description": "Full-body suit providing environmental protection against hazardous conditions.",
         "output": "enviro_suit",
         "build_time": 15,
-        "cost": { "metal_ore": 2, "crystal": 2 },
+        "cost": { "metal": 2, "crystal": 2 },
         "station": "basic_armor_bench"
     },
     "enviro_legs": {
@@ -246,7 +246,7 @@
         "description": "Sealed trousers that close the gap between suit and boots.",
         "output": "enviro_legs",
         "build_time": 10,
-        "cost": { "metal_ore": 1, "crystal": 1 },
+        "cost": { "metal": 1, "crystal": 1 },
         "station": "basic_armor_bench"
     },
     "enviro_boots": {
@@ -254,7 +254,7 @@
         "description": "Sealed boots rated for corrosive and toxic terrain.",
         "output": "enviro_boots",
         "build_time": 10,
-        "cost": { "metal_ore": 1, "crystal": 1 },
+        "cost": { "metal": 1, "crystal": 1 },
         "station": "basic_armor_bench"
     },
 
@@ -263,7 +263,7 @@
         "description": "Lightweight helmet with built-in sensors. Low armor, high mobility.",
         "output": "scout_head",
         "build_time": 10,
-        "cost": { "metal_ore": 2 },
+        "cost": { "metal": 2 },
         "station": "basic_armor_bench"
     },
     "scout_torso": {
@@ -271,7 +271,7 @@
         "description": "Lightweight vest for reconnaissance. Minimal protection, maximum agility.",
         "output": "scout_torso",
         "build_time": 15,
-        "cost": { "metal_ore": 2 },
+        "cost": { "metal": 2 },
         "station": "basic_armor_bench"
     },
     "scout_legs": {
@@ -279,7 +279,7 @@
         "description": "Lightweight leg armor for fast movement.",
         "output": "scout_legs",
         "build_time": 10,
-        "cost": { "metal_ore": 2 },
+        "cost": { "metal": 2 },
         "station": "basic_armor_bench"
     },
     "scout_feet": {
@@ -287,7 +287,7 @@
         "description": "Soft-soled boots that reduce noise while moving.",
         "output": "scout_feet",
         "build_time": 10,
-        "cost": { "metal_ore": 2 },
+        "cost": { "metal": 2 },
         "station": "basic_armor_bench"
     },
 
@@ -296,7 +296,7 @@
         "description": "Standard-issue combat helmet. Solid protection for front-line soldiers.",
         "output": "marine_head",
         "build_time": 20,
-        "cost": { "metal_ore": 3 },
+        "cost": { "metal": 3 },
         "station": "basic_armor_bench",
         "requires_tech": "combat_armor"
     },
@@ -305,7 +305,7 @@
         "description": "Ballistic vest standard for infantry. Balances protection and mobility.",
         "output": "marine_torso",
         "build_time": 25,
-        "cost": { "metal_ore": 5 },
+        "cost": { "metal": 5 },
         "station": "basic_armor_bench",
         "requires_tech": "combat_armor"
     },
@@ -314,7 +314,7 @@
         "description": "Reinforced combat trousers. Standard marine issue.",
         "output": "marine_legs",
         "build_time": 20,
-        "cost": { "metal_ore": 3 },
+        "cost": { "metal": 3 },
         "station": "basic_armor_bench",
         "requires_tech": "combat_armor"
     },
@@ -323,7 +323,7 @@
         "description": "Heavy-duty boots built for long patrols.",
         "output": "marine_feet",
         "build_time": 20,
-        "cost": { "metal_ore": 2 },
+        "cost": { "metal": 2 },
         "station": "basic_armor_bench",
         "requires_tech": "combat_armor"
     },
@@ -333,7 +333,7 @@
         "description": "Advanced helmet with HUD integration and improved optics.",
         "output": "tactical_head",
         "build_time": 20,
-        "cost": { "metal_ore": 1, "crystal": 2 },
+        "cost": { "metal": 1, "crystal": 2 },
         "station": "basic_armor_bench",
         "requires_tech": "tactical_systems"
     },
@@ -342,7 +342,7 @@
         "description": "Modular vest with attachment points for gear and better armor coverage.",
         "output": "tactical_torso",
         "build_time": 25,
-        "cost": { "metal_ore": 2, "crystal": 3 },
+        "cost": { "metal": 2, "crystal": 3 },
         "station": "basic_armor_bench",
         "requires_tech": "tactical_systems"
     },
@@ -351,7 +351,7 @@
         "description": "Multi-pocket combat trousers with knee reinforcement.",
         "output": "tactical_legs",
         "build_time": 20,
-        "cost": { "metal_ore": 1, "crystal": 2 },
+        "cost": { "metal": 1, "crystal": 2 },
         "station": "basic_armor_bench",
         "requires_tech": "tactical_systems"
     },
@@ -360,7 +360,7 @@
         "description": "Ankle-support boots designed for varied terrain.",
         "output": "tactical_feet",
         "build_time": 20,
-        "cost": { "metal_ore": 1, "crystal": 2 },
+        "cost": { "metal": 1, "crystal": 2 },
         "station": "basic_armor_bench",
         "requires_tech": "tactical_systems"
     },
@@ -370,7 +370,7 @@
         "description": "Thick plated helmet offering strong head protection at the cost of visibility.",
         "output": "heavy_head",
         "build_time": 30,
-        "cost": { "metal_ore": 5 },
+        "cost": { "metal": 5 },
         "station": "basic_armor_bench",
         "requires_tech": "reinforced_plating"
     },
@@ -379,7 +379,7 @@
         "description": "Bulky chest armor. High defense, reduces movement speed.",
         "output": "heavy_torso",
         "build_time": 40,
-        "cost": { "metal_ore": 8 },
+        "cost": { "metal": 8 },
         "station": "basic_armor_bench",
         "requires_tech": "reinforced_plating"
     },
@@ -388,7 +388,7 @@
         "description": "Reinforced leg plates for front-line combat.",
         "output": "heavy_legs",
         "build_time": 30,
-        "cost": { "metal_ore": 5 },
+        "cost": { "metal": 5 },
         "station": "basic_armor_bench",
         "requires_tech": "reinforced_plating"
     },
@@ -397,7 +397,7 @@
         "description": "Steel-toed boots that protect against crushing and shrapnel.",
         "output": "heavy_feet",
         "build_time": 25,
-        "cost": { "metal_ore": 3 },
+        "cost": { "metal": 3 },
         "station": "basic_armor_bench",
         "requires_tech": "reinforced_plating"
     },
@@ -444,7 +444,7 @@
         "description": "Ceramic-lined helmet that insulates against extreme heat.",
         "output": "heat_resistant_head",
         "build_time": 30,
-        "cost": { "metal_ore": 2, "crystal": 2 },
+        "cost": { "metal": 2, "crystal": 2 },
         "station": "advanced_armor_bench",
         "requires_tech": "thermal_insulation"
     },
@@ -453,7 +453,7 @@
         "description": "Ablative plating that dissipates thermal energy from fire and plasma.",
         "output": "heat_resistant_torso",
         "build_time": 40,
-        "cost": { "metal_ore": 3, "crystal": 3 },
+        "cost": { "metal": 3, "crystal": 3 },
         "station": "advanced_armor_bench",
         "requires_tech": "thermal_insulation"
     },
@@ -462,7 +462,7 @@
         "description": "Insulated leg armor rated for volcanic environments.",
         "output": "heat_resistant_legs",
         "build_time": 30,
-        "cost": { "metal_ore": 2, "crystal": 2 },
+        "cost": { "metal": 2, "crystal": 2 },
         "station": "advanced_armor_bench",
         "requires_tech": "thermal_insulation"
     },
@@ -471,7 +471,7 @@
         "description": "Thermally insulated boots for high-temperature zones.",
         "output": "heat_resistant_feet",
         "build_time": 25,
-        "cost": { "metal_ore": 2, "crystal": 1 },
+        "cost": { "metal": 2, "crystal": 1 },
         "station": "advanced_armor_bench",
         "requires_tech": "thermal_insulation"
     },
@@ -481,7 +481,7 @@
         "description": "Maximally armored helmet. Extremely heavy but nearly impenetrable.",
         "output": "super_heavy_head",
         "build_time": 50,
-        "cost": { "metal_ore": 8 },
+        "cost": { "metal": 8 },
         "station": "advanced_armor_bench",
         "requires_tech": "powered_exoskeleton"
     },
@@ -490,7 +490,7 @@
         "description": "Elite chest armor with powered exoskeleton assistance.",
         "output": "super_heavy_torso",
         "build_time": 60,
-        "cost": { "metal_ore": 12 },
+        "cost": { "metal": 12 },
         "station": "advanced_armor_bench",
         "requires_tech": "powered_exoskeleton"
     },
@@ -499,7 +499,7 @@
         "description": "Full leg encasement for maximum protection in the most dangerous zones.",
         "output": "super_heavy_legs",
         "build_time": 50,
-        "cost": { "metal_ore": 8 },
+        "cost": { "metal": 8 },
         "station": "advanced_armor_bench",
         "requires_tech": "powered_exoskeleton"
     },
@@ -508,7 +508,7 @@
         "description": "Powered boots with embedded armor plating.",
         "output": "super_heavy_feet",
         "build_time": 40,
-        "cost": { "metal_ore": 6 },
+        "cost": { "metal": 6 },
         "station": "advanced_armor_bench",
         "requires_tech": "powered_exoskeleton"
     },
@@ -518,7 +518,7 @@
         "description": "Lead-lined helmet that shields against radiation exposure.",
         "output": "radiation_head",
         "build_time": 35,
-        "cost": { "metal_ore": 2, "crystal": 3 },
+        "cost": { "metal": 2, "crystal": 3 },
         "station": "advanced_armor_bench",
         "requires_tech": "radiation_shielding"
     },
@@ -527,7 +527,7 @@
         "description": "Shielded torso armor for navigating irradiated zones.",
         "output": "radiation_torso",
         "build_time": 45,
-        "cost": { "metal_ore": 3, "crystal": 5 },
+        "cost": { "metal": 3, "crystal": 5 },
         "station": "advanced_armor_bench",
         "requires_tech": "radiation_shielding"
     },
@@ -536,7 +536,7 @@
         "description": "Radiation-dampening leg armor for extended exposure zones.",
         "output": "radiation_legs",
         "build_time": 35,
-        "cost": { "metal_ore": 2, "crystal": 3 },
+        "cost": { "metal": 2, "crystal": 3 },
         "station": "advanced_armor_bench",
         "requires_tech": "radiation_shielding"
     },
@@ -545,7 +545,7 @@
         "description": "Sealed boots that prevent radioactive material contact.",
         "output": "radiation_feet",
         "build_time": 35,
-        "cost": { "metal_ore": 2, "crystal": 3 },
+        "cost": { "metal": 2, "crystal": 3 },
         "station": "advanced_armor_bench",
         "requires_tech": "radiation_shielding"
     },
@@ -555,7 +555,7 @@
         "description": "Maximum-grade radiation protection with filtered air supply.",
         "output": "super_radiation_head",
         "build_time": 50,
-        "cost": { "metal_ore": 3, "crystal": 6 },
+        "cost": { "metal": 3, "crystal": 6 },
         "station": "advanced_armor_bench",
         "requires_tech": "advanced_radiation_shielding"
     },
@@ -564,7 +564,7 @@
         "description": "Full-spectrum radiation shielding for extreme reactor environments.",
         "output": "super_radiation_torso",
         "build_time": 60,
-        "cost": { "metal_ore": 4, "crystal": 8 },
+        "cost": { "metal": 4, "crystal": 8 },
         "station": "advanced_armor_bench",
         "requires_tech": "advanced_radiation_shielding"
     },
@@ -573,7 +573,7 @@
         "description": "Heavy-duty leg shielding rated for the most hazardous radiation levels.",
         "output": "super_radiation_legs",
         "build_time": 50,
-        "cost": { "metal_ore": 3, "crystal": 6 },
+        "cost": { "metal": 3, "crystal": 6 },
         "station": "advanced_armor_bench",
         "requires_tech": "advanced_radiation_shielding"
     },
@@ -582,7 +582,7 @@
         "description": "Impermeable boots with radiation sensor readout.",
         "output": "super_radiation_feet",
         "build_time": 45,
-        "cost": { "metal_ore": 2, "crystal": 5 },
+        "cost": { "metal": 2, "crystal": 5 },
         "station": "advanced_armor_bench",
         "requires_tech": "advanced_radiation_shielding"
     },
@@ -591,7 +591,7 @@
         "description": "Assemble a Hauler Robot. Moves items between containers and storage. No needs.",
         "output": "hauler_robot",
         "build_time": 120,
-        "cost": { "metal_ore": 10, "crystal": 3 },
+        "cost": { "metal": 10, "crystal": 3 },
         "station": "robot_workbench"
     },
     "excavator_robot": {
@@ -599,7 +599,7 @@
         "description": "Assemble an Excavator Robot. Handles dig and mine tasks. No needs.",
         "output": "excavator_robot",
         "build_time": 140,
-        "cost": { "metal_ore": 12, "crystal": 4 },
+        "cost": { "metal": 12, "crystal": 4 },
         "station": "robot_workbench",
         "requires_tech": "excavator_robotics"
     },
@@ -608,7 +608,7 @@
         "description": "Assemble a Security Robot. Engages hostiles in combat. No needs.",
         "output": "security_robot",
         "build_time": 160,
-        "cost": { "metal_ore": 12, "crystal": 6 },
+        "cost": { "metal": 12, "crystal": 6 },
         "station": "robot_workbench",
         "requires_tech": "security_robotics"
     },
@@ -617,7 +617,7 @@
         "description": "Assemble a Construction Robot. Builds structures (does not craft). No needs.",
         "output": "construction_robot",
         "build_time": 140,
-        "cost": { "metal_ore": 12, "crystal": 4 },
+        "cost": { "metal": 12, "crystal": 4 },
         "station": "robot_workbench",
         "requires_tech": "construction_robotics"
     },
@@ -626,7 +626,7 @@
         "description": "DRAFT. A Crafter works metal and crystal into the transit shield: it regains condition.",
         "output": "",
         "build_time": 40,
-        "cost": { "metal_ore": 4, "crystal": 2 },
+        "cost": { "metal": 4, "crystal": 2 },
         "station": "transit_shield",
         "feed_station": true
     },
@@ -712,7 +712,7 @@
         "output": "relay_drone_crew",
         "kin_type": "relay_drone",
         "build_time": 120,
-        "cost": { "metal_ore": 4, "crystal": 2 },
+        "cost": { "metal": 4, "crystal": 2 },
         "station": "autonz_fabricator",
         "deploy_on_craft": true,
         "requires_tech": "autonz_relay_pattern"
@@ -723,7 +723,7 @@
         "output": "seeker_crew",
         "kin_type": "seeker",
         "build_time": 120,
-        "cost": { "metal_ore": 5, "crystal": 1 },
+        "cost": { "metal": 5, "crystal": 1 },
         "station": "autonz_fabricator",
         "deploy_on_craft": true,
         "requires_tech": "autonz_seeker_pattern"
@@ -734,7 +734,7 @@
         "output": "harvester_crew",
         "kin_type": "harvester",
         "build_time": 160,
-        "cost": { "metal_ore": 4, "ferrite": 2 },
+        "cost": { "metal": 4, "ferrite": 2 },
         "station": "autonz_foundry",
         "deploy_on_craft": true,
         "requires_tech": "autonz_foundry_pattern"
@@ -745,7 +745,7 @@
         "output": "sentinel_crew",
         "kin_type": "sentinel",
         "build_time": 200,
-        "cost": { "metal_ore": 6, "crystal": 1, "ferrite": 3 },
+        "cost": { "metal": 6, "crystal": 1, "ferrite": 3 },
         "station": "autonz_foundry",
         "deploy_on_craft": true,
         "requires_tech": "autonz_sentinel_pattern"
@@ -756,7 +756,7 @@
         "output": "warden_crew",
         "kin_type": "warden",
         "build_time": 240,
-        "cost": { "metal_ore": 10, "crystal": 2, "ferrite": 4 },
+        "cost": { "metal": 10, "crystal": 2, "ferrite": 4 },
         "station": "autonz_foundry",
         "deploy_on_craft": true,
         "requires_tech": "autonz_warden_pattern"
@@ -767,7 +767,7 @@
         "output": "ferrite",
         "count": 2,
         "build_time": 90,
-        "cost": { "metal_ore": 4, "crystal": 1 },
+        "cost": { "metal": 4, "crystal": 1 },
         "station": "autonz_foundry",
         "requires_tech": "autonz_foundry_pattern"
     },
@@ -779,7 +779,7 @@
         "kin_type": "grey_skimmer",
         "build_time": 600,
         "cost": {
-            "metal_ore": 6,
+            "metal": 6,
             "crystal": 4,
             "grey_alloy": 2,
             "specimen": 1
@@ -795,7 +795,7 @@
         "kin_type": "grey_lancer",
         "build_time": 1200,
         "cost": {
-            "metal_ore": 12,
+            "metal": 12,
             "crystal": 8,
             "grey_alloy": 6,
             "specimen": 2
@@ -810,7 +810,7 @@
         "output": "grey_alloy",
         "build_time": 180,
         "cost": {
-            "metal_ore": 3,
+            "metal": 3,
             "crystal": 2
         },
         "station": "grey_armory"
@@ -832,7 +832,7 @@
         "output": "grey_beam_rifle",
         "build_time": 120,
         "cost": {
-            "metal_ore": 2,
+            "metal": 2,
             "crystal": 3,
             "grey_alloy": 2
         },
@@ -845,7 +845,7 @@
         "output": "grey_disruptor",
         "build_time": 240,
         "cost": {
-            "metal_ore": 4,
+            "metal": 4,
             "crystal": 8,
             "grey_alloy": 4
         },
@@ -858,7 +858,7 @@
         "output": "grey_field_harness",
         "build_time": 160,
         "cost": {
-            "metal_ore": 4,
+            "metal": 4,
             "crystal": 2,
             "grey_alloy": 3
         },
@@ -871,7 +871,7 @@
         "output": "grey_field_cowl",
         "build_time": 100,
         "cost": {
-            "metal_ore": 2,
+            "metal": 2,
             "crystal": 1,
             "grey_alloy": 2
         },
@@ -1034,5 +1034,23 @@
         "build_time": 40,
         "cost": { "hide": 1 },
         "station": "tannery"
+    },
+    "smelt_metal": {
+        "name": "Smelt Metal",
+        "description": "DRAFT. Metal ore smelted into metal, which structures, weapons and armour are built of.",
+        "output": "metal",
+        "build_time": 30,
+        "cost": { "metal_ore": 2 },
+        "station": "smelter",
+        "count": 2
+    },
+    "enrich_fuel": {
+        "name": "Enrich Fuel",
+        "description": "DRAFT. Radioactive material enriched with metal into fuel cells for the ship's drive: three cells a batch, where the fuel refiner makes one of biomass.",
+        "output": "fuel",
+        "build_time": 40,
+        "cost": { "radioactive_material": 2, "metal": 1 },
+        "station": "reactor",
+        "count": 3
     }
 }

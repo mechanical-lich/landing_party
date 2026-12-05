@@ -206,7 +206,7 @@ func TestGreyMaterialiseAgreesWithDirector(t *testing.T) {
 			ms.level.RemoveEntity(e) // the ground ones; the carried ones stay
 		}
 	}
-	fillFactionStock(ms.level, name, map[string]int{"metal_ore": 60, "crystal": 30, "grey_alloy": 10, "plastic": 40}, cx, cy, cz)
+	fillFactionStock(ms.level, name, map[string]int{"metal": 60, "crystal": 30, "grey_alloy": 10, "plastic": 40}, cx, cy, cz)
 	f.LandedDay = ms.campaign.FactionDay
 	// Twice the days: the live camp also gathers biomass and presses plastic
 	// for the array (since 2026-11-12); ShipBuilt has its one armory and one
@@ -231,7 +231,7 @@ func TestGreyMothershipBeamsDown(t *testing.T) {
 	wm, ms, loc, f := greyLanded(t, 9, 3, 0, nil, 0, nil, nil)
 	name := factionSettlementName(&f.Presence, loc.ID)
 	beam := d.Ships.Mothership.Beam
-	if beam == nil || beam.Floor["metal_ore"] <= 0 {
+	if beam == nil || beam.Floor["metal"] <= 0 {
 		t.Fatal("no beam floor in the doctrine")
 	}
 	if got := wm.beamDownToCamp(f, d); got != nil {
@@ -241,7 +241,7 @@ func TestGreyMothershipBeamsDown(t *testing.T) {
 	c.FleetSeq++
 	c.Fleets = append(c.Fleets, campaign.Fleet{ID: "flms", Kind: campaign.FleetShip, Mothership: true, FromID: "far", ToID: "far",
 		Presence: campaign.FactionPresence{ID: "fpms", Faction: "greyish", Doctrine: "greyish", Population: 10,
-			BeamStock: map[string]int{"metal_ore": 20, "crystal": 2}, Stockpile: map[string]int{"crystal": 50}}})
+			BeamStock: map[string]int{"metal": 20, "crystal": 2}, Stockpile: map[string]int{"crystal": 50}}})
 	f = c.FleetByPresence("fpg")
 	_, scs := levelContainers(ms.level)
 	for _, sc := range scs {
@@ -250,14 +250,14 @@ func TestGreyMothershipBeamsDown(t *testing.T) {
 		}
 	}
 	got := wm.beamDownToCamp(f, d)
-	if got["metal_ore"] != beam.Floor["metal_ore"] || got["crystal"] != beam.Floor["crystal"] {
+	if got["metal"] != beam.Floor["metal"] || got["crystal"] != beam.Floor["crystal"] {
 		t.Errorf("beamed %v, want the floor %v", got, beam.Floor)
 	}
-	if st := storeOf(ms, name); st["metal_ore"] != beam.Floor["metal_ore"] || st["crystal"] != beam.Floor["crystal"] {
+	if st := storeOf(ms, name); st["metal"] != beam.Floor["metal"] || st["crystal"] != beam.Floor["crystal"] {
 		t.Errorf("the camp holds %v after the beam", st)
 	}
 	m := c.Mothership("greyish")
-	if m.Presence.BeamStock["metal_ore"] != 20-beam.Floor["metal_ore"] || m.Presence.BeamStock["crystal"] != 0 ||
+	if m.Presence.BeamStock["metal"] != 20-beam.Floor["metal"] || m.Presence.BeamStock["crystal"] != 0 ||
 		m.Presence.Stockpile["crystal"] != 50-(beam.Floor["crystal"]-2) {
 		t.Errorf("the beam stock %v and hoard %v: the stock first, then the hoard", m.Presence.BeamStock, m.Presence.Stockpile)
 	}

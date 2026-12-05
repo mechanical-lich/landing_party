@@ -33,16 +33,17 @@ every human run does (see [the damaged opening](star_map.md#the-damaged-opening)
    that grows (see [Farming](farming.md)).
 3. **Land.** Beam all three down, learn the camera, depth levels, pausing,
    a colonist's panel (their Life section: who they are, job, day, mood),
-   hauling the rations lying on the ground, beaming the metal down from the
-   ship's supply pad, building a locker, digging, **giving someone a job**
+   hauling the rations lying on the ground, beaming the metal (and wood,
+   cloth and stone) down from the ship's supply pad, building a locker, digging, **giving someone a job**
    (nobody digs until someone is a Miner: work waits for its worker),
    mining, **freeing the drive part** from the old wreck north of the
    landing (a click orders it cleared; your Miner works it), storage, a
    bed, **a dining table**, **the day** (until then the clock holds at
    mid-morning; from here your people work their shift, take free time and
    sleep), crafting and research (each opens a job; if nobody takes it up,
-   set someone to it).
-4. **Pack up and repair.** Beam your mined ore and crystal up to the ship,
+   set someone to it), and **smelting**: a smelter of the stone you beamed
+   down, someone made the Refiner, and the ore you mined smelted into metal.
+4. **Pack up and repair.** Beam your smelted metal and mined crystal up to the ship,
    then the drive part, then the crew. Aboard, a Labourer fits the part (if
    all three hold other jobs, make one a Labourer): the lights come up, the
    sealed rooms open and FTL is back. Send everyone back to the pods with
@@ -56,9 +57,10 @@ every human run does (see [the damaged opening](star_map.md#the-damaged-opening)
    rations for the landing party. The tutorial ends, the lock lifts everywhere, and the random campaign
    carries on as it is.
 
-A tutorial expedition starts with only **10 metal** in the hold (everything else
-is normal). That is what you beam down on the Training Ground, so the locker on
-the second planet can only be built from ore you mined and packed yourself.
+A tutorial expedition starts with only **15 metal** in the hold, and no metal ore
+(everything else is normal), plus the 2 its hull breach takes to patch. That is
+what you beam down on the Training Ground, so the locker on the second planet
+can only be built from ore you mined, smelted and packed yourself.
 
 ## The prompt panel
 

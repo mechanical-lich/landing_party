@@ -76,7 +76,7 @@ func (s *MainState) resourceValues() map[string]int {
 	ui := s.doctrineSettlement().UI()
 	slots := ui.Resources
 	if len(slots) == 0 {
-		for _, id := range []string{"metal_ore", "crystal", "wood", "fibre", "biomass", "cloth", "fruit", "food", "fuel"} {
+		for _, id := range []string{"metal_ore", "crystal", "wood", "fibre", "biomass", "metal", "cloth", "fruit", "food", "fuel"} {
 			slots = append(slots, campaign.InterfaceResource{ID: id, Source: colonyResourceSource(id)})
 		}
 	}

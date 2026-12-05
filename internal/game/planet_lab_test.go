@@ -197,7 +197,7 @@ func TestDummyColonistRunsWorkerAI(t *testing.T) {
 	}
 	// The wall's real cost in its bag (every game test runs on the real
 	// content tables), so the build is one it can take up.
-	ore, err := factory.Create("metal_ore", x, y, z)
+	ore, err := factory.Create("metal", x, y, z)
 	if err != nil {
 		t.Fatal(err)
 	}

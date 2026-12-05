@@ -33,9 +33,11 @@ function on_setup()
     tag_region("tut_outcrop", sx + 7, sy, sz)
 
     # Rations on the ground south-west of the plaza. Idle colonists do not haul
-    # loose items, so this is the hauling lesson as well as the food.
+    # loose items, so this is the hauling lesson as well as the food. Four rows
+    # of four since materials stage 3 (three before): the smelt step keeps the
+    # crew on the Training Ground longer, and the twelve were gone by then.
     for rx = sx - 6 to sx - 3
-        for ry = sy + 3 to sy + 5
+        for ry = sy + 3 to sy + 6
             spawn_entity("ration_pack", rx, ry, sz)
         next ry
     next rx

@@ -134,7 +134,7 @@
         "Description": {
             "Name": "Ferrite",
             "Faction": "",
-            "LongDescription": "DRAFT. A dense grey block of refined autonz feedstock. Salvage; nothing the colony makes uses it yet."
+            "LongDescription": "DRAFT. A dense grey block of refined autonz feedstock. Salvage; a colony's stores take it in as metal."
         },
         "Item": {},
         "Material": {
@@ -506,6 +506,27 @@
         "Item": {},
         "Material": {
             "Tags": ["crop", "organic", "raw_material"],
+            "MaxStack": 500
+        }
+    },
+    "metal": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "items",
+            "SpriteX": 64,
+            "SpriteY": 112,
+            "SpriteSize": 16
+        },
+        "Description": {
+            "Name": "Metal",
+            "Faction": "",
+            "LongDescription": "DRAFT. Smelted from metal ore at a smelter. Structures, weapons, armour and machines are built of it. Salvaged ferrite is taken in as metal."
+        },
+        "Item": {},
+        "Material": {
+            "Tags": ["metal", "made_material"],
             "MaxStack": 500
         }
     }

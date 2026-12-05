@@ -13,10 +13,13 @@ Star Map and turn hostile.
 ## How a human expedition moves
 
 A human expedition lives on its ship. It starts landed on a world with **4
-colonists** and a kit of 30 metal ore, 15 crystal, 12 wood, 6 cloth and 12 ration packs.
+colonists** and a kit of 30 metal, 15 crystal, 12 wood, 6 cloth, 10 stone and 12 ration packs.
 
 - While landed, it builds a camp, grows its crew toward what the world can
-  hold, mines and researches.
+  hold, mines and researches. Once its lab stands it builds a smelter from
+  its stone and smelts the ore it mines into metal (DRAFT, materials stage
+  3); on a world with no ore in reach its metal runs out and it builds
+  nothing more that costs metal.
 - It explores. When its stay is over (about 40 days), or sooner when a
   world in reach looks better than where it is, it lifts off for the best
   free world its fuel reaches (80 a tank, refined at 4 a day while landed),

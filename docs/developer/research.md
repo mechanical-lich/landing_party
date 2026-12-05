@@ -13,7 +13,7 @@ Technologies are defined in `data/research.json`. The research system (`internal
     "name": "Basic Metallurgy",
     "description": "Foundational metal processing techniques.",
     "duration": 100,
-    "cost": { "metal_ore": 5 },
+    "cost": { "metal": 5 },
     "required_building": "research_lab",
     "required_int": 8
 }

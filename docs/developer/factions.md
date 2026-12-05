@@ -758,6 +758,8 @@ physical storage holds. Phase C1 runs it on the player's settlement only
     { "id": "workbench", "build": "basic_workbench", "min": 1 },
     { "id": "lab", "build": "research_lab", "min": 1 },
     { "id": "research", "research": true },
+    { "id": "smelter", "build": "smelter", "min": 1, "after": "research_lab" },
+    { "id": "smelt", "craft": "smelt_metal", "min": 12 },
     { "id": "dig", "dig": true },
     { "id": "defences", "build": "gun_bench", "min": 1 },
     { "id": "arms", "craft": "stun_baton", "per_colonist": 0.5 }
@@ -774,7 +776,7 @@ physical storage holds. Phase C1 runs it on the player's settlement only
 | `max_mines`, `max_hauls` | open mining orders per resource, open haul orders |
 | `stuck_ticks` | an order of its own with no progress (work done or materials delivered) for this long is cancelled and its site avoided |
 | `dig_depth`, `dig_reach` | how many levels below the centre, and how far across, it digs for ore (phase C2; 0 depth: never) |
-| `priorities` | the needs ladder, walked in order every plan; each rung is one of `build` (wanted `min + per_colonist × colonists` within `radius`, built or ordered), `research` (the next tech of the doctrine's tree that is unlocked, not known and within the cleverest colonist's Int; one at a time, at a research building within `radius`), `craft` (a recipe at its station within `radius`, until `min + per_colonist × colonists` of its output are stored or carried), `mine` (resource → stock wanted beyond what open orders need; the nearest deposit face or choppable that drops it (or drops what the settlement's `converts` turns into it), on the surface, else below down the settlement's stairs; a wild plant gets the forage order, anything else the mine order: materials stage 1, docs/developer/materials.md), `haul` (`food`, anything edible, or a blueprint: loose items brought into storage, nearest first), `dig` (see "The director digs"), `convert` (a floor tile: ConvertActions until `min + per_colonist × colonists` tiles within `radius` are it; see "ConvertAction"), and since phase D `hunt`, `raid` (see "Raids and hunts") and `grow` (see "The greyish") |
+| `priorities` | the needs ladder, walked in order every plan; each rung is one of `build` (wanted `min + per_colonist × colonists` within `radius`, built or ordered), `research` (the next tech of the doctrine's tree that is unlocked, not known and within the cleverest colonist's Int; one at a time, at a research building within `radius`), `craft` (a recipe at its station within `radius`, until `min + per_colonist × colonists` of its output are stored or carried), `mine` (resource → stock wanted beyond what open orders need; the nearest deposit face or choppable that drops it (or drops what the settlement's `converts` turns into it), on the surface, else below down the settlement's stairs; a wild plant gets the forage order, anything else the mine order: materials stage 1, docs/developer/materials.md), `haul` (`food`, anything edible, or a blueprint: loose items brought into storage, nearest first; a deposit counts for what the settlement's `converts` makes of its ore, so the autonz' and the greys' `metal` want mines ore: materials stage 3), `dig` (see "The director digs"), `convert` (a floor tile: ConvertActions until `min + per_colonist × colonists` tiles within `radius` are it; see "ConvertAction"), and since phase D `hunt`, `raid` (see "Raids and hunts") and `grow` (see "The greyish"); any rung may name `after`, a blueprint it waits for to stand (materials stage 3: the colony's smelter after its lab) |
 | `max_hunts`, `hunt_ticks`, `hunt_reach` | the hunt rung's open orders, how long one may run, how far it hunts (phase D) |
 
 **Rules.** A build, research or craft is ordered only when the stock and
@@ -1145,8 +1147,8 @@ units' deaths are counted, not named: a world losing five or more in a day
 records one `brood_losses` event (draft).
 
 **The autonz run** (step 5) is the same machinery over the signal: the
-autonz' `race` block (a node start: four wire placers, two enforcers, 30
-metal ore, 6 crystal), its interface (metal, crystal, ferrite
+autonz' `race` block (a node start: four wire placers, two enforcers, 12
+metal, 6 crystal; metal ore until materials stage 3), its interface (metal, crystal, ferrite
 and the conversion share; Lay Wire and **Deploy Relay**, the `deploy` order:
 the nearest idle unit whose type deploys walks to the clicked wired tile and
 folds into its structure, `MainState.deployAt`; Assimilation; a unit modal
@@ -1504,6 +1506,12 @@ as before. A table-flown ship from a save before v2 (no fuel, no
 
 ## The greyish
 
+**Metal (materials stage 3).** The greys' costs, stock, ship tiers, yields,
+beam stock and floor and print costs are kept in `metal`; their `converts`
+takes the metal ore they mine (and carry) in as metal, unit for unit, a
+stopgap like stage 2's fibre and resin until their own chains (stage 5).
+See `docs/developer/materials.md`, "Stage 3".
+
 Phase D, rebuilt in Phase E4 as the high-tech, expensive settlement faction
 (docs/brainstorm/greyish_plan.md and its "As built"). Doctrine `greyish`
 ("Greyish"; players meet them as Greys, morph `grey`): `seedable` from the
@@ -1695,6 +1703,12 @@ presences.
 
 ## The autonz
 
+**Metal (materials stage 3).** The autonz' costs, stock, start stock, kit,
+print costs, print `materials` body and director wants are kept in `metal`;
+their `converts` takes ore in as metal, in the lockers and in a unit's bag,
+unit for unit (decisions 4 and 8). Ferrite stays ferrite. See
+`docs/developer/materials.md`, "Stage 3".
+
 Phase E (`internal/campaign/faction_signal.go`, `internal/game/faction_autonz.go`);
 Phase E3 made it a full settlement faction (`internal/game/faction_autonz_settle.go`,
 [autonz_plan.md](../brainstorm/autonz_plan.md)).
@@ -1800,7 +1814,8 @@ night.
 **Print materials** ([autonz_materials_plan.md](../brainstorm/autonz_materials_plan.md)).
 The autonz' upgrade path: economic, not researched. The doctrine's
 `materials` block: `body` (the part of a `print_cost` that is the body,
-`metal_ore`), `substitute` (`biomass`), `ratio` (substitute per body unit,
+`metal` since materials stage 3, which turned the autonz' ore into metal in
+their stores and bags; `metal_ore` before), `substitute` (`biomass`), `ratio` (substitute per body unit,
 1), `start` (the kind a presence with no remembered mix prints: `flesh`)
 and `kinds`, in order of rising substitute share. Each kind has a
 `sprite_dy` (its row: metal 0, mixed 48, flesh 96), a `share_max` (a print
@@ -1825,7 +1840,7 @@ material only by reforging (below).
   (`factory.MaterialSource`, wired in `faction_types.go`). `Retype` keeps a
   body's material on its stats.
 - **The director.** `print_materials` on the director table
-  (`{"order": ["metal", "mixed", "flesh"], "reserve": {"metal_ore": 12}}`):
+  (`{"order": ["metal", "mixed", "flesh"], "reserve": {"metal": 12}}`):
   a print is the first kind in `order` whose cost the free stock covers
   with the reserve left of every resource that kind spends, else the last
   kind (`Doctrine.AvailablePrint`): as much metal as the network can spare,
@@ -1855,9 +1870,9 @@ material only by reforging (below).
   `open_station` action (the crafting modal, each print listed once as the
   chosen material's variant: `printVariants`).
 - **The start.** A rival node's first stock is the settlement's
-  `start_stock` (12 metal ore, the director's reserve, so it goes to the
+  `start_stock` (12 metal, the director's reserve, so it goes to the
   first pattern and structures; 4 crystal; 24 biomass), plus 10 ferrite
-  with a foundry; a player's (`race.start`) is 12 metal ore, 6 crystal and
+  with a foundry; a player's (`race.start`) is 12 metal, 6 crystal and
   30 biomass. Every presence with no remembered mix (a landing, a world a
   signal founded, a woken sleeper, the player's start) prints the `start`
   kind, flesh. Scenario autonz (`autonz.json`) are old metal hardware:

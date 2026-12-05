@@ -83,7 +83,7 @@ alone; Miners do it. See [Materials and Foraging](materials.md).
 
 <!-- DRAFT: hull breach stage 1 (hull_breach_plan.md). -->
 Orders → **Patch** closes hull breaches, tiles of the ship open to space:
-click one, or drag over several. Each tile costs 2 metal ore and is
+click one, or drag over several. Each tile costs 2 metal and is
 floor again when patched. A Labourer does it: in enviro gear as they are,
 or, without it, in a space suit they take from a suit rack by themselves
 and hang back after.

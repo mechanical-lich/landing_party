@@ -64,8 +64,8 @@ func walkTutorial(t *testing.T, awake bool) {
 		t.Fatalf("starts at %s", w.stepID())
 	}
 	fuel := holdCount(wm, "fuel")
-	if fuel != campaign.GenerationConfig().StartFuel || holdCount(wm, "metal_ore") != tutorialHoldMetal+tutorialPatchMetal() {
-		t.Fatalf("hold: fuel %d metal %d", fuel, holdCount(wm, "metal_ore"))
+	if fuel != campaign.GenerationConfig().StartFuel || holdCount(wm, "metal") != tutorialHoldMetal+tutorialPatchMetal() {
+		t.Fatalf("hold: fuel %d metal %d", fuel, holdCount(wm, "metal"))
 	}
 	if len(wm.ShipColonists()) != 0 || !c.Tutorial.ClockHeld {
 		t.Fatalf("start: %d awake, clock held %v", len(wm.ShipColonists()), c.Tutorial.ClockHeld)
@@ -373,11 +373,15 @@ func walkTutorial(t *testing.T, awake bool) {
 	if err := wm.BeamResourceDown("wood", tutorialSupplyWood); err != nil {
 		t.Fatal(err)
 	}
-	w.beamFromShip("beam_metal", "metal_ore", tutorialHoldMetal)
+	// The stone for the smelt step's smelter (materials stage 3).
+	if err := wm.BeamResourceDown("stone", tutorialSupplyStone); err != nil {
+		t.Fatal(err)
+	}
+	w.beamFromShip("beam_metal", "metal", tutorialHoldMetal)
 	// What the breach's patch takes stays aboard until it is patched.
-	if want := tutorialPatchMetal(); len(wm.shipBreaches()) == 0 && holdCount(wm, "metal_ore") != 0 ||
-		len(wm.shipBreaches()) > 0 && holdCount(wm, "metal_ore") != want {
-		t.Fatalf("hold still has %d metal (%d breaches)", holdCount(wm, "metal_ore"), len(wm.shipBreaches()))
+	if want := tutorialPatchMetal(); len(wm.shipBreaches()) == 0 && holdCount(wm, "metal") != 0 ||
+		len(wm.shipBreaches()) > 0 && holdCount(wm, "metal") != want {
+		t.Fatalf("hold still has %d metal (%d breaches)", holdCount(wm, "metal"), len(wm.shipBreaches()))
 	}
 	w.enterSite()
 
@@ -421,16 +425,17 @@ func walkTutorial(t *testing.T, awake bool) {
 		}
 	}
 	t.Logf("mine_cargo took %d ticks", w.tickUntilStep("mine_cargo", 20000))
-	// Let the miners pull enough for the rest of the run (bed, bench, lab and
-	// research cost 17 metal against the 10 beamed down), then cancel the rest of
+	// Let the miners pull enough ore for the smelt step and the next world's
+	// locker (materials stage 3: the bench, lab and research are paid in the
+	// metal beamed down), then cancel the rest of
 	// the mining (the player's Cancel Task order): a deposit holds up to 100
 	// units, each a hauling trip, and closest-first task picking would keep both
 	// workers on the pile for the rest of the run.
 	ticks := 0
-	for ; ticks < 20000 && (b.siteMeta < tutorialHoldMetal+17 || b.siteCrys < 5); ticks++ { // +2: the dining table
+	for ; ticks < 20000 && (b.siteOre < 2*b.lockerCost || b.siteCrys < 5); ticks++ {
 		w.tickUntilStepOnce()
 	}
-	t.Logf("mined enough after %d more ticks: site metal %d crystal %d", ticks, b.siteMeta, b.siteCrys)
+	t.Logf("mined enough after %d more ticks: site ore %d crystal %d", ticks, b.siteOre, b.siteCrys)
 	for _, tk := range site.MainSettlement.Tasks.GetTasks() {
 		if tk.Action == task_requests.MineAction {
 			tk.Complete()
@@ -552,18 +557,49 @@ func walkTutorial(t *testing.T, awake bool) {
 		t.Error("tech not recorded on the campaign")
 	}
 
-	// 19 pack_cargo: metal and crystal up. The builds and research may have
-	// used the stored metal; wait for the haulers to bring more mined ore in.
+	// smelt (materials stage 3): a smelter of the stone beamed down, the
+	// miner made the Refiner, Smelt Metal queued.
+	if w.stepID() != "smelt" {
+		t.Fatalf("after research: %s", w.stepID())
+	}
+	w.queueBuild("smelter", sx+3, sy+3, builds)
 	ticks = 0
-	for ; ticks < 20000 && (containerWith(site, "metal_ore", b.lockerCost) == nil || containerWith(site, "crystal", 1) == nil); ticks++ {
+	for ; ticks < 20000 && countStatic(site, "smelter") == 0; ticks++ {
+		w.tickUntilStepOnce()
+	}
+	var smelter *ecs.Entity
+	for _, ents := range [][]*ecs.Entity{site.level.Entities, site.level.StaticEntities} {
+		for _, e := range ents {
+			if e != nil && e.Blueprint == "smelter" {
+				smelter = e
+			}
+		}
+	}
+	if smelter == nil {
+		t.Fatalf("smelter not built in %d ticks (stock %v) %s", ticks, w.siteStock(), w.crewReport())
+	}
+	site.onUnitAction(miner, "job:refiner")
+	spc := smelter.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent)
+	for i := 0; i < 2; i++ {
+		site.MainSettlement.Tasks.AddTask(&task.Task{
+			Action: task_requests.CraftAction, X: spc.GetX(), Y: spc.GetY(), Z: spc.GetZ(),
+			Data: task_requests.CraftRequest{RecipeID: "smelt_metal", WorkbenchX: spc.GetX(), WorkbenchY: spc.GetY(), WorkbenchZ: spc.GetZ(), Required: recipes["smelt_metal"].BuildTime},
+		})
+	}
+	t.Logf("smelt took %d ticks", w.tickUntilStep("smelt", 20000))
+
+	// 19 pack_cargo: metal and crystal up, once the smelted metal is in a
+	// container.
+	ticks = 0
+	for ; ticks < 20000 && (containerWith(site, "metal", b.lockerCost) == nil || containerWith(site, "crystal", 1) == nil); ticks++ {
 		w.tickUntilStepOnce()
 	}
 	t.Logf("cargo in storage after %d more ticks", ticks)
-	src := containerWith(site, "metal_ore", b.lockerCost)
+	src := containerWith(site, "metal", b.lockerCost)
 	if src == nil {
 		t.Fatalf("no container with %d metal: %v %s", b.lockerCost, w.siteStock(), w.crewReport())
 	}
-	if err := wm.BeamResourceUpFrom(src, "metal_ore", b.lockerCost); err != nil {
+	if err := wm.BeamResourceUpFrom(src, "metal", b.lockerCost); err != nil {
 		t.Fatal(err)
 	}
 	w.siteFrames(tutorialScanEvery + 2)
@@ -576,9 +612,9 @@ func walkTutorial(t *testing.T, awake bool) {
 	}
 	w.siteFrames(tutorialScanEvery + 2)
 	if w.stepID() != "part_up" {
-		t.Fatalf("after packing: %s (hold metal %d crystal %d)", w.stepID(), holdCount(wm, "metal_ore"), holdCount(wm, "crystal"))
+		t.Fatalf("after packing: %s (hold metal %d crystal %d)", w.stepID(), holdCount(wm, "metal"), holdCount(wm, "crystal"))
 	}
-	packedMetal, packedCrystal := holdCount(wm, "metal_ore"), holdCount(wm, "crystal")
+	packedMetal, packedCrystal := holdCount(wm, "metal"), holdCount(wm, "crystal")
 	packedBreaches := len(wm.shipBreaches()) // a patch since takes its metal from the hold
 
 	// part_up (the damaged opening): the part, in a container by now or in
@@ -756,11 +792,11 @@ func walkTutorial(t *testing.T, awake bool) {
 	packedMetal -= (packedBreaches - len(wm.shipBreaches())) * tutorialPatchMetal()
 	for _, tk := range wm.shipLevel.MainSettlement.Tasks.GetTasks() {
 		if br, ok := tk.Data.(task_requests.BuildRequest); ok && isPatchTask(tk) && !tk.Completed {
-			packedMetal -= br.Delivered["metal_ore"] // delivered to a patch under way
+			packedMetal -= br.Delivered["metal"] // delivered to a patch under way
 		}
 	}
-	if holdCount(wm, "metal_ore") < packedMetal || holdCount(wm, "crystal") < packedCrystal {
-		t.Errorf("cargo did not survive the jump: metal %d want %d, crystal %d want %d", holdCount(wm, "metal_ore"), packedMetal, holdCount(wm, "crystal"), packedCrystal)
+	if holdCount(wm, "metal") < packedMetal || holdCount(wm, "crystal") < packedCrystal {
+		t.Errorf("cargo did not survive the jump: metal %d want %d, crystal %d want %d", holdCount(wm, "metal"), packedMetal, holdCount(wm, "crystal"), packedCrystal)
 	}
 	w.dash("starmap", "next_jump")
 
@@ -817,7 +853,7 @@ func walkTutorial(t *testing.T, awake bool) {
 	if !w.c.Tutorial.RationsLanded {
 		t.Error("the second world's pad got no rations")
 	}
-	w.beamFromShip("land_cargo", "metal_ore", b.lockerCost)
+	w.beamFromShip("land_cargo", "metal", b.lockerCost)
 	if w.stepID() != "first_build" {
 		t.Fatalf("after landing cargo: %s", w.stepID())
 	}

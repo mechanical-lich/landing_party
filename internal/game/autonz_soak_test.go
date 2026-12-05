@@ -206,7 +206,7 @@ func autonzSoakOne(t *testing.T, seed int64, start string, ticks int) autonzRow 
 		loc.Tags = append(append([]string(nil), loc.Tags...), "ore", "salvage")
 		d := campaign.LoadFactionData().Doctrine("autonz")
 		fp.Population = max(5, min(autonzSoakHubPop, d.ConvertCap(loc, &fp)-2))
-		fp.Stockpile = map[string]int{"metal_ore": 40, "crystal": 8, "ferrite": 10}
+		fp.Stockpile = map[string]int{"metal": 40, "crystal": 8, "ferrite": 10} // metal since materials stage 3
 		fp.KnownTechs = []string{"autonz_relay_pattern", "autonz_foundry_pattern"}
 	}
 	loc.Factions = append(loc.Factions, fp)

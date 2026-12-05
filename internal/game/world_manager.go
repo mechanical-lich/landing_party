@@ -572,6 +572,7 @@ func (wm *WorldManager) freezeShip() error {
 // startingResources lists every resource blueprint placed in the ship hold at
 // campaign start. Fuel is handled separately (caller-supplied quantity).
 var startingResources = []string{
+	"metal", // materials stage 3: what costs ask for (decision 5)
 	"metal_ore",
 	"crystal",
 	"biomass",
@@ -595,22 +596,26 @@ func defaultHoldStock() map[string]int {
 }
 
 // tutorialHoldMetal is the metal a guided first landing starts with: exactly
-// what the "beam metal down" step asks for, so the second planet's locker can
-// only be built from metal mined on the Training Ground.
-const tutorialHoldMetal = 10
+// what the "beam metal down" step asks for (the Training Ground's locker,
+// workbench, lab and Basic Metallurgy), so the second planet's locker can
+// only be built from metal smelted on the Training Ground.
+const tutorialHoldMetal = 15
 
 // tutorialHoldStock is the normal hold with the metal reduced, plus what
 // the tutorial ship's one breach takes to patch (hull_breach_plan.md,
-// stage 1: the hold carries the patch material).
+// stage 1: the hold carries the patch material). It carries no metal ore
+// (materials stage 3): the ore the second planet's locker is smelted from
+// is mined on the Training Ground.
 func tutorialHoldStock() map[string]int {
 	stock := defaultHoldStock()
-	stock["metal_ore"] = tutorialHoldMetal + tutorialPatchMetal()
+	stock["metal"] = tutorialHoldMetal + tutorialPatchMetal()
+	delete(stock, "metal_ore")
 	return stock
 }
 
-// tutorialPatchMetal is the metal ore one Patch costs.
+// tutorialPatchMetal is the metal one Patch costs.
 func tutorialPatchMetal() int {
-	return construction.GetBuildable(patchBuild).Cost["metal_ore"]
+	return construction.GetBuildable(patchBuild).Cost["metal"]
 }
 
 // SeedNewCampaign seeds a brand-new expedition's research state. The crew is

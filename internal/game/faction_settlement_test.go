@@ -32,7 +32,7 @@ func mirrorOnStart(t *testing.T, seed int64, pop int) (*WorldManager, *MainState
 	}
 	loc.Factions = append(loc.Factions, campaign.FactionPresence{
 		ID: "fpm", Faction: "mirror", Doctrine: campaign.RivalColonyDoctrine, Population: pop,
-		Stockpile: map[string]int{"metal_ore": 30, "crystal": 15, "wood": 12}, Seed: seed*31 + 7,
+		Stockpile: map[string]int{"metal": 30, "crystal": 15, "wood": 12}, Seed: seed*31 + 7,
 		LastShotDay: campaign.NeverFired,
 	})
 	if err := wm.Travel(c.StartID); err != nil {
@@ -132,7 +132,7 @@ func TestFactionSettlementBuildsAndReconciles(t *testing.T) {
 	if p == nil || p.Population != 3 {
 		t.Fatalf("after freeze the presence is %+v, want 3 alive", p)
 	}
-	if p.Stockpile["metal_ore"] >= 30 || p.Stockpile["metal_ore"]+p.Stockpile["crystal"] == 0 {
+	if p.Stockpile["metal"] >= 30 || p.Stockpile["metal"]+p.Stockpile["crystal"] == 0 {
 		t.Errorf("stockpile %v: want the kit less what the builds took", p.Stockpile)
 	}
 	if !containsStr(p.KnownTechs, "basic_metallurgy") {
@@ -175,7 +175,7 @@ func TestMirrorShipLandsAndTurnsHostileOnContact(t *testing.T) {
 		ID: "flm", Kind: campaign.FleetShip, FromID: loc.ID, ToID: loc.ID,
 		FromX: loc.X, FromY: loc.Y, ToX: loc.X, ToY: loc.Y, LandedID: loc.ID,
 		Presence: campaign.FactionPresence{ID: "fpm", Faction: "mirror", Doctrine: campaign.RivalColonyDoctrine, Population: 4,
-			Stockpile: map[string]int{"metal_ore": 30}, Seed: 99, LastShotDay: campaign.NeverFired},
+			Stockpile: map[string]int{"metal": 30}, Seed: 99, LastShotDay: campaign.NeverFired},
 	})
 	if err := wm.Travel(loc.ID); err != nil {
 		t.Fatal(err)
@@ -215,7 +215,7 @@ func TestMirrorShipLandsAndTurnsHostileOnContact(t *testing.T) {
 	if err := wm.Freeze(loc, ms); err != nil {
 		t.Fatal(err)
 	}
-	if f := c.FleetByPresence("fpm"); f == nil || f.Presence.Population != 4 || f.Presence.Stockpile["metal_ore"] != 30 {
+	if f := c.FleetByPresence("fpm"); f == nil || f.Presence.Population != 4 || f.Presence.Stockpile["metal"] != 30 {
 		t.Errorf("reconcile onto the fleet: %+v", f)
 	}
 	// A fresh session marks the hostile stance from the save.

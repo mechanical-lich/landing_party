@@ -575,7 +575,7 @@
     {
       "id": "refiner",
       "name": "Refiner",
-      "description": "Works the machines that turn raw things into materials: the digester (biomass), the loom (cloth), the press (plastic) and the tannery (leather).",
+      "description": "Works the machines that turn raw things into materials: the digester (biomass), the loom (cloth), the press (plastic), the tannery (leather), the smelter (metal) and the reactor (fuel).",
       "actions": [
         "craft"
       ],
@@ -583,13 +583,17 @@
         "digester",
         "loom",
         "resin_press",
-        "tannery"
+        "tannery",
+        "smelter",
+        "reactor"
       ],
       "workplaces": [
         "digester",
         "loom",
         "resin_press",
-        "tannery"
+        "tannery",
+        "smelter",
+        "reactor"
       ],
       "stat": "Int",
       "traits": [

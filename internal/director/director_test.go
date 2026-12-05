@@ -243,7 +243,7 @@ func testSite(t *testing.T, n int, stock map[string]int) (*Site, *fakeOrders) {
 // and craft share max_open (2) orders per plan. Mining waits while the stock
 // covers the doctrine's targets.
 func TestDirectorPriorityOrder(t *testing.T) {
-	s, o := testSite(t, 2, map[string]int{"metal_ore": 50, "crystal": 20, "wood": 20, "fruit": 10})
+	s, o := testSite(t, 2, map[string]int{"metal": 50, "metal_ore": 50, "crystal": 20, "wood": 20, "fruit": 10})
 	o.instant = true
 	d := New(1)
 	for tick := 0; tick < 6; tick++ {
@@ -295,7 +295,7 @@ func TestDirectorMinesWhenShort(t *testing.T) {
 // no entity, and its orders arrive with nothing delivered, so every unit a
 // build uses is carried there by a worker.
 func TestDirectorNeverMovesMaterials(t *testing.T) {
-	s, _ := testSite(t, 3, map[string]int{"metal_ore": 30, "crystal": 10})
+	s, _ := testSite(t, 3, map[string]int{"metal": 30, "metal_ore": 30, "crystal": 10})
 	stockOf := func() map[string]int {
 		out := map[string]int{}
 		for _, e := range s.Level.Entities {
@@ -328,7 +328,7 @@ func TestDirectorNeverMovesMaterials(t *testing.T) {
 // The same level and seed give the same orders at the same places.
 func TestDirectorDeterministic(t *testing.T) {
 	run := func(seed int64) []string {
-		s, _ := testSite(t, 2, map[string]int{"metal_ore": 6})
+		s, _ := testSite(t, 2, map[string]int{"metal": 6, "metal_ore": 6})
 		d := New(seed)
 		for tick := 0; tick < 4; tick++ {
 			d.Plan(s, tick*40)
@@ -348,7 +348,7 @@ func TestDirectorDeterministic(t *testing.T) {
 // An order that makes no progress for stuck_ticks is cancelled and its site
 // not used again.
 func TestDirectorCancelsStuckOrders(t *testing.T) {
-	s, o := testSite(t, 1, map[string]int{"metal_ore": 50, "crystal": 20, "wood": 20})
+	s, o := testSite(t, 1, map[string]int{"metal": 50, "metal_ore": 50, "crystal": 20, "wood": 20})
 	d := New(1)
 	d.Plan(s, 0)
 	var bed *task.Task
@@ -379,7 +379,7 @@ func TestDirectorCancelsStuckOrders(t *testing.T) {
 
 // Loose food in reach is hauled in, nearest first, at most max_hauls (3).
 func TestDirectorHaulsFood(t *testing.T) {
-	s, o := testSite(t, 1, map[string]int{"metal_ore": 50, "crystal": 20})
+	s, o := testSite(t, 1, map[string]int{"metal": 50, "metal_ore": 50, "crystal": 20})
 	for i := 0; i < 5; i++ {
 		e, _ := factory.Create("ration_pack", 25+i, 25, 0)
 		s.Level.AddEntity(e)

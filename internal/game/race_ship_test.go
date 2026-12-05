@@ -199,11 +199,11 @@ func TestGreyLockersArePockets(t *testing.T) {
 	if a.CountResource("crystal") != 0 || aboard.CountResource("crystal") != 12+5 {
 		t.Errorf("site crystal %d, ship crystal %d", a.CountResource("crystal"), aboard.CountResource("crystal"))
 	}
-	if err := wm.BeamResourceDown("metal_ore", 10); err != nil {
+	if err := wm.BeamResourceDown("metal", 10); err != nil {
 		t.Fatalf("beam down: %v", err)
 	}
-	if a.CountResource("metal_ore") != 10 {
-		t.Errorf("the site pocket holds %d metal after the beam down", a.CountResource("metal_ore"))
+	if a.CountResource("metal") != 10 {
+		t.Errorf("the site pocket holds %d metal after the beam down", a.CountResource("metal"))
 	}
 }
 
@@ -273,7 +273,7 @@ func TestGreyShipIsASaucer(t *testing.T) {
 
 // greyStock tops the ship's hold up for hull work.
 func greyStock(wm *WorldManager, metal, alloy int) {
-	wm.addToShipHold("metal_ore", metal)
+	wm.addToShipHold("metal", metal)
 	wm.addToShipHold("grey_alloy", alloy)
 }
 

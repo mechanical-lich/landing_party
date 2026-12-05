@@ -75,7 +75,7 @@ func b0CurrentTask(e *ecs.Entity) *task.Task {
 	return e.GetComponent(components.Worker).(*components.WorkerComponent).CurrentTask
 }
 
-// b0Stock places a locker of metal_ore owned by the level's settlement, so build
+// b0Stock places a locker of metal owned by the level's settlement, so build
 // tasks are affordable there.
 func b0Stock(t *testing.T, ms *MainState, x, y int) {
 	t.Helper()
@@ -85,7 +85,7 @@ func b0Stock(t *testing.T, ms *MainState, x, y int) {
 	}
 	sc := locker.GetComponent(components.Storage).(*components.StorageComponent)
 	sc.OwnedBy = ms.MainSettlement.Name
-	ore, err := factory.Create("metal_ore", 0, 0, 0)
+	ore, err := factory.Create("metal", 0, 0, 0)
 	if err != nil {
 		t.Fatalf("create ore: %v", err)
 	}

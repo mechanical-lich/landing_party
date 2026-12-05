@@ -16,6 +16,7 @@ The starting resources and their tags:
 | Material | Tags | Max stack |
 |---|---|---|
 | Metal Ore | metal, mineral, raw_material | 500 |
+| Metal | metal, made_material | 500 |
 | Crystal | crystal, mineral, raw_material | 500 |
 | Stone | stone, mineral, raw_material | 500 |
 | Biomass | biomass, organic, raw_material | 500 |
@@ -39,11 +40,11 @@ Build menu → **Structures**. Each container has a **game-defined allowed list*
 
 | Container | Accepts (tags) | Slots | Cost | Notes |
 |---|---|---|---|---|
-| **Storage Locker** | anything | 20 | 2 metal_ore | Universal. Use early. |
-| **Mineral Bin** | metal, crystal, stone, mineral | 32 | 3 metal_ore | All raw minerals (including radioactive — see below). |
-| **Fuel Tank** | fuel, energy | 16 | 2 metal_ore, 1 crystal | Sealed for fuel cells. |
-| **Bio Silo** | biomass, organic, food | 24 | 2 metal_ore, 5 biomass | Organic seal. Holds food too. |
-| **Hazmat Vault** | radioactive | 12 | 4 metal_ore, 2 crystal | Shielded. Heavy 8-tick build. |
+| **Storage Locker** | anything | 20 | 2 metal | Universal. Use early. |
+| **Mineral Bin** | metal, crystal, stone, mineral | 32 | 1 metal, 3 stone | All minerals and metal (including radioactive — see below). |
+| **Fuel Tank** | fuel, energy | 16 | 2 metal, 1 crystal | Sealed for fuel cells. |
+| **Bio Silo** | biomass, organic, food | 24 | 2 metal, 5 biomass | Organic seal. Holds food too. |
+| **Hazmat Vault** | radioactive | 12 | 2 metal, 2 crystal, 4 stone | Shielded. Heavy 8-tick build. |
 
 A **slot** holds one stack of a stackable material (e.g. all your Metal Ore — up to its 500 stack cap) or one non-stackable item (e.g. a single sword). Once a container is full, workers will skip it and find another that has room. The ship hold has effectively unlimited capacity.
 

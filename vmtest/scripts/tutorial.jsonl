@@ -16,7 +16,7 @@
 {"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
 {"op":"wait","ticks":5}
 {"op":"assert","path":"tutorial.step","eq":"sleepers"}
-{"op":"assert","path":"tutorial.count","eq":37}
+{"op":"assert","path":"tutorial.count","eq":38}
 {"op":"assert","path":"crew","eq":[]}
 {"op":"assert","path":"opening.drive_down","eq":true}
 {"op":"assert","path":"opening.part_at","eq":"tutorial"}
@@ -144,12 +144,15 @@
 {"op":"click","target":"dash:returnShipBtn"}
 {"op":"wait_until","path":"state","eq":"ship","max_ticks":60}
 {"op":"click","target":"ship:hold"}
-{"op":"click","target":"inspector:item:metal_ore"}
+{"op":"click","target":"inspector:item:metal"}
 {"op":"click","target":"inspector:amount"}
-{"op":"type","text":"10"}
+{"op":"key","key":"Backspace"}
+{"op":"key","key":"Backspace"}
+{"op":"key","key":"Backspace"}
+{"op":"type","text":"15"}
 {"op":"screenshot","name":"s10_hold_inspector"}
 {"op":"click","target":"inspector:beam"}
-{"op":"assert","path":"site_storage.metal_ore","eq":10}
+{"op":"assert","path":"site_storage.metal","eq":15}
 {"op":"assert","path":"tutorial.step","eq":"beam_metal"}
 {"op":"click","target":"inspector:item:cloth"}
 {"op":"click","target":"inspector:amount"}
@@ -166,6 +169,14 @@
 {"op":"type","text":"4"}
 {"op":"click","target":"inspector:beam"}
 {"op":"assert","path":"site_storage.wood","eq":4}
+{"op":"click","target":"inspector:item:stone"}
+{"op":"click","target":"inspector:amount"}
+{"op":"key","key":"Backspace"}
+{"op":"key","key":"Backspace"}
+{"op":"key","key":"Backspace"}
+{"op":"type","text":"8"}
+{"op":"click","target":"inspector:beam"}
+{"op":"assert","path":"site_storage.stone","eq":8}
 {"op":"click","target":"inspector:close"}
 # 11 build_locker
 {"op":"wait_until","path":"tutorial.step","eq":"build_locker","max_ticks":90}
@@ -267,6 +278,16 @@
 {"op":"screenshot","name":"s17_crafting_modal"}
 {"op":"click","target":"modal:craftingModal:close"}
 {"op":"assert","path":"modal","eq":[]}
+# The rest of the rations in (materials stage 3: the smelt step keeps the
+# crew on the Training Ground longer than the three hauled so far last).
+{"op":"click","target":"entity:ration_pack:0"}
+{"op":"click","target":"entity:ration_pack:1"}
+{"op":"click","target":"entity:ration_pack:2"}
+{"op":"click","target":"entity:ration_pack:3"}
+{"op":"click","target":"entity:ration_pack:4"}
+{"op":"click","target":"entity:ration_pack:5"}
+{"op":"click","target":"entity:ration_pack:6"}
+{"op":"click","target":"entity:ration_pack:7"}
 # 18 research: a lab, then Basic Metallurgy.
 {"op":"wait_until","path":"tutorial.step","eq":"research","max_ticks":20000}
 {"op":"screenshot","name":"s18_research"}
@@ -287,24 +308,39 @@
 {"op":"assert","path":"tutorial.panel_covered","eq":true}
 {"op":"screenshot","name":"s18_research_modal"}
 {"op":"click","target":"modal:researchModal:close"}
-# 19 pack_cargo: metal and crystal up from the supply pad, where the ore went.
-{"op":"wait_until","path":"tutorial.step","eq":"pack_cargo","max_ticks":20000}
+# smelt (materials stage 3): a smelter of the stone beamed down, someone
+# made the Refiner, two Smelt Metal queued.
+{"op":"wait_until","path":"tutorial.step","eq":"smelt","max_ticks":20000}
 {"op":"assert","path":"campaign.known_techs","contains":"basic_metallurgy"}
-{"op":"screenshot","name":"s19_pack_cargo"}
-# The miner became the Crafter and then the Researcher: mining waits for a
-# Miner. Make one again and let the ore come in.
+{"op":"screenshot","name":"s18b_smelt"}
+{"op":"click","target":"hud:cat_structures"}
+{"op":"click","target":"hud:build_smelter"}
+{"op":"click","target":"settle:3,3"}
+{"op":"click","target":"hud:sub_back"}
+{"op":"wait_until","path":"site_structures.smelter","eq":1,"max_ticks":20000}
 {"op":"click","target":"entity:colonist"}
 {"op":"assert","path":"modal","contains":"colonistModal"}
 {"op":"click","target":"unittab:work"}
-{"op":"click","target":"job:miner"}
+{"op":"click","target":"job:refiner"}
 {"op":"click","target":"modal:colonistModal:close"}
-{"op":"wait_until","path":"site_storage.metal_ore","gte":7,"max_ticks":20000}
-{"op":"click","target":"entity:teleporter"}
+{"op":"click","target":"entity:smelter"}
+{"op":"assert","path":"modal","contains":"craftingModal"}
+{"op":"click","target":"modal:craftingModal:item:craftRecipeList:smelt metal"}
+{"op":"click","target":"modal:craftingModal:item:craftRecipeList:smelt metal"}
+{"op":"screenshot","name":"s18b_smelt_modal"}
+{"op":"click","target":"modal:craftingModal:close"}
+# 19 pack_cargo: the smelted metal and crystal up from where they were stored.
+{"op":"wait_until","path":"tutorial.step","eq":"pack_cargo","max_ticks":20000}
+{"op":"screenshot","name":"s19_pack_cargo"}
+{"op":"wait_until","path":"site_storage.metal","gte":4,"max_ticks":6000}
+{"op":"click","target":"holding:metal"}
 {"op":"assert","path":"modal","contains":"inspector"}
-{"op":"click","target":"inspector:item:metal_ore"}
-{"op":"click","target":"inspector:amount"}
-{"op":"type","text":"6"}
+{"op":"click","target":"inspector:item:metal"}
+{"op":"click","target":"inspector:all"}
 {"op":"click","target":"inspector:beam"}
+{"op":"click","target":"inspector:close"}
+{"op":"click","target":"holding:crystal"}
+{"op":"assert","path":"modal","contains":"inspector"}
 {"op":"click","target":"inspector:item:crystal"}
 {"op":"click","target":"inspector:amount"}
 {"op":"key","key":"Backspace"}
@@ -325,10 +361,12 @@
 # 20 crew_up
 {"op":"wait_until","path":"tutorial.step","eq":"crew_up","max_ticks":120}
 {"op":"assert","path":"opening.part_aboard","eq":true}
-# 6 packed, and the breach's 2 aboard unless already delivered to its open
-# Patch (a Labourer aboard in enviro gear may have started it).
-{"op":"assert","path":"hold.metal_ore","gte":6}
-{"op":"assert","path":"hold.metal_ore","lte":8}
+# At least a locker's 2 packed (all the metal one container held: the two
+# smelts' 4 may lie in one container or two), and the breach's 2 aboard
+# unless already delivered to its open Patch (a Labourer aboard in enviro
+# gear may have started it).
+{"op":"assert","path":"hold.metal","gte":2}
+{"op":"assert","path":"hold.metal","lte":6}
 {"op":"key","key":"O"}
 {"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
 {"op":"screenshot","name":"s20_crew_up"}
@@ -391,12 +429,12 @@
 {"op":"wait_until","path":"tutorial.step","eq":"land_again","max_ticks":120}
 {"op":"click","target":"btn:dashboard"}
 {"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
-# 22 land_again: the cargo survived the jump. Nothing was lost (one woken may stow ore they carried),
-# but the breach's Patch may have drawn its 2 ore twice: a Labourer who gathered them and lost the
+# 22 land_again: the cargo survived the jump. Nothing was lost (one woken may stow metal they carried),
+# but the breach's Patch may have drawn its 2 metal twice: a Labourer who gathered them and lost the
 # order keeps them in their bag (into a pod) while the next gathers 2 more (hull breach stage 1).
 {"op":"wait_until","path":"tutorial.step","eq":"land_again","max_ticks":120}
 {"op":"assert","path":"fuel","eq":184}
-{"op":"assert","path":"hold.metal_ore","gte":4}
+{"op":"assert","path":"hold.metal","gte":2}
 {"op":"screenshot","name":"s22_land_again"}
 {"op":"click","target":"row:shipList:0"}
 {"op":"click","target":"dash:beamDownBtn"}
@@ -410,15 +448,15 @@
 {"op":"click","target":"dash:returnShipBtn"}
 {"op":"wait_until","path":"state","eq":"ship","max_ticks":60}
 {"op":"click","target":"ship:hold"}
-{"op":"click","target":"inspector:item:metal_ore"}
+{"op":"click","target":"inspector:item:metal"}
 {"op":"click","target":"inspector:all"}
 {"op":"click","target":"inspector:beam"}
 {"op":"click","target":"inspector:close"}
 # 24 first_build: the second world under the real day, hostiles as they are;
 # the tutorial put rations on its pad.
 {"op":"wait_until","path":"tutorial.step","eq":"first_build","max_ticks":120}
-# 4 or more: what the hold kept (see land_again).
-{"op":"assert","path":"site_storage.metal_ore","gte":4}
+# 2 or more: what the hold kept (see land_again).
+{"op":"assert","path":"site_storage.metal","gte":2}
 {"op":"key","key":"O"}
 {"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
 {"op":"click","target":"dash:returnSiteBtn"}

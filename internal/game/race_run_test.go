@@ -168,7 +168,7 @@ func TestRaceContactOnTheGround(t *testing.T) {
 	}
 	loc := c.Locations[c.StartID]
 	loc.Factions = append(loc.Factions, campaign.FactionPresence{ID: "fpm", Faction: "mirror", Doctrine: campaign.RivalColonyDoctrine, Population: 3,
-		Stockpile: map[string]int{"metal_ore": 30}, Seed: 77, LastShotDay: campaign.NeverFired})
+		Stockpile: map[string]int{"metal": 30}, Seed: 77, LastShotDay: campaign.NeverFired})
 	ms, err := wm.ViewLocation(loc.ID)
 	if err != nil {
 		t.Fatal(err)
@@ -238,12 +238,12 @@ func TestAutonzRunStarts(t *testing.T) {
 		t.Fatalf("cursor bound to %q", ms.colonyName())
 	}
 	gm := ms.guiManager
-	if got := gm.ResourceSlots(); !reflect.DeepEqual(got, []string{"metal_ore", "crystal", "ferrite", "biomass", "conversion"}) {
+	if got := gm.ResourceSlots(); !reflect.DeepEqual(got, []string{"crystal", "biomass", "metal", "ferrite", "conversion"}) {
 		t.Errorf("slots %v", got)
 	}
 	ms.refreshHUD()
-	if gm.ResourceValue("metal_ore") <= 0 {
-		t.Errorf("metal %d at the start", gm.ResourceValue("metal_ore"))
+	if gm.ResourceValue("metal") <= 0 {
+		t.Errorf("metal %d at the start", gm.ResourceValue("metal"))
 	}
 	if orders := gm.OrderIDs(); !contains(orders, "convert") || !contains(orders, "deploy") || gm.ResearchTitle() != "Assimilation" {
 		t.Errorf("orders %v, research %q", orders, gm.ResearchTitle())

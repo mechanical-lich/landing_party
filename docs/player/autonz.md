@@ -105,36 +105,40 @@ numbers act more often.
 
 | Unit | Role | Printed at | Cost | Work | Health | Str | Dex | AC | Attack | Speed | Unlocked by |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| Wire Placer | lays wire, mines, digs, hauls, builds, crafts, researches | Fabricator | 4 metal ore | 120 | 8 | 6 | 8 | 4 | 1d4 | 10 | start |
-| Enforcer | guard: attacks, holds posts; carries a laser pistol | Fabricator | 8 metal ore, 1 crystal | 160 | 12 | 8 | 12 | 8 | 1d6 | 12 | start |
-| Relay Drone | folds into a Relay Pylon on wire (120 turns); patrols | Fabricator | 4 metal ore, 2 crystal | 120 | 8 | 4 | 10 | 4 | 1d4 | 8 | Relay Pattern |
-| Seeker | scout and fighter: patrols, finds enemies | Fabricator | 5 metal ore, 1 crystal | 120 | 10 | 6 | 16 | 8 | 1d6 | 6 | Seeker Pattern |
-| Harvester | flies; mines, digs, hauls | Foundry | 4 metal ore, 2 ferrite | 160 | 10 | 6 | 8 | 6 | 1d4 | 10 | Foundry Pattern |
-| Sentinel | flies; sentry with a beam emitter (1d8, range 6), posted at Defence Pylons | Foundry | 6 metal ore, 1 crystal, 3 ferrite | 200 | 14 | 6 | 14 | 10 | 1d4 | 10 | Sentinel Pattern |
-| Warden | heavy guard; carries a laser pistol, leads raids | Foundry | 10 metal ore, 2 crystal, 4 ferrite | 240 | 30 | 14 | 10 | 12 | 2d6 | 14 | Warden Pattern |
+| Wire Placer | lays wire, mines, digs, hauls, builds, crafts, researches | Fabricator | 4 metal | 120 | 8 | 6 | 8 | 4 | 1d4 | 10 | start |
+| Enforcer | guard: attacks, holds posts; carries a laser pistol | Fabricator | 8 metal, 1 crystal | 160 | 12 | 8 | 12 | 8 | 1d6 | 12 | start |
+| Relay Drone | folds into a Relay Pylon on wire (120 turns); patrols | Fabricator | 4 metal, 2 crystal | 120 | 8 | 4 | 10 | 4 | 1d4 | 8 | Relay Pattern |
+| Seeker | scout and fighter: patrols, finds enemies | Fabricator | 5 metal, 1 crystal | 120 | 10 | 6 | 16 | 8 | 1d6 | 6 | Seeker Pattern |
+| Harvester | flies; mines, digs, hauls | Foundry | 4 metal, 2 ferrite | 160 | 10 | 6 | 8 | 6 | 1d4 | 10 | Foundry Pattern |
+| Sentinel | flies; sentry with a beam emitter (1d8, range 6), posted at Defence Pylons | Foundry | 6 metal, 1 crystal, 3 ferrite | 200 | 14 | 6 | 14 | 10 | 1d4 | 10 | Sentinel Pattern |
+| Warden | heavy guard; carries a laser pistol, leads raids | Foundry | 10 metal, 2 crystal, 4 ferrite | 240 | 30 | 14 | 10 | 12 | 2d6 | 14 | Warden Pattern |
 
-**Metal, grafted and flesh.** A machine's body is printed from metal ore,
+**Metal, grafted and flesh.** A machine's body is printed from metal,
 from biomass, or from both; crystal and ferrite stay as they are. The body
 shows what it is made of. The table above is a grafted machine:
 
 | Body | Printed from | Looks | Armour | Speed |
 |---|---|---|---|---|
-| Metal | all metal ore | all metal | +2 | ×1.2 (slower) |
-| Grafted | half metal ore, half biomass | metal with flesh | as listed | as listed |
+| Metal | all metal | all metal | +2 | ×1.2 (slower) |
+| Grafted | half metal, half biomass | metal with flesh | as listed | as listed |
 | Flesh | all biomass | flesh | −2 | ×0.8 (faster) |
 
 Health and strength do not change. This is how the autonz upgrade: a node
 starts with little metal and much biomass, so its first machines are flesh,
 and it prints grafted and then metal machines as it mines ore, always
 keeping some ore back for wire and structures. A machine already standing
-can be **reforged**: it carries the metal ore its biomass gives way to to the
+can be **reforged**: it carries the metal its biomass gives way to to the
 Fabricator or Foundry that prints its kind, works there for half its print
 time, and comes out one step more metal (flesh to grafted, grafted to
 metal), bringing the biomass home. A grafted wire placer's step costs 2
-metal ore and gives back 2 biomass. A rival reforges with ore it can
+metal and gives back 2 biomass. A rival reforges with metal it can
 spare, its fleshiest machines first. A grafted or flesh machine leaves biomass in place of some or all
 of its ferrite when destroyed. The autonz forage plants, and their stores
 take wood, fruit, fibre, resin and hide in as biomass, unit for unit; their kills yield it too.
+<!-- DRAFT: materials stage 3. -->
+The autonz need no smelter: the metal ore they mine becomes metal as it
+reaches their stores (or while a unit carries it), unit for unit, and every
+cost above is paid in that metal.
 
 ## Structures
 
@@ -143,11 +147,11 @@ Every autonz structure stands only on **wire**.
 | Structure | What it does | Cost | Work | Health | Needs |
 |---|---|---|---|---|---|
 | Autonz Fabricator | Prints wire placers, enforcers, relay drones and seekers. Not built: it comes with the node. | — | — | — | — |
-| Cogitator | The research station: assimilation runs here. | 12 metal ore, 2 crystal | 30 | 40 | — |
-| Signal Core | Sends signals. No signal while it is down. | 20 metal ore, 4 crystal | 60 | 60 | signals only from a hub |
-| Autonz Foundry | Refines ferrite and prints harvesters, sentinels and wardens. | 16 metal ore, 4 crystal | 40 | — | Foundry Pattern |
-| Converter Node | A second place the wire spreads from; placers within 5 tiles lay wire in half the time. | 10 metal ore, 2 ferrite | 30 | 40 | Converter Node |
-| Defence Pylon | A sentinel posts here. | 10 metal ore, 2 ferrite | 30 | 40 | Sentinel Pattern |
+| Cogitator | The research station: assimilation runs here. | 12 metal, 2 crystal | 30 | 40 | — |
+| Signal Core | Sends signals. No signal while it is down. | 20 metal, 4 crystal | 60 | 60 | signals only from a hub |
+| Autonz Foundry | Refines ferrite and prints harvesters, sentinels and wardens. | 16 metal, 4 crystal | 40 | — | Foundry Pattern |
+| Converter Node | A second place the wire spreads from; placers within 5 tiles lay wire in half the time. | 10 metal, 2 ferrite | 30 | 40 | Converter Node |
+| Defence Pylon | A sentinel posts here. | 10 metal, 2 ferrite | 30 | 40 | Sentinel Pattern |
 | Relay Pylon | +4 signal range. Not built: a relay drone deploys into it. One per world. | — | 120 | 30 | Relay Pattern |
 | Storage Locker | As for the colony. | see [Buildings](buildings.md) | | | — |
 
@@ -157,7 +161,7 @@ A rival builds its Signal Core, foundry and relay pylon once it is a hub.
 
 | Recipe | Makes | Cost | Work | Station | Needs |
 |---|---|---|---|---|---|
-| Refine Ferrite | 2 ferrite | 4 metal ore, 1 crystal | 90 | Autonz Foundry | Foundry Pattern |
+| Refine Ferrite | 2 ferrite | 4 metal, 1 crystal | 90 | Autonz Foundry | Foundry Pattern |
 
 The unit prints are listed under [Units](#units).
 
@@ -167,16 +171,16 @@ Researched at the Cogitator, paid in materials.
 
 | Pattern | Cost | Work | Requires | Effect |
 |---|---|---|---|---|
-| Relay Pattern | 8 metal ore, 2 crystal | 600 | — | unlocks relay drones and the Relay Pylon |
-| Seeker Pattern | 10 metal ore, 2 crystal | 900 | — | unlocks seekers |
-| Foundry Pattern | 16 metal ore, 4 crystal | 1200 | — | unlocks the Foundry and harvesters |
-| Converter Node | 12 metal ore, 2 ferrite | 1200 | Foundry Pattern | unlocks the Converter Node |
-| Sentinel Pattern | 14 metal ore, 2 crystal, 4 ferrite | 1500 | Foundry Pattern | unlocks sentinels and the Defence Pylon |
-| Warden Pattern | 18 metal ore, 4 crystal, 6 ferrite | 1800 | Foundry Pattern | unlocks wardens |
-| Carrier Gain I | 10 metal ore, 2 crystal | 900 | — | signal range +10 |
-| Carrier Gain II | 16 metal ore, 4 crystal | 1800 | Carrier Gain I | signal range +12 |
-| Lattice Weave I | 12 metal ore, 2 crystal | 1200 | — | wire is laid and spreads 50% faster |
-| Lattice Weave II | 20 metal ore, 4 crystal, 4 ferrite | 2400 | Lattice Weave I | another 50% faster |
+| Relay Pattern | 8 metal, 2 crystal | 600 | — | unlocks relay drones and the Relay Pylon |
+| Seeker Pattern | 10 metal, 2 crystal | 900 | — | unlocks seekers |
+| Foundry Pattern | 16 metal, 4 crystal | 1200 | — | unlocks the Foundry and harvesters |
+| Converter Node | 12 metal, 2 ferrite | 1200 | Foundry Pattern | unlocks the Converter Node |
+| Sentinel Pattern | 14 metal, 2 crystal, 4 ferrite | 1500 | Foundry Pattern | unlocks sentinels and the Defence Pylon |
+| Warden Pattern | 18 metal, 4 crystal, 6 ferrite | 1800 | Foundry Pattern | unlocks wardens |
+| Carrier Gain I | 10 metal, 2 crystal | 900 | — | signal range +10 |
+| Carrier Gain II | 16 metal, 4 crystal | 1800 | Carrier Gain I | signal range +12 |
+| Lattice Weave I | 12 metal, 2 crystal | 1200 | — | wire is laid and spreads 50% faster |
+| Lattice Weave II | 20 metal, 4 crystal, 4 ferrite | 2400 | Lattice Weave I | another 50% faster |
 
 ---
 
@@ -190,11 +194,11 @@ how viewing worlds and the end of the run work.
 ### The start
 
 You begin as a node on the start system: 4 wire placers and 2 enforcers,
-all flesh, with 12 metal ore, 30 biomass and 6 crystal.
+all flesh, with 12 metal, 30 biomass and 6 crystal.
 
 ### Ordering
 
-The HUD shows **metal ore**, **crystal**, **ferrite**, **biomass** and your **conversion**
+The HUD shows **crystal**, **biomass**, **metal**, **ferrite** and your **conversion**
 (how much of the patch round your centre is wired). Your people are
 **Units**, grouped in the crew panel by type and finish. The research
 screen is **Assimilation**. Units have no needs, so their panel has none.

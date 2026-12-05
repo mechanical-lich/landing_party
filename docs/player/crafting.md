@@ -42,7 +42,8 @@ Multiple colonists can speed up production by running parallel crafting tasks at
 
 Recipes consume resources gathered or salvaged from the world:
 
-- **Metal ore** — mined from ore deposits
+- **Metal ore** — mined from ore deposits; smelted into **metal** at a smelter
+- **Metal** — what most recipes ask for: smelted from metal ore, or salvaged as ferrite (which the colony's stores take in as metal); the hold carries some
 - **Crystal** — mined from crystal veins
 - **Stone** — mined from rock
 - **Biomass** — made at a digester from algae, wood, fruit, fibre, resin or hide (no wild plant drops it); the hold carries some

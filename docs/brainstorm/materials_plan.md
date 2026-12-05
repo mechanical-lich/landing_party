@@ -1,7 +1,8 @@
 # Materials plan
 
-Status: plan, first decisions settled (see Decisions); stages 1 and 2
-built (see "Stage 1 (as built)" and "Stage 2 (as built)" at the end). Written
+Status: plan, first decisions settled (see Decisions); stages 1 to 3
+built (see "Stage 1 (as built)", "Stage 2 (as built)" and "Stage 3 (as
+built)" at the end). Written
 2026-11-29 against dev at 1df61ca. Follows `farming_plan.md`, which made
 algae its own item and added the digester.
 
@@ -712,3 +713,225 @@ what moved is the change, not the machine):
 (48,112), hide (48,96) on `items.png`; loom (160,224), press (192,224),
 tannery (224,224) on `colony_structures.png`. Still needed: nothing for
 stage 2.
+
+## Stage 3 (as built)
+
+**Built.** (Developer detail: `docs/developer/materials.md`, "Stage 3";
+player guide: `docs/player/materials.md`.)
+
+- **Metal** is a made material (the owner's sprite, (64,112) on
+  `items.png`), smelted from metal ore at a **smelter** (the owner's
+  sprite, (128,224) on `colony_structures`), a Refiner's machine (decisions
+  3 and 6): it opens the Refiner's job and only a Refiner works it; a
+  powered station aboard a damaged ship, like the stage 2 machines.
+- **No raw ore in costs** (decision 7): every build, recipe and research
+  cost that asked for metal ore asks for metal, count for count, the
+  autonz' and the greys' too; only the smelter's recipe takes ore in
+  (`TestStage3NoOreInCosts`). That covers what merged since the plan: the
+  hull patch, the suit rack, the grow tray (the farm plot was already wood),
+  the stage 2 machines, the shield repair and fuel. The drive repair costs
+  its part, as before.
+- **Ferrite stands in for metal:** the colony's stores (and its workers'
+  bags) take salvaged ferrite in as metal, unit for unit, with no smelter.
+- **Stone is used:** bunker and advanced walls and floors, the mineral bin,
+  the hazmat vault and the smelter.
+- **Holds and kits carry metal** (decision 5): every vessel, the default
+  hold, the tutorial's, the rival and observer kits (with the smelter's
+  stone). The opening's repairs and the worst hull breach need no smelter
+  (`TestStage3HoldsCarryMetal`).
+- **The settlement director** learns the chain: once its lab stands it
+  builds a smelter (a new rung field, `after`) and smelts the ore its
+  materials rung mines to keep 12 metal. Rival colonies' people have no
+  lives, so anyone works it; observer runs and rival colonies alike.
+- **No metal and no smelter:** anything that costs metal waits; the
+  order's hover says why ("no metal in store, and no smelter to make it from
+  ore (a smelter is built of stone)", or "a Refiner smelts it from metal
+  ore at the smelter"). Nothing else (decision 7 allows the dead end).
+- **The autonz** take ore in as metal in their lockers and their units'
+  bags (decisions 4 and 8, as stage 2's conversion), and keep everything in
+  metal: stock, costs, prints, the print materials' body, the director's
+  wants. Their director finds ore deposits for a metal want (`yieldsAs`).
+- **The greys** get the same conversion as a stopgap (stage 2 gave them
+  fibre and resin), with their economy in metal. **The hive** has no metal
+  anywhere and is unchanged.
+- **Screens:** the colony's resource bar adds metal (made); the autonz' and
+  greys' bars show metal, raw first; the storage inspector lists metal; the
+  Star Map's third bar reads **Ore**; the Encyclopedia catalogues the
+  smelter and metal as it does any blueprint (nothing to add).
+- **The tutorial** adds a `smelt` step after `research` (38 steps; nothing
+  before the first build): build a smelter of the stone beamed down, make
+  someone the Refiner, smelt; the second world's locker is built of the
+  smelted metal. Every old step id is kept.
+- **Radioactive material is used: the reactor** (the owner's choice, option
+  A, 2026-12-05: "Makes fuel"). A Refiner's machine behind Radiation
+  Shielding with one recipe, Enrich Fuel: radioactive material and metal
+  into fuel cells, more fuel per unit than the fuel refiner's biomass
+  recipe. It shows its running look (32,288) while someone works a craft at
+  it, its idle look (0,288) otherwise (`stepReactors`). No power rules; the
+  opening and the tutorial are unchanged. A power role (option B, auxiliary
+  power aboard a damaged ship) is left for the ship's power work later, on
+  the same building.
+- **Saves:** campaign version 18; older saves are refused.
+
+**The numbers** (all draft, all in data):
+
+| What | Draft | Where |
+|---|---|---|
+| Metal | stack 500, tags metal and made_material | `resources.json` |
+| Smelter | 8 stone; build 20 | `build.json` |
+| Smelt Metal | 2 metal ore: 2 metal; 30 work; smelter | `crafting_recipes.json` |
+| Reactor | 6 metal, 2 crystal, 6 stone; build 40; needs Radiation Shielding | `build.json` |
+| Enrich Fuel | 2 radioactive material, 1 metal: 3 fuel; 40 work; reactor (Refine Fuel Cell: 2 biomass, 1 metal: 1 fuel) | `crafting_recipes.json` |
+| Bunker wall, bunker floor | 2 stone (was 2 metal ore) | `build.json` |
+| Advanced wall, advanced floor | 1 metal, 1 crystal, 2 stone (was 2 ore, 1 crystal) | `build.json` |
+| Mineral bin | 1 metal, 3 stone (was 3 ore) | `build.json` |
+| Hazmat vault | 2 metal, 2 crystal, 4 stone (was 4 ore, 2 crystal) | `build.json` |
+| Every other cost that asked for N metal ore | N metal (lists below) | `build.json`, `crafting_recipes.json`, `research.json` |
+| Holds: metal / metal ore | colony 100/25, science 40/10, military 60/15, exploration 40/10, transport 150/40 (and its cargo stack 100/25); was metal ore 100, 40, 60, 40, 150 (100) | `expeditions.json` |
+| Default hold | + 100 metal (ore stays 100) | `startingResources` |
+| Tutorial hold | 15 metal and the patch's 2, no ore (was 10 ore and the patch's 2) | `tutorialHoldStock` |
+| Tutorial beam | 15 metal, 2 cloth, 4 wood, 8 stone (was 10 ore, 2 cloth, 4 wood) | `tutorial_bridge.go`, `tutorial.json` |
+| Training Ground rations | 16 (was 12) | `tutorial_setup.basic` |
+| Rival and observer kit | 30 metal (was 30 ore), + 10 stone | `factions.json` |
+| Colony director | smelter after the lab; smelt to 12 metal | `factions.json` |
+| Colony conversion | ferrite: metal | `factions.json` `converts` |
+| Autonz and greys conversion | metal ore: metal | `factions.json` `converts` |
+| Autonz, greys: every metal ore number | the same number of metal (stock, start stock, kit, print costs, tiers, yields, beam, reserve, director wants) | `factions.json` |
+
+Count for count, `build.json`: advanced_armor_bench 6, airlock 3, algae_vat 6, basic_armor_bench 5, basic_workbench 4, bio_silo 2, blast_door 4, cogitator 12, converter_node 10, defence_pylon 10, digester 5, foundry 16, fuel_refiner 5, fuel_tank 2, grey_armory 10, grey_array 6, grey_console 10, grey_emitter 3, grey_hull_floor 1, grey_hull_wall 1, grey_vat 12, grow_tray 4, gun_bench 5, hull_floor 1, hull_patch 2, hull_wall 1, loom 3, research_lab 4, resin_press 5, robot_workbench 8, signal_core 20, stairs_down 2, stairs_up 2, stasis_pod 10, storage_locker 2, stove 3, suit_rack 4, tannery 2, teleporter 4, transit_shield 20, work_light 1.
+
+Count for count, `crafting_recipes.json`: autorifle 6, construction_robot 12, enviro_boots 1, enviro_helmet 1, enviro_legs 1, enviro_suit 2, excavator_robot 12, flag_rifle_blue 2, flag_rifle_red 2, flamethrower 3, grey_beam_rifle 2, grey_disruptor 4, grey_field_cowl 2, grey_field_harness 4, hauler_robot 10, heat_resistant_feet 2, heat_resistant_head 2, heat_resistant_legs 2, heat_resistant_torso 3, heavy_feet 3, heavy_head 5, heavy_legs 5, heavy_torso 8, knife 2, marine_feet 2, marine_head 3, marine_legs 3, marine_torso 5, pistol_shield 2, print_enforcer 8, print_greenish 14, print_greyish 8, print_harvester 4, print_lancer 12, print_pinkish 10, print_relay_drone 4, print_seeker 5, print_sentinel 6, print_skimmer 6, print_warden 10, print_whitish 6, print_wire_placer 4, radiation_feet 2, radiation_head 2, radiation_legs 2, radiation_torso 3, refine_alloy 3, refine_ferrite 4, refine_fuel 1, repair_shield 4, rifle 4, rocket_launcher 8, scout_feet 2, scout_head 2, scout_legs 2, scout_torso 2, security_robot 12, shotgun 3, stun_baton 1, super_heavy_feet 6, super_heavy_head 8, super_heavy_legs 8, super_heavy_torso 12, super_radiation_feet 2, super_radiation_head 3, super_radiation_legs 3, super_radiation_torso 4, tactical_feet 1, tactical_head 1, tactical_legs 1, tactical_torso 2.
+
+Count for count, `research.json`: advanced_metallurgy 10, advanced_radiation_shielding 10, agronomy 2, autonz_converter_node 12, autonz_foundry_pattern 16, autonz_relay_pattern 8, autonz_seeker_pattern 10, autonz_sentinel_pattern 14, autonz_warden_pattern 18, basic_metallurgy 5, combat_armor 4, construction_robotics 8, conversion_rate_1 12, conversion_rate_2 20, excavator_robotics 8, fuel_refining 4, global_inv_all 4, global_inv_detailed 6, grey_armory_module 4, grey_beam_weapons 3, grey_cloak 4, grey_cloning 4, grey_disruptor 3, grey_field_armour 2, grey_field_emitter 3, grey_heavy_frame 4, grey_hull_lattice 4, grey_hull_plating 2, grey_hull_spine 6, grey_mothership_bulwark 5, grey_print_refinement 3, grey_research_array 4, grey_salvage_rigs 2, grey_tractor_lock 4, powered_exoskeleton 12, radiation_shielding 6, reinforced_plating 8, resource_scanner 3, robotics 8, scan_efficiency_1 5, scan_efficiency_2 10, security_robotics 8, ship_scanner_1 3, ship_scanner_2 8, ship_scanner_3 14, signal_range_1 10, signal_range_2 16, stealth_module 6, tactical_systems 6, thermal_insulation 6.
+
+**Choices on open points.**
+
+- **What the smelter costs:** 8 stone, no metal, so a colony that has spent
+  its metal can still build one (stone from rocks or the hold; every hold
+  and kit carries some).
+- **The smelting ratio is one for one** (2 ore: 2 metal). Every cost kept
+  its count, so a colony's ore buys what it bought before, at a Refiner's
+  labour; the owner may want a loss, which would raise every metal cost
+  in ore.
+- **What a colony does when the metal runs out:** a warning on the order's
+  hover, nothing more (the plan's open question). A Star Map hint already
+  says whether a world has ore (the third bar, now labelled Ore).
+- **Ferrite converts on arrival** rather than paying costs in its place:
+  the colony uses ferrite for nothing else, and conversion is the
+  machinery stages 1 and 2 built. Ferrite never shows in the colony's
+  stores now.
+- **Stone where it is heavy:** bunker (concrete) and advanced walls and
+  floors, the mineral bin, the hazmat vault, the smelter. Hull walls and
+  floors, stairs and everything the director builds stay metal, so rival
+  colonies need no stone but the smelter's.
+- **Holds keep some ore** (a quarter of what they had) for a first smelt;
+  the kits carry none.
+- **The director's smelter waits for the lab** (`after: research_lab`):
+  placed after the lab rung alone it was ordered beside the lab, whose
+  build it slowed (labs 50 to 200 ticks later on four observer seeds).
+- **The autonz' and greys' Tier 1 is kept in metal**, not ore: a level's
+  stores turn ore into metal, and a frozen level's stockpile is read back
+  from them, so Tier 1 costs had to be in metal too. Their numbers are
+  unchanged (the greys' Tier 1 pace golden differs only in the word).
+- **The tutorial's smelt step comes after research**, where the Crafter
+  and the Researcher are free to become the Refiner; the step counts
+  smelted metal still in the Refiner's bag (a craft's output goes there
+  first). The Training Ground got a fourth row of rations: the vmtest crew
+  starved waiting on the longer stay (they eat only what is hauled in).
+
+- **The reactor** is behind Radiation Shielding (the plan's "late fuel
+  ingredient"), costs stone for its shielding, and is not a powered station
+  aboard a damaged ship (adding it to `powered_stations` would change the
+  opening). Enrich Fuel makes 3 cells of 3 units (1 a unit) against Refine
+  Fuel Cell's 1 of 3. No director builds it: rival colonies refuel by their
+  fleet's `fleet_refuel_per_day`, and no soak needs it; the autonz, the
+  greys and the hive have no reactor.
+
+**Differs from the plan.** Radioactive material is a fuel ingredient but
+not yet a power source: the owner chose fuel first and left power to the
+ship's power work. The greys convert ore into metal (a stopgap, against
+decision 4's chains, as in stage 2).
+
+**Not built.** The reactor's power role (option B); made parts (stage 4);
+the greys' chains (stage 5); a smelting loss; any director rung for the
+reactor.
+
+**The reactor decision** (scope item 4, reported 2026-12-05 before
+building; the owner chose A the same day). Power today is a level flag (`power:<grid>`,
+`StationPowerSystem`: a station's dead grid, lit by repairing its generator
+with 4 machine parts and 5 fuel) and, aboard a damaged ship, `DriveDown()`
+holding the powered workstations, the dark pod rooms and the dim light
+until the drive's part is fitted. Ground sites have no power. Options: (A)
+a reactor as a Refiner's machine with one recipe, radioactive material and
+metal into fuel (the plan's "late fuel ingredient"), idle and running
+sprites by whether it works; no power rules. (B) a reactor as auxiliary
+power aboard: built on a damaged ship and fed radioactive material, it
+powers the workstations and research before the drive is fixed (not FTL,
+the scanner or the dark pods); touches the opening and the tutorial's drive
+story. (C) a reactor as the station generator's alternative (sets
+`power:main` on a station level). Recommended and chosen: A now; B is left
+for `expedition_setup_plan.md`'s power work, on the same building.
+
+**Known problems.**
+
+- **A world with no ore in reach is a dead end for metal** once the kit is
+  spent: the observer soak's seed 9 re-orders Advanced Metallurgy five
+  times, short of 3 metal. Decision 7 allows it; the hover says why.
+- **The Training Ground's food is tight.** On the base the vmtest crew had
+  eaten the three hauled rations by the end of research too; the smelt
+  step's longer stay starved them. The extra row of rations and hauling
+  them (the script does at the craft step) cover it; a slow player who
+  hauls only three may still go hungry there, as on the base.
+- **Crafted output waits in the Refiner's bag** until they are idle (the
+  stage 1 and 2 drop-off stall); the tutorial counts it.
+- **Late in the materials vmtest, builds aboard wait**: labourers' bags are
+  too full of algae and gear to fetch materials ("Bag too full to fetch
+  materials"), an older farming behaviour. The script shows smelting there
+  and leaves builds paid in metal to the tutorial script.
+- **`TestAutonzStarMapNotes` failed once** under `test_par` (an unseen
+  autonz presence drawn) and passes alone: an order dependence older than
+  this stage, not traced. `TestContentGroundStructuresBuild` failed once on
+  time (104 ms against 100) and passed on rerun.
+
+**Art.** Used: metal (64,112) on `items.png`; smelter (128,224), reactor
+idle (0,288) and running (32,288) on `colony_structures`. Still needed:
+nothing.
+
+**Checks** (on the final code; base commit 9229592):
+
+- `make test`: passes. `TestContentGroundStructuresBuild` failed once on
+  time and passed on rerun; `make test-game TESTFLAGS=-test.shuffle=on`
+  passes.
+- `make vmtest-all`: 67 of 68 pass in the run beside the soak;
+  `expedition_opening` timed out waiting on the drive repair there and
+  passes alone (the reactor touches nothing in the opening). `tutorial`
+  plays the smelt step; `materials` smelts and runs the reactor;
+  `race_autonz`, `race_greyish`, `storage_beam` and `remote_command` are
+  updated for metal. `make vmtest-check`: ok.
+- `make soak`, all eight pass, after the reactor too (its tables are
+  identical to the run before it: no soak builds a reactor). Compared
+  table by table with the same run on the base:
+  - **Expedition, autonz (node and hub), hive, greyish, hive run, autonz
+    run, grey run:** identical. The autonz and greyish soaks seed their
+    camps in metal now, as Tier 1 keeps them; seeded in metal ore (a first
+    run), the greys' camp topped its metal up to the beam floor on top of
+    the ore (hold start 25 to 37) and the autonz hub's first ticks
+    shifted.
+  - **Observer:** beds, lockers, labs and research at the base's ticks on
+    every seed; one more build on every seed (the smelter). No seed smelts:
+    none has ore in its mine rung's reach (the base mined none either).
+    What moved is order of work, traced on seeds 2 and 9 with
+    `LP_SOAK_DEBUG`: the kit carries metal and no ore, so the ore rung is
+    short from tick 0 (on the base the kit's 30 ore covered it), and the
+    smelter takes a build slot after the lab. Techs: seed 1 2 to 3, seed 5
+    1 to 2, seed 9 2 to 1 (Advanced Metallurgy ordered with 7 metal free
+    after the gun bench came later, re-ordered and cancelled as stuck five
+    times: the no-ore dead end). Stairs (orders, counted with those
+    cancelled as stuck; no seed builds one on either side): seed 2 6 to
+    3, seed 4 6 to 4, seed 6 6 to 5, seed 10 3 to 2 (seed 2: the base
+    re-ordered the same unsupplied stair every 3000 ticks, the branch
+    stops after 9991). Mines seed 7 7 to 6; cancelled orders up or down by
+    one to six. An earlier branch run with the smelter rung beside the lab
+    had labs 50 to 200 ticks off on four seeds; `after` fixed that.
+- All of the above was rerun on the final code (with the reactor and the
+  reforge and ferrite description fixes).

@@ -34,11 +34,11 @@
 {"op":"click","target":"dash:returnShipBtn"}
 {"op":"wait_until","path":"state","eq":"ship","max_ticks":60}
 {"op":"click","target":"ship:hold"}
-{"op":"click","target":"inspector:item:metal_ore"}
+{"op":"click","target":"inspector:item:metal"}
 {"op":"click","target":"inspector:amount"}
 {"op":"type","text":"20"}
 {"op":"click","target":"inspector:beam"}
-{"op":"assert","path":"site_storage.metal_ore","eq":20}
+{"op":"assert","path":"site_storage.metal","eq":20}
 {"op":"click","target":"inspector:close"}
 # Leave the colony staffed and jump away.
 {"op":"key","key":"O"}
@@ -71,11 +71,11 @@
 {"op":"click","target":"hud:sub_back"}
 {"op":"click","target":"entity:storage_locker"}
 {"op":"assert","path":"modal","contains":"inspector"}
-{"op":"click","target":"inspector:item:metal_ore"}
+{"op":"click","target":"inspector:item:metal"}
 {"op":"wait","ticks":2}
 {"op":"screenshot","name":"beam_greyed"}
 {"op":"click","target":"inspector:beam"}
-{"op":"assert","path":"hold.metal_ore","eq":80}
+{"op":"assert","path":"hold.metal","eq":80}
 {"op":"click","target":"inspector:close"}
 # Tab cycles: the ship comes first.
 {"op":"key","key":"Tab"}

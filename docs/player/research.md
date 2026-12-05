@@ -30,7 +30,7 @@ greys' tree ([Greys](greys.md#research)). A human expedition researches this one
 
 <!-- DRAFT: farming, stage 2. -->
 Tilling, sowing and growing crops from the seed of wild plants. No
-prerequisites. Costs 2 metal ore and 4 biomass.
+prerequisites. Costs 2 metal and 4 biomass.
 
 **Unlocks:** the Farm Plot (on a site) and the Grow Tray (aboard). See
 [Farming](farming.md). The algae vat needs no research.

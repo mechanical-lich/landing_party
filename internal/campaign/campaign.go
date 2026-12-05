@@ -46,8 +46,11 @@ import (
 // wild crop plants); an older save is refused. Version 17 is hull breach
 // stage 1 (hull_breach_plan.md: the suit rack and its suits aboard, a worn
 // suit saved on its wearer, the Patch order, the hull's rack spot); an
-// older save is refused.
-const CampaignVersion = 17
+// older save is refused. Version 18 is materials stage 3 (metal and the
+// smelter: costs ask for metal, holds and kits carry it, the autonz' and
+// the greys' stockpiles and costs are kept in metal); an older save is
+// refused.
+const CampaignVersion = 18
 
 type Campaign struct {
 	// Version is the save-schema version (see CampaignVersion).

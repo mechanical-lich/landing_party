@@ -136,7 +136,7 @@ func TestAutonzReforgeCost(t *testing.T) {
 	}
 	for _, step := range [][2]string{{"flesh", "mixed"}, {"mixed", "metal"}} {
 		cost, refund, work, station, ok := d.Reforge("wire_placer", step[0], step[1])
-		if !ok || len(cost) != 1 || cost["metal_ore"] != 2 || len(refund) != 1 || refund["biomass"] != 2 || work != 60 || station != "autonz_fabricator" {
+		if !ok || len(cost) != 1 || cost["metal"] != 2 || len(refund) != 1 || refund["biomass"] != 2 || work != 60 || station != "autonz_fabricator" {
 			t.Errorf("%v: cost %v refund %v work %d station %s", step, cost, refund, work, station)
 		}
 	}

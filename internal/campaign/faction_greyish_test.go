@@ -80,7 +80,7 @@ func TestGreyishStockpileAndTierRiseAtTheMothership(t *testing.T) {
 	c, d, f, ms := greyTestCampaign(t)
 	f.Presence.Population = 3
 	f.Presence.KnownTechs = []string{"grey_hull_plating"}
-	ms.Presence.Stockpile = map[string]int{"metal_ore": 50, "crystal": 20} // a freighter's cost
+	ms.Presence.Stockpile = map[string]int{"metal": 50, "crystal": 20} // a freighter's cost
 	start := c.FactionDay
 	for day := 0; day < 60 && !f.Returning; day++ {
 		c.StarDate++
@@ -114,7 +114,7 @@ func TestGreyishStockpileAndTierRiseAtTheMothership(t *testing.T) {
 		t.Error("the scout's tech did not reach the mothership")
 	}
 	cost := d.ShipTiers()[1].Cost
-	if got, want := holdUnits(ms.Presence.Stockpile), before+hold-cost["metal_ore"]-cost["crystal"]; got != want {
+	if got, want := holdUnits(ms.Presence.Stockpile), before+hold-cost["metal"]-cost["crystal"]; got != want {
 		t.Errorf("mothership hoard %d, want %d (before %d + hold %d - the tier's cost)", got, want, before, hold)
 	}
 	if len(f.Presence.Stockpile) != 0 || f.Returning || f.ToID == "mother" || f.Landed() {
@@ -137,7 +137,7 @@ func TestGreyishStockpileAndTierRiseAtTheMothership(t *testing.T) {
 // A mothership builds a ship from its hoard when it can and has room.
 func TestMothershipBuildsShips(t *testing.T) {
 	c, d, _, ms := greyTestCampaign(t)
-	ms.Presence.Stockpile = map[string]int{"metal_ore": 200, "crystal": 80}
+	ms.Presence.Stockpile = map[string]int{"metal": 200, "crystal": 80}
 	c.StarDate++
 	c.StepFactions(nil)
 	n := 0
@@ -170,8 +170,8 @@ func TestMothershipBuildsShips(t *testing.T) {
 func TestDestroyingTheMothershipFreezesTiersAndScatters(t *testing.T) {
 	noRivalHops(t) // the pace and the ships, not a hop gone wrong (FTL plan, stage 6)
 	c, d, f, ms := greyTestCampaign(t)
-	ms.Presence.Stockpile = map[string]int{"metal_ore": 500, "crystal": 500}
-	f.Presence.Stockpile = map[string]int{"metal_ore": d.Ships.HoldTarget}
+	ms.Presence.Stockpile = map[string]int{"metal": 500, "crystal": 500}
+	f.Presence.Stockpile = map[string]int{"metal": d.Ships.HoldTarget}
 	c.StarDate++
 	c.StepFactions(nil)
 	f = c.FleetByPresence(f.Presence.ID)
@@ -183,7 +183,7 @@ func TestDestroyingTheMothershipFreezesTiersAndScatters(t *testing.T) {
 		want[k] = v
 	}
 	hoard := c.DestroyMothership("greyish", c.Locations["mother"])
-	if hoard["metal_ore"] != want["metal_ore"] || hoard["crystal"] != want["crystal"] {
+	if hoard["metal"] != want["metal"] || hoard["crystal"] != want["crystal"] {
 		t.Errorf("the hoard returned %v, the mothership held %v", hoard, want)
 	}
 	if c.Mothership("greyish") != nil {

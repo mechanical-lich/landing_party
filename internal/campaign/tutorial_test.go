@@ -122,7 +122,7 @@ func TestTutorialProgressRoundTrip(t *testing.T) {
 	c.Tutorial = &TutorialProgress{
 		StepID: "pack_cargo", NextLocationID: "start",
 		Unlocked:  []string{"tutorial", "start"},
-		Baselines: map[string]int{"hold.metal_ore": 3},
+		Baselines: map[string]int{"hold.metal": 3},
 		PadPlaced: true,
 	}
 	raw, err := json.Marshal(c)
@@ -137,7 +137,7 @@ func TestTutorialProgressRoundTrip(t *testing.T) {
 	if got == nil || got.StepID != "pack_cargo" || got.NextLocationID != "start" || !got.PadPlaced {
 		t.Fatalf("progress after reload = %+v", got)
 	}
-	if len(got.Unlocked) != 2 || got.Baselines["hold.metal_ore"] != 3 {
+	if len(got.Unlocked) != 2 || got.Baselines["hold.metal"] != 3 {
 		t.Fatalf("unlocked/baselines lost: %+v", got)
 	}
 	if !back.Locations["tutorial"].Tutorial {

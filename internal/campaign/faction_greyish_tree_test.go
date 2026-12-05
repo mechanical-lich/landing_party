@@ -91,7 +91,7 @@ func TestGreyishSecondWalkMergesAtDock(t *testing.T) {
 	useRepoData(t)
 	c, _, f, ms := greyTestCampaign(t)
 	f.Presence.KnownTechs = []string{"grey_salvage_rigs"}
-	f.Presence.Stockpile = map[string]int{"metal_ore": 40}
+	f.Presence.Stockpile = map[string]int{"metal": 40}
 	for day := 0; day < 30 && !f.Returning; day++ {
 		c.StarDate++
 		c.StepFactions(nil)
@@ -244,9 +244,9 @@ func TestGreyishBeamedStockNotInHold(t *testing.T) {
 	useRepoData(t)
 	c, d, f, _ := greyTestCampaign(t)
 	target := d.Ships.HoldTarget
-	f.Presence.Stockpile = map[string]int{"metal_ore": target - 5}
+	f.Presence.Stockpile = map[string]int{"metal": target - 5}
 	f.NoteBeamed(target-25, 20) // 20 of its 25 came down by beam (5 mined)
-	f.Presence.Stockpile["metal_ore"] = target + 5
+	f.Presence.Stockpile["metal"] = target + 5
 	if f.HoldForHome() != target-15 || c.ShipLeaving(f, c.FactionDay) {
 		t.Errorf("hold for home %d with %d beamed: the ship leaves on beamed stock", f.HoldForHome(), f.Presence.Beamed)
 	}
@@ -254,7 +254,7 @@ func TestGreyishBeamedStockNotInHold(t *testing.T) {
 	if f.Presence.Beamed != 7 {
 		t.Errorf("beamed %d after spending 13 of 20, want 7", f.Presence.Beamed)
 	}
-	f.Presence.Stockpile["metal_ore"] = target + 7
+	f.Presence.Stockpile["metal"] = target + 7
 	if !c.ShipLeaving(f, c.FactionDay) {
 		t.Errorf("a ship with %d mined (hold %d, %d beamed) does not go home", f.HoldForHome(), target+7, f.Presence.Beamed)
 	}
