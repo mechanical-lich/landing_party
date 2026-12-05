@@ -131,6 +131,20 @@ func BuildWorld(opts BuildWorldOptions) (*world.Level, error) {
 	if len(opts.Features) > 0 {
 		PlaceFeatures(level, opts.Features, rng)
 	}
+	// Features with a stream of their own go last (FeatureSpec.Stream).
+	if (opts.BiomeMapType != "" || len(opts.BiomeIDs) > 0) && !opts.SkipBiomeFeatures {
+		for _, id := range opts.BiomeIDs {
+			if b := GetBiome(id); b != nil {
+				PlaceStreamFeatures(level, b.Features, opts.Seed)
+			}
+		}
+		if opts.BiomeSingle != "" {
+			if b := GetBiome(opts.BiomeSingle); b != nil {
+				PlaceStreamFeatures(level, b.Features, opts.Seed)
+			}
+		}
+	}
+	PlaceStreamFeatures(level, opts.Features, opts.Seed)
 
 	log.Printf("BuildWorld: %s primer + %d biomes + %d features",
 		opts.Terrain, len(opts.BiomeIDs), len(opts.Features))

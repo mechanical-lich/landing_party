@@ -93,6 +93,14 @@
         "required_building": "research_lab",
         "required_int": 8
     },
+    "agronomy": {
+        "name": "Agronomy",
+        "description": "_draft Tilling, sowing and growing crops from the seed of wild plants: farm plots on a site and grow trays aboard.",
+        "duration": 100,
+        "cost": { "metal_ore": 2, "biomass": 4 },
+        "required_building": "research_lab",
+        "required_int": 8
+    },
     "global_inv_current": {
         "name": "Inventory Survey",
         "description": "Networked locker telemetry for a single site. Adds the Current Site tab to the Global Inventory.",

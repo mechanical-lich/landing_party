@@ -2177,6 +2177,10 @@ func (s *MainState) queueBuild(kind string, x, y, z int) bool {
 		message.PostMessage("Build", construction.GetBuildable(kind).Name+" can only be built aboard the ship.") // DRAFT
 		return false
 	}
+	if construction.GetBuildable(kind).SiteOnly && s.aboardShip() {
+		message.PostMessage("Build", construction.GetBuildable(kind).Name+" can only be built on a site, not aboard.") // DRAFT
+		return false
+	}
 	return orderBuild(s.MainSettlement, s.level, kind, x, y, z)
 }
 
@@ -3205,6 +3209,10 @@ func (s *MainState) openInspector(e *ecs.Entity) {
 	s.inspector.onWake = s.wakeFromInspector
 	s.inspector.sleepers = s.podCandidates
 	s.inspector.onSleep = s.sleepFromInspector
+	s.inspector.onSow = nil
+	if s.MainSettlement != nil && s.campaign != nil {
+		s.inspector.onSow = s.sowFromInspector
+	}
 	previewLevel = s.level // a sleeper's job lean is weighed here
 	s.inspector.Open(s.campaign, s.level, e)
 }

@@ -339,5 +339,149 @@
         },
         "Inanimate": {},
         "Gathered": {}
+    },
+    "wild_grain": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "flora",
+            "SpriteX": 0,
+            "SpriteY": 96
+        },
+        "Choppable": {
+            "Health": 1,
+            "Forage": true,
+            "Gathered": "wild_grain_picked"
+        },
+        "Description": {
+            "Name": "Wild Grain",
+            "Faction": "",
+            "LongDescription": "DRAFT. Tall grass heavy with seed heads. Foraged, it gives seed to sow and a little grain."
+        },
+        "Drops": {
+            "Items": [
+                "grain_seed",
+                "grain_seed",
+                "grain"
+            ]
+        },
+        "Inanimate": {}
+    },
+    "wild_tuber": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "flora",
+            "SpriteX": 32,
+            "SpriteY": 96
+        },
+        "Choppable": {
+            "Health": 1,
+            "Forage": true,
+            "Gathered": "wild_tuber_picked"
+        },
+        "Description": {
+            "Name": "Wild Tuber",
+            "Faction": "",
+            "LongDescription": "DRAFT. A leafy plant over a swollen root that keeps through the cold. Foraged, it gives seed to sow and a tuber."
+        },
+        "Drops": {
+            "Items": [
+                "tuber_seed",
+                "tuber_seed",
+                "tuber"
+            ]
+        },
+        "Inanimate": {}
+    },
+    "wild_gourd": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "flora",
+            "SpriteX": 64,
+            "SpriteY": 96
+        },
+        "Choppable": {
+            "Health": 1,
+            "Forage": true,
+            "Gathered": "wild_gourd_picked"
+        },
+        "Description": {
+            "Name": "Wild Gourd",
+            "Faction": "",
+            "LongDescription": "DRAFT. A sprawling vine with hard-skinned gourds that likes the heat. Foraged, it gives seed to sow and a gourd."
+        },
+        "Drops": {
+            "Items": [
+                "gourd_seed",
+                "gourd_seed",
+                "gourd"
+            ]
+        },
+        "Inanimate": {}
+    },
+    "wild_grain_picked": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "flora",
+            "SpriteX": 96,
+            "SpriteY": 96
+        },
+        "Description": {
+            "Name": "Cut Wild Grain",
+            "Faction": "",
+            "LongDescription": "DRAFT. Wild grain with its seed heads taken. It grows back in a few days."
+        },
+        "Inanimate": {},
+        "Gathered": {
+            "RegrowInto": "wild_grain",
+            "RegrowDays": 4
+        }
+    },
+    "wild_tuber_picked": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "flora",
+            "SpriteX": 128,
+            "SpriteY": 96
+        },
+        "Description": {
+            "Name": "Dug Wild Tuber",
+            "Faction": "",
+            "LongDescription": "DRAFT. A wild tuber plant with its root dug. It grows back in a few days."
+        },
+        "Inanimate": {},
+        "Gathered": {
+            "RegrowInto": "wild_tuber",
+            "RegrowDays": 4
+        }
+    },
+    "wild_gourd_picked": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "flora",
+            "SpriteX": 160,
+            "SpriteY": 96
+        },
+        "Description": {
+            "Name": "Picked Wild Gourd",
+            "Faction": "",
+            "LongDescription": "DRAFT. A wild gourd vine picked bare. It grows back in a few days."
+        },
+        "Inanimate": {},
+        "Gathered": {
+            "RegrowInto": "wild_gourd",
+            "RegrowDays": 4
+        }
     }
 }

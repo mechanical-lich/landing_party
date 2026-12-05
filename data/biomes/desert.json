@@ -2,6 +2,7 @@
   "id": "desert",
   "temp_range": [0.65, 1.0],
   "humidity_range": [0.0, 0.35],
+  "climate": { "light": "light", "temp": "hot", "ground": "sand", "air": "breathable" },
   "rules": [
     { "kind": "surface",     "tile": "sand" },
     { "kind": "subsurface",  "tile": "sand" },
@@ -13,6 +14,7 @@
   ],
   "features": [
     { "kind": "scatter_entity", "count": 20, "biome": "desert", "params": { "blueprint": "spikey_tree" } },
-    { "kind": "scatter_entity", "count": 8,  "biome": "desert", "params": { "blueprint": "orange_tree" } }
+    { "kind": "scatter_entity", "count": 8,  "biome": "desert", "params": { "blueprint": "orange_tree" } },
+    { "kind": "scatter_entity", "count": 6, "biome": "desert", "params": { "blueprint": "wild_gourd" }, "stream": "wild_gourd:desert" }
   ]
 }

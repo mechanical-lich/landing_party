@@ -53,6 +53,8 @@ Recipes consume resources gathered or salvaged from the world:
 - **Wood** — foraged from trees; furniture is built of it
 - **Fruit** — foraged from fruit trees; eaten, or cooked into meals
 - **Algae** — grown in an algae vat by a Farmer
+- **Grain, Tuber, Gourd** — crops grown in farm plots and grow trays; eaten, cooked into meals, or digested into biomass
+- **Seed** (grain, tuber, gourd) — foraged from wild crop plants, sown by a Farmer
 
 Some recipes are currently free (testing phase). Others, like medkits, require cloth and biomass. See [Materials](materials.md).
 

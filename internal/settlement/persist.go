@@ -208,7 +208,7 @@ func decodeTaskData(action task.TaskAction, raw json.RawMessage) (any, error) {
 		var d task_requests.CraftRequest
 		err := json.Unmarshal(raw, &d)
 		return d, err
-	case task_requests.TendAction, task_requests.HarvestAction:
+	case task_requests.TendAction, task_requests.HarvestAction, task_requests.SowAction:
 		var d task_requests.FarmRequest
 		return d, json.Unmarshal(raw, &d)
 	case task_requests.ResearchAction:

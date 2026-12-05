@@ -38,7 +38,7 @@
       "id": "colony",
       "name": "Colony ship",
       "short": "colony ship",
-      "blurb": "The most pods, a hold of building materials, a balanced crew.",
+      "blurb": "The most pods, a hold of building materials and seed, a balanced crew.",
       "hull": "colony",
       "crew": {
         "small": 18,
@@ -56,7 +56,8 @@
           "radioactive_material": 100,
           "wood": 80,
           "fruit": 30,
-          "cloth": 10
+          "cloth": 10,
+          "grain_seed": 8
         }
       },
       "knowledge": [],

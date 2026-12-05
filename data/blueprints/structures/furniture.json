@@ -313,7 +313,9 @@
                 "fruit",
                 "fibre",
                 "resin",
-                "hide"
+                "hide",
+                "crop",
+                "seed"
             ]
         }
     },
@@ -439,6 +441,47 @@
             "Name": "Toy Chest",
             "Faction": "",
             "LongDescription": "DRAFT. Where a Minder keeps the children busy."
+        },
+        "Solid": {}
+    },
+    "farm_plot": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "crops",
+            "SpriteX": 0,
+            "SpriteY": 0
+        },
+        "Description": {
+            "Name": "Farm Plot",
+            "Faction": "",
+            "LongDescription": "DRAFT. Tilled ground. It grows the crop a Farmer sows in it, if the world gives that crop what it needs."
+        },
+        "Vat": {
+            "plot": true
+        },
+        "Inanimate": {}
+    },
+    "grow_tray": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "crops",
+            "SpriteX": 128,
+            "SpriteY": 0
+        },
+        "Description": {
+            "Name": "Grow Tray",
+            "Faction": "",
+            "LongDescription": "DRAFT. A bed of soil under a lamp. It grows a crop a Farmer sows in it, if the crop can live in light, warmth and soil."
+        },
+        "Vat": {
+            "plot": true,
+            "tray": true
         },
         "Solid": {}
     },

@@ -2,6 +2,7 @@
   "id": "plains",
   "temp_range": [0.4, 0.65],
   "humidity_range": [0.3, 0.6],
+  "climate": { "light": "light", "temp": "temperate", "ground": "soil", "air": "breathable" },
   "rules": [
     { "kind": "surface",     "tile": "grass" },
     { "kind": "subsurface",  "tile": "dirt" },
@@ -13,6 +14,7 @@
   ],
   "features": [
     { "kind": "scatter_entity", "count": 25, "biome": "plains", "params": { "blueprint": "round_tree" } },
-    { "kind": "scatter_entity", "count": 15, "biome": "plains", "params": { "blueprint": "fruit_tree" } }
+    { "kind": "scatter_entity", "count": 15, "biome": "plains", "params": { "blueprint": "fruit_tree" } },
+    { "kind": "scatter_entity", "count": 8, "biome": "plains", "params": { "blueprint": "wild_grain" }, "stream": "wild_grain:plains" }
   ]
 }

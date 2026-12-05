@@ -1,15 +1,19 @@
 # Farming
 
-Stage 1 of [farming_plan.md](../brainstorm/farming_plan.md): the algae vat,
-the Farmer, algae as its own item, the digester and the Refiner, the ship's
-starting vat and the food line. Plots, trays, crops, seed and animals are
-later stages and are not built. All numbers and text are DRAFT for the
+Stages 1 and 2 of [farming_plan.md](../brainstorm/farming_plan.md). Stage 1:
+the algae vat, the Farmer, algae as its own item, the digester and the
+Refiner, the ship's starting vat and the food line. Stage 2 (see "Stage 2"
+below): native crops, seed from wild plants, farm plots on a site and grow
+trays aboard, the Agronomy research. Animals and pens (stage 3) and rivals
+farming (stage 4) are not built. All numbers and text are DRAFT for the
 owner.
 
 Code: `internal/lives/farm.go` (the rules and the vat's growth),
 `internal/workerai/farm.go` (the Farmer's work, raw food, the meal hook),
 `internal/game/farm.go` (the per-level step, the starting vat, the food
-line), `internal/world/food_ledger.go`, `components.VatComponent`.
+line), `internal/game/farm_plots.go` (stage 2: climates, the crop pick,
+the sow order, the plot's inspector, the Star Map line),
+`internal/world/food_ledger.go`, `components.VatComponent`.
 
 ## Data
 
@@ -149,3 +153,147 @@ ripe|empty|tend|untend` (every vat on the level on screen), `setjob <name|@job>
 `internal/game/farm_test.go`: the starting vat, growth by the clock, the
 Farmer tends and harvests, no robot takes the work, eating raw algae, the
 cook's choice, the jobs that open, the food line across a save and load.
+
+## Stage 2: plots, trays and crops
+
+### Data
+
+- `data/lives.json` `farm` (stage 2 keys): `crops` (the species, in order:
+  the order a plot picks one and the inspector lists them), `tray_climate`,
+  `sow_work` (8), `plot_sheet` (`crops`, texture of
+  `assets/structures/crops.png`), `tray_column` (128), `plot_growing_at`
+  (50 percent). A crop: `id`, `item` (its harvest), `seed` (the seed item),
+  `wild` (the wild plant), `grow_days`, `yield`, `seed_back` (seed a harvest
+  gives back), `per_meal` (units in a meal, for the food line), `row` (its
+  row on the plot sheet), `needs` (by axis, `light`, `temp`, `ground`,
+  `air`, a list of the values it grows in; an axis left out is any).
+  `lives.validate` checks each crop. `raw_food` adds grain 15, tuber 20,
+  gourd 20 (no eat mood). `day.meal_recipes` is `cook_meal`, `cook_grain`,
+  `cook_tuber`, `cook_gourd`, `cook_algae`.
+- The farmer job: actions `tend`, `harvest`, `sow`; workplaces
+  `algae_vat`, `farm_plot`, `grow_tray`.
+- Biomes (`data/biomes/*.json`): `climate` (`generation.Biome.Climate`), the
+  four axes. Forest, plains, alien forest, tutorial plain: light,
+  temperate, soil, breathable. Tundra: cold. Desert: hot, sand. Volcanic
+  island: hot, soil. Shallow sea: water. Crystal field: cold, rock. Crater
+  and regolith: cold, rock, no air. Asteroid rock: dark, cold, rock, no
+  air. The wild crops are scattered by biome (`features`, appended last):
+  `wild_grain` in forest (6) and plains (8), `wild_tuber` in tundra (8),
+  `wild_gourd` in desert (6). Each has a `stream` of its own (e.g.
+  `wild_grain:forest`): placed after every other feature, from its own
+  random source, so every other placement of a seed is as it was before
+  farming stage 2.
+- Items (`resources.json`): `grain_seed`, `tuber_seed`, `gourd_seed` (tags
+  seed, organic, raw_material; a packet each, (208,128), (224,128),
+  (240,128)), `grain` (144,96),
+  `tuber` (160,96), `gourd` (176,96) (tags crop, organic, raw_material).
+- Flora (`flora.json`): `wild_grain`, `wild_tuber`, `wild_gourd` (flora.png
+  row y = 96), forageable, each dropping 2 of its seed and 1 of its crop.
+  Foraged, each leaves its gathered look (`wild_grain_picked`,
+  `wild_tuber_picked`, `wild_gourd_picked`: flora.png (96,96), (128,96),
+  (160,96)), which grows back into the plant in 4 days (`Gathered.RegrowDays`,
+  materials stage 1's regrowth, as the picked fruit tree).
+- Structures: `farm_plot` (`Vat: {plot}`, Inanimate, not solid, sprite
+  (0,0) on `crops`; build 2 wood, `required_tech` agronomy, `site_only`)
+  and `grow_tray` (`Vat: {plot, tray}`, solid, (128,0); 4 metal ore, 1
+  crystal, 1 wood, agronomy, `ship_only`). `construction.Buildable.SiteOnly`
+  is new: `MainState.queueBuild` refuses it aboard.
+- Research: `agronomy` (2 metal ore, 4 biomass, 100, research lab, Int 8),
+  last in the colony doctrine's `research` list so a director researching
+  in order reaches it after everything it researched before.
+- Recipes: `cook_grain`, `cook_tuber`, `cook_gourd` (2 of the crop: a
+  meal, stove, 20) and `digest_grain`, `digest_tuber`, `digest_gourd` (2 to
+  2 biomass, digester, 30), in the colony doctrine's recipes.
+- `data/factions.json`: the hive, the autonz and the greys convert the
+  three crops and three seeds to biomass (`converts`); the hive's biomass
+  pool accepts the `crop` and `seed` tags.
+- `data/expeditions.json`: the colony vessel's hold has 8 `grain_seed`.
+
+### The grower
+
+A plot or tray is a `VatComponent` with `Plot` (and `Tray`) set from the
+blueprint, plus `Crop` (the species chosen) and `Sown`. Everything in
+`lives/farm.go` takes it: `GrowTicksOf`, `YieldOf`, `MealUnits`, `CropOf`
+read the crop; a plot not sown grows nothing (`growing`), is never ripe or
+in need of a tend; `VatNeedsSowing` is a plot with a crop and not sown;
+`SowVat` puts it in the ground tended; `HarvestVat` leaves a plot unsown
+(`TendedUntil` now); `VatLook` is tilled, sprouting, growing (from
+`plot_growing_at`) or ripe; `PlotSprite` is that look's column (plus the
+tray column) on the crop's row. A vat behaves as in stage 1.
+
+**Climate.** `climateOf`: a tray's is `tray_climate`; a plot's is the
+biome's under its column (`Level.GetBiome`, saved with the level); off
+any biome (the ship, a station) none, so nothing grows. `CropSpecies.Unmet`
+lists the axes a climate fails; `whyNot` says them ("needs a cold climate
+(here: temperate)").
+
+**The step.** `stepFarms` (both steps, every 10 ticks) picks a crop for a
+plot with none (`pickCrop`: the first crop held as seed in the level's
+settlement's stores that grows there), grows it, counts the food line
+(growth times yield over grow ticks over `per_meal`, in meals), sets the
+look, and `workerai.QueueVatWork(level, ...)` queues a harvest, a tend, or
+a sowing. A sowing is queued only when the seed is in the stores (else the
+plot waits and the line says "waits for seed").
+
+**Sowing.** `task_requests.SowAction` ("sow", a farm action: people only),
+data `FarmRequest` with `Cost` (one of the crop's seed) and `Delivered`,
+saved with the queue. `taskCost` gives it a cost, so `canAffordTask`, the
+gather trip and `deliverMaterials` fetch the seed from the stores as for a
+build; then the Farmer works `sow_work` beside the plot and `SowVat`. A
+sowing that no longer fits the plot (crop changed, already sown) drops
+what was delivered and completes (`sowMatches`). A harvest puts the crop
+and `seed_back` seed in the Farmer's bag (`giveFarmItem`).
+
+**The sow order.** The plot's inspector (`entityInspector`: `cropBtn`
+cycles every crop, starting on the plot's own; `sowBtn`) calls
+`MainState.sowFromInspector` → `sowPlot`: refused, with the reason, for a
+crop that will not grow there, or for a plot already sown (its crop grows
+until the harvest); otherwise the crop is chosen, and a queued sowing for
+another crop not yet started is dropped (`workerai.CancelSowing`). The
+refusal shows in the inspector ("Cannot sow: ...") and as a message.
+`plotLines` is the inspector's Crop section: the crop and its state, what
+the ground or tray gives, each crop's verdict there with the seed held,
+the Farmers.
+
+**The food line.** `vatTrouble` counts vats, plots and trays by kind
+(`growerPhrase`: "a vat and 2 plots"): no Farmer, waiting to be harvested,
+sown or tended, waiting for seed, nothing it can grow.
+
+**The Star Map.** `cropsHint(mapID)` under the resource bars: the crops
+any biome of the map type grows (`mapCrops`); no line for a map with no
+biomes. `trayCrops` is the tray's list.
+
+**Power.** A tray is not a powered station (not in `generation.json`
+`opening.powered_stations`): the vat needs none (decision 2), and a tray
+behind the drive repair would put farming aboard out of reach on a
+damaged opening.
+
+### Saves
+
+Campaign version 16: the grower's crop and sowing, the sow order in the
+queue (its seed cost and delivery), the wild plants. Older saves are
+refused.
+
+### vmtest
+
+The `farming` script continues: Agronomy unlocked, a tray placed aboard,
+it picks grain and is sown from the hold's seed, its inspector refuses a
+tuber with the reason, it ripens (`debug vat ripe`) and is harvested; then
+on the start system's world (its tundra) three beam down, a wild grain
+and a wild tuber are placed (`debug placeby`) and foraged, a plot picks
+tuber, refuses gourd, is sown, ripened and harvested; the dashboard shows
+both food lines. State `farm.<ship|site>`: `plots` (`kind`, `crop`,
+`sown`, `look`, `grown`, `tended`, `ripe`, `grows`, `climate`), `seed`,
+`crops` (stores), `seed_held`, `crops_held` (stores and bags), `meals`,
+`sow_tasks`; `selected_location.crops` (the Star Map line);
+`entity_inspector.crop`; targets `inspect:crop`, `inspect:sow`.
+
+### Tests
+
+`internal/game/farm2_test.go`: each crop's needs against trays and biomes
+(and the Star Map's lists), the wild plants' drops and the hive's,
+autonz' and greys' conversion of them, Agronomy and the site-only and
+ship-only builds, a tray aboard picked, sown from the hold, harvested
+with seed back and a tuber refused, a plot's climate and its "waits for
+seed", the food line counting a tray, the Cook's meal from crops before
+algae, a tray and a queued sowing across a save and a load.

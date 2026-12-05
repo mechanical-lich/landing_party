@@ -46,7 +46,7 @@ Surface variation is driven by **Perlin noise**; underground levels use a cavern
 Generation is fully reproducible from a location's seed:
 
 - Each location derives its size and terrain from `seed`; primers seed their Perlin/RNG sources from it.
-- Feature placement, station layout, and setup/structure scripts draw from a single seed-derived `*rand.Rand` (never the global RNG), so the same seed reproduces the same map.
+- Feature placement, station layout, and setup/structure scripts draw from a single seed-derived `*rand.Rand` (never the global RNG), so the same seed reproduces the same map. A biome feature with a `stream` is the exception: it is placed last, from a source of its own (seed and stream name), so adding it moves nothing else (`TestStreamFeaturesLeaveTheRestAlone`).
 - Tile **variant** selection is hashed from tile position (`world.TileVariantAt`) rather than drawn from an RNG, so it stays reproducible even though primers paint across multiple goroutines.
 
 The only intentionally non-reproducible generation randomness is gameplay-time deposit richness for mined rubble (`world.RollDepositRichness`), which is created during play rather than at generation.

@@ -1,6 +1,8 @@
 package workerai
 
 import (
+	"strings"
+
 	"github.com/mechanical-lich/landing_party/internal/components"
 	"github.com/mechanical-lich/landing_party/internal/factory"
 	"github.com/mechanical-lich/landing_party/internal/lives"
@@ -58,11 +60,12 @@ func Vats(level *world.Level) []*ecs.Entity {
 	return out
 }
 
-// QueueVatWork queues what a vat needs from a Farmer in s's queue: a
-// harvest when it is ripe, a tend when its tending is about to run out,
-// unless one is already queued for it. Work waits for a Farmer like every
-// job's (decision 2 of the lives plan's jobs).
-func QueueVatWork(s *settlement.Settlement, vat *ecs.Entity, now int) {
+// QueueVatWork queues what a vat or plot needs from a Farmer in s's
+// queue: a harvest when it is ripe, a tend when its tending is about to run
+// out, a sowing when a plot has a crop chosen and its seed is in the stores
+// (stage 2), unless one is already queued for it. Work waits for a Farmer
+// like every job's (decision 2 of the lives plan's jobs).
+func QueueVatWork(level *world.Level, s *settlement.Settlement, vat *ecs.Entity, now int) {
 	v := components.VatOf(vat)
 	if v == nil || s == nil {
 		return
@@ -71,12 +74,20 @@ func QueueVatWork(s *settlement.Settlement, vat *ecs.Entity, now int) {
 	x, y, z := pc.GetX(), pc.GetY(), pc.GetZ()
 	var action task.TaskAction
 	required := 0
+	var cost map[string]int
 	f := lives.Get().Farm
 	switch {
 	case lives.VatRipe(v):
 		action, required = task_requests.HarvestAction, f.HarvestWork
 	case lives.VatNeedsTending(v, now):
 		action, required = task_requests.TendAction, f.TendWork
+	case lives.VatNeedsSowing(v):
+		c := lives.CropOf(v)
+		cost = map[string]int{c.Seed: 1}
+		if !sowQueued(s, x, y, z) && (level == nil || !checkSettlementStorageForCraft(level, s.Name, cost)) {
+			return // no seed in the stores: the plot waits (the food line says so)
+		}
+		action, required = task_requests.SowAction, f.SowWork
 	default:
 		return
 	}
@@ -89,7 +100,30 @@ func QueueVatWork(s *settlement.Settlement, vat *ecs.Entity, now int) {
 		}
 	}
 	s.Tasks.AddTask(&task.Task{Action: action, X: x, Y: y, Z: z,
-		Data: task_requests.FarmRequest{Required: max(1, required)}})
+		Data: task_requests.FarmRequest{Required: max(1, required), Cost: cost}})
+}
+
+// sowQueued reports whether a sowing is already queued at (x, y, z).
+func sowQueued(s *settlement.Settlement, x, y, z int) bool {
+	for _, t := range s.Tasks.GetTasks() {
+		if !t.Completed && t.Action == task_requests.SowAction && t.X == x && t.Y == y && t.Z == z {
+			return true
+		}
+	}
+	return false
+}
+
+// CancelSowing drops a sowing queued at (x, y, z) that nobody has started
+// (the player chose another crop for the plot).
+func CancelSowing(s *settlement.Settlement, x, y, z int) {
+	if s == nil {
+		return
+	}
+	for _, t := range s.Tasks.GetTasks() {
+		if !t.Completed && !t.InProgress && t.Action == task_requests.SowAction && t.X == x && t.Y == y && t.Z == z {
+			t.Complete()
+		}
+	}
 }
 
 // farmStep is a work step at a vat: Con, and the worker's FarmMult (the
@@ -108,8 +142,9 @@ func farmStep(wc *components.WorkerComponent, entity *ecs.Entity) int {
 	return steps
 }
 
-// handleFarmTask works a tend or a harvest: to the vat, the work, then the
-// vat tended, or emptied with the crop in the Farmer's bag.
+// handleFarmTask works a tend, a harvest or a sowing: to the vat or plot
+// (for a sowing, with its seed fetched from the stores first), the work,
+// then the vat tended, the plot sown, or the crop in the Farmer's bag.
 func handleFarmTask(level *world.Level, entity *ecs.Entity, wc *components.WorkerComponent, aiMemory *rlcomponents.AIMemoryComponent) {
 	t := wc.CurrentTask
 	fr, _ := t.Data.(task_requests.FarmRequest)
@@ -125,6 +160,19 @@ func handleFarmTask(level *world.Level, entity *ecs.Entity, wc *components.Worke
 		CompleteTaskWithMessage(entity, t, "Nothing to harvest yet") // DRAFT
 		aiMemory.State = "idle"
 		return
+	case t.Action == task_requests.SowAction && !sowMatches(v, fr):
+		dropDelivered(level, fr.Delivered, t.X, t.Y, t.Z)
+		CompleteTaskWithMessage(entity, t, "Nothing to sow there") // DRAFT
+		aiMemory.State = "idle"
+		return
+	}
+	if t.Action == task_requests.SowAction {
+		delivered, paid := deliverMaterials(level, entity, wc, aiMemory, fr.Cost, fr.Delivered, t.X, t.Y, t.Z)
+		fr.Delivered = delivered
+		t.Data = fr
+		if !paid || wc.CurrentTask == nil {
+			return
+		}
 	}
 	pc := entity.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent)
 	if !rlai.WithinRange(pc.GetX(), pc.GetY(), pc.GetZ(), t.X, t.Y, t.Z, 1, 1, 0) {
@@ -140,27 +188,64 @@ func handleFarmTask(level *world.Level, entity *ecs.Entity, wc *components.Worke
 		return
 	}
 	progression.AwardXP(entity, "Con", progression.XPPerTask)
-	if t.Action == task_requests.TendAction {
+	name := growerName(vat)
+	switch t.Action {
+	case task_requests.TendAction:
 		lives.TendVat(v, now)
-		CompleteTaskWithMessage(entity, t, "Tended the algae vat") // DRAFT
+		CompleteTaskWithMessage(entity, t, "Tended the "+name) // DRAFT
+		aiMemory.State = "idle"
+		return
+	case task_requests.SowAction:
+		lives.SowVat(v, now)
+		CompleteTaskWithMessage(entity, t, "Sowed the "+name) // DRAFT
 		aiMemory.State = "idle"
 		return
 	}
+	crop := lives.CropOf(v)
+	item, _ := lives.YieldOf(v)
 	n := lives.HarvestVat(v, now)
-	crop := lives.Get().Farm.Crop
-	if n > 0 && crop != "" {
-		if out, err := factory.Create(crop, t.X, t.Y, t.Z); err == nil {
-			if out.HasComponent(components.Material) {
-				out.GetComponent(components.Material).(*components.MaterialComponent).Quantity = n
-			}
-			entity.GetComponent(rlcomponents.Inventory).(*rlcomponents.InventoryComponent).AddItem(out)
+	if n > 0 && item != "" {
+		giveFarmItem(entity, item, n, t.X, t.Y, t.Z)
+		if crop != nil && crop.SeedBack > 0 {
+			giveFarmItem(entity, crop.Seed, crop.SeedBack, t.X, t.Y, t.Z)
 		}
 		if OnHarvest != nil {
 			OnHarvest(level, vat, n)
 		}
 	}
-	CompleteTaskWithMessage(entity, t, "Harvested the algae vat") // DRAFT
+	CompleteTaskWithMessage(entity, t, "Harvested the "+name) // DRAFT
 	aiMemory.State = "idle"
+}
+
+// sowMatches reports whether a sowing still fits its plot: a crop chosen,
+// not yet sown, and the seed the task fetches is that crop's.
+func sowMatches(v *components.VatComponent, fr task_requests.FarmRequest) bool {
+	c := lives.CropOf(v)
+	return lives.VatNeedsSowing(v) && c != nil && fr.Cost[c.Seed] > 0
+}
+
+// giveFarmItem puts n of a material into the Farmer's bag (a harvest, the
+// seed it gives back); it goes to the stores like any carried material.
+func giveFarmItem(entity *ecs.Entity, blueprint string, n, x, y, z int) {
+	out, err := factory.Create(blueprint, x, y, z)
+	if err != nil {
+		return
+	}
+	if out.HasComponent(components.Material) {
+		out.GetComponent(components.Material).(*components.MaterialComponent).Quantity = n
+	}
+	entity.GetComponent(rlcomponents.Inventory).(*rlcomponents.InventoryComponent).AddItem(out)
+}
+
+// growerName is a vat's or plot's name in a message ("algae vat", "farm
+// plot", "grow tray").
+func growerName(e *ecs.Entity) string {
+	if e != nil && e.HasComponent(rlcomponents.Description) {
+		if n := e.GetComponent(rlcomponents.Description).(*rlcomponents.DescriptionComponent).Name; n != "" {
+			return strings.ToLower(n)
+		}
+	}
+	return "vat"
 }
 
 // rawFood is what one unit of item feeds a person eating it raw (algae),

@@ -50,27 +50,37 @@ func (s *MainState) stepFarms() {
 	s.level.Food.Roll(day)
 	for _, vat := range workerai.Vats(s.level) {
 		v := components.VatOf(vat)
-		if grew := lives.VatGrow(v, now); grew > 0 {
-			s.level.Food.NoteGrown(day, float64(grew)*float64(f.Yield)/float64(f.GrowTicks()))
+		if v.Plot && v.Crop == "" {
+			pickCrop(s.level, s.MainSettlement, vat)
+		}
+		g := lives.GrowTicksOf(v)
+		item, yield := lives.YieldOf(v)
+		if grew := lives.VatGrow(v, now); grew > 0 && item != "" {
+			s.level.Food.NoteGrown(day, float64(grew)*float64(yield)/float64(g)/float64(lives.MealUnits(v)))
 		}
 		setVatLook(vat)
 		if s.MainSettlement != nil {
-			workerai.QueueVatWork(s.MainSettlement, vat, now)
+			workerai.QueueVatWork(s.level, s.MainSettlement, vat, now)
 		}
 	}
 }
 
-// setVatLook draws a vat empty, growing or ripe.
+// setVatLook draws a vat empty, growing or ripe, a plot or tray tilled,
+// sprouting, growing or ripe in its crop's look.
 func setVatLook(vat *ecs.Entity) {
 	v := components.VatOf(vat)
 	if v == nil || !vat.HasComponent(components.Appearance) {
+		return
+	}
+	ac := vat.GetComponent(components.Appearance).(*components.AppearanceComponent)
+	if v.Plot {
+		ac.SpriteX, ac.SpriteY = lives.PlotSprite(v)
 		return
 	}
 	at, ok := lives.Get().Farm.Looks[lives.VatLook(v)]
 	if !ok {
 		return
 	}
-	ac := vat.GetComponent(components.Appearance).(*components.AppearanceComponent)
 	ac.SpriteX, ac.SpriteY = at[0], at[1]
 }
 
@@ -138,46 +148,77 @@ func foodLine(where string, level *world.Level) string {
 	return line
 }
 
-// vatTrouble is the plain reason a level's vats are not growing (DRAFT),
-// "" when they are or there are none.
+// vatTrouble is the plain reason a level's vats, plots and trays are not
+// growing (DRAFT), "" when they are or there are none.
 func vatTrouble(level *world.Level, vats []*ecs.Entity) string {
 	if len(vats) == 0 || lives.Now == nil {
 		return ""
 	}
 	now := lives.Now()
-	ripe, idle := 0, 0
+	all, ripe, idle, sow, noSeed, noCrop := map[string]int{}, map[string]int{}, map[string]int{}, map[string]int{}, map[string]int{}, map[string]int{}
+	held := map[string]int{}
+	if st := levelSettlement(level); st != "" {
+		held = seedHeld(level, st)
+	}
+	work := 0
 	for _, vat := range vats {
 		v := components.VatOf(vat)
+		k := growerKind(v)
+		all[k]++
 		switch {
 		case lives.VatRipe(v):
-			ripe++
+			ripe[k]++
+			work++
+		case v.Plot && v.Crop == "":
+			noCrop[k]++
+		case lives.VatNeedsSowing(v) && held[v.Crop] == 0:
+			noSeed[k]++
+		case lives.VatNeedsSowing(v):
+			sow[k]++
+			work++
 		case !lives.VatTended(v, now):
-			idle++
+			idle[k]++
+			work++
 		}
-	}
-	if ripe+idle == 0 {
-		return ""
 	}
 	var why []string
-	if farmersOn(level) == 0 {
-		why = append(why, vatPlural(len(vats), "vat has", "vats have")+" no Farmer")
-	} else {
-		if ripe > 0 {
-			why = append(why, vatPlural(ripe, "vat waits", "vats wait")+" to be harvested")
-		}
-		if idle > 0 {
-			why = append(why, vatPlural(idle, "vat waits", "vats wait")+" to be tended")
+	say := func(counts map[string]int, one, many string) {
+		if p, single := growerPhrase(counts); p != "" {
+			if single {
+				why = append(why, p+" "+one)
+			} else {
+				why = append(why, p+" "+many)
+			}
 		}
 	}
+	if work > 0 {
+		if farmersOn(level) == 0 {
+			say(all, "has no Farmer", "have no Farmer")
+		} else {
+			say(ripe, "waits to be harvested", "wait to be harvested")
+			say(sow, "waits to be sown", "wait to be sown")
+			say(idle, "waits to be tended", "wait to be tended")
+		}
+	}
+	say(noSeed, "waits for seed", "wait for seed")
+	say(noCrop, "has nothing it can grow", "have nothing they can grow")
 	return strings.Join(why, ", ")
 }
 
-// vatPlural is "a vat has" for one and "3 vats have" for more.
-func vatPlural(n int, one, many string) string {
-	if n == 1 {
-		return "a " + one
+// levelSettlement is the name of the settlement whose stores a level's
+// plots sow from: the owner of the level's first player-colony store.
+func levelSettlement(level *world.Level) string {
+	for _, e := range level.Entities {
+		if v := components.VatOf(e); v != nil {
+			continue
+		}
+		if e.HasComponent(components.Storage) {
+			if o := e.GetComponent(components.Storage).(*components.StorageComponent).OwnedBy; o != "" && !strings.Contains(o, ":") {
+				return o
+			}
+		}
 	}
-	return fmt.Sprintf("%d %s", n, many)
+	return ""
 }
 
 // dashFoodLine is the dashboard's food line: the ship's, then the current
@@ -201,7 +242,7 @@ func (wm *WorldManager) dashFoodLine() string {
 // grown, whether it is growing, and what it waits for.
 func vatLines(level *world.Level, e *ecs.Entity) []string {
 	v := components.VatOf(e)
-	if v == nil {
+	if v == nil || v.Plot {
 		return nil
 	}
 	now := 0

@@ -206,6 +206,14 @@ read none).
 craft rung is `stun_baton`), so rival colonies and observer runs make
 what they made; its forage rung still asks for wood and fruit only.
 
+## Farming stage 2
+
+The wild crop plants (`wild_grain`, `wild_tuber`, `wild_gourd`) are
+foraged like any plant and drop their seed and crop; the hive, the autonz
+and the greys convert all six items to biomass (`converts`), and the hive's
+pool accepts the `crop` and `seed` tags, so a wild crop is a biomass source
+for their gathering rungs as any plant is. See `farming.md`.
+
 ## Saves
 
 Campaign version 15 (stage 2: a saved plant or animal carries its old

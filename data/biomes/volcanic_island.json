@@ -2,6 +2,7 @@
   "id": "volcanic_island",
   "temp_range": [0.7, 1.0],
   "humidity_range": [0.0, 0.3],
+  "climate": { "light": "light", "temp": "hot", "ground": "soil", "air": "breathable" },
   "rules": [
     { "kind": "surface",     "tile": "rock_floor" },
     { "kind": "subsurface",  "tile": "rock" },

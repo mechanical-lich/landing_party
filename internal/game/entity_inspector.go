@@ -9,6 +9,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/campaign"
 	"github.com/mechanical-lich/landing_party/internal/components"
 	"github.com/mechanical-lich/landing_party/internal/config"
+	"github.com/mechanical-lich/landing_party/internal/lives"
 	"github.com/mechanical-lich/landing_party/internal/research"
 	"github.com/mechanical-lich/landing_party/internal/world"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
@@ -55,6 +56,18 @@ type entityInspector struct {
 	pickIdx  int
 	// Pick is the picked person's name ("" none), the vmtest state's.
 	Pick string
+
+	// On a farm plot or grow tray (farming stage 2): a crop picked by
+	// cropBtn (cycling every crop) and Sow, the player's sow order.
+	// onSow chooses it for the plot and returns why not ("" when it may);
+	// sowWhy is the last refusal, shown until the pick changes.
+	cropBtn *minui.Button
+	sowBtn  *minui.Button
+	onSow   func(plot *ecs.Entity, crop string) string
+	cropIdx int
+	sowWhy  string
+	// Crop is the picked crop's id ("" none), the vmtest state's.
+	Crop string
 }
 
 const (
@@ -116,7 +129,43 @@ func newEntityInspector() *entityInspector {
 	}
 	ei.pickBtn.SetVisible(false)
 	ei.modal.AddChild(ei.pickBtn)
+	ei.sowBtn = minui.NewButton("ei_sow", "Sow") // DRAFT
+	ei.sowBtn.SetPosition((eiModalW-eiCloseW)/2-eiCloseW-36, 6+eiTextH+10)
+	ei.sowBtn.SetSize(eiCloseW+20, eiCloseH)
+	ei.sowBtn.OnClick = func() { ei.sow() }
+	ei.sowBtn.SetVisible(false)
+	ei.modal.AddChild(ei.sowBtn)
+	ei.cropBtn = minui.NewButton("ei_crop", "")
+	ei.cropBtn.SetPosition((eiModalW+eiCloseW)/2+16, 6+eiTextH+10)
+	ei.cropBtn.SetSize(eiModalW-(eiModalW+eiCloseW)/2-28, eiCloseH)
+	ei.cropBtn.OnClick = func() {
+		ei.cropIdx++
+		ei.sowWhy = ""
+		ei.Refresh(nil, nil)
+	}
+	ei.cropBtn.SetVisible(false)
+	ei.modal.AddChild(ei.cropBtn)
 	return ei
+}
+
+// pickedCrop is the crop the crop button shows on a plot, or nil.
+func (ei *entityInspector) pickedCrop() *lives.CropSpecies {
+	v := components.VatOf(ei.target)
+	crops := lives.Get().Farm.Crops
+	if v == nil || !v.Plot || ei.onSow == nil || len(crops) == 0 {
+		return nil
+	}
+	return &crops[((ei.cropIdx%len(crops))+len(crops))%len(crops)]
+}
+
+// sow is the Sow button: the picked crop ordered for the plot.
+func (ei *entityInspector) sow() {
+	c := ei.pickedCrop()
+	if c == nil || ei.target == nil {
+		return
+	}
+	ei.sowWhy = ei.onSow(ei.target, c.ID)
+	ei.Refresh(nil, nil)
 }
 
 // candidates is who could go into the open pod (none unless it is empty).
@@ -144,6 +193,16 @@ func (ei *entityInspector) Open(c *campaign.Campaign, level *world.Level, e *ecs
 	}
 	if ei.target != e {
 		ei.pickIdx = 0
+		ei.sowWhy = ""
+		ei.cropIdx = 0
+		// Start the crop pick on the plot's own crop.
+		if v := components.VatOf(e); v != nil && v.Plot {
+			for i, c := range lives.Get().Farm.Crops {
+				if c.ID == v.Crop {
+					ei.cropIdx = i
+				}
+			}
+		}
 	}
 	ei.target = e
 	ei.c, ei.level = c, level
@@ -189,6 +248,16 @@ func (ei *entityInspector) fill(c *campaign.Campaign, level *world.Level, top bo
 			ei.Lines = append(ei.Lines, "", "Free. Nobody aboard can be put to sleep here.") // DRAFT
 		}
 	}
+	ei.Crop = ""
+	if c := ei.pickedCrop(); c != nil {
+		ei.Crop = c.ID
+		if ei.sowWhy != "" {
+			ei.Lines = append(ei.Lines, "", "Cannot sow: "+ei.sowWhy) // DRAFT
+		}
+	}
+	ei.cropBtn.Text = "Crop: " + cropName(ei.pickedCrop()) + " >" // DRAFT
+	ei.cropBtn.SetVisible(ei.Crop != "")
+	ei.sowBtn.SetVisible(ei.Crop != "")
 	ei.pickBtn.Text = "Who: " + ei.Pick + " >" // DRAFT
 	ei.pickBtn.SetVisible(ei.Pick != "")
 	ei.sleepBtn.SetVisible(ei.Pick != "")
@@ -291,6 +360,10 @@ func inspectEntity(c *campaign.Campaign, level *world.Level, e *ecs.Entity) (str
 	}
 	if lines := vatLines(level, e); len(lines) > 0 {
 		section("Vat") // DRAFT
+		out = append(out, lines...)
+	}
+	if lines := plotLines(level, e); len(lines) > 0 {
+		section("Crop") // DRAFT
 		out = append(out, lines...)
 	}
 	inspectStats(e, add, section)

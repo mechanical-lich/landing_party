@@ -34,6 +34,8 @@ pods are full, decision 7; the large must fit the hull's pods); `hold` is
 `{fuel, rations, stock}` (stock by blueprint); `knowledge` is techs unlocked
 at the start; `stowed` is `{fixture blueprint: {item: count}}`, shared
 across the hull's fixtures of that blueprint at the start (`seedStowed`).
+Since farming stage 2 the colony vessel's stock has 8 `grain_seed` (the
+plan's "seed stock"); no other vessel carries seed.
 
 A **mission**: `premise` is its words in the first-run message ("sent to
 carry supplies to a young colony"); `past` the templates for the first line

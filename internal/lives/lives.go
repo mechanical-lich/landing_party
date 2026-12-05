@@ -234,6 +234,18 @@ func (d *Data) Check() error {
 	if f := d.Farm; f.Vat != "" && (f.GrowDays <= 0 || f.Yield <= 0 || f.TendTicks <= 0 || f.Crop == "") {
 		return fmt.Errorf("farm: %+v", f)
 	}
+	crops := map[string]bool{}
+	for _, c := range d.Farm.Crops {
+		if c.ID == "" || crops[c.ID] || c.Item == "" || c.Seed == "" || c.GrowDays <= 0 || c.Yield <= 0 || c.PerMeal <= 0 {
+			return fmt.Errorf("farm crop: %+v", c)
+		}
+		crops[c.ID] = true
+		for axis := range c.Needs {
+			if !hasString(NeedAxes, axis) {
+				return fmt.Errorf("farm crop %s: need %q", c.ID, axis)
+			}
+		}
+	}
 	if len(d.Jobs) > 0 && defaults != 1 {
 		return fmt.Errorf("jobs: %d defaults, want 1", defaults)
 	}

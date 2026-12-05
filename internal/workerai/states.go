@@ -274,7 +274,7 @@ func HandleTaskState(level *world.Level, entity *ecs.Entity) {
 		handlePassoutTask(level, entity, wc, aiMemory)
 	case task_requests.StasisAction:
 		handleStasisTask(level, entity, wc, aiMemory)
-	case task_requests.TendAction, task_requests.HarvestAction:
+	case task_requests.TendAction, task_requests.HarvestAction, task_requests.SowAction:
 		handleFarmTask(level, entity, wc, aiMemory)
 	default:
 		handleMoveTask(level, entity, wc, aiMemory)

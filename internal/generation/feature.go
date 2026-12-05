@@ -2,6 +2,7 @@ package generation
 
 import (
 	"fmt"
+	"hash/fnv"
 	"log"
 	"math"
 	"math/rand"
@@ -30,6 +31,12 @@ type FeatureSpec struct {
 	// candidates are drawn around it (Jitter, default 3). With no such origin
 	// on the level, or "", the feature places as an ordinary one.
 	At string `json:"at,omitempty"`
+	// Stream, when set, places the feature apart from the build's shared
+	// random source: after every other feature of the build, from a source
+	// of its own seeded by the build's seed and the stream's name
+	// (BuildWorld). Adding such a feature leaves every other placement of a
+	// seed as it was (farming stage 2's wild crops).
+	Stream string `json:"stream,omitempty"`
 }
 
 // FeaturePlacer places a single instance of a feature at a chosen anchor.
@@ -54,6 +61,9 @@ func GetFeature(kind string) FeaturePlacer {
 // rng. Failures are logged but don't abort.
 func PlaceFeatures(level *world.Level, specs []FeatureSpec, rng *rand.Rand) {
 	for _, s := range specs {
+		if s.Stream != "" {
+			continue // placed last, from its own source (PlaceStreamFeatures)
+		}
 		p := GetFeature(s.Kind)
 		if p == nil {
 			log.Printf("PlaceFeatures: unknown feature kind %q", s.Kind)
@@ -315,4 +325,32 @@ func requireTile(name string) bool {
 		log.Printf("generation: unknown tile %q — feature skipped (add it to tile_definitions.json)", name)
 	}
 	return false
+}
+
+// PlaceStreamFeatures places the features of specs that name a Stream, each
+// from a source of its own seeded by seed and the stream's name, in order.
+// A build calls it after every other feature, so they draw nothing from the
+// shared source and take no tile another feature would have.
+func PlaceStreamFeatures(level *world.Level, specs []FeatureSpec, seed int64) {
+	for _, s := range specs {
+		if s.Stream == "" {
+			continue
+		}
+		p := GetFeature(s.Kind)
+		if p == nil {
+			log.Printf("PlaceStreamFeatures: unknown feature kind %q", s.Kind)
+			continue
+		}
+		if err := p(level, s, streamRand(seed, s.Stream)); err != nil {
+			log.Printf("PlaceStreamFeatures %s: %v", s.Kind, err)
+		}
+	}
+}
+
+// streamRand is a stream's own source: the build's seed mixed with an FNV
+// hash of the name, so each stream is its own and the same every build.
+func streamRand(seed int64, stream string) *rand.Rand {
+	h := fnv.New64a()
+	h.Write([]byte(stream))
+	return rand.New(rand.NewSource(seed ^ int64(h.Sum64())))
 }

@@ -905,6 +905,57 @@
         "cost": { "algae": 1 },
         "station": "stove"
     },
+    "cook_grain": {
+        "name": "Meal (Grain)",
+        "description": "DRAFT. A cooked meal from grain. The cook keeps a stock of these.",
+        "output": "meal",
+        "build_time": 20,
+        "cost": { "grain": 2 },
+        "station": "stove"
+    },
+    "cook_tuber": {
+        "name": "Meal (Tuber)",
+        "description": "DRAFT. A cooked meal from tuber. The cook keeps a stock of these.",
+        "output": "meal",
+        "build_time": 20,
+        "cost": { "tuber": 2 },
+        "station": "stove"
+    },
+    "cook_gourd": {
+        "name": "Meal (Gourd)",
+        "description": "DRAFT. A cooked meal from gourd. The cook keeps a stock of these.",
+        "output": "meal",
+        "build_time": 20,
+        "cost": { "gourd": 2 },
+        "station": "stove"
+    },
+    "digest_grain": {
+        "name": "Digest Grain",
+        "description": "DRAFT. Grain broken down into biomass, for fuel and anything else that asks for biomass.",
+        "output": "biomass",
+        "build_time": 30,
+        "cost": { "grain": 2 },
+        "station": "digester",
+        "count": 2
+    },
+    "digest_tuber": {
+        "name": "Digest Tuber",
+        "description": "DRAFT. Tuber broken down into biomass, for fuel and anything else that asks for biomass.",
+        "output": "biomass",
+        "build_time": 30,
+        "cost": { "tuber": 2 },
+        "station": "digester",
+        "count": 2
+    },
+    "digest_gourd": {
+        "name": "Digest Gourd",
+        "description": "DRAFT. Gourd broken down into biomass, for fuel and anything else that asks for biomass.",
+        "output": "biomass",
+        "build_time": 30,
+        "cost": { "gourd": 2 },
+        "station": "digester",
+        "count": 2
+    },
     "digest_algae": {
         "name": "Digest Algae",
         "description": "DRAFT. Algae broken down into biomass, for fuel and anything else that asks for biomass.",

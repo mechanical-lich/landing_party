@@ -143,6 +143,7 @@ func vmState(cur state.StateInterface) map[string]any {
 					// The Star Map's resource hint, in its words (starmap_yield.go).
 					out["selected_location"].(map[string]any)["yield"] = map[string]any{
 						"wood": yieldWord(y.Wood), "fibre": yieldWord(y.Fibre), "metal": yieldWord(y.Metal)}
+					out["selected_location"].(map[string]any)["crops"] = cropsHint(loc.MapID)
 				}
 			}
 			out["travel_button"] = p.travelBtn.Text
@@ -260,7 +261,7 @@ func vmState(cur state.StateInterface) map[string]any {
 				bp = ei.target.Blueprint
 			}
 			out["entity_inspector"] = map[string]any{"title": ei.Title, "blueprint": bp,
-				"lines": vmList(ei.Lines), "text": strings.Join(ei.Lines, "\n"), "wake": ei.Wake, "pick": ei.Pick}
+				"lines": vmList(ei.Lines), "text": strings.Join(ei.Lines, "\n"), "wake": ei.Wake, "pick": ei.Pick, "crop": ei.Crop}
 		}
 		if s.guiManager != nil {
 			for _, m := range []string{"mainMenu", "saveModal", "loadModal", "craftingModal", "researchModal", "colonistModal", "structurePanel"} {
@@ -694,6 +695,10 @@ func vmTarget(cur state.StateInterface, name string) (guest.Rect, bool) {
 				return minuitarget.Element(s.inspector.modal.FindChildByID("ei_sleep"))
 			case rest == "pick" && s.inspector.Pick != "":
 				return minuitarget.Element(s.inspector.modal.FindChildByID("ei_pick"))
+			case rest == "crop" && s.inspector.Crop != "":
+				return minuitarget.Element(s.inspector.modal.FindChildByID("ei_crop"))
+			case rest == "sow" && s.inspector.Crop != "":
+				return minuitarget.Element(s.inspector.modal.FindChildByID("ei_sow"))
 			}
 			return guest.Rect{}, false
 		})
@@ -1156,7 +1161,7 @@ func vmCandidates(cur state.StateInterface) []string {
 		"inspector:beam", "inspector:list", "inspector:amount", "inspector:all", "inspector:close",
 		"menu:save", "menu:load", "menu:newgame", "menu:quit",
 		"modal:colonistModal:close", "modal:craftingModal:close", "modal:researchModal:close",
-		"inspect:close", "inspect:wake", "inspect:sleep", "inspect:pick", "dash:podsBtn", "dash:tmFTL", "dash:tmRegular", "dash:tmCancel", "btn:ff", "unittab:who", "unittab:work", "unittab:status", "unittab:gear", "focused",
+		"inspect:close", "inspect:wake", "inspect:sleep", "inspect:pick", "inspect:crop", "inspect:sow", "dash:podsBtn", "dash:tmFTL", "dash:tmRegular", "dash:tmCancel", "btn:ff", "unittab:who", "unittab:work", "unittab:status", "unittab:gear", "focused",
 		"tutorial:skip", "tutorial:manual", "tutorial:close", "tutorial:collapse",
 		"popup:pause", "popup:travel", "popup:ignore", "popup:evade", "popup:board", "popup:parley",
 		"hud:cat_orders", "hud:cat_walls", "hud:cat_floors", "hud:cat_stairs", "hud:cat_structures", "hud:cat_doors",
@@ -1763,7 +1768,7 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 			lives.VatGrow(v, now)
 			switch rest {
 			case "ripe":
-				v.Grown = lives.Get().Farm.GrowTicks()
+				v.Grown = lives.GrowTicksOf(v) // a plot not sown stays as it is
 			case "empty":
 				v.Grown = 0
 			case "tend":
@@ -1904,6 +1909,40 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 		}
 		s.level.AddEntity(e)
 		return fmt.Sprintf("%s at %d,%d,%d", f[0], st.CenterX+dx, st.CenterY+dy, st.CenterZ), nil
+	case "placeby":
+		// "placeby <blueprint> <dx> <dy>": as place, beside the player
+		// settlement's first person on the level instead of its centre,
+		// and focused, as focus would (focus finds the first match, and a
+		// world has its own wild crops: farming stage 2's script).
+		s, ok := cur.(*MainState)
+		f := strings.Fields(rest)
+		if !ok || s.level == nil || s.MainSettlement == nil || len(f) != 3 {
+			return "", fmt.Errorf("usage: placeby <blueprint> <dx> <dy> (needs a level with a settlement and a store)")
+		}
+		dx, e1 := strconv.Atoi(f[1])
+		dy, e2 := strconv.Atoi(f[2])
+		if e1 != nil || e2 != nil {
+			return "", fmt.Errorf("usage: placeby <blueprint> <dx> <dy>")
+		}
+		var at *rlcomponents.PositionComponent
+		for _, e := range s.level.Entities {
+			if components.IsColonyWorker(e, s.MainSettlement.Name) && components.LifeOf(e) != nil {
+				at = e.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent)
+				break
+			}
+		}
+		if at == nil {
+			return "", fmt.Errorf("placeby: nobody of the settlement here")
+		}
+		x, y, z := at.GetX()+dx, at.GetY()+dy, at.GetZ()
+		e, err := factory.Create(f[0], x, y, z)
+		if err != nil {
+			return "", err
+		}
+		s.level.AddEntity(e)
+		vmFocused = e // focused: a click on "focused" is a click on it
+		s.camera.CenterOn(x, y, z)
+		return fmt.Sprintf("%s at %d,%d,%d", f[0], x, y, z), nil
 	case "presence":
 		// "presence <location id> <doctrine> <pop>": put a planet-carried
 		// presence of doctrine on a frozen location (a script meeting a
@@ -2984,6 +3023,27 @@ func vmMaterialsState(wm *WorldManager) map[string]any {
 	return out
 }
 
+// carryUnitsOf is a carried item's units.
+func carryUnitsOf(it *ecs.Entity) int {
+	if it.HasComponent(components.Material) {
+		return it.GetComponent(components.Material).(*components.MaterialComponent).Quantity
+	}
+	return 1
+}
+
+// vmCountTasks is the open tasks of action in the level's settlement.
+func vmCountTasks(ms *MainState, action string) int {
+	n := 0
+	if ms.MainSettlement != nil {
+		for _, t := range ms.MainSettlement.Tasks.GetTasks() {
+			if !t.Completed && string(t.Action) == action {
+				n++
+			}
+		}
+	}
+	return n
+}
+
 // vmFarmState is the ship's and the site on screen's vats, Farmers and food
 // lines (farming, stage 1).
 func vmFarmState(wm *WorldManager) map[string]any {
@@ -2997,10 +3057,24 @@ func vmFarmState(wm *WorldManager) map[string]any {
 		if lives.Now != nil {
 			now = lives.Now()
 		}
+		plots := []any{}
 		for _, e := range workerai.Vats(ms.level) {
 			v := components.VatOf(e)
-			vats = append(vats, map[string]any{"grown": lives.VatPercent(v), "look": lives.VatLook(v),
-				"tended": lives.VatTended(v, now), "ripe": lives.VatRipe(v)})
+			row := map[string]any{"grown": lives.VatPercent(v), "look": lives.VatLook(v),
+				"tended": lives.VatTended(v, now), "ripe": lives.VatRipe(v)}
+			if !v.Plot {
+				vats = append(vats, row)
+				continue
+			}
+			// A farm plot or grow tray (stage 2): its crop, whether sown,
+			// its kind and whether that crop grows there.
+			x, y, _ := growerPos(e)
+			row["kind"], row["crop"], row["sown"] = growerKind(v), v.Crop, v.Sown
+			row["climate"] = climateText(climateOf(ms.level, v, x, y))
+			if c := lives.CropOf(v); c != nil {
+				row["grows"] = c.GrowsIn(climateOf(ms.level, v, x, y))
+			}
+			plots = append(plots, row)
 		}
 		tasks := 0
 		if ms.MainSettlement != nil {
@@ -3014,8 +3088,55 @@ func vmFarmState(wm *WorldManager) map[string]any {
 		if ms.MainSettlement != nil {
 			algae = storage.Summarize(storage.LevelProvider{Level: ms.level}, []string{ms.MainSettlement.Name})[lives.Get().Farm.Crop]
 		}
-		out[key] = map[string]any{"vats": vats, "farmers": farmersOn(ms.level), "farm_tasks": tasks,
-			"algae": algae, "line": foodLine(key, ms.level)}
+		seed, crops := map[string]any{}, map[string]any{}
+		if ms.MainSettlement != nil {
+			have := storage.Summarize(storage.LevelProvider{Level: ms.level}, []string{ms.MainSettlement.Name})
+			for _, c := range lives.Get().Farm.Crops {
+				seed[c.ID] = have[c.Seed]
+				crops[c.ID] = have[c.Item]
+			}
+		}
+		// What people carry too (a harvest on its way to the stores).
+		held, seedHeldAll := map[string]any{}, map[string]any{}
+		for _, c := range lives.Get().Farm.Crops {
+			ns := 0
+			for _, e := range ms.level.Entities {
+				if !e.HasComponent(rlcomponents.Inventory) || components.LifeOf(e) == nil {
+					continue
+				}
+				for _, it := range e.GetComponent(rlcomponents.Inventory).(*rlcomponents.InventoryComponent).Bag {
+					if it != nil && it.Blueprint == c.Seed {
+						ns += carryUnitsOf(it)
+					}
+				}
+			}
+			if v, ok := seed[c.ID].(int); ok {
+				ns += v
+			}
+			seedHeldAll[c.ID] = ns
+			n := 0
+			for _, e := range ms.level.Entities {
+				if !e.HasComponent(rlcomponents.Inventory) || components.LifeOf(e) == nil {
+					continue
+				}
+				for _, it := range e.GetComponent(rlcomponents.Inventory).(*rlcomponents.InventoryComponent).Bag {
+					if it != nil && it.Blueprint == c.Item {
+						n += carryUnitsOf(it)
+					}
+				}
+			}
+			if v, ok := crops[c.ID].(int); ok {
+				n += v
+			}
+			held[c.ID] = n
+		}
+		meals := 0
+		if ms.MainSettlement != nil {
+			meals = storage.Summarize(storage.LevelProvider{Level: ms.level}, []string{ms.MainSettlement.Name})["meal"]
+		}
+		out[key] = map[string]any{"vats": vats, "plots": plots, "farmers": farmersOn(ms.level), "farm_tasks": tasks,
+			"algae": algae, "line": foodLine(key, ms.level), "seed": seed, "crops": crops, "crops_held": held, "seed_held": seedHeldAll, "meals": meals,
+			"sow_tasks": vmCountTasks(ms, string(task_requests.SowAction))}
 	}
 	return out
 }

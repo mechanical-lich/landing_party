@@ -280,6 +280,19 @@ with a dim label means none at all. An unidentified system shows no bars.
 
 A derelict's salvage and a ruin's stores are not counted.
 
+Under the bars, a line says what that kind of world **grows** in a farm
+plot (see [Farming](farming.md)), from the climate of its lands:
+
+| World | Grows |
+|---|---|
+| Temperate (earth-like) | Grain, Tuber, Gourd |
+| Alien | Grain, Gourd |
+| Frozen | Tuber |
+| Scorched desert | Gourd |
+| Ocean | Gourd (on its islands) |
+| Moon, asteroid belt | nothing we know |
+| Derelict station | (no line: no ground) |
+
 ### Scanning
 
 Once you research a **Ship Scanner**, the **Scan** button works. A scan

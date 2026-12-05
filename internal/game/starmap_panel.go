@@ -1155,6 +1155,10 @@ func (p *starMapPanel) Draw(screen *ebiten.Image) {
 			y = p.drawInboundTags(screen, sel, infoX, y)
 			// What the world holds, from its type: known with the summary.
 			y = drawYieldGraph(screen, sel.MapID, infoX, y, infoW, infoMaxY)
+			// What it can grow in a farm plot (farming stage 2).
+			if line := cropsHint(sel.MapID); line != "" {
+				y = drawWrappedClip(screen, line, 12, infoX, y, infoW, 16, infoMaxY, color.RGBA{150, 205, 120, 255}) + 4
+			}
 			y = drawWrappedClip(screen, sel.Summary, 12, infoX, y, infoW, 16, infoMaxY, color.RGBA{150, 170, 195, 255}) + 6
 		}
 		if sel.Visited {

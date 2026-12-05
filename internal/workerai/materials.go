@@ -142,6 +142,11 @@ func taskCost(t *task.Task) (materialCost, bool) {
 		return materialCost{recipe.Cost, req.Delivered, "craft", recipe.Name}, true
 	case task_requests.ReforgeRequest:
 		return materialCost{req.Cost, req.Delivered, "reforge", req.To}, true
+	case task_requests.FarmRequest:
+		if len(req.Cost) == 0 {
+			return materialCost{}, false // a tend or a harvest
+		}
+		return materialCost{req.Cost, req.Delivered, "sow", "a plot"}, true
 	case *task_requests.ResearchRequest:
 		tech, found := getTech(req.TechKey)
 		if !found {

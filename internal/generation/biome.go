@@ -36,6 +36,9 @@ type Biome struct {
 	HumidityRange [2]float64    `json:"humidity_range"` // 0..1, inclusive
 	Rules         []BiomeRule   `json:"rules"`
 	Features      []FeatureSpec `json:"features,omitempty"` // biome-specific features
+	// Climate is what the biome gives a crop sown in a farm plot, by need
+	// axis (light, temp, ground, air; farming stage 2, lives.NeedAxes).
+	Climate map[string]string `json:"climate,omitempty"`
 }
 
 var biomes = map[string]*Biome{}

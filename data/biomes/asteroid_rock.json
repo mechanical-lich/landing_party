@@ -8,6 +8,7 @@
     0.0,
     1.0
   ],
+  "climate": { "light": "dark", "temp": "cold", "ground": "rock", "air": "none" },
   "rules": [
     {
       "kind": "surface",

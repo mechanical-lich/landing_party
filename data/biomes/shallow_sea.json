@@ -2,6 +2,7 @@
   "id": "shallow_sea",
   "temp_range": [0.2, 0.8],
   "humidity_range": [0.5, 1.0],
+  "climate": { "light": "light", "temp": "temperate", "ground": "water", "air": "breathable" },
   "rules": [
     { "kind": "surface",     "tile": "water" },
     { "kind": "subsurface",  "tile": "rock" },

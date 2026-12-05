@@ -382,5 +382,131 @@
             "Tags": ["leather", "made_material"],
             "MaxStack": 500
         }
+    },
+    "grain_seed": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "items",
+            "SpriteX": 208,
+            "SpriteY": 128,
+            "SpriteSize": 16
+        },
+        "Description": {
+            "Name": "Grain Seed",
+            "Faction": "",
+            "LongDescription": "DRAFT. Seed taken from wild grain. A Farmer sows it in a farm plot or a grow tray, where grain can grow."
+        },
+        "Item": {},
+        "Material": {
+            "Tags": ["seed", "organic", "raw_material"],
+            "MaxStack": 500
+        }
+    },
+    "tuber_seed": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "items",
+            "SpriteX": 224,
+            "SpriteY": 128,
+            "SpriteSize": 16
+        },
+        "Description": {
+            "Name": "Tuber Seed",
+            "Faction": "",
+            "LongDescription": "DRAFT. Seed taken from wild tubers. A Farmer sows it in a farm plot, on a cold world."
+        },
+        "Item": {},
+        "Material": {
+            "Tags": ["seed", "organic", "raw_material"],
+            "MaxStack": 500
+        }
+    },
+    "gourd_seed": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "items",
+            "SpriteX": 240,
+            "SpriteY": 128,
+            "SpriteSize": 16
+        },
+        "Description": {
+            "Name": "Gourd Seed",
+            "Faction": "",
+            "LongDescription": "DRAFT. Seed taken from wild gourds. A Farmer sows it in a farm plot or a grow tray, where it is warm."
+        },
+        "Item": {},
+        "Material": {
+            "Tags": ["seed", "organic", "raw_material"],
+            "MaxStack": 500
+        }
+    },
+    "grain": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "items",
+            "SpriteX": 144,
+            "SpriteY": 96,
+            "SpriteSize": 16
+        },
+        "Description": {
+            "Name": "Grain",
+            "Faction": "",
+            "LongDescription": "DRAFT. A farmed crop. Eaten as it is, cooked into meals at the stove, or broken down into biomass."
+        },
+        "Item": {},
+        "Material": {
+            "Tags": ["crop", "organic", "raw_material"],
+            "MaxStack": 500
+        }
+    },
+    "tuber": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "items",
+            "SpriteX": 160,
+            "SpriteY": 96,
+            "SpriteSize": 16
+        },
+        "Description": {
+            "Name": "Tuber",
+            "Faction": "",
+            "LongDescription": "DRAFT. A farmed crop from cold worlds. Eaten as it is, cooked into meals at the stove, or broken down into biomass."
+        },
+        "Item": {},
+        "Material": {
+            "Tags": ["crop", "organic", "raw_material"],
+            "MaxStack": 500
+        }
+    },
+    "gourd": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "items",
+            "SpriteX": 176,
+            "SpriteY": 96,
+            "SpriteSize": 16
+        },
+        "Description": {
+            "Name": "Gourd",
+            "Faction": "",
+            "LongDescription": "DRAFT. A farmed crop from hot worlds. Eaten as it is, cooked into meals at the stove, or broken down into biomass."
+        },
+        "Item": {},
+        "Material": {
+            "Tags": ["crop", "organic", "raw_material"],
+            "MaxStack": 500
+        }
     }
 }

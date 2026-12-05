@@ -638,5 +638,29 @@
         "cost": { "metal_ore": 2, "wood": 4 },
         "category": "structures",
         "order": 27
+    },
+    "farm_plot": {
+        "name": "Farm Plot",
+        "description": "DRAFT. Tilled ground on a site. A Farmer sows it with a crop held as seed, tends it and harvests it. What grows depends on the world: click a plot to see.",
+        "build_time": 10,
+        "is_entity": true,
+        "allow_multiple": true,
+        "required_tech": "agronomy",
+        "site_only": true,
+        "cost": { "wood": 2 },
+        "category": "structures",
+        "order": 28
+    },
+    "grow_tray": {
+        "name": "Grow Tray",
+        "description": "DRAFT. A bed of soil under a lamp, aboard the ship. A Farmer sows it with a crop held as seed, tends it and harvests it. It grows what a temperate, lit plot would.",
+        "build_time": 20,
+        "is_entity": true,
+        "allow_multiple": true,
+        "required_tech": "agronomy",
+        "ship_only": true,
+        "cost": { "metal_ore": 4, "crystal": 1, "wood": 1 },
+        "category": "structures",
+        "order": 29
     }
 }

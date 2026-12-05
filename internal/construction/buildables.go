@@ -43,6 +43,9 @@ type Buildable struct {
 	// console and array: a grey player's planets get support structures
 	// only; greyish_plan.md, "The rest of the player's side").
 	ShipOnly bool `json:"ship_only,omitempty"`
+	// SiteOnly: the player builds it only on a site, never aboard (the
+	// farm plot: tilled ground; farming stage 2).
+	SiteOnly bool `json:"site_only,omitempty"`
 }
 
 // FloorList is a required floor: one tile name or a list of them.

@@ -234,17 +234,24 @@ const (
 	// FarmRequest.
 	TendAction    task.TaskAction = "tend"
 	HarvestAction task.TaskAction = "harvest"
+	// SowAction is a Farmer's sowing of a farm plot or grow tray (stage 2):
+	// the seed fetched from the stores (Cost) and put in the ground.
+	SowAction task.TaskAction = "sow"
 )
 
-// FarmRequest is a tend or a harvest at the vat on the task's tile.
+// FarmRequest is a tend, a harvest or a sowing at the vat or plot on the
+// task's tile. Cost is what a sowing takes (one of the crop's seed), and
+// Delivered what has reached the plot; empty for a tend or a harvest.
 type FarmRequest struct {
-	Progress int
-	Required int
+	Progress  int
+	Required  int
+	Cost      map[string]int `json:",omitempty"`
+	Delivered map[string]int `json:",omitempty"`
 }
 
 // IsFarmAction reports a Farmer's action: only people with the job take it.
 func IsFarmAction(action task.TaskAction) bool {
-	return action == TendAction || action == HarvestAction
+	return action == TendAction || action == HarvestAction || action == SowAction
 }
 
 // StasisRequest is a StasisAction's Data: the pod's tile, and the open

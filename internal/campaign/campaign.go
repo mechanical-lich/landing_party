@@ -41,8 +41,10 @@ import (
 // furniture of wood, the hive's and autonz' conversion); an older save is
 // refused. Version 15 is materials stage 2 (fibre, resin and hide, the loom,
 // press and tannery; a saved plant or animal carries its old drops); an
-// older save is refused.
-const CampaignVersion = 15
+// older save is refused. Version 16 is farming stage 2 (farm plots and
+// grow trays: a grower's crop and sowing, the sow order in the queue, the
+// wild crop plants); an older save is refused.
+const CampaignVersion = 16
 
 type Campaign struct {
 	// Version is the save-schema version (see CampaignVersion).

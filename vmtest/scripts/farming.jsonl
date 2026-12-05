@@ -55,3 +55,118 @@
 {"op":"assert","path":"hud.unit_jobs","contains":"job:refiner"}
 {"op":"assert","path":"hud.unit_jobs","contains":"job:farmer"}
 {"op":"screenshot","name":"jobs_refiner"}
+# Stage 2 (farm plots, trays and native crops). Aboard: Agronomy known, a
+# grow tray stands; the colony ship's hold has grain seed, so the tray picks
+# grain, a Farmer fetches a seed and sows it, and harvests it ripe: grain
+# and seed back in the hold. The tray's inspector shows what it can grow;
+# a tuber (a cold-world crop) is refused, and why is said.
+{"op":"click","target":"modal:colonistModal:close"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"hud:cat_orders"}
+{"op":"click","target":"hud:order_default"}
+{"op":"click","target":"hud:sub_back"}
+{"op":"debug","cmd":"unlock agronomy"}
+{"op":"debug","cmd":"setjob @labourer farmer"}
+{"op":"debug","cmd":"setjob @cook farmer"}
+{"op":"debug","cmd":"hour 9"}
+{"op":"assert","path":"farm.ship.seed.grain","gte":1}
+{"op":"debug","cmd":"place grow_tray 1 -1"}
+{"op":"wait_until","path":"farm.ship.plots.0.crop","eq":"grain","max_ticks":60}
+{"op":"wait_until","path":"farm.ship.plots.0.sown","eq":true,"max_ticks":2500}
+{"op":"assert","path":"farm.ship.plots.0.look","eq":"sprouting"}
+{"op":"screenshot","name":"tray_sown"}
+{"op":"debug","cmd":"focus grow_tray"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"focused"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"entity_inspector.crop","eq":"grain"}
+{"op":"assert","path":"entity_inspector.text","contains":"Tuber: will not grow here"}
+{"op":"click","target":"inspect:crop"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"entity_inspector.crop","eq":"tuber"}
+{"op":"click","target":"inspect:sow"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"entity_inspector.text","contains":"Cannot sow: Tuber will not grow here: needs a cold climate"}
+{"op":"screenshot","name":"tray_refused"}
+{"op":"click","target":"inspect:close"}
+{"op":"wait","ticks":2}
+{"op":"debug","cmd":"vat ripe"}
+{"op":"wait","ticks":12}
+{"op":"assert","path":"farm.ship.plots.0.look","eq":"ripe"}
+{"op":"screenshot","name":"tray_ripe"}
+{"op":"wait_until","path":"farm.ship.crops_held.grain","gte":12,"max_ticks":2500}
+{"op":"screenshot","name":"tray_harvested"}
+# On a site (the start system: a quiet earth-like world, landed on its
+# tundra). Three people beam down; a wild grain and a wild tuber are
+# foraged for their seed, each leaving its gathered look. A farm plot on the tundra picks tuber (grain
+# needs a temperate climate), refuses gourd (it needs a temperate or hot
+# one), and is sown with tuber, grown and harvested.
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"row:locList:start"}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"campaign.in_orbit","eq":true}
+{"op":"assert","path":"selected_location.crops","contains":"Tuber"}
+{"op":"screenshot","name":"starmap_crops"}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":5}
+{"op":"click","target":"dash:returnSiteBtn"}
+{"op":"wait_until","path":"state","eq":"site","max_ticks":120}
+{"op":"debug","cmd":"hour 9"}
+{"op":"click","target":"hud:cat_orders"}
+{"op":"click","target":"hud:order_forage"}
+{"op":"debug","cmd":"placeby wild_grain 2 0"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"focused"}
+{"op":"debug","cmd":"placeby wild_tuber 2 2"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"focused"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"materials.site.forage_tasks","eq":2}
+{"op":"click","target":"hud:order_default"}
+{"op":"click","target":"hud:sub_back"}
+{"op":"screenshot","name":"wild_crops_ordered"}
+{"op":"wait_until","path":"farm.site.seed.grain","gte":2,"max_ticks":3000}
+{"op":"wait_until","path":"farm.site.seed.tuber","gte":2,"max_ticks":3000}
+{"op":"assert","path":"materials.site.gathered","gte":2}
+{"op":"screenshot","name":"seed_taken"}
+{"op":"debug","cmd":"unlock agronomy"}
+{"op":"debug","cmd":"placeby farm_plot 4 2"}
+{"op":"wait","ticks":12}
+{"op":"assert","path":"farm.site.plots.0.climate","contains":"cold"}
+{"op":"click","target":"focused"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"entity_inspector.text","contains":"Grain: will not grow here"}
+{"op":"assert","path":"entity_inspector.crop","eq":"tuber"}
+{"op":"assert","path":"farm.site.plots.0.crop","eq":"tuber"}
+{"op":"click","target":"inspect:crop"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"entity_inspector.crop","eq":"gourd"}
+{"op":"click","target":"inspect:sow"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"entity_inspector.text","contains":"Cannot sow: Gourd will not grow here"}
+{"op":"screenshot","name":"plot_refused"}
+{"op":"click","target":"inspect:close"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"farm.site.plots.0.crop","eq":"tuber"}
+{"op":"debug","cmd":"setjob @labourer farmer"}
+{"op":"wait_until","path":"farm.site.plots.0.sown","eq":true,"max_ticks":2500}
+{"op":"screenshot","name":"plot_sown"}
+{"op":"debug","cmd":"vat ripe"}
+{"op":"wait","ticks":12}
+{"op":"assert","path":"farm.site.plots.0.look","eq":"ripe"}
+{"op":"screenshot","name":"plot_ripe"}
+{"op":"wait_until","path":"farm.site.crops_held.tuber","gte":11,"max_ticks":2500}
+{"op":"screenshot","name":"plot_harvested"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"assert","path":"farm.line","contains":"Site food"}
+{"op":"screenshot","name":"dash_food_lines"}

@@ -550,13 +550,16 @@
     {
       "id": "farmer",
       "name": "Farmer",
-      "description": "Tends the algae vats and harvests them.",
+      "description": "Tends the algae vats, sows the farm plots and grow trays, tends them and harvests them all.",
       "actions": [
         "tend",
-        "harvest"
+        "harvest",
+        "sow"
       ],
       "workplaces": [
-        "algae_vat"
+        "algae_vat",
+        "farm_plot",
+        "grow_tray"
       ],
       "stat": "Con",
       "traits": [
@@ -599,7 +602,7 @@
       }
     }
   ],
-  "_day": "Stage 1: a person's day is the star-date day (750 ticks, 24 hours of 31.25 ticks). start_hour: the hour of each day's first tick (a campaign begins at the start of the ordinary shift; star dates are not moved). dawn: the hour people may change job. sleep_hours: how long people sleep; bedtime is that long before their shift starts, and free time runs from the shift's end to bedtime. free_turns: turns of free time at a seat (a person acts about every 10 ticks) that earn had_free_time. early/late: the hours an early riser or night owl moves their day, and the percent of people who are one. seats: where free time is spent; tables: where meals are eaten (within table_reach). guard_radius: how far from home a guard answers. death_radius: how near a death is seen. The cook stocks meal_items (counted together) by the first of meal_recipes the stores can pay for, at meal_station (materials stage 1: meals from fruit first, then algae mash). drafted_to_hit: a drafted non-guard's loss to hit (rolled as Dex: two points a step).",
+  "_day": "Stage 1: a person's day is the star-date day (750 ticks, 24 hours of 31.25 ticks). start_hour: the hour of each day's first tick (a campaign begins at the start of the ordinary shift; star dates are not moved). dawn: the hour people may change job. sleep_hours: how long people sleep; bedtime is that long before their shift starts, and free time runs from the shift's end to bedtime. free_turns: turns of free time at a seat (a person acts about every 10 ticks) that earn had_free_time. early/late: the hours an early riser or night owl moves their day, and the percent of people who are one. seats: where free time is spent; tables: where meals are eaten (within table_reach). guard_radius: how far from home a guard answers. death_radius: how near a death is seen. The cook stocks meal_items (counted together) by the first of meal_recipes the stores can pay for, at meal_station (materials stage 1: meals from fruit first, then algae mash; farming stage 2 puts meals from crops between them). drafted_to_hit: a drafted non-guard's loss to hit (rolled as Dex: two points a step).",
   "day": {
     "dawn": 5,
     "start_hour": 8,
@@ -621,6 +624,9 @@
     "death_radius": 10,
     "meal_recipes": [
       "cook_meal",
+      "cook_grain",
+      "cook_tuber",
+      "cook_gourd",
       "cook_algae"
     ],
     "meal_station": "stove",
@@ -877,7 +883,7 @@
     "baby": "baby",
     "child": "youngster"
   },
-  "_farm": "Farming stage 1 (docs/brainstorm/farming_plan.md, docs/developer/farming.md). DRAFT numbers for the owner. vat: the vat blueprint; crop: what it grows (a material). A vat grows by the campaign clock while tended: grow_days to ripen, then yield of the crop at harvest. A Farmer's tend keeps it growing for tend_ticks; a tend is queued tend_lead ticks before that runs out, a harvest when it is ripe (a harvest tends it too). tend_work, harvest_work: work steps each. looks: the vat's sprite (SpriteX, SpriteY) empty, growing (from growing_at percent) and ripe. raw_food: materials a person eats when no food is in reach, and what one unit feeds (materials stage 1: fruit, with no mood; one without an eat mood is eaten first). eat_moods: the mood reason eating an item gives. meal_worth: food points in a meal, the unit of the dashboard's food line.",
+  "_farm": "Farming stage 1 (docs/brainstorm/farming_plan.md, docs/developer/farming.md). DRAFT numbers for the owner. vat: the vat blueprint; crop: what it grows (a material). A vat grows by the campaign clock while tended: grow_days to ripen, then yield of the crop at harvest. A Farmer's tend keeps it growing for tend_ticks; a tend is queued tend_lead ticks before that runs out, a harvest when it is ripe (a harvest tends it too). tend_work, harvest_work: work steps each. looks: the vat's sprite (SpriteX, SpriteY) empty, growing (from growing_at percent) and ripe. raw_food: materials a person eats when no food is in reach, and what one unit feeds (materials stage 1: fruit, with no mood; one without an eat mood is eaten first). eat_moods: the mood reason eating an item gives. meal_worth: food points in a meal, the unit of the dashboard's food line. Stage 2 (farm plots and trays): crops are the species a farm plot (site) or grow tray (aboard) is sown with, in the order a plot picks one and the inspector lists them: item is the harvest, seed the seed item (one sown, seed_back more with each harvest), wild the wild plant its seed is foraged from, grow_days and yield as the vat's, per_meal the units of it in a meal (for the food line; the recipes say the same), row its row on plot_sheet. needs: what it must have, by axis (light, temp, ground, air; an axis left out is any); a plot has what its biome's climate gives (data/biomes), a tray tray_climate. A plot looks tilled, sprouting (sown), growing (from plot_growing_at percent) and ripe: plot_sheet columns 0, 32, 64, 96, a tray the same from tray_column. sow_work: work steps a sowing takes.",
   "farm": {
     "vat": "algae_vat",
     "crop": "algae",
@@ -904,12 +910,77 @@
     "growing_at": 25,
     "raw_food": {
       "algae": 30,
-      "fruit": 20
+      "fruit": 20,
+      "grain": 15,
+      "tuber": 20,
+      "gourd": 20
     },
     "eat_moods": {
       "algae": "ate_raw_algae",
       "algae_mash": "ate_algae_mash"
     },
-    "meal_worth": 40
+    "meal_worth": 40,
+    "sow_work": 8,
+    "plot_sheet": "crops",
+    "tray_column": 128,
+    "plot_growing_at": 50,
+    "tray_climate": {
+      "light": "light",
+      "temp": "temperate",
+      "ground": "soil",
+      "air": "breathable"
+    },
+    "crops": [
+      {
+        "id": "grain",
+        "item": "grain",
+        "seed": "grain_seed",
+        "wild": "wild_grain",
+        "grow_days": 5,
+        "yield": 12,
+        "seed_back": 2,
+        "per_meal": 2,
+        "row": 0,
+        "needs": {
+          "light": ["light"],
+          "temp": ["temperate"],
+          "ground": ["soil"],
+          "air": ["breathable"]
+        }
+      },
+      {
+        "id": "tuber",
+        "item": "tuber",
+        "seed": "tuber_seed",
+        "wild": "wild_tuber",
+        "grow_days": 4,
+        "yield": 10,
+        "seed_back": 2,
+        "per_meal": 2,
+        "row": 1,
+        "needs": {
+          "temp": ["cold"],
+          "ground": ["soil"],
+          "air": ["breathable"]
+        }
+      },
+      {
+        "id": "gourd",
+        "item": "gourd",
+        "seed": "gourd_seed",
+        "wild": "wild_gourd",
+        "grow_days": 4,
+        "yield": 8,
+        "seed_back": 2,
+        "per_meal": 2,
+        "row": 2,
+        "needs": {
+          "light": ["light"],
+          "temp": ["temperate", "hot"],
+          "ground": ["soil", "sand"],
+          "air": ["breathable"]
+        }
+      }
+    ]
   }
 }

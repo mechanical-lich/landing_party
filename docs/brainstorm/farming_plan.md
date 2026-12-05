@@ -1,6 +1,6 @@
 # Farming plan
 
-Status: stage 1 built (see "As built"); the rest planned. Written
+Status: stages 1 and 2 built (see "As built"); the rest planned. Written
 2026-11-29 against dev at 1df61ca.
 
 ## Goal
@@ -419,3 +419,225 @@ the digester (96,224) on `colony_structures.png`; algae (112,96) on
 the meal's (96,96) tinted green). The Farmer (128,0) and Refiner (144,0)
 icons are drawn; the interface draws no job icons yet, so they are not
 wired.
+
+### Stage 2 (as built)
+
+**Built.** (Developer detail: `docs/developer/farming.md`, "Stage 2";
+player guide: `docs/player/farming.md`, "Crops".)
+
+- **Three crops** as species in data (`data/lives.json` `farm.crops`),
+  from the owner's drawings: **grain**, **tuber** and **gourd**. Each has
+  what it yields, how long it takes, the seed it gives back, and its
+  needs on four axes (light, temperature, ground, air), each a list of the
+  values it grows in (an axis left out is any).
+- **Where a crop grows.** Each biome has a climate (`data/biomes`,
+  `climate`): forest, plains and alien forest are lit, temperate, soil,
+  breathable; tundra is cold; desert is hot with sand; volcanic islands
+  hot with soil; shallow sea water; crystal fields cold rock; the moon's
+  lands cold rock with no air; asteroids dark too. A **farm plot** has its
+  biome's climate; a **grow tray** has its own (lit, temperate, soil,
+  breathable). Grain needs light, temperate, soil, air: forests, plains,
+  alien worlds and trays. The tuber needs cold, soil and air, in light or
+  dark: tundra only (an Earth-like world's poles, a frozen world), never a
+  tray: "some only on worlds like their own". The gourd needs light, a
+  temperate or hot climate, soil or sand, air: deserts, islands, temperate
+  lands and trays. A hot-world gourd fails on the tundra, a cold-world
+  tuber in a temperate tray.
+- **Seed from wild plants** (decision 3): **wild grain** (forests 6,
+  plains 8), **wild tuber** (tundra 8) and **wild gourd** (deserts 6),
+  placed by biome on the owner's flora sprites. The order that takes seed
+  is the Labourer's **Forage** order: a wild crop plant drops 2 seed and 1
+  of its crop and leaves its gathered look (the owner's sprites, drawn
+  after the first build), which grows back into the plant in 4 days, like
+  the picked fruit tree. Seed is an item per crop (`grain_seed` and so
+  on), each on its own packet.
+- **The farm plot** (site only) and **the grow tray** (aboard only), on
+  the owner's `crops.png` (a row per crop; tilled, sprouting, growing,
+  ripe; plot then tray). Both are the Farmer's: **sown** (a Farmer fetches
+  one seed from the stores and sows it), tended and grown by the campaign
+  clock exactly as the vat, harvested (the crop and 2 seed back into the
+  bag, then the stores) and sown again. A plot picks the first crop held
+  as seed that grows there; the player picks another in its inspector.
+- **Agronomy** (decision 8), a new tech, unlocks both; the vat needs none.
+- **Crops are their own items** (grain, tuber, gourd), not biomass: eaten
+  raw with no mood (when nothing cooked is in reach, before algae), cooked
+  at the stove into a **meal** (2 of a crop) with no mood, or digested into
+  biomass (2 to 2).
+- **Worlds differ, and the player sees why.** The plot's or tray's
+  inspector lists what the ground (or tray) gives and, for each crop,
+  "grows here (seed in the stores: N)" or "will not grow here: needs a
+  cold climate (here: temperate)". Its **Crop >** and **Sow** buttons are
+  the sow order; a crop that will not grow is refused with the same
+  reason, in the inspector and as a message. The **Star Map** shows "Grows:
+  Grain, Tuber, Gourd" under an identified world's resource bars.
+- **The food line** counts plots and trays with the vats, in meals, and
+  says "a plot waits to be sown", "a tray waits for seed", "a plot has
+  nothing it can grow", "a vat and 2 plots have no Farmer".
+- **Seed stock:** the colony ship's hold carries 8 grain seed. No other
+  vessel carries seed: they find theirs.
+- **Field Manual:** the "Farming" article goes on to crops, seed, plots,
+  trays and needs. The tutorial's steps are unchanged.
+- **Saves:** campaign version 16; older saves are refused.
+
+**The numbers** (all draft, all in data):
+
+| What | Draft | Where |
+|---|---|---|
+| Grain | 5 days, 12 a harvest, 2 seed back | `lives.json` `farm.crops` |
+| Tuber | 4 days, 10 a harvest, 2 seed back | same |
+| Gourd | 4 days, 8 a harvest, 2 seed back | same |
+| A sowing | 1 seed; 8 work steps | `farm.crops`, `farm.sow_work` |
+| Tending | as the vat: a tend keeps it growing a day | `farm.tend_ticks` |
+| A wild crop plant drops | 2 seed, 1 crop | `flora.json` |
+| A gathered wild crop regrows in | 4 days | `flora.json` (`RegrowDays`) |
+| Wild plants per biome | grain: forest 6, plains 8; tuber: tundra 8; gourd: desert 6 | `data/biomes` |
+| Raw | grain 15, tuber 20, gourd 20 food a unit, no mood | `farm.raw_food` |
+| Meal | 2 grain, tuber or gourd (Food 40), 20 work | `crafting_recipes.json` |
+| Digester | 2 of a crop to 2 biomass, 30 work | same |
+| Farm plot | 2 wood, build 10, Agronomy, site only | `build.json` |
+| Grow tray | 4 metal ore, 1 crystal, 1 wood, build 20, Agronomy, aboard only | `build.json` |
+| Agronomy | 2 metal ore, 4 biomass, 100, research lab, Int 8 | `research.json` |
+| Colony ship seed | 8 grain seed | `expeditions.json` |
+| Plot looks | growing from 50 percent | `farm.plot_growing_at` |
+
+**How many one plot or tray feeds** (a person eats about 37 food a day; a
+meal is 40): grain 2.4 a day, 1.2 meals, **about 1.3 people**; tuber 2.5
+a day, 1.25 meals, **about 1.35**; gourd 2 a day, 1 meal, **about 1.1**.
+Eaten raw instead: grain about 1.0, tuber 1.35, gourd 1.1. So a plot feeds
+about a third of what a vat does (3.2 people on mash), for wood alone and
+with no mood; twelve awake on crops need about nine plots or trays. A
+plot's work is a tend a day (about 1.5 hours) and a sowing and a harvest
+every four or five days, so one Farmer keeps four or five.
+
+**Choices on open points.**
+
+- **Which wild plants are crops: new plants placed by biome.** The owner
+  drew three wild crop plants matching the three crop items, and the
+  materials plan already made fruit trees give fruit and regrow (fruit is
+  food, not a crop, and is not sown). So fruit trees stay as they are and
+  the wild crops are their own plants. Foraged, a wild crop is left in its
+  gathered look and regrows, so a world's wild seed renews (first built
+  with no gathered look, since none was drawn; wired once the owner drew
+  them). Biome features are appended last, so
+  every earlier feature of a biome places as before.
+- **The order that takes seed is Forage,** the Labourer's: decision 3 asks
+  for "an order", and a wild crop is a plant like any other. A Farmer's own
+  "collect seed" order would need a new cursor and would put a site's
+  first seed behind the Farmer job, which opens only once a plot stands,
+  which needs seed.
+- **Needs are four axes with named values**, read from the biome under a
+  plot (biomes already carry a temperature and humidity range; the
+  climate block says it in the plan's words) and from the farm rules for
+  a tray. The axis list is fixed in code; the values are data.
+- **The grower is the vat's component** (`Plot`, `Tray`, `Crop`, `Sown`
+  added), so the tend and harvest machinery, the clock, the background
+  and frozen catch-up and the food line serve plots and trays unchanged.
+- **Sowing takes one seed from the stores** (fetched as a build fetches its
+  cost); each harvest gives seed back, so a plot pays for itself after its
+  first harvest and seed grows slowly.
+- **A plot picks its own crop** (the first held that grows there), so a
+  plot just works; the player's sow order in the inspector chooses another
+  or is refused with the reason. A sown plot keeps its crop until the
+  harvest.
+- **Plot on a site, tray aboard.** The tray's lamp and soil make the ship's
+  climate; a plot is ground and has none aboard. A new build flag,
+  `site_only`, mirrors `ship_only`.
+- **Trays are not powered.** The vat is not a powered station (decision 2:
+  it needs only a Farmer), and a tray dark until the drive is repaired
+  would lock farming aboard behind the damaged opening's repair. The lamp
+  is taken to run on the ship's own lighting, like the bunks'.
+- **The Cook's order:** meals from fruit, then from grain, tuber and gourd
+  (in that order), then algae mash. Fruit stays first so a run with no
+  crops cooks exactly as before; crops come before mash because a meal has
+  no mood.
+- **No medicinal crop.** No art is drawn for a fourth species (a wild
+  plant, an item, eight plot and tray looks), and the three drawn crops
+  are food; the medkit stays cloth and biomass. A medicinal crop is a row
+  on `crops.png`, a flora cell and an item away, all data.
+- **Seed and harvests convert for the other factions.** The hive, the
+  autonz and the greys turn the three seeds and three crops into biomass
+  (their `converts`), so a wild crop plant is a biomass source for their
+  gathering rungs like any plant (materials decision 8).
+- **Agronomy is last in the colony's research list,** so an observer run
+  or a rival researching in order reaches it after all it researched
+  before.
+
+**Differs from the plan.** Nothing in the Decisions. The plan's design
+says a crop's needs decide where it grows "aboard, in a tray, if the ship
+can give it what it needs": the ship gives one climate (a tray's); there is
+no heated or cold room. The order that takes seed is the existing Forage
+order, not a new one.
+
+**Not built.** Animals, pens, troughs, meat (stage 3); rival colonies and
+other factions farming (stage 4); soil quality, seasons, weather; crops
+dying of neglect, cold or a breach; a HUD slot for crops or seed (the
+storage screens list them); a medicinal crop; trays on a site or plots
+aboard.
+
+**Known problems.**
+
+- **A harvest can ride in a Farmer's bag a long time** (the forager
+  drop-off stall the materials stages saw): in the vmtest the tray's 12
+  grain stayed in a bag, and went down to the site with its Farmer when
+  they beamed down. Older than this stage.
+- **A sowing beside a crowded corner** (the pathfinder giving up around a
+  crowd, older): with the tray first placed in a corner of the start room
+  whose one free neighbour a colonist stood on, the sowing was taken,
+  its seed fetched, and released again by three Farmers in turn, so three
+  seeds sat in bags. The seed is not lost (it goes to the stores with the
+  bag), and the script now places the tray in the open.
+- **Everything stage 1 listed** still holds (a Farmer may change job at
+  dawn between tends; the food line counts growth, not harvests).
+
+**Soaks** (`make soak`, all eight pass on the branch and on the base
+72088db; compared table by table).
+
+*First run.* The wild crops were scattered from the build's shared random
+stream, so every later placement moved and a seed generated another world:
+rows moved in six of the eight soaks, and hive run seed 10 had 5 bodies
+starve (base none). With the scatter removed, every moved row was
+identical to the base, so it was world drift, not anything the factions
+did with the crops.
+
+*Since: the wild crops have a random stream of their own* (owner, after
+the first report). A biome feature can name a `stream`; it is placed after
+every other feature from a source seeded by the build's seed and the name
+(`generation.PlaceStreamFeatures`; `TestStreamFeaturesLeaveTheRestAlone`
+checks that a world with them is the world without them plus the plants).
+The gathered looks (the plants regrow) were wired before this run. Now:
+
+- **Observer, expedition, autonz run, grey run:** identical to the base.
+- **Autonz** node 7 (conversion 0.69 to 0.66) and **node 10** (0.69 to 0.60;
+  **5 units die**, crew 8 to 5). Every other autonz row is the same.
+- **Hive** seeds 2, 5, 10: the same units, pods and launches; hauls and
+  the first graft move a little (seed 2's first graft 6930 to 8340).
+- **Greyish** scout 2 (**2 of 3 crew lost**; hull plating at 12060, base
+  12660), scout 4 (hull plating 21360, base 22140), scout 7 (**loses its
+  technician**), warship 2 (shifted research), warship 4 (no research array,
+  base 20520).
+- **Hive run** seed 2 (first launch 13500, base 15750), seed 5 (14250, base
+  12000), seed 7 (**1 body starves**).
+
+**Cause: the factions forage the wild crops.** The hive, the autonz and
+the greys convert the crops and seeds to biomass (`converts`), so their
+gathering rungs count a wild crop plant as a biomass source and send
+workers to it. With those six conversions removed (and the plants still on
+the map), every moved row tried (autonz node 7 and 10, grey scouts 2 and
+7, hive run 5 and 7) is identical to the base. The losses are units sent
+on longer gathering trips. Whether the factions should gather wild crops
+at all was the owner's call: without the conversion they ignore them and
+play as on dev. **Decided (owner, 2026-12-05): keep as built**, the
+factions forage wild crops for biomass, with the losses above.
+
+**Sprites.** Used: `crops.png` (all twelve plot and tray looks), the wild
+grain, tuber and gourd on `flora.png` (y = 96) and their gathered looks
+(96,96), (128,96), (160,96), grain (144,96), tuber (160,96), gourd (176,96)
+and a seed packet per crop (208,128), (224,128), (240,128) on `items.png`.
+Not used: the shared seed packet (128,96), and the plot (32 to 128, 192)
+and tray (0 to 96, 256) on `colony_structures.png` (`crops.png` row 0 is
+the same grain look). **Still needed:** nothing.
+
+**After the first report** (owner, 2026-12-04: the missing sprites drawn
+on dev, merged here): the gathered looks and seed packets wired. The soaks
+were not run for that alone; the run above, after the random stream, has
+both.

@@ -77,12 +77,15 @@ var (
 			// Stage 4: a child's bed and the Minder's workplace.
 			"crib", "toy_chest", "stasis_pod", "transit_shield", "algae_vat", "digester",
 			// Materials stage 2: the Refiner's loom, press and tannery.
-			"loom", "resin_press", "tannery"}},
+			"loom", "resin_press", "tannery",
+			// Farming stage 2: the farm plot and the grow tray.
+			"farm_plot", "grow_tray"}},
 		// The bio-printer joined the menu after C0 and left it with the
 		// humans' printing (colonist lives, stage 0).
 		{ID: "doors", Label: "Doors", Types: []string{"airlock", "blast_door"}},
 	}
-	oldResearch = []string{"advanced_metallurgy", "advanced_radiation_shielding", "basic_metallurgy", "combat_armor",
+	// agronomy is farming stage 2's (farm plots and grow trays).
+	oldResearch = []string{"advanced_metallurgy", "advanced_radiation_shielding", "agronomy", "basic_metallurgy", "combat_armor",
 		"construction_robotics", "encyclopedia", "excavator_robotics", "fuel_refining", "global_inv_all",
 		"global_inv_current", "global_inv_detailed", "powered_exoskeleton", "radiation_shielding",
 		"reinforced_plating", "resource_scanner", "robotics", "scan_efficiency_1", "scan_efficiency_2",
@@ -93,8 +96,9 @@ var (
 	// oldRecipes is every recipe, units included. protein_press joined in
 	// phase D, deliberately: the food rung's food source (biomass into a
 	// protein bar at the workbench), the player's as well as a rival's.
+	// Farming stage 2 added the crops' meals and digester recipes.
 	oldRecipes = []string{
-		"autorifle", "construction_robot", "cook_algae", "cook_meal", "digest_algae", "digest_fibre", "digest_fruit", "digest_hide", "digest_resin", "digest_wood", "energy_sword", "enviro_boots", "enviro_helmet", "enviro_legs", "enviro_suit",
+		"autorifle", "construction_robot", "cook_algae", "cook_gourd", "cook_grain", "cook_meal", "cook_tuber", "digest_algae", "digest_fibre", "digest_fruit", "digest_gourd", "digest_grain", "digest_hide", "digest_resin", "digest_tuber", "digest_wood", "energy_sword", "enviro_boots", "enviro_helmet", "enviro_legs", "enviro_suit",
 		"excavator_robot", "flag_rifle_blue", "flag_rifle_red", "flamethrower", "hauler_robot",
 		"heat_resistant_feet", "heat_resistant_head", "heat_resistant_legs", "heat_resistant_torso", "heavy_feet",
 		"heavy_head", "heavy_legs", "heavy_torso", "knife", "laser_pistol", "laser_sword", "marine_feet",
