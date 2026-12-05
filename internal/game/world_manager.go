@@ -19,6 +19,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/campaign"
 	"github.com/mechanical-lich/landing_party/internal/components"
 	"github.com/mechanical-lich/landing_party/internal/config"
+	"github.com/mechanical-lich/landing_party/internal/construction"
 	"github.com/mechanical-lich/landing_party/internal/factory"
 	"github.com/mechanical-lich/landing_party/internal/generation"
 	"github.com/mechanical-lich/landing_party/internal/history"
@@ -598,11 +599,18 @@ func defaultHoldStock() map[string]int {
 // only be built from metal mined on the Training Ground.
 const tutorialHoldMetal = 10
 
-// tutorialHoldStock is the normal hold with the metal reduced.
+// tutorialHoldStock is the normal hold with the metal reduced, plus what
+// the tutorial ship's one breach takes to patch (hull_breach_plan.md,
+// stage 1: the hold carries the patch material).
 func tutorialHoldStock() map[string]int {
 	stock := defaultHoldStock()
-	stock["metal_ore"] = tutorialHoldMetal
+	stock["metal_ore"] = tutorialHoldMetal + tutorialPatchMetal()
 	return stock
+}
+
+// tutorialPatchMetal is the metal ore one Patch costs.
+func tutorialPatchMetal() int {
+	return construction.GetBuildable(patchBuild).Cost["metal_ore"]
 }
 
 // SeedNewCampaign seeds a brand-new expedition's research state. The crew is

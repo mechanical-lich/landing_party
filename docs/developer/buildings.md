@@ -35,6 +35,7 @@ Buildable structures are defined in `data/build.json`. Each entry describes what
 | `cost` | object | Resource costs: `{ "metal_ore": 5 }`. Empty object = free. |
 | `category` | string | Build-menu category this buildable belongs to. Empty string = not shown in the menu. See [Categories](#categories) below. |
 | `order` | int | Sort order within the category. Lower first; ties fall back to `name`. Omit (default 0) if order doesn't matter. |
+| `patch` | bool | The build closes a hull breach at its tile instead of placing `type` (`hull_patch`, ordered by the Patch order; the_ship.md, "Hull breaches and suits"). |
 
 ---
 

@@ -89,6 +89,7 @@
     "grey_structures": "assets/structures/grey_structures.png",
     "hive_structures": "assets/structures/hive_structures.png",
     "colony_structures": "assets/structures/colony_structures.png",
+    "ship_stations": "assets/structures/ship_stations.png",
     "crops": "assets/structures/crops.png",
     "tiles_advanced": "assets/tilesets/tiles_advanced.png",
     "tiles_bunker": "assets/tilesets/tiles_bunker.png",

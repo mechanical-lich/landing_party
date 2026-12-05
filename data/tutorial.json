@@ -31,6 +31,23 @@
       }
     },
     {
+      "id": "patch",
+      "context": "ship",
+      "_text": "DRAFT: hull_breach_plan.md, stage 1 (decision 5): one breached tile and its Patch order, which also teaches the suit rack. The step passes on the order: nobody is awake to do it yet, so it waits.",
+      "title": "A hull breach",
+      "text": "One tile in the corner of the engine room is open to space: a hull breach. Nobody can stand there without enviro gear or a space suit. Choose Orders, then Patch, and click the breach. A Labourer will patch the hole with 2 metal ore from the hold: the enviro gear the crew wake in lets them work in vacuum, and anyone without it takes a space suit from the suit rack beside the drive and hangs it back after, all by themselves. Nobody is awake yet, so the order waits until someone is.",
+      "highlight": [
+        "hud:cat_orders",
+        "hud:order_patch",
+        "ship:breach"
+      ],
+      "topic": "suits",
+      "done": {
+        "trigger": "flag_set",
+        "flag": "ui.patch_ordered"
+      }
+    },
+    {
       "id": "to_bridge",
       "context": "ship",
       "_text": "DRAFT: the damaged opening (expedition_setup_plan.md, stage 0): the Star Map next.",
@@ -673,6 +690,12 @@
       "_text": "DRAFT: the damaged opening (expedition_setup_plan.md, stage 0): Field Manual article.",
       "title": "The drive",
       "body": "The ship came out of the crossing with its FTL drive down. The drive is also the ship's power: until it runs, the ship is on auxiliary power, with no FTL, no long scanner, some pod rooms sealed and their sleepers out of reach, and the workstations aboard waiting. Regular speed still works, so the ship is never stranded. The drive wants a part the hold does not carry; an older ship's wreck on a nearby world has one. Free it, bring it aboard, and order the repair by clicking the drive: a Labourer aboard fits it."
+    },
+    {
+      "id": "suits",
+      "_text": "DRAFT: hull_breach_plan.md, stage 1.",
+      "title": "Suits and breaches",
+      "body": "A hull breach is a tile open to space. Nobody stands there without enviro gear or a space suit, and nothing is stored there. Choose Orders, then Patch, and click or drag over breaches: a Labourer patches each tile with 2 metal ore, and it is hull again, floor where it was floor. Work in vacuum needs protection. The enviro gear the crew wake in is enough; anyone without it walks to a suit rack, puts a space suit on over their gear, does the work and hangs the suit back once no work in vacuum is left, all without an order. A suit's air does not run out, but the wearer works slower and carries less. Every ship starts with a rack and a few suits; without enviro gear, how many people work in vacuum at once is how many suits there are. Hover over a waiting Patch to see why it waits: no suit free, no rack, or nobody to do it. A breach never grows."
     }
   ]
 }

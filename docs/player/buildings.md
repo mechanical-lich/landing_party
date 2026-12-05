@@ -69,6 +69,13 @@ see [Materials and Foraging](materials.md).
 - **Press** — the Refiner's machine: resin into plastic (5 metal ore, 1 crystal).
 - **Tannery** — the Refiner's machine: hide into leather (2 metal ore, 4 wood). See [Materials](materials.md).
 
+### Suit Rack
+
+<!-- DRAFT: hull breach stage 1. -->
+Holds up to 4 space suits and nothing else (4 metal ore). Every ship
+starts with one, stocked. Anyone sent to work in vacuum without enviro
+gear suits up from a rack by themselves; see [Colonists → Space suits](colonists.md#space-suits).
+
 ### Crib, Toy Chest
 
 - **Crib** — a child's bed; a couple has a child only where a crib is free.

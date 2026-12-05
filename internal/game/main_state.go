@@ -2036,7 +2036,7 @@ func (s *MainState) handleMouseClick(e input.MouseClickEvent) {
 				s.startMarquee(tX, tY)
 			case gui.CursorModeMine:
 				s.startMarquee(tX, tY)
-			case gui.CursorModeForage:
+			case gui.CursorModeForage, gui.CursorModePatch:
 				s.startMarquee(tX, tY)
 			case gui.CursorModeMature:
 				s.matureAt(tX, tY, s.camera.Z)
@@ -2321,6 +2321,8 @@ func (s *MainState) commitMarquee() {
 				s.addMineTask(x, y)
 			case gui.CursorModeForage:
 				s.addForageTask(x, y)
+			case gui.CursorModePatch:
+				s.addPatchTask(x, y)
 			}
 		}
 	}
@@ -2423,6 +2425,7 @@ func (s *MainState) updateHovered() {
 		s.guiManager.SetHoveredTile(gui.HoveredTileInfo{
 			TaskNeeds:      taskNeeds,
 			TaskPaid:       taskPaid,
+			TaskWaiting:    s.taskWaitingAt(tX, tY, s.camera.Z),
 			LooseStacks:    looseStacksAt(s.level, tX, tY, s.camera.Z),
 			Name:           def.Name,
 			FloorName:      floorName,
@@ -2462,6 +2465,8 @@ func (s *MainState) updateHovered() {
 
 	if s.CursorMode == gui.CursorModeDefault {
 		s.updateDefaultContext(tX, tY)
+	} else if s.CursorMode == gui.CursorModePatch {
+		s.patchContext(tX, tY, s.camera.Z)
 	} else if tool, ok := s.cursorTools[s.CursorMode]; ok {
 		tool.Hover(tX, tY, s.camera.Z)
 	}
@@ -3082,6 +3087,9 @@ func (s *MainState) drawMarquee(screen *ebiten.Image) {
 	case gui.CursorModeForage:
 		fill = color.NRGBA{R: 150, G: 230, B: 60, A: 45}
 		border = color.NRGBA{R: 150, G: 230, B: 60, A: 160}
+	case gui.CursorModePatch:
+		fill = color.NRGBA{R: 100, G: 200, B: 255, A: 45}
+		border = color.NRGBA{R: 100, G: 200, B: 255, A: 160}
 	default:
 		return
 	}

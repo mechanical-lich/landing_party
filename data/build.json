@@ -279,6 +279,24 @@
         "hidden": true,
         "cost": { "machine_parts": 4, "fuel": 5 }
     },
+    "hull_patch": {
+        "name": "Hull Patch",
+        "type": "hull_floor",
+        "description": "DRAFT. Patches a hull breach: plating welded over a tile open to space, by a Labourer in enviro gear or suited from a rack (hull_breach_plan.md, stage 1). Ordered with the Patch order; the tile is hull again.",
+        "build_time": 40,
+        "hidden": true,
+        "patch": true,
+        "cost": { "metal_ore": 2 }
+    },
+    "suit_rack": {
+        "name": "Suit Rack",
+        "description": "DRAFT. Holds space suits, and nothing else. Anyone sent to work in vacuum suits up from it by themselves and puts the suit back after.",
+        "build_time": 15,
+        "is_entity": true,
+        "cost": { "metal_ore": 4 },
+        "category": "structures",
+        "order": 30
+    },
     "biomass_pool": {
         "name": "Biomass Pool",
         "type": "biomass_pool",

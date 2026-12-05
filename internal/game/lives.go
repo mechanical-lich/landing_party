@@ -88,10 +88,11 @@ func seedShipLives(c *campaign.Campaign, lvl *world.Level, crew []*ecs.Entity) {
 	if n > h.MaxPods() {
 		log.Printf("[lives] %d sleepers, the hull holds %d pods", n, h.MaxPods())
 	}
-	seedShield(lvl, h) // the transit shield (FTL plan, stage 4)
-	seedDrive(lvl, h)  // the FTL drive and the auxiliary generator (expedition plan, stage 0)
-	seedVat(lvl, h)    // the starting algae vat (farming plan, decision 7)
-	seedStowed(c, lvl) // what the vessel's racks and stacks hold (expedition plan, stage 2)
+	seedShield(lvl, h)   // the transit shield (FTL plan, stage 4)
+	seedDrive(lvl, h)    // the FTL drive and the auxiliary generator (expedition plan, stage 0)
+	seedVat(lvl, h)      // the starting algae vat (farming plan, decision 7)
+	seedSuitRack(lvl, h) // the suit rack, its suits stowed (hull breach plan, decision 4)
+	seedStowed(c, lvl)   // what the vessel's racks and stacks hold (expedition plan, stage 2)
 	for i, at := range h.PodSpots(n) {
 		var p components.Person
 		if setup {

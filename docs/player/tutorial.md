@@ -11,14 +11,16 @@ same for a given seed either way, apart from one extra planet.
 You start the normal way: adrift at the Wreck Site, with your whole
 expedition asleep in the ship's stasis pods. The tutorial opens aboard, adds
 one small, safe planet nearer than anything else, the **Training Ground**,
-and walks you through 36 short steps in five phases. It opens damaged, as
+and walks you through 37 short steps in five phases. It opens damaged, as
 every human run does (see [the damaged opening](star_map.md#the-damaged-opening)).
 
 <!-- DRAFT: the damaged opening changes (expedition_setup_plan.md, stage 0), for the owner. -->
 1. **Out of the crossing.** The ship is dark and nobody is awake. Click a
    pod to see who sleeps in it; they stay asleep for now. The FTL drive is
    down: click it to order its repair, which waits for a part the hold does
-   not carry. Press Dashboard for the Star Map. The Training Ground, where
+   not carry. One tile in the engine room is open to space, a hull breach:
+   choose Orders, then **Patch**, and click it; a Labourer patches it once
+   someone is awake (in enviro gear, or suited from the suit rack). Press Dashboard for the Star Map. The Training Ground, where
    an old wreck lies, is marked in magenta and already selected. Press
    Travel Here, then **Regular speed** (FTL is down): the crew travel
    asleep, because in the pods nobody eats or grows older, and the days pass

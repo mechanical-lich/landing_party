@@ -46,6 +46,11 @@ type Buildable struct {
 	// SiteOnly: the player builds it only on a site, never aboard (the
 	// farm plot: tilled ground; farming stage 2).
 	SiteOnly bool `json:"site_only,omitempty"`
+	// Patch: the build closes a hull breach at its tile instead of placing
+	// its type (hull_breach_plan.md, stage 1: floor where it was floor, a
+	// wall where the breach was the hull's edge). Ordered with the Patch
+	// order, on a breach tile only.
+	Patch bool `json:"patch,omitempty"`
 }
 
 // FloorList is a required floor: one tile name or a list of them.

@@ -79,6 +79,17 @@ fruit, alien flora fibre, lichen blooms resin): drag a box, or click a plant in 
 it. Orders → **Mine** takes ore, crystal and rocks and leaves plants
 alone; Miners do it. See [Materials and Foraging](materials.md).
 
+### Patch
+
+<!-- DRAFT: hull breach stage 1 (hull_breach_plan.md). -->
+Orders → **Patch** closes hull breaches, tiles of the ship open to space:
+click one, or drag over several. Each tile costs 2 metal ore and is
+floor again when patched. A Labourer does it: in enviro gear as they are,
+or, without it, in a space suit they take from a suit rack by themselves
+and hang back after.
+Hover over a waiting Patch to see why it waits (no suit free, no rack,
+nobody to do it). See [Colonists → Space suits](colonists.md#space-suits).
+
 ### Store order
 
 Orders → **Store** is a two-click order for placing a specific loose item into a specific container:

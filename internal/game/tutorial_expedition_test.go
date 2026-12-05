@@ -50,8 +50,8 @@ func TestNewExpeditionTutorialToggle(t *testing.T) {
 	if c.FuelCost(campaign.TutorialLocationID) >= c.FuelCost(c.StartID) {
 		t.Errorf("Training Ground (fuel %d) is not nearer than the start (fuel %d)", c.FuelCost(campaign.TutorialLocationID), c.FuelCost(c.StartID))
 	}
-	if got := holdCount(wm, "metal_ore"); got != tutorialHoldMetal {
-		t.Errorf("hold metal with the tutorial on = %d, want %d", got, tutorialHoldMetal)
+	if got := holdCount(wm, "metal_ore"); got != tutorialHoldMetal+tutorialPatchMetal() {
+		t.Errorf("hold metal with the tutorial on = %d, want %d", got, tutorialHoldMetal+tutorialPatchMetal())
 	}
 	for _, bp := range []string{"crystal", "biomass", "stone", "radioactive_material"} {
 		if got := holdCount(wm, bp); got != startingResourceQty {

@@ -59,9 +59,9 @@ func TestRealDefinition(t *testing.T) {
 	// to_bridge (aboard, first), set_job and meal (the_day is folded into
 	// workbench), for FTL travel all_to_pods and wake_again, and for
 	// farming the vat, and for the damaged opening drive, salvage,
-	// part_up and repair_drive.
-	if len(def.Steps) != 36 {
-		t.Errorf("%d steps, want 36", len(def.Steps))
+	// part_up and repair_drive, and for hull breaches patch.
+	if len(def.Steps) != 37 {
+		t.Errorf("%d steps, want 37", len(def.Steps))
 	}
 	if def.Steps[0].ID != "sleepers" || def.Steps[len(def.Steps)-1].ID != "first_build" {
 		t.Errorf("steps run %s .. %s", def.Steps[0].ID, def.Steps[len(def.Steps)-1].ID)
@@ -144,7 +144,7 @@ func TestRealDefinition(t *testing.T) {
 					t.Errorf("step %s: highlight %q", s.ID, h)
 				}
 			case "ship":
-				if name != "hold" && name != "pod" && name != "vat" && name != "drive" {
+				if name != "hold" && name != "pod" && name != "vat" && name != "drive" && name != "breach" {
 					t.Errorf("step %s: highlight %q", s.ID, h)
 				}
 			case "inspect":

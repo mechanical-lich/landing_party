@@ -32,14 +32,17 @@ const baseCarryCapacity = 20
 // CarryCapacity returns the stack units the entity may carry on a gather trip:
 // baseCarryCapacity scaled by Str, floored at the baseline so low or unset
 // stats are never a penalty.
+//
+// A worn space suit cuts it by its CarryMult (hull_breach_plan.md), never
+// below one unit.
 func CarryCapacity(entity *ecs.Entity) int {
-	if !entity.HasComponent(rlcomponents.Stats) {
-		return baseCarryCapacity
+	capacity := baseCarryCapacity
+	if entity.HasComponent(rlcomponents.Stats) {
+		sc := entity.GetComponent(rlcomponents.Stats).(*rlcomponents.StatsComponent)
+		capacity = max(baseCarryCapacity, int(float64(baseCarryCapacity)*float64(sc.Str)/baseWorkStat))
 	}
-	sc := entity.GetComponent(rlcomponents.Stats).(*rlcomponents.StatsComponent)
-	capacity := int(float64(baseCarryCapacity) * float64(sc.Str) / baseWorkStat)
-	if capacity < baseCarryCapacity {
-		return baseCarryCapacity
+	if ws := components.WornSuit(entity); ws != nil && ws.CarryMult > 0 {
+		capacity = max(1, int(float64(capacity)*ws.CarryMult))
 	}
 	return capacity
 }
@@ -174,9 +177,23 @@ func boreOn(level *world.Level, wc *components.WorkerComponent, wx, wy, tx, ty, 
 	}
 }
 
-// moodMult is a person's mood's work speed (colonist lives, stage 1); 1 for
-// anyone without a day.
+// moodMult is a person's mood's work speed (colonist lives, stage 1), times
+// a worn space suit's (hull_breach_plan.md: slower in a suit); 1 for anyone
+// without a day or a suit.
 func moodMult(entity *ecs.Entity) float64 {
+	return lifeMult(entity) * suitWorkMult(entity)
+}
+
+// suitWorkMult is a worn suit's work speed, 1 without one.
+func suitWorkMult(entity *ecs.Entity) float64 {
+	if ws := components.WornSuit(entity); ws != nil && ws.WorkMult > 0 {
+		return ws.WorkMult
+	}
+	return 1
+}
+
+// lifeMult is a person's mood's work speed, 1 for anyone without a day.
+func lifeMult(entity *ecs.Entity) float64 {
 	if l := lifeOf(entity); l != nil {
 		m := lives.WorkMult(l.Mood)
 		if isTeen(l) && lives.Get().Family.TeenWork > 0 {

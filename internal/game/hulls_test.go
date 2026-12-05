@@ -139,6 +139,22 @@ func TestHullsEveryVessel(t *testing.T) {
 				in(shieldBlueprint, shieldRoom),
 				in(lives.Get().Farm.Vat, vatRoom),
 			}
+			// The suit rack (hull_breach_plan.md, decision 4): in the start
+			// or engine room, reached without digging, off any doorway.
+			if len(st[suitRackBlueprint]) != 1 {
+				t.Fatalf("%d suit racks", len(st[suitRackBlueprint]))
+			}
+			rack := st[suitRackBlueprint][0]
+			if pc, _ := entityPos(rack); !start.In(pc.GetX(), pc.GetY()) && !engine.In(pc.GetX(), pc.GetY()) {
+				t.Fatalf("the suit rack at (%d,%d) is not in the start or engine room", pc.GetX(), pc.GetY())
+			} else {
+				for _, d := range h.Doorways() {
+					if absI(d.X-pc.GetX())+absI(d.Y-pc.GetY()) <= 1 {
+						t.Fatalf("the suit rack at (%d,%d) stands in a doorway's way", pc.GetX(), pc.GetY())
+					}
+				}
+			}
+			needed = append(needed, rack)
 			if len(st["bed"]) != len(h.BunkSpots()) {
 				t.Fatalf("%d beds of %d", len(st["bed"]), len(h.BunkSpots()))
 			}
@@ -210,9 +226,12 @@ func TestHullsEveryVessel(t *testing.T) {
 				}
 			}
 
-			// The breach: a dark room's corners open to space hold no
-			// structure and cut off no room, structure or pod spot (an
-			// empty aisle behind a row of pods may be).
+			// The breach: the engine room's corners (the opening's breach
+			// since hull breach stage 1) and a dark room's (a breach there
+			// later) open to space hold no structure and cut off no room,
+			// structure or pod spot (an empty aisle behind a row of pods
+			// may be); the engine room's are beside floor reached without
+			// digging, so the opening's breach is patched on day one.
 			reached := func(reach map[[2]int]bool) bool {
 				for _, r := range h.Rooms() {
 					if !roomReached(reach, r) {
@@ -233,7 +252,12 @@ func TestHullsEveryVessel(t *testing.T) {
 				}
 				return true
 			}
-			for _, r := range h.PodRooms()[1:] {
+			for _, c := range roomCorners(engine) {
+				if !besideReach(r0, c[0], c[1]) {
+					t.Errorf("the engine room's corner %v is not reached without digging", c)
+				}
+			}
+			for _, r := range append(h.PodRooms()[1:], engine) {
 				corners := map[[2]int]bool{}
 				for _, c := range [][2]int{{r.X, r.Y}, {r.X + r.W - 1, r.Y}, {r.X, r.Y + r.H - 1}, {r.X + r.W - 1, r.Y + r.H - 1}} {
 					if h.Glyph(c[0], c[1]) != '.' {
@@ -291,7 +315,8 @@ const minFreePodTiles = 4
 // The damaged opening on every hull at every crew size: the dark rooms are
 // pod rooms other than the crew's, their doorways sealed, and still the
 // start room, the crew's pods and the engine room are reachable without
-// digging; a breach opens only a dark room's corners.
+// digging; a breach opens only the engine room's corners, beside floor
+// reached without digging (hull_breach_plan.md, decision 4).
 func TestHullsOpening(t *testing.T) {
 	openingOn(t)
 	cfg := campaign.OpeningConfiguration()
@@ -334,8 +359,11 @@ func TestHullsOpening(t *testing.T) {
 						continue
 					}
 					r, _ := h.RoomOf(x, y)
-					if !dark[r.Index] || (x != r.X && x != r.X+r.W-1) || (y != r.Y && y != r.Y+r.H-1) {
-						t.Fatalf("%s %s: a breach at (%d,%d), not a dark room's corner", v.ID, size, x, y)
+					if r.Index != h.EngineRoom().Index || (x != r.X && x != r.X+r.W-1) || (y != r.Y && y != r.Y+r.H-1) {
+						t.Fatalf("%s %s: a breach at (%d,%d), not an engine room corner", v.ID, size, x, y)
+					}
+					if !besideReach(r0, x, y) {
+						t.Fatalf("%s %s: the breach at (%d,%d) is not reached without digging", v.ID, size, x, y)
 					}
 				}
 			}
@@ -344,4 +372,9 @@ func TestHullsOpening(t *testing.T) {
 			}
 		}
 	}
+}
+
+// roomCorners is a room's four corner tiles.
+func roomCorners(r ship.Room) [][2]int {
+	return [][2]int{{r.X, r.Y}, {r.X + r.W - 1, r.Y}, {r.X, r.Y + r.H - 1}, {r.X + r.W - 1, r.Y + r.H - 1}}
 }

@@ -66,6 +66,11 @@
           "labourer": 2,
           "crafter": 2
         }
+      },
+      "stowed": {
+        "suit_rack": {
+          "space_suit": 2
+        }
       }
     },
     {
@@ -106,6 +111,11 @@
         "jobs": {
           "researcher": 3,
           "refiner": 1
+        }
+      },
+      "stowed": {
+        "suit_rack": {
+          "space_suit": 2
         }
       }
     },
@@ -152,6 +162,9 @@
         }
       },
       "stowed": {
+        "suit_rack": {
+          "space_suit": 4
+        },
         "armoury_rack": {
           "laser_pistol": 4,
           "marine_torso": 2
@@ -199,6 +212,11 @@
           "diligent": 2,
           "tireless": 2
         }
+      },
+      "stowed": {
+        "suit_rack": {
+          "space_suit": 4
+        }
       }
     },
     {
@@ -241,6 +259,9 @@
         }
       },
       "stowed": {
+        "suit_rack": {
+          "space_suit": 2
+        },
         "cargo_stack": {
           "metal_ore": 100,
           "stone": 100,

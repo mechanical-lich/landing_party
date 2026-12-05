@@ -1,6 +1,7 @@
 package game
 
 import (
+	"github.com/mechanical-lich/landing_party/internal/workerai"
 	"math/rand"
 	"slices"
 
@@ -124,7 +125,8 @@ func (s *MainState) ownBody(e *ecs.Entity) bool {
 
 // dropCarried leaves everything a dead body of the player's carried on the
 // ground where it fell (the owner's rule, 2026-11-30: what someone carried
-// is gathered and used by others): the bag, both hands and the worn gear.
+// is gathered and used by others): the bag, both hands, the worn gear and
+// a worn space suit.
 // Nothing is ordered: the player gathers it by the ordinary rules (a click
 // on an item, or a Store order), so nobody is sent walking to a body by
 // itself, into whatever killed it. Returns how many items were left.
@@ -144,6 +146,9 @@ func dropCarried(level *world.Level, body *ecs.Entity) int {
 	inv.Bag = nil
 	for _, it := range wornGear(inv) {
 		unslot(inv, it)
+	}
+	if suit := workerai.TakeOffSuit(body); suit != nil {
+		items = append(items, suit) // a space suit worn over the gear (hull_breach_plan.md)
 	}
 	n := 0
 	for _, it := range items {

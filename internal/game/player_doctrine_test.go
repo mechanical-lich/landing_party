@@ -79,7 +79,9 @@ var (
 			// Materials stage 2: the Refiner's loom, press and tannery.
 			"loom", "resin_press", "tannery",
 			// Farming stage 2: the farm plot and the grow tray.
-			"farm_plot", "grow_tray"}},
+			"farm_plot", "grow_tray",
+			// Hull breach stage 1: the suit rack.
+			"suit_rack"}},
 		// The bio-printer joined the menu after C0 and left it with the
 		// humans' printing (colonist lives, stage 0).
 		{ID: "doors", Label: "Doors", Types: []string{"airlock", "blast_door"}},

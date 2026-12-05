@@ -242,8 +242,13 @@ stream: the galaxy, the crew and the simulation draw nothing different):
   stasis"), Legends records `died_in_crossing`;
 - `debris_min..debris_max` (2 to 4) `ship_debris` (Choppable, not solid,
   drops a metal ore) on open floor in the crew's room and the engine room;
-- one run in `breach_one_in` (2), `breach_tiles` (2 to 4) corners of a dark
-  room become `hull_breach` (a middle tile with `space: true`: impassable);
+- one run in `breach_one_in` (2), `breach_tiles` (2 to 4) corners of the
+  engine room become `hull_breach` (a middle tile with `space: true`,
+  `drawn: true`: passable only to someone resisting vacuum). Since hull
+  breach stage 1 it is the engine room, reached on day one, so it can be
+  patched then (it was a dark room's, behind sealed doors); in the
+  tutorial always one tile, the engine room's top left corner (see "Hull
+  breaches and suits", below);
 - the shield's health is rolled between `shield_min` and `shield_max`;
 - the ship's light is `aux_ambient` (45; `shipAmbient` also sets it when a
   save is loaded) and the alarm runs `alarm_frames` ticks.
@@ -325,6 +330,7 @@ absolute-path list; the ship tests set it themselves).
 | `D`, `A` | the FTL drive, the auxiliary generator |
 | `T` | the transit shield |
 | `V` | the algae vat |
+| `S` | the suit rack's spot, at most one (placed by the game on a human run: hull breach stage 1) |
 | others | a fixture, by the file's `fixtures` (glyph to blueprint) |
 
 `ship.ParseHull` refuses a map that breaks its rules: a room (4-connected
@@ -394,3 +400,71 @@ for at least four more pods outside the start room. `TestHullsOpening`
 runs the opening on every vessel at every crew size. vmtest: `debug hull`
 frames the whole hull (16px tiles); state `setup.hull`; script
 `expedition_hulls`.
+
+## Hull breaches and suits (hull breach plan, stage 1)
+
+[hull_breach_plan.md](../brainstorm/hull_breach_plan.md), "Stage 1 (as
+built)". Code: `internal/workerai/suit.go` (the suit rule, `PatchBreach`),
+`internal/game/hull_breach.go` (the Patch order, why it waits, the rack
+seeded, the vmtest state and debug), `internal/components/SuitComponent.go`.
+Every number and line DRAFT.
+
+**The Patch order** (Orders → Patch, `gui.CursorModePatch`, the human
+doctrine's `orders`): click or drag (the marquee) over `hull_breach`
+tiles; `orderPatch` posts a build of `hull_patch` (`build.json`: 2 metal
+ore, 40 work, `patch: true`), taken by a Labourer as every build. When
+done, `workerai.PatchBreach` clears the breach: floor where it was floor,
+a `hull_wall` where a 4-neighbour is open space or has nothing to stand on
+(the hull's edge). Dig never touched a breach (it digs solid tiles only).
+
+**The suit rule** (decision 1), for any task whose tile is in vacuum
+(`TaskInVacuum`: a space middle), not only a Patch. A worker who is not
+`VacuumReady` (resisting vacuum by any means: a worn suit, gear such as
+the enviro pieces, or its own skills) takes such a task only if it can wear a suit (`CanWearSuit`: a
+worker with a bag and no chassis cap, so not a robot) and a stored suit is
+free (`SuitsStored` less those claimed by workers already walking to one).
+`HandleTaskState` then suits them up first (`handleSuitUp`: the nearest
+container holding a `space_suit`, `PutOnSuit`), and the task runs as
+usual. Idle and suited with no vacuum work left open, they hand it back
+(`returnSuit`: the nearest rack with room, else any container that takes
+it; with none reachable it comes off into the bag, where the ordinary
+return stores it). The enviro pieces give `vacuum_resist` (decision 7) and
+count (the owner, 2026-12-04); every colonist starts wearing them
+(`colonists.json`), so a rack's suits are for anyone out of them.
+
+**The suit** (`space_suit`, `data/blueprints/items/expedition.json`): a
+material (tag `space_suit`, `MaxStack` 1, so haulers store it and a rack
+takes only suits), `Skills` vacuum_resist, and a `Suit` component
+(`WorkMult` 0.75, `CarryMult` 0.5, `Armour` space_suit); its icon is the
+owner's at (176, 128) on `items.png`. Worn, it is a
+`Suit` component on the person (`Blueprint` set, the item's skills
+copied), in no slot or bag: `skills.Has`/`All` read it, `moodMult`
+multiplies the work rate by it, `CarryCapacity` the carry, the paperdoll
+draws its armour tag (`space_suit`: the owner's suit, column 17 of the four
+armour sheets in every build) on all four slots, the back piece hidden. It saves with the
+person; a death drops it (`dropCarried`).
+
+**The rack** (`suit_rack`, `data/blueprints/structures/expedition.json`,
+the owner's sprite on `ship_stations.png` (128, 160)): storage, 4 slots,
+`AllowedTags` `space_suit`; buildable (4 metal ore). A human run's hull
+places it at its `S` (`seedSuitRack`, owned as the hold is), and the
+vessel's `stowed` hangs its suits: colony, science and transport 2,
+military and exploration 4. Another race's ship has none.
+
+**Waiting, said plainly:** the tile hover panel's `Waiting:` line
+(`HoveredTileInfo.TaskWaiting`, from `taskWaitingAt`/`vacuumTaskWaiting`)
+and the Patch cursor's context: nobody here is a Labourer to do it, nobody
+here can wear a suit, no suit rack here and no suit, no suit on the racks,
+every suit is in use.
+
+**Drawing:** a space middle over a floor is not drawn (a vision marker),
+which left the opening's breach invisible since stage 0; the tile def's
+`drawn` (`hull_breach` only) draws it.
+
+**Tests:** `hull_breach_test.go` (every vessel patches its breach on day
+one, suiting up (out of their enviro gear) and hanging the suit back; the patch floor or wall; the
+waiting reasons and nobody unsuited working in vacuum; one suit, two
+Labourers; an enviro wearer needs no suit; the worn suit's numbers, look, save
+and death), `hulls_test.go` (the rack in the start or engine room, off any
+doorway, reached without digging; the engine room's corners reached and
+cutting nothing off), the tutorial walkthroughs. vmtest `hull_breach`.

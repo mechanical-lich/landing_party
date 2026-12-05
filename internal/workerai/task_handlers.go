@@ -1050,7 +1050,9 @@ func handleBuildTask(level *world.Level, entity *ecs.Entity, wc *components.Work
 			if buildRequest.Replace {
 				replaceRepairable(level, buildRequest.X, buildRequest.Y, buildRequest.Z, sc.Name)
 			}
-			if buildable.IsEntity {
+			if buildable.Patch {
+				PatchBreach(level, buildRequest.X, buildRequest.Y, buildRequest.Z)
+			} else if buildable.IsEntity {
 				newEntity, err := factory.Create(buildRequest.Type, buildRequest.X, buildRequest.Y, buildRequest.Z)
 				if err == nil {
 					canPlace := true

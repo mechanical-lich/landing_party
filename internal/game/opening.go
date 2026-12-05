@@ -132,11 +132,15 @@ func (wm *WorldManager) applyOpening() {
 	// The dead in the crossing (decision 2), within the floors.
 	wm.killInCrossing(rng, op, cfg)
 
-	// Rolled damage: fallen plating in the lit rooms, a breach in a dark
-	// room, the shield worn.
+	// Rolled damage: fallen plating in the lit rooms, a breach in the
+	// engine room, the shield worn. The breach is in a room the crew reach
+	// on day one, so it can be patched then (hull_breach_plan.md, decision
+	// 4); in the guided first landing it is always one tile (decision 5).
 	placeDebris(lvl, h, rng, randIn(rng, cfg.DebrisMin, cfg.DebrisMax))
-	if len(dark) > 0 && cfg.BreachOneIn > 0 && rng.Intn(cfg.BreachOneIn) == 0 {
-		breach(lvl, rng, dark[rng.Intn(len(dark))], randIn(rng, cfg.BreachTilesMin, cfg.BreachTilesMax))
+	if c.Locations[campaign.TutorialLocationID] != nil {
+		breach(lvl, nil, h.EngineRoom(), 1)
+	} else if cfg.BreachOneIn > 0 && rng.Intn(cfg.BreachOneIn) == 0 {
+		breach(lvl, rng, h.EngineRoom(), randIn(rng, cfg.BreachTilesMin, cfg.BreachTilesMax))
 	}
 	if e := wm.shipShield(); e != nil {
 		hc := e.GetComponent(rlcomponents.Health).(*rlcomponents.HealthComponent)
@@ -269,11 +273,19 @@ func placeDebris(lvl *world.Level, h *ship.Hull, rng *rand.Rand, n int) {
 	}
 }
 
-// breach opens n of a dark room's corners to space: no pod, doorway or
-// path runs through a corner, so nothing is cut off.
+// breach opens n of a room's corners to space: no doorway or path runs
+// through a corner (the hull test checks it), so nothing is cut off. A
+// corner with something standing on it is passed over. With no rng the
+// corners go in order, top left first (the tutorial's one tile: on the
+// colony hull the engine room's right-hand corners lie under the hover
+// panel at the screen's edge).
 func breach(lvl *world.Level, rng *rand.Rand, r ship.Room, n int) {
-	corners := [][2]int{{r.X, r.Y}, {r.X + r.W - 1, r.Y}, {r.X, r.Y + r.H - 1}, {r.X + r.W - 1, r.Y + r.H - 1}}
-	for _, i := range rng.Perm(len(corners)) {
+	corners := [][2]int{{r.X, r.Y}, {r.X, r.Y + r.H - 1}, {r.X + r.W - 1, r.Y}, {r.X + r.W - 1, r.Y + r.H - 1}}
+	order := []int{0, 1, 2, 3}
+	if rng != nil {
+		order = rng.Perm(len(corners))
+	}
+	for _, i := range order {
 		if n <= 0 {
 			break
 		}
@@ -407,7 +419,12 @@ func driveLine(c *campaign.Campaign) string {
 // openingFirstRun is the first-run message of a damaged opening: the clocks
 // disagree, systems are failing, and where the part may be. It never says
 // how late (decision 9).
-func openingFirstRun(c *campaign.Campaign) string {
+func openingFirstRun(c *campaign.Campaign) string { return openingFirstRunBreach(c, 0) }
+
+// openingFirstRunBreach is openingFirstRun on a ship with breached tiles
+// of hull open to space: the message says so, and that a Patch closes it
+// (hull_breach_plan.md, stage 1).
+func openingFirstRunBreach(c *campaign.Campaign, breached int) string {
 	where := "a nearby world" // DRAFT
 	if c.Opening != nil {
 		if loc := c.Locations[c.Opening.PartAt]; loc != nil {
@@ -417,6 +434,9 @@ func openingFirstRun(c *campaign.Campaign) string {
 	dead := ""
 	if c.Opening != nil && len(c.Opening.Dead) > 0 {
 		dead = fmt.Sprintf(" %d of the pods failed in the crossing.", len(c.Opening.Dead)) // DRAFT
+	}
+	if breached > 0 {
+		dead += " A section of the engine room is open to space: a Labourer in enviro gear, or suited from the rack, can patch it." // DRAFT
 	}
 	return "Out of the crossing, and something is wrong. The ship's clocks disagree with each other and with the stars. The FTL drive is down and the ship runs on auxiliary power; systems are failing." + dead + // DRAFT
 		" Before the long scanner died it caught an older ship of ours wrecked on " + where + ", in reach at regular speed. Its drive may give up the part ours needs. Everyone aboard is still in stasis: wake the people you need." // DRAFT

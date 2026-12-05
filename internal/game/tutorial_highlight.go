@@ -62,6 +62,8 @@ func (b *tutorialBridge) highlightTargets() []highlight {
 				hl, found = b.shipVatHighlight()
 			} else if name == "drive" {
 				hl, found = b.shipDriveHighlight()
+			} else if name == "breach" {
+				hl, found = b.shipBreachHighlight()
 			} else {
 				hl, found = b.shipHoldHighlight()
 			}
@@ -105,6 +107,9 @@ func (b *tutorialBridge) liveSite() *MainState {
 
 func (b *tutorialBridge) hudHighlight(id string) (highlight, bool) {
 	s := b.liveSite()
+	if s == nil && b.lastSite != nil && b.lastSite == b.wm.shipLevel && b.lastCtx == tutorial.ContextShip {
+		s = b.lastSite // aboard: the ship's own sidebar (the patch step's orders)
+	}
 	if s == nil || s.guiManager == nil {
 		return highlight{}, false
 	}
@@ -499,4 +504,19 @@ func (b *tutorialBridge) shipDriveHighlight() (highlight, bool) {
 		return highlight{}, false
 	}
 	return b.tileHighlight(s, pc.GetX(), pc.GetY(), pc.GetZ(), 0)
+}
+
+// shipBreachHighlight frames the first hull breach aboard on screen with no
+// Patch ordered (hull_breach_plan.md, stage 1), while no inspector is open.
+func (b *tutorialBridge) shipBreachHighlight() (highlight, bool) {
+	s := b.lastSite
+	if s == nil || s != b.wm.shipLevel || b.openInspector() != nil || s.inspectorUp() {
+		return highlight{}, false
+	}
+	for _, at := range b.wm.shipBreaches() {
+		if s.camera.Contains(at[0], at[1], at[2]) && !patchOrderedAt(s.MainSettlement, at[0], at[1], at[2]) {
+			return b.tileHighlight(s, at[0], at[1], at[2], 0)
+		}
+	}
+	return highlight{}, false
 }

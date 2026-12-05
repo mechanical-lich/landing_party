@@ -1,0 +1,46 @@
+{"name":"hull_breach","seed":21,"config":{"rivalsByCount":true}}
+# Hull breach, stage 1 (docs/brainstorm/hull_breach_plan.md): a breach in
+# the engine room, the Patch order, a Labourer suiting up at the suit rack,
+# the patch, and the suit hung back. Enviro gear needs no suit, and
+# everyone wakes in it, so everyone's is taken off (`debug breach strip
+# all`): whichever Labourer takes the Patch must suit up.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"VM Breach"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"21"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"wait","ticks":20}
+{"op":"debug","cmd":"breach 1"}
+{"op":"debug","cmd":"wake 6"}
+{"op":"debug","cmd":"hour 9"}
+{"op":"debug","cmd":"focus suit_rack"}
+{"op":"wait","ticks":5}
+{"op":"debug","cmd":"setjob Cael labourer"}
+{"op":"debug","cmd":"breach strip all"}
+{"op":"assert","path":"breach.count","eq":1}
+{"op":"assert","path":"breach.racks","eq":1}
+{"op":"assert","path":"breach.suits_racked","eq":2}
+{"op":"screenshot","name":"breach"}
+{"op":"click","target":"hud:cat_orders"}
+{"op":"click","target":"hud:order_patch"}
+{"op":"move","target":"tile:54,50,0"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"patch_hover"}
+{"op":"click","target":"tile:54,50,0"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"breach.patch_tasks","eq":1}
+{"op":"screenshot","name":"patch_ordered"}
+{"op":"wait_until","path":"breach.suits_worn","eq":1,"max_ticks":3000}
+{"op":"assert","path":"breach.suits_racked","eq":1}
+{"op":"wait","ticks":10}
+{"op":"screenshot","name":"suited"}
+{"op":"wait_until","path":"breach.count","eq":0,"max_ticks":6000}
+{"op":"screenshot","name":"patched"}
+{"op":"wait_until","path":"breach.suits_racked","eq":2,"max_ticks":3000}
+{"op":"assert","path":"breach.suits_worn","eq":0}
+{"op":"wait","ticks":10}
+{"op":"screenshot","name":"suit_returned"}

@@ -42,6 +42,7 @@ const (
 	glyphAux      = 'A'
 	glyphShield   = 'T'
 	glyphVat      = 'V'
+	glyphSuitRack = 'S' // the suit rack's spot (hull_breach_plan.md), at most one
 )
 
 // colonyMap is the colony ship's hull, built in so a run always has a hull
@@ -57,7 +58,7 @@ var colonyMap = []string{
 	"####+######/######+###",
 	"#......#..B.BB#......#",
 	"#.pppp.#.Hb.bb#......#",
-	"#......#......#..D...#",
+	"#......#......#..D.S.#",
 	"#......+.BBBB./......#",
 	"#.pppp.#.bbbb.#..A...#",
 	"#......#.....V#......#",
@@ -122,6 +123,7 @@ type Hull struct {
 	aux      [3]int
 	shield   [3]int
 	vat      [3]int
+	suitRack *[3]int // nil: no rack spot
 	fixtures []Fixture
 	doorways []Doorway
 }
@@ -324,6 +326,12 @@ func ParseHull(d HullDef, fixtures map[string]string) (*Hull, error) {
 			case singles[c] != nil:
 				*singles[c] = pos(x, y)
 				seen[c]++
+			case c == glyphSuitRack:
+				if h.suitRack != nil {
+					return nil, fmt.Errorf("a second suit rack at (%d,%d)", x, y)
+				}
+				p := pos(x, y)
+				h.suitRack = &p
 			case c == glyphPod:
 				podsByRoom[roomOf[y][x]] = append(podsByRoom[roomOf[y][x]], pos(x, y))
 			case c == glyphBunk:
@@ -436,6 +444,15 @@ func (h *Hull) ShieldSpot() [3]int { return h.shield }
 
 // VatSpot is where the starting algae vat stands.
 func (h *Hull) VatSpot() [3]int { return h.vat }
+
+// SuitRackSpot is where the starting suit rack stands (hull_breach_plan.md,
+// decision 4); ok false when the map has none.
+func (h *Hull) SuitRackSpot() (at [3]int, ok bool) {
+	if h.suitRack == nil {
+		return at, false
+	}
+	return *h.suitRack, true
+}
 
 // DriveSpot is where the FTL drive stands.
 func (h *Hull) DriveSpot() [3]int { return h.drive }

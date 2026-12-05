@@ -148,7 +148,8 @@
         "super_heavy": 7,
         "super_radiation": 8,
         "tactical": 9,
-        "grey_field": 10
+        "grey_field": 10,
+        "space_suit": 17
     },
     "Backs": {
         "blue cape": 0,

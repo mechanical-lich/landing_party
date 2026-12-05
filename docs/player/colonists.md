@@ -271,6 +271,22 @@ Equipped items fill body slots — right/left hand, head, torso, legs, feet — 
 
 Gear drives a colonist's **ATK** and **DEF** modifiers (shown in the panel). Since their base combat stats are weak, weapons and armor are the main way to make colonists survivable.
 
+### Space suits
+
+<!-- DRAFT: hull breach stage 1 (hull_breach_plan.md). -->
+Work on a tile open to space (a hull breach's Patch) needs protection
+from vacuum. The enviro gear everyone wakes in is enough, and its wearer
+works as they are. Anyone without it uses a space suit, which you never
+hand out: whoever takes the work walks to a suit rack,
+puts a suit on over their gear, does the work and hangs the suit back once
+no work in vacuum is left. A suit's air does not run out, but its wearer
+works at three quarters of their speed and carries half as much. How many
+people without enviro gear work in vacuum at once is how many suits there
+are on the racks.
+Every ship starts with a rack: two suits on a colony ship, science vessel
+or transport, four on a military or exploration ship. A suited person who dies drops the
+suit with the rest of their things.
+
 ---
 
 ## Combat

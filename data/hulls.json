@@ -1,6 +1,6 @@
 {
   "_draft": "DRAFT: expedition_setup_plan.md stage 2 (docs/developer/the_ship.md, \"Hulls\"). Every hull's shape, size and room layout is a first guess for the owner.",
-  "_legend": "Each hull is an ASCII map, centred on the ship level's bottom deck. ' ' space, '#' wall, '+' a doorway shut by rubble, '/' a doorway open from the start, '.' floor, 'p' a stasis pod, 'b' a bed (its lower tile) with 'B' its head above, 'H' the hold, 'D' the FTL drive, 'A' the auxiliary generator, 'T' the transit shield, 'V' the algae vat; any other glyph is a fixture below. Rooms are the floor between walls and must be rectangles. The start room holds H, the engine room D; the crew's own pod room is the pod room with an open doorway to the start room, and it fills first, then the other pod rooms in reading order. A vessel's large crew must fit its pods. Tests: internal/ship (parsing) and internal/game hulls_test.go (every feature, reachability).",
+  "_legend": "Each hull is an ASCII map, centred on the ship level's bottom deck. ' ' space, '#' wall, '+' a doorway shut by rubble, '/' a doorway open from the start, '.' floor, 'p' a stasis pod, 'b' a bed (its lower tile) with 'B' its head above, 'H' the hold, 'D' the FTL drive, 'A' the auxiliary generator, 'T' the transit shield, 'V' the algae vat, 'S' the suit rack (at most one; placed on a human run, hull_breach_plan.md); any other glyph is a fixture below. Rooms are the floor between walls and must be rectangles. The start room holds H, the engine room D; the crew's own pod room is the pod room with an open doorway to the start room, and it fills first, then the other pod rooms in reading order. A vessel's large crew must fit its pods. Tests: internal/ship (parsing) and internal/game hulls_test.go (every feature, reachability).",
   "fixtures": {
     "L": "research_lab",
     "R": "armoury_rack",
@@ -21,7 +21,7 @@
         "####+######/######+###",
         "#......#..B.BB#......#",
         "#.pppp.#.Hb.bb#......#",
-        "#......#......#..D...#",
+        "#......#......#..D.S.#",
         "#......+.BBBB./......#",
         "#.pppp.#.bbbb.#..A...#",
         "#......#.....V#......#",
@@ -49,7 +49,7 @@
         "#......#.........#......#",
         "#......+.........+......#",
         "#.pppp.#.........#..ppp.#",
-        "#......#H.......V#......#",
+        "#......#H.S.....V#......#",
         "############/############",
         "       #.........#       ",
         "       #......D..#       ",
@@ -71,7 +71,7 @@
         "###+########/#####       ",
         "#......#.BB...BB.########",
         "#......#.bb...bb.#..RR..#",
-        "#..D...#.........#......#",
+        "#..D...#..S......#......#",
         "#....../.........+......#",
         "#..A...#.BB...BB.#......#",
         "#......#.bb...bb.#..RR..#",
@@ -94,7 +94,7 @@
         "#.D..#.bb.bb.#.ppp..#.ppp.#.p.#",
         "#..../......./......+.....+...#",
         "#.A..#.......#.ppp..#.ppp.#.p.#",
-        "#....#H.....V#......#.....#####",
+        "#....#H.S...V#......#.....#####",
         "###########################    "
       ]
     },
@@ -112,7 +112,7 @@
         "    #..D...#bb..bb#.pppp.#    ",
         "    #....../......+......#    ",
         "    #..A...#......#.pppp.#    ",
-        "    #......#H....V#......#    ",
+        "    #......#H.S..V#......#    ",
         "########+######/#####+########",
         "#............................#",
         "#..CC....................CC..#",

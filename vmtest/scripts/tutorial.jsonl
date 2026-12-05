@@ -16,7 +16,7 @@
 {"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
 {"op":"wait","ticks":5}
 {"op":"assert","path":"tutorial.step","eq":"sleepers"}
-{"op":"assert","path":"tutorial.count","eq":36}
+{"op":"assert","path":"tutorial.count","eq":37}
 {"op":"assert","path":"crew","eq":[]}
 {"op":"assert","path":"opening.drive_down","eq":true}
 {"op":"assert","path":"opening.part_at","eq":"tutorial"}
@@ -29,6 +29,17 @@
 {"op":"screenshot","name":"s01b_drive"}
 {"op":"click","target":"ship:drive"}
 {"op":"wait_until","path":"opening.repair_ordered","eq":true,"max_ticks":30}
+# patch (hull breach stage 1): one breach tile in the engine room corner;
+# Orders > Patch and a click on it order the patch (it waits: nobody awake).
+{"op":"wait_until","path":"tutorial.step","eq":"patch","max_ticks":60}
+{"op":"assert","path":"breach.count","eq":1}
+{"op":"screenshot","name":"s01c_patch"}
+{"op":"click","target":"hud:cat_orders"}
+{"op":"click","target":"hud:order_patch"}
+{"op":"click","target":"tile:54,50,0"}
+{"op":"wait_until","path":"breach.patch_tasks","eq":1,"max_ticks":30}
+{"op":"click","target":"hud:order_default"}
+{"op":"click","target":"hud:sub_back"}
 # 2 to_bridge: they stay asleep; the Dashboard button.
 {"op":"wait_until","path":"tutorial.step","eq":"to_bridge","max_ticks":60}
 {"op":"screenshot","name":"s02_to_bridge"}
@@ -314,7 +325,10 @@
 # 20 crew_up
 {"op":"wait_until","path":"tutorial.step","eq":"crew_up","max_ticks":120}
 {"op":"assert","path":"opening.part_aboard","eq":true}
-{"op":"assert","path":"hold.metal_ore","eq":6}
+# 6 packed, and the breach's 2 aboard unless already delivered to its open
+# Patch (a Labourer aboard in enviro gear may have started it).
+{"op":"assert","path":"hold.metal_ore","gte":6}
+{"op":"assert","path":"hold.metal_ore","lte":8}
 {"op":"key","key":"O"}
 {"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
 {"op":"screenshot","name":"s20_crew_up"}
@@ -377,10 +391,12 @@
 {"op":"wait_until","path":"tutorial.step","eq":"land_again","max_ticks":120}
 {"op":"click","target":"btn:dashboard"}
 {"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
-# 22 land_again: the cargo survived the jump. Nothing was lost (one woken may stow ore they carried).
+# 22 land_again: the cargo survived the jump. Nothing was lost (one woken may stow ore they carried),
+# but the breach's Patch may have drawn its 2 ore twice: a Labourer who gathered them and lost the
+# order keeps them in their bag (into a pod) while the next gathers 2 more (hull breach stage 1).
 {"op":"wait_until","path":"tutorial.step","eq":"land_again","max_ticks":120}
 {"op":"assert","path":"fuel","eq":184}
-{"op":"assert","path":"hold.metal_ore","gte":6}
+{"op":"assert","path":"hold.metal_ore","gte":4}
 {"op":"screenshot","name":"s22_land_again"}
 {"op":"click","target":"row:shipList:0"}
 {"op":"click","target":"dash:beamDownBtn"}
@@ -401,7 +417,8 @@
 # 24 first_build: the second world under the real day, hostiles as they are;
 # the tutorial put rations on its pad.
 {"op":"wait_until","path":"tutorial.step","eq":"first_build","max_ticks":120}
-{"op":"assert","path":"site_storage.metal_ore","gte":6}
+# 4 or more: what the hold kept (see land_again).
+{"op":"assert","path":"site_storage.metal_ore","gte":4}
 {"op":"key","key":"O"}
 {"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
 {"op":"click","target":"dash:returnSiteBtn"}

@@ -322,6 +322,7 @@ func vmWorldState(out map[string]any, wm *WorldManager) {
 		out["shield"] = map[string]any{"condition": wm.ShieldCondition(), "band": wm.ShieldBand()}
 	}
 	out["opening"] = vmOpeningState(wm) // the damaged opening (expedition plan, stage 0)
+	out["breach"] = vmBreachState(wm)   // hull breaches and suits (hull breach plan, stage 1)
 	out["setup"] = nil // the vessel, mission and crew size (expedition plan, stages 1 and 2)
 	if st := c.Setup; st != nil {
 		out["setup"] = map[string]any{"vessel": st.Vessel, "mission": st.Mission, "crew": st.Crew, "sleepers": st.Sleepers,
@@ -1386,6 +1387,8 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 		s.camera.TileW, s.camera.TileH = tw, tw
 		s.camera.CenterOn(h.OX+h.W()/2, h.OY+h.H()/2, ship.HullDeck)
 		return fmt.Sprintf("%s %dx%d tile %d", h.ID, h.W(), h.H(), tw), nil
+	case "breach":
+		return vmBreachDebug(vmWorld(cur), rest) // hull breach plan, stage 1 (hull_breach.go)
 	case "drive":
 		// "drive restore" repairs the drive now; "drive part" puts its part
 		// in the ship's hold (the damaged opening).

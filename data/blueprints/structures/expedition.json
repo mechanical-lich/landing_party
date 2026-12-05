@@ -200,5 +200,28 @@
         "Storage": {
             "Capacity": 8
         }
+    },
+    "suit_rack": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 128,
+            "SpriteY": 160
+        },
+        "Description": {
+            "Name": "Suit Rack",
+            "Faction": "",
+            "LongDescription": "DRAFT. Space suits hang here. Anyone sent to work in vacuum, at a hull breach, takes one by themselves, works in it and hangs it back after. How many work in vacuum at once is how many suits there are."
+        },
+        "Solid": {},
+        "Storage": {
+            "Capacity": 4,
+            "AllowedTags": [
+                "space_suit"
+            ]
+        }
     }
 }

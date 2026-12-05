@@ -377,7 +377,7 @@ func StartNewExpeditionSetup(name string, seed int64, tutorial bool, factions in
 		if c.DriveDown() {
 			// The damaged opening (opening.go): the clocks disagree,
 			// systems are failing, and where the part may be.
-			message.PostMessage("Alert", setupPremise(c)+openingFirstRun(c)) // DRAFT
+			message.PostMessage("Alert", setupPremise(c)+openingFirstRunBreach(c, len(wm.shipBreaches()))) // DRAFT
 		} else if !tutorial {
 			message.PostMessage("Mission", setupPremise(c)+livesFirstRun) // DRAFT
 		}

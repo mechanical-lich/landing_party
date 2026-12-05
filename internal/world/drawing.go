@@ -322,7 +322,7 @@ func drawTile(screen *ebiten.Image, level *Level, tile *Tile, screenX, screenY, 
 	spaceMiddle := !tile.Middle.IsEmpty() && TileDefinitions[tile.Middle.Type].Space
 	skipMiddle := tile.Middle.IsEmpty() ||
 		TileDefinitions[tile.Middle.Type].Air ||
-		(spaceMiddle && !tile.Floor.IsEmpty())
+		(spaceMiddle && !tile.Floor.IsEmpty() && !TileDefinitions[tile.Middle.Type].Drawn)
 	if !skipMiddle {
 		drawSlot(screen, level, tile, tile.Middle, true, screenX, screenY, tileSizeW, tileSizeH, spriteSizeW, spriteSizeH)
 	}

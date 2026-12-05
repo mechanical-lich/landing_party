@@ -42,6 +42,12 @@ func HandleWorkerIdleState(level *world.Level, entity *ecs.Entity) {
 		wc.ReturnRetryTicks--
 	}
 
+	// A suit worn for vacuum work goes back to a rack once none is left
+	// (hull_breach_plan.md, stage 1).
+	if mySettlement, ok := settlement.Settlements[sc.Name]; ok && returnSuit(level, entity, wc, &mySettlement.Tasks, sc.Name) {
+		return
+	}
+
 	// A person's day (colonist lives, stage 1): off shift they take no work.
 	if lifeIdle(level, entity, wc, aiMemory) {
 		return
@@ -191,6 +197,7 @@ func pickAffordableTask(level *world.Level, entity *ecs.Entity, tasks *task.Task
 		// without a life passes it by, so it waits for a Farmer.
 		if (takes == nil && !task_requests.IsFarmAction(t.Action) || takes != nil && takes(t)) &&
 			(Unpowered == nil || !Unpowered(level, t)) &&
+			canTakeVacuum(level, entity, t, settlementName) && // suited, or a suit free (hull_breach_plan.md)
 			canAffordTask(level, entity, t, settlementName, checked) {
 			t.Start()
 			return t
@@ -236,6 +243,12 @@ func HandleTaskState(level *world.Level, entity *ecs.Entity) {
 	if wc.CurrentTask == nil || wc.CurrentTask.Completed {
 		aiMemory.State = "idle"
 		wc.CurrentTask = nil
+		return
+	}
+
+	// Work in vacuum: suit up at a rack first (hull_breach_plan.md).
+	if needsSuit(level, entity, wc.CurrentTask) {
+		handleSuitUp(level, entity, wc, aiMemory)
 		return
 	}
 

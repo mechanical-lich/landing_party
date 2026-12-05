@@ -64,7 +64,7 @@ func walkTutorial(t *testing.T, awake bool) {
 		t.Fatalf("starts at %s", w.stepID())
 	}
 	fuel := holdCount(wm, "fuel")
-	if fuel != campaign.GenerationConfig().StartFuel || holdCount(wm, "metal_ore") != tutorialHoldMetal {
+	if fuel != campaign.GenerationConfig().StartFuel || holdCount(wm, "metal_ore") != tutorialHoldMetal+tutorialPatchMetal() {
 		t.Fatalf("hold: fuel %d metal %d", fuel, holdCount(wm, "metal_ore"))
 	}
 	if len(wm.ShipColonists()) != 0 || !c.Tutorial.ClockHeld {
@@ -103,8 +103,32 @@ func walkTutorial(t *testing.T, awake bool) {
 	for i := 0; i < tutorialScanEvery+5 && w.stepID() == "drive"; i++ {
 		w.b.step(tutorial.ContextShip, ship, nil)
 	}
-	if w.stepID() != "to_bridge" {
+	if w.stepID() != "patch" {
 		t.Fatalf("after ordering the repair: %s", w.stepID())
+	}
+
+	// patch (hull breach stage 1): one breach tile in the engine room,
+	// framed; ordering its Patch passes the step (the order waits for
+	// someone awake).
+	breaches := wm.shipBreaches()
+	if len(breaches) != 1 {
+		t.Fatalf("%d breach tiles aboard, want 1", len(breaches))
+	}
+	camX, camY := ship.camera.X, ship.camera.Y
+	ship.camera.X, ship.camera.Y = breaches[0][0]-4, breaches[0][1]-4
+	w.b.step(tutorial.ContextShip, ship, nil)
+	if _, ok := w.b.shipBreachHighlight(); !ok {
+		t.Fatal("the breach is not framed")
+	}
+	ship.camera.X, ship.camera.Y = camX, camY
+	if !orderPatch(ship.MainSettlement, ship.level, breaches[0][0], breaches[0][1], breaches[0][2]) {
+		t.Fatal("no Patch ordered")
+	}
+	for i := 0; i < tutorialScanEvery+5 && w.stepID() == "patch"; i++ {
+		w.b.step(tutorial.ContextShip, ship, nil)
+	}
+	if w.stepID() != "to_bridge" {
+		t.Fatalf("after ordering the patch: %s", w.stepID())
 	}
 	if awake {
 		// Against the tutorial's advice: three woken before the jump.
@@ -350,8 +374,10 @@ func walkTutorial(t *testing.T, awake bool) {
 		t.Fatal(err)
 	}
 	w.beamFromShip("beam_metal", "metal_ore", tutorialHoldMetal)
-	if holdCount(wm, "metal_ore") != 0 {
-		t.Fatalf("hold still has %d metal", holdCount(wm, "metal_ore"))
+	// What the breach's patch takes stays aboard until it is patched.
+	if want := tutorialPatchMetal(); len(wm.shipBreaches()) == 0 && holdCount(wm, "metal_ore") != 0 ||
+		len(wm.shipBreaches()) > 0 && holdCount(wm, "metal_ore") != want {
+		t.Fatalf("hold still has %d metal (%d breaches)", holdCount(wm, "metal_ore"), len(wm.shipBreaches()))
 	}
 	w.enterSite()
 
@@ -553,6 +579,7 @@ func walkTutorial(t *testing.T, awake bool) {
 		t.Fatalf("after packing: %s (hold metal %d crystal %d)", w.stepID(), holdCount(wm, "metal_ore"), holdCount(wm, "crystal"))
 	}
 	packedMetal, packedCrystal := holdCount(wm, "metal_ore"), holdCount(wm, "crystal")
+	packedBreaches := len(wm.shipBreaches()) // a patch since takes its metal from the hold
 
 	// part_up (the damaged opening): the part, in a container by now or in
 	// its finder's hands, goes up.
@@ -723,7 +750,15 @@ func walkTutorial(t *testing.T, awake bool) {
 	if got := holdCount(wm, "fuel"); got != fuel-cost {
 		t.Errorf("fuel after the second jump = %d, want %d", got, fuel-cost)
 	}
-	// Nothing lost (one awake may stow an ore they carried on the way).
+	// Nothing lost (one awake may stow an ore they carried on the way), but
+	// the breach's patch since the packing (a Labourer back aboard), done or
+	// under way, took its metal from the hold.
+	packedMetal -= (packedBreaches - len(wm.shipBreaches())) * tutorialPatchMetal()
+	for _, tk := range wm.shipLevel.MainSettlement.Tasks.GetTasks() {
+		if br, ok := tk.Data.(task_requests.BuildRequest); ok && isPatchTask(tk) && !tk.Completed {
+			packedMetal -= br.Delivered["metal_ore"] // delivered to a patch under way
+		}
+	}
 	if holdCount(wm, "metal_ore") < packedMetal || holdCount(wm, "crystal") < packedCrystal {
 		t.Errorf("cargo did not survive the jump: metal %d want %d, crystal %d want %d", holdCount(wm, "metal_ore"), packedMetal, holdCount(wm, "crystal"), packedCrystal)
 	}

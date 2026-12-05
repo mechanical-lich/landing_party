@@ -90,8 +90,11 @@ clocks disagree. Then:
   (benches, the digester, the shield's repair and research wait; the galley
   stove works).
 - **Some damage is different every run:** fallen plating to clear with
-  Mine (it gives metal), sometimes a breached corner of a sealed room,
-  and the transit shield worn.
+  Mine (it gives metal), one run in two a few corners of the engine room
+  open to space (patch them with Orders → Patch: a Labourer in enviro
+  gear, or suited from the ship's suit rack; the first message says when
+  there is a breach), and
+  the transit shield worn.
 - **One to three sleepers died in the crossing.** Their pods failed; graves
   stand beside them, and Legends records them.
 - **The drive wants a part** the hold does not carry. Before the long

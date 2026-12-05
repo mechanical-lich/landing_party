@@ -457,6 +457,8 @@ var buildOrderItems = []hudBuildOrderItem{
 	{id: "dig", label: "Dig", description: "Drag to dig out an area: deposits and crystals inside are mined and plants foraged for their yield, the rest is cleared.", mode: CursorModeDig},
 	{id: "mine", label: "Mine", description: "Drag to mine ore deposits and break crystals and rocks. Miners do it. Plants are not mined: use Forage.", mode: CursorModeMine},
 	{id: "forage", label: "Forage", description: "Drag to gather plants: trees give wood, fruit trees fruit, other plants biomass. Labourers do it.", mode: CursorModeForage},
+	// DRAFT: the Patch order (hull_breach_plan.md, stage 1).
+	{id: "patch", label: "Patch", description: "Click or drag over hull breaches to patch them. A Labourer does it, in enviro gear or in a space suit taken from a suit rack. 2 metal ore a tile.", mode: CursorModePatch},
 	{id: "store", label: "Store", description: "Pick an item, then choose a storage container to put it in.", mode: CursorModeStore},
 	{id: "drop", label: "Drop", description: "Open a colonist, pick something from their bag, then click a destination (ground or storage).", mode: CursorModeDrop},
 	{id: "cancel", label: "Cancel Task", description: "Cancel a pending construction or mining order.", mode: CursorModeCancel},
@@ -1723,6 +1725,9 @@ type HoveredTileInfo struct {
 	// TaskPaid is true when a cost-bearing task here has all its materials but
 	// isn't finished.
 	TaskPaid bool
+	// TaskWaiting is why the order at this tile waits on someone to do it
+	// ("no suit free"), "" when nothing holds it but its materials.
+	TaskWaiting string
 	// LooseStacks lists the loose materials on this tile, one entry per material.
 	LooseStacks []LooseStack
 	// Room is the named room the tile is in ("Specimen Tanks"), "" if none.
@@ -1749,7 +1754,7 @@ func tileInfoEqual(a, b HoveredTileInfo) bool {
 		a.ResourceAmount != b.ResourceAmount ||
 		a.Solid != b.Solid || a.Water != b.Water || a.Air != b.Air || a.Space != b.Space ||
 		len(a.Smells) != len(b.Smells) ||
-		a.TaskPaid != b.TaskPaid || !slices.Equal(a.TaskNeeds, b.TaskNeeds) ||
+		a.TaskPaid != b.TaskPaid || !slices.Equal(a.TaskNeeds, b.TaskNeeds) || a.TaskWaiting != b.TaskWaiting ||
 		!slices.Equal(a.LooseStacks, b.LooseStacks) {
 		return false
 	}
@@ -1841,6 +1846,9 @@ func (h *HUDScreen) appendTileDetails(info *HoveredTileInfo) {
 	}
 	for _, line := range taskNeedLines(info) {
 		add(line)
+	}
+	if info.TaskWaiting != "" {
+		add("Waiting: " + info.TaskWaiting) // DRAFT
 	}
 }
 

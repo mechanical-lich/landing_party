@@ -28,6 +28,10 @@ type TileDefinition struct {
 	// its id; the hive's floor reads "lichen", never its id hive_resin
 	// (hidden identity; hive_rework_plan.md, g).
 	Label string `json:"label,omitempty"`
+	// Drawn: a space tile drawn even over a floor (a hull breach, whose
+	// sprite is the hole); other space middles over a floor are vision
+	// markers and are not drawn.
+	Drawn bool `json:"drawn,omitempty"`
 }
 
 // DisplayName is the tile's player-facing name: its Label, else its id.

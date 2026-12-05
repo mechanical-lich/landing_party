@@ -215,5 +215,12 @@ func (e *EquipmentAppearanceComponent) ResolveLook(entity *ecs.Entity) (look pap
 		}
 		break
 	}
+	// A space suit is worn over everything (hull_breach_plan.md): its
+	// armour set on all four slots, the back piece under it hidden.
+	if ws := WornSuit(entity); ws != nil && ws.Armour != "" {
+		if _, found := m.Armour[ws.Armour]; found {
+			look.Head, look.Torso, look.Legs, look.Feet, look.Back = ws.Armour, ws.Armour, ws.Armour, ws.Armour, ""
+		}
+	}
 	return look, true
 }

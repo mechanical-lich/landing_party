@@ -784,7 +784,7 @@
                          { "id": "fruit", "source": "storage" }, { "id": "food", "source": "food" } ],
           "unit_label": "Colonist", "units_label": "Colonists",
           "research_label": "Research",
-          "orders": [ { "id": "default" }, { "id": "dig" }, { "id": "mine" }, { "id": "forage" }, { "id": "store" }, { "id": "drop" },
+          "orders": [ { "id": "default" }, { "id": "dig" }, { "id": "mine" }, { "id": "forage" }, { "id": "patch" }, { "id": "store" }, { "id": "drop" },
                       { "id": "cancel" }, { "id": "attack" }, { "id": "sleep" } ],
           "unit_modal": [ "identity", "life", "job", "stats", "needs", "equipment", "task_filters", "inventory" ]
         },
@@ -808,7 +808,7 @@
           "stairs_up", "stairs_down",
           "storage_locker", "mineral_bin", "teleporter", "fuel_tank", "bio_silo", "hazmat_vault",
           "research_lab", "work_light", "bed", "basic_workbench", "gun_bench", "basic_armor_bench",
-          "advanced_armor_bench", "fuel_refiner", "robot_workbench", "dining_table", "bench", "stove", "crib", "toy_chest", "stasis_pod", "transit_shield", "algae_vat", "digester", "loom", "resin_press", "tannery", "farm_plot", "grow_tray",
+          "advanced_armor_bench", "fuel_refiner", "robot_workbench", "dining_table", "bench", "stove", "crib", "toy_chest", "stasis_pod", "transit_shield", "algae_vat", "digester", "loom", "resin_press", "tannery", "farm_plot", "grow_tray", "suit_rack",
           "airlock", "blast_door"
         ],
         "_research": "research.json entries this settlement can research.",

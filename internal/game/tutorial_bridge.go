@@ -412,6 +412,9 @@ func (b *tutorialBridge) evalWithFlags(ctx string, s *MainState, d *DashboardSta
 	flags["ui.drive_ordered"] = !down || b.wm.driveRepairOrdered()
 	flags["ui.part_aboard"] = aboard
 	flags["ui.part_found"] = aboard || b.sitePart
+	// A hull breach aboard (hull_breach_plan.md, stage 1): every breach
+	// tile has its Patch ordered, or there is none left.
+	flags["ui.patch_ordered"] = b.wm.breachesPatchOrdered()
 	if cur := b.wm.Current(); cur != nil && cur.level != nil {
 		// Someone on the site holds a job the player set (colonist lives:
 		// ui.job_set:miner).

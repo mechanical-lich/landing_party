@@ -73,6 +73,7 @@ structure, tech, blueprint and highlight the file names exists in `data/`.
 | `entity:<blueprint>` | The first such entity in view (on the planet in orbit) |
 | `ship:pod` | The first occupied stasis pod on screen aboard, while no inspector is open (colonist lives) |
 | `ship:vat` | The first algae vat on screen aboard, while no inspector is open (farming) |
+| `ship:breach` | The first hull breach on screen aboard with no Patch ordered, while no inspector is open (hull breach stage 1) |
 | `inspect:wake` | The entity inspector's Wake button, when it shows |
 | `job:<job id>` | That job's button in the open colonist panel; drawn over the panel (the one target a covering modal does not hide) |
 | `btn:dashboard` | The site or ship's Dashboard button |
@@ -102,6 +103,7 @@ clear when it changes; the rest are computed each frame.
 | `ui.carrying:<blueprint>` | In any colonist's bag (craft output, which the eval context misses) |
 | `ui.pod_inspected` | The entity inspector was open on a stasis pod aboard (latched) |
 | `ui.vat_inspected` | The entity inspector was open on an algae vat aboard (latched; farming) |
+| `ui.patch_ordered` | Every hull breach aboard has a Patch ordered, or none is left (hull breach stage 1) |
 | `ui.awake_3` | Three or more people awake (ship and planet) |
 | `ui.at_starmap` | Context is `dash:starmap` |
 | `ui.job_set:<job>` | Someone on the site holds that job by the player's choice |
@@ -288,7 +290,7 @@ Star Map, `wake_crew` passed silently); vmtest `tutorial` clicks `ship:vat`
 tutorial opens damaged like every human run; the part lies on the Training
 Ground (`Opening.PartAt`), placed by the fixture code at
 `tutorial_part_offset` (-1, -7) from the landing, north of the plaza and
-clear of the pad, rations and outcrop. 36 steps; every existing id kept.
+clear of the pad, rations and outcrop. 36 steps then (37 since hull breach stage 1, below); every existing id kept.
 
 **The order.** `sleepers` (text: out of the crossing, failed pods, sealed
 rooms), **`drive`** (aboard: the drive framed, `ship:drive`; a click orders
@@ -326,3 +328,19 @@ open damaged (`openingOn`): FTL refused, regular speed, the wreck cleared,
 the part beamed up, a Labourer fitting it; the awake run takes three awake
 through the regular-speed trip. vmtest `tutorial` does the same with real
 input.
+
+## Hull breach (hull breach plan, stage 1)
+
+[hull_breach_plan.md](../brainstorm/hull_breach_plan.md), decision 5. The
+tutorial ship (the colony hull) always opens with one breach tile, the
+engine room's top left corner (the right-hand corners lie under the hover
+panel at the screen's edge), and a step, **`patch`**, between `drive` and
+`to_bridge`: aboard, `hud:cat_orders`, `hud:order_patch` and `ship:breach`
+framed (the hud targets resolve on the ship's own sidebar while the step's
+context is `ship`); Orders → Patch and a click on the breach pass it on
+`ui.patch_ordered`. Nobody is awake yet, so the order waits; a Labourer
+aboard patches it later (in the walkthrough, when the crew is back for the
+repair), suited from the rack. The hold carries the patch's metal on top
+of the 10 the beam step asks for (`tutorialPatchMetal`, from `hull_patch`'s
+cost), so `pack_cargo` and `crew_up` see 2 more aboard until it is patched.
+37 steps; every existing id kept. Topic `suits` in the Field Manual.

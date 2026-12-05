@@ -22,5 +22,39 @@
             ],
             "MaxStack": 1
         }
+    },
+    "space_suit": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "items",
+            "SpriteX": 176,
+            "SpriteY": 128,
+            "SpriteSize": 16
+        },
+        "Description": {
+            "Name": "Space Suit",
+            "Faction": ""
+        },
+        "Item": {
+            "Description": "DRAFT. A whole-body suit for work in vacuum, worn over ordinary gear and kept on a suit rack. Its air does not run out, but it is slow and awkward to work in, and leaves little room to carry."
+        },
+        "Material": {
+            "Tags": [
+                "space_suit"
+            ],
+            "MaxStack": 1
+        },
+        "Skills": {
+            "Skills": [
+                "vacuum_resist"
+            ]
+        },
+        "Suit": {
+            "WorkMult": 0.75,
+            "CarryMult": 0.5,
+            "Armour": "space_suit"
+        }
     }
 }

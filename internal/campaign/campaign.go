@@ -43,8 +43,11 @@ import (
 // press and tannery; a saved plant or animal carries its old drops); an
 // older save is refused. Version 16 is farming stage 2 (farm plots and
 // grow trays: a grower's crop and sowing, the sow order in the queue, the
-// wild crop plants); an older save is refused.
-const CampaignVersion = 16
+// wild crop plants); an older save is refused. Version 17 is hull breach
+// stage 1 (hull_breach_plan.md: the suit rack and its suits aboard, a worn
+// suit saved on its wearer, the Patch order, the hull's rack spot); an
+// older save is refused.
+const CampaignVersion = 17
 
 type Campaign struct {
 	// Version is the save-schema version (see CampaignVersion).
