@@ -578,6 +578,7 @@ var startingResources = []string{
 	"radioactive_material",
 	"wood",  // materials stage 1: the first beds and tables
 	"fruit", // materials stage 1: food the cook makes meals of
+	"cloth", // materials stage 2: sleeping bags and medkits
 }
 
 const startingResourceQty = 100

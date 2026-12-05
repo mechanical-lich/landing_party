@@ -43,8 +43,10 @@ const (
 // The beam_metal step's supplies (ui.supplies_landed), and the step that
 // starts the colonists' day.
 const (
-	tutorialSupplyMetal   = tutorialHoldMetal
-	tutorialSupplyBiomass = 3
+	tutorialSupplyMetal = tutorialHoldMetal
+	// tutorialSupplyCloth is the cloth for the craft step's sleeping bag
+	// (materials stage 2: a sleeping bag is cloth; it was 3 biomass).
+	tutorialSupplyCloth = 2
 	// tutorialSupplyWood is the wood for the needs and meal steps' bed and
 	// table (materials stage 1: furniture is built of wood).
 	tutorialSupplyWood = 4
@@ -419,7 +421,7 @@ func (b *tutorialBridge) evalWithFlags(ctx string, s *MainState, d *DashboardSta
 			}
 		}
 	}
-	flags["ui.supplies_landed"] = ev.ResourceCounts["metal_ore"] >= tutorialSupplyMetal && ev.ResourceCounts["biomass"] >= tutorialSupplyBiomass &&
+	flags["ui.supplies_landed"] = ev.ResourceCounts["metal_ore"] >= tutorialSupplyMetal && ev.ResourceCounts["cloth"] >= tutorialSupplyCloth &&
 		ev.ResourceCounts["wood"] >= tutorialSupplyWood
 	flags["ui.cargo_mined"] = b.siteMeta > base[baseSiteMetal] && b.siteCrys >= 3
 	flags["ui.cargo_packed"] = b.holdMeta > base[baseHoldMetal] && b.holdMeta >= b.lockerCost && b.holdCrys > base[baseHoldCrystal]
@@ -627,9 +629,9 @@ func (b *tutorialBridge) statusText() (text string, warn bool) {
 	case "haul_food":
 		return fmt.Sprintf("Food in storage %d/3", min(b.scan.ResourceCounts["food"], 3)), false
 	case "beam_metal":
-		return fmt.Sprintf("Metal ore %d/%d    Biomass %d/%d    Wood %d/%d",
+		return fmt.Sprintf("Metal ore %d/%d    Cloth %d/%d    Wood %d/%d", // DRAFT
 			min(b.scan.ResourceCounts["metal_ore"], tutorialSupplyMetal), tutorialSupplyMetal,
-			min(b.scan.ResourceCounts["biomass"], tutorialSupplyBiomass), tutorialSupplyBiomass,
+			min(b.scan.ResourceCounts["cloth"], tutorialSupplyCloth), tutorialSupplyCloth,
 			min(b.scan.ResourceCounts["wood"], tutorialSupplyWood), tutorialSupplyWood), false
 	case "mine_cargo":
 		metal := max(b.siteMeta-base[baseSiteMetal], 0)

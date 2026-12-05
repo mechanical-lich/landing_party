@@ -1,23 +1,24 @@
-# Wood, Fruit and Foraging
+# Materials and Foraging
 
-<!-- DRAFT: materials stage 1 (docs/brainstorm/materials_plan.md). Every
-name, number and line here is a placeholder for the owner. -->
+<!-- DRAFT: materials stages 1 and 2 (docs/brainstorm/materials_plan.md).
+Every name, number and line here is a placeholder for the owner. -->
 
 Not everything is biomass. A thing drops what it is:
 
-| Plant | Drops |
+| Source | Drops |
 |---|---|
 | Pointed, round, spikey and frosted trees | 1 **wood** |
 | Fruit and orange trees | 1 **fruit** |
-| Alien flora | 1 biomass |
-| Resin bloom | 2 biomass |
+| Alien flora | 1 **fibre** |
+| Lichen bloom (where the hive's lichen spreads) | 2 **resin** |
+| Critter (hunted) | 1 **hide**, and a protein bar as before |
 
 ## Foraging
 
 Wild plants are gathered with the **Forage** order (Build > Orders >
 Forage): drag a box over them, or click a plant in the default mode. A
 green marker shows each order. Foraging is a **Labourer's** work; Miners
-no longer chop. The cut wood or picked fruit drops where the plant stood
+no longer chop. The cut wood, fibre or resin, or the picked fruit, drops where the plant stood
 and is carried to storage. The plant stays where it was, as a stump (or a
 cut cactus, a tapped bloom); building over a stump clears it. A **picked
 fruit tree** grows its fruit back after 4 days and can be foraged again.
@@ -32,8 +33,9 @@ Hovering over a plant says who gathers it and what it gives.
 ## The resource bar
 
 The bar at the bottom of the screen groups what you hold under three
-icons: raw materials (metal ore, crystal, wood, biomass), then food (fruit,
-and the food items: meals, rations). Each count has its item's picture
+icons: raw materials (metal ore, crystal, wood, fibre, biomass), made
+materials (cloth), then food (fruit, and the food items: meals, rations).
+Resin, hide, plastic and leather are not on the bar; storage lists them. Each count has its item's picture
 beside it.
 
 ## Wood
@@ -66,19 +68,46 @@ Fruit is food:
 Every hold carries some fruit (colony ship 30, science 16, military 16,
 exploration 20, transport 40).
 
+## Fibre, resin and hide: the Refiner's machines
+
+Each raw thing has its own machine, worked by the **Refiner** (a job that
+opens once one of these stands; Crafters do not work them):
+
+| Machine | Turns | Recipe | Cost to build |
+|---|---|---|---|
+| **Loom** | fibre into **cloth** | 2 fibre: 1 cloth | 3 metal ore, 3 wood |
+| **Press** | resin into **plastic** | 2 resin: 2 plastic | 5 metal ore, 1 crystal |
+| **Tannery** | hide into **leather** | 1 hide: 1 leather | 2 metal ore, 4 wood |
+
+Cloth is what sleeping bags and medkits are made of:
+
+| Item | Cost (workbench) |
+|---|---|
+| Sleeping Bag | 2 cloth |
+| Medkit | 1 cloth, 1 biomass |
+
+Nothing the colony makes uses plastic or leather yet.
+
+Every vessel's hold carries cloth, so the first sleeping bags and medkits
+need no loom (colony ship 10, science vessel 6, military ship 6,
+exploration ship 6, transport 16).
+
 ## The digester
 
 Anything organic can be broken down into biomass at the digester, never
-the other way: 2 wood make 2 biomass, and 2 fruit make 2 biomass (and 2
-algae, 2 biomass, as before). The Refiner works it. Fuel, medkits and
-sleeping bags still cost biomass.
+the other way: 2 wood, 2 fruit, 2 fibre, 2 resin or 2 hide make 2 biomass
+(and 2 algae, 2 biomass, as before). The Refiner works it. Fuel and the
+medkit's salve still cost biomass. No wild plant drops biomass any more.
 
 ## The other factions
 
-The **hive** and the **autonz** forage the same trees: their stores take
-wood and fruit in as biomass at once, unit for unit, with nobody to work
-a machine. **Rival human expeditions** forage wood for their beds and eat
-fruit. The **greys** forage only plants that drop biomass.
+The **hive** and the **autonz** forage the same plants: their stores take
+wood, fruit, fibre, resin and hide in as biomass at once, unit for unit,
+with nobody to work a machine. **Rival human expeditions** forage wood for
+their beds and eat fruit, and land with some cloth. The **greys** forage
+alien flora and lichen blooms: for now their stores take the fibre and
+resin in as biomass, which they press into plastic, until they get
+machines of their own.
 
 See also [Crafting](crafting.md), [Farming](farming.md) and
 [Storage](storage.md).

@@ -1,11 +1,12 @@
 # Materials
 
-Stage 1 of [materials_plan.md](../brainstorm/materials_plan.md): wood and
-fruit, the forage order, furniture of wood, meals from food, the digester's
-wood and fruit recipes, and the hive's and the autonz' direct conversion.
-Fibre, resin, hide, metal and made parts are later stages and are not
-built. All numbers and text are DRAFT for the owner. Player guide:
-`docs/player/materials.md`.
+Stages 1 and 2 of [materials_plan.md](../brainstorm/materials_plan.md).
+Stage 1: wood and fruit, the forage order, furniture of wood, meals from
+food, the digester's wood and fruit recipes, and the hive's and the autonz'
+direct conversion. Stage 2 (see "Stage 2" below): fibre, resin and hide,
+the loom, press and tannery, cloth for sleeping bags and medkits. Metal and
+made parts are later stages and are not built. All numbers and text are
+DRAFT for the owner. Player guide: `docs/player/materials.md`.
 
 Code: `internal/game/forage.go` (the conversion step, the forage hint),
 `orderForage` in `internal/game/settlement_orders.go`, the forage cursor in
@@ -23,7 +24,7 @@ Code: `internal/game/forage.go` (the conversion step, the forage hint),
 - Flora (`data/blueprints/entities/flora.json`): every plant's
   `Choppable` has `"Forage": true`. Drops: the four plain trees 1 `wood`,
   `fruit_tree` and `orange_tree` 1 `fruit`; `alien_flora` (1) and
-  `resin_bloom` (2) still drop biomass until stage 2 gives them fibre and
+  `resin_bloom` (2) dropped biomass until stage 2 gave them fibre and
   resin.
 - Builds (`data/build.json`): `bed` 2, `dining_table` 2, `bench` 1,
   `crib` 2, `toy_chest` 2 wood (was the same counts of metal ore).
@@ -46,7 +47,8 @@ Code: `internal/game/forage.go` (the conversion step, the forage hint),
     `interface.orders`; the hive's Mine is relabelled Break, and its own
     Forage order added;
   - the colony's HUD `resources` add `wood` and `fruit` (storage counts);
-  - the rival human kit and the observer expedition kit add 12 wood;
+  - the rival human kit and the observer expedition kit add 12 wood (and 6
+    cloth since stage 2);
   - the colony director's `forage` rung, `mine: {wood: 6, fruit: 4}`,
     placed after `dig` so a world with no trees never sends the dig rung
     down for wood (`snap.short`).
@@ -129,19 +131,98 @@ reach eats raw food, so an observer run's or a rival colony's people eat
 fruit. `takeRaw` takes raw food with no eat mood (fruit) before raw food
 with one (algae).
 
+## Stage 2: fibre, resin and hide
+
+**Raw.** Items in `resources.json`, each a material stacking to 500 with
+the `organic` and `raw_material` tags (so a Bio Silo takes them): `fibre`
+(tag fibre; sprite (0,112) on `items`), `resin` (tag resin; (32,112)),
+`hide` (tag hide; (48,96), the drawing that was already there). Drops:
+`alien_flora` 1 fibre (was 1 biomass), `resin_bloom` 2 resin (was 2
+biomass; its description no longer says it is water and sugar), `critter`
+a hide after its protein bar. No wild plant drops biomass now.
+
+**Made.** `cloth` ((16,112)) and `leather` ((48,112)), tags cloth or
+leather and `made_material`; `plastic` (already an item) has a new
+description. The resource bar's default groups already had cloth, leather
+and plastic as made; fibre, resin and hide fall to raw.
+
+**Machines** (`furniture.json`, `build.json`, the colony's buildables,
+`generation.json` `opening.powered_stations`): `loom` (station `loom`,
+(160,224) on `colony_structures`, 3 metal ore and 3 wood), `resin_press`
+(station `resin_press`, named Press, (192,224), 5 metal ore and 1 crystal),
+`tannery` ((224,224), 2 metal ore and 4 wood). The blueprint is
+`resin_press`, not `press`, to keep the id apart from the protein press
+recipe. The Refiner (`data/lives.json`) lists all four machines as
+`stations` and `workplaces`: any one opens the job, and only a Refiner
+works them.
+
+**Recipes** (`crafting_recipes.json`, the colony's recipes):
+`weave_cloth` (2 fibre: 1 cloth, loom, 30), `press_plastic` (2 resin: 2
+plastic, press, 30), `tan_hide` (1 hide: 1 leather, tannery, 40),
+`digest_fibre`, `digest_resin`, `digest_hide` (2 to 2 biomass, digester,
+30). Re-priced: `sleeping_bag` 2 cloth (was 3 biomass), `medkit` 1 cloth
+and 1 biomass (was 2 biomass; the biomass stands for "something
+medicinal", of which there is none yet).
+
+**Conversion** (`factions.json` `converts`): the hive and the autonz add
+`fibre`, `resin`, `hide` → biomass; the hive's `biomass_pool` accepts the
+three tags. The greys get `converts: {fibre: biomass, resin: biomass}`, a
+stopgap until their own chains (stage 5): alien flora and lichen blooms
+were the only biomass their `materials` rung found for `refine_plastic`,
+and this keeps it unit for unit. Their director counts a plant that drops
+fibre or resin as a biomass source (`dropsAs` through `ConvertsTo`, as
+stage 1 built), so no director code changed. A grey player's settlement
+converts the same way. Since stage 2 the step also converts the material
+stacks in the bags of a converting settlement's own workers
+(`convertCarried`, in place, a drop-off following its stack): a hive body
+eats biomass from its bag, and viners carry what they forage a long time,
+so carried fibre starved hive bodies in the soaks.
+
+**Holds and kits.** Every vessel's hold has `cloth` (colony 10, science 6,
+military 6, exploration 6, transport 16); `startingResources` adds cloth
+(100 in the default and the tutorial's hold). The rival human kit and the
+observer expedition kit add 6 cloth (the soak's `soakKit` mirrors it).
+Nothing a new run builds before a loom needs a stage-2 material: the
+machines cost metal ore, crystal and wood, which every hold has.
+
+**The tutorial.** `beam_metal` beams 2 cloth in place of 3 biomass
+(`tutorialSupplyCloth`; `ui.supplies_landed` and the status line count
+cloth); the `beam_metal` and `craft` texts say cloth, the jobs topic names
+the Refiner. Step ids are unchanged.
+
+**The HUD.** The colony's bar (`interface.resources`, and the fallback
+lists in `gui.defaultResources` and `resourceValues`) is metal ore,
+crystal, wood, fibre, biomass (raw), cloth (made), fruit, food (food).
+Resin, hide, plastic and leather are left off the bar to keep it short;
+the storage inspector lists them.
+
+**The Star Map hint.** `worldYield.Fibre` replaces `Biomass`: the middle
+bar counts the fibre a map type's scattered plants drop. Biomass has no
+bar (nothing wild drops it), and resin none (lichen blooms are spawned by
+the hive's `bloom`, never scattered by a map type, so every world would
+read none).
+
+**The settlement director** crafts no sleeping bags or medkits (its only
+craft rung is `stun_baton`), so rival colonies and observer runs make
+what they made; its forage rung still asks for wood and fruit only.
+
 ## Saves
 
-Campaign version 14. Older saves are refused.
+Campaign version 15 (stage 2: a saved plant or animal carries its old
+drops). Older saves are refused.
 
 ## vmtest
 
-Script `materials`. State `materials`: `ship` and `site` each with `wood`,
-`fruit`, `biomass` (stores), `wood_held`, `fruit_held` (stores and bags),
-`forage_tasks`, `plants` (forageable, alive), `gathered` (stumps and
-picked trees standing), `beds`, `tables`, `raw_algae` (people with that
-mood). Debug `hungry` (every food item on
-the level gone and every person nearly starving), `strip <blueprint>`
-(that item gone from the level's stores).
+Script `materials`. State `materials`: `ship` and `site` each with, for
+each of wood, fruit, biomass, fibre, resin, hide, cloth, plastic,
+leather, sleeping_bag and medkit, `<id>` (stores) and `<id>_held` (stores
+and workers' bags); `forage_tasks`, `plants` (forageable, alive),
+`gathered` (stumps and picked trees standing), `beds`, `tables`,
+`machines` (digester, loom, resin_press, tannery standing), `jobs` (people
+per job), `raw_algae` (people with that mood). Debug `hungry` (every food
+item on the level gone and every person nearly starving), `strip
+<blueprint>` (that item gone from the level's stores), `stock <blueprint>
+<n>` (n of it into the settlement's stores).
 
 ## Tests
 
@@ -149,4 +230,8 @@ the level gone and every person nearly starving), `strip <blueprint>`
 the picked fruit tree's regrowth, the cursor and the Dig sweep, the stores' conversion, the Labourer's order, fruit before
 algae), `internal/director/forage_test.go` (the hive forages fruit as
 biomass, the colony forages wood), `internal/workerai/gathered_test.go`
-(building over a stump clears it).
+(building over a stump clears it), `internal/game/materials2_test.go`
+(stage 2: alien flora gives fibre and a bloom resin, the three machines
+open the Refiner's job and are the Refiner's alone, the re-priced and digester
+recipes, the hive's, autonz' and greys' conversion of fibre, resin and
+hide).

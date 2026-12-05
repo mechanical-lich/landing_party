@@ -73,7 +73,8 @@
         },
         "Drops": {
             "Items": [
-                "protein_bar"
+                "protein_bar",
+                "hide"
             ]
         },
         "FactionAI": {

@@ -13,7 +13,7 @@ Star Map and turn hostile.
 ## How a human expedition moves
 
 A human expedition lives on its ship. It starts landed on a world with **4
-colonists** and a kit of 30 metal ore, 15 crystal, 12 wood and 12 ration packs.
+colonists** and a kit of 30 metal ore, 15 crystal, 12 wood, 6 cloth and 12 ration packs.
 
 - While landed, it builds a camp, grows its crew toward what the world can
   hold, mines and researches.

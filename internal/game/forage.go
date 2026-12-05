@@ -50,6 +50,51 @@ func (s *MainState) stepConversions() {
 			convertStored(sc, conv)
 		}
 	}
+	// What the settlement's own workers carry converts too (materials stage
+	// 2): a viner foraging alien flora holds fibre where it held biomass, and
+	// a hive body eats biomass from its bag, so the hive digests what it
+	// carries as well as what it stores (decision 8: nothing is lost on the
+	// way home).
+	for _, e := range s.level.Entities {
+		if e == nil || !e.HasComponent(components.Worker) || !e.HasComponent(components.Settlement) ||
+			!e.HasComponent(rlcomponents.Inventory) || e.HasComponent(rlcomponents.Dead) {
+			continue
+		}
+		name := e.GetComponent(components.Settlement).(*components.SettlementComponent).Name
+		conv, ok := cache[name]
+		if !ok {
+			conv = s.settlementConverts(name)
+			cache[name] = conv
+		}
+		if len(conv) > 0 {
+			convertCarried(e.GetComponent(rlcomponents.Inventory).(*rlcomponents.InventoryComponent),
+				e.GetComponent(components.Worker).(*components.WorkerComponent), conv)
+		}
+	}
+}
+
+// convertCarried converts the material stacks in inv's bag by conv, each
+// stack in place, unit for unit; a drop-off under way follows the stack.
+func convertCarried(inv *rlcomponents.InventoryComponent, wc *components.WorkerComponent, conv map[string]string) {
+	for i, it := range inv.Bag {
+		if it == nil || !it.HasComponent(components.Material) {
+			continue
+		}
+		to, ok := conv[it.Blueprint]
+		if !ok || to == it.Blueprint {
+			continue
+		}
+		n := max(it.GetComponent(components.Material).(*components.MaterialComponent).Quantity, 1)
+		e, err := factory.Create(to, 0, 0, 0)
+		if err != nil || !e.HasComponent(components.Material) {
+			continue
+		}
+		e.GetComponent(components.Material).(*components.MaterialComponent).Quantity = n
+		inv.Bag[i] = e
+		if wc.DropOffItem == it {
+			wc.DropOffItem = e
+		}
+	}
 }
 
 // settlementConverts is settlement name's conversion: the player's

@@ -1,8 +1,8 @@
 {"name":"starmap_yield","seed":777,"config":{"rivalsByCount":true}}
 # The Star Map's resource hint (starmap_yield.go): an identified world's
-# panel shows three bars, Wood, Biomass and Metal, read from its map type.
+# panel shows three bars, Wood, Fibre and Metal (fibre took biomass's place in materials stage 2), read from its map type.
 # An unidentified system shows none. The landfall (on seed 2 the nearest
-# temperate world: wood rich), then the nearest alien world (biomass rich),
+# temperate world: wood rich), then the nearest alien world (fibre rich),
 # ocean world and moon (no trees: no wood), each charted and selected with
 # debug chart.
 {"op":"wait","ticks":10}
@@ -30,14 +30,14 @@
 {"op":"debug","cmd":"chart alien"}
 {"op":"wait","ticks":2}
 {"op":"assert","path":"selected_location.map_id","eq":"alien"}
-{"op":"assert","path":"selected_location.yield.biomass","eq":"rich"}
+{"op":"assert","path":"selected_location.yield.fibre","eq":"rich"}
 {"op":"assert","path":"selected_location.yield.wood","eq":"some"}
 {"op":"screenshot","name":"alien"}
 {"op":"debug","cmd":"chart ocean_planet"}
 {"op":"wait","ticks":2}
 {"op":"assert","path":"selected_location.map_id","eq":"ocean_planet"}
 {"op":"assert","path":"selected_location.yield.wood","eq":"none"}
-{"op":"assert","path":"selected_location.yield.biomass","eq":"none"}
+{"op":"assert","path":"selected_location.yield.fibre","eq":"none"}
 {"op":"screenshot","name":"treeless_ocean"}
 {"op":"debug","cmd":"chart moon"}
 {"op":"wait","ticks":2}

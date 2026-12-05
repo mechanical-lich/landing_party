@@ -10,17 +10,19 @@
     "medkit": {
         "name": "Medkit",
         "description": "Emergency medical supplies. Restores health when used.",
+        "_cost": "DRAFT, materials stage 2: cloth for the dressings and biomass for the salve (no medicinal item exists yet).",
         "output": "medkit",
         "build_time": 15,
-        "cost": { "biomass": 2 },
+        "cost": { "cloth": 1, "biomass": 1 },
         "station": "basic_workbench"
     },
     "sleeping_bag": {
         "name": "Sleeping Bag",
         "description": "A portable bedroll. A colonist carrying one rests properly anywhere, even with no bed.",
         "output": "sleeping_bag",
+        "_cost": "DRAFT, materials stage 2: a sleeping bag is cloth.",
         "build_time": 15,
-        "cost": { "biomass": 3 },
+        "cost": { "cloth": 2 },
         "station": "basic_workbench"
     },
 
@@ -929,5 +931,57 @@
         "cost": { "fruit": 2 },
         "station": "digester",
         "count": 2
+    },
+    "digest_fibre": {
+        "name": "Digest Fibre",
+        "description": "DRAFT. Fibre broken down into biomass, for fuel and anything else that asks for biomass.",
+        "output": "biomass",
+        "build_time": 30,
+        "cost": { "fibre": 2 },
+        "station": "digester",
+        "count": 2
+    },
+    "digest_resin": {
+        "name": "Digest Resin",
+        "description": "DRAFT. Resin broken down into biomass, for fuel and anything else that asks for biomass.",
+        "output": "biomass",
+        "build_time": 30,
+        "cost": { "resin": 2 },
+        "station": "digester",
+        "count": 2
+    },
+    "digest_hide": {
+        "name": "Digest Hide",
+        "description": "DRAFT. Hide broken down into biomass, for fuel and anything else that asks for biomass.",
+        "output": "biomass",
+        "build_time": 30,
+        "cost": { "hide": 2 },
+        "station": "digester",
+        "count": 2
+    },
+    "weave_cloth": {
+        "name": "Weave Cloth",
+        "description": "DRAFT. Fibre woven into cloth, for sleeping bags and medkits.",
+        "output": "cloth",
+        "build_time": 30,
+        "cost": { "fibre": 2 },
+        "station": "loom"
+    },
+    "press_plastic": {
+        "name": "Press Plastic",
+        "description": "DRAFT. Resin pressed into sheets of plastic.",
+        "output": "plastic",
+        "build_time": 30,
+        "cost": { "resin": 2 },
+        "station": "resin_press",
+        "count": 2
+    },
+    "tan_hide": {
+        "name": "Tan Hide",
+        "description": "DRAFT. Hide cured into leather.",
+        "output": "leather",
+        "build_time": 40,
+        "cost": { "hide": 1 },
+        "station": "tannery"
     }
 }

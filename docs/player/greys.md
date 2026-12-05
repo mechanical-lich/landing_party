@@ -169,7 +169,7 @@ A rival grey ship never builds a vat or console; it carries them.
 | Material | Where it comes from |
 |---|---|
 | Grey Alloy | refined at the armory |
-| Plastic | pressed from biomass at the armory; research, the array and emitters use it |
+| Plastic | pressed from biomass at the armory; research, the array and emitters use it. Their biomass comes from alien flora and lichen blooms: for now their stores take the fibre and resin those drop in as biomass (DRAFT, until the greys' own machines) |
 | Specimen | every kill a grey makes of a creature gives it one |
 
 | Recipe | Makes | Cost | Work | Needs |

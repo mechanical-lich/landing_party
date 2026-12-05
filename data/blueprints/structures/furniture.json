@@ -310,7 +310,10 @@
             "AllowedTags": [
                 "biomass",
                 "wood",
-                "fruit"
+                "fruit",
+                "fibre",
+                "resin",
+                "hide"
             ]
         }
     },
@@ -470,10 +473,70 @@
         "Description": {
             "Name": "Digester",
             "Faction": "",
-            "LongDescription": "DRAFT. The Refiner's machine. It breaks organics down into biomass."
+            "LongDescription": "DRAFT. A Refiner's machine. It breaks organics down into biomass."
         },
         "CraftingStation": {
             "StationID": "digester"
+        },
+        "Solid": {}
+    },
+    "loom": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "colony_structures",
+            "SpriteX": 160,
+            "SpriteY": 224
+        },
+        "Description": {
+            "Name": "Loom",
+            "Faction": "",
+            "LongDescription": "DRAFT. A Refiner's machine. It weaves fibre into cloth."
+        },
+        "CraftingStation": {
+            "StationID": "loom"
+        },
+        "Solid": {}
+    },
+    "resin_press": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "colony_structures",
+            "SpriteX": 192,
+            "SpriteY": 224
+        },
+        "Description": {
+            "Name": "Press",
+            "Faction": "",
+            "LongDescription": "DRAFT. A Refiner's machine. It presses resin into plastic."
+        },
+        "CraftingStation": {
+            "StationID": "resin_press"
+        },
+        "Solid": {}
+    },
+    "tannery": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "colony_structures",
+            "SpriteX": 224,
+            "SpriteY": 224
+        },
+        "Description": {
+            "Name": "Tannery",
+            "Faction": "",
+            "LongDescription": "DRAFT. A Refiner's machine. It cures hide into leather."
+        },
+        "CraftingStation": {
+            "StationID": "tannery"
         },
         "Solid": {}
     }

@@ -39,8 +39,10 @@ import (
 // now, the old charts); an older save is refused. Version 14 is materials
 // stage 1 (materials_plan.md: plants drop wood and fruit, the forage order,
 // furniture of wood, the hive's and autonz' conversion); an older save is
-// refused.
-const CampaignVersion = 14
+// refused. Version 15 is materials stage 2 (fibre, resin and hide, the loom,
+// press and tannery; a saved plant or animal carries its old drops); an
+// older save is refused.
+const CampaignVersion = 15
 
 type Campaign struct {
 	// Version is the save-schema version (see CampaignVersion).

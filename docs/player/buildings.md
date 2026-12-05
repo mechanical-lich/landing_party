@@ -52,17 +52,20 @@ Colonists work at whichever bench matches the queued recipe. See [Crafting](craf
 
 <!-- DRAFT: materials stage 1. -->
 Furniture (bed, dining table, bench, crib, toy chest) is built of wood:
-see [Wood, Fruit and Foraging](materials.md).
+see [Materials and Foraging](materials.md).
 
 - **Dining Table** — meals eaten here lift a colonist's mood; people also spend free time at it.
 - **Bench** — somewhere to spend free time.
 - **Stove** — the Cook's workplace: meals from fruit, and algae mash from algae, kept in stock.
 
-### Algae Vat, Digester
+### Algae Vat, Digester, Loom, Press, Tannery
 
-<!-- DRAFT: farming, stage 1. -->
+<!-- DRAFT: farming, stage 1; materials, stage 2. -->
 - **Algae Vat** — grows algae while a Farmer tends it, aboard or on a site. The ship starts with one. See [Farming](farming.md).
-- **Digester** — the Refiner's machine: algae, wood or fruit into biomass.
+- **Digester** — the Refiner's machine: algae, wood, fruit, fibre, resin or hide into biomass (5 metal ore, 2 crystal).
+- **Loom** — the Refiner's machine: fibre into cloth (3 metal ore, 3 wood).
+- **Press** — the Refiner's machine: resin into plastic (5 metal ore, 1 crystal).
+- **Tannery** — the Refiner's machine: hide into leather (2 metal ore, 4 wood). See [Materials](materials.md).
 
 ### Crib, Toy Chest
 

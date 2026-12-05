@@ -477,7 +477,7 @@ overgrowth: the bed, the Seed Spire, 16 walls; DRAFT stage names).
 **Settlement block.** Crew (viner, crawler); `diet` `["biomass"]`; build menu
 `Orders` and `Hive` (pool, Hive Node, Grafting Bed, Seed Spire, Thornwall,
 each `required_floor: hive_resin`); research, the twenty hive grafts; units,
-the seven pod feed recipes; `pod`; `spawn`; `walls`; `converts` (materials stage 1: wood and fruit become biomass in its stores, docs/developer/materials.md); `kill_drops`
+the seven pod feed recipes; `pod`; `spawn`; `walls`; `converts` (materials stage 1: wood and fruit become biomass in its stores; stage 2 adds fibre, resin and hide; docs/developer/materials.md); `kill_drops`
 (`biomass: 3`); `bloom`; a staged camp with the pool as its storage.
 
 **Maturing** (`internal/game/hive_pods.go`). `Orders.Mature` (`orderMature`)

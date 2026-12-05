@@ -204,7 +204,7 @@
         "Description": {
             "Name": "Plastic",
             "Faction": "",
-            "LongDescription": "DRAFT. Light, tough sheet pressed from biomass. Nothing the colony makes uses it yet."
+            "LongDescription": "DRAFT. Light, tough sheet pressed from resin at a press (the greys press theirs from biomass). Nothing the colony makes uses it yet."
         },
         "Item": {},
         "Material": {
@@ -275,6 +275,111 @@
         "Item": {},
         "Material": {
             "Tags": ["fruit", "organic", "raw_material"],
+            "MaxStack": 500
+        }
+    },
+    "fibre": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "items",
+            "SpriteX": 0,
+            "SpriteY": 112,
+            "SpriteSize": 16
+        },
+        "Description": {
+            "Name": "Fibre",
+            "Faction": "",
+            "LongDescription": "DRAFT. Stripped from alien flora by a forager. A Refiner at a loom weaves it into cloth, and a digester breaks it down into biomass."
+        },
+        "Item": {},
+        "Material": {
+            "Tags": ["fibre", "organic", "raw_material"],
+            "MaxStack": 500
+        }
+    },
+    "resin": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "items",
+            "SpriteX": 32,
+            "SpriteY": 112,
+            "SpriteSize": 16
+        },
+        "Description": {
+            "Name": "Resin",
+            "Faction": "",
+            "LongDescription": "DRAFT. Tapped from a lichen bloom by a forager. A Refiner at a press makes plastic of it, and a digester breaks it down into biomass."
+        },
+        "Item": {},
+        "Material": {
+            "Tags": ["resin", "organic", "raw_material"],
+            "MaxStack": 500
+        }
+    },
+    "hide": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "items",
+            "SpriteX": 48,
+            "SpriteY": 96,
+            "SpriteSize": 16
+        },
+        "Description": {
+            "Name": "Hide",
+            "Faction": "",
+            "LongDescription": "DRAFT. Skinned from a hunted animal. A Refiner at a tannery cures it into leather, and a digester breaks it down into biomass."
+        },
+        "Item": {},
+        "Material": {
+            "Tags": ["hide", "organic", "raw_material"],
+            "MaxStack": 500
+        }
+    },
+    "cloth": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "items",
+            "SpriteX": 16,
+            "SpriteY": 112,
+            "SpriteSize": 16
+        },
+        "Description": {
+            "Name": "Cloth",
+            "Faction": "",
+            "LongDescription": "DRAFT. Woven from fibre at a loom. Sleeping bags and medkits are made of it."
+        },
+        "Item": {},
+        "Material": {
+            "Tags": ["cloth", "made_material"],
+            "MaxStack": 500
+        }
+    },
+    "leather": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "items",
+            "SpriteX": 48,
+            "SpriteY": 112,
+            "SpriteSize": 16
+        },
+        "Description": {
+            "Name": "Leather",
+            "Faction": "",
+            "LongDescription": "DRAFT. Cured from hide at a tannery. Tough and supple; nothing the colony makes uses it yet."
+        },
+        "Item": {},
+        "Material": {
+            "Tags": ["leather", "made_material"],
             "MaxStack": 500
         }
     }

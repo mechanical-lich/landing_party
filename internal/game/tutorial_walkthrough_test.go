@@ -341,9 +341,9 @@ func walkTutorial(t *testing.T, awake bool) {
 	if !config.Global().UnlockAllResearch && c.HasTech(techGlobalInvCurrent) {
 		t.Fatal("a new expedition already has the Global Inventory")
 	}
-	// The biomass for the craft step, and the wood for the bed and table
-	// (materials stage 1), come down with the metal.
-	if err := wm.BeamResourceDown("biomass", tutorialSupplyBiomass); err != nil {
+	// The cloth for the craft step (materials stage 2), and the wood for the
+	// bed and table (materials stage 1), come down with the metal.
+	if err := wm.BeamResourceDown("cloth", tutorialSupplyCloth); err != nil {
 		t.Fatal(err)
 	}
 	if err := wm.BeamResourceDown("wood", tutorialSupplyWood); err != nil {
@@ -470,7 +470,7 @@ func walkTutorial(t *testing.T, awake bool) {
 	w.queueBuild("basic_workbench", sx+2, sy-2, builds)
 	t.Logf("workbench took %d ticks", w.tickUntilStep("workbench", 20000))
 
-	// 17 craft: a sleeping bag from the biomass beamed down with the metal.
+	// 17 craft: a sleeping bag from the cloth beamed down with the metal.
 	var bench *ecs.Entity
 	for _, ents := range [][]*ecs.Entity{site.level.Entities, site.level.StaticEntities} {
 		for _, e := range ents {

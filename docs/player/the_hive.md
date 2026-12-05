@@ -85,7 +85,8 @@ A hive sits well away from your landing zone. Expect:
 - **Biomass** is its only resource: its bodies eat it, pods are fed it,
   and the Mother Plant spends it on Crawlers. Viners forage flora, trees
   and blooms, hunt, and carry what they gather to the pools, which take
-  wood and fruit in as biomass, unit for unit; every kill feeds it too.
+  wood, fruit, fibre, resin and hide in as biomass, unit for unit; every
+  kill feeds it too.
 - **The Mother Plant** buds a Crawler every 250 ticks for 1 biomass while
   the hive is under its **cap**: 10 bodies, plus 10 for every Hive Node,
   never more than its world can feed.

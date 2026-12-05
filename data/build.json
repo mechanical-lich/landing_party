@@ -605,11 +605,38 @@
     },
     "digester": {
         "name": "Digester",
-        "description": "DRAFT. The Refiner's machine: breaks algae down into biomass.",
+        "description": "DRAFT. A Refiner's machine: breaks algae, wood, fruit, fibre, resin and hide down into biomass.",
         "build_time": 20,
         "is_entity": true,
         "cost": { "metal_ore": 5, "crystal": 2 },
         "category": "structures",
         "order": 24
+    },
+    "loom": {
+        "name": "Loom",
+        "description": "DRAFT. A Refiner's machine: weaves fibre into cloth.",
+        "build_time": 20,
+        "is_entity": true,
+        "cost": { "metal_ore": 3, "wood": 3 },
+        "category": "structures",
+        "order": 25
+    },
+    "resin_press": {
+        "name": "Press",
+        "description": "DRAFT. A Refiner's machine: presses resin into plastic.",
+        "build_time": 20,
+        "is_entity": true,
+        "cost": { "metal_ore": 5, "crystal": 1 },
+        "category": "structures",
+        "order": 26
+    },
+    "tannery": {
+        "name": "Tannery",
+        "description": "DRAFT. A Refiner's machine: cures hide into leather.",
+        "build_time": 20,
+        "is_entity": true,
+        "cost": { "metal_ore": 2, "wood": 4 },
+        "category": "structures",
+        "order": 27
     }
 }

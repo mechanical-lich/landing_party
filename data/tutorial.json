@@ -217,8 +217,8 @@
       "at": "tutorial",
       "context": "ship",
       "title": "Beam supplies down",
-      "_text_materials": "DRAFT: materials stage 1 (materials_plan.md): wood for the bed and the table.",
-      "text": "This is your ship. Click the highlighted supply pad to open the hold. Pick Metal Ore, set the amount to 10 and press Beam Down; then pick Biomass, set 3, and Wood, set 4, and beam those too. All of it lands on the supply pad on the surface. That is all the metal the ship carries; the wood is for your first bed and table.",
+      "_text_materials": "DRAFT: materials stage 1 (materials_plan.md): wood for the bed and the table; stage 2: cloth (was biomass) for the sleeping bag.",
+      "text": "This is your ship. Click the highlighted supply pad to open the hold. Pick Metal Ore, set the amount to 10 and press Beam Down; then pick Cloth, set 2, and Wood, set 4, and beam those too. All of it lands on the supply pad on the surface. That is all the metal the ship carries; the wood is for your first bed and table.",
       "highlight": [
         "dash:returnShipBtn",
         "ship:hold",
@@ -383,7 +383,7 @@
       "at": "tutorial",
       "context": "site",
       "title": "Craft a sleeping bag",
-      "text": "Click the workbench and queue a Sleeping Bag; it uses the 3 biomass you beamed down. A workbench opens the Crafter job, and work waits for its worker: open a colonist and make them the Crafter. Pick someone other than your Miner, or the mining stops. The step ends when the bag is made.",
+      "text": "Click the workbench and queue a Sleeping Bag; it uses the 2 cloth you beamed down. A workbench opens the Crafter job, and work waits for its worker: open a colonist and make them the Crafter. Pick someone other than your Miner, or the mining stops. The step ends when the bag is made.",
       "highlight": [
         "entity:basic_workbench"
       ],
@@ -392,7 +392,7 @@
         "trigger": "flag_set",
         "flag": "ui.carrying:sleeping_bag"
       },
-      "_text": "DRAFT: colonist lives (tutorial_lives_plan.md, section 4): a line on the job it opens."
+      "_text": "DRAFT: colonist lives (tutorial_lives_plan.md, section 4): a line on the job it opens. Materials stage 2: the bag is cloth."
     },
     {
       "id": "research",
@@ -654,7 +654,7 @@
       "id": "jobs",
       "_text": "DRAFT: colonist lives (tutorial_lives_plan.md, section 6).",
       "title": "Jobs",
-      "body": "Everyone holds one job: Labourer (haul and build; anyone without a job), Miner (dig and mine), Crafter (opens with a workbench), Cook (a stove), Researcher (a research lab), Guard (patrols and answers hostiles near home), Minder (children; a toy chest). Work waits for its worker: nobody covers another job. People choose their own job from their skills, traits and the work waiting; in their panel you can set it, give the choice back, set how many places a job has, and draft anyone to fight in an emergency."
+      "body": "Everyone holds one job: Labourer (haul and build; anyone without a job), Miner (dig and mine), Crafter (opens with a workbench), Cook (a stove), Refiner (a digester, loom, press or tannery: turns raw things into materials), Researcher (a research lab), Guard (patrols and answers hostiles near home), Minder (children; a toy chest). Work waits for its worker: nobody covers another job. People choose their own job from their skills, traits and the work waiting; in their panel you can set it, give the choice back, set how many places a job has, and draft anyone to fight in an emergency."
     },
     {
       "id": "people",

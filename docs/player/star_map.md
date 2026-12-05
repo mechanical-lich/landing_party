@@ -253,7 +253,7 @@ identified.
 ### What a world holds
 
 An identified world shows three small bars under its name: **Wood**,
-**Biomass** and **Metal**. They are a hint of what that *kind* of world
+**Fibre** and **Metal**. They are a hint of what that *kind* of world
 holds, not a count of one site: every temperate world reads alike, every
 moon alike. A full bar is as much as any kind of world has; an empty bar
 with a dim label means none at all. An unidentified system shows no bars.
@@ -261,10 +261,13 @@ with a dim label means none at all. An unidentified system shows no bars.
 - **Wood** comes from trees (see [Materials](materials.md)). A world with no
   trees, such as an ocean world, a moon, an asteroid field or a station,
   shows no wood: anything built of wood there needs wood brought in.
-- **Biomass** comes from alien flora. Fruit is food and is not counted.
+- **Fibre** comes from alien flora (woven into cloth at a loom). Fruit is
+  food and is not counted. Biomass has no bar: no wild plant drops it, a
+  digester makes it. Resin has none either: lichen blooms grow only where
+  the hive spreads its lichen, which the kind of world does not say.
 - **Metal** comes from ore deposits under the ground.
 
-| World | Wood | Biomass | Metal |
+| World | Wood | Fibre | Metal |
 |---|---|---|---|
 | Temperate (earth-like) | rich | scarce | rich |
 | Alien | some | rich | rich |

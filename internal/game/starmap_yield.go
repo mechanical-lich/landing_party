@@ -14,19 +14,22 @@ import (
 	mlge_text "github.com/mechanical-lich/mlge/text"
 )
 
-// worldYield is the Star Map's hint of what a world holds: wood, biomass and
-// metal, each 0..1 against the richest map type for that resource.
+// worldYield is the Star Map's hint of what a world holds: wood, fibre and
+// metal, each 0..1 against the richest map type for that resource. Fibre took
+// biomass's place in materials stage 2: no wild plant drops biomass any more
+// (it is made in a digester). Resin has no bar: lichen blooms grow only where
+// the hive spreads its lichen, which a map type does not say.
 //
 // It is read from the map type alone (Location.MapID), never by generating
 // the level: the expected count of every scatter_entity feature (the map's own
 // and each listed biome's, count..count_max averaged) times the wood or
-// biomass its blueprint drops, and the expected area of every ore_vein whose
+// fibre its blueprint drops, and the expected area of every ore_vein whose
 // tile is a metal (count averaged times the mean radius squared). The seed
 // only rolls those counts and the map's size, so two worlds of one type read
 // alike; the hint says "this kind of world", not "this exact site". What a
 // history overlay adds (ruins, a fallen colony's stores) is not counted.
 type worldYield struct {
-	Wood, Biomass, Metal float64
+	Wood, Fibre, Metal float64
 }
 
 var (
@@ -55,7 +58,7 @@ func buildYieldTable() {
 		y := rawYield(md)
 		raw[md.ID] = y
 		top.Wood = max(top.Wood, y.Wood)
-		top.Biomass = max(top.Biomass, y.Biomass)
+		top.Fibre = max(top.Fibre, y.Fibre)
 		top.Metal = max(top.Metal, y.Metal)
 	}
 	scale := func(v, t float64) float64 {
@@ -68,13 +71,13 @@ func buildYieldTable() {
 	for id, y := range raw {
 		yieldByMap[id] = worldYield{
 			Wood:    scale(y.Wood, top.Wood),
-			Biomass: scale(y.Biomass, top.Biomass),
+			Fibre:   scale(y.Fibre, top.Fibre),
 			Metal:   scale(y.Metal, top.Metal),
 		}
 	}
 }
 
-// rawYield is a map type's expected wood and biomass (items dropped) and metal
+// rawYield is a map type's expected wood and fibre (items dropped) and metal
 // (ore tiles, roughly) before scaling.
 func rawYield(md mapdef.MapDef) worldYield {
 	var y worldYield
@@ -86,9 +89,9 @@ func rawYield(md mapdef.MapDef) worldYield {
 		switch kind {
 		case "scatter_entity":
 			bp, _ := params["blueprint"].(string)
-			wood, bio := blueprintDrops(bp)
+			wood, fibre := blueprintDrops(bp)
 			y.Wood += n * float64(wood)
-			y.Biomass += n * float64(bio)
+			y.Fibre += n * float64(fibre)
 		case "ore_vein":
 			tile, _ := params["tile"].(string)
 			if tileMaterial(tile) != "metal" {
@@ -120,8 +123,8 @@ func rawYield(md mapdef.MapDef) worldYield {
 	return y
 }
 
-// blueprintDrops counts the wood and the biomass a blueprint drops.
-func blueprintDrops(bp string) (wood, biomass int) {
+// blueprintDrops counts the wood and the fibre a blueprint drops.
+func blueprintDrops(bp string) (wood, fibre int) {
 	if bp == "" || !factory.BlueprintExists(bp) {
 		return 0, 0
 	}
@@ -133,11 +136,11 @@ func blueprintDrops(bp string) (wood, biomass int) {
 		switch it {
 		case "wood":
 			wood++
-		case "biomass":
-			biomass++
+		case "fibre":
+			fibre++
 		}
 	}
-	return wood, biomass
+	return wood, fibre
 }
 
 func tileMaterial(name string) string {
@@ -178,13 +181,13 @@ const yieldGraphH = 14 + 6 + 6
 
 var (
 	yieldWoodColor    = color.RGBA{190, 135, 80, 255}
-	yieldBiomassColor = color.RGBA{120, 200, 95, 255}
+	yieldFibreColor   = color.RGBA{120, 200, 95, 255}
 	yieldMetalColor   = color.RGBA{170, 185, 205, 255}
 	yieldTrackColor   = color.RGBA{40, 50, 65, 255}
 	yieldNoneColor    = color.RGBA{90, 100, 115, 255}
 )
 
-// drawYieldGraph draws the world's wood, biomass and metal hint as three
+// drawYieldGraph draws the world's wood, fibre and metal hint as three
 // labelled bars side by side and returns the y below them. A resource the
 // world lacks has a dim label over an empty track. It draws nothing (and
 // returns y) for a map type it does not know or when it would run past maxY.
@@ -204,7 +207,7 @@ func drawYieldGraph(screen *ebiten.Image, mapID string, x, y, w, maxY int) int {
 		col   color.RGBA
 	}{
 		{"Wood", yl.Wood, yieldWoodColor},          // DRAFT
-		{"Biomass", yl.Biomass, yieldBiomassColor}, // DRAFT
+		{"Fibre", yl.Fibre, yieldFibreColor},       // DRAFT
 		{"Metal", yl.Metal, yieldMetalColor},       // DRAFT
 	}
 	for i, r := range rows {

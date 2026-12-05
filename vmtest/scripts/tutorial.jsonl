@@ -140,13 +140,13 @@
 {"op":"click","target":"inspector:beam"}
 {"op":"assert","path":"site_storage.metal_ore","eq":10}
 {"op":"assert","path":"tutorial.step","eq":"beam_metal"}
-{"op":"click","target":"inspector:item:biomass"}
+{"op":"click","target":"inspector:item:cloth"}
 {"op":"click","target":"inspector:amount"}
 {"op":"key","key":"Backspace"}
 {"op":"key","key":"Backspace"}
-{"op":"type","text":"3"}
+{"op":"type","text":"2"}
 {"op":"click","target":"inspector:beam"}
-{"op":"assert","path":"site_storage.biomass","eq":3}
+{"op":"assert","path":"site_storage.cloth","eq":2}
 {"op":"click","target":"inspector:item:wood"}
 {"op":"click","target":"inspector:amount"}
 {"op":"key","key":"Backspace"}
@@ -223,7 +223,7 @@
 {"op":"screenshot","name":"s21_workbench"}
 {"op":"click","target":"hud:build_basic_workbench"}
 {"op":"click","target":"settle:2,-2"}
-# 17 craft: the biomass came down with the metal; crystal for the lab from the ship, then a sleeping bag.
+# 17 craft: the cloth came down with the metal; crystal for the lab from the ship, then a sleeping bag.
 {"op":"wait_until","path":"tutorial.step","eq":"craft","max_ticks":20000}
 {"op":"assert","path":"site_structures.basic_workbench","eq":1}
 {"op":"click","target":"hud:sub_back"}
@@ -238,7 +238,7 @@
 {"op":"type","text":"5"}
 {"op":"click","target":"inspector:beam"}
 {"op":"click","target":"inspector:close"}
-{"op":"assert","path":"site_storage.biomass","gte":3}
+{"op":"assert","path":"site_storage.cloth","gte":2}
 {"op":"key","key":"O"}
 {"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
 {"op":"click","target":"dash:returnSiteBtn"}

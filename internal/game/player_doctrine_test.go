@@ -75,7 +75,9 @@ var (
 			// Colonist lives, stage 1: somewhere to eat, to sit, to cook.
 			"dining_table", "bench", "stove",
 			// Stage 4: a child's bed and the Minder's workplace.
-			"crib", "toy_chest", "stasis_pod", "transit_shield", "algae_vat", "digester"}},
+			"crib", "toy_chest", "stasis_pod", "transit_shield", "algae_vat", "digester",
+			// Materials stage 2: the Refiner's loom, press and tannery.
+			"loom", "resin_press", "tannery"}},
 		// The bio-printer joined the menu after C0 and left it with the
 		// humans' printing (colonist lives, stage 0).
 		{ID: "doors", Label: "Doors", Types: []string{"airlock", "blast_door"}},
@@ -92,17 +94,17 @@ var (
 	// phase D, deliberately: the food rung's food source (biomass into a
 	// protein bar at the workbench), the player's as well as a rival's.
 	oldRecipes = []string{
-		"autorifle", "construction_robot", "cook_algae", "cook_meal", "digest_algae", "digest_fruit", "digest_wood", "energy_sword", "enviro_boots", "enviro_helmet", "enviro_legs", "enviro_suit",
+		"autorifle", "construction_robot", "cook_algae", "cook_meal", "digest_algae", "digest_fibre", "digest_fruit", "digest_hide", "digest_resin", "digest_wood", "energy_sword", "enviro_boots", "enviro_helmet", "enviro_legs", "enviro_suit",
 		"excavator_robot", "flag_rifle_blue", "flag_rifle_red", "flamethrower", "hauler_robot",
 		"heat_resistant_feet", "heat_resistant_head", "heat_resistant_legs", "heat_resistant_torso", "heavy_feet",
 		"heavy_head", "heavy_legs", "heavy_torso", "knife", "laser_pistol", "laser_sword", "marine_feet",
-		"marine_head", "marine_legs", "marine_torso", "medkit", "pistol_shield", "plasma_cutter", "protein_press",
+		"marine_head", "marine_legs", "marine_torso", "medkit", "pistol_shield", "plasma_cutter", "press_plastic", "protein_press",
 		"radiation_feet", "radiation_head", "radiation_legs", "radiation_torso", "refine_fuel", "repair_shield", "rifle",
 		"rocket_launcher", "scout_feet", "scout_head", "scout_legs", "scout_torso", "security_robot", "shotgun",
 		"sleeping_bag", "stealth_feet", "stealth_head", "stealth_legs", "stealth_torso", "stun_baton",
 		"super_heavy_feet", "super_heavy_head", "super_heavy_legs", "super_heavy_torso", "super_radiation_feet",
 		"super_radiation_head", "super_radiation_legs", "super_radiation_torso", "tactical_feet", "tactical_head",
-		"tactical_legs", "tactical_torso",
+		"tactical_legs", "tactical_torso", "tan_hide", "weave_cloth",
 	}
 )
 

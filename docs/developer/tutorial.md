@@ -105,7 +105,7 @@ clear when it changes; the rest are computed each frame.
 | `ui.awake_3` | Three or more people awake (ship and planet) |
 | `ui.at_starmap` | Context is `dash:starmap` |
 | `ui.job_set:<job>` | Someone on the site holds that job by the player's choice |
-| `ui.supplies_landed` | Site storage holds the hold's 10 metal, 3 biomass and 4 wood (`beam_metal`; the wood since materials stage 1) |
+| `ui.supplies_landed` | Site storage holds the hold's 10 metal, 2 cloth and 4 wood (`beam_metal`; the wood since materials stage 1, the cloth, in place of 3 biomass, since stage 2) |
 
 Baselines (`TutorialProgress.Baselines`) are captured when a step starts and
 saved, so a reload mid-step does not move the goalposts. The entity scan runs
@@ -219,9 +219,11 @@ the real day (decision 4). `lives.HourNow` is the hour the rules read.
 - `the_day` was its own step, done on the workbench's order, followed by
   `workbench`; it is now `workbench`'s text, and the clock is released as
   that step starts.
-- `beam_metal` also lands 3 biomass (`ui.supplies_landed`), so `craft` needs
-  no trip back to the ship, and (materials stage 1) 4 wood for the `needs`
-  step's bed and the `meal` step's table, which are built of wood.
+- `beam_metal` also lands 2 cloth (`ui.supplies_landed`; 3 biomass before
+  materials stage 2 made a sleeping bag of cloth), so `craft` needs no trip
+  back to the ship, and (materials stage 1) 4 wood for the `needs` step's
+  bed and the `meal` step's table, which are built of wood. The hold
+  (`startingResources`) carries 100 cloth since stage 2.
 - Supplies: the Training Ground's 12 rations cover three; the hold's metal
   stays 10 (the walkthrough mines 17 more before the bed, table, bench and
   lab). The rations on the second world were not covered: under the real

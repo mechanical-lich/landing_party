@@ -24,7 +24,8 @@ line), `internal/world/food_ledger.go`, `components.VatComponent`.
   food line's unit).
 - `data/lives.json` jobs: `farmer` (actions `tend`, `harvest`; workplace
   `algae_vat`; stat Con; traits `green_thumb`, `diligent`; shift 6 to 16;
-  `keep`) and `refiner` (action `craft`, `stations: ["digester"]`;
+  `keep`) and `refiner` (action `craft`, `stations: ["digester"]`, and since
+  materials stage 2 the loom, the press and the tannery too;
   workplace `digester`; stat Int; traits `sharp`, `diligent`; shift 8 to
   18). Trait `green_thumb` (work target `farm`, x1.25: `WorkerComponent.FarmMult`).
   Mood reasons `ate_raw_algae` (-6, a day) and `ate_algae_mash` (-2, a day).

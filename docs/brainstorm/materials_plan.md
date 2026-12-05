@@ -1,7 +1,7 @@
 # Materials plan
 
-Status: plan, first decisions settled (see Decisions); stage 1 built (see
-"Stage 1 (as built)" at the end). Written
+Status: plan, first decisions settled (see Decisions); stages 1 and 2
+built (see "Stage 1 (as built)" and "Stage 2 (as built)" at the end). Written
 2026-11-29 against dev at 1df61ca. Follows `farming_plan.md`, which made
 algae its own item and added the digester.
 
@@ -515,3 +515,200 @@ Used since the owner's go-ahead: the eight gathered plant looks
 y = 32). Still needed: nothing for
 stage 1. The forage marker is a tint of `task_reticle` (leaf green), as
 the plan's art section expected.
+
+## Stage 2 (as built)
+
+**Built.** (Developer detail: `docs/developer/materials.md`, "Stage 2";
+player guide: `docs/player/materials.md`.)
+
+- **Fibre, resin and hide** are their own raw materials (the owner's
+  sprites on `items.png`; hide uses the drawing that was already there).
+  Alien flora drops fibre, the lichen bloom (`resin_bloom`) resin, the
+  critter a hide as well as its protein bar. No wild plant drops biomass
+  now. Foraging, the gathered looks and regrowth are stage 1's, unchanged
+  (alien flora is cut to stubs, the bloom left tapped; neither regrows).
+- **The Refiner's machines** (decision 6, one per conversion; decision 3,
+  the Refiner works them): a **loom** (fibre to cloth), a **press** (resin
+  to plastic) and a **tannery** (hide to leather), on the owner's sprites
+  (`colony_structures`, row y = 224). Each opens the Refiner's job, and
+  only a Refiner works it. They are powered stations aboard a damaged
+  ship, like the digester.
+- **Cloth and leather** are made materials; **people can make plastic**
+  from resin.
+- **Re-priced:** a sleeping bag is 2 cloth; a medkit is 1 cloth and 1
+  biomass. Nothing else.
+- **The digester** takes fibre, resin and hide too.
+- **The hive and the autonz** convert fibre, resin and hide into biomass in
+  their stores, unit for unit (decisions 4 and 8); the hive's pools accept
+  them. Their gathering rungs count these plants and animals as biomass
+  sources with no code change (stage 1's `dropsAs` through `converts`).
+- **What a converting settlement carries converts too.** The hive's, the
+  autonz' and (for now) the greys' workers' bags turn fibre, resin and
+  hide (and stage 1's wood and fruit) into biomass on the same 10-tick step
+  as their stores (`convertCarried`, `internal/game/forage.go`).
+- **The greys** convert fibre and resin into biomass in their stores (see
+  choices).
+- **Holds and kits** (decision 5) carry cloth.
+- **The tutorial** beams 2 cloth for its sleeping bag in place of 3 biomass;
+  step ids unchanged.
+- **The HUD:** fibre (raw) and cloth (made) on the colony's bar.
+- **The Star Map hint:** the Biomass bar is now a Fibre bar.
+- **Saves:** campaign version 15; older saves are refused.
+
+**The numbers** (all draft, all in data):
+
+| What | Draft | Where |
+|---|---|---|
+| Alien flora drops | 1 fibre (was 1 biomass) | `flora.json` |
+| Lichen bloom drops | 2 resin (was 2 biomass) | `flora.json` |
+| Critter drops | 1 hide, with its protein bar | `critters.json` |
+| Loom | 3 metal ore, 3 wood; build 20 | `build.json` |
+| Press | 5 metal ore, 1 crystal; build 20 | `build.json` |
+| Tannery | 2 metal ore, 4 wood; build 20 | `build.json` |
+| Weave Cloth | 2 fibre: 1 cloth; 30 work | `crafting_recipes.json` |
+| Press Plastic | 2 resin: 2 plastic; 30 work | `crafting_recipes.json` |
+| Tan Hide | 1 hide: 1 leather; 40 work | `crafting_recipes.json` |
+| Digester | 2 fibre, 2 resin or 2 hide: 2 biomass; 30 work | `crafting_recipes.json` |
+| Sleeping bag | 2 cloth (was 3 biomass) | `crafting_recipes.json` |
+| Medkit | 1 cloth, 1 biomass (was 2 biomass) | `crafting_recipes.json` |
+| Hive, autonz conversion | 1 fibre, resin or hide: 1 biomass | `factions.json` `converts` |
+| Greys' conversion | 1 fibre or resin: 1 biomass | `factions.json` `converts` |
+| Holds: cloth | colony 10, science 6, military 6, exploration 6, transport 16; default and tutorial 100 | `expeditions.json`, `startingResources` |
+| Tutorial beam | 2 cloth (with 10 metal, 4 wood) | `tutorial_bridge.go` |
+| Rival and observer kit | + 6 cloth | `factions.json` |
+| Stack size | 500 each (fibre, resin, hide, cloth, leather) | `resources.json` |
+
+**Choices on open points.**
+
+- **Meat is not built.** The plan's table lists meat and hide for animals,
+  but stage 2's line names only fibre, resin and hide, and meat belongs to
+  the farming plan (a Farmer slaughters, meat is cooked). The critter keeps
+  its protein bar (the colony's hunt rung hunts it for food) and adds a
+  hide. Only the critter drops anything among animals; worms, yetis and
+  the rest drop nothing, as before.
+- **A medkit's "something medicinal" is biomass.** No medicinal item
+  exists. Resin was the other candidate, but lichen blooms grow only where
+  the hive spreads its lichen, so a medkit of resin would be out of reach
+  on most worlds. Biomass is in every hold and comes from any organic in a
+  digester. A medicinal ingredient (a crop, an herb) is for the owner.
+- **The press's blueprint is `resin_press`** (named Press), to keep the id
+  apart from the `protein_press` recipe.
+- **The greys:** the smallest thing that keeps them where they were is the
+  same direct conversion the hive and the autonz have, for fibre and resin
+  only (`converts: {fibre: biomass, resin: biomass}`): a plant that gave
+  them N biomass still does, their `materials` rung's biomass want still
+  finds flora and blooms, and `refine_plastic` is untouched. It is a
+  stopgap, against decision 4's "the greys get chains like people's";
+  stage 5 replaces it with their own machines (the grey loom and press are
+  drawn). Hide is left out: the greys hunt for specimens, not biomass.
+- **Conversion in the bag, not only in the store.** The first soak showed
+  the hive worse than the base: 12 bodies starved across three hive-soak
+  seeds (none on the base), and in the hive run 5 starved across three
+  seeds, one of which (seed 3) built no spire. A hive body
+  eats biomass from its own bag, and viners carry what they forage for
+  thousands of ticks (stage 1's drop-off stall), so alien flora's fibre and
+  a bloom's resin fed nobody until they reached a pool. Converting what the
+  settlement's own workers carry restores dev's behaviour (one plant, the
+  same biomass, at once), which is decision 8's "nothing is lost". It also
+  applies to wood and fruit, which stage 1 left in the store.
+- **Holds and kits get cloth only.** The machines cost metal ore, crystal
+  and wood, which every hold already has, so nothing else is needed before
+  a loom. Cloth covers the first sleeping bags and medkits (each hold has
+  biomass for the medkits' salve).
+- **The colony director learns nothing.** It crafts no sleeping bags or
+  medkits (its craft rungs are the stun baton and, under food, the protein
+  press), so rival colonies and observer runs make what they made. Their
+  kit carries 6 cloth all the same, as the brief asked, for a colony the
+  player takes over.
+- **The bar shows fibre and cloth.** Resin is rare (hive worlds only), and
+  hide, plastic and leather have no use on the colony's side yet, so they
+  stay off the bar; the storage inspector lists them. Default groups: fibre,
+  resin, hide raw; cloth, leather, plastic made (already in stage 1's
+  `DefaultResourceGroup`).
+- **The Star Map hint shows fibre, not resin.** The middle bar counts fibre
+  (in place of biomass, which no wild plant drops now). A resin bar would
+  read none on every kind of world: lichen blooms are spawned by the hive's
+  `bloom`, never scattered by a map type.
+
+**Differs from the plan.** The greys get a direct conversion for now
+(above), not chains. The plan says a medkit costs "cloth and something
+medicinal"; it is cloth and biomass.
+
+**Not built.** Meat; any use for leather or for people's plastic (made
+parts and clothes are stages 4 and later); a medicinal item; regrowth of
+alien flora or blooms; the smelter, metal, stone and radioactive uses
+(stage 3); made parts (stage 4); the greys' chains (stage 5); farm plots,
+crops, seed and pens.
+
+**Known problems.**
+
+- **Leather and people's plastic have no use yet.** The tannery and the
+  press make something nothing on the colony's side asks for.
+- **Resin is a hive-world material.** People can make plastic only where
+  the hive's lichen grows blooms (or from resin in a hold).
+- **A forager keeps the last unit it gathered** in its bag for a long time
+  (seen in the vmtest: one fibre and one resin stayed in a bag). Stage 1
+  saw the same with wood and fruit (an older drop-off stall).
+- **The ship's crowded doorways defeat the pathfinder.** In the vmtest a
+  worker who found no path to a plant or machine in the next room stopped
+  the task (`task.StopDelay`, 5 s of game time, 300 updates), and the next
+  try failed the same way. The materials script keeps its machines in the
+  start room. (The farming doc noted the same search giving up around the
+  newly woken crew.)
+- **The stop delay is not wall-clock anywhere it matters** (checked after
+  this report first said otherwise): the game and vmtest run the task
+  clock on game time (`NewGame`, `task.SetClock`), and every soak swaps a
+  worker's stop for a re-queue (`deterministicTaskStops`), so soaks do not
+  depend on machine load. Only player actions (beam up, send to pod, the
+  pick-up and drop cursors) call `Task.Stop` directly.
+
+**Soaks** (`make soak`, all eight pass; compared with the same run on the
+base commit eda1ee0; each table on the branch was the same in two runs, so
+what moved is the change, not the machine):
+
+- **Expedition, grey run:** identical to the base.
+- **Observer:** beds, lockers, benches, labs, research, survival, techs
+  (but seed 10, 2 to 1) and builds at the base's ticks. Mine orders are
+  fewer on every seed (e.g. 7 to 3, 10 to 6, 5 to 0), stairs more on four
+  (3 to 6), seed 10 digs no tunnel and builds no stairs down, cancelled
+  orders up or down by a few. Cause, traced on seed 2: when food runs
+  short the colony director's food rung wants to press protein bars and
+  forages the biomass for them ("forage biomass" on alien flora). On the
+  base that never reached the stores (no biomass in stock at any sample,
+  no protein bar pressed); on the branch no plant drops biomass, so those
+  orders are not given, and the dig rung gets the turns. Ruled out by
+  experiment: the kit's cloth and the critter's hide (each reverted, the
+  table unchanged).
+- **Autonz (node and hub):** moved by the critter's hide alone (with the
+  hide reverted the table is identical to the base). The autonz' `haul
+  biomass` rung fetches loose hides (a hide is biomass through `converts`),
+  which brings in more biomass and costs wire placers' time. Mixed: node
+  seeds 3 and 9 print 2 more units (crew 3 to 5); node seed 6 prints 2
+  fewer (crew 5 to 3) and seed 1 lays less wire (conversion at 30000 0.62
+  to 0.49); hub seeds 2 and 5 print one or two more. Over the node seeds,
+  crew at the end 58 to 60, mean conversion 0.655 to 0.637.
+- **Hive:** with the bag conversion, the same units and pods on every seed,
+  no body starved (first branch run, before the bag conversion: 3, 8, 1 on
+  seeds 1, 4, 6). End biomass
+  42/36/37/36/42/34/33/35/39/35 (base 41/31/32/35/46/35/30/26/45/43); hauls
+  fewer on most seeds (seed 5 585 to 236: carried fibre and resin turn into
+  biomass and are eaten or stored, not hauled); first graft and launch
+  ticks within a few hundred of the base.
+- **Greyish:** no worse. Scout seed 4 reaches hull plating (22140, never on
+  the base), refines 8 alloy (base 3) and mines more (20 mine orders, base
+  8); scout seed 8 mines more (12, base 0); warship seed 4 builds its array
+  (20520) and refines 11 alloy (base 9). Other seeds identical. The hide is
+  the likely cause (the greys hunt for specimens and haul what drops).
+- **Hive run:** every seed launches and none starves or loses a body (as on
+  the base). Spire / first launch later on seeds 1 (9000 to 12750), 3 (15750
+  to 18000), 4, 6, 8; earlier on 7 (14250 to 12750), 9, 10; the same on 2
+  and 5. End biomass lower on seeds 2 (29 to 7) and 7 (25 to 6). The second
+  world comes within a few days of the base. Order of work: hides to haul
+  and conversion in the bag shift when the spire is supplied.
+- **Autonz run:** small shifts from the hide (seed 2's launch 16500 to
+  18750, seed 10's 17250 to 18000; end biomass a few up or down).
+
+**Sprites.** Used: fibre (0,112), cloth (16,112), resin (32,112), leather
+(48,112), hide (48,96) on `items.png`; loom (160,224), press (192,224),
+tannery (224,224) on `colony_structures.png`. Still needed: nothing for
+stage 2.

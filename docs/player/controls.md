@@ -73,11 +73,11 @@ Select an order from the Build menu. The active order is shown in the tooltip ne
 
 ### Forage and Mine
 
-<!-- DRAFT: materials stage 1. -->
+<!-- DRAFT: materials stages 1 and 2. -->
 Orders → **Forage** gathers wild plants (trees give wood, fruit trees
-fruit): drag a box, or click a plant in the default mode. Labourers do
+fruit, alien flora fibre, lichen blooms resin): drag a box, or click a plant in the default mode. Labourers do
 it. Orders → **Mine** takes ore, crystal and rocks and leaves plants
-alone; Miners do it. See [Wood, Fruit and Foraging](materials.md).
+alone; Miners do it. See [Materials and Foraging](materials.md).
 
 ### Store order
 

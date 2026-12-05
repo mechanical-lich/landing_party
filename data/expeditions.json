@@ -55,7 +55,8 @@
           "stone": 100,
           "radioactive_material": 100,
           "wood": 80,
-          "fruit": 30
+          "fruit": 30,
+          "cloth": 10
         }
       },
       "knowledge": [],
@@ -87,7 +88,8 @@
           "stone": 30,
           "radioactive_material": 30,
           "wood": 30,
-          "fruit": 16
+          "fruit": 16,
+          "cloth": 6
         }
       },
       "knowledge": [
@@ -127,7 +129,8 @@
           "stone": 20,
           "radioactive_material": 20,
           "wood": 24,
-          "fruit": 16
+          "fruit": 16,
+          "cloth": 6
         }
       },
       "knowledge": [
@@ -175,7 +178,8 @@
           "stone": 40,
           "radioactive_material": 40,
           "wood": 30,
-          "fruit": 20
+          "fruit": 20,
+          "cloth": 6
         }
       },
       "knowledge": [
@@ -217,7 +221,8 @@
           "stone": 150,
           "radioactive_material": 100,
           "wood": 100,
-          "fruit": 40
+          "fruit": 40,
+          "cloth": 16
         }
       },
       "knowledge": [

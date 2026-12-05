@@ -37,9 +37,10 @@ Each person holds one **job**: Labourer (hauls, builds and forages plants),
 Miner (digs and mines), Crafter (the benches), Cook (the stove), Researcher (the lab), Guard
 (patrols and answers anything hostile near home), Minder (children),
 Farmer (tends and harvests the algae vats) and Refiner (works the
-digester). Anyone without a job is a labourer. A job opens once its
-workplace stands where they are (a workbench, a stove, a research lab, an
-algae vat, a digester). See [Farming](farming.md).
+digester, the loom, the press and the tannery). Anyone without a job is a
+labourer. A job opens once its workplace stands where they are (a
+workbench, a stove, a research lab, an algae vat, any of the Refiner's
+machines). See [Farming](farming.md) and [Materials](materials.md).
 
 People choose their own jobs from what they are good at, their traits and
 the work waiting. You can set someone's job in their panel, give them back

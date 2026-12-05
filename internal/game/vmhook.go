@@ -142,7 +142,7 @@ func vmState(cur state.StateInterface) map[string]any {
 				if y, ok := yieldFor(loc.MapID); ok && loc.Identified {
 					// The Star Map's resource hint, in its words (starmap_yield.go).
 					out["selected_location"].(map[string]any)["yield"] = map[string]any{
-						"wood": yieldWord(y.Wood), "biomass": yieldWord(y.Biomass), "metal": yieldWord(y.Metal)}
+						"wood": yieldWord(y.Wood), "fibre": yieldWord(y.Fibre), "metal": yieldWord(y.Metal)}
 				}
 			}
 			out["travel_button"] = p.travelBtn.Text
@@ -1822,6 +1822,30 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 			}
 		}
 		return fmt.Sprintf("%d %s gone", n, rest), nil
+	case "stock":
+		// "stock <blueprint> <n>": n of it put into the player settlement's
+		// stores on the level on screen, the first that takes it
+		// (materials stage 2: fibre, resin and hide for the loom, press and
+		// tannery without waiting on a forage or a hunt).
+		s, ok := cur.(*MainState)
+		f := strings.Fields(rest)
+		if !ok || s.level == nil || s.MainSettlement == nil || len(f) != 2 {
+			return "", fmt.Errorf("usage: stock <blueprint> <n> (needs a level with a settlement)")
+		}
+		n, err := strconv.Atoi(f[1])
+		if err != nil || n <= 0 || !factory.BlueprintExists(f[0]) {
+			return "", fmt.Errorf("usage: stock <blueprint> <n>")
+		}
+		got := 0
+		for _, e := range s.level.Entities {
+			if got >= n || e == nil || !e.HasComponent(components.Storage) {
+				continue
+			}
+			if sc := e.GetComponent(components.Storage).(*components.StorageComponent); sc.OwnedBy == s.MainSettlement.Name {
+				got += addToStorage(sc, f[0], n-got)
+			}
+		}
+		return fmt.Sprintf("%d %s stocked", got, f[0]), nil
 	case "hungry":
 		// "hungry": every food item on the level on screen gone (stores and
 		// bags) and every person nearly starving, so they eat raw food
@@ -2885,11 +2909,17 @@ func vmVaultGuards(s *MainState) (int, bool) {
 	return n, true
 }
 
-// vmMaterialsState is materials stage 1 on the ship and the site on screen:
-// wood, fruit and biomass in the stores, open forage orders, the plants
-// still standing to forage, the beds and tables built, the people with the
-// raw algae mood, wood and fruit held (stores and bags), and the gathered
-// plants standing (stumps, picked fruit trees).
+// vmMaterialHeld is what the materials state counts in the stores (<id>)
+// and in the stores and workers' bags (<id>_held).
+var vmMaterialHeld = map[string]bool{"wood": true, "fruit": true, "biomass": true, "fibre": true, "resin": true,
+	"hide": true, "cloth": true, "plastic": true, "leather": true, "sleeping_bag": true, "medkit": true}
+
+// vmMaterialsState is materials stages 1 and 2 on the ship and the site on
+// screen: each of vmMaterialHeld in the stores and held (stores and bags),
+// open forage orders, the plants still standing to forage, the beds and
+// tables built, the Refiner's machines standing (digester, loom, press,
+// tannery), the people holding each job, the people with the raw algae mood, and the gathered plants
+// standing (stumps, picked fruit trees).
 func vmMaterialsState(wm *WorldManager) map[string]any {
 	out := map[string]any{}
 	for key, ms := range map[string]*MainState{"ship": wm.shipLevel, "site": wm.Current()} {
@@ -2907,15 +2937,19 @@ func vmMaterialsState(wm *WorldManager) map[string]any {
 			}
 		}
 		plants, beds, tables, rawAlgae, gathered := 0, 0, 0, 0, 0
+		machines, jobs := map[string]int{}, map[string]int{}
 		carried := map[string]int{}
 		for _, list := range [][]*ecs.Entity{ms.level.StaticEntities, ms.level.Entities} {
 			for _, e := range list {
 				if l := components.LifeOf(e); l != nil && lives.HasMood(l, "ate_raw_algae") {
 					rawAlgae++
 				}
+				if l := components.LifeOf(e); l != nil && l.Job != "" && !e.HasComponent(rlcomponents.Dead) {
+					jobs[l.Job]++
+				}
 				if e != nil && e.HasComponent(rlcomponents.Inventory) && e.HasComponent(components.Worker) {
 					for _, it := range e.GetComponent(rlcomponents.Inventory).(*rlcomponents.InventoryComponent).Bag {
-						if it != nil && (it.Blueprint == "wood" || it.Blueprint == "fruit") {
+						if it != nil && vmMaterialHeld[it.Blueprint] {
 							n := 1
 							if it.HasComponent(components.Material) {
 								n = max(it.GetComponent(components.Material).(*components.MaterialComponent).Quantity, 1)
@@ -2934,12 +2968,18 @@ func vmMaterialsState(wm *WorldManager) map[string]any {
 					beds++
 				case e.Blueprint == "dining_table":
 					tables++
+				case e.Blueprint == "digester" || e.Blueprint == "loom" || e.Blueprint == "resin_press" || e.Blueprint == "tannery":
+					machines[e.Blueprint]++
 				}
 			}
 		}
-		out[key] = map[string]any{"wood": stock["wood"], "fruit": stock["fruit"], "biomass": stock["biomass"],
-			"forage_tasks": forage, "plants": plants, "beds": beds, "tables": tables, "raw_algae": rawAlgae, "gathered": gathered,
-			"wood_held": stock["wood"] + carried["wood"], "fruit_held": stock["fruit"] + carried["fruit"]}
+		m := map[string]any{"forage_tasks": forage, "plants": plants, "beds": beds, "tables": tables, "raw_algae": rawAlgae,
+			"gathered": gathered, "machines": machines, "jobs": jobs}
+		for bp := range vmMaterialHeld {
+			m[bp] = stock[bp]
+			m[bp+"_held"] = stock[bp] + carried[bp]
+		}
+		out[key] = m
 	}
 	return out
 }

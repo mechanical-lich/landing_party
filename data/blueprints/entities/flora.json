@@ -19,7 +19,7 @@
         },
         "Drops": {
             "Items": [
-                "biomass"
+                "fibre"
             ]
         },
         "Inanimate": {}
@@ -191,12 +191,12 @@
         "Description": {
             "Name": "Lichen Bloom",
             "Faction": "",
-            "LongDescription": "DRAFT. A soft violet growth that pushes up through the lichen. It is mostly water and sugar."
+            "LongDescription": "DRAFT. A soft violet growth that pushes up through the lichen, its stalks beaded with resin."
         },
         "Drops": {
             "Items": [
-                "biomass",
-                "biomass"
+                "resin",
+                "resin"
             ]
         },
         "Inanimate": {}

@@ -281,13 +281,15 @@ driven by data templates + a tuning file:
   destination (its tag reads DEEP SPACE); the Factions tab names an unseen
   world "an unseen world" and does not link it.
 - **The resource hint** (`starmap_yield.go`): an identified world's info
-  column draws three labelled bars, Wood, Biomass and Metal
+  column draws three labelled bars, Wood, Fibre and Metal (Fibre in place
+  of Biomass since materials stage 2: no wild plant drops biomass; resin
+  has no bar, as lichen blooms grow only where the hive spreads lichen)
   (`drawYieldGraph`, between the tags and the summary, 26 px). The values
   come from the location's map type alone (`Location.MapID`), never from
   generating the level: `rawYield` sums, over the map's own features and
   each listed biome's (`biome_map.biomes`/`single`, unless
   `skip_biome_features`), every `scatter_entity`'s mean count
-  (`count..count_max` averaged) times the `wood` and `biomass` its
+  (`count..count_max` averaged) times the `wood` and `fibre` its
   blueprint's `Drops` hold, and every `ore_vein` whose tile's `material` is
   `metal` as mean count times mean radius squared. Each resource is then
   scaled by its largest value across all map types (`yieldFor`, built once

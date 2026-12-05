@@ -4,7 +4,8 @@ import "testing"
 
 // The Star Map's resource hint is read from the map type's data: a world
 // whose biomes place no trees shows no wood, the alien biosphere is the
-// biomass world, and every planet or rock with ore veins shows metal.
+// fibre world (materials stage 2: alien flora drops fibre), and every planet
+// or rock with ore veins shows metal.
 func TestWorldYieldEstimate(t *testing.T) {
 	if err := LoadPlanetLabData(); err != nil {
 		t.Fatalf("load map data: %v", err)
@@ -15,7 +16,7 @@ func TestWorldYieldEstimate(t *testing.T) {
 		if !ok {
 			t.Fatalf("no yield for map %q", id)
 		}
-		for _, v := range []float64{y.Wood, y.Biomass, y.Metal} {
+		for _, v := range []float64{y.Wood, y.Fibre, y.Metal} {
 			if v < 0 || v > 1 {
 				t.Fatalf("map %q: value %v outside 0..1 (%+v)", id, v, y)
 			}
@@ -38,12 +39,12 @@ func TestWorldYieldEstimate(t *testing.T) {
 	if alien.Wood <= 0 || alien.Wood >= earth.Wood {
 		t.Errorf("alien wood = %v, want some but less than earth_like's %v", alien.Wood, earth.Wood)
 	}
-	// Alien flora is the biomass.
-	if alien.Biomass != 1 || earth.Biomass <= 0 || earth.Biomass >= alien.Biomass {
-		t.Errorf("biomass: alien %v, earth_like %v; want alien 1, earth_like some", alien.Biomass, earth.Biomass)
+	// Alien flora is the fibre.
+	if alien.Fibre != 1 || earth.Fibre <= 0 || earth.Fibre >= alien.Fibre {
+		t.Errorf("fibre: alien %v, earth_like %v; want alien 1, earth_like some", alien.Fibre, earth.Fibre)
 	}
-	if moon.Biomass != 0 || ocean.Biomass != 0 {
-		t.Errorf("moon %v / ocean %v biomass, want none", moon.Biomass, ocean.Biomass)
+	if moon.Fibre != 0 || ocean.Fibre != 0 {
+		t.Errorf("moon %v / ocean %v fibre, want none", moon.Fibre, ocean.Fibre)
 	}
 	// Ore veins are metal; crystal veins are glass and are not counted.
 	for id, y := range map[string]worldYield{"earth_like": earth, "moon": moon, "asteroid": belt, "ocean_planet": ocean} {

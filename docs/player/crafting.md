@@ -10,12 +10,15 @@ Each workbench is specialized. You will need to build the right one for what you
 
 | Bench | Makes |
 |-------|-------|
-| **Workbench** | General-purpose items like medkits |
+| **Workbench** | General-purpose items: medkits (1 cloth, 1 biomass), sleeping bags (2 cloth), protein bars |
 | **Gun Bench** | Ranged weapons — pistols, rifles, shotguns, plasma cutters |
 | **Armor Bench** | Light armor — enviro suits |
 | **Advanced Armor Bench** | Heavy armor (requires Advanced Metallurgy research) |
 | **Stove** | Meals (2 fruit each) and algae mash (1 algae each); the Cook keeps a stock without being asked, meals first |
-| **Digester** | Biomass from algae, wood or fruit (2 for 2); worked by a Refiner, not a Crafter |
+| **Digester** | Biomass from algae, wood, fruit, fibre, resin or hide (2 for 2); worked by a Refiner, not a Crafter |
+| **Loom** | Cloth from fibre (2 for 1); worked by a Refiner |
+| **Press** | Plastic from resin (2 for 2); worked by a Refiner |
+| **Tannery** | Leather from hide (1 for 1); worked by a Refiner |
 | **Robot Workbench** | Hauler, excavator, security, and construction robots (requires Robotics research; each chassis has its own tech) |
 
 Place a bench in a secure room, ideally near a storage locker so colonists can pick up materials quickly.
@@ -42,12 +45,16 @@ Recipes consume resources gathered or salvaged from the world:
 - **Metal ore** — mined from ore deposits
 - **Crystal** — mined from crystal veins
 - **Stone** — mined from rock
-- **Biomass** — gathered from alien flora, resin blooms and critters, or made from algae, wood or fruit at a digester
+- **Biomass** — made at a digester from algae, wood, fruit, fibre, resin or hide (no wild plant drops it); the hold carries some
+- **Fibre** — foraged from alien flora; woven into cloth at a loom
+- **Resin** — foraged from lichen blooms; pressed into plastic
+- **Hide** — from hunted critters; tanned into leather
+- **Cloth** — woven from fibre; sleeping bags and medkits are made of it, and every hold carries some
 - **Wood** — foraged from trees; furniture is built of it
 - **Fruit** — foraged from fruit trees; eaten, or cooked into meals
 - **Algae** — grown in an algae vat by a Farmer
 
-Some recipes are currently free (testing phase). Others, like medkits, require biomass.
+Some recipes are currently free (testing phase). Others, like medkits, require cloth and biomass. See [Materials](materials.md).
 
 ---
 

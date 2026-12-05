@@ -21,6 +21,11 @@ The starting resources and their tags:
 | Biomass | biomass, organic, raw_material | 500 |
 | Wood | wood, organic, raw_material | 500 |
 | Fruit | fruit, organic, raw_material | 500 |
+| Fibre | fibre, organic, raw_material | 500 |
+| Resin | resin, organic, raw_material | 500 |
+| Hide | hide, organic, raw_material | 500 |
+| Cloth | cloth, made_material | 500 |
+| Leather | leather, made_material | 500 |
 | Fuel Cell | fuel, energy | 200 |
 | Radioactive Material | radioactive, mineral, raw_material | 200 |
 

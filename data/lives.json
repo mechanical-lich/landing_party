@@ -572,15 +572,21 @@
     {
       "id": "refiner",
       "name": "Refiner",
-      "description": "Works the digester, breaking algae down into biomass.",
+      "description": "Works the machines that turn raw things into materials: the digester (biomass), the loom (cloth), the press (plastic) and the tannery (leather).",
       "actions": [
         "craft"
       ],
       "stations": [
-        "digester"
+        "digester",
+        "loom",
+        "resin_press",
+        "tannery"
       ],
       "workplaces": [
-        "digester"
+        "digester",
+        "loom",
+        "resin_press",
+        "tannery"
       ],
       "stat": "Int",
       "traits": [
