@@ -142,7 +142,8 @@ two towns or one of each (about 2% of sites have two or more castles);
 a level without the role drops the stamp (its datapad stays). Every history
 stamp gets a `tech` param. Each kept structure also leaves one of its
 level's relics (`relics`, item blueprints in
-`data/blueprints/items/relics.json`) on the ground at its origin.
+`data/blueprints/items/relics.json`; `machine_parts`, the made item since
+materials stage 4, is in `resources.json`) on the ground at its origin.
 `history-dump -stats` prints the tech distribution of natives and events,
 and the kept (and budget-dropped) stamps by script with the share of sites
 that hold one.

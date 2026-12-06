@@ -204,7 +204,7 @@
         "Description": {
             "Name": "Plastic",
             "Faction": "",
-            "LongDescription": "DRAFT. Light, tough sheet pressed from resin at a press (the greys press theirs from biomass). Nothing the colony makes uses it yet."
+            "LongDescription": "DRAFT. Light, tough sheet pressed from resin at a press (the greys press theirs from biomass). A Crafter moulds it into seals."
         },
         "Item": {},
         "Material": {
@@ -375,7 +375,7 @@
         "Description": {
             "Name": "Leather",
             "Faction": "",
-            "LongDescription": "DRAFT. Cured from hide at a tannery. Tough and supple; nothing the colony makes uses it yet."
+            "LongDescription": "DRAFT. Cured from hide at a tannery. Tough and supple; a Crafter cuts it into seals."
         },
         "Item": {},
         "Material": {
@@ -527,6 +527,69 @@
         "Item": {},
         "Material": {
             "Tags": ["metal", "made_material"],
+            "MaxStack": 500
+        }
+        },
+    "machine_parts": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "items",
+            "SpriteX": 48,
+            "SpriteY": 64,
+            "SpriteSize": 16
+        },
+        "Description": {
+            "Name": "Machine Parts",
+            "Faction": "",
+            "LongDescription": "DRAFT. Gears, bearings and housings, made by a Crafter at a workbench from metal and crystal, or salvaged from old machines. Benches, robots, the drive and the ship's machinery take them."
+        },
+        "Item": {},
+        "Material": {
+            "Tags": ["part", "made_material", "trade_good"],
+            "MaxStack": 500
+        }
+    },
+    "circuits": {
+        "Appearance": {
+            "R": 120,
+            "G": 220,
+            "B": 140,
+            "Resource": "items",
+            "SpriteX": 144,
+            "SpriteY": 64,
+            "SpriteSize": 16
+        },
+        "Description": {
+            "Name": "Circuits",
+            "Faction": "",
+            "LongDescription": "DRAFT. Control boards etched from crystal and wired with metal by a Crafter at a workbench. Robots, the reactor, advanced benches and the ship's pods and shield take them."
+        },
+        "Item": {},
+        "Material": {
+            "Tags": ["part", "made_material"],
+            "MaxStack": 500
+        }
+    },
+    "seals": {
+        "Appearance": {
+            "R": 120,
+            "G": 120,
+            "B": 140,
+            "Resource": "items",
+            "SpriteX": 48,
+            "SpriteY": 112,
+            "SpriteSize": 16
+        },
+        "Description": {
+            "Name": "Seals",
+            "Faction": "",
+            "LongDescription": "DRAFT. Gaskets and hoses, cut from leather or moulded from plastic by a Crafter at a workbench. Robots, pods, the reactor and powered armour take them."
+        },
+        "Item": {},
+        "Material": {
+            "Tags": ["part", "made_material"],
             "MaxStack": 500
         }
     }

@@ -209,7 +209,7 @@
         "description": "Fabricates weapons and firearms.",
         "build_time": 30,
         "is_entity": true,
-        "cost": { "metal": 5, "crystal": 2 },
+        "cost": { "metal": 3, "crystal": 1, "machine_parts": 2 },
         "category": "structures",
         "order": 10
     },
@@ -218,7 +218,7 @@
         "description": "Crafts standard armor sets.",
         "build_time": 30,
         "is_entity": true,
-        "cost": { "metal": 5 },
+        "cost": { "metal": 3, "machine_parts": 2 },
         "category": "structures",
         "order": 11
     },
@@ -228,7 +228,7 @@
         "build_time": 50,
         "is_entity": true,
         "required_tech": "advanced_metallurgy",
-        "cost": { "metal": 6, "crystal": 4 },
+        "cost": { "metal": 3, "crystal": 1, "machine_parts": 2, "circuits": 2 },
         "category": "structures",
         "order": 12
     },
@@ -248,7 +248,7 @@
         "build_time": 50,
         "is_entity": true,
         "required_tech": "robotics",
-        "cost": { "metal": 8, "crystal": 4 },
+        "cost": { "metal": 3, "machine_parts": 4, "circuits": 2 },
         "category": "structures",
         "order": 14
     },
@@ -268,7 +268,7 @@
         "build_time": 120,
         "is_entity": true,
         "hidden": true,
-        "cost": { "drive_part": 1 }
+        "cost": { "drive_part": 1, "machine_parts": 2 }
     },
     "station_generator": {
         "name": "Main Generator (repair)",
@@ -578,7 +578,7 @@
         "is_entity": true,
         "allow_multiple": true,
         "ship_only": true,
-        "cost": { "metal": 10, "crystal": 6 },
+        "cost": { "metal": 6, "crystal": 2, "machine_parts": 2, "circuits": 2, "seals": 2 },
         "category": "structures",
         "order": 21
     },
@@ -588,7 +588,7 @@
         "build_time": 60,
         "is_entity": true,
         "ship_only": true,
-        "cost": { "metal": 20, "crystal": 10 },
+        "cost": { "metal": 12, "crystal": 4, "machine_parts": 4, "circuits": 4, "seals": 2 },
         "category": "structures",
         "order": 22
     },
@@ -696,7 +696,7 @@
         "build_time": 40,
         "is_entity": true,
         "required_tech": "radiation_shielding",
-        "cost": { "metal": 6, "crystal": 2, "stone": 6 },
+        "cost": { "metal": 3, "stone": 6, "machine_parts": 2, "circuits": 1, "seals": 1 },
         "category": "structures",
         "order": 31
     }

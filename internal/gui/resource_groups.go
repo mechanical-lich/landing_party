@@ -39,7 +39,7 @@ func DefaultResourceGroup(id string) string {
 		return "" // counts, not materials: no group icon
 	case "food", "fruit", "algae", "meal", "ration_pack", "protein_bar":
 		return ResourceGroupFood
-	case "fuel", "plastic", "grey_alloy", "ferrite", "machine_parts", "metal", "cloth", "leather":
+	case "fuel", "plastic", "grey_alloy", "ferrite", "machine_parts", "circuits", "seals", "metal", "cloth", "leather":
 		return ResourceGroupMade
 	}
 	return ResourceGroupRaw

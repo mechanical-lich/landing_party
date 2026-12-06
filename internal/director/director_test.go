@@ -241,9 +241,10 @@ func testSite(t *testing.T, n int, stock map[string]int) (*Site, *fakeOrders) {
 // workbench, a lab, research once a lab stands (in tree order, skipping
 // techs no colonist is clever enough for), defences, arms; build, research
 // and craft share max_open (2) orders per plan. Mining waits while the stock
-// covers the doctrine's targets.
+// covers the doctrine's targets. The gun bench's machine parts are in stock
+// (materials stage 4), so the parts rung has nothing to make.
 func TestDirectorPriorityOrder(t *testing.T) {
-	s, o := testSite(t, 2, map[string]int{"metal": 50, "metal_ore": 50, "crystal": 20, "wood": 20, "fruit": 10})
+	s, o := testSite(t, 2, map[string]int{"metal": 50, "metal_ore": 50, "crystal": 20, "wood": 20, "fruit": 10, "machine_parts": 2})
 	o.instant = true
 	d := New(1)
 	for tick := 0; tick < 6; tick++ {

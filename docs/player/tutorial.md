@@ -44,7 +44,8 @@ every human run does (see [the damaged opening](star_map.md#the-damaged-opening)
    set someone to it), and **smelting**: a smelter of the stone you beamed
    down, someone made the Refiner, and the ore you mined smelted into metal.
 4. **Pack up and repair.** Beam your smelted metal and mined crystal up to the ship,
-   then the drive part, then the crew. Aboard, a Labourer fits the part (if
+   then the drive part, then the crew. Aboard, a Labourer fits the part,
+   with two machine parts from the ship's hold (if
    all three hold other jobs, make one a Labourer): the lights come up, the
    sealed rooms open and FTL is back. Send everyone back to the pods with
    **All to pods** (anyone who will not go stays awake, and the tutorial

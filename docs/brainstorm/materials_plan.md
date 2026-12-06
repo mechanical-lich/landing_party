@@ -1,8 +1,7 @@
 # Materials plan
 
-Status: plan, first decisions settled (see Decisions); stages 1 to 3
-built (see "Stage 1 (as built)", "Stage 2 (as built)" and "Stage 3 (as
-built)" at the end). Written
+Status: plan, first decisions settled (see Decisions); stages 1 to 4
+built (see "Stage 1 (as built)" to "Stage 4 (as built)" at the end). Written
 2026-11-29 against dev at 1df61ca. Follows `farming_plan.md`, which made
 algae its own item and added the digester.
 
@@ -935,3 +934,204 @@ nothing.
     had labs 50 to 200 ticks off on four seeds; `after` fixed that.
 - All of the above was rerun on the final code (with the reactor and the
   reforge and ferrite description fixes).
+
+## Stage 4 (as built)
+
+**Built.** (Developer detail: `docs/developer/materials.md`, "Stage 4";
+player guide: `docs/player/materials.md`, "Made parts".)
+
+- **Three made parts**, each made by the **Crafter** at the **workbench**
+  (decision 3: the Crafter keeps the benches), two a batch: **machine
+  parts** (metal and crystal), **circuits** (crystal and metal) and
+  **seals** (leather, or plastic). Seals are the first use of leather and of
+  people's plastic.
+- **Salvaged machine parts are the made item.** "Old Machine Parts" (a
+  relic) is now "Machine Parts", a made material; the loot tables, station
+  lockers and the station generator's repair are unchanged, so salvage
+  skips the Crafter as ferrite skips the smelter.
+- **Re-priced** to parts, each cost once, about cost-neutral (a part is
+  about one unit of its main material and half of the other): the basic
+  benches (gun bench, armour bench), the advanced armour bench, the robot
+  workbench, the reactor, the four robots, the powered-exoskeleton armour,
+  the drive repair, the shield repair, the stasis pod and the transit
+  shield. The rule is a test (`TestStage4PartsRule`): parts only behind a
+  research tech, on the basic benches, or in the ship's and stations'
+  machinery; no research, nothing of the hive's, autonz' or greys', and
+  none of the first builds, the lab, the Refiner's machines or what the
+  tutorial builds before its drive step.
+- **Holds carry parts** (decision 5): every vessel, the default and the
+  tutorial hold carry machine parts, circuits and seals for the drive and
+  shield repairs and the two basic benches.
+- **The settlement director** makes the gun bench's machine parts at its
+  workbench before ordering the bench, and no more once the bench stands or
+  is ordered (a new rung field, `until`). Rival colonies and observer runs
+  alike.
+- **No parts in store:** the order's hover says why and who makes them.
+- **The hive, the autonz and the greys** make no parts and no cost of
+  theirs asks for any; the autonz and the greys take salvaged machine parts
+  in as metal (their `converts`), the hive converts none.
+- **Screens:** the colony's resource bar shows machine parts among the made
+  materials; circuits and seals are made materials in storage and the
+  inspector. The Encyclopedia catalogues the parts as it does any item.
+- **The tutorial** adds no step: the Labourer fetches 2 machine parts from
+  the hold with the drive part (the step's text says so).
+- **Saves:** campaign version 19; older saves are refused.
+
+**The numbers** (all draft, all in data):
+
+| What | Draft | Where |
+|---|---|---|
+| Machine parts, circuits, seals | stack 500, tags part and made_material (machine parts also trade_good) | `resources.json` (machine parts moved from `relics.json`) |
+| Make Machine Parts | 2 metal, 1 crystal: 2; 30 work; workbench | `crafting_recipes.json` |
+| Etch Circuits | 2 crystal, 1 metal: 2; 30 work; workbench | `crafting_recipes.json` |
+| Cut Seals | 1 leather: 2; 20 work; workbench | `crafting_recipes.json` |
+| Mould Seals | 1 plastic: 2; 20 work; workbench | `crafting_recipes.json` |
+| Gun bench | 3 metal, 1 crystal, 2 machine parts (was 5 metal, 2 crystal) | `build.json` |
+| Armour bench | 3 metal, 2 machine parts (was 5 metal) | `build.json` |
+| Advanced armour bench | 3 metal, 1 crystal, 2 machine parts, 2 circuits (was 6 metal, 4 crystal) | `build.json` |
+| Robot workbench | 3 metal, 4 machine parts, 2 circuits (was 8 metal, 4 crystal) | `build.json` |
+| Reactor | 3 metal, 6 stone, 2 machine parts, 1 circuit, 1 seal (was 6 metal, 2 crystal, 6 stone) | `build.json` |
+| Stasis pod | 6 metal, 2 crystal, 2 machine parts, 2 circuits, 2 seals (was 10 metal, 6 crystal) | `build.json` |
+| Transit shield | 12 metal, 4 crystal, 4 machine parts, 4 circuits, 2 seals (was 20 metal, 10 crystal) | `build.json` |
+| FTL drive repair | 1 drive part, 2 machine parts (was the drive part) | `build.json` |
+| Main generator repair | 4 machine parts, 5 fuel (unchanged) | `build.json` |
+| Repair Shield | 2 metal, 2 machine parts, 1 circuit (was 4 metal, 2 crystal) | `crafting_recipes.json` |
+| Hauler robot | 6 metal, 2 machine parts, 2 circuits, 2 seals (was 10 metal, 3 crystal) | `crafting_recipes.json` |
+| Excavator, construction robot | 6 metal, 1 crystal, 4 machine parts, 2 circuits, 2 seals (was 12 metal, 4 crystal) | `crafting_recipes.json` |
+| Security robot | 6 metal, 4 machine parts, 4 circuits, 2 seals (was 12 metal, 6 crystal) | `crafting_recipes.json` |
+| Powered exoskeleton head, legs / torso / feet | 5 metal, 2 machine parts, 1 seal / 8 metal, 3, 1 / 4 metal, 2, 1 (was 8 / 12 / 6 metal) | `crafting_recipes.json` |
+| Holds: machine parts / circuits / seals | colony 12/6/6, science, military, exploration 8/4/4, transport 16/8/8 | `expeditions.json` |
+| Default and tutorial hold | 8 / 4 / 4 | `startingResourceQtyOf`, `world_manager.go` |
+| Rival and observer kit | no parts (the director makes them) | `factions.json` |
+| Colony director | `parts`: make_machine_parts to 2, until the gun bench stands or is ordered, before `defences` | `factions.json` |
+| Autonz and greys conversion | machine parts: metal | `factions.json` `converts` |
+
+**The owner's choices** (2026-12-05, from the proposal sent before
+building):
+
+1. **Which parts:** B, three kinds: machine parts, seals (from leather or
+   plastic) and circuits, for robots, the reactor and the shield.
+2. **How far parts reach:** B, the basic benches too (the gun bench and the
+   armour bench) as well as the research-gated things and the ship's and
+   stations' machinery, so the settlement director learns a parts rung. The
+   first builds, the lab, the Refiner's machines and the tutorial's early
+   steps stay in plain materials, and the tutorial adds no step before its
+   first build.
+3. **Salvage:** A, the same item; "Old Machine Parts" becomes "Machine
+   Parts".
+4. **Yield:** A, about cost-neutral: 2 metal and 1 crystal make 2 machine
+   parts; circuits and seals priced in the same spirit.
+
+The proposal's other options, for the record: a single part with leather
+and plastic used directly in armour and suits; parts only behind research
+and in the ship's machinery (the director untouched); salvaged parts as a
+relic a Crafter strips into parts; a batch making one part (dearer).
+
+**Choices on open points.**
+
+- **Where parts are made:** all three at the basic workbench, so the chain
+  needs no new bench and opens as soon as the colony has its first one.
+- **Seals have two recipes,** one of leather and one of plastic, so a world
+  with critters (hide) or with lichen blooms (resin) supplies them, and each
+  material has its use. Hide is far commoner than resin.
+- **Circuits** go where the owner named (robots, the reactor, the shield)
+  and into the advanced benches and the stasis pod, the electronic things;
+  not into the drive repair, which takes machine parts only.
+- **Seals** go into what is sealed or hydraulic: robots, the reactor, the
+  stasis pod, the transit shield and the powered exoskeleton; not into the
+  recurring shield repair, so a colony with no hide or resin can still
+  repair its shield.
+- **The re-priced robots and armour stay behind their techs:** robots are
+  made at the robot workbench (Robotics), and the guarding test counts a
+  robot at that bench as gated.
+- **The kits carry no parts,** against the proposal's "+ 4 parts, 2
+  seals": with parts in the kit the director's parts rung would never run
+  in a rival colony or an observer run (the gun bench would be paid from
+  the kit), and the director is what the owner's choice 2 asked to learn.
+  A colony the player takes over has a workbench to make them.
+- **`until`, a new rung field:** a plain craft rung keeps its output
+  stocked for good, so after the gun bench the colony would spend metal on
+  2 spare parts it never uses. `until` ends the rung once the bench stands
+  or is ordered.
+- **Holds carry circuits and seals** as well as machine parts, though
+  nothing early needs seals: the first stasis pod and a robot later do, and
+  hide or resin may be far.
+- **The autonz and the greys convert machine parts only;** circuits and
+  seals come only from people and are left as they are.
+
+**Differs from the plan.** The plan names advanced benches, the drive
+repair and robots; the basic benches, the reactor, the pods, the transit
+shield, the shield repair and the powered armour cost parts too (the
+owner's choice 2 and the proposal). Leather and plastic are used through
+seals, not in clothes.
+
+**Not built.** Ship munitions and a shipyard (`ship_combat_plan.md`,
+`multiple_ships_plan.md`) are left alone; they can take parts the same way.
+A director rung for circuits or seals (no director build needs them); any
+part in research; the greys' chains (stage 5).
+
+**Known problems.**
+
+- **Pathing aboard is still the stall it was.** In the `parts` vmtest a
+  gun bench ordered in the start room's corner was never built: a Labourer
+  was penned at a pod row with no path anywhere and kept taking the order
+  (`[PATH] no path`), and a workbench placed in the start room's west edge
+  cut off a walkway (`can't reach workbench`). The script builds in the
+  open room east of the start room. Not this stage's code.
+- **Crafted output waits in the Crafter's bag** until they are idle (stage
+  1 to 3's drop-off stall); the parts then reach the gun bench.
+- **A world with no ore in reach is a dead end for parts too,** as for
+  metal: machine parts and circuits are made of metal.
+
+**Art.** Used: machine parts (48,64) on `items.png`; stand-ins: circuits
+use `tech_fragment`'s (144,64) tinted green (120,220,140), seals leather's
+(48,112) tinted grey (120,120,140). Still needed: a 16x16 **circuits**
+sprite and a 16x16 **seals** sprite on `items.png`.
+
+**Checks** (on the final code; base commit a1cb649):
+
+- `make test`: passes (game 503 tests, campaign 162);
+  `make test-game TESTFLAGS=-test.shuffle=on` passes. New:
+  `internal/game/materials4_test.go` (`TestStage4PartsRule` guards the
+  re-pricing rule) and `internal/director/parts_test.go`. Updated: the
+  director's ladder test (the gun bench's parts in stock), the recipe
+  snapshot (the four part recipes), and the mid-delivery cancel tests,
+  which built a robot workbench of metal and crystal and now build a fuel
+  refiner.
+- `make vmtest-all`: 69 of 69 pass, with the new `parts` script (a gun
+  bench ordered with no machine parts waits, a Crafter makes 2 at a
+  workbench and cuts seals from a leather, the bench is built of the made
+  parts) and `tutorial` (the drive repair takes 2 machine parts from the
+  hold). No other script needed a change. `make vmtest-check`: ok.
+- `make soak`, all eight pass. Compared table by table with the same run
+  on the base commit (a1cb649):
+  - **Expedition, autonz (node and hub), hive, greyish, hive run, autonz
+    run, grey run:** identical.
+  - **Observer:** beds, lockers, benches, labs and first research at the
+    base's ticks on every seed, the same survival, and the same structures
+    built by the end (the gun bench on every seed). What moved is order of
+    work: the colony now crafts the gun bench's 2 machine parts before it
+    can afford the bench (the director orders a build only when it can pay
+    for it), so the bench comes later and what follows it shifts. Traced
+    with `LP_SOAK_DEBUG` on seeds 2 and 9, whose single-seed runs reproduce
+    the soak rows (base and branch alike):
+    - seed 2: the base orders the gun bench at 3991; the branch crafts
+      parts at 3991 and orders the bench at 6241, so it stands after 10k
+      (built by 10k 9 to 8). The stun batons follow later (first 13021,
+      base 6931), and with no build open the dig rung orders one more stair
+      toward ore (12991): stairs 3 to 4, mines 6 to 8.
+    - seed 9: the metal spent is the same (2 metal, 1 crystal of parts and
+      3 metal, 1 crystal of bench, against 5 metal, 2 crystal), but on the
+      base Advanced Metallurgy was ordered at 6331 short of metal and
+      cancelled as stuck and re-ordered four times (stage 3's no-ore dead
+      end); on the branch it is ordered at 6271 with 12 metal and finishes:
+      techs 1 to 2, cancelled 8 to 2.
+    - The other moved rows are the same shift, not traced seed by seed:
+      techs seed 5 2 to 1, seed 10 1 to 2; stair orders (counted with those
+      cancelled as stuck; no seed builds one on either side) seed 1 3 to 6,
+      seed 4 4 to 6, seed 6 5 to 6, seed 10 2 to 6; mines seed 7 6 to 7,
+      seed 10 6 to 7; cancelled orders seed 1 5 to 7, seed 4 5 to 8, seed 5
+      7 to 5, seed 6 10 to 8, seed 7 3 to 5, seed 8 2 to 1, seed 10 7 to 10.
+- All of the above was run on the final code (the as-built text is the
+  only change after it). The other session's soaks may have shared the
+  machine: timings, not tables, would show it, and no test failed.

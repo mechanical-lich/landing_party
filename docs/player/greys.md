@@ -238,6 +238,8 @@ crew panel groups them by type. The HUD shows **crystal**, **metal**,
 **grey alloy**, **plastic** and **specimens**. The metal ore your greys mine
 becomes metal as it reaches the saucer's lockers (or while a grey carries
 it), unit for unit: the greys have no smelter yet (DRAFT, materials stage 3).
+Machine parts they salvage become metal the same way; nothing of theirs
+costs parts (DRAFT, materials stage 4).
 
 You grow the crew by printing at the Grey Vat. (Humans cannot print people at all; they wake sleepers.)
 Technicians are your only researchers. Specimens come from your greys'

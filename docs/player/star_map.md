@@ -202,7 +202,7 @@ While it is **sound** an asleep crew is safe (almost always); **worn**, it
 lets more through to anyone awake; **failing** (or destroyed), the pods
 start to fail: a sleeper's pod can open mid-hop, and they ride the rest
 awake. A Crafter repairs it: click the shield aboard (in the crew's pod
-room) and queue **Repair Shield** (metal and crystal). Another can be
+room) and queue **Repair Shield** (2 metal, 2 machine parts, 1 circuit). Another can be
 built aboard (Structures).
 
 **Other ships take the risk too.** A rival's ship that crosses by FTL can

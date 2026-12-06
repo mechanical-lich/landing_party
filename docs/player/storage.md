@@ -27,6 +27,9 @@ The starting resources and their tags:
 | Hide | hide, organic, raw_material | 500 |
 | Cloth | cloth, made_material | 500 |
 | Leather | leather, made_material | 500 |
+| Machine Parts | part, made_material, trade_good | 500 |
+| Circuits | part, made_material | 500 |
+| Seals | part, made_material | 500 |
 | Fuel Cell | fuel, energy | 200 |
 | Radioactive Material | radioactive, mineral, raw_material | 200 |
 

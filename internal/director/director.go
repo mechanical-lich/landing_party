@@ -327,6 +327,9 @@ func (d *Director) Plan(s *Site, tick int) {
 		if p.After != "" && snap.built[p.After] == 0 {
 			continue // waits for that structure to stand (the colony's smelter after its lab)
 		}
+		if p.Until != "" && snap.built[p.Until]+snap.openBuild[p.Until] > 0 {
+			continue // done once that structure stands or is ordered (the colony's parts for its gun bench)
+		}
 		snap.reserve = 0
 		if p.Reserve > 0 && s.HoldTarget > 0 {
 			snap.reserve = int(p.Reserve * float64(s.HoldTarget))

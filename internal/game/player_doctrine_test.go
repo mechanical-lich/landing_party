@@ -102,13 +102,14 @@ var (
 	// oldRecipes is every recipe, units included. protein_press joined in
 	// phase D, deliberately: the food rung's food source (biomass into a
 	// protein bar at the workbench), the player's as well as a rival's.
-	// Farming stage 2 added the crops' meals and digester recipes.
+	// Farming stage 2 added the crops' meals and digester recipes; materials
+	// stage 4 the made parts (machine parts, circuits, seals).
 	oldRecipes = []string{
-		"autorifle", "construction_robot", "cook_algae", "cook_gourd", "cook_grain", "cook_meal", "cook_tuber", "digest_algae", "digest_fibre", "digest_fruit", "digest_gourd", "digest_grain", "digest_hide", "digest_resin", "digest_tuber", "digest_wood", "energy_sword", "enrich_fuel", "enviro_boots", "enviro_helmet", "enviro_legs", "enviro_suit",
-		"excavator_robot", "flag_rifle_blue", "flag_rifle_red", "flamethrower", "hauler_robot",
+		"autorifle", "construction_robot", "cook_algae", "cook_gourd", "cook_grain", "cook_meal", "cook_tuber", "cut_seals", "digest_algae", "digest_fibre", "digest_fruit", "digest_gourd", "digest_grain", "digest_hide", "digest_resin", "digest_tuber", "digest_wood", "energy_sword", "enrich_fuel", "enviro_boots", "enviro_helmet", "enviro_legs", "enviro_suit",
+		"etch_circuits", "excavator_robot", "flag_rifle_blue", "flag_rifle_red", "flamethrower", "hauler_robot",
 		"heat_resistant_feet", "heat_resistant_head", "heat_resistant_legs", "heat_resistant_torso", "heavy_feet",
-		"heavy_head", "heavy_legs", "heavy_torso", "knife", "laser_pistol", "laser_sword", "marine_feet",
-		"marine_head", "marine_legs", "marine_torso", "medkit", "pistol_shield", "plasma_cutter", "press_plastic", "protein_press",
+		"heavy_head", "heavy_legs", "heavy_torso", "knife", "laser_pistol", "laser_sword", "make_machine_parts", "marine_feet",
+		"marine_head", "marine_legs", "marine_torso", "medkit", "mould_seals", "pistol_shield", "plasma_cutter", "press_plastic", "protein_press",
 		"radiation_feet", "radiation_head", "radiation_legs", "radiation_torso", "refine_fuel", "repair_shield", "rifle",
 		"rocket_launcher", "scout_feet", "scout_head", "scout_legs", "scout_torso", "security_robot", "shotgun",
 		"sleeping_bag", "smelt_metal", "stealth_feet", "stealth_head", "stealth_legs", "stealth_torso", "stun_baton",

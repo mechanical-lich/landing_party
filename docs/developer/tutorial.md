@@ -368,3 +368,12 @@ Costs ask for metal, which a Refiner smelts from metal ore
 - The walkthrough (`TestTutorialWalkthrough`) mines a locker's worth of ore
   twice over, then builds the smelter, sets the Refiner and queues two
   smelts; the vmtest `tutorial` script does the same.
+
+## Materials stage 4 (as built)
+
+Made parts (`materials_plan.md`, stage 4). No step is added. The drive
+repair (`ftl_drive`) costs the drive part and 2 machine parts; the hold
+(`tutorialHoldStock`, from `defaultHoldStock`) carries 8 machine parts, 4
+circuits and 4 seals, so the Labourer fetches the parts from it with the
+drive part. The `repair_drive` text says so. Nothing the tutorial builds
+before then (locker, workbench, lab, smelter, bed, table) costs parts.

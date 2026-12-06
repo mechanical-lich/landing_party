@@ -481,7 +481,7 @@
         "description": "Maximally armored helmet. Extremely heavy but nearly impenetrable.",
         "output": "super_heavy_head",
         "build_time": 50,
-        "cost": { "metal": 8 },
+        "cost": { "metal": 5, "machine_parts": 2, "seals": 1 },
         "station": "advanced_armor_bench",
         "requires_tech": "powered_exoskeleton"
     },
@@ -490,7 +490,7 @@
         "description": "Elite chest armor with powered exoskeleton assistance.",
         "output": "super_heavy_torso",
         "build_time": 60,
-        "cost": { "metal": 12 },
+        "cost": { "metal": 8, "machine_parts": 3, "seals": 1 },
         "station": "advanced_armor_bench",
         "requires_tech": "powered_exoskeleton"
     },
@@ -499,7 +499,7 @@
         "description": "Full leg encasement for maximum protection in the most dangerous zones.",
         "output": "super_heavy_legs",
         "build_time": 50,
-        "cost": { "metal": 8 },
+        "cost": { "metal": 5, "machine_parts": 2, "seals": 1 },
         "station": "advanced_armor_bench",
         "requires_tech": "powered_exoskeleton"
     },
@@ -508,7 +508,7 @@
         "description": "Powered boots with embedded armor plating.",
         "output": "super_heavy_feet",
         "build_time": 40,
-        "cost": { "metal": 6 },
+        "cost": { "metal": 4, "machine_parts": 2, "seals": 1 },
         "station": "advanced_armor_bench",
         "requires_tech": "powered_exoskeleton"
     },
@@ -591,7 +591,7 @@
         "description": "Assemble a Hauler Robot. Moves items between containers and storage. No needs.",
         "output": "hauler_robot",
         "build_time": 120,
-        "cost": { "metal": 10, "crystal": 3 },
+        "cost": { "metal": 6, "machine_parts": 2, "circuits": 2, "seals": 2 },
         "station": "robot_workbench"
     },
     "excavator_robot": {
@@ -599,7 +599,7 @@
         "description": "Assemble an Excavator Robot. Handles dig and mine tasks. No needs.",
         "output": "excavator_robot",
         "build_time": 140,
-        "cost": { "metal": 12, "crystal": 4 },
+        "cost": { "metal": 6, "crystal": 1, "machine_parts": 4, "circuits": 2, "seals": 2 },
         "station": "robot_workbench",
         "requires_tech": "excavator_robotics"
     },
@@ -608,7 +608,7 @@
         "description": "Assemble a Security Robot. Engages hostiles in combat. No needs.",
         "output": "security_robot",
         "build_time": 160,
-        "cost": { "metal": 12, "crystal": 6 },
+        "cost": { "metal": 6, "machine_parts": 4, "circuits": 4, "seals": 2 },
         "station": "robot_workbench",
         "requires_tech": "security_robotics"
     },
@@ -617,16 +617,16 @@
         "description": "Assemble a Construction Robot. Builds structures (does not craft). No needs.",
         "output": "construction_robot",
         "build_time": 140,
-        "cost": { "metal": 12, "crystal": 4 },
+        "cost": { "metal": 6, "crystal": 1, "machine_parts": 4, "circuits": 2, "seals": 2 },
         "station": "robot_workbench",
         "requires_tech": "construction_robotics"
     },
     "repair_shield": {
         "name": "Repair Shield",
-        "description": "DRAFT. A Crafter works metal and crystal into the transit shield: it regains condition.",
+        "description": "DRAFT. A Crafter fits machine parts, circuits and metal into the transit shield: it regains condition.",
         "output": "",
         "build_time": 40,
-        "cost": { "metal": 4, "crystal": 2 },
+        "cost": { "metal": 2, "machine_parts": 2, "circuits": 1 },
         "station": "transit_shield",
         "feed_station": true
     },
@@ -1052,5 +1052,41 @@
         "cost": { "radioactive_material": 2, "metal": 1 },
         "station": "reactor",
         "count": 3
+    },
+    "make_machine_parts": {
+        "name": "Make Machine Parts",
+        "description": "DRAFT. Metal and crystal worked into gears, bearings and housings: two sets a batch. Benches, robots, the drive and the ship's machinery take them.",
+        "output": "machine_parts",
+        "build_time": 30,
+        "cost": { "metal": 2, "crystal": 1 },
+        "station": "basic_workbench",
+        "count": 2
+    },
+    "etch_circuits": {
+        "name": "Etch Circuits",
+        "description": "DRAFT. Crystal etched and wired with metal into control boards: two a batch. Robots, the reactor, advanced benches and the ship's pods and shield take them.",
+        "output": "circuits",
+        "build_time": 30,
+        "cost": { "crystal": 2, "metal": 1 },
+        "station": "basic_workbench",
+        "count": 2
+    },
+    "cut_seals": {
+        "name": "Cut Seals",
+        "description": "DRAFT. Leather cut into gaskets and hoses: two seals a hide's worth.",
+        "output": "seals",
+        "build_time": 20,
+        "cost": { "leather": 1 },
+        "station": "basic_workbench",
+        "count": 2
+    },
+    "mould_seals": {
+        "name": "Mould Seals",
+        "description": "DRAFT. Plastic moulded into gaskets and hoses: two seals a sheet.",
+        "output": "seals",
+        "build_time": 20,
+        "cost": { "plastic": 1 },
+        "station": "basic_workbench",
+        "count": 2
     }
 }

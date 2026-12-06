@@ -502,7 +502,7 @@
       "context": "ship",
       "_text": "DRAFT: the damaged opening (expedition_setup_plan.md, stage 0): repair is ordinary work by woken crew.",
       "title": "Repair the drive",
-      "text": "The part is aboard. Fitting it is work for a Labourer: someone aboard whose job is Labourer fetches the part from the hold and fits it. If everyone aboard holds another job, open one and make them a Labourer. When the drive runs, the lights come up, the sealed rooms open and FTL is back.",
+      "text": "The part is aboard. Fitting it is work for a Labourer: someone aboard whose job is Labourer fetches the part, and two machine parts, from the hold and fits them. If everyone aboard holds another job, open one and make them a Labourer. When the drive runs, the lights come up, the sealed rooms open and FTL is back.",
       "highlight": [
         "dash:returnShipBtn",
         "ship:drive",

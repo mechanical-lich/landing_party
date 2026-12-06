@@ -77,7 +77,8 @@ func (s *MainState) patchContext(x, y, z int) {
 
 // taskWaitingAt is why the order at (x, y, z) waits, for the tile hover
 // panel: vacuum work with nobody to do it (a Patch), or an order short of
-// metal with none in store (materials stage 3); "" for anything else.
+// metal with none in store (materials stage 3), or short of a made part
+// with none in store (stage 4); "" for anything else.
 func (s *MainState) taskWaitingAt(x, y, z int) string {
 	if s.MainSettlement == nil {
 		return ""
@@ -92,6 +93,9 @@ func (s *MainState) taskWaitingAt(x, y, z int) string {
 			}
 		}
 		if why := metalWaiting(s.level, s.colonyName(), t); why != "" {
+			return why
+		}
+		if why := partWaiting(s.level, s.colonyName(), t); why != "" {
 			return why
 		}
 	}

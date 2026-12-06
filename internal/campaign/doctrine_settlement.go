@@ -392,6 +392,10 @@ type DirectorPriority struct {
 	// (materials stage 3: the colony's smelter after its lab, so the two
 	// builds do not share the labourers).
 	After string `json:"after,omitempty"`
+	// Until: the rung stops once a structure of this blueprint stands or
+	// is ordered (materials stage 4: the colony makes machine parts for
+	// its gun bench, and no more once the bench is under way).
+	Until string `json:"until,omitempty"`
 	// Near "mines": a build rung of a storage container wants one standing
 	// within 8 tiles of the open mine orders on ore (their nearest; below
 	// the camp or beyond its radius; never a plant), and builds it

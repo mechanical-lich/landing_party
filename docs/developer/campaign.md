@@ -481,8 +481,8 @@ Code: `internal/game/shield.go`; tuning `generation.json`
   worn, none. `podOpens` wakes the sleeper past the cap on the awake
   (`wakeSleeperForced`), posts an alert and ends the player's fast forward;
   a journey running by itself stops doing so, since someone is now awake.
-- **Repair.** The feed-station recipe `repair_shield` (4 metal, 2
-  crystal, the Crafter: `transit_shield` is a Crafter workplace in
+- **Repair.** The feed-station recipe `repair_shield` (2 metal, 2
+  machine parts, 1 circuit since materials stage 4; the Crafter: `transit_shield` is a Crafter workplace in
   `data/lives.json`) at the shield; `workerai.OnStationFed` is now
   `onStationFed`, which restores `repair_amount` (25) on a shield and passes
   anything else to the hive's `onPodFed`.

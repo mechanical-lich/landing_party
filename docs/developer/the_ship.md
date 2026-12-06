@@ -293,7 +293,8 @@ as aboard (`partAboard`) and the tutorial's repair status says to click it
 
 **Repair.** The ordinary repair order: a click on the drive aboard
 (`addRepairTask`), a build of `ftl_drive` (`build.json`: cost 1
-`drive_part`, 120 work) that waits until the part can be had. While the part
+`drive_part` and 2 `machine_parts` since materials stage 4, 120 work; every
+hold carries the parts) that waits until the part can be had. While the part
 is delivered and the work under way the drive shows its auxiliary cell
 (`partFitted`). The finished build sets `power:drive`; `checkDrive` (from
 `TickBackground`) then calls `restoreDrive`: `Campaign.RestoreDrive`, the

@@ -138,7 +138,8 @@ take wood, fruit, fibre, resin and hide in as biomass, unit for unit; their kill
 <!-- DRAFT: materials stage 3. -->
 The autonz need no smelter: the metal ore they mine becomes metal as it
 reaches their stores (or while a unit carries it), unit for unit, and every
-cost above is paid in that metal.
+cost above is paid in that metal. Machine parts they salvage become metal
+the same way; nothing of theirs costs parts (DRAFT, materials stage 4).
 
 ## Structures
 

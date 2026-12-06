@@ -45,10 +45,10 @@ See [Research](research.md) for the full tech tree.
 Crafting stations. Each variant produces a different category of items:
 
 - **Workbench** — general items (medkits and similar).
-- **Gun Bench** — ranged weapons.
-- **Armor Bench** — light armor.
-- **Advanced Armor Bench** — heavy armor (requires Advanced Metallurgy research).
-- **Robot Workbench** — autonomous robot workers (requires Robotics research).
+- **Gun Bench** — ranged weapons (3 metal, 1 crystal, 2 machine parts).
+- **Armor Bench** — light armor (3 metal, 2 machine parts).
+- **Advanced Armor Bench** — heavy armor (requires Advanced Metallurgy research; 3 metal, 1 crystal, 2 machine parts, 2 circuits).
+- **Robot Workbench** — autonomous robot workers (requires Robotics research; 3 metal, 4 machine parts, 2 circuits).
 
 Colonists work at whichever bench matches the queued recipe. See [Crafting](crafting.md) for the full workflow.
 
@@ -73,7 +73,7 @@ see [Materials and Foraging](materials.md).
 - **Press** — the Refiner's machine: resin into plastic (5 metal, 1 crystal).
 - **Tannery** — the Refiner's machine: hide into leather (2 metal, 4 wood).
 - **Smelter** — the Refiner's machine: metal ore into metal (8 stone, so a colony with no metal can build one).
-- **Reactor** — the Refiner's machine: radioactive material and metal into fuel cells (6 metal, 2 crystal, 6 stone; needs Radiation Shielding). See [Materials](materials.md).
+- **Reactor** — the Refiner's machine: radioactive material and metal into fuel cells (3 metal, 6 stone, 2 machine parts, 1 circuit, 1 seal; needs Radiation Shielding). See [Materials](materials.md).
 
 ### Suit Rack
 
@@ -120,4 +120,4 @@ When you place a structure:
 
 When materials are delivered, a colonist claims the construction task and works until the structure is complete. Progress is shared — multiple colonists speed up completion.
 
-Most structures require **metal** (smelted from metal ore at a smelter, or salvaged ferrite) and some require **crystal**; heavy walls, floors and containers take **stone**. Check the build menu tooltip to see the cost before placing. An order short of metal with none in store says why when you hover over it.
+Most structures require **metal** (smelted from metal ore at a smelter, or salvaged ferrite) and some require **crystal**; heavy walls, floors and containers take **stone**; benches, robots and the ship's machinery take **made parts** (machine parts, circuits, seals: see [Materials](materials.md)). Check the build menu tooltip to see the cost before placing. An order short of metal with none in store says why when you hover over it.

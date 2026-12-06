@@ -49,8 +49,11 @@ import (
 // older save is refused. Version 18 is materials stage 3 (metal and the
 // smelter: costs ask for metal, holds and kits carry it, the autonz' and
 // the greys' stockpiles and costs are kept in metal); an older save is
-// refused.
-const CampaignVersion = 18
+// refused. Version 19 is materials stage 4 (made parts: machine parts,
+// circuits and seals; salvaged machine parts are the made item, holds carry
+// parts, benches, robots and the ship's machinery cost them); an older save
+// is refused.
+const CampaignVersion = 19
 
 type Campaign struct {
 	// Version is the save-schema version (see CampaignVersion).

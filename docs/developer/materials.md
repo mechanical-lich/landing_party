@@ -305,31 +305,109 @@ beside it holds a craft task there with progress, else 0. No power role
 (option B, auxiliary power aboard, is for the ship's power work, on the
 same building); not a powered station; no director rung.
 
-**Not built.** The reactor's power role; made parts (stage 4); the greys'
-chains (stage 5).
+**Not built.** The reactor's power role; made parts (stage 4, below); the
+greys' chains (stage 5).
+
+## Stage 4: made parts
+
+**Items** (`resources.json`, tags `part` and `made_material`, stack 500):
+`machine_parts` (moved from `relics.json`: the salvaged relic is the made
+item, the owner's choice; sprite (48,64), name "Machine Parts", also tag
+`trade_good`), `circuits` (stand-in: `tech_fragment`'s sprite (144,64)
+tinted green) and `seals` (stand-in: leather's sprite (48,112) tinted grey).
+Loot tables, station lockers and `holds_or("machine_parts")` are unchanged,
+so salvage is a shortcut past the Crafter, as ferrite is past the smelter.
+
+**Recipes** (`crafting_recipes.json`, station `basic_workbench`, so the
+Crafter's; in the colony's recipes): `make_machine_parts` 2 metal, 1
+crystal: 2 (30 work); `etch_circuits` 2 crystal, 1 metal: 2 (30);
+`cut_seals` 1 leather: 2 (20); `mould_seals` 1 plastic: 2 (20). A part is
+about one unit of its main material and half of the other, so re-pricing
+swapped materials for parts at about that rate (cost-neutral, the owner's
+choice).
+
+**The rule** (`TestStage4PartsRule`): a cost asks for parts only behind a
+research tech (a build's `required_tech`, a recipe's `requires_tech`, or a
+robot at the robot workbench), or as a basic bench (`gun_bench`,
+`basic_armor_bench`) or the ship's and stations' machinery (`ftl_drive`,
+`station_generator`, `stasis_pod`, `transit_shield`, `repair_shield`). No
+research asks for parts; nothing of the hive's, the autonz' or the greys'
+does; the first builds, the lab, the Refiner's machines and the tutorial's
+builds before its drive step stay in plain materials. Re-priced (`build.json`):
+`gun_bench` 3 metal, 1 crystal, 2 machine parts; `basic_armor_bench` 3
+metal, 2 machine parts; `advanced_armor_bench` 3 metal, 1 crystal, 2
+machine parts, 2 circuits; `robot_workbench` 3 metal, 4 machine parts, 2
+circuits; `reactor` 3 metal, 6 stone, 2 machine parts, 1 circuit, 1 seal;
+`stasis_pod` 6 metal, 2 crystal, 2 machine parts, 2 circuits, 2 seals;
+`transit_shield` 12 metal, 4 crystal, 4 machine parts, 4 circuits, 2 seals;
+`ftl_drive` 1 drive part, 2 machine parts. (`crafting_recipes.json`):
+`hauler_robot` 6 metal, 2 machine parts, 2 circuits, 2 seals;
+`excavator_robot`, `construction_robot` 6 metal, 1 crystal, 4 machine
+parts, 2 circuits, 2 seals; `security_robot` 6 metal, 4 machine parts, 4
+circuits, 2 seals; `super_heavy_head` and `_legs` 5 metal, 2 machine parts,
+1 seal, `_torso` 8 metal, 3, 1, `_feet` 4 metal, 2, 1; `repair_shield` 2
+metal, 2 machine parts, 1 circuit. `station_generator` keeps 4 machine
+parts, 5 fuel.
+
+**Holds and kits.** Each vessel's hold (`expeditions.json`) carries
+machine parts, circuits and seals: colony 12, 6, 6; science, military and
+exploration 8, 4, 4; transport 16, 8, 8 (`TestStage4HoldsCarryParts`: the
+drive and shield repairs and the two basic benches). `startingResources`
+adds the three at `startingResourceQtyOf` (8, 4, 4), so the default and
+tutorial holds carry them (the tutorial's drive repair takes 2). The rival
+and observer kits carry none: the director makes its own.
+
+**The settlement director.** Before `defences`: `{ "id": "parts",
+"craft": "make_machine_parts", "min": 2, "until": "gun_bench" }`. `until`
+(a new rung field, `DirectorPriority.Until`) ends a rung once a structure
+of that blueprint stands or is ordered, so the colony makes the gun bench's
+2 parts and then no more (without it the rung would keep 2 in stock for
+good). The director orders a build only when it can afford it, so the gun
+bench waits for the parts. Rival colonies and observer runs alike.
+
+**Waiting.** An order short of a part with none in store says why on
+hover (`partWaiting`, `internal/game/parts.go`, after `metalWaiting`): "no
+machine parts in store: a Crafter makes them of metal and crystal at a
+workbench", and the like for circuits and seals.
+
+**The other factions** have no intermediate materials and no cost asks for
+parts. The autonz' and the greys' `converts` add `machine_parts: metal`, so
+salvaged parts they pick up are metal in their lockers and bags. The hive
+converts none. Circuits and seals come only from people and convert for
+nobody.
+
+**The HUD.** The colony's bar adds `machine_parts` (made) after metal;
+circuits and seals are made materials in `DefaultResourceGroup` and listed
+by the storage inspector, not on the bar.
+
+**The tutorial.** No new step: the `repair_drive` text says the Labourer
+fetches two machine parts with the part; the hold carries 8.
 
 ## Saves
 
 Campaign version 15 (stage 2: a saved plant or animal carries its old
 drops). Campaign version 18 (stage 3: holds, kits and the autonz' and the
-greys' stockpiles in metal). Older saves are refused.
+greys' stockpiles in metal). Campaign version 19 (stage 4: made parts, holds
+carry them, salvaged machine parts are the made item). Older saves are
+refused.
 
 ## vmtest
 
-Script `materials`. State `materials`: `ship` and `site` each with, for
+Scripts `materials` and `parts` (stage 4). State `materials`: `ship` and `site` each with, for
 each of wood, fruit, biomass, fibre, resin, hide, cloth, plastic,
-leather, sleeping_bag, medkit, metal, metal_ore, stone, ferrite, fuel and
-radioactive_material, `<id>` (stores) and `<id>_held` (stores
+leather, sleeping_bag, medkit, metal, metal_ore, stone, ferrite, fuel,
+radioactive_material, crystal, machine_parts, circuits and seals, `<id>` (stores) and `<id>_held` (stores
 and workers' bags); `forage_tasks`, `plants` (forageable, alive),
 `gathered` (stumps and picked trees standing), `beds`, `tables`,
 `machines` (digester, loom, resin_press, tannery, smelter standing),
 `lockers` (storage lockers standing), `reactors_running` (reactors
-showing their running look), `jobs` (people
+showing their running look), `benches` (each of the workbench, gun bench,
+armour benches and robot workbench, standing; listed at 0), `jobs` (people
 per job), `raw_algae` (people with that mood). Debug `hungry` (every food
 item on the level gone and every person nearly starving), `strip
 <blueprint>` (that item gone from the level's stores), `stock <blueprint>
 <n>` (n of it into the settlement's stores; stage 3's script stocks metal
-ore for the smelter).
+ore for the smelter, stage 4's leather for the seals).
 
 ## Tests
 
@@ -345,6 +423,12 @@ hide), `internal/game/materials3_test.go` (stage 3: no ore in any cost, the
 smelter's cost and recipe and the Refiner's alone, a smelter opens the job,
 a Refiner smelts, the autonz' and greys' ore and the colony's ferrite taken
 in as metal, the holds and kits carry metal, the hover warning, the
-reactor's recipe and its running look), and
-`internal/director/smelt_test.go` (the smelter after the lab, smelting to
-the want, the autonz mine ore for their metal).
+reactor's recipe and its running look), `internal/game/materials4_test.go`
+(stage 4: the re-pricing rule, the part recipes the Crafter's at the
+workbench, salvaged parts the made item, the holds carry parts, the
+autonz' and greys' parts taken in as metal, the director makes the parts
+its builds cost, a Crafter makes parts and a gun bench is built of them,
+the hover), `internal/director/smelt_test.go` (the smelter after the lab,
+smelting to the want, the autonz mine ore for their metal) and
+`internal/director/parts_test.go` (parts made for the gun bench, the bench
+ordered of them, none made once it stands or is ordered).

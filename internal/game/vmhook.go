@@ -2955,14 +2955,22 @@ func vmVaultGuards(s *MainState) (int, bool) {
 // and in the stores and workers' bags (<id>_held).
 var vmMaterialHeld = map[string]bool{"wood": true, "fruit": true, "biomass": true, "fibre": true, "resin": true,
 	"hide": true, "cloth": true, "plastic": true, "leather": true, "sleeping_bag": true, "medkit": true,
-	"metal": true, "metal_ore": true, "stone": true, "ferrite": true, "fuel": true, "radioactive_material": true}
+	"metal": true, "metal_ore": true, "stone": true, "ferrite": true, "fuel": true, "radioactive_material": true,
+	"machine_parts": true, "circuits": true, "seals": true, "crystal": true}
+
+// vmBenches are the benches the materials state counts (stage 4: those
+// that cost machine parts, and the workbench that makes them).
+var vmBenches = map[string]bool{"basic_workbench": true, "gun_bench": true, "basic_armor_bench": true,
+	"advanced_armor_bench": true, "robot_workbench": true}
 
 // vmMaterialsState is materials stages 1 to 3 on the ship and the site on
 // screen: each of vmMaterialHeld in the stores and held (stores and bags),
 // open forage orders, the plants still standing to forage, the beds and
 // tables built, the Refiner's machines standing (digester, loom, press,
 // tannery, smelter, reactor), reactors showing their running look,
-// storage lockers standing, the people holding each job, the people with the raw algae mood, and the gathered plants
+// storage lockers standing, the benches standing (materials stage 4: the
+// workbench, gun bench, armour benches and robot workbench), the people
+// holding each job, the people with the raw algae mood, and the gathered plants
 // standing (stumps, picked fruit trees).
 func vmMaterialsState(wm *WorldManager) map[string]any {
 	out := map[string]any{}
@@ -2981,7 +2989,10 @@ func vmMaterialsState(wm *WorldManager) map[string]any {
 			}
 		}
 		plants, beds, tables, rawAlgae, gathered, lockers, running := 0, 0, 0, 0, 0, 0, 0
-		machines, jobs := map[string]int{}, map[string]int{}
+		machines, jobs, benches := map[string]int{}, map[string]int{}, map[string]int{}
+		for bp := range vmBenches {
+			benches[bp] = 0 // every bench listed, standing or not
+		}
 		carried := map[string]int{}
 		for _, list := range [][]*ecs.Entity{ms.level.StaticEntities, ms.level.Entities} {
 			for _, e := range list {
@@ -3021,11 +3032,13 @@ func vmMaterialsState(wm *WorldManager) map[string]any {
 					}
 				case e.Blueprint == "storage_locker":
 					lockers++
+				case vmBenches[e.Blueprint]:
+					benches[e.Blueprint]++
 				}
 			}
 		}
 		m := map[string]any{"forage_tasks": forage, "plants": plants, "beds": beds, "tables": tables, "raw_algae": rawAlgae,
-			"gathered": gathered, "machines": machines, "jobs": jobs, "lockers": lockers, "reactors_running": running}
+			"gathered": gathered, "machines": machines, "jobs": jobs, "lockers": lockers, "reactors_running": running, "benches": benches}
 		for bp := range vmMaterialHeld {
 			m[bp] = stock[bp]
 			m[bp+"_held"] = stock[bp] + carried[bp]

@@ -309,13 +309,14 @@ func TestE2E_TwoChestTwoTripCraft(t *testing.T) {
 	}
 }
 
-// startPartialBuild runs a robot_workbench build (8 ore + 4 crystal) with a bag
+// startPartialBuild runs a fuel_refiner build (5 metal + 4 crystal; the robot
+// workbench it used costs machine parts since materials stage 4) with a bag
 // nearly full of gear, so loads are small, until part is delivered and the colonist
 // is carrying another load.
 func startPartialBuild(t *testing.T, builds map[string]construction.Buildable) (*e2eColony, *task.Task, map[string]int) {
 	t.Helper()
 	c := newE2EColony(t)
-	const kind = "robot_workbench"
+	const kind = "fuel_refiner"
 	inv := c.colonist.GetComponent(rlcomponents.Inventory).(*rlcomponents.InventoryComponent)
 	for i := 0; i < 15; i++ {
 		knife, err := factory.Create("knife", 0, 0, 0)

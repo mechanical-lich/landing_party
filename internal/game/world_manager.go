@@ -581,9 +581,19 @@ var startingResources = []string{
 	"wood",  // materials stage 1: the first beds and tables
 	"fruit", // materials stage 1: food the cook makes meals of
 	"cloth", // materials stage 2: sleeping bags and medkits
+	// Materials stage 4: made parts, for the drive and shield repairs and
+	// the first benches and pods (decision 5).
+	"machine_parts",
+	"circuits",
+	"seals",
 }
 
 const startingResourceQty = 100
+
+// startingResourceQtyOf is a starting resource's quantity in the default
+// hold where it is not startingResourceQty: the made parts (materials
+// stage 4), DRAFT.
+var startingResourceQtyOf = map[string]int{"machine_parts": 8, "circuits": 4, "seals": 4}
 
 // defaultHoldStock is the normal starting hold: startingResourceQty of each
 // starting resource.
@@ -591,6 +601,9 @@ func defaultHoldStock() map[string]int {
 	stock := make(map[string]int, len(startingResources))
 	for _, bp := range startingResources {
 		stock[bp] = startingResourceQty
+		if n, ok := startingResourceQtyOf[bp]; ok {
+			stock[bp] = n
+		}
 	}
 	return stock
 }

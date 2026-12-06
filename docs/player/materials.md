@@ -34,8 +34,8 @@ Hovering over a plant says who gathers it and what it gives.
 
 The bar at the bottom of the screen groups what you hold under three
 icons: raw materials (metal ore, crystal, wood, fibre, biomass), made
-materials (metal, cloth), then food (fruit, and the food items: meals, rations).
-Resin, hide, plastic and leather are not on the bar; storage lists them. Each count has its item's picture
+materials (metal, machine parts, cloth), then food (fruit, and the food items: meals, rations).
+Resin, hide, plastic, leather, circuits and seals are not on the bar; storage lists them. Each count has its item's picture
 beside it.
 
 ## Wood
@@ -86,7 +86,7 @@ Cloth is what sleeping bags and medkits are made of:
 | Sleeping Bag | 2 cloth |
 | Medkit | 1 cloth, 1 biomass |
 
-Nothing the colony makes uses plastic or leather yet.
+Leather and plastic are made into seals (see Made parts below).
 
 Every vessel's hold carries cloth, so the first sleeping bags and medkits
 need no loom (colony ship 10, science vessel 6, military ship 6,
@@ -112,10 +112,51 @@ If the metal runs out before a smelter stands, anything that costs metal
 waits. Hovering over such an order says so ("no metal in store, and no
 smelter to make it from ore").
 
+## Made parts
+
+A second layer of made things: **parts**, made by a **Crafter** at the
+**workbench** and built into other things. Each batch makes two:
+
+| Part | Recipe (workbench) |
+|---|---|
+| **Machine Parts** | 2 metal, 1 crystal: 2 machine parts |
+| **Circuits** | 2 crystal, 1 metal: 2 circuits |
+| **Seals** | 1 leather: 2 seals, or 1 plastic: 2 seals |
+
+So a made thing passes through hands: a Miner digs ore, a Refiner smelts
+it, a Crafter makes the part, and the part goes into a machine. Machine
+parts salvaged from old ruins and stations are the same item, ready to use.
+
+What costs parts:
+
+| Structure or item | Cost |
+|---|---|
+| Gun Bench | 3 metal, 1 crystal, 2 machine parts |
+| Armor Bench | 3 metal, 2 machine parts |
+| Advanced Armor Bench | 3 metal, 1 crystal, 2 machine parts, 2 circuits |
+| Robot Workbench | 3 metal, 4 machine parts, 2 circuits |
+| Reactor | 3 metal, 6 stone, 2 machine parts, 1 circuit, 1 seal |
+| Stasis Pod | 6 metal, 2 crystal, 2 machine parts, 2 circuits, 2 seals |
+| Transit Shield | 12 metal, 4 crystal, 4 machine parts, 4 circuits, 2 seals |
+| FTL drive repair | the drive part, 2 machine parts |
+| Repair Shield | 2 metal, 2 machine parts, 1 circuit |
+| Hauler Robot | 6 metal, 2 machine parts, 2 circuits, 2 seals |
+| Excavator, Construction Robot | 6 metal, 1 crystal, 4 machine parts, 2 circuits, 2 seals |
+| Security Robot | 6 metal, 4 machine parts, 4 circuits, 2 seals |
+| Powered exoskeleton armour | 4 to 8 metal, 2 or 3 machine parts, 1 seal |
+| Main Generator repair (stations) | 4 machine parts, 5 fuel |
+
+Everything else, including the first beds, lockers, the workbench, the
+lab, every Refiner's machine and all research, costs plain materials.
+Every vessel's hold carries parts for the drive and shield repairs and the
+first benches (colony ship 12 machine parts, 6 circuits, 6 seals; science,
+military and exploration ships 8, 4, 4; transport 16, 8, 8). An order
+waiting on a part with none in store says so on hover.
+
 ## Fuel: the reactor
 
-Once you know **Radiation Shielding**, a **reactor** (6 metal, 2 crystal, 6
-stone) lets a Refiner enrich radioactive material into fuel cells: 2
+Once you know **Radiation Shielding**, a **reactor** (3 metal, 6 stone, 2
+machine parts, 1 circuit, 1 seal) lets a Refiner enrich radioactive material into fuel cells: 2
 radioactive material and 1 metal make 3 fuel, where the fuel refiner makes
 1 from 2 biomass and 1 metal. It glows while someone works it.
 
@@ -145,10 +186,13 @@ wood, fruit, fibre, resin and hide in as biomass at once, unit for unit,
 with nobody to work a machine; the autonz' stores take metal ore in as
 metal the same way, so they need no smelter. **Rival human expeditions**
 forage wood for their beds and eat fruit, land with some cloth, metal and
-stone, and build a smelter after their lab to smelt the ore they mine.
+stone, build a smelter after their lab to smelt the ore they mine, and
+have machine parts made for their gun bench.
 The **greys** forage alien flora and lichen blooms: for now their stores
 take the fibre and resin in as biomass, which they press into plastic, and
-metal ore in as metal, until they get machines of their own.
+metal ore in as metal, until they get machines of their own. The hive, the
+autonz and the greys make no parts and nothing of theirs costs any; the
+autonz and the greys take machine parts they pick up in as metal.
 
 See also [Crafting](crafting.md), [Farming](farming.md) and
 [Storage](storage.md).

@@ -1,0 +1,55 @@
+{"name":"parts","seed":778,"config":{"rivalsByCount":true}}
+# Materials stage 4 (docs/developer/materials.md, "Stage 4"): made parts.
+# The colony ship's hold carries 12 machine parts, 6 circuits and 6 seals.
+# The hold's machine parts are stripped, a gun bench (3 metal, 1 crystal,
+# 2 machine parts) is ordered and waits; a Crafter makes 2 machine parts of
+# metal and crystal at a workbench, and the bench is built of them. A
+# Crafter also cuts seals from leather. The resource bar shows machine
+# parts among the made materials.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"VM Parts"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"778"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"wait","ticks":20}
+{"op":"assert","path":"materials.ship.machine_parts","eq":12}
+{"op":"assert","path":"materials.ship.circuits","eq":6}
+{"op":"assert","path":"materials.ship.seals","eq":6}
+{"op":"debug","cmd":"wake 6"}
+{"op":"debug","cmd":"hour 9"}
+{"op":"screenshot","name":"hold_parts"}
+# No machine parts in store: the gun bench waits for them.
+{"op":"debug","cmd":"strip machine_parts"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"materials.ship.machine_parts_held","eq":0}
+{"op":"click","target":"hud:cat_structures"}
+{"op":"click","target":"hud:build_gun_bench"}
+{"op":"click","target":"settle:5,0"}
+{"op":"click","target":"hud:sub_back"}
+{"op":"wait","ticks":300}
+{"op":"assert","path":"materials.ship.benches.gun_bench","eq":0}
+{"op":"screenshot","name":"gun_bench_waits"}
+# A workbench and a Crafter: Make Machine Parts, then Cut Seals of a
+# leather stocked for it.
+{"op":"debug","cmd":"place basic_workbench 6 -2"}
+{"op":"debug","cmd":"stock leather 1"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"materials.ship.benches.basic_workbench","eq":1}
+{"op":"debug","cmd":"setjob Cress crafter"}
+{"op":"debug","cmd":"hour 9"}
+{"op":"click","target":"entity:basic_workbench"}
+{"op":"assert","path":"modal","contains":"craftingModal"}
+{"op":"click","target":"modal:craftingModal:item:craftRecipeList:make machine parts"}
+{"op":"click","target":"modal:craftingModal:item:craftRecipeList:cut seals"}
+{"op":"screenshot","name":"workbench_modal"}
+{"op":"click","target":"modal:craftingModal:close"}
+{"op":"wait_until","path":"materials.ship.seals_held","gte":8,"max_ticks":4000}
+{"op":"assert","path":"materials.ship.leather_held","eq":0}
+# The gun bench is built of the made parts: none are left.
+{"op":"wait_until","path":"materials.ship.benches.gun_bench","eq":1,"max_ticks":6000}
+{"op":"assert","path":"materials.ship.machine_parts_held","eq":0}
+{"op":"screenshot","name":"gun_bench_built"}

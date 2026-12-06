@@ -54,7 +54,8 @@ some are rubble.
 - **Relics.** Every people leaves something of its age: carved idols and old
   blades from early peoples, machine parts and fission cores from industrial
   and atomic ones, tech fragments and alien alloy from those that crossed the
-  stars.
+  stars. Salvaged machine parts are the same parts a Crafter makes, ready to
+  build with (see [Materials](materials.md)).
 
 ## What factions leave behind
 

@@ -50,31 +50,6 @@
             "MaxStack": 20
         }
     },
-    "machine_parts": {
-        "Appearance": {
-            "R": 255,
-            "G": 255,
-            "B": 255,
-            "Resource": "items",
-            "SpriteX": 48,
-            "SpriteY": 64,
-            "SpriteSize": 16
-        },
-        "Description": {
-            "Name": "Old Machine Parts",
-            "Faction": ""
-        },
-        "Item": {
-            "Description": "DRAFT. Gears and housings from an industrial age, salvageable for metal."
-        },
-        "Material": {
-            "Tags": [
-                "relic",
-                "trade_good"
-            ],
-            "MaxStack": 20
-        }
-    },
     "fission_core": {
         "Appearance": {
             "R": 255,

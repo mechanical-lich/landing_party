@@ -10,7 +10,7 @@ Each workbench is specialized. You will need to build the right one for what you
 
 | Bench | Makes |
 |-------|-------|
-| **Workbench** | General-purpose items: medkits (1 cloth, 1 biomass), sleeping bags (2 cloth), protein bars |
+| **Workbench** | General-purpose items: medkits (1 cloth, 1 biomass), sleeping bags (2 cloth), protein bars; and the made parts: machine parts (2 metal, 1 crystal: 2), circuits (2 crystal, 1 metal: 2), seals (1 leather or 1 plastic: 2) |
 | **Gun Bench** | Ranged weapons — pistols, rifles, shotguns, plasma cutters |
 | **Armor Bench** | Light armor — enviro suits |
 | **Advanced Armor Bench** | Heavy armor (requires Advanced Metallurgy research) |
@@ -50,6 +50,8 @@ Recipes consume resources gathered or salvaged from the world:
 - **Fibre** — foraged from alien flora; woven into cloth at a loom
 - **Resin** — foraged from lichen blooms; pressed into plastic
 - **Hide** — from hunted critters; tanned into leather
+- **Leather, plastic** — cut or moulded into seals at the workbench
+- **Machine parts, circuits, seals** — made parts: benches, robots, powered armour and the ship's machinery take them; machine parts are also salvaged from old ruins
 - **Cloth** — woven from fibre; sleeping bags and medkits are made of it, and every hold carries some
 - **Wood** — foraged from trees; furniture is built of it
 - **Fruit** — foraged from fruit trees; eaten, or cooked into meals
@@ -63,6 +65,6 @@ Some recipes are currently free (testing phase). Others, like medkits, require c
 
 ## Tips
 
-- Build a Gun Bench early. Even one rifle dramatically improves a colonist's ability to fend off aliens that breach the perimeter.
+- Build a Gun Bench early (it costs 2 machine parts: the hold carries some, or a Crafter makes them at the workbench). Even one rifle dramatically improves a colonist's ability to fend off aliens that breach the perimeter.
 - Medkits are cheap and save lives — keep a few in storage at all times.
 - The Advanced Armor Bench is gated behind Advanced Metallurgy research. Plan your tech path if you want heavy armor before nighttime hostiles ramp up.

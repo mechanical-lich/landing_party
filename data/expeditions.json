@@ -59,6 +59,9 @@
           "wood": 80,
           "fruit": 30,
           "cloth": 10,
+          "machine_parts": 12,
+          "circuits": 6,
+          "seals": 6,
           "grain_seed": 8
         }
       },
@@ -99,7 +102,10 @@
           "radioactive_material": 30,
           "wood": 30,
           "fruit": 16,
-          "cloth": 6
+          "cloth": 6,
+          "machine_parts": 8,
+          "circuits": 4,
+          "seals": 4
         }
       },
       "knowledge": [
@@ -147,7 +153,10 @@
           "radioactive_material": 20,
           "wood": 24,
           "fruit": 16,
-          "cloth": 6
+          "cloth": 6,
+          "machine_parts": 8,
+          "circuits": 4,
+          "seals": 4
         }
       },
       "knowledge": [
@@ -201,7 +210,10 @@
           "radioactive_material": 40,
           "wood": 30,
           "fruit": 20,
-          "cloth": 6
+          "cloth": 6,
+          "machine_parts": 8,
+          "circuits": 4,
+          "seals": 4
         }
       },
       "knowledge": [
@@ -251,7 +263,10 @@
           "radioactive_material": 100,
           "wood": 100,
           "fruit": 40,
-          "cloth": 16
+          "cloth": 16,
+          "machine_parts": 16,
+          "circuits": 8,
+          "seals": 8
         }
       },
       "knowledge": [
