@@ -5,6 +5,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/lives"
 	"github.com/mechanical-lich/landing_party/internal/paperdoll"
 	"github.com/mechanical-lich/landing_party/internal/ship"
+	"github.com/mechanical-lich/landing_party/internal/wounds"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -40,7 +41,7 @@ func TestMain(m *testing.M) {
 		&campaign.LocationTemplatePath, &campaign.QuestTemplatePath,
 		&generation.LoreBudgetPath, &LootPath, &lives.Path, &lore.NamesPath,
 		&paperdoll.ManifestPath, &tutorial.DefinitionPath, &expedition.Path,
-		&ship.HullsPath,
+		&ship.HullsPath, &wounds.Path,
 	} {
 		abs, err := filepath.Abs(*p)
 		if err != nil {

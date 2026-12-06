@@ -4,6 +4,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/components"
 	"github.com/mechanical-lich/landing_party/internal/lives"
 	"github.com/mechanical-lich/landing_party/internal/world"
+	"github.com/mechanical-lich/landing_party/internal/wounds"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
 	"github.com/mechanical-lich/mlge/ecs"
 )
@@ -43,6 +44,9 @@ func CarryCapacity(entity *ecs.Entity) int {
 	}
 	if ws := components.WornSuit(entity); ws != nil && ws.CarryMult > 0 {
 		capacity = max(1, int(float64(capacity)*ws.CarryMult))
+	}
+	if m := wounds.CarryMult(components.WoundsOf(entity)); m < 1 {
+		capacity = max(1, int(float64(capacity)*m)) // a break (wounds stage 1)
 	}
 	return capacity
 }
@@ -178,10 +182,11 @@ func boreOn(level *world.Level, wc *components.WorkerComponent, wx, wy, tx, ty, 
 }
 
 // moodMult is a person's mood's work speed (colonist lives, stage 1), times
-// a worn space suit's (hull_breach_plan.md: slower in a suit); 1 for anyone
-// without a day or a suit.
+// a worn space suit's (hull_breach_plan.md: slower in a suit), times their
+// wounds' (wounds stage 1: cuts and burns); 1 for anyone without a day, a
+// suit or a wound.
 func moodMult(entity *ecs.Entity) float64 {
-	return lifeMult(entity) * suitWorkMult(entity)
+	return lifeMult(entity) * suitWorkMult(entity) * woundWorkMult(entity)
 }
 
 // suitWorkMult is a worn suit's work speed, 1 without one.

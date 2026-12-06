@@ -194,6 +194,21 @@ func TestFarmTrayAboard(t *testing.T) {
 	_, wm := livesExpedition(t, 5)
 	s := settlement.Settlements[wm.shipSettlementName()]
 	tray, v := addTray(t, wm, 2, -1)
+	// The Farmer is the person nearest the tray, set by the player. Left to
+	// choose, who farms follows the disliked-job hash, which moves whenever
+	// a job is added (wounds stage 1 added the Medic); a Farmer from the
+	// start room's bottom row then cannot path past the crowd to the tray
+	// (the known crowd limit of the pathfinder), which is not this test's
+	// subject.
+	tx, ty, _, _ := posOf(tray)
+	var farmer *ecs.Entity
+	for _, e := range wm.ShipColonists() {
+		x, y, _, _ := posOf(e)
+		if fx, fy, _, _ := posOf(farmer); farmer == nil || max(abs(x-tx), abs(y-ty)) < max(abs(fx-tx), abs(fy-ty)) {
+			farmer = e
+		}
+	}
+	workerai.SetJob(farmer, "farmer")
 	seed0 := shipStock(wm, "grain_seed")
 	if seed0 == 0 {
 		t.Fatal("the colony ship's hold has no grain seed")
@@ -402,4 +417,16 @@ func TestFarmTraySurvivesSaveAndLoad(t *testing.T) {
 	if fr, ok := sow.Data.(task_requests.FarmRequest); !ok || fr.Cost["grain_seed"] != 1 || fr.Delivered["grain_seed"] != 1 {
 		t.Errorf("sowing after load %+v", sow.Data)
 	}
+}
+
+// posOf is e's tile (zeros and false for nil or no position).
+func posOf(e *ecs.Entity) (int, int, int, bool) {
+	if e == nil {
+		return 0, 0, 0, false
+	}
+	pc, ok := entityPos(e)
+	if !ok {
+		return 0, 0, 0, false
+	}
+	return pc.GetX(), pc.GetY(), pc.GetZ(), true
 }

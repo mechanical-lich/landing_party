@@ -39,7 +39,11 @@
 {"op":"debug","cmd":"stock leather 1"}
 {"op":"wait","ticks":3}
 {"op":"assert","path":"materials.ship.benches.basic_workbench","eq":1}
-{"op":"debug","cmd":"setjob Cress crafter"}
+# Corda is the Crafter. (It was Cress: since wounds stage 1 the Medic moved
+# who holds which job and where people stand, and Cress, holding the made
+# parts, then walks back and forth in the crowded start room toward the
+# teleporter pad's store for longer than this script waits.)
+{"op":"debug","cmd":"setjob Corda crafter"}
 {"op":"debug","cmd":"hour 9"}
 {"op":"click","target":"entity:basic_workbench"}
 {"op":"assert","path":"modal","contains":"craftingModal"}

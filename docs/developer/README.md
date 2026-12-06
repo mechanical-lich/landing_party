@@ -7,6 +7,7 @@ Architecture notes, system references, and guides for extending the game.
 - [Entities & Blueprints](entities.md) — adding and configuring entities via JSON
 - [Colonist Lives](lives.md) — the humans' age, origin, traits and past (`data/lives.json`), the sleepers' stasis pods, waking, grave markers
 - [The Expedition's Setup](expedition.md) — New Expedition's Vessel, Mission and Crew rows, `data/expeditions.json`, the crew's lean, the hold per vessel, a hull per vessel (`data/hulls.json`)
+- [Wounds and the Medic](wounds.md) — named wounds from hits (`data/wounds.json`), their slowing, healing and worsening, being down and carried, the Medic and the treatment bed, medkits, the pod's pause (wounds plan, stage 1)
 - [Farming](farming.md) — the algae vat, the Farmer and the Refiner, algae as food, the digester, the food line (farming plan, stage 1)
 - [Materials](materials.md) — wood and fruit, the forage order, furniture of wood, the hive's and autonz' conversion (materials plan, stage 1); fibre, resin and hide, the loom, press and tannery, cloth for sleeping bags and medkits (stage 2)
 - [Colonist Layers](colonist_layers.md) — the 32x48 layered colonist sheets, the manifest, drawing order and the doll viewer

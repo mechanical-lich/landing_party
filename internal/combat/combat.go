@@ -7,6 +7,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/eventsystem"
 	"github.com/mechanical-lich/landing_party/internal/lives"
 	"github.com/mechanical-lich/landing_party/internal/world"
+	"github.com/mechanical-lich/landing_party/internal/wounds"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcombat"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
 	"github.com/mechanical-lich/mlge/ecs"
@@ -27,6 +28,12 @@ func Hit(level *world.Level, attacker, target *ecs.Entity, swap bool) bool {
 		level.QueueEvent(eventsystem.EntityDamagedEvent{
 			Victim: target, Attacker: attacker, Amount: before - hc.Health, Level: level,
 		})
+		// A hard enough hit leaves a named wound (wounds stage 1).
+		day := 0
+		if lives.Now != nil {
+			day = lives.Now() / lives.TicksPerDay
+		}
+		wounds.FromHit(attacker, target, before-hc.Health, day)
 	}
 	if !level.Background && (attacker.HasComponent(components.Worker) || target.HasComponent(components.Worker)) {
 		audio.NotifyCombat()

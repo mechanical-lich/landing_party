@@ -532,6 +532,17 @@ everyone. The cook's stock is `day.meal_recipes` and `day.meal_items`
 (algae mash first, then meals). Raw algae and algae mash carry moods
 (`ate_raw_algae`, `ate_algae_mash`).
 
+## Wounds (wounds plan, stage 1)
+
+One more job, **Medic** (open while a `treatment_bed` stands, no queued
+work: carries the downed and treats wounds on shift), and two mood reasons,
+`hurt` (held while wounded, at the wounds' value) and `treated`. Adding the
+job moved the disliked-job hash for everyone, as the Farmer and Refiner did.
+A downed person runs no day: `TickWounds` spends their turn before
+`TickLife`. A wound rides in a pod's `Body` with the rest of the person and
+its clocks are the person's turns, so asleep it is paused. See
+[wounds.md](wounds.md).
+
 ## The unit modal's tabs
 
 The unit modal's left column is the unit's name (fixed, full width) above a

@@ -32,6 +32,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/view"
 	"github.com/mechanical-lich/landing_party/internal/workerai"
 	"github.com/mechanical-lich/landing_party/internal/world"
+	"github.com/mechanical-lich/landing_party/internal/wounds"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
 	"github.com/mechanical-lich/mlge/ecs"
 	"github.com/mechanical-lich/mlge/message"
@@ -429,6 +430,7 @@ func vmWorldState(out map[string]any, wm *WorldManager) {
 	}
 
 	var crew []any
+	hurt := map[string]any{} // wounds stage 1: name -> wounds, down, carried, in_bed
 	addCrew := func(ms *MainState, where string) {
 		if ms == nil || ms.level == nil {
 			return
@@ -460,6 +462,20 @@ func vmWorldState(out map[string]any, wm *WorldManager) {
 				}
 				row["ties"] = ties
 			}
+			// Wounds stage 1: "cut serious untreated" each, down and carried.
+			if wc := components.WoundsOf(e); wc != nil && len(wc.List) > 0 {
+				var ws []any
+				for _, w := range wc.List {
+					t := "untreated"
+					if w.Treated() {
+						t = w.Treatment
+					}
+					ws = append(ws, w.Kind+" "+w.Severity+" "+t)
+				}
+				row["wounds"], row["down"], row["carried"] = ws, wc.Down, workerai.Carried(ms.level, e)
+				hurt[colonistName(e)] = map[string]any{"wounds": ws, "down": wc.Down,
+					"carried": workerai.Carried(ms.level, e), "in_bed": workerai.InBed(e)}
+			}
 			rows = append(rows, row)
 		}
 		sort.Slice(rows, func(i, j int) bool { return rows[i]["name"].(string) < rows[j]["name"].(string) })
@@ -482,7 +498,18 @@ func vmWorldState(out map[string]any, wm *WorldManager) {
 		crew = []any{}
 	}
 	out["crew"] = crew
+	out["hurt"] = hurt
 	out["sleepers"] = wm.SleepersLeft()
+	// Wounds stage 1: medkits held aboard and on the site in view (stores and
+	// bags), as the crew list counts them.
+	kits := 0
+	if wm.shipLevel != nil {
+		kits += medkitsOn(wm.shipLevel.level)
+	}
+	if cur := wm.Current(); cur != nil && cur != wm.shipLevel {
+		kits += medkitsOn(cur.level)
+	}
+	out["medkits"] = kits
 	out["pods"] = len(wm.shipPods())
 	out["free_pods"] = wm.FreePods()
 	going := []any{}
@@ -908,6 +935,14 @@ func vmDashRow(d *DashboardState, rest string) (guest.Rect, bool) {
 			}
 		}
 		if nerr == nil && n >= 0 && n < len(cp.rows) {
+			return minuitarget.ListRow(cp.list, n)
+		}
+		return guest.Rect{}, false
+	}
+	if cp, ok := d.tabs[d.active].panel.(*crewPanel); ok && list == "crew" {
+		// row:crew:<n> is the Crew tab's nth row (wounds stage 1's script
+		// picks the downed).
+		if nerr == nil && n >= 0 && n < len(cp.crew) {
 			return minuitarget.ListRow(cp.list, n)
 		}
 		return guest.Rect{}, false
@@ -1657,6 +1692,30 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 		l := components.LifeOf(e)
 		lives.AddMoodLabelled(l, "debug", "A hard day", v, lives.TicksPerDay, lives.Now())
 		return fmt.Sprintf("%s mood %d", f[0], l.Mood), nil
+	case "wound":
+		// "wound <name> <kind> <severity>" gives a person on the level on
+		// screen a wound now, as a hit would (wounds stage 1).
+		s, ok := cur.(*MainState)
+		f := strings.Fields(rest)
+		if !ok || s.level == nil || len(f) != 3 {
+			return "", fmt.Errorf("usage: wound <name> <cut|break|burn> <minor|serious|grave>")
+		}
+		e := vmFind(s.level, "name:"+f[0])
+		if e == nil {
+			return "", fmt.Errorf("no such person %q", f[0])
+		}
+		d := wounds.Get()
+		if sv, _ := d.Severity(f[2]); d.Kind(f[1]) == nil || sv == nil {
+			return "", fmt.Errorf("unknown kind or severity")
+		}
+		day := 0
+		if lives.Now != nil {
+			day = lives.Now() / lives.TicksPerDay
+		}
+		if wounds.Inflict(e, f[1], f[2], "a debug blow", day) == nil {
+			return "", fmt.Errorf("%s takes no wounds", f[0])
+		}
+		return fmt.Sprintf("%s: %s", f[0], strings.Join(wounds.Lines(components.WoundsOf(e)), "; ")), nil
 	case "kill":
 		// "kill <spec>" kills the first living entity on the level on
 		// screen matching spec (as focus finds it: a blueprint, person,
@@ -1813,13 +1872,16 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 		}
 		return fmt.Sprintf("%d set to %s", n, f[1]), nil
 	case "strip":
-		// "strip <blueprint>": every unit of it gone from the stores on the
-		// level on screen (the farming script's cook, with no fruit aboard,
-		// stocks algae mash).
+		// "strip <blueprint> [bags]": every unit of it gone from the stores
+		// on the level on screen (the farming script's cook, with no fruit
+		// aboard, stocks algae mash); with bags, from everyone's bag too (the
+		// materials script: a harvester's algae, eaten before fruit).
 		s, ok := cur.(*MainState)
-		if !ok || s.level == nil || rest == "" {
-			return "", fmt.Errorf("usage: strip <blueprint> (needs a level on screen)")
+		f := strings.Fields(rest)
+		if !ok || s.level == nil || len(f) == 0 || len(f) > 2 || (len(f) == 2 && f[1] != "bags") {
+			return "", fmt.Errorf("usage: strip <blueprint> [bags] (needs a level on screen)")
 		}
+		rest = f[0]
 		n := 0
 		for _, e := range s.level.Entities {
 			if e.HasComponent(components.Storage) {
@@ -1827,6 +1889,10 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 				c := sc.OwnCount(rest)
 				sc.OwnDeduct(rest, c)
 				n += c
+			} else if inv, ok := e.GetComponent(rlcomponents.Inventory).(*rlcomponents.InventoryComponent); ok && len(f) == 2 {
+				for inv.RemoveItemByName(rest) {
+					n++
+				}
 			}
 		}
 		return fmt.Sprintf("%d %s gone", n, rest), nil

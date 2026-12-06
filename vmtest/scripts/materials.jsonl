@@ -135,7 +135,11 @@
 {"op":"wait_until","path":"materials.ship.medkit_held","gte":1,"max_ticks":4000}
 {"op":"assert","path":"materials.ship.cloth_held","lte":9}
 {"op":"screenshot","name":"bag_and_medkit"}
-# No food item anywhere: the hungry eat fruit.
+# No food item anywhere: the hungry eat fruit. The algae is stripped from the
+# stores and bags first: since wounds stage 1 added the Medic, who farms moved
+# (the disliked-job hash), and a harvester still carries the vat's algae in
+# their bag at this check, which a hungry person eats first, before fruit.
+{"op":"debug","cmd":"strip algae bags"}
 {"op":"debug","cmd":"hungry"}
 {"op":"wait_until","path":"materials.ship.fruit_held","lte":25,"max_ticks":600}
 {"op":"assert","path":"materials.ship.raw_algae","eq":0}
@@ -147,6 +151,10 @@
 # smelted metal. Aboard here, late in the run, the labourers' bags are too
 # full of algae and gear to fetch a build's materials.)
 {"op":"assert","path":"materials.ship.metal","eq":100}
+# Since wounds stage 1 (the Medic moved who holds which job) Cael stands idle
+# below the smelter's spot and takes its click: Cael goes back into stasis.
+{"op":"debug","cmd":"stasis now Cael"}
+{"op":"wait","ticks":3}
 {"op":"debug","cmd":"place smelter -3 0"}
 {"op":"debug","cmd":"stock metal_ore 4"}
 {"op":"wait","ticks":3}
@@ -169,6 +177,10 @@
 # material.
 # Food again after the hungry check above, so the Refiner works.
 {"op":"debug","cmd":"stock fruit 40"}
+# Since wounds stage 1 Corda sleeps on the bunk below the reactor's spot and
+# takes its click: Corda goes back into stasis.
+{"op":"debug","cmd":"stasis now Corda"}
+{"op":"wait","ticks":3}
 {"op":"debug","cmd":"place reactor 0 -1"}
 {"op":"wait","ticks":3}
 {"op":"assert","path":"materials.ship.machines.reactor","eq":1}

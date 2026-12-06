@@ -9,6 +9,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/settlement"
 	"github.com/mechanical-lich/landing_party/internal/task_requests"
 	"github.com/mechanical-lich/landing_party/internal/world"
+	"github.com/mechanical-lich/landing_party/internal/wounds"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlai"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
 	"github.com/mechanical-lich/mlge/ecs"
@@ -196,7 +197,21 @@ func lifeIdle(level *world.Level, entity *ecs.Entity, wc *components.WorkerCompo
 	if l.Withdrawn > now {
 		return true // keeping to themselves (stage 3): no work
 	}
-	switch lives.PhaseAt(personName(entity), l, lives.HourNow()) {
+	phase := lives.PhaseAt(personName(entity), l, lives.HourNow())
+	if phase != lives.PhaseSleep && !IsDown(entity) {
+		// Wounds stage 1: a Medic on shift does their rounds; with no Medic at
+		// work, anyone awake and free carries the downed to a bed.
+		if sc, ok := entity.GetComponent(components.Settlement).(*components.SettlementComponent); ok {
+			if phase == lives.PhaseWork && l.Job == MedicJob {
+				medicRounds(level, entity, sc.Name)
+				return true
+			}
+			if carryWithoutMedic(level, entity, sc.Name) {
+				return true
+			}
+		}
+	}
+	switch phase {
 	case lives.PhaseSleep:
 		if Rest != nil {
 			Rest(level, entity) // bedtime: to bed (or the floor) until the shift
@@ -342,7 +357,11 @@ func TickLife(level *world.Level, entity *ecs.Entity) {
 	busy := wc.CurrentTask != nil && !wc.CurrentTask.Completed // not mid-task: finish it in this job first
 	if l.Job == "" || d.Job(l.Job) == nil || !jobOpen(level, d.Job(l.Job)) ||
 		(!busy && l.JobSetBy == "" && hour >= d.Day.Dawn && l.JobDay < day) ||
-		(!busy && l.JobSetBy == "" && wc.IdleTicks >= lifeIdleReconsider) {
+		(!busy && l.JobSetBy == "" && wc.IdleTicks >= lifeIdleReconsider) ||
+		(!busy && l.JobSetBy == "" && chore && wc.MedicDay != day+1 && !IsDown(entity) && MedicWanted(level, sname)) {
+		if MedicWanted(level, sname) {
+			wc.MedicDay = day + 1 // the hurt want a Medic: rethink once today
+		}
 		ChooseJob(level, entity, l, sname, day)
 		wc.IdleTicks = 0
 	}
@@ -502,6 +521,14 @@ func ChooseJob(level *world.Level, entity *ecs.Entity, l *components.LifeCompone
 		score := aptitude(entity, j.Stat)
 		if j.ID == "minder" {
 			score += float64(min(youngOn(level), 6))
+		}
+		if j.ID == MedicJob { // wounds stage 1: the hurt are the Medic's work
+			if n := woundedOn(level, sname); n > 0 {
+				score += float64(min(2*n, 6))
+				if holders == 0 {
+					score += 5
+				}
+			}
 		}
 		for _, tid := range j.Traits {
 			for _, have := range l.Traits {
@@ -1017,6 +1044,11 @@ func Argue(level *world.Level, a *ecs.Entity, al *components.LifeComponent, b *e
 	for i := 0; i < f.BrawlBlows; i++ {
 		blow(b, f.BrawlDamage)
 		blow(a, f.BrawlDamage)
+	}
+	// A brawl leaves each a minor wound (wounds stage 1).
+	if d := wounds.Get(); len(d.Severities) == 3 {
+		wounds.Inflict(a, d.BrawlKind, wounds.Minor(), bn, now/lives.TicksPerDay)
+		wounds.Inflict(b, d.BrawlKind, wounds.Minor(), an, now/lives.TicksPerDay)
 	}
 	lives.Sour(al, bID, bn, f.BrawlOpinion)
 	lives.Sour(bl, aID, an, f.BrawlOpinion)

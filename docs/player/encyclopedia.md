@@ -10,7 +10,7 @@ The tab is always available. Every entity you hover (in default cursor mode) is 
 
 ## Field Manual
 
-The catalogue opens with the Field Manual: short articles on the Star Map, the camera, colonists, orders, building, hauling, storage, needs, crafting, research, beaming, sleepers, jobs, people and farming. They are the reference behind the [guided first landing](tutorial.md), and they stay here with the tutorial on, off, finished or skipped. The tutorial's **Manual** button opens the article for the current step.
+The catalogue opens with the Field Manual: short articles on the Star Map, the camera, colonists, orders, building, hauling, storage, needs, crafting, research, beaming, sleepers, jobs, people, farming, the drive, suits and wounds. They are the reference behind the [guided first landing](tutorial.md), and they stay here with the tutorial on, off, finished or skipped. The tutorial's **Manual** button opens the article for the current step.
 
 ---
 

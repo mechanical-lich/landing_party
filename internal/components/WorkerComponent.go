@@ -28,7 +28,10 @@ type WorkerComponent struct {
 	// TableTries counts a person's failed steps toward a dining table.
 	TableTries int `json:"-"`
 	// LifeTurns counts a person's turns (their every-third-turn chores).
-	LifeTurns      int `json:"-"`
+	LifeTurns int `json:"-"`
+	// MedicDay is the star date + 1 a person last rethought their job
+	// because the hurt had no Medic (wounds stage 1): once a day.
+	MedicDay       int `json:"-"`
 	LastTaskAction task.TaskAction
 	// AvailableTasks is the blueprint-level cap on what this worker is ever
 	// capable of doing — the universe of toggles shown in the colonist

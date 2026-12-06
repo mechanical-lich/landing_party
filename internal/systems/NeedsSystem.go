@@ -116,7 +116,7 @@ func (s *NeedsSystem) UpdateEntity(levelInterface interface{}, entity *ecs.Entit
 	// them, so without this a worker sleeps through to starvation. Only wake for
 	// food that exists: with none, rest is still the best thing they can do. Waking
 	// keeps their exhaustion, so the usual rest rules take over again once fed.
-	if nc.IsHungry() && isRestTask(wc.CurrentTask) && workerai.FoodAvailable(level, entity) {
+	if nc.IsHungry() && isRestTask(wc.CurrentTask) && !workerai.IsDown(entity) && workerai.FoodAvailable(level, entity) {
 		chatter.Post(name, "Woken by hunger, looking for food.")
 		workerai.WakeFromRest(level, entity, wc)
 		aiMemory.State = "idle"
@@ -298,7 +298,8 @@ func findBed(level *world.Level, self *ecs.Entity, pc *rlcomponents.PositionComp
 
 	// Try the bed the colonist has used before, unless someone else has it.
 	if nc.HasKnownBed {
-		if bedExistsAt(level, nc.LastBedX, nc.LastBedY, nc.LastBedZ) && !claimed[[3]int{nc.LastBedX, nc.LastBedY, nc.LastBedZ}] {
+		if bedExistsAt(level, nc.LastBedX, nc.LastBedY, nc.LastBedZ) && !claimed[[3]int{nc.LastBedX, nc.LastBedY, nc.LastBedZ}] &&
+			(workerai.Hurt(self) || !treatmentBedAt(level, nc.LastBedX, nc.LastBedY, nc.LastBedZ)) {
 			return nc.LastBedX, nc.LastBedY, nc.LastBedZ, true
 		}
 		if !bedExistsAt(level, nc.LastBedX, nc.LastBedY, nc.LastBedZ) {
@@ -313,6 +314,9 @@ func findBed(level *world.Level, self *ecs.Entity, pc *rlcomponents.PositionComp
 		for _, e := range ents {
 			if !e.HasComponent(components.Bed) || !e.HasComponent(rlcomponents.Position) {
 				continue
+			}
+			if components.IsTreatmentBed(e) && !workerai.Hurt(self) {
+				continue // a treatment bed is for the wounded (wounds stage 1)
 			}
 			epc := e.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent)
 			ex, ey, ez := epc.GetX(), epc.GetY(), epc.GetZ()
@@ -365,20 +369,24 @@ func entityDisplayName(entity *ecs.Entity) string {
 }
 
 // claimedBeds is the beds other workers on the level are sleeping in or on
-// their way to (a bed holds one), so a crowd does not all pick the nearest.
+// their way to, or that a downed person is being carried to (a bed holds
+// one), so a crowd does not all pick the nearest.
 func claimedBeds(level *world.Level, self *ecs.Entity) map[[3]int]bool {
-	out := map[[3]int]bool{}
-	for _, e := range level.Entities {
-		if e == self {
-			continue
-		}
-		wc, ok := e.GetComponent(components.Worker).(*components.WorkerComponent)
-		if !ok || wc.CurrentTask == nil || wc.CurrentTask.Completed {
-			continue
-		}
-		if sr, ok := wc.CurrentTask.Data.(*task_requests.SleepRequest); ok {
-			out[[3]int{sr.X, sr.Y, sr.Z}] = true
+	return workerai.BedClaims(level, self)
+}
+
+// treatmentBedAt reports a treatment bed at (x, y, z).
+func treatmentBedAt(level *world.Level, x, y, z int) bool {
+	for _, ents := range [][]*ecs.Entity{level.Entities, level.StaticEntities} {
+		for _, e := range ents {
+			if !components.IsTreatmentBed(e) || !e.HasComponent(rlcomponents.Position) {
+				continue
+			}
+			epc := e.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent)
+			if epc.GetX() == x && epc.GetY() == y && epc.GetZ() == z {
+				return true
+			}
 		}
 	}
-	return out
+	return false
 }

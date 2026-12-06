@@ -2,6 +2,8 @@ package game
 
 import (
 	"fmt"
+	"github.com/mechanical-lich/landing_party/internal/world"
+	"github.com/mechanical-lich/landing_party/internal/wounds"
 	"image/color"
 	"sort"
 
@@ -26,8 +28,9 @@ type crewPanel struct {
 	wm       *WorldManager
 	list     *minui.ListBox
 	crew     []crewMember
-	// summary is the colony at a glance (colonist lives, stage 4).
-	summary string
+	// summary is the colony at a glance (colonist lives, stage 4); wounds
+	// the crew's wounds and medkits (wounds stage 1).
+	summary, wounds string
 }
 
 type crewMember struct {
@@ -60,7 +63,7 @@ func (p *crewPanel) refresh() {
 	}
 	for _, e := range p.wm.ShipColonists() {
 		p.crew = append(p.crew, crewMember{ent: e, onShip: true})
-		labels = append(labels, entityDisplayName(e)+crewLifeTag(e)+"  · Ship")
+		labels = append(labels, entityDisplayName(e)+woundTag(e)+crewLifeTag(e)+"  · Ship")
 	}
 	siteName := "Planetside"
 	if loc := p.campaign.CurrentLocation(); loc != nil && p.wm.Current() != nil {
@@ -68,7 +71,7 @@ func (p *crewPanel) refresh() {
 	}
 	for _, e := range p.wm.PlanetColonists() {
 		p.crew = append(p.crew, crewMember{ent: e, onShip: false})
-		labels = append(labels, entityDisplayName(e)+crewLifeTag(e)+"  · "+siteName)
+		labels = append(labels, entityDisplayName(e)+woundTag(e)+crewLifeTag(e)+"  · "+siteName)
 	}
 	// The young (colonist lives, stage 4): not workers, still crew.
 	for i, ms := range []*MainState{p.wm.shipLevel, p.wm.Current()} {
@@ -88,6 +91,7 @@ func (p *crewPanel) refresh() {
 		}
 	}
 	p.summary = p.colonySummary()
+	p.wounds = p.woundSummary()
 	p.setRows(labels)
 }
 
@@ -120,6 +124,9 @@ func (p *crewPanel) Draw(screen *ebiten.Image) {
 	p.list.Draw(screen)
 	if p.summary != "" {
 		mlge_text.Draw(screen, p.summary, 12, 20, dashContentTop, color.RGBA{170, 200, 240, 255})
+	}
+	if p.wounds != "" {
+		mlge_text.Draw(screen, p.wounds, 12, 20, cfgScreenHeight()-34, color.RGBA{240, 190, 170, 255})
 	}
 
 	cm, ok := p.selected()
@@ -185,6 +192,15 @@ func (p *crewPanel) Draw(screen *ebiten.Image) {
 		hc := e.GetComponent(rlcomponents.Health).(*rlcomponents.HealthComponent)
 		mlge_text.Draw(screen, fmt.Sprintf("Health:      %d / %d", hc.Health, hc.MaxHealth), 14, x, y, dashBodyColor)
 		y += 22
+	}
+	// Wounds (stage 1): each with its kind, severity, cause, day and
+	// treatment.
+	if wl := wounds.Lines(components.WoundsOf(e)); len(wl) > 0 {
+		for _, line := range wl {
+			mlge_text.Draw(screen, line, 13, x, y, color.RGBA{240, 190, 170, 255})
+			y += 20
+		}
+		y += 6
 	}
 	sec := p.sections()
 	if sec[gui.SectionNeeds] && e.HasComponent(components.Needs) {
@@ -367,3 +383,24 @@ func (p *crewPanel) colonySummary() string {
 	}
 	return fmt.Sprintf("Mood %d on average  ·  %d couples  ·  %d young  ·  %d feuds", mood/people, couples/2, young, feuds/2) // DRAFT
 }
+
+// woundSummary is the crew's wounds and the medkits held on the ship and
+// the site in view (wounds stage 1); "" when nobody is hurt and no medkit
+// is held.
+func (p *crewPanel) woundSummary() string {
+	var people []*ecs.Entity
+	for _, m := range p.crew {
+		if m.ent != nil {
+			people = append(people, m.ent)
+		}
+	}
+	var levels []*world.Level
+	for _, ms := range []*MainState{p.wm.shipLevel, p.wm.Current()} {
+		if ms != nil && ms.level != nil && (len(levels) == 0 || levels[0] != ms.level) {
+			levels = append(levels, ms.level)
+		}
+	}
+	return woundSummary(levels, people)
+}
+
+func cfgScreenHeight() int { return config.Global().ScreenHeight }

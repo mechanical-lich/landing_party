@@ -35,6 +35,12 @@ func (s *WorkerSystem) UpdateEntity(levelInterface interface{}, entity *ecs.Enti
 		return nil
 	}
 
+	// Wounds (stage 1): they heal or worsen; a body that is down lies there
+	// (or rests in the bed it was carried to) and does nothing else.
+	if workerai.TickWounds(level, entity) {
+		return nil
+	}
+
 	// Player-controlled colonists run no autonomous AI; they act only on
 	// direct player input handled in the game state.
 	if wc := entity.GetComponent(components.Worker); wc != nil {

@@ -9,7 +9,7 @@
     },
     "medkit": {
         "name": "Medkit",
-        "description": "Emergency medical supplies. Restores health when used.",
+        "description": "DRAFT. Dressings and salve. A Medic uses one to treat a serious or grave wound; someone carrying one dresses their own wound with it when no Medic can reach them.",
         "_cost": "DRAFT, materials stage 2: cloth for the dressings and biomass for the salve (no medicinal item exists yet).",
         "output": "medkit",
         "build_time": 15,

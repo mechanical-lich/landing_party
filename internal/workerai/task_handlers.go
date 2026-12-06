@@ -664,7 +664,7 @@ func handleSleepTask(level *world.Level, entity *ecs.Entity, wc *components.Work
 		nc.HasKnownBed = true
 		exhausted = nc.Exhaustion > 0
 	}
-	if !exhausted && hc.Health >= hc.MaxHealth && !keepSleeping(entity) {
+	if !exhausted && hc.Health >= hc.MaxHealth && !keepSleeping(entity) && !IsDown(entity) {
 		dismountSleeper(level, entity, sr)
 		NoteRest(level, entity, true)
 		CompleteTaskWithMessage(entity, wc.CurrentTask, "Fully rested")

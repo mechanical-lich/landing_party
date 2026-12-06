@@ -1,0 +1,40 @@
+{
+  "_draft": "Wounds and the Medic, stage 1 (docs/brainstorm/wounds_sickness_plan.md; docs/developer/wounds.md). Every number and every text here is a DRAFT for the owner.",
+  "_bodies": "Blueprints that take wounds: people, the player's and rival human expeditions (a teen is a colonist of the teen build). Robots and the other races take damage only; stage 4 adds the rest of the living.",
+  "bodies": ["colonist"],
+  "_shares": "A hit that takes wound_at of the body's max health or more leaves a wound (less is a graze: health only); serious_at and grave_at are the shares for the worse severities. A colonist has 20 health: 4, 7 and 10.",
+  "wound_at": 0.2,
+  "serious_at": 0.35,
+  "grave_at": 0.5,
+  "_kinds": "work: slows work; walk: slows walking; carry: lessens what they carry on a gather trip; mood: an extra mood reason value while held (a burn hurts more). name is the word shown on the person.",
+  "kinds": [
+    { "id": "cut", "name": "Cut", "work": true },
+    { "id": "break", "name": "Break", "walk": true, "carry": true },
+    { "id": "burn", "name": "Burn", "work": true, "mood": -3 }
+  ],
+  "_damage_kinds": "The kind a hit leaves, by its damage type (the weapon's, else the attacker's own). bludgeoning is a creature's natural attack (claws, bites, blows): a cut, since every creature in the game is clawed or toothed. A person's bare hands (unarmed_kind) and a brawl (brawl_kind) leave a break: blunt blows.",
+  "damage_kinds": {
+    "physical": "cut", "ballistic": "cut", "bludgeoning": "cut",
+    "explosive": "break",
+    "energy": "burn", "fire": "burn", "electric": "burn", "acid": "burn"
+  },
+  "unarmed_kind": "break",
+  "brawl_kind": "break",
+  "_severities": "In order, mildest first. slow: the multiplier on what the kind slows (work, walk, carry), per wound, multiplied across wounds and floored at min_mult. days: days of healing to step down one severity (grave to serious to minor to healed). untreated: the healing rate with no treatment. worsen: the chance each untreated day that it steps up one severity (serious to grave; a grave wound's worsening, infection and death, is stage 2). down: it puts the person down. mood: the mood reason value while held.",
+  "severities": [
+    { "id": "minor", "name": "minor", "slow": 0.9, "days": 3, "untreated": 1.0, "worsen": 0, "mood": -3 },
+    { "id": "serious", "name": "serious", "slow": 0.75, "days": 6, "untreated": 0.5, "worsen": 0.1, "mood": -6 },
+    { "id": "grave", "name": "grave", "slow": 0.5, "days": 6, "untreated": 0.25, "worsen": 0, "down": true, "mood": -10 }
+  ],
+  "min_mult": 0.4,
+  "mood_floor": -25,
+  "_rates": "Healing multipliers. bed: resting in a bed (any bed). A treatment lasts a day and heals at: medkit (a Medic with a medkit), plain (a Medic without one: still helps, slowly), self (their own medkit, no Medic in reach: a weaker result), camp (a rival's or an observer run's people, who have no Medic: the camp tends its own, never with supplies).",
+  "rates": { "bed": 1.5, "medkit": 2.0, "plain": 1.25, "self": 1.5, "camp": 1.25 },
+  "_turns_per_day": "A body's turns in a day (a person acts about every 10 ticks of the 750): the wound clocks count turns, so a body in a pod or on a frozen world is paused.",
+  "turns_per_day": 75,
+  "_medic": "medkit: the item a treatment of a serious or grave wound uses (one each). treat_turns: the Medic's work beside a patient (Int scales it). medkit_carry: how many medkits a Medic takes from the stores at once. reach: how far (tiles, on the level) the Medic looks for patients and a carrier for the downed.",
+  "medkit": "medkit",
+  "treat_turns": 6,
+  "medkit_carry": 3,
+  "reach": 60
+}

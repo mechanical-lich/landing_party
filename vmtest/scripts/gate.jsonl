@@ -62,6 +62,13 @@
 {"op":"wait_until","path":"in_view.colonist","gte":1,"max_ticks":9000}
 {"op":"wait","ticks":200}
 {"op":"screenshot","name":"party_in_vault"}
+# Wounds stage 1: Fenn, the first to work the controls, takes a grave cut from
+# the mutant brute and goes down (the downed do not fight back), so the brute
+# that Fenn used to kill outlives the party's first two and keeps Tam off the
+# controls. The brute is killed here so the gate still comes on; the fight
+# itself is not this script's subject.
+{"op":"wait","ticks":3500}
+{"op":"debug","cmd":"kill mutant_brute"}
 {"op":"wait_until","path":"campaign.gate_on","eq":true,"max_ticks":15000}
 {"op":"assert","path":"campaign.gate_on_by","eq":"player"}
 {"op":"debug","cmd":"gate"}

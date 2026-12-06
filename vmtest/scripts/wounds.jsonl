@@ -1,0 +1,63 @@
+{"name":"wounds","seed":777,"config":{"rivalsByCount":true}}
+# Wounds and the Medic, stage 1 (docs/developer/wounds.md). Aboard the ship
+# (seed 777) a treatment bed is placed and two medkits are stocked in the
+# hold; Asha is made the Medic. Ryn, at work, takes a grave burn (debug
+# wound): down on the floor with the hurt emote and the news; the Medic
+# carries Ryn to the treatment bed, fetches medkits from the hold and treats
+# the burn with one. Then a serious cut on Dax, treated with the second
+# medkit where Dax stands. Frames: Ryn down, carried, in the treatment bed
+# treated, Ryn's panel with the wound, the crew list with the wounds and the
+# medkit count.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"VM Wounds"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"777"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+# Colonist lives: a human run opens aboard with everyone asleep; the first six pods hold the ship's crew.
+{"op":"debug","cmd":"wake 6"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"row:locList:start"}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"wait","ticks":5}
+{"op":"click","target":"dash:returnShipBtn"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":60}
+{"op":"debug","cmd":"place treatment_bed 2 -2"}
+{"op":"debug","cmd":"stock medkit 2"}
+{"op":"debug","cmd":"hour 10"}
+{"op":"wait","ticks":10}
+{"op":"assert","path":"medkits","eq":2}
+{"op":"debug","cmd":"setjob Asha medic"}
+{"op":"wait","ticks":5}
+{"op":"debug","cmd":"wound Ryn burn grave"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"hurt.Ryn.down","eq":true}
+{"op":"assert","path":"messages","contains":"[Crew] Ryn is gravely wounded (burn, a debug blow) and down."}
+{"op":"debug","cmd":"focus name:Ryn"}
+{"op":"screenshot","name":"down"}
+{"op":"assert","path":"hurt.Ryn.in_bed","eq":false}
+{"op":"wait_until","path":"hurt.Ryn.carried","eq":true,"max_ticks":900}
+{"op":"screenshot","name":"carried"}
+{"op":"wait_until","path":"hurt.Ryn.in_bed","eq":true,"max_ticks":1200}
+{"op":"wait_until","path":"medkits","eq":1,"max_ticks":1500}
+{"op":"assert","path":"hurt.Ryn.wounds","contains":"burn grave medkit"}
+{"op":"debug","cmd":"focus name:Ryn"}
+{"op":"screenshot","name":"treated"}
+{"op":"debug","cmd":"wound Dax cut serious"}
+{"op":"wait_until","path":"hurt.Dax.wounds","contains":"cut serious medkit","max_ticks":1500}
+{"op":"assert","path":"medkits","eq":0}
+{"op":"debug","cmd":"focus name:Ryn"}
+{"op":"click","target":"focused"}
+{"op":"assert","path":"modal","contains":"colonistModal"}
+{"op":"click","target":"unittab:who"}
+{"op":"screenshot","name":"ryn_panel"}
+{"op":"click","target":"modal:colonistModal:close"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"tab:crew"}
+{"op":"click","target":"row:crew:3"}
+{"op":"screenshot","name":"crew_wounds"}

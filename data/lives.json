@@ -604,6 +604,26 @@
         "start": 8,
         "end": 18
       }
+    },
+    {
+      "_medic": "Wounds stage 1 (wounds_sickness_plan.md, decision 4): open while a treatment bed stands. Takes no queued work: on shift a Medic carries the downed to a treatment bed (or any bed), treats every wound once a day (a medkit on a serious or grave one, fetched from the stores) and goes to the hurt where they lie. keep: worth holding with nothing queued; ChooseJob draws people to it while anyone on the level is hurt.",
+      "id": "medic",
+      "name": "Medic",
+      "description": "DRAFT. Works from a treatment bed: carries the downed to a bed, treats every wound once a day (a medkit on a serious or grave one) and goes to the hurt where they lie.",
+      "actions": [],
+      "workplaces": [
+        "treatment_bed"
+      ],
+      "stat": "Int",
+      "traits": [
+        "sharp",
+        "warm"
+      ],
+      "shift": {
+        "start": 8,
+        "end": 18
+      },
+      "keep": true
     }
   ],
   "_day": "Stage 1: a person's day is the star-date day (750 ticks, 24 hours of 31.25 ticks). start_hour: the hour of each day's first tick (a campaign begins at the start of the ordinary shift; star dates are not moved). dawn: the hour people may change job. sleep_hours: how long people sleep; bedtime is that long before their shift starts, and free time runs from the shift's end to bedtime. free_turns: turns of free time at a seat (a person acts about every 10 ticks) that earn had_free_time. early/late: the hours an early riser or night owl moves their day, and the percent of people who are one. seats: where free time is spent; tables: where meals are eaten (within table_reach). guard_radius: how far from home a guard answers. death_radius: how near a death is seen. The cook stocks meal_items (counted together) by the first of meal_recipes the stores can pay for, at meal_station (materials stage 1: meals from fruit first, then algae mash; farming stage 2 puts meals from crops between them). drafted_to_hit: a drafted non-guard's loss to hit (rolled as Dex: two points a step).",
@@ -640,7 +660,7 @@
     ],
     "drafted_to_hit": 2
   },
-  "_mood": "Stage 1: mood is base plus the mood traits' base shift plus the reasons, 0 to 100. Work speed is work_low at 0, 1 at base, work_high at 100. reasons: label (DRAFT), value, ticks it lasts (0: while its condition holds).",
+  "_mood": "Stage 1: mood is base plus the mood traits' base shift plus the reasons, 0 to 100. Work speed is work_low at 0, 1 at base, work_high at 100. reasons: label (DRAFT), value, ticks it lasts (0: while its condition holds). Wounds stage 1: hurt is held while wounded at the wounds' value (data/wounds.json: the severities' and kinds' mood), not its own; treated follows a Medic's treatment.",
   "mood": {
     "base": 50,
     "work_low": 0.8,
@@ -769,6 +789,16 @@
       "ate_algae_mash": {
         "label": "Algae again",
         "value": -2,
+        "ticks": 750
+      },
+      "hurt": {
+        "label": "Hurt",
+        "value": -5,
+        "ticks": 0
+      },
+      "treated": {
+        "label": "Tended by the Medic",
+        "value": 5,
         "ticks": 750
       }
     }

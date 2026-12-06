@@ -689,7 +689,7 @@
       "id": "jobs",
       "_text": "DRAFT: colonist lives (tutorial_lives_plan.md, section 6).",
       "title": "Jobs",
-      "body": "Everyone holds one job: Labourer (haul and build; anyone without a job), Miner (dig and mine), Crafter (opens with a workbench), Cook (a stove), Refiner (a digester, loom, press, tannery or smelter: turns raw things into materials), Researcher (a research lab), Guard (patrols and answers hostiles near home), Minder (children; a toy chest). Work waits for its worker: nobody covers another job. People choose their own job from their skills, traits and the work waiting; in their panel you can set it, give the choice back, set how many places a job has, and draft anyone to fight in an emergency."
+      "body": "Everyone holds one job: Labourer (haul and build; anyone without a job), Miner (dig and mine), Crafter (opens with a workbench), Cook (a stove), Refiner (a digester, loom, press, tannery or smelter: turns raw things into materials), Researcher (a research lab), Guard (patrols and answers hostiles near home), Minder (children; a toy chest), Medic (the wounded; a treatment bed). Work waits for its worker: nobody covers another job. People choose their own job from their skills, traits and the work waiting; in their panel you can set it, give the choice back, set how many places a job has, and draft anyone to fight in an emergency."
     },
     {
       "id": "people",
@@ -714,6 +714,12 @@
       "_text": "DRAFT: hull_breach_plan.md, stage 1.",
       "title": "Suits and breaches",
       "body": "A hull breach is a tile open to space. Nobody stands there without enviro gear or a space suit, and nothing is stored there. Choose Orders, then Patch, and click or drag over breaches: a Labourer patches each tile with 2 metal, and it is hull again, floor where it was floor. Work in vacuum needs protection. The enviro gear the crew wake in is enough; anyone without it walks to a suit rack, puts a space suit on over their gear, does the work and hangs the suit back once no work in vacuum is left, all without an order. A suit's air does not run out, but the wearer works slower and carries less. Every ship starts with a rack and a few suits; without enviro gear, how many people work in vacuum at once is how many suits there are. Hover over a waiting Patch to see why it waits: no suit free, no rack, or nobody to do it. A breach never grows."
+    },
+    {
+      "id": "wounds",
+      "_text": "DRAFT: wounds_sickness_plan.md, stage 1.",
+      "title": "Wounds and the Medic",
+      "body": "A hard hit leaves a wound; a graze only takes health. A wound has a kind and a severity. A cut slows work, a break slows walking and what someone can carry, a burn slows work and hurts more. Minor wounds heal by themselves in a few days; rest in a bed speeds any wound. A serious wound heals slowly and, left untreated, can turn grave. A grave wound puts the person down: they cannot work or walk and must be carried to a bed. Health is still how close to death someone is, and comes back with sleep; a wound is what keeps a rested person slow. Build a treatment bed (Structures) and the Medic's job opens. On shift a Medic carries the downed to a treatment bed, treats every wound once a day, which stops it worsening and speeds its healing, and goes to the hurt where they lie. A treatment of a serious or grave wound uses a medkit when there is one (made at a workbench); without one it still helps, more slowly. With no Medic, anyone free carries the downed to a bed, and a person carrying a medkit dresses their own wound with it. A stasis pod pauses a wound: it neither heals nor worsens while they sleep, and someone who is down is carried to the pod. The crew list shows who is hurt, who is down, who has been treated today and how many medkits there are; a person's panel lists each wound."
     }
   ]
 }

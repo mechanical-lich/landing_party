@@ -85,7 +85,9 @@ var (
 			// Hull breach stage 1: the suit rack.
 			"suit_rack",
 			// Materials stage 3: the reactor (order 31).
-			"reactor"}},
+			"reactor",
+			// Wounds stage 1: the treatment bed (order 32).
+			"treatment_bed"}},
 		// The bio-printer joined the menu after C0 and left it with the
 		// humans' printing (colonist lives, stage 0).
 		{ID: "doors", Label: "Doors", Types: []string{"airlock", "blast_door"}},

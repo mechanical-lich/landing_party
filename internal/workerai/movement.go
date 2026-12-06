@@ -64,6 +64,9 @@ func MoveTowardsTarget(level *world.Level, entity *ecs.Entity, targetX, targetY,
 	if IsRooted(entity) {
 		return false, false // a rooted body has no path anywhere
 	}
+	if WalkSlowed(entity) {
+		return true, true // a break: this step is lost to the limp (wounds stage 1)
+	}
 	pc := entity.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent)
 	aiMemory := entity.GetComponent(rlcomponents.AIMemory).(*rlcomponents.AIMemoryComponent)
 

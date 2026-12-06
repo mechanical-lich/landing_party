@@ -53,7 +53,10 @@ import (
 // circuits and seals; salvaged machine parts are the made item, holds carry
 // parts, benches, robots and the ship's machinery cost them); an older save
 // is refused.
-const CampaignVersion = 19
+// Version 20 is wounds stage 1 (wounds_sickness_plan.md: named wounds
+// saved on a body, the treatment bed, the Medic's job); an older save is
+// refused.
+const CampaignVersion = 20
 
 type Campaign struct {
 	// Version is the save-schema version (see CampaignVersion).

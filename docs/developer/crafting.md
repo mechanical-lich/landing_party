@@ -13,7 +13,7 @@ Loader: `internal/crafting/crafting.go` reads `data/crafting_recipes.json` once 
 ```json
 "medkit": {
     "name": "Medkit",
-    "description": "Emergency medical supplies. Restores health when used.",
+    "description": "DRAFT. Dressings and salve. A Medic uses one to treat a serious or grave wound; someone carrying one dresses their own wound with it when no Medic can reach them.",
     "output": "medkit",
     "build_time": 1,
     "cost": { "biomass": 1 },

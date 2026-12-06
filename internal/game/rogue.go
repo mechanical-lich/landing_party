@@ -188,6 +188,9 @@ func (s *MainState) rogueComputePath() {
 // the player turn. Clears the move target if arrived or no path exists.
 func (s *MainState) rogueStepToward(tx, ty, tz int) {
 	ent := s.rogueEntity
+	if s.rogueDown() {
+		return
+	}
 	pc := ent.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent)
 	sx, sy, sz := pc.GetX(), pc.GetY(), pc.GetZ()
 	if sx == tx && sy == ty && sz == tz {
@@ -224,6 +227,10 @@ func (s *MainState) rogueStepToward(tx, ty, tz int) {
 // enterRogueMode hands direct control of the given colonist to the player.
 func (s *MainState) enterRogueMode(ent *ecs.Entity) {
 	if !s.ordersHere() || !components.IsColonyWorker(ent, s.colonyName()) || !ent.HasComponent(rlcomponents.Position) {
+		return
+	}
+	if workerai.IsDown(ent) {
+		message.AddMessage(rlentity.GetName(ent) + " is down and cannot be taken in hand.") // DRAFT
 		return
 	}
 	wc := ent.GetComponent(components.Worker).(*components.WorkerComponent)
@@ -319,6 +326,9 @@ func (s *MainState) handleRogueKeys() {
 // against the destination tile. Returns true if a turn was consumed.
 func (s *MainState) rogueAct(dx, dy int) bool {
 	ent := s.rogueEntity
+	if s.rogueDown() {
+		return false
+	}
 	pc := ent.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent)
 	tx, ty, tz := pc.GetX()+dx, pc.GetY()+dy, pc.GetZ()
 
@@ -505,4 +515,15 @@ func (s *MainState) rogueFire(tx, ty int) {
 	if combat.Shoot(s.level, ent, tx, ty, pc.GetZ(), weapon) {
 		s.advancePlayerTurn()
 	}
+}
+
+// rogueDown: the controlled person went down with a grave wound (wounds
+// stage 1): control ends, and they lie where they are.
+func (s *MainState) rogueDown() bool {
+	if s.rogueEntity == nil || !workerai.IsDown(s.rogueEntity) {
+		return false
+	}
+	s.rogueMoveActive = false
+	s.exitRogueMode()
+	return true
 }

@@ -60,7 +60,7 @@
             "Slot": "bag",
             "Effect": "heal",
             "Value": 1,
-            "Description": "Emergency medical supplies. Restores health when used."
+            "Description": "DRAFT. Dressings and salve. A Medic uses one to treat a serious or grave wound; someone carrying one dresses their own wound with it when no Medic can reach them."
         }
     },
     "sleeping_bag": {

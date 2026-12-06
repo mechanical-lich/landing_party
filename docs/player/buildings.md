@@ -87,6 +87,14 @@ gear suits up from a rack by themselves; see [Colonists → Space suits](colonis
 - **Crib** — a child's bed; a couple has a child only where a crib is free.
 - **Toy Chest** — the Minder's workplace.
 
+### Treatment Bed
+
+<!-- DRAFT: wounds_sickness_plan.md, stage 1. -->
+A bed for the wounded, aboard or on the ground (2 wood and 2 cloth). While
+one stands, someone can be the **Medic**, who carries the downed to it and
+treats wounds. Only the wounded sleep in it. See
+[Colonists](colonists.md#wounds-and-the-medic).
+
 ### Bed
 
 A rest station for colonists. When exhaustion is high enough, a colonist will seek out a bed, sleep until exhaustion clears, then return to work. Colonists remember the last bed they slept in and will return to it. Without a bed, colonists eventually pass out on the spot and recover much more slowly — build one per colonist early.

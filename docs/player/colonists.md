@@ -37,11 +37,13 @@ Each person holds one **job**: Labourer (hauls, builds and forages plants),
 Miner (digs and mines), Crafter (the benches), Cook (the stove), Researcher (the lab), Guard
 (patrols and answers anything hostile near home), Minder (children),
 Farmer (tends and harvests the algae vats, and sows the farm plots and
-grow trays) and Refiner (works the
-digester, the loom, the press and the tannery). Anyone without a job is a
+grow trays), Refiner (works the
+digester, the loom, the press and the tannery) and Medic (carries and
+treats the wounded). Anyone without a job is a
 labourer. A job opens once its workplace stands where they are (a
 workbench, a stove, a research lab, an algae vat, a farm plot or grow tray, any of the Refiner's
-machines). See [Farming](farming.md) and [Materials](materials.md).
+machines, a treatment bed). See [Farming](farming.md), [Materials](materials.md)
+and [Wounds](#wounds-and-the-medic).
 
 People choose their own jobs from what they are good at, their traits and
 the work waiting. You can set someone's job in their panel, give them back
@@ -288,6 +290,51 @@ or transport, four on a military or exploration ship. A suited person who dies d
 suit with the rest of their things.
 
 ---
+
+## Wounds and the Medic
+
+<!-- DRAFT: wounds_sickness_plan.md, stage 1. Wording and numbers are drafts for the owner. -->
+A hard hit leaves a **wound**; a graze only takes health. Health is still
+how close to death someone is and comes back with sleep; a wound is what
+keeps a rested person slow. Each wound has a **kind**, from what made it:
+
+| Kind | From | Slows |
+|---|---|---|
+| Cut | blades, bullets, claws and bites | work |
+| Break | blunt blows, explosions, fists and brawls | walking, and what they can carry |
+| Burn | energy weapons, fire, acid | work, and it hurts more (mood) |
+
+and a **severity**: a **minor** wound slows a little and heals by itself in
+about three days; a **serious** one slows more, heals slowly and, left
+untreated, may turn grave on any day; a **grave** one puts the person
+**down**: they cannot work or walk and must be carried to a bed. Someone
+can hold several wounds at once, and their slowing adds up. A brawl leaves
+both a minor break. Rest in a bed speeds any wound's healing.
+
+**The Medic.** Build a **treatment bed** (Structures, aboard or on the
+ground) and the Medic's job opens; people lean to it while anyone is hurt.
+On shift the Medic carries the downed to a treatment bed (or any bed),
+treats every wound once a day, and goes to the hurt where they are. A
+treatment stops a wound worsening and speeds its healing. On a serious or
+grave wound it uses a **medkit** (made at a workbench) when there is one:
+the Medic takes them from the stores. Without one it still helps, more
+slowly. Only the wounded sleep in a treatment bed.
+
+**With no Medic** at work, anyone free carries a downed person to a bed,
+and someone carrying a medkit dresses their own serious wound with it
+(less well than a Medic).
+
+**Stasis pauses a wound**: it neither heals nor worsens while they sleep.
+Someone who is down is carried to the pod.
+
+Their panel and the crew list show each wound: its kind, severity, what
+made it, the day, and whether it was treated today. The crew list's foot
+counts who is hurt, who is down, who was treated today, and the medkits.
+A grave wound is in the message log. A killing hit still kills.
+
+Rival expeditions' people are wounded the same way; their camp tends its
+own, so their wounds never worsen, and their downed lie where they fell
+until they can stand.
 
 ## Combat
 

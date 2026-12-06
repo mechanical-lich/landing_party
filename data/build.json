@@ -592,6 +592,17 @@
         "category": "structures",
         "order": 22
     },
+    "treatment_bed": {
+        "name": "Treatment Bed",
+        "description": "DRAFT. A bed for the wounded, aboard or on the ground. While one stands, someone can be the Medic, who carries the downed here and treats wounds.",
+        "_cost": "DRAFT, wounds stage 1: a bed's wood and cloth for the dressings, in today's materials.",
+        "build_time": 10,
+        "is_entity": true,
+        "allow_multiple": true,
+        "cost": { "wood": 2, "cloth": 2 },
+        "category": "structures",
+        "order": 32
+    },
     "crib": {
         "name": "Crib",
         "description": "DRAFT. A child's bed: a couple has a child only where one is free.",

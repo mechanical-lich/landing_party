@@ -237,6 +237,12 @@ const (
 	// SowAction is a Farmer's sowing of a farm plot or grow tray (stage 2):
 	// the seed fetched from the stores (Cost) and put in the ground.
 	SowAction task.TaskAction = "sow"
+	// CarryAction carries a person who is down to a bed or to the pod
+	// they were sent to; TreatAction is a Medic's treatment of a
+	// patient's wounds (wounds stage 1). Both are assigned directly, never
+	// queued; their Data is a *CarryRequest or a *TreatRequest.
+	CarryAction task.TaskAction = "carry"
+	TreatAction task.TaskAction = "treat"
 )
 
 // FarmRequest is a tend, a harvest or a sowing at the vat or plot on the
@@ -273,4 +279,26 @@ func IsInterruptibleAction(action task.TaskAction) bool {
 		return false
 	}
 	return true
+}
+
+// CarryRequest is a CarryAction's Data: whom to carry; once they are taken
+// up (Picked), where to (a bed's tile, or the pod's tile and AX, AY the
+// open tile beside it).
+type CarryRequest struct {
+	Target              *ecs.Entity
+	Picked              bool
+	Bed, Pod            bool
+	DestX, DestY, DestZ int
+	AX, AY              int
+	// Turns counts the carrier's turns at it (a carry that never ends is
+	// given up).
+	Turns int
+}
+
+// TreatRequest is a TreatAction's Data: the patient, whether the Medic has
+// been to the stores for medkits yet, and the work done beside them.
+type TreatRequest struct {
+	Target   *ecs.Entity
+	Fetched  bool
+	Progress int
 }

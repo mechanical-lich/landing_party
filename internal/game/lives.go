@@ -403,11 +403,18 @@ func lifeLines(e *ecs.Entity) []string {
 // unitLifeLines is a person's Life page for the unit modal's life section,
 // wrapped to its column; nil for one with no life.
 func unitLifeLines(e *ecs.Entity) []string {
+	var out []string
+	// Wounds stage 1: the wounds first, then the life.
+	if wl := woundLines(e); len(wl) > 0 {
+		for _, line := range wl {
+			out = append(out, wrapLines(line, 11, 290)...)
+		}
+		out = append(out, "")
+	}
 	l := components.LifeOf(e)
 	if l == nil {
-		return nil
+		return out
 	}
-	var out []string
 	for _, line := range lives.Lines(lives.Page(colonistName(e), l)) {
 		if line == "" {
 			out = append(out, "")
@@ -433,6 +440,7 @@ func campaignHour(c *campaign.Campaign) int { return lives.HourOf(c.StarTick) }
 // setLivesClock points the people's day at this campaign's clock and caps
 // (colonist lives, stage 1); with no campaign there is no day.
 func setLivesClock(c *campaign.Campaign) {
+	setWoundNews(c)
 	if c == nil {
 		lives.Now, lives.JobCap, lives.Paused, lives.HeldHour, lives.OnMoment, lives.OnTrouble = nil, nil, nil, nil, nil, nil
 		return
