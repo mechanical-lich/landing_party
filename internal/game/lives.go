@@ -419,8 +419,16 @@ func unitLifeLines(e *ecs.Entity) []string {
 }
 
 // tutorialHeldHour is the hour the guided first landing holds everyone's day
-// at: mid-morning, inside every day shift.
-const tutorialHeldHour = 10
+// at: midday, inside every job's day shift for early and late risers alike
+// (a late riser's 8-to-18 job starts at 11, an early cook's ends at 14), so
+// nobody woken in the tutorial goes straight to bed. A guard on the night
+// shift is the one exception. TestTutorialHeldHourInEveryDayShift checks it.
+const tutorialHeldHour = 12
+
+// campaignHour is the hour (0 to 23) of the campaign's clock now: the hour
+// people's days run by, not a level's lighting hour and not the tutorial's
+// held hour.
+func campaignHour(c *campaign.Campaign) int { return lives.HourOf(c.StarTick) }
 
 // setLivesClock points the people's day at this campaign's clock and caps
 // (colonist lives, stage 1); with no campaign there is no day.

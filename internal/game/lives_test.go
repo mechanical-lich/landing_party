@@ -2,6 +2,7 @@ package game
 
 import (
 	"encoding/json"
+	"fmt"
 	"reflect"
 	"strings"
 	"testing"
@@ -376,4 +377,48 @@ func firstSleeperPod(t *testing.T, wm *WorldManager) *ecs.Entity {
 	}
 	t.Fatal("no sleeper aboard")
 	return nil
+}
+
+// TestTutorialHeldHourInEveryDayShift: the hour the tutorial holds the day
+// at is a working hour for every job's day shift, whether the person is an
+// early riser, a late riser or neither. Outside it a person woken in the
+// tutorial is in their sleeping hours and goes straight to bed.
+func TestTutorialHeldHourInEveryDayShift(t *testing.T) {
+	// A name whose guard works the day shift (the night shift is the one
+	// exception the held hour cannot cover).
+	name := ""
+	for i := 0; i < 100 && name == ""; i++ {
+		if n := fmt.Sprintf("Day %d", i); !lives.NightGuard(n, 30) {
+			name = n
+		}
+	}
+	if name == "" {
+		t.Fatal("no day-shift name found")
+	}
+	for _, j := range lives.Get().Jobs {
+		for _, chrono := range []int{-1, 0, 1} {
+			l := &components.LifeComponent{Job: j.ID, Age: 30, Chrono: chrono}
+			if p := lives.PhaseAt(name, l, tutorialHeldHour); p != lives.PhaseWork {
+				sh, _ := lives.ShiftOf(name, l)
+				t.Errorf("job %s chrono %d: hour %d is %s, shift %d to %d", j.ID, chrono, tutorialHeldHour, p, sh.Start, sh.End)
+			}
+		}
+	}
+}
+
+// TestTitleClockIsTheCampaigns: in a campaign the window title's date and
+// hour are the campaign clock's, whatever the level in view holds (a
+// fixed-light level's own hour never moves while its day counter climbs).
+func TestTitleClockIsTheCampaigns(t *testing.T) {
+	c := &campaign.Campaign{StarDate: 7, StarTick: lives.TickOfHour(15)}
+	lvl := world.NewLevel(4, 4, 1)
+	lvl.Hour, lvl.Day = 10, 99
+	s := &MainState{campaign: c, level: lvl}
+	if got, want := s.titleClock(), "Star Date:7 Hour:15"; got != want {
+		t.Errorf("title clock %q, want %q", got, want)
+	}
+	s.campaign = nil
+	if got, want := s.titleClock(), "Day:99 Hour:10"; got != want {
+		t.Errorf("title clock with no campaign %q, want %q", got, want)
+	}
 }

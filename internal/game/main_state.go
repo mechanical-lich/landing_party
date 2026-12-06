@@ -975,11 +975,7 @@ func (s *MainState) Update() state.StateInterface {
 
 	fps := ebiten.ActualFPS()
 	tps := ebiten.ActualTPS()
-	day := s.day
-	if s.level != nil {
-		day = s.level.Day
-	}
-	ebiten.SetWindowTitle(fmt.Sprintf("%s — Day:%d Hour:%d Z:%d FPS:%.0f TPS:%.0f", config.Global().Title, day, s.level.Hour, s.camera.Z, fps, tps))
+	ebiten.SetWindowTitle(fmt.Sprintf("%s — %s Z:%d FPS:%.0f TPS:%.0f", config.Global().Title, s.titleClock(), s.camera.Z, fps, tps))
 
 	// Hand the last-drawn viewport to FOV so it bounds this tick's Visible clear
 	// (it no longer reads a copy off Level).
@@ -1075,6 +1071,21 @@ func (s *MainState) dateLine() string {
 		return fmt.Sprintf("Star Date: %d", s.campaign.Day())
 	}
 	return fmt.Sprintf("Day: %d", s.day)
+}
+
+// titleClock is the window title's date and hour: the campaign's star date
+// and the hour of its clock in a campaign (the same on every level; a level's
+// own Hour is its lighting, which never moves on a fixed-light level such as
+// the ship), else this level's own day and hour.
+func (s *MainState) titleClock() string {
+	if s.campaign != nil {
+		return fmt.Sprintf("Star Date:%d Hour:%d", s.campaign.Day(), campaignHour(s.campaign))
+	}
+	day, hour := s.day, 0
+	if s.level != nil {
+		day, hour = s.level.Day, s.level.Hour
+	}
+	return fmt.Sprintf("Day:%d Hour:%d", day, hour)
 }
 
 // advanceClock moves this level's hour and day on, every 750 ticks.
