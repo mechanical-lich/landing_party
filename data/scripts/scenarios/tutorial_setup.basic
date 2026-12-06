@@ -34,9 +34,12 @@ function on_setup()
 
     # Rations on the ground south-west of the plaza. Idle colonists do not haul
     # loose items, so this is the hauling lesson as well as the food. Four rows
-    # of four since materials stage 3 (three before): the smelt step keeps the
-    # crew on the Training Ground longer, and the twelve were gone by then.
-    for rx = sx - 6 to sx - 3
+    # of five (DRAFT), all inside the region's highlight and above the tutorial
+    # panel: under the 18,000-tick day the crew keep a day and a half or more
+    # here, and a ration feeds one person about 8,000 ticks; sixteen ran out
+    # mid-smelt (day length plan, after the owner's review). Twenty feed three
+    # for about three days. Four rows of four since materials stage 3.
+    for rx = sx - 6 to sx - 2
         for ry = sy + 3 to sy + 6
             spawn_entity("ration_pack", rx, ry, sz)
         next ry

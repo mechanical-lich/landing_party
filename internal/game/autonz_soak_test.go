@@ -211,9 +211,10 @@ func autonzSoakOne(t *testing.T, seed int64, start string, ticks int) autonzRow 
 	}
 	loc.Factions = append(loc.Factions, fp)
 	c.SetStance("autonz", campaign.StanceNeutral, loc)
-	if err := wm.Travel(c.StartID); err != nil {
-		t.Fatal(err)
-	}
+	// The trip's days of Tier 1 skipped: the presence starts on the level
+	// as placed (since the day length plan's stage 3 a day is 24 work
+	// steps, which would grow it to its capacity on the way).
+	travelUnstepped(t, wm, c.StartID)
 	if err := wm.BeamDown(wm.ShipColonists()[0]); err != nil {
 		t.Fatal(err)
 	}

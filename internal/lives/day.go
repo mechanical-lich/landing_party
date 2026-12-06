@@ -1,6 +1,7 @@
 package lives
 
 import (
+	"github.com/mechanical-lich/landing_party/internal/clock"
 	"hash/fnv"
 	"sort"
 
@@ -9,9 +10,9 @@ import (
 
 // Stage 1 of colonist lives: a job and a day (docs/developer/lives.md).
 
-// TicksPerDay is a person's day: the star-date day (history.TicksPerDay,
-// repeated here so lives imports nothing of the campaign).
-const TicksPerDay = 750
+// TicksPerDay is a person's day: the star-date day (clock.TicksPerDay, the
+// one constant history.TicksPerDay also reads): 18,000 ticks, an hour 750.
+const TicksPerDay = clock.TicksPerDay
 
 // Now is the campaign clock as one count: star date * TicksPerDay + the
 // day's tick. The game sets it; nil (tests, the sandbox) means no clock, and

@@ -121,6 +121,12 @@ func MoveTowardsTarget(level *world.Level, entity *ecs.Entity, targetX, targetY,
 			rlentity.Face(entity, dx, dy)
 			return true, true
 		}
+		if tryStepAside(level, entity, aiMemory.CurrentSteps, ntX, ntY, ntZ) && canMoveTo(level, entity, next) {
+			dx, dy, dz := rlai.TrackTarget(pc.GetX(), pc.GetY(), pc.GetZ(), ntX, ntY, ntZ)
+			TryStep(level, entity, dx, dy, dz)
+			rlentity.Face(entity, dx, dy)
+			return true, true
+		}
 		if tryColonistSwap(level, entity, pc, ntX, ntY, ntZ) {
 			aiMemory.CurrentSteps = aiMemory.CurrentSteps[1:]
 			return true, true
@@ -151,6 +157,90 @@ func releaseTaskAfterFailedMove(wc *components.WorkerComponent, pathFound bool) 
 	wc.CurrentTask = nil
 }
 
+func init() {
+	base := world.PersonPathCost
+	world.PersonPathCost = func(e *ecs.Entity, faction string) (float64, bool) {
+		c, person := base(e, faction)
+		if person && c == fspath.OwnPersonCost && idleInTheWay(e) {
+			return fspath.IdlePersonCost, true
+		}
+		return c, person
+	}
+}
+
+// idleInTheWay reports whether a person standing on someone's route may be
+// told to step aside: no task, not asleep (sleep is a task), not rooted,
+// down or steered by the player. Someone working at a station holds a task.
+func idleInTheWay(e *ecs.Entity) bool {
+	if e == nil || e.HasComponent(rlcomponents.Dead) {
+		return false
+	}
+	wc, ok := e.GetComponent(components.Worker).(*components.WorkerComponent)
+	if !ok || wc.CurrentTask != nil || wc.Rooted || wc.RogueControlled {
+		return false
+	}
+	if am, ok := e.GetComponent(rlcomponents.AIMemory).(*rlcomponents.AIMemoryComponent); !ok || am.State != "idle" {
+		return false
+	}
+	return !IsDown(e)
+}
+
+// stepAsideOffsets are the tiles an idle person steps to: the four sides,
+// never a diagonal, which can cross the corner of a bed into a pocket they
+// cannot walk out of (routes are planned on the four sides).
+var stepAsideOffsets = [4][2]int{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}
+
+// tryStepAside tells an idle person of the mover's settlement standing on
+// the mover's next tile (ntX,ntY,ntZ) to step to a free tile beside them
+// that is not on the mover's route (route: the mover's remaining steps);
+// it reports whether they moved. With no such tile (a one-wide corridor)
+// the caller swaps them, as before (day length plan, after the owner's
+// review).
+func tryStepAside(level *world.Level, mover *ecs.Entity, route []int, ntX, ntY, ntZ int) bool {
+	blocker := level.GetSolidEntityAt(ntX, ntY, ntZ)
+	if blocker == nil || blocker == mover || !fellowSettler(mover, blocker) || !idleInTheWay(blocker) || leisureKeeps(level, mover, blocker) {
+		return false
+	}
+	mpc := mover.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent)
+	for _, o := range stepAsideOffsets {
+		x, y := ntX+o[0], ntY+o[1]
+		if x == mpc.GetX() && y == mpc.GetY() {
+			continue
+		}
+		tile, _ := level.GetTileAt(x, y, ntZ).(*world.Tile)
+		if tile == nil || onRoute(route, tile.Idx) || !canMoveTo(level, blocker, tile) {
+			continue
+		}
+		level.PlaceEntity(x, y, ntZ, blocker)
+		if am, ok := blocker.GetComponent(rlcomponents.AIMemory).(*rlcomponents.AIMemoryComponent); ok {
+			am.CurrentSteps = nil
+		}
+		rlentity.Face(blocker, o[0], o[1])
+		EmitFootstep(level, blocker, x, y, ntZ)
+		return true
+	}
+	return false
+}
+
+func onRoute(route []int, idx int) bool {
+	for _, r := range route {
+		if r == idx {
+			return true
+		}
+	}
+	return false
+}
+
+// fellowSettler reports whether a and b are people of one settlement.
+func fellowSettler(a, b *ecs.Entity) bool {
+	if !b.HasComponent(components.Worker) {
+		return false
+	}
+	as, ok1 := a.GetComponent(components.Settlement).(*components.SettlementComponent)
+	bs, ok2 := b.GetComponent(components.Settlement).(*components.SettlementComponent)
+	return ok1 && ok2 && as.Name == bs.Name
+}
+
 func tryColonistSwap(level *world.Level, entity *ecs.Entity, pc *rlcomponents.PositionComponent, ntX, ntY, ntZ int) bool {
 	blocker := level.GetSolidEntityAt(ntX, ntY, ntZ)
 	if blocker == nil || blocker == entity {
@@ -165,7 +255,7 @@ func tryColonistSwap(level *world.Level, entity *ecs.Entity, pc *rlcomponents.Po
 		return false
 	}
 	blockerWC := blocker.GetComponent(components.Worker).(*components.WorkerComponent)
-	if blockerWC.SwapCooldown > 0 || blockerWC.Rooted {
+	if blockerWC.SwapCooldown > 0 || blockerWC.Rooted || leisureKeeps(level, entity, blocker) {
 		return false
 	}
 	myX, myY, myZ := pc.GetX(), pc.GetY(), pc.GetZ()

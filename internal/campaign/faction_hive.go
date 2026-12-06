@@ -1,6 +1,7 @@
 package campaign
 
 import (
+	"github.com/mechanical-lich/landing_party/internal/history"
 	"math"
 	"sort"
 )
@@ -25,21 +26,39 @@ type DoctrineBiomass struct {
 	PerPool  int     `json:"per_pool"`
 }
 
+// workStepTicks is the live play the factions' rates between visits were
+// tuned to: the 750-tick day before the day length plan. The rates in
+// data/factions.json named per day (growth, starving, research,
+// assimilation, conversion, a ship's yield and refuelling, larvae) are per
+// work step of this many ticks; a star-date day runs workSteps of them
+// (day_length_plan.md, stage 3), so a presence stepped by the day keeps pace
+// with one on screen. Day timers (cooldowns, stays, wake days, journeys)
+// keep their day counts.
+const workStepTicks = 750
+
+// WorkStepTicks is workStepTicks for the game: a loaded site reconciles its
+// presences at each work step (WorldManager.TickBackground).
+const WorkStepTicks = workStepTicks
+
+// workSteps is the work steps in a star-date day: 24.
+const workSteps = history.TicksPerDay / workStepTicks
+
 // hiveTally advances a typed settlement presence's abstract larvae, biomass
-// and resin one day; born is the bodies it grew today (each spent a larva and
-// its egg's cost). A no-op for any other doctrine.
+// and resin one work step; born is the bodies it grew in it (each spent a
+// larva and its egg's cost). A no-op for any other doctrine.
+
 func (c *Campaign) hiveTally(d *Doctrine, loc *Location, p *FactionPresence, born map[string]int) {
 	if !d.Broods() || d.Settlement == nil {
 		return
 	}
-	// Larvae: the timer's day of them, held at the stage's cap; a new body
-	// spends one (never below none: the tally does not block growth).
+	// Larvae: the timer's work step of them, held at the stage's cap; a new
+	// body spends one (never below none: the tally does not block growth).
 	if lv := d.Settlement.Larvae; lv != nil && lv.EveryTicks > 0 {
 		n := 0
 		for _, v := range born {
 			n += v
 		}
-		p.Larvae += 750/lv.EveryTicks - n
+		p.Larvae += workStepTicks/lv.EveryTicks - n
 		p.Larvae = min(max(p.Larvae, 0), d.LarvaCap(p.Stage))
 	}
 	// Biomass: forage less eating less the eggs laid, within the pools.

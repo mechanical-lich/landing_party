@@ -87,6 +87,13 @@ func expSoakCheck(t *testing.T, rows []expSoakRow, ticks int) {
 			t.Errorf("seed %d: the expedition's fuel fell under the reserve after a jump", r.Seed)
 		}
 	}
+	// The landing (day 4 by the table) and the landed colony's survival take
+	// days: the full set's checks alone (make soak-full; day length plan,
+	// decision 9). The quick set (about a day) checks the fuel.
+	if !soakFull() {
+		t.Logf("quick soak: the landing and survival checks are the full set's (make soak-full-expedition)")
+		return
+	}
 	if noLand > expSoakMaxMisses {
 		t.Errorf("%d of %d seeds never landed; at most %d may", noLand, len(rows), expSoakMaxMisses)
 	}

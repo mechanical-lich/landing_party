@@ -9,6 +9,23 @@
 | A | Pan camera west |
 | D | Pan camera east |
 
+## Time
+
+| Key | Action |
+|-----|--------|
+| Space | Pause or resume the world |
+| 1 | Normal speed: a day is 5 minutes |
+| 2 | Twice as fast: a day is 2.5 minutes |
+| 3 | Four times as fast: a day is 75 seconds |
+| 4 | Twelve times as fast: a day is 25 seconds |
+
+A faster speed runs the whole world faster: the clock, your people, the
+ship, every world you have people on and a journey under way. Your people
+get the same done in a day at every speed; a day just passes sooner. Above
+normal speed the marker by the message log shows it (SPEED x12). The speed
+carries over to the Star Map. Each person keeps a day of work, free time and
+six hours of sleep; a planet's own daylight keeps its own hours.
+
 ## Z-Levels
 
 | Key | Action |

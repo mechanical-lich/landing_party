@@ -110,11 +110,11 @@ func hiveSoakCheck(t *testing.T, rows []hiveRow, ticks int) {
 
 // tier1Pop is the population Tier 1 reaches from pop over days on loc (the
 // daily step's growth with no shot), for the comparison column.
-func tier1Pop(d *campaign.Doctrine, loc *campaign.Location, pop, days int) int {
+func tier1Pop(d *campaign.Doctrine, loc *campaign.Location, pop, steps int) int { // steps: Tier 1 work steps of 750 ticks (day_length_plan.md, stage 3)
 	cap := d.CapacityAt(loc)
 	rate := d.Growth.PerDay * d.HazardFactor(loc.ScenarioID)
 	g := 0.0
-	for i := 0; i < days; i++ {
+	for i := 0; i < steps; i++ {
 		if pop > cap {
 			g -= d.Growth.StarvePerDay * float64(pop)
 		} else {
@@ -151,9 +151,10 @@ func hiveSoakOne(t *testing.T, seed int64, ticks int) hiveRow {
 		LastShotDay: campaign.NeverFired,
 	})
 	c.SetStance("hive", campaign.StanceNeutral, loc)
-	if err := wm.Travel(c.StartID); err != nil {
-		t.Fatal(err)
-	}
+	// The trip's days of Tier 1 skipped: the presence starts on the level
+	// as placed (since the day length plan's stage 3 a day is 24 work
+	// steps, which would grow it to its capacity on the way).
+	travelUnstepped(t, wm, c.StartID)
 	if err := wm.BeamDown(wm.ShipColonists()[0]); err != nil {
 		t.Fatal(err)
 	}

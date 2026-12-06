@@ -51,7 +51,9 @@ func TestFleetMotionAndArrival(t *testing.T) {
 		t.Fatalf("fleet still flying after arrival: %+v", c.Fleets)
 	}
 	p := far.Presence("hive")
-	if p == nil || p.Population != d.Mobility.EggPop || p.Stage != 0 || p.Materialized || !reflect.DeepEqual(p.KnownTechs, []string{"tier_advanced"}) {
+	// It lands and does the day's work at once (24 work steps since the day
+	// length plan's stage 3), so it has grown from the egg's population.
+	if p == nil || p.Population < d.Mobility.EggPop || p.ArrivedDay != 41 || p.Materialized || len(p.KnownTechs) == 0 || p.KnownTechs[0] != "tier_advanced" { // the launcher's techs first, then its own day's research
 		t.Errorf("brood = %+v", p)
 	}
 }

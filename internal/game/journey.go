@@ -260,11 +260,11 @@ func (wm *WorldManager) FastForwarding() bool {
 func (wm *WorldManager) SetFastForward(on bool) { wm.fastForward = on && wm.InTransit() }
 
 // fastForwardFrame runs the extra ticks of a fast-forwarded journey this
-// frame (the frame's own tick already ran): up to the tuning's ticks a
-// frame, within its time budget, stopping at arrival, a stopped clock or
+// frame (the frame's own ticks already ran: ran of them, the speed keys'
+// factor): up to the tuning's ticks a frame, within its time budget, stopping at arrival, a stopped clock or
 // anything that needs the player (an incident ends the player's fast
 // forward). live is the level on screen, nil on the dashboard.
-func (wm *WorldManager) fastForwardFrame(live *MainState) {
+func (wm *WorldManager) fastForwardFrame(live *MainState, ran int) {
 	if wm.PopupUp() {
 		wm.fastForward = false
 	}
@@ -277,7 +277,7 @@ func (wm *WorldManager) fastForwardFrame(live *MainState) {
 		n = max(cfg.AutoTicksPerFrame, n)
 	}
 	deadline := time.Now().Add(time.Duration(max(cfg.FrameBudgetMS, 1)) * time.Millisecond)
-	for i := 1; i < n; i++ {
+	for i := max(ran, 1); i < n; i++ {
 		if !wm.InTransit() || wm.ClockStopped() || (live != nil && live.clockStopped()) {
 			return
 		}

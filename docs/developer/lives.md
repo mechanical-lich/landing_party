@@ -164,13 +164,17 @@ faction soak and was not asked. Tests: `death_drop_test.go`.
 ## Stage 1: a job and a day
 
 **The clock.** `lives.Now` (set by `setLivesClock` in `NewWorldManager`)
-is the campaign clock as one count (star date * 750 + the day's tick);
-`lives.HourOf` gives the hour (0 to 23, 31.25 ticks each). A person's day
-is the star-date day everywhere (ship, planets, background). With no
+is the campaign clock as one count (star date * `lives.TicksPerDay` + the
+day's tick); `lives.HourOf` gives the hour (0 to 23, 750 ticks each). A day
+is 18,000 ticks, five minutes at speed 1 (`clock.TicksPerDay`, the one
+constant `history.TicksPerDay` and `lives.TicksPerDay` read; 750 before the
+day length plan, `docs/brainstorm/day_length_plan.md`). A person's day is
+the star-date day everywhere (ship, planets, background); a planet's own
+light keeps its own hour (750 ticks, `MainState.advanceClock`). With no
 campaign `lives.Now` is nil and nobody has a day. The tutorial holds
-everyone's day at 10:00 (`lives.HeldHour`, `TutorialProgress.ClockHeld`)
+everyone's day at 12:00 (`lives.HeldHour`, `TutorialProgress.ClockHeld`)
 until its `workbench` step; jobs apply throughout (see tutorial.md). A person acts about every
-10 ticks (initiative), so about 75 turns a day.
+10 ticks (initiative), so about 1,800 turns a day.
 
 **Jobs** (`data/lives.json` `jobs`; `lives.Job`): `actions` (queue task
 actions), `food` / `no_food` (which crafts), `workplaces` (a job is open on
@@ -204,9 +208,18 @@ within `day.guard_radius` of the colony centre) or a cook's stock
 (`stockMeals`: `cook_meal` at a stove while the settlement's stored meals
 are fewer than its people). `lifeIdle` (from the idle state) keeps an off
 shift person from queue work: in free time they walk to a seat
-(`day.seats`) and count turns there (`day.free_turns` earn the mood); in
-sleeping hours they rest (the needs system's `assignRestTask`, or the
-floor), and `keepSleeping` holds a rested person down until the shift.
+(`day.seats`) and count turns there (`day.free_turns`, 144, about a
+quarter of the eight hours, earn the mood); in sleeping hours they rest
+(the needs system's `assignRestTask`, or the floor), and `keepSleeping`
+holds a rested person down until the shift.
+
+**Tiredness.** A person who lives by the day gains a point of exhaustion
+every `dayTireTurns` (7) working turns of exhausting work
+(`systems.NeedsSystem`, `NeedsComponent.TickTire`), not every turn: a
+12-hour shift (900 turns) comes to 128 of 300, under the idle nap roll's
+60% even for the lowest max a trait gives (0.8: 144), and a night's six
+hours in a bed (45 cycles of 10 points) clears it. A body without a day
+(robots, rival camps) tires every turn as before.
 
 **Meals.** A hungry person with food in reach of a dining table
 (`day.tables`, `day.table_reach`) walks to it (`eat_table` state,
@@ -250,7 +263,7 @@ with the day, 259.4 without.
 **Data** (`data/lives.json` `ties`; `lives.TieRules`): `levels` (highest
 first: close friend 70, friend 40, acquaintance 10, stranger, rival -30,
 enemy -60), `events` (talk +3, sour_talk -3, worked +1, ate +2, slept +1,
-fought +2), `talk_cooldown` (187 ticks a pair), `talk_reach` (2),
+fought +2), `talk_cooldown` (4,500 ticks a pair: a quarter of a day), `talk_reach` (2),
 `talk_chance` (34 percent a turn), `clashes` (trait pairs whose talks go
 sour), `grief` (friend -10 for 2250 ticks, close friend -20 for 5250),
 `near_reach` (3).
@@ -295,7 +308,7 @@ No pass over all pairs.
 opinion -10 with a mood below 40 (-6 opinion each way, `argued` -5); brawl
 when both opinions are at or below -40 and a mood is below 30 (2 blows of 3
 each, never below 1 health, -10 opinion, `brawled` -10); feud reach 4;
-break below mood 15, withdrawn 187 ticks, break damage 5 within 5.
+break below mood 15, withdrawn 4,500 ticks (a quarter of a day), break damage 5 within 5.
 
 **Rules** (`internal/lives/friction.go`): `Argues`, `Brawls`,
 `FrictionMult` (hothead 1.5, easygoing 0.6, on opinion losses through
@@ -320,8 +333,10 @@ of them elsewhere, drafting.
 ## Stage 4: families
 
 **Data** (`data/lives.json` `family`; `lives.FamilyRules`): `pair_days`
-3, `childhood` 40 to 60 days, `birth_gap_days` 10, `birth_chance` 30,
-`kin_grief` (-30 for 10500 ticks, withdrawn 750), `teen_work` 0.6,
+3, `childhood` 20 to 30 days (was 40 to 60: 100 to 150 minutes at
+speed 1, the owner's review), `birth_gap_days` 5 (was 10: 25 minutes at
+speed 1, the owner's review of the day length plan), `birth_chance` 30,
+`kin_grief` (-30 for 252,000 ticks, 14 days; withdrawn 18,000, a day), `teen_work` 0.6,
 `adult_age` 18, `mind_reach` 6, `child_hunger_ticks` 200, and the
 blueprints (`crib`, `toy_chest`, `baby`, `youngster`). Origin `born`
 (weight 0).
@@ -487,7 +502,7 @@ traits, as for a sleeper from the start, not from their kept stats.
 `data/generation.json` `travel`.
 
 **Moments.** `BeginJourney` schedules an FTL hop's exposure moments
-(`scheduleExposure`): one every `exposure_every` ticks (375, half a day),
+(`scheduleExposure`): one every `exposure_every` ticks (9,000, half a day),
 never on the last tick, as `TransitEvent`s of kind `exposure` (`Arg` the
 moment's number). Regular speed and gates schedule none. At each moment
 (`exposure`) everyone with a life awake aboard then (`exposedPeople`, by

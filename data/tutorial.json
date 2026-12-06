@@ -33,9 +33,9 @@
     {
       "id": "patch",
       "context": "ship",
-      "_text": "DRAFT: hull_breach_plan.md, stage 1 (decision 5): one breached tile and its Patch order, which also teaches the suit rack. The step passes on the order: nobody is awake to do it yet, so it waits.",
+      "_text": "DRAFT: hull_breach_plan.md, stage 1 (decision 5): one breached tile and its Patch order, which also teaches the suit rack. The step passes on the order: nobody is awake to do it yet, so it waits. Its 2 metal are set by for it, not the hold's (day_length_plan.md, after the owner's review).",
       "title": "A hull breach",
-      "text": "One tile in the corner of the engine room is open to space: a hull breach. Nobody can stand there without enviro gear or a space suit. Choose Orders, then Patch, and click the breach. A Labourer will patch the hole with 2 metal from the hold: the enviro gear the crew wake in lets them work in vacuum, and anyone without it takes a space suit from the suit rack beside the drive and hangs it back after, all by themselves. Nobody is awake yet, so the order waits until someone is.",
+      "text": "One tile in the corner of the engine room is open to space: a hull breach. Nobody can stand there without enviro gear or a space suit. Choose Orders, then Patch, and click the breach. A Labourer will patch the hole with the 2 metal set by for it: the enviro gear the crew wake in lets them work in vacuum, and anyone without it takes a space suit from the suit rack beside the drive and hangs it back after, all by themselves. Nobody is awake yet, so the order waits until someone is.",
       "highlight": [
         "hud:cat_orders",
         "hud:order_patch",
@@ -383,7 +383,7 @@
       "at": "tutorial",
       "context": "site",
       "title": "The day begins: build a workbench",
-      "text": "Until now the clock has held at mid-morning. From now on your people keep a day: they work their shift, take free time, then sleep, and work waits while they rest. Build > Structures > Workbench: benches turn materials into gear.",
+      "text": "Until now the clock has held at midday. From now on your people keep a day: they work their shift, take free time, then sleep, and work waits while they rest. Build > Structures > Workbench: benches turn materials into gear.",
       "highlight": [
         "hud:cat_structures",
         "hud:build_basic_workbench"

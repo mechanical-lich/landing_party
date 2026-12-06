@@ -1237,92 +1237,101 @@ func (c *Campaign) stepPresence(rng *rand.Rand, fd *FactionData, d *Doctrine, lo
 	if !c.stepDormant(loc, p, d, day) {
 		return true
 	}
-	// 1. Grow toward capacity; starve above it; the scenario's hazard scales
-	// (or reverses) the rate. Under the convert economy the capacity is the
-	// share converted (ConvertCap), and a fully converted site stops growing.
-	cap := d.ConvertCap(loc, p)
-	rate := d.Growth.PerDay * d.HazardFactor(loc.ScenarioID)
-	var delta float64
-	switch {
-	case p.Population > cap:
-		delta = -d.Growth.StarvePerDay * float64(p.Population)
-	case d.FullyConverted(p):
-		delta = 0
-	default:
-		delta = rate * float64(p.Population)
-	}
-	before := p.Population
-	p.Growth += delta
-	for p.Growth >= 1 {
-		p.Population++
-		p.Growth--
-	}
-	for p.Growth <= -1 {
-		p.Population--
-		p.Growth++
-	}
-	if p.Population >= cap && delta > 0 {
-		p.Population, p.Growth = cap, 0
-	}
-	if p.Population <= 0 {
-		// Died out on its own (a hazard, starvation): it leaves a husk.
-		c.exhaust(loc, p, d)
-		return false
-	}
-	var born map[string]int
-	if d.HasTypes() && p.Population > before {
-		// The types the new bodies went to (the growth rule), for the tally.
-		d.AliasUnits(p)
-		was := map[string]int{}
-		for k, v := range p.Units {
-			was[k] = v
+	// The day's work, in steps of what the rates were tuned to: 750 ticks
+	// of a live site (workStepTicks; day_length_plan.md, stage 3), so a
+	// presence stepped by the day gets as far in a day as one on screen.
+	// The day's timers below (the launcher's regrowth, the spread's
+	// cooldown, a dormant presence's wake) run once a day and keep their
+	// day counts (decision 12).
+	for step := 0; step < workSteps; step++ {
+		// 1. Grow toward capacity; starve above it; the scenario's hazard scales
+		// (or reverses) the rate. Under the convert economy the capacity is the
+		// share converted (ConvertCap), and a fully converted site stops growing.
+		cap := d.ConvertCap(loc, p)
+		rate := d.Growth.PerDay * d.HazardFactor(loc.ScenarioID)
+		var delta float64
+		switch {
+		case p.Population > cap:
+			delta = -d.Growth.StarvePerDay * float64(p.Population)
+		case d.FullyConverted(p):
+			delta = 0
+		default:
+			delta = rate * float64(p.Population)
 		}
-		d.NormalizeUnits(p, loc)
-		born = map[string]int{}
-		for k, v := range p.Units {
-			if v > was[k] {
-				born[k] = v - was[k]
+		before := p.Population
+		p.Growth += delta
+		for p.Growth >= 1 {
+			p.Population++
+			p.Growth--
+		}
+		for p.Growth <= -1 {
+			p.Population--
+			p.Growth++
+		}
+		if p.Population >= cap && delta > 0 {
+			p.Population, p.Growth = cap, 0
+		}
+		if p.Population <= 0 {
+			// Died out on its own (a hazard, starvation): it leaves a husk.
+			c.exhaust(loc, p, d)
+			return false
+		}
+		var born map[string]int
+		if d.HasTypes() && p.Population > before {
+			// The types the new bodies went to (the growth rule), for the tally.
+			d.AliasUnits(p)
+			was := map[string]int{}
+			for k, v := range p.Units {
+				was[k] = v
+			}
+			d.NormalizeUnits(p, loc)
+			born = map[string]int{}
+			for k, v := range p.Units {
+				if v > was[k] {
+					born[k] = v - was[k]
+				}
+			}
+		} else {
+			d.NormalizeUnits(p, loc)
+		}
+		// 2. Work: the convert economy converts (phase E); the biomass economy
+		// has no abstract tally.
+		if d.Converts() {
+			c.convertWork(d, loc, p)
+		}
+		c.hiveTally(d, loc, p, born) // the hive's larvae, biomass and resin
+		// 3. Stage up.
+		c.stageUp(loc, p, d, d.CapacityAt(loc))
+		// 4. Research: the spine's next unknown entry, and the second walk's
+		// (the autonz' assimilation) on its own points. A race run's techs are
+		// one pool (player_race.go): only the player's seat walks it, so a
+		// spread does not research faster for every world it holds.
+		if p.Faction == PlayerFaction && !c.playerSeat(loc) {
+			// not the seat: its techs come from the pool
+		} else if next := nextUnknown(d.Research, p.KnownTechs); p.Stage > 0 && next != nil {
+			p.ResearchPts += d.ResearchPerDay * float64(p.Stage)
+			if p.ResearchPts >= next.Cost {
+				p.ResearchPts -= next.Cost
+				p.KnownTechs = append(p.KnownTechs, next.ID)
 			}
 		}
-	} else {
-		d.NormalizeUnits(p, loc)
+		if p.Faction == PlayerFaction && !c.playerSeat(loc) {
+			// not the seat
+		} else if next := nextUnknown(d.Assimilation, p.KnownTechs); next != nil && len(d.AssimilationPerDay) > 0 {
+			p.AssimPoints += d.AssimilationPerDay[min(max(p.Stage, 0), len(d.AssimilationPerDay)-1)]
+			if p.AssimPoints >= next.Cost {
+				p.AssimPoints -= next.Cost
+				p.KnownTechs = append(p.KnownTechs, next.ID)
+			}
+		}
+		// The structures a building settlement stands (Tier 1 bookkeeping).
+		if d.Builds() {
+			p.Built = tier1Rebuild(p.Built, d.StageBuilt(p.Stage, p.KnownTechs))
+		}
 	}
-	// 2. Work: the convert economy converts (phase E); the biomass economy
-	// has no abstract tally.
-	if d.Converts() {
-		c.convertWork(d, loc, p)
-	}
-	c.hiveTally(d, loc, p, born) // the hive's larvae, biomass and resin
-	// 3. Stage up; a lost launcher regrows after the cooldown.
-	c.stageUp(loc, p, d, d.CapacityAt(loc))
+	// A lost launcher regrows after the cooldown.
 	if p.LauncherLost && int(day-p.LauncherLostDay) >= d.Mobility.Cooldown {
 		p.LauncherLost = false
-	}
-	// 4. Research: the spine's next unknown entry, and the second walk's
-	// (the autonz' assimilation) on its own points. A race run's techs are
-	// one pool (player_race.go): only the player's seat walks it, so a
-	// spread does not research faster for every world it holds.
-	if p.Faction == PlayerFaction && !c.playerSeat(loc) {
-		// not the seat: its techs come from the pool
-	} else if next := nextUnknown(d.Research, p.KnownTechs); p.Stage > 0 && next != nil {
-		p.ResearchPts += d.ResearchPerDay * float64(p.Stage)
-		if p.ResearchPts >= next.Cost {
-			p.ResearchPts -= next.Cost
-			p.KnownTechs = append(p.KnownTechs, next.ID)
-		}
-	}
-	if p.Faction == PlayerFaction && !c.playerSeat(loc) {
-		// not the seat
-	} else if next := nextUnknown(d.Assimilation, p.KnownTechs); next != nil && len(d.AssimilationPerDay) > 0 {
-		p.AssimPoints += d.AssimilationPerDay[min(max(p.Stage, 0), len(d.AssimilationPerDay)-1)]
-		if p.AssimPoints >= next.Cost {
-			p.AssimPoints -= next.Cost
-			p.KnownTechs = append(p.KnownTechs, next.ID)
-		}
-	}
-	// The structures a building settlement stands (Tier 1 bookkeeping).
-	if d.Builds() {
-		p.Built = tier1Rebuild(p.Built, d.StageBuilt(p.Stage, p.KnownTechs))
 	}
 	// 5. Spread.
 	switch d.Mobility.Kind {

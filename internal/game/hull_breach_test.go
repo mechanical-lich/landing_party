@@ -10,6 +10,8 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/expedition"
 	"github.com/mechanical-lich/landing_party/internal/factory"
 	"github.com/mechanical-lich/landing_party/internal/ship"
+	"github.com/mechanical-lich/landing_party/internal/storage"
+	"github.com/mechanical-lich/landing_party/internal/task_requests"
 	"github.com/mechanical-lich/landing_party/internal/workerai"
 	"github.com/mechanical-lich/landing_party/internal/world"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
@@ -62,7 +64,7 @@ func rackSuits(wm *WorldManager) int {
 func orderAllPatches(t *testing.T, wm *WorldManager, ms *MainState) {
 	t.Helper()
 	for _, at := range wm.shipBreaches() {
-		if !orderPatch(ms.MainSettlement, ms.level, at[0], at[1], at[2]) {
+		if !orderPatch(ms.MainSettlement, ms.level, at[0], at[1], at[2], wm.Campaign) {
 			t.Fatalf("no Patch ordered at %v", at)
 		}
 	}
@@ -301,4 +303,49 @@ func roundTrip(t *testing.T, se *world.SaveEntity) *world.SaveEntity {
 		t.Fatal(err)
 	}
 	return &out
+}
+
+// The tutorial's breach brings its own metal (Campaign.PatchKits: day length
+// plan, after the owner's review): its Patch starts with its cost delivered
+// and, done, leaves the 2 metal packed in the hold for the land_cargo step
+// and the last step's locker. The next Patch, with no kit left, takes the
+// hold's.
+func TestPatchKitLeavesThePackedMetal(t *testing.T) {
+	_, wm, ms, e := breachRun(t, expedition.Get().Vessels[0].ID, 1)
+	hold := storage.ShipProvider{Level: wm.ShipLevel()}
+	owners := []string{wm.shipSettlementName()}
+	storage.Deduct(hold, owners, map[string]int{"metal": holdCount(wm, "metal") - 2})
+	if got := holdCount(wm, "metal"); got != 2 {
+		t.Fatalf("hold metal %d, want the 2 packed", got)
+	}
+	wm.Campaign.PatchKits = 1
+	orderAllPatches(t, wm, ms)
+	if wm.Campaign.PatchKits != 0 {
+		t.Fatalf("%d patch kits left after the order, want 0", wm.Campaign.PatchKits)
+	}
+	tick := tickClock(t)
+	for i := 0; i < 20000 && (len(wm.shipBreaches()) > 0 || components.WornSuit(e) != nil); i++ {
+		tick()
+		wm.TickBackground(nil)
+	}
+	if len(wm.shipBreaches()) > 0 {
+		t.Fatal("the breach was not patched")
+	}
+	if got := holdCount(wm, "metal"); got != 2 {
+		t.Errorf("hold metal %d after the Patch, want the 2 packed", got)
+	}
+	for _, it := range bagOf(e).Bag {
+		if it.Blueprint == "metal" {
+			t.Errorf("the Labourer carries %d metal", carriedUnits(it))
+		}
+	}
+
+	// No kit left: a second breach's Patch is paid from the hold.
+	breach(wm.shipLevel.level, nil, wm.hull().EngineRoom(), 1)
+	orderAllPatches(t, wm, ms)
+	for _, tk := range ms.MainSettlement.Tasks.GetTasks() {
+		if br, ok := tk.Data.(task_requests.BuildRequest); ok && isPatchTask(tk) && !tk.Completed && br.Delivered["metal"] != 0 {
+			t.Errorf("a Patch with no kit starts with %d metal delivered", br.Delivered["metal"])
+		}
+	}
 }

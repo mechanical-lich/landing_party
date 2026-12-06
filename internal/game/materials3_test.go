@@ -222,8 +222,8 @@ func TestStage3HoldsCarryMetal(t *testing.T) {
 		t.Errorf("the default hold carries %d metal, want at least %d", got, first+breach)
 	}
 	tut := tutorialHoldStock()
-	if tut["metal"] != first+tutorialPatchMetal() || tut["metal_ore"] != 0 {
-		t.Errorf("the tutorial hold carries metal %d ore %d, want %d and none", tut["metal"], tut["metal_ore"], first+tutorialPatchMetal())
+	if tut["metal"] != first || tut["metal_ore"] != 0 {
+		t.Errorf("the tutorial hold carries metal %d ore %d, want %d and none (the breach's Patch brings its own)", tut["metal"], tut["metal_ore"], first)
 	}
 	fd := campaign.LoadFactionData()
 	if kit := fd.Doctrine("colony").Expedition.Kit; kit["metal"] == 0 || kit["stone"] < construction.GetBuildable("smelter").Cost["stone"] || kit["metal_ore"] != 0 {

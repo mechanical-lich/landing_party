@@ -46,6 +46,49 @@ An idle worker with no task returns `Material` items in its bag to the nearest a
 
 Delivery shows up read-only through `TaskNeeds` and `TaskDeliveryTotals`: the hover "Needs" block, the `gathering a/b` queue rows, and the bottom-up reticle fill in `drawTaskReticle`.
 
+### People in the way
+
+A route is planned through people and round everything else
+(`world.PathCostFunctionForEntity`). A tile with a solid entity on it costs,
+on top of the step:
+
+| On the tile | Cost | Set by |
+|---|---|---|
+| An idle person of the mover's faction | 2 (`path.IdlePersonCost`) | `workerai` (`idleInTheWay`) |
+| Any other person of the mover's faction | 12 (`path.OwnPersonCost`) | `path` |
+| A person of another faction | 1,000 | `world` |
+| Anything else solid (furniture, a closed door, a creature) | 5,000, as a wall | `world` |
+
+`world.PersonPathCost` is the hook: `path` sets it (anyone with a `Worker`
+component is a person) and `workerai` lowers it for the idle. The checks
+after the search (`getPossiblePath`) still refuse a route through a solid
+entity that is not a person or an open door. Furniture used to cost 1,000,
+the same as a person, so in a room of people and beds the search took a
+bed as often as a person and the route was refused: the worker had "no path"
+and its task was stopped (the start room's idle crowd; day length plan,
+after the owner's review).
+
+When the next tile of a worker's route holds someone (`MoveTowardsTarget`):
+
+1. **Step aside** (`tryStepAside`). An idle person of the mover's settlement
+   steps to a free tile on one of their four sides that is not on the
+   mover's remaining route, and the mover steps where they stood. Idle
+   (`idleInTheWay`) is no task (sleep is a task, so the asleep are out),
+   state `idle`, not rooted, not down, not steered by the player. Someone
+   working at a station holds a task and is never moved this way.
+2. **Swap** (`tryColonistSwap`), as before: with nowhere to step (a
+   one-wide corridor), anyone of the settlement who is not rooted and has
+   no `SwapCooldown` (3 turns after a swap) trades tiles with the mover.
+3. Otherwise the route is dropped and planned again next turn.
+
+Free time keeps a person where they are (`leisureKeeps`): nobody steps
+aside or swaps someone in their free time beside a seat. Someone out for
+their own free time (no task) moves nobody within two of a seat, and
+nobody at all once they are within two of one themselves:
+`spendFreeTime` counts their free time there when they cannot get nearer.
+Without it, newcomers to a bench with one free tile beside it moved its
+sitter on, each in turn, and none had their free time.
+
 ### Stat Progression
 
 When a task completes, `progression.AwardXP(entity, stat, progression.XPPerTask)` is called in the task handler before `CompleteTaskWithMessage`. This awards 25 XP toward a specific stat (Str, Int, or Dex). Enough accumulated XP levels up that stat, permanently incrementing its value by 1 (capped at +10 per stat).

@@ -190,9 +190,9 @@ func TestTutorialSiteScript(t *testing.T) {
 		t.Error("Mine order accepted on plain rock")
 	}
 
-	// 16 since materials stage 3 (the smelt step keeps the crew there longer).
-	if n := countBlueprint(ms, "ration_pack"); n != 16 {
-		t.Errorf("%d rations on the ground, want 16", n)
+	// 20 since the day length plan (16 since materials stage 3).
+	if n := countBlueprint(ms, "ration_pack"); n != 20 {
+		t.Errorf("%d rations on the ground, want 20", n)
 	}
 	for _, tag := range []string{"tut_pad", "tut_outcrop", "tut_rations"} {
 		if len(ms.level.Regions[tag]) == 0 {
@@ -298,8 +298,8 @@ func TestTutorialSiteBootstrap(t *testing.T) {
 	})
 	ticks = tickSite(t, ms, 4000, "ration stored", func() bool { return stock()["ration_pack"] >= 1 })
 	t.Logf("ration stored at tick %d", ticks)
-	if n := countBlueprint(ms, "ration_pack"); n != 15 {
-		t.Errorf("%d rations left on the ground, want 15", n)
+	if n := countBlueprint(ms, "ration_pack"); n != 19 {
+		t.Errorf("%d rations left on the ground, want 19", n)
 	}
 	if ms.buildEvalContext().ResourceCounts["food"] < 1 {
 		t.Error("eval context does not count the stored ration as food")

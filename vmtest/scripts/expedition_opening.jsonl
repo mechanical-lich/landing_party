@@ -57,6 +57,9 @@
 {"op":"wait_until","path":"crew_on_site","eq":3,"max_ticks":60}
 {"op":"click","target":"dash:returnSiteBtn"}
 {"op":"wait_until","path":"state","eq":"site","max_ticks":60}
+# Food down with them, as a player beams it: the site has none, and twelve
+# days awake (a day is 18,000 ticks) leave them hungry.
+{"op":"debug","cmd":"stock ration_pack 12"}
 {"op":"wait","ticks":5}
 {"op":"screenshot","name":"wreck_on_site"}
 {"op":"click","target":"entity:colonist"}

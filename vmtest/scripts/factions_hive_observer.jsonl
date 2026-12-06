@@ -37,14 +37,16 @@
 {"op":"assert","path":"faction.bodies","gte":12}
 {"op":"screenshot","name":"hive_a_day_on"}
 # The inspector (observer mode): a click on any entity opens it read-only.
-# Paused so the viner stays on its tile between the focus and the click.
+# Paused so the guard stays on its tile between the focus and the click (a
+# guard: since the day length plan's stage 3 the first viner found may stand
+# on a tapped bloom, whose click opens the bloom).
 {"op":"key","key":"Space"}
-{"op":"debug","cmd":"focus kin:viner"}
+{"op":"debug","cmd":"focus kin:hive_guard"}
 {"op":"wait","ticks":2}
 {"op":"click","target":"focused"}
 {"op":"wait","ticks":2}
 {"op":"assert","path":"modal","contains":"entity_inspector"}
-{"op":"assert","path":"entity_inspector.text","contains":"Unit: crawler viner"}
+{"op":"assert","path":"entity_inspector.text","contains":"Unit: crawler"}
 {"op":"assert","path":"context.title","contains":"Inspect: "}
 {"op":"assert","path":"entity_inspector.text","contains":"Health:"}
 {"op":"assert","path":"entity_inspector.text","contains":"Task:"}

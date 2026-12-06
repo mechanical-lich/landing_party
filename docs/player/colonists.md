@@ -98,8 +98,8 @@ Two adults who have been close friends for a few days may become partners;
 you have no say. A couple in a colony that is fed and housed, with a free
 **crib**, may have a child. A baby needs minding: a **Minder** (a job that
 opens with a **Toy Chest**) or a parent close by feeds it and keeps an eye
-on it; an unminded child worries its parents. Children grow up in a few
-dozen days: baby, child, teen. Teens work as labourers, slower; grown, they
+on it; an unminded child worries its parents. Children grow up in twenty
+to thirty days (two or so hours at normal speed): baby, child, teen. Teens work as labourers, slower; grown, they
 choose their own job. A child takes traits from each parent. Losing a
 partner, a child or a parent hits hardest: they stop working for a while,
 and it lingers for weeks. Legends records partnerships, births and those
@@ -305,7 +305,7 @@ keeps a rested person slow. Each wound has a **kind**, from what made it:
 | Burn | energy weapons, fire, acid | work, and it hurts more (mood) |
 
 and a **severity**: a **minor** wound slows a little and heals by itself in
-about three days; a **serious** one slows more, heals slowly and, left
+about a day (five minutes at normal speed); a **serious** one slows more, heals slowly and, left
 untreated, may turn grave on any day; a **grave** one puts the person
 **down**: they cannot work or walk and must be carried to a bed. Someone
 can hold several wounds at once, and their slowing adds up. A brawl leaves

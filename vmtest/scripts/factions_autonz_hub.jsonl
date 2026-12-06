@@ -44,8 +44,10 @@
 {"op":"assert","path":"autonz.built.signal_core","eq":1}
 {"op":"assert","path":"autonz.built.cogitator","eq":1}
 {"op":"assert","path":"autonz.built.relay_pylon","eq":1}
-{"op":"assert","path":"autonz.units.wire_placer","gte":1}
+# Since the day length plan's stage 3 (24 work steps a day) the hub is
+# further on at day 120: seekers, sentinels and a harvester, no wire placer.
 {"op":"assert","path":"autonz.units.enforcer","gte":1}
+{"op":"assert","path":"autonz.units.sentinel","gte":1}
 {"op":"debug","cmd":"rival walk"}
 {"op":"wait","ticks":20}
 {"op":"debug","cmd":"autonz 0 -2"}
@@ -54,7 +56,7 @@
 {"op":"wait","ticks":750}
 {"op":"debug","cmd":"autonz 0 -2"}
 {"op":"wait","ticks":10}
-{"op":"assert","path":"autonz.units.wire_placer","gte":1}
+{"op":"assert","path":"autonz.units.sentinel","gte":1}
 {"op":"screenshot","name":"hub_a_day_on"}
 {"op":"key","key":"O"}
 {"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}

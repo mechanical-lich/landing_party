@@ -39,7 +39,7 @@ every human run does (see [the damaged opening](star_map.md#the-damaged-opening)
    mining, **freeing the drive part** from the old wreck north of the
    landing (a click orders it cleared; your Miner works it), storage, a
    bed, **a dining table**, **the day** (until then the clock holds at
-   mid-morning; from here your people work their shift, take free time and
+   midday; from here your people work their shift, take free time and
    sleep), crafting and research (each opens a job; if nobody takes it up,
    set someone to it), and **smelting**: a smelter of the stone you beamed
    down, someone made the Refiner, and the ore you mined smelted into metal.

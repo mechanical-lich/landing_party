@@ -34,9 +34,7 @@ func greyOnStart(t *testing.T, seed int64, pop int) (*WorldManager, *MainState, 
 		Presence: campaign.FactionPresence{ID: "fpg", Faction: "greyish", Doctrine: "greyish", Population: pop,
 			Stockpile: map[string]int{"metal_ore": 12, "crystal": 6, "grey_alloy": 2}, Seed: seed*17 + 3, LastShotDay: campaign.NeverFired},
 	})
-	if err := wm.Travel(loc.ID); err != nil {
-		t.Fatal(err)
-	}
+	travelUnstepped(t, wm, loc.ID)
 	if err := wm.BeamDown(wm.ShipColonists()[0]); err != nil {
 		t.Fatal(err)
 	}

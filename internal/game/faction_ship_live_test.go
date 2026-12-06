@@ -65,7 +65,7 @@ func TestShipLandsAndLiftsOffLive(t *testing.T) {
 	})
 	landedEvents := eventsOf(c, "faction_landed")
 	name := "mirror:" + loc.ID
-	stepLevel(ms, 2*750, nil)
+	stepDays(ms, 2, nil)
 	f := c.FleetByPresence("fp900")
 	if f == nil || !f.Landed() || f.LandedID != loc.ID {
 		t.Fatalf("the ship did not land on the loaded site: %+v", f)
@@ -86,7 +86,7 @@ func TestShipLandsAndLiftsOffLive(t *testing.T) {
 	// Its stay is over: it lifts off live.
 	f.LandedDay -= history.StarDate(campaign.LoadFactionData().Doctrine("mirror").Mobility.StayDays + 1)
 	departed := eventsOf(c, "faction_departed")
-	stepLevel(ms, 2*750, nil)
+	stepDays(ms, 2, nil)
 	f = c.FleetByPresence("fp900")
 	if f == nil || f.Landed() {
 		t.Fatalf("the ship did not lift off: %+v", f)
@@ -142,7 +142,7 @@ func TestShipCrewWipedLive(t *testing.T) {
 			Seed: 4343, LastShotDay: campaign.NeverFired},
 	})
 	name := "greyish:" + loc.ID
-	stepLevel(ms, 2*750, nil)
+	stepDays(ms, 2, nil)
 	if f := c.FleetByPresence("fp901"); f == nil || !f.Landed() {
 		t.Fatalf("the ship did not land: %+v", f)
 	}
@@ -206,7 +206,7 @@ func TestStuckShipStaysLive(t *testing.T) {
 			Stockpile: map[string]int{"metal_ore": 30, "crystal": 15}, Seed: 4243, LastShotDay: campaign.NeverFired},
 	})
 	name := "mirror:" + loc.ID
-	stepLevel(ms, 2*750, nil)
+	stepDays(ms, 2, nil)
 	f := c.FleetByPresence("fp901")
 	if f == nil || !f.Landed() {
 		t.Fatalf("the ship did not land: %+v", f)
@@ -219,7 +219,7 @@ func TestStuckShipStaysLive(t *testing.T) {
 	if !c.ShipLeaving(f, c.FactionDay) {
 		t.Fatal("fixture: the ship's stay is not over")
 	}
-	stepLevel(ms, 3*750, nil)
+	stepDays(ms, 3, nil)
 	f = c.FleetByPresence("fp901")
 	if f == nil || !f.Landed() || f.LandedID != loc.ID {
 		t.Fatalf("the stuck ship left: %+v", f)

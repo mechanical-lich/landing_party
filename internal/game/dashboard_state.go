@@ -186,8 +186,7 @@ func (d *DashboardState) fuelAvailable() int {
 func (d *DashboardState) Update() state.StateInterface {
 	tutorialFrameDash(d)
 	if d.wm != nil {
-		d.wm.TickBackground(nil)
-		d.wm.fastForwardFrame(nil) // a fast-forwarded journey's extra ticks
+		d.wm.stepDashboardFrame()
 		if e := d.wm.takeEnd(); e != nil {
 			d.next = e
 			d.done = true

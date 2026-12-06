@@ -28,15 +28,23 @@
 {"op":"assert","path":"farm.ship.vats.0.look","eq":"ripe"}
 {"op":"screenshot","name":"vat_ripe"}
 {"op":"wait_until","path":"farm.ship.vats.0.look","eq":"empty","max_ticks":1500}
-{"op":"wait_until","path":"farm.ship.algae","gte":1,"max_ticks":1500}
+# The hold's 120 algae and the harvest's 90, a few eaten at most.
+{"op":"wait_until","path":"farm.ship.algae","gte":200,"max_ticks":1500}
 {"op":"screenshot","name":"harvested"}
 # A stove and a Cook: with no fruit aboard (meals from fruit come first:
 # materials stage 1) the stock is made from algae.
 {"op":"debug","cmd":"strip fruit"}
 {"op":"debug","cmd":"place stove 2 2"}
 {"op":"debug","cmd":"setjob Idris cook"}
-{"op":"wait_until","path":"farm.ship.algae","lte":11,"max_ticks":1500}
+# The Cook's algae mash (a harvest is 90 algae and the hold carries 120
+# more, so the mash is counted, not the algae it takes).
+{"op":"wait_until","path":"farm.ship.algae_mash","gte":1,"max_ticks":3000}
 # The Farmers sent to labour: the vat waits, and the dashboard says why.
+# (Idris may have been the Farmer: on the next working morning someone
+# takes the job again, as they did when a day was 750 ticks and the waits
+# above spanned dawns.)
+{"op":"debug","cmd":"hour 9"}
+{"op":"wait_until","path":"farm.ship.farmers","gte":1,"max_ticks":600}
 {"op":"debug","cmd":"setjob @farmer labourer"}
 {"op":"debug","cmd":"vat untend"}
 {"op":"wait","ticks":20}
@@ -72,7 +80,9 @@
 {"op":"assert","path":"farm.ship.seed.grain","gte":1}
 {"op":"debug","cmd":"place grow_tray 1 -1"}
 {"op":"wait_until","path":"farm.ship.plots.0.crop","eq":"grain","max_ticks":60}
-{"op":"wait_until","path":"farm.ship.plots.0.sown","eq":true,"max_ticks":2500}
+# The Farmer walks through the start room's idle crowd, who step aside
+# (day length plan, after the owner's review).
+{"op":"wait_until","path":"farm.ship.plots.0.sown","eq":true,"max_ticks":1500}
 {"op":"assert","path":"farm.ship.plots.0.look","eq":"sprouting"}
 {"op":"screenshot","name":"tray_sown"}
 {"op":"debug","cmd":"focus grow_tray"}
@@ -164,7 +174,13 @@
 {"op":"wait","ticks":12}
 {"op":"assert","path":"farm.site.plots.0.look","eq":"ripe"}
 {"op":"screenshot","name":"plot_ripe"}
-{"op":"wait_until","path":"farm.site.crops_held.tuber","gte":11,"max_ticks":2500}
+# The harvest may wait for the Farmer's next shift (a day is 18,000 ticks):
+# the fastest speed runs it. The plot is no longer ripe once harvested; the
+# tubers are not counted, since the hungry crew on this foodless site eat
+# them within the day (day length plan: food is stage 4).
+{"op":"debug","cmd":"speed 4"}
+{"op":"wait_until","path":"farm.site.plots.0.ripe","eq":false,"max_ticks":2500}
+{"op":"debug","cmd":"speed 1"}
 {"op":"screenshot","name":"plot_harvested"}
 {"op":"click","target":"btn:dashboard"}
 {"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}

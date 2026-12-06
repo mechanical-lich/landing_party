@@ -187,13 +187,13 @@ func TestJourneyFastForward(t *testing.T) {
 	}
 	before := c.Transit.Done
 	wm.TickBackground(nil)
-	wm.fastForwardFrame(nil)
+	wm.fastForwardFrame(nil, 1)
 	if c.InTransit() && c.Transit.Done-before < 50 {
 		t.Errorf("a fast-forwarded frame ran %d ticks", c.Transit.Done-before)
 	}
 	for i := 0; i < 400 && wm.InTransit(); i++ {
 		wm.TickBackground(nil)
-		wm.fastForwardFrame(nil)
+		wm.fastForwardFrame(nil, 1)
 	}
 	if wm.InTransit() || c.CurrentLocationID != c.StartID {
 		t.Fatal("the journey never ended")
@@ -214,7 +214,7 @@ func TestJourneyFastForward(t *testing.T) {
 	}
 	before = c2.Transit.Done
 	wm2.TickBackground(nil)
-	wm2.fastForwardFrame(nil)
+	wm2.fastForwardFrame(nil, 1)
 	if got := c2.Transit.Done - before; got < 2 || got > campaign.TravelCfg().FFTicksPerFrame {
 		t.Errorf("player's fast forward ran %d ticks in a frame", got)
 	}

@@ -144,7 +144,7 @@ func TestUntreatedSeriousWorsensTreatedDoesNot(t *testing.T) {
 
 	wc = &components.WoundsComponent{}
 	Add(wc, "cut", "serious", "x", 1)
-	for turn := 0; turn < 5*d.TurnsPerDay; turn++ {
+	for turn := 0; turn < 5*d.TurnsPerDay && len(wc.List) > 0; turn++ { // it may heal first (2 days)
 		if !wc.List[0].Treated() {
 			Treat(&wc.List[0], TreatPlain)
 		}

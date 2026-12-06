@@ -1,0 +1,70 @@
+{"name":"day_length","seed":777,"config":{"rivalsByCount":true}}
+# The day length plan, stages 1 and 2 (docs/brainstorm/day_length_plan.md):
+# a star-date day is 18,000 ticks, five minutes at speed 1, and the speed
+# keys run the clock. Four of the crew land on the start site; key 4 sets
+# the fastest speed (12 ticks a frame, a day in 25 seconds), shown on the
+# HUD. From the morning they work their shift, take their free time, go to
+# bed once for the night and are back at work the next morning, a day on.
+# Key 1 puts the speed back.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"VM Day Length"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"777"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"debug","cmd":"wake 6"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"row:locList:start"}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"campaign.in_orbit","eq":true}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait_until","path":"crew_on_site","eq":4,"max_ticks":60}
+{"op":"click","target":"dash:returnSiteBtn"}
+{"op":"wait_until","path":"state","eq":"site","max_ticks":60}
+# Midday (inside every day shift): speed 1, no marker, one tick a frame.
+{"op":"debug","cmd":"hour 12"}
+{"op":"wait","ticks":30}
+{"op":"assert","path":"speed","eq":1}
+{"op":"assert","path":"speed_text","eq":""}
+{"op":"assert","path":"day","eq":3}
+# Key 4: the fastest speed, marked on the HUD.
+{"op":"key","key":"4"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"speed","eq":12}
+{"op":"assert","path":"speed_text","eq":"SPEED x12"}
+{"op":"wait","ticks":60}
+{"op":"assert","path":"crew_phases.working","eq":6}
+{"op":"assert","path":"crew_phases.resting","eq":0}
+{"op":"screenshot","name":"work"}
+# The shifts end: free time.
+{"op":"wait_until","path":"crew_phases.free","eq":6,"max_ticks":900}
+{"op":"wait","ticks":60}
+{"op":"assert","path":"crew_phases.resting","eq":0}
+{"op":"screenshot","name":"free_time"}
+# Bedtime: everyone rests for the night.
+{"op":"wait_until","path":"crew_phases.resting","eq":6,"max_ticks":900}
+{"op":"screenshot","name":"night"}
+# The next morning: up and at work again, a day on (the six awake, the two
+# aboard included: crew_phases counts everywhere).
+{"op":"wait_until","path":"crew_phases.working","eq":6,"max_ticks":900}
+{"op":"wait","ticks":40}
+{"op":"assert","path":"day","eq":4}
+{"op":"assert","path":"crew_phases.resting","eq":0}
+{"op":"screenshot","name":"morning"}
+# Key 1: back to one tick a frame, the marker gone.
+{"op":"key","key":"1"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"speed","eq":1}
+{"op":"assert","path":"speed_text","eq":""}

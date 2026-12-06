@@ -204,7 +204,7 @@ func (a *app) buildToolbar() {
 	for _, s := range []struct {
 		name string
 		v    int
-	}{{"x1", 1}, {"x2", 2}, {"x4", 4}} {
+	}{{"x1", 1}, {"x2", 2}, {"x4", 4}, {"x12", 12}} {
 		if btn(s.name, 30, speed == s.v) {
 			a.lab.SetSpeed(s.v)
 		}

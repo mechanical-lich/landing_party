@@ -149,6 +149,12 @@ type MainState struct {
 	tick             int
 	day              int
 	lastDay          int
+	// speed is the world's ticks a frame without a campaign (the sandbox);
+	// a campaign keeps it on its WorldManager (speed.go).
+	speed int
+	// frames counts Update calls: the HUD's periodic refresh runs by frames,
+	// not ticks, since a frame may run several ticks (speed.go).
+	frames int
 	// clockTick is the tick advanceClock last ran on: a fast-forwarded
 	// frame may call it more than once a tick (journey.go).
 	clockTick int
@@ -913,6 +919,9 @@ func (s *MainState) Update() state.StateInterface {
 	s.guiManager.SetInputBlocked(s.mapModal.Visible || s.cheatModal.Visible ||
 		(s.storageInspector != nil && s.storageInspector.Visible) || s.inspectorUp() || s.incidentUp())
 	s.guiManager.SetPauseIndicator(s.pauseIndicatorText())
+	if !s.clockStopped() {
+		s.guiManager.SetPauseIndicator(speedText(s.speedFactor())) // speed.go
+	}
 	s.guiManager.SetObserverIndicator(observerMode())
 	s.syncObserverReveal()
 	view := s.wm.viewLabel(s)
@@ -984,13 +993,7 @@ func (s *MainState) Update() state.StateInterface {
 	// In Rogue mode the world is turn-based: it only advances when the player
 	// commits an action (see advancePlayerTurn). Otherwise it runs in real time.
 	if !s.clockStopped() && s.rogueEntity == nil {
-		s.stepWorld()
-		// Advance The Ship (and other background levels) alongside the live one.
-		if s.wm != nil {
-			s.wm.TickBackground(s)
-			// A fast-forwarded journey runs more of its days this frame.
-			s.wm.fastForwardFrame(s)
-		}
+		s.stepFrame()
 	}
 	if e := s.wm.takeEnd(); e != nil {
 		s.teardown()
@@ -1004,20 +1007,47 @@ func (s *MainState) Update() state.StateInterface {
 	// silent.
 	audio.PlayWorldSounds(s.level, s.viewport)
 
-	if s.tick%30 == 0 {
+	if s.frames++; s.frames%30 == 0 {
 		s.purgeCompletedTasks()
 		s.loreUpkeep()
 		s.refreshHUD()
-		if !s.clockStopped() {
-			s.evaluateQuests() // periodic catch-all; target kills resolve in stepWorld
-		}
-	}
-
-	if !s.clockStopped() {
-		s.advanceClock()
 	}
 
 	return s.next
+}
+
+// stepFrame runs one frame of the real-time world: at speed N, N ticks
+// (speed.go) of this level, the campaign clock and the background worlds,
+// stopping early when the clock stops (an incident) or the run ends; then a
+// fast-forwarded journey's extra ticks. It returns the ticks of the speed
+// it ran.
+func (s *MainState) stepFrame() int {
+	ran := 0
+	for n := s.speedFactor(); ran < n && !s.clockStopped() && !s.wm.endPending(); ran++ {
+		if ran > 0 {
+			fspath.ResetFrameCounter() // each tick its own pathfinding budget
+		}
+		s.stepWorld()
+		// Advance The Ship (and other background levels) alongside the live one.
+		if s.wm != nil {
+			s.wm.TickBackground(s)
+		}
+		s.tickChores()
+	}
+	// A fast-forwarded journey runs more of its days this frame.
+	if s.wm != nil && ran > 0 {
+		s.wm.fastForwardFrame(s, ran)
+	}
+	return ran
+}
+
+// tickChores are the live level's chores after each tick of a frame: the
+// level's light clock, and every 30 ticks the quests' periodic check.
+func (s *MainState) tickChores() {
+	if s.tick%30 == 0 {
+		s.evaluateQuests() // periodic catch-all; target kills resolve in stepWorld
+	}
+	s.advanceClock()
 }
 
 // adoptWorldPause turns the world pause into this level's own, so the Space toggle
@@ -1079,18 +1109,22 @@ func (s *MainState) dateLine() string {
 // the ship), else this level's own day and hour.
 func (s *MainState) titleClock() string {
 	if s.campaign != nil {
-		return fmt.Sprintf("Star Date:%d Hour:%d", s.campaign.Day(), campaignHour(s.campaign))
+		return fmt.Sprintf("Star Date:%d Hour:%d Speed:x%d", s.campaign.Day(), campaignHour(s.campaign), s.speedFactor())
 	}
 	day, hour := s.day, 0
 	if s.level != nil {
 		day, hour = s.level.Day, s.level.Hour
 	}
-	return fmt.Sprintf("Day:%d Hour:%d", day, hour)
+	return fmt.Sprintf("Day:%d Hour:%d Speed:x%d", day, hour, s.speedFactor())
 }
 
-// advanceClock moves this level's hour and day on, every 750 ticks.
+// lightHourTicks is an hour of a level's own day and night: the planet's
+// clock, independent of the people's day (day_length_plan.md, decision 3).
+const lightHourTicks = 750
+
+// advanceClock moves this level's hour and day on, every lightHourTicks.
 func (s *MainState) advanceClock() {
-	if s.tick%750 != 0 || s.tick == 0 || s.level == nil || s.tick == s.clockTick {
+	if s.tick%lightHourTicks != 0 || s.tick == 0 || s.level == nil || s.tick == s.clockTick {
 		return
 	}
 	s.clockTick = s.tick
@@ -1747,14 +1781,10 @@ func (s *MainState) handleKeyPress(e input.KeyPressEvent) {
 	if inpututil.IsKeyJustPressed(ebiten.KeyE) && s.camera.Z < s.level.GetDepth()-1 {
 		s.camera.Z++
 	}
-	if inpututil.IsKeyJustPressed(ebiten.Key1) {
-		s.initiativeSystem.Speed = 1
-	}
-	if inpututil.IsKeyJustPressed(ebiten.Key2) {
-		s.initiativeSystem.Speed = 2
-	}
-	if inpututil.IsKeyJustPressed(ebiten.Key3) {
-		s.initiativeSystem.Speed = 4
+	for i, k := range []ebiten.Key{ebiten.Key1, ebiten.Key2, ebiten.Key3, ebiten.Key4} {
+		if inpututil.IsKeyJustPressed(k) {
+			s.setSpeed(speedKeyFactor(i + 1)) // speed.go
+		}
 	}
 	if inpututil.IsKeyJustPressed(ebiten.KeyEscape) {
 		if s.mapModal.Visible {

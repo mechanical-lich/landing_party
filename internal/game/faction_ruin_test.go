@@ -21,7 +21,7 @@ func TestRuinLeftOnLiveDeparture(t *testing.T) {
 	stepLevel(ms, 300, nil)
 	stamps := len(ms.level.StampFootprints)
 	f.LandedDay -= history.StarDate(campaign.LoadFactionData().Doctrine("greyish").Mobility.StayDays + 1)
-	stepLevel(ms, 2*750, nil)
+	stepDays(ms, 2, nil)
 	f = c.FleetByPresence("fpg")
 	if f == nil || f.Landed() {
 		t.Fatalf("the ship did not lift off: %+v", f)
@@ -77,9 +77,17 @@ func TestRuinBuiltAfterAFrozenDeparture(t *testing.T) {
 		Presence: campaign.FactionPresence{ID: "fpr", Faction: "greyish", Doctrine: "greyish", Population: 3,
 			Seed: 5150, LastShotDay: campaign.NeverFired},
 	})
+	// Day by day until it lifts off: its stay at the latest, sooner when
+	// its hold fills (24 work steps a day since the day length plan's stage
+	// 3); stepped past that it may land again on the same free site.
 	stay := campaign.LoadFactionData().Doctrine("greyish").Mobility.StayDays
-	c.StarDate += history.StarDate(stay + 2)
-	c.StepFactions(nil)
+	for i := 0; i < stay+2; i++ {
+		c.StarDate++
+		c.StepFactions(nil)
+		if f := c.FleetByPresence("fpr"); f != nil && !f.Landed() {
+			break
+		}
+	}
 	if f := c.FleetByPresence("fpr"); f == nil || f.Landed() {
 		t.Fatalf("the ship did not leave: %+v", f)
 	}

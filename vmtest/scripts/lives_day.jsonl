@@ -27,7 +27,7 @@
 {"op":"debug","cmd":"place dining_table 2 2"}
 {"op":"debug","cmd":"place stove -2 -2"}
 {"op":"debug","cmd":"hour 9"}
-{"op":"wait","ticks":40}
+{"op":"wait","ticks":760}
 {"op":"assert","path":"life_hour","eq":10}
 {"op":"debug","cmd":"focus name:Idris"}
 {"op":"click","target":"focused"}

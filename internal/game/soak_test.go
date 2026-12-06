@@ -95,6 +95,11 @@ func TestObserverSoakJoin(t *testing.T) {
 	observerSoakCheck(t, rows, envInt("LP_SOAK_TICKS", 20000))
 }
 
+// soakFull reports the full soak set (make soak-full: LP_SOAK_FULL=1), whose
+// runs cover the days a check needs (a landing, a launch, a stay ending,
+// nobody starving over days; day length plan, decision 9).
+func soakFull() bool { return os.Getenv("LP_SOAK_FULL") != "" }
+
 // soakSeeds is the seeds first.. of a soak, or the one LP_SOAK_ONLY names
 // for it ("observer:3", "expedition:3").
 func soakSeeds(kind string, n, first int) []int64 {

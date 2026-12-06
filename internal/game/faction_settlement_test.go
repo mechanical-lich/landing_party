@@ -35,9 +35,7 @@ func mirrorOnStart(t *testing.T, seed int64, pop int) (*WorldManager, *MainState
 		Stockpile: map[string]int{"metal": 30, "crystal": 15, "wood": 12}, Seed: seed*31 + 7,
 		LastShotDay: campaign.NeverFired,
 	})
-	if err := wm.Travel(c.StartID); err != nil {
-		t.Fatal(err)
-	}
+	travelUnstepped(t, wm, c.StartID)
 	crew := wm.ShipColonists()
 	if err := wm.BeamDown(crew[0]); err != nil {
 		t.Fatal(err)
@@ -177,9 +175,7 @@ func TestMirrorShipLandsAndTurnsHostileOnContact(t *testing.T) {
 		Presence: campaign.FactionPresence{ID: "fpm", Faction: "mirror", Doctrine: campaign.RivalColonyDoctrine, Population: 4,
 			Stockpile: map[string]int{"metal": 30}, Seed: 99, LastShotDay: campaign.NeverFired},
 	})
-	if err := wm.Travel(loc.ID); err != nil {
-		t.Fatal(err)
-	}
+	travelUnstepped(t, wm, loc.ID)
 	if !c.Fleets[0].Known {
 		t.Error("a ship landed on the site in orbit is not seen")
 	}

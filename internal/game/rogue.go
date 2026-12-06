@@ -123,11 +123,7 @@ func (s *MainState) advancePlayerTurn() {
 		if ic.OverrideValue > 0 {
 			period = ic.OverrideValue
 		}
-		speed := s.initiativeSystem.Speed
-		if speed < 1 {
-			speed = 1
-		}
-		rounds = period / speed
+		rounds = period // the speed keys do not apply to a turn-based world
 		if rounds < 1 {
 			rounds = 1
 		}

@@ -38,9 +38,7 @@ func greyLanded(t *testing.T, seed int64, pop, tier int, techs []string, days in
 			Stockpile: map[string]int{"metal_ore": 4, "crystal": 2, "grey_alloy": 2}, Seed: seed*17 + 3, LastShotDay: campaign.NeverFired},
 	})
 	c.FactionDay = c.StarDate
-	if err := wm.Travel(loc.ID); err != nil {
-		t.Fatal(err)
-	}
+	travelUnstepped(t, wm, loc.ID)
 	if err := wm.BeamDown(wm.ShipColonists()[0]); err != nil {
 		t.Fatal(err)
 	}
@@ -210,7 +208,7 @@ func TestGreyLiftOffLeavesAScar(t *testing.T) {
 	}
 	cx, cy, cz, _ := originOf(ms.level, f.Presence.ID)
 	f.LandedDay -= history.StarDate(d.Mobility.StayDays)
-	stepLevel(ms, 2*750, nil)
+	stepDays(ms, 2, nil)
 	f = wm.Campaign.FleetByPresence("fpg")
 	if f == nil || f.Landed() {
 		t.Fatalf("the freighter did not lift off: %+v", f)

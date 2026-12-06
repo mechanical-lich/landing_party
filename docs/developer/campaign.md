@@ -422,17 +422,24 @@ the hop", -8 for 3 days, `data/lives.json`). Regular speed has none.
 
 **Fast forward.** `nobodyToPlay` (nobody awake aboard, no staffed loaded
 planet) makes `AutoForward`; `SetFastForward` is the player's choice;
-`FastForwarding` is either. `fastForwardFrame(live)` (after the frame's own
-tick, from `MainState.Update` and `DashboardState.Update`) runs more ticks
+`FastForwarding` is either. `fastForwardFrame(live, ran)` (after the frame's
+own ticks, `ran` of them at the speed keys' factor, from
+`MainState.stepFrame` and `WorldManager.stepDashboardFrame`) runs more ticks
 of the live level (`stepWorld`, `advanceClock`, now idempotent per tick)
-and `TickBackground`: up to `ff_ticks_per_frame` (40) for the player's
-choice, `auto_ticks_per_frame` (3000) by itself, within `frame_budget_ms`
+and `TickBackground`: up to `ff_ticks_per_frame` (960, 24 times the 40 of the
+750-tick day) for the player's choice, `auto_ticks_per_frame` (72,000,
+24 times 3,000) by itself, within `frame_budget_ms`
 (14) of wall clock, stopping at arrival, a stopped clock, Rogue mode or a
 popup (an incident ends the player's fast forward). Staffed away planets
 get a tick for every one (the background budget of 2 a call covers two
-planets at full speed, as before). Measured on the vmtest guest: an FTL
-hop of 3 days with three awake, fast forwarded aboard, about 60 frames; a
-regular-speed journey of 24 days from the Star Map, under 500.
+planets at full speed, as before). Measured on the vmtest guest with the
+750-tick day: an FTL hop of 3 days with three awake, fast forwarded aboard,
+about 60 frames; a regular-speed journey of 24 days from the Star Map,
+under 500. With the 18,000-tick day (day length plan) both run into the
+frame budget long before their cap: with three awake aboard about 300
+ticks a frame (a day in about 60 frames, a second, where it was about 19),
+with nobody awake about 3,500 (a day in about 5 frames, where a frame ran
+four days).
 
 **The Star Map.** Travel Here opens the travel modal
 (`starMapPanel.openTravelModal`): FTL and regular speed, each a line with

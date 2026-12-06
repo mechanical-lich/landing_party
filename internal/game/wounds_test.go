@@ -254,7 +254,7 @@ func TestWoundsCampTendsTheLifeless(t *testing.T) {
 	e.RemoveComponent(components.Life)
 	woundPerson(t, e, "cut", "serious")
 	seedGlobalRand(t, 1)
-	for i := 0; i < 4*wounds.Get().TurnsPerDay; i++ {
+	for i := 0; i < wounds.Get().TurnsPerDay; i++ { // a day: a camp-tended serious wound heals in 1.6 (2 days at 1.25)
 		workerai.TickWounds(lvl, e)
 	}
 	wc := components.WoundsOf(e)

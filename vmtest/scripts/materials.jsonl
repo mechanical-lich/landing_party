@@ -126,7 +126,10 @@
 {"op":"debug","cmd":"setjob Corda crafter"}
 {"op":"debug","cmd":"place basic_workbench 0 -2"}
 {"op":"wait","ticks":3}
-{"op":"click","target":"entity:basic_workbench"}
+# Opened by the debug command, as a click on it would: the crew are up and
+# about at this hour (a day is 18,000 ticks) and one may stand on the bench,
+# taking the click.
+{"op":"debug","cmd":"station basic_workbench"}
 {"op":"click","target":"modal:craftingModal:item:craftRecipeList:sleeping bag"}
 {"op":"click","target":"modal:craftingModal:item:craftRecipeList:medkit"}
 {"op":"screenshot","name":"workbench_modal"}
@@ -162,7 +165,7 @@
 {"op":"assert","path":"materials.ship.metal_ore","eq":29}
 {"op":"debug","cmd":"setjob Cress refiner"}
 {"op":"debug","cmd":"hour 9"}
-{"op":"click","target":"entity:smelter"}
+{"op":"debug","cmd":"station smelter"}
 {"op":"assert","path":"modal","contains":"craftingModal"}
 {"op":"click","target":"modal:craftingModal:item:craftRecipeList:smelt metal"}
 {"op":"click","target":"modal:craftingModal:item:craftRecipeList:smelt metal"}

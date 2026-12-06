@@ -278,8 +278,9 @@
 {"op":"screenshot","name":"s17_crafting_modal"}
 {"op":"click","target":"modal:craftingModal:close"}
 {"op":"assert","path":"modal","eq":[]}
-# The rest of the rations in (materials stage 3: the smelt step keeps the
-# crew on the Training Ground longer than the three hauled so far last).
+# The rest of the rations in, all 17 (materials stage 3: the smelt step keeps
+# the crew on the Training Ground longer than the three hauled so far last;
+# 20 on the ground since the day length plan).
 {"op":"click","target":"entity:ration_pack:0"}
 {"op":"click","target":"entity:ration_pack:1"}
 {"op":"click","target":"entity:ration_pack:2"}
@@ -288,6 +289,15 @@
 {"op":"click","target":"entity:ration_pack:5"}
 {"op":"click","target":"entity:ration_pack:6"}
 {"op":"click","target":"entity:ration_pack:7"}
+{"op":"click","target":"entity:ration_pack:8"}
+{"op":"click","target":"entity:ration_pack:9"}
+{"op":"click","target":"entity:ration_pack:10"}
+{"op":"click","target":"entity:ration_pack:11"}
+{"op":"click","target":"entity:ration_pack:12"}
+{"op":"click","target":"entity:ration_pack:13"}
+{"op":"click","target":"entity:ration_pack:14"}
+{"op":"click","target":"entity:ration_pack:15"}
+{"op":"click","target":"entity:ration_pack:16"}
 # 18 research: a lab, then Basic Metallurgy.
 {"op":"wait_until","path":"tutorial.step","eq":"research","max_ticks":20000}
 {"op":"screenshot","name":"s18_research"}
@@ -362,11 +372,10 @@
 {"op":"wait_until","path":"tutorial.step","eq":"crew_up","max_ticks":120}
 {"op":"assert","path":"opening.part_aboard","eq":true}
 # At least a locker's 2 packed (all the metal one container held: the two
-# smelts' 4 may lie in one container or two), and the breach's 2 aboard
-# unless already delivered to its open Patch (a Labourer aboard in enviro
-# gear may have started it).
+# smelts' 4 may lie in one container or two). The breach's Patch brings its
+# own 2 (day length plan, after the owner's review): none of the hold's.
 {"op":"assert","path":"hold.metal","gte":2}
-{"op":"assert","path":"hold.metal","lte":6}
+{"op":"assert","path":"hold.metal","lte":4}
 {"op":"key","key":"O"}
 {"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
 {"op":"screenshot","name":"s20_crew_up"}
@@ -429,12 +438,10 @@
 {"op":"wait_until","path":"tutorial.step","eq":"land_again","max_ticks":120}
 {"op":"click","target":"btn:dashboard"}
 {"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
-# 22 land_again: the cargo survived the jump. Nothing was lost (one woken may stow metal they carried),
-# but the breach's Patch may have drawn its 2 metal twice: a Labourer who gathered them and lost the
-# order keeps them in their bag (into a pod) while the next gathers 2 more (hull breach stage 1).
+# 22 land_again: the cargo survived the jump. Nothing was lost (one woken may stow metal they carried);
+# the breach's Patch brought its own metal and took none of the packed.
 {"op":"wait_until","path":"tutorial.step","eq":"land_again","max_ticks":120}
 {"op":"assert","path":"fuel","eq":184}
-{"op":"assert","path":"hold.metal","gte":2}
 {"op":"screenshot","name":"s22_land_again"}
 {"op":"click","target":"row:shipList:0"}
 {"op":"click","target":"dash:beamDownBtn"}
@@ -447,6 +454,8 @@
 {"op":"screenshot","name":"s23_land_cargo"}
 {"op":"click","target":"dash:returnShipBtn"}
 {"op":"wait_until","path":"state","eq":"ship","max_ticks":60}
+# The packed metal is all still aboard: the breach's Patch brought its own
+# (day_length_plan.md, after the owner's review).
 {"op":"click","target":"ship:hold"}
 {"op":"click","target":"inspector:item:metal"}
 {"op":"click","target":"inspector:all"}
@@ -467,7 +476,11 @@
 {"op":"click","target":"hud:build_storage_locker"}
 {"op":"click","target":"settle:0,-2"}
 {"op":"click","target":"hud:sub_back"}
+# The crew may land in their sleeping hours and build in the morning (a day
+# is 18,000 ticks): the fastest speed runs the night.
+{"op":"debug","cmd":"speed 4"}
 {"op":"wait_until","path":"tutorial.done","eq":true,"max_ticks":6000}
+{"op":"debug","cmd":"speed 1"}
 {"op":"assert","path":"tutorial.ended","eq":true}
 {"op":"assert","path":"tutorial.skipped","eq":false}
 {"op":"screenshot","name":"s25_end_panel"}

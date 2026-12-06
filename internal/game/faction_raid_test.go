@@ -9,6 +9,7 @@ import (
 
 	"github.com/mechanical-lich/landing_party/internal/campaign"
 	"github.com/mechanical-lich/landing_party/internal/components"
+	"github.com/mechanical-lich/landing_party/internal/history"
 	fspath "github.com/mechanical-lich/landing_party/internal/path"
 	"github.com/mechanical-lich/landing_party/internal/settlement"
 	"github.com/mechanical-lich/landing_party/internal/task_requests"
@@ -40,6 +41,36 @@ func stepLevel(ms *MainState, n int, each func(tick int)) {
 		if each != nil {
 			each(tick)
 		}
+	}
+}
+
+// stepDays runs a live level through n star-date days the cheap way: the
+// campaign clock is put at the last tick of its day, then the level steps
+// siteTicksPerDay ticks (the day turns on the first). Faction timings on a
+// site stay in ticks under the 18,000-tick day (day_length_plan.md, section
+// 5), so siteTicksPerDay, the old day's 750, is as much site play a day as
+// these tests had before; stepping the real day would be 24 times slower.
+func stepDays(ms *MainState, n int, each func(tick int)) {
+	for d := 0; d < n; d++ {
+		ms.wm.Campaign.StarTick = history.TicksPerDay - 1
+		stepLevel(ms, siteTicksPerDay, each)
+	}
+}
+
+// siteTicksPerDay is the site play stepDays runs after each day turns.
+const siteTicksPerDay = 750
+
+// travelUnstepped jumps the ship to id with the trip's days of Tier 1
+// skipped, for a test that set up a presence there as it wants it on the
+// level: since the day length plan's stage 3 a day is 24 work steps, which
+// would grow a camp or fill a landed ship's hold (and send it off) on the
+// way.
+func travelUnstepped(t *testing.T, wm *WorldManager, id string) {
+	t.Helper()
+	c := wm.Campaign
+	c.FactionDay = c.StarDate + history.StarDate(c.TravelDays(id))
+	if err := wm.Travel(id); err != nil {
+		t.Fatal(err)
 	}
 }
 

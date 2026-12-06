@@ -32,16 +32,41 @@ var (
 	pathfinder = path.NewAStar(2048)
 )
 
+// Planning costs of a person on a route (world.PersonPathCost). One of the
+// mover's own faction moves for them (steps aside or swaps), so a route
+// goes through them rather than far round; workerai prices an idle one
+// lower still.
+const (
+	OwnPersonCost  = 12.0
+	IdlePersonCost = 2.0
+)
+
+func init() {
+	world.PersonPathCost = func(e *ecs.Entity, faction string) (float64, bool) {
+		if !e.HasComponent(components.Worker) {
+			return 0, false
+		}
+		if faction != "" && factionOf(e) == faction {
+			return OwnPersonCost, true
+		}
+		return world.StrangerPathCost(), true
+	}
+}
+
+// factionOf is an entity's Description faction ("" without one).
+func factionOf(e *ecs.Entity) string {
+	if dc, ok := e.GetComponent(rlcomponents.Description).(*rlcomponents.DescriptionComponent); ok {
+		return dc.Faction
+	}
+	return ""
+}
+
 func ResetFrameCounter() {
 	pathRequestsThisFrame = 0
 }
 
 func GetPossiblePathForEntity(level *world.Level, entity *ecs.Entity, fromTile, toTile *world.Tile, reuse []int) []int {
-	faction := ""
-	if entity.HasComponent(rlcomponents.Description) {
-		dc := entity.GetComponent(rlcomponents.Description).(*rlcomponents.DescriptionComponent)
-		faction = dc.Faction
-	}
+	faction := factionOf(entity)
 
 	if skills.Has(entity, SpacefaringSkill) {
 		return getCustomPath(level, &flyingGraph{level: level, faction: faction, allowSpace: true}, fromTile, toTile, reuse)

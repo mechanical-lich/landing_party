@@ -155,11 +155,19 @@ func (p *PlanetLab) Camera() *view.Camera { return &p.s.camera }
 // Tick returns how many simulation ticks have run.
 func (p *PlanetLab) Tick() int { return p.s.tick }
 
-// Speed returns the initiative speed; SetSpeed changes it (the game's 1/2/3 keys).
-func (p *PlanetLab) Speed() int { return p.s.initiativeSystem.Speed }
+// Speed returns the ticks a frame (the game's speed keys, speed.go); SetSpeed
+// changes it.
+func (p *PlanetLab) Speed() int { return p.s.speedFactor() }
 
-// SetSpeed sets the initiative speed.
-func (p *PlanetLab) SetSpeed(n int) { p.s.initiativeSystem.Speed = n }
+// SetSpeed sets the ticks a frame.
+func (p *PlanetLab) SetSpeed(n int) { p.s.setSpeed(n) }
+
+// StepFrame advances one frame: Speed ticks, as the game's Update does.
+func (p *PlanetLab) StepFrame() {
+	for i := 0; i < p.Speed(); i++ {
+		p.Step()
+	}
+}
 
 // Colonists returns the living dummy colonists.
 func (p *PlanetLab) Colonists() []*ecs.Entity {

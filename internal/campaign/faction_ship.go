@@ -141,45 +141,49 @@ func (c *Campaign) stepShip(rng *rand.Rand, fd *FactionData, f *Fleet, day histo
 		return false
 	}
 	p.LastStepDay = day
-	// Grow toward the cap (the bio-printer, abstractly).
-	if cap := d.shipCap(f, loc); p.Population < cap {
-		p.Growth += d.Growth.PerDay * float64(p.Population)
-		for p.Growth >= 1 && p.Population < cap {
-			p.Population++
-			p.Growth--
+	// The day's work in workSteps steps (faction_hive.go: what the rates
+	// were tuned to, day_length_plan.md stage 3); its stay keeps its days.
+	for step := 0; step < workSteps; step++ {
+		// Grow toward the cap (the bio-printer, abstractly).
+		if cap := d.shipCap(f, loc); p.Population < cap {
+			p.Growth += d.Growth.PerDay * float64(p.Population)
+			for p.Growth >= 1 && p.Population < cap {
+				p.Population++
+				p.Growth--
+			}
 		}
-	}
-	// A typed crew's bodies by type (the greyish, phase E4): the growth
-	// rule's bookkeeping, read by materialise; nothing reads it back here.
-	if d.HasTypes() {
-		d.NormalizeUnits(p, loc)
-	}
-	// Dig into the hold, by the site's tags.
-	if d.Ships != nil && len(d.Ships.Yield) > 0 {
-		c.shipYield(d, f, loc)
-	}
-	// A table-flown ship refuels at its camp.
-	if d.Expedition != nil {
-		c.refuelShip(d.Expedition, f)
-	}
-	// Research walks the doctrine's list: the first entry it does not know
-	// (a live colony's techs are merged in on reconcile, in any order, so
-	// the count is no index into the walk).
-	if next := nextUnknown(d.Research, p.KnownTechs); next != nil && d.ResearchPerDay > 0 {
-		p.ResearchPts += d.ResearchPerDay
-		if p.ResearchPts >= next.Cost {
-			p.ResearchPts -= next.Cost
-			p.KnownTechs = append(p.KnownTechs, next.ID)
+		// A typed crew's bodies by type (the greyish, phase E4): the growth
+		// rule's bookkeeping, read by materialise; nothing reads it back here.
+		if d.HasTypes() {
+			d.NormalizeUnits(p, loc)
 		}
-	}
-	// The second walk (phase E4, the greys): on the same landed days, its
-	// own points per day by hull tier. Nothing it learns moves a Tier 1
-	// number, so the pace is the spine's alone.
-	if next := nextUnknown(d.Assimilation, p.KnownTechs); next != nil && len(d.AssimilationPerDay) > 0 {
-		p.AssimPoints += d.AssimilationPerDay[min(max(f.ShipTier, 0), len(d.AssimilationPerDay)-1)]
-		if p.AssimPoints >= next.Cost {
-			p.AssimPoints -= next.Cost
-			p.KnownTechs = append(p.KnownTechs, next.ID)
+		// Dig into the hold, by the site's tags.
+		if d.Ships != nil && len(d.Ships.Yield) > 0 {
+			c.shipYield(d, f, loc)
+		}
+		// A table-flown ship refuels at its camp.
+		if d.Expedition != nil {
+			c.refuelShip(d.Expedition, f)
+		}
+		// Research walks the doctrine's list: the first entry it does not know
+		// (a live colony's techs are merged in on reconcile, in any order, so
+		// the count is no index into the walk).
+		if next := nextUnknown(d.Research, p.KnownTechs); next != nil && d.ResearchPerDay > 0 {
+			p.ResearchPts += d.ResearchPerDay
+			if p.ResearchPts >= next.Cost {
+				p.ResearchPts -= next.Cost
+				p.KnownTechs = append(p.KnownTechs, next.ID)
+			}
+		}
+		// The second walk (phase E4, the greys): on the same landed days, its
+		// own points per day by hull tier. Nothing it learns moves a Tier 1
+		// number, so the pace is the spine's alone.
+		if next := nextUnknown(d.Assimilation, p.KnownTechs); next != nil && len(d.AssimilationPerDay) > 0 {
+			p.AssimPoints += d.AssimilationPerDay[min(max(f.ShipTier, 0), len(d.AssimilationPerDay)-1)]
+			if p.AssimPoints >= next.Cost {
+				p.AssimPoints -= next.Cost
+				p.KnownTechs = append(p.KnownTechs, next.ID)
+			}
 		}
 	}
 	if c.ShipLeaving(f, day) {
@@ -189,7 +193,7 @@ func (c *Campaign) stepShip(rng *rand.Rand, fd *FactionData, f *Fleet, day histo
 	return true
 }
 
-// shipYield adds a landed ship's day of digging to its hold: per crew
+// shipYield adds a landed ship's work step of digging to its hold: per crew
 // member, each tag's yield, the fraction carried in Growth's spare digits
 // (whole units only; a small site is slow).
 func (c *Campaign) shipYield(d *Doctrine, f *Fleet, loc *Location) {

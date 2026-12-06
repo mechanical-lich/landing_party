@@ -22,6 +22,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/construction"
 	"github.com/mechanical-lich/landing_party/internal/factory"
 	"github.com/mechanical-lich/landing_party/internal/generation"
+	"github.com/mechanical-lich/landing_party/internal/gui"
 	"github.com/mechanical-lich/landing_party/internal/history"
 	"github.com/mechanical-lich/landing_party/internal/lives"
 	"github.com/mechanical-lich/landing_party/internal/settlement"
@@ -169,6 +170,7 @@ func vmState(cur state.StateInterface) map[string]any {
 		}
 		out["paused"] = s.clockStopped()
 		out["pause_text"] = s.pauseIndicatorText()
+		_, out["speed_text"] = s.guiManager.PauseIndicator()
 		out["cursor_mode"] = string(s.CursorMode)
 		out["build_mode"] = s.buildMode
 		out["camera"] = map[string]any{"x": s.camera.X, "y": s.camera.Y, "z": s.camera.Z, "tile_w": s.camera.TileW}
@@ -383,6 +385,10 @@ func vmWorldState(out map[string]any, wm *WorldManager) {
 	camp["known_techs"] = vmList(techs)
 	out["campaign"] = camp
 	out["day"] = c.Day()
+	// The people's clock (day_length_plan.md): the hour of the day, the
+	// day's tick, and the speed keys' factor.
+	out["star_tick"] = c.StarTick
+	out["speed"] = max(wm.speed, 1)
 	// Observer runs: the expedition fleet (where it is, landed on a site
 	// or not, crew, fuel, why it last lifted off), and the planet the viewer
 	// is on.
@@ -431,6 +437,10 @@ func vmWorldState(out map[string]any, wm *WorldManager) {
 
 	var crew []any
 	hurt := map[string]any{} // wounds stage 1: name -> wounds, down, carried, in_bed
+	// phases counts the crew everywhere by the phase of their day (working,
+	// free, sleeping: their hours), and those resting (in_bed: a sleep task;
+	// lying_down: passed out, or on the floor or a bedroll; resting: both).
+	phases := map[string]int{"working": 0, "free": 0, "sleeping": 0, "in_bed": 0, "lying_down": 0, "resting": 0}
 	addCrew := func(ms *MainState, where string) {
 		if ms == nil || ms.level == nil {
 			return
@@ -456,6 +466,24 @@ func vmWorldState(out map[string]any, wm *WorldManager) {
 				row["age"], row["origin"], row["traits"] = l.Age, l.Origin, vmList(l.Traits)
 				row["job"], row["mood"], row["drafted"] = l.Job, l.Mood, l.Drafted
 				row["phase"] = workerai.PhaseOf(e).String()
+				switch workerai.PhaseOf(e) {
+				case lives.PhaseWork:
+					phases["working"]++
+				case lives.PhaseFree:
+					phases["free"]++
+				case lives.PhaseSleep:
+					phases["sleeping"]++
+				}
+				if wc, ok := e.GetComponent(components.Worker).(*components.WorkerComponent); ok && wc.CurrentTask != nil && !wc.CurrentTask.Completed {
+					switch wc.CurrentTask.Action {
+					case task_requests.SleepAction:
+						phases["in_bed"]++ // day_length_plan.md: the day's script counts these
+						phases["resting"]++
+					case task_requests.PassoutAction:
+						phases["lying_down"]++
+						phases["resting"]++
+					}
+				}
 				ties := map[string]any{}
 				for _, t := range l.Ties {
 					ties[t.Name] = t.Opinion
@@ -498,6 +526,7 @@ func vmWorldState(out map[string]any, wm *WorldManager) {
 		crew = []any{}
 	}
 	out["crew"] = crew
+	out["crew_phases"] = phases
 	out["hurt"] = hurt
 	out["sleepers"] = wm.SleepersLeft()
 	// Wounds stage 1: medkits held aboard and on the site in view (stores and
@@ -1586,6 +1615,49 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 		}
 		c.StarTick = want
 		return fmt.Sprintf("day %d hour %d", c.StarDate, lives.HourOf(c.StarTick)), nil
+	case "station":
+		// "station <blueprint>" opens the crafting modal of the first such
+		// station on the level on screen, as a click on it does, for a
+		// station a person may be standing on (a click on the tile opens
+		// the person: with a day of 18,000 ticks the crew are up and about
+		// through a script's hours).
+		s, ok := cur.(*MainState)
+		if !ok || s.level == nil {
+			return "", fmt.Errorf("usage: station <blueprint> (on a level)")
+		}
+		for _, list := range [][]*ecs.Entity{s.level.StaticEntities, s.level.Entities} {
+			for _, e := range list {
+				if e != nil && e.Blueprint == rest && e.HasComponent(components.CraftingStation) {
+					if err := s.HandleEvent(gui.StationClickedEvent{Station: e}); err != nil {
+						return "", err
+					}
+					return "opened " + rest, nil
+				}
+			}
+		}
+		return "", fmt.Errorf("no %s on this level", rest)
+	case "dayend":
+		// "dayend" puts the campaign clock at the last tick of today, so the
+		// day turns on the next tick: what waits for a new day (a fleet's
+		// lift-off, a rival's daily step, a launch) without stepping the
+		// 18,000 ticks of it (day_length_plan.md).
+		wm := vmWorld(cur)
+		if wm == nil {
+			return "", fmt.Errorf("dayend needs a campaign")
+		}
+		wm.Campaign.StarTick = lives.TicksPerDay - 1
+		return fmt.Sprintf("day %d ends next tick", wm.Campaign.StarDate), nil
+	case "speed":
+		// "speed <1-4>" is the speed key: the world's ticks a frame
+		// (speed.go), for a script that cannot press a key on the screen
+		// it is on.
+		wm := vmWorld(cur)
+		n, err := strconv.Atoi(rest)
+		if wm == nil || err != nil || speedKeyFactor(n) == 0 {
+			return "", fmt.Errorf("usage: speed <1-%d> (needs a campaign)", len(speedFactors))
+		}
+		wm.speed = speedKeyFactor(n)
+		return fmt.Sprintf("x%d", wm.speed), nil
 	case "tie":
 		// "tie <name> <name> <events>" runs that many talks between two
 		// people on the level on screen (close friends at about 30).
@@ -2139,7 +2211,7 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 		wm := vmWorld(cur)
 		f := strings.Fields(rest)
 		if wm == nil || len(f) < 2 {
-			return "", fmt.Errorf("usage: ship <fleet id> tier <n>|pop <n>|hold <n>|tech <tech>|leave (needs a campaign)")
+			return "", fmt.Errorf("usage: ship <fleet id> tier <n>|pop <n>|hold <n>|tech <tech>|arrive <location>|leave (needs a campaign)")
 		}
 		var fl *campaign.Fleet
 		for i := range wm.Campaign.Fleets {
@@ -2183,13 +2255,27 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 			if n > 0 {
 				p.Stockpile = map[string]int{"metal": n}
 			}
+		case len(f) == 3 && f[1] == "arrive":
+			// It flies to arrive at a location today: on a loaded level
+			// it lands live at the next work step (day length plan: a
+			// ship's stays are short now its hold fills in pace, so a
+			// script sets the meeting rather than chasing an itinerary).
+			loc := wm.Campaign.Locations[f[2]]
+			if loc == nil {
+				return "", fmt.Errorf("no location %s", f[2])
+			}
+			fl.LandedID, fl.Returning = "", false
+			fl.ToID, fl.ToX, fl.ToY = loc.ID, loc.X, loc.Y
+			fl.ArriveDay = wm.Campaign.FactionDay
+			p.Stockpile, p.YieldFrac = nil, nil // an empty hold: it stays
+			return fmt.Sprintf("%s arrives at %s", fl.ID, loc.ID), nil
 		case len(f) == 3 && f[1] == "tech":
 			if !containsStr(p.KnownTechs, f[2]) {
 				p.KnownTechs = append(p.KnownTechs, f[2])
 			}
 			notePresenceTechs(p.ID, p.KnownTechs)
 		default:
-			return "", fmt.Errorf("usage: ship <fleet id> tier <n>|pop <n>|hold <n>|tech <tech>|leave")
+			return "", fmt.Errorf("usage: ship <fleet id> tier <n>|pop <n>|hold <n>|tech <tech>|arrive <location>|leave")
 		}
 		return fmt.Sprintf("%s tier %d crew %d techs %v", fl.ID, fl.ShipTier, p.Population, p.KnownTechs), nil
 	case "autonz":
@@ -2399,6 +2485,24 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 		}
 		wm.addToShipHold("fuel", n)
 		return fmt.Sprintf("fuel +%d", n), nil
+	case "hold":
+		// "hold <blueprint> <n>": n of that item into the ship's hold (the
+		// day length scripts: rations for an awake journey, whose hunger
+		// runs in ticks while the journey keeps its days).
+		wm := vmWorld(cur)
+		f := strings.Fields(rest)
+		if wm == nil || len(f) != 2 || !factory.BlueprintExists(f[0]) {
+			return "", fmt.Errorf("usage: hold <blueprint> <n> (needs a campaign)")
+		}
+		n, err := strconv.Atoi(f[1])
+		if err != nil || n <= 0 {
+			return "", fmt.Errorf("usage: hold <blueprint> <n>")
+		}
+		got := wm.addToShipHold(f[0], n)
+		if got == 0 {
+			return "", fmt.Errorf("the hold took no %s", f[0])
+		}
+		return fmt.Sprintf("%s +%d in the hold", f[0], got), nil
 	case "light_gate":
 		// "light_gate <n>": light gate n (1-based, as listed in
 		// campaign.gates) by the player, as its controls' repair would.
@@ -3221,12 +3325,13 @@ func vmFarmState(wm *WorldManager) map[string]any {
 			}
 			held[c.ID] = n
 		}
-		meals := 0
+		meals, mash := 0, 0
 		if ms.MainSettlement != nil {
-			meals = storage.Summarize(storage.LevelProvider{Level: ms.level}, []string{ms.MainSettlement.Name})["meal"]
+			sum := storage.Summarize(storage.LevelProvider{Level: ms.level}, []string{ms.MainSettlement.Name})
+			meals, mash = sum["meal"], sum["algae_mash"]
 		}
 		out[key] = map[string]any{"vats": vats, "plots": plots, "farmers": farmersOn(ms.level), "farm_tasks": tasks,
-			"algae": algae, "line": foodLine(key, ms.level), "seed": seed, "crops": crops, "crops_held": held, "seed_held": seedHeldAll, "meals": meals,
+			"algae": algae, "line": foodLine(key, ms.level), "seed": seed, "crops": crops, "crops_held": held, "seed_held": seedHeldAll, "meals": meals, "algae_mash": mash,
 			"sow_tasks": vmCountTasks(ms, string(task_requests.SowAction))}
 	}
 	return out

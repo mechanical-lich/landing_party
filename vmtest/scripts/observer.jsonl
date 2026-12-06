@@ -38,8 +38,15 @@
 {"op":"assert","path":"selected_location.id","eq":"sys_4"}
 {"op":"assert","path":"campaign.day","eq":0}
 {"op":"screenshot","name":"hive_day0"}
-# Day 1: the table launches it off the Wreck Site; day 4 it lands.
+# Day 1: the table launches it off the Wreck Site; day 4 it lands. (A day
+# is 18,000 ticks, day length plan: each dayend turns one on the next tick.)
+{"op":"debug","cmd":"dayend"}
 {"op":"wait_until","path":"expedition.last_move","eq":"launch","max_ticks":900}
+{"op":"debug","cmd":"dayend"}
+{"op":"wait","ticks":5}
+{"op":"debug","cmd":"dayend"}
+{"op":"wait","ticks":5}
+{"op":"debug","cmd":"dayend"}
 {"op":"wait_until","path":"expedition.site","eq":"sys_55","max_ticks":3000}
 {"op":"assert","path":"expedition.fuel","lte":199}
 {"op":"click","target":"row:locList:start"}

@@ -84,22 +84,33 @@ test:
 test-game:
 	sh scripts/test_par.sh ./internal/game $(TESTFLAGS)
 
-# ---- Observer soak (docs/developer/factions.md, "Observer mode"): ten seeds,
-# the director running a landed party for 20,000 ticks, the expedition soak
-# (ten seeds, the expedition director flying the ship from adrift), then the
-# autonz soak (phase E3: ten node seeds and five hub seeds, AUTONZTICKS,
-# 30,000), the hive soak (HIVETICKS, 30,000: forty days) and the hive run
-# soak (phase F: RACETICKS live, then Tier 1 to RACEDAYS); prints every
-# table. make soak SOAKSEEDS=3 SOAKTICKS=6000 for a shorter run.
+# ---- The soaks come in two sizes (docs/developer/factions.md, "The soaks";
+# day length plan, decision 9 as changed 2026-12-06).
 #
-# The greyish soak (phase E4: ten scout seeds and five warship seeds,
-# GREYTICKS, 22,500: one 30-day stay; a row ends at lift-off).
+# Quick (make soak, and make soak-<doctrine> for one): about a day of play
+# (a day is 18,000 ticks), run per change that touches simulation
+# behaviour. The observer soak (ten seeds, the director running a landed
+# party, SOAKTICKS 20,000), the expedition soak (ten seeds, the expedition
+# director flying the ship from adrift, SOAKTICKS), the autonz soak (ten
+# node seeds and five hub seeds, AUTONZTICKS 30,000), the hive soak
+# (HIVETICKS 30,000), the greyish soak (ten scout seeds and five warship
+# seeds, GREYTICKS 22,500; a row ends at lift-off) and the run soaks
+# (RACETICKS 30,000 live, then Tier 1 to RACEDAYS); prints every table.
+# A check that only makes sense over days (the expedition's landing, nobody
+# starving over days) is the full set's alone.
 #
-# make soak-autonz, make soak-hive and make soak-greyish run one soak alone, its seeds as
-# separate processes side by side (SOAKJOBS at once, scripts/soak_par.sh),
-# joined into the same table and thresholds. make soak-autonz SOAKSEEDS=3
-# AUTONZTICKS=9000 for a quick tuning round (HUBSEEDS: the hub seeds,
-# default half the node seeds).
+# Full (make soak-full, and make soak-full-<doctrine>): the few days each
+# needs for what takes days (a landing, a launch, a stay ending), about 45
+# minutes, run before dev is merged to main: FULL_SOAKTICKS 108,000 (six
+# days), FULL_HIVETICKS 90,000 (five), FULL_AUTONZTICKS 90,000 (five),
+# FULL_GREYTICKS 144,000 (eight), FULL_RACETICKS 90,000 (five). The tests
+# read LP_SOAK_FULL=1 for the full set's thresholds.
+#
+# Each soak runs its seeds as separate processes side by side (SOAKJOBS at
+# once, scripts/soak_par.sh), joined into the same table and thresholds.
+# make soak SOAKSEEDS=3 SOAKTICKS=6000 for a shorter run; make soak-autonz
+# SOAKSEEDS=3 AUTONZTICKS=9000 for a quick tuning round (HUBSEEDS: the hub
+# seeds, default half the node seeds).
 SOAKSEEDS ?= 10
 SOAKTICKS ?= 20000
 HIVETICKS ?= 30000
@@ -108,11 +119,28 @@ RACEDAYS ?= 150
 RACEFACTIONS ?= 1
 AUTONZTICKS ?= 30000
 GREYTICKS ?= 22500
+FULL_SOAKTICKS ?= 108000
+FULL_HIVETICKS ?= 90000
+FULL_RACETICKS ?= 90000
+FULL_AUTONZTICKS ?= 90000
+FULL_GREYTICKS ?= 144000
+FULL_SOAK = LP_SOAK_FULL=1 SOAKTICKS=$(FULL_SOAKTICKS) HIVETICKS=$(FULL_HIVETICKS) RACETICKS=$(FULL_RACETICKS) AUTONZTICKS=$(FULL_AUTONZTICKS) GREYTICKS=$(FULL_GREYTICKS)
 HUBSEEDS ?= $(shell echo $$(( ($(SOAKSEEDS) + 1) / 2 )))
 SOAKJOBS ?= 10
 # upto lists 1..N, none for 0 (BSD seq 1 0 counts down: "1 0").
 upto = $(shell i=1; while [ $$i -le $(1) ]; do echo $$i; i=$$((i+1)); done)
-.PHONY: soak soak-observer soak-expedition soak-autonz soak-hive soak-greyish soak-hive-run soak-autonz-run soak-grey-run
+.PHONY: soak soak-observer soak-expedition soak-autonz soak-hive soak-greyish soak-hive-run soak-autonz-run soak-grey-run soak-full
+SOAK_DOCTRINES = observer expedition autonz hive greyish hive-run autonz-run grey-run
+.PHONY: $(addprefix soak-full-,$(SOAK_DOCTRINES))
+
+# The full set (before dev goes to main): every soak at its full length,
+# continuing past a failure so every table prints.
+soak-full:
+	@fail=0; for d in $(SOAK_DOCTRINES); do $(MAKE) soak-full-$$d || fail=1; done; exit $$fail
+
+$(addprefix soak-full-,$(SOAK_DOCTRINES)): soak-full-%:
+	$(FULL_SOAK) $(MAKE) soak-$*
+
 soak:
 	$(MAKE) soak-observer
 	$(MAKE) soak-expedition

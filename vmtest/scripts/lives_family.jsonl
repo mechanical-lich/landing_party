@@ -43,14 +43,16 @@
 {"op":"screenshot","name":"baby_inspector"}
 {"op":"click","target":"inspect:close"}
 {"op":"key","key":"Space"}
-# The baby (seed 777's first child of Idris and Dax) is Brix.
-{"op":"debug","cmd":"age Brix 20"}
+# The baby (seed 777's first child of Idris and Dax) is Brix. A childhood is
+# 20 to 30 days (was 40 to 60, day length plan, after the owner's review):
+# 10 days is a child, 20 a teen.
+{"op":"debug","cmd":"age Brix 10"}
 {"op":"wait","ticks":5}
 {"op":"assert","path":"young.0.blueprint","eq":"youngster"}
 {"op":"debug","cmd":"focus name:Brix"}
 {"op":"wait","ticks":2}
 {"op":"screenshot","name":"child"}
-{"op":"debug","cmd":"age Brix 20"}
+{"op":"debug","cmd":"age Brix 10"}
 {"op":"wait","ticks":5}
 {"op":"assert","path":"young.0.stage","eq":"teen"}
 {"op":"assert","path":"young.0.blueprint","eq":"colonist"}

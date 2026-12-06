@@ -16,10 +16,10 @@ the worlds you visit feed them better.
 - It grows **only while a Farmer tends it**. A Farmer tends each vat about
   once a day. Untended, a vat keeps what it has grown and grows no more.
 - In **four days** of tending a vat is **ripe** (its tank turns bright
-  green) and waits for the Farmer to **harvest** it: 12 algae, and the vat
+  green) and waits for the Farmer to **harvest** it: 90 algae, and the vat
   starts again.
-- One vat feeds **about three people**. The twelve people the ship holds
-  awake need four vats.
+- A person eats about two meals a day (a day is five minutes at normal
+  speed). One vat feeds **about ten people** on algae mash. DRAFT
 
 ## The Farmer
 
@@ -85,9 +85,9 @@ Three crops grow wild, each on its own kind of ground:
 
 | Crop | Days to ripen | A harvest | One plot or tray feeds |
 |---|---|---|---|
-| Grain | 5 | 12 grain, 2 seed | about 1.3 people |
-| Tuber | 4 | 10 tubers, 2 seed | about 1.35 people |
-| Gourd | 4 | 8 gourds, 2 seed | about 1.1 people |
+| Grain | 5 | 90 grain, 2 seed | about 4 people |
+| Tuber | 4 | 75 tubers, 2 seed | about 4 people |
+| Gourd | 4 | 60 gourds, 2 seed | about 3 people |
 
 Crops are better food than algae: eaten as they are, or cooked at a stove
 into **meals** (two of a crop a meal) with no complaint. A Refiner can also

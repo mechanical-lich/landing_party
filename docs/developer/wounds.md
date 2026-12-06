@@ -38,10 +38,10 @@ text is DRAFT.
 | `kinds` | `{id, name, work, walk, carry, mood}`: what the kind slows, an extra mood value |
 | `damage_kinds` | damage type to kind (`bludgeoning` is a creature's natural attack: a cut) |
 | `unarmed_kind`, `brawl_kind` | a person's bare hands, a brawl: a break |
-| `severities` | mildest first: `slow` (multiplier on what the kind slows), `days` (to step down), `untreated` (healing rate), `worsen` (daily chance untreated), `down`, `mood` |
+| `severities` | mildest first: `slow` (multiplier on what the kind slows), `days` (to step down: minor 1, serious 2, grave 2; 3, 6 and 6 before the day length plan, decision 11), `untreated` (healing rate), `worsen` (daily chance untreated), `down`, `mood` |
 | `min_mult`, `mood_floor` | the floor of the slowing product and of the hurt mood |
 | `rates` | healing rate multipliers: `bed`, and a treatment's `medkit`, `plain`, `self`, `camp` |
-| `turns_per_day` | a body's turns in a day (75) |
+| `turns_per_day` | a body's turns in a day (1,800: the 18,000-tick day at a turn every 10 ticks; 75 before the day length plan) |
 | `medkit`, `treat_turns`, `medkit_carry`, `reach` | the Medic's item, work, how many kits fetched at once, how far they look |
 
 ## Components

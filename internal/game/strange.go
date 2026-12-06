@@ -8,6 +8,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/campaign"
 	"github.com/mechanical-lich/landing_party/internal/components"
 	"github.com/mechanical-lich/landing_party/internal/factory"
+	"github.com/mechanical-lich/landing_party/internal/history"
 	"github.com/mechanical-lich/landing_party/internal/lives"
 	"github.com/mechanical-lich/landing_party/internal/workerai"
 	"github.com/mechanical-lich/landing_party/internal/world"
@@ -158,7 +159,7 @@ func (wm *WorldManager) shipRoll(rng *rand.Rand) {
 	}
 	id := rollFrom(rng, cfg.ShipOutcomes, outcomeHaunt)
 	t := wm.Campaign.Transit
-	long := t != nil && t.Ticks >= cfg.LongHopDays*750
+	long := t != nil && t.Ticks >= cfg.LongHopDays*history.TicksPerDay
 	if id == outcomeIncursion && (!long || wm.ShieldBand() == shieldSound) {
 		id = outcomeHaunt // something comes through only on a long hop behind a poor shield
 	}

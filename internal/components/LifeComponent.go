@@ -118,7 +118,7 @@ type Tie struct {
 }
 
 // MoodReason is one listed reason for a mood: an id from data/lives.json's
-// mood reasons, its value, and the star tick (day*750+tick) it lasts until
+// mood reasons, its value, and the star tick (day*TicksPerDay+tick) it lasts until
 // (0: while a condition holds, refreshed by whoever sets it).
 type MoodReason struct {
 	ID    string `json:"id"`

@@ -53,6 +53,8 @@ To test with a local copy of the mlge library add this to the mod file.  It assu
 - **M**: Minimap hotkey
 - **O** / Dashboard button: Open the Dashboard (star map, crew, inventory, quests, encyclopedia)
 - **B**: Beam the selected colonist up to the ship
+- **Space**: Pause and resume the world
+- **1 / 2 / 3 / 4**: Game speed: normal, x2, x4, x12 (a day is 5 minutes at normal speed)
 - **Esc**: Open pause menu
 
 See [docs/player/controls.md](docs/player/controls.md) for the full reference.

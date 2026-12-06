@@ -8,11 +8,12 @@ import (
 
 	"github.com/mechanical-lich/landing_party/internal/campaign"
 	"github.com/mechanical-lich/landing_party/internal/components"
-	"github.com/mechanical-lich/landing_party/internal/lives"
-	hull "github.com/mechanical-lich/landing_party/internal/ship"
 	"github.com/mechanical-lich/landing_party/internal/config"
 	"github.com/mechanical-lich/landing_party/internal/factory"
 	"github.com/mechanical-lich/landing_party/internal/gui"
+	"github.com/mechanical-lich/landing_party/internal/history"
+	"github.com/mechanical-lich/landing_party/internal/lives"
+	hull "github.com/mechanical-lich/landing_party/internal/ship"
 	"github.com/mechanical-lich/landing_party/internal/task_requests"
 	"github.com/mechanical-lich/landing_party/internal/tutorial"
 	"github.com/mechanical-lich/landing_party/internal/workerai"
@@ -36,7 +37,6 @@ func containerWith(ms *MainState, bp string, qty int) *ecs.Entity {
 	}
 	return nil
 }
-
 
 // The whole tutorial, driven through the real game methods and the worker AI,
 // from StartNewExpedition to the handoff: the director reaches the end, both
@@ -64,8 +64,8 @@ func walkTutorial(t *testing.T, awake bool) {
 		t.Fatalf("starts at %s", w.stepID())
 	}
 	fuel := holdCount(wm, "fuel")
-	if fuel != campaign.GenerationConfig().StartFuel || holdCount(wm, "metal") != tutorialHoldMetal+tutorialPatchMetal() {
-		t.Fatalf("hold: fuel %d metal %d", fuel, holdCount(wm, "metal"))
+	if fuel != campaign.GenerationConfig().StartFuel || holdCount(wm, "metal") != tutorialHoldMetal || c.PatchKits != 1 {
+		t.Fatalf("hold: fuel %d metal %d, patch kits %d", fuel, holdCount(wm, "metal"), c.PatchKits)
 	}
 	if len(wm.ShipColonists()) != 0 || !c.Tutorial.ClockHeld {
 		t.Fatalf("start: %d awake, clock held %v", len(wm.ShipColonists()), c.Tutorial.ClockHeld)
@@ -121,7 +121,7 @@ func walkTutorial(t *testing.T, awake bool) {
 		t.Fatal("the breach is not framed")
 	}
 	ship.camera.X, ship.camera.Y = camX, camY
-	if !orderPatch(ship.MainSettlement, ship.level, breaches[0][0], breaches[0][1], breaches[0][2]) {
+	if !orderPatch(ship.MainSettlement, ship.level, breaches[0][0], breaches[0][1], breaches[0][2], wm.Campaign) {
 		t.Fatal("no Patch ordered")
 	}
 	for i := 0; i < tutorialScanEvery+5 && w.stepID() == "patch"; i++ {
@@ -193,7 +193,7 @@ func walkTutorial(t *testing.T, awake bool) {
 	if !awake && !wm.AutoForward() {
 		t.Fatal("the asleep first journey did not run by itself")
 	}
-	for i := 0; wm.InTransit() && i < 40000; i++ {
+	for i, n := 0, c.Transit.Ticks+history.TicksPerDay; wm.InTransit() && i < n; i++ {
 		wm.TickBackground(nil)
 	}
 	if awake {
@@ -202,7 +202,7 @@ func walkTutorial(t *testing.T, awake bool) {
 				t.Fatalf("%s died on the regular-speed journey", colonistName(e))
 			}
 		}
-		t.Logf("three awake through the first journey: %d rations left", holdCount(wm, "ration_pack"))
+		t.Logf("three awake through the first journey: %d rations, %d algae, %d fruit left", holdCount(wm, "ration_pack"), holdCount(wm, "algae"), holdCount(wm, "fruit"))
 	}
 	if c.CurrentLocationID != campaign.TutorialLocationID {
 		t.Fatalf("travel failed: %s (%s)", c.CurrentLocationID, p.status)
@@ -345,10 +345,12 @@ func walkTutorial(t *testing.T, awake bool) {
 		t.Fatalf("after closing the colonist panel: %s", w.stepID())
 	}
 
-	// 9 haul_food: click three rations.
+	// 9 haul_food: click six rations (three must be in storage at once; a
+	// crew landing hungry, awake through the first journey, eats some as
+	// they come in, as a player would see and click more of the sixteen).
 	queued := 0
 	for _, e := range site.level.Entities {
-		if e.Blueprint != "ration_pack" || queued >= 3 {
+		if e.Blueprint != "ration_pack" || queued >= 6 {
 			continue
 		}
 		pc := e.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent)
@@ -378,9 +380,8 @@ func walkTutorial(t *testing.T, awake bool) {
 		t.Fatal(err)
 	}
 	w.beamFromShip("beam_metal", "metal", tutorialHoldMetal)
-	// What the breach's patch takes stays aboard until it is patched.
-	if want := tutorialPatchMetal(); len(wm.shipBreaches()) == 0 && holdCount(wm, "metal") != 0 ||
-		len(wm.shipBreaches()) > 0 && holdCount(wm, "metal") != want {
+	// The breach's Patch brought its own metal: none of the hold's is left.
+	if holdCount(wm, "metal") != 0 {
 		t.Fatalf("hold still has %d metal (%d breaches)", holdCount(wm, "metal"), len(wm.shipBreaches()))
 	}
 	w.enterSite()
@@ -615,7 +616,6 @@ func walkTutorial(t *testing.T, awake bool) {
 		t.Fatalf("after packing: %s (hold metal %d crystal %d)", w.stepID(), holdCount(wm, "metal"), holdCount(wm, "crystal"))
 	}
 	packedMetal, packedCrystal := holdCount(wm, "metal"), holdCount(wm, "crystal")
-	packedBreaches := len(wm.shipBreaches()) // a patch since takes its metal from the hold
 
 	// part_up (the damaged opening): the part, in a container by now or in
 	// its finder's hands, goes up.
@@ -777,7 +777,7 @@ func walkTutorial(t *testing.T, awake bool) {
 	if !awake && !wm.AutoForward() {
 		t.Fatal("the asleep hop did not run by itself")
 	}
-	for i := 0; wm.InTransit() && i < 20000; i++ {
+	for i, n := 0, c.Transit.Ticks+history.TicksPerDay; wm.InTransit() && i < n; i++ {
 		wm.TickBackground(nil)
 	}
 	if c.CurrentLocationID != startID {
@@ -786,15 +786,9 @@ func walkTutorial(t *testing.T, awake bool) {
 	if got := holdCount(wm, "fuel"); got != fuel-cost {
 		t.Errorf("fuel after the second jump = %d, want %d", got, fuel-cost)
 	}
-	// Nothing lost (one awake may stow an ore they carried on the way), but
-	// the breach's patch since the packing (a Labourer back aboard), done or
-	// under way, took its metal from the hold.
-	packedMetal -= (packedBreaches - len(wm.shipBreaches())) * tutorialPatchMetal()
-	for _, tk := range wm.shipLevel.MainSettlement.Tasks.GetTasks() {
-		if br, ok := tk.Data.(task_requests.BuildRequest); ok && isPatchTask(tk) && !tk.Completed {
-			packedMetal -= br.Delivered["metal"] // delivered to a patch under way
-		}
-	}
+	// Nothing lost (one awake may stow an ore they carried on the way): the
+	// breach's Patch brought its own metal (Campaign.PatchKits) and took
+	// none of the packed (day length plan, after the owner's review).
 	if holdCount(wm, "metal") < packedMetal || holdCount(wm, "crystal") < packedCrystal {
 		t.Errorf("cargo did not survive the jump: metal %d want %d, crystal %d want %d", holdCount(wm, "metal"), packedMetal, holdCount(wm, "crystal"), packedCrystal)
 	}

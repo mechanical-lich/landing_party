@@ -307,6 +307,21 @@ Per day: fleets due land first (a new presence, or reinforcement for one of
 the same faction; an egg whose target has become ineligible is lost). Then
 per presence:
 
+**Work steps** (day length plan, stage 3,
+`docs/brainstorm/day_length_plan.md`): the rates named per day in the data
+(`growth.per_day`, `starve_per_day`, `research_per_day`,
+`assimilation_per_day`, `conversion.per_day`, a ship's yields and
+`fleet_refuel_per_day`, the larvae tally) are per work step of 750 ticks
+(`campaign.workStepTicks`: the live play they were tuned against, the day
+before the day length plan). A day of 18,000 ticks runs `workSteps` (24) of
+steps 1 to 4 below, and a landed ship's growth, digging, refuelling and
+research, so a rival stepped by the day keeps pace with one on screen. The
+day's timers run once a day and keep their day counts (decision 12): the
+spread and its cooldown, a lost launcher's regrowth, a stay, a dormant
+presence's wake, flights. A loaded site reconciles its presences (stage,
+conversion) and tries its launch at each work step too
+(`WorldManager.TickBackground`).
+
 1. **Grow.** `delta = per_day * hazard * pop`, or `-starve_per_day * pop`
    above capacity; the fraction carries in `growth`. Growth stops at
    capacity. Population 0 removes the presence (`faction_wiped`).
@@ -1013,7 +1028,29 @@ so they cannot be parallel subtests): each process runs one seed
 (`LP_SOAK_ONLY=observer:3`, `expedition:3`, `node:3`, `hub:3`, `hive:3`) and writes its row into
 `LP_SOAK_ROWS`, and a join test (`TestObserverSoakJoin`, `TestExpeditionSoakJoin`, `TestAutonzSoakJoin`, `TestHiveSoakJoin`)
 prints the table and applies the thresholds. `SOAKJOBS` (10) bounds the
-processes; `AUTONZTICKS`, `HIVETICKS` and `HUBSEEDS` the runs. **Determinism.**
+processes; `AUTONZTICKS`, `HIVETICKS` and `HUBSEEDS` the runs.
+
+**Two sizes** (day length plan, decision 9 as changed 2026-12-06). The
+**quick** soaks (`make soak`, and `make soak-<doctrine>` for one) are about
+a day of play each (a day is 18,000 ticks: observer and expedition 20,000
+ticks, autonz and hive 30,000, greyish 22,500, the run soaks 30,000 live)
+and run per change that touches simulation behaviour, by doctrine (the
+table in `CLAUDE.md`). They check what shows within a day: first builds,
+survival, no stalled director, the factions' conversion and gathering. The
+**full** soaks (`make soak-full`, and `make soak-full-<doctrine>`, e.g.
+`soak-full-hive-run`; `LP_SOAK_FULL=1`) cover the days a check needs (a
+landing, a launch, a stay ending, nobody starving over days): observer and
+expedition 108,000 ticks (six days), hive 90,000 (five), autonz 90,000
+(five), greyish 144,000 (eight), the run soaks 90,000 live (five), then Tier
+1 to day 150 as before. They run only before dev is merged to main, not to
+merge a branch or a finished plan into dev; a failure found then may come
+from any merge since the last full run, so its report says which tables
+moved since that run. A check that only makes sense over days belongs to
+the full set: the expedition soak's landing and its landed colony's
+survival are checked only there (the quick one checks the fuel). A failing
+soak of either size is explained from its table and never tuned without
+the owner. Timings and every threshold are in the day length plan's "As
+built (stages 1 to 4)". **Determinism.**
 The same campaign seed plays the same way: `NewWorldManager` seeds the
 global `math/rand` source the simulation draws from (sleep rolls, script
 `rnd_int` and `find_open_tile`, GameMaster spawns, deposit richness, mlge
@@ -1032,7 +1069,7 @@ seed twice now gives the same row. The observer soak (`TestObserverSoak`) is
 the lock on a normal campaign: ten New Expeditions (seeds 1 to 10), each
 landing four colonists and an opening kit of 30 metal and 15 crystal on its
 start system, the settlement director running them headless for 20,000
-ticks (stepped as `Update` does). It fails when more than two seeds miss a
+ticks (stepped as `Update` does; 108,000 in the full set). It fails when more than two seeds miss a
 milestone (a director bed built by tick 5,000, a storage container by
 8,000, a research order by 15,000) or end with fewer than three alive. The
 expedition soak (`TestExpeditionSoak`, `expedition_soak_test.go`) is ten
@@ -1040,9 +1077,10 @@ observer runs at Rival factions 2 (the hive and a mirror, whose ship flies
 by the same table): the world steps as the dashboard does until the
 expedition lands, then the viewer opens its planet and it steps live, the
 settlement director running the expedition's colony, for the rest of the
-20,000 ticks. It fails when more than two seeds never land or end with
-fewer than three of the expedition alive, or when any jump leaves the fuel
-under the reserve; its table has the mirror ships' lift-offs by reason
+run (20,000 ticks, 108,000 in the full set). It fails when any jump leaves
+the fuel under the reserve, and, in the full set only (the landing is on
+day 4), when more than two seeds never land or end with fewer than three
+of the expedition alive; its table has the mirror ships' lift-offs by reason
 (`mir t/s/f`). `make soak SOAKSEEDS=3 SOAKTICKS=6000` for a shorter run;
 `LP_SOAK_DEBUG=1` logs more. `LP_EXPEDITION_DAYS=100 go test
 ./internal/game -run TestObserverRunLog -v` prints the expedition's moves

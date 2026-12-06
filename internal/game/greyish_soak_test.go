@@ -220,9 +220,10 @@ func greySoakOne(t *testing.T, seed int64, start string, ticks int) greyRow {
 		c.Fleets = append(c.Fleets, ms)
 	}
 	c.SetStance("greyish", campaign.StanceNeutral, loc)
-	if err := wm.Travel(loc.ID); err != nil {
-		t.Fatal(err)
-	}
+	// The trip's days of Tier 1 skipped: the presence starts on the level
+	// as placed (since the day length plan's stage 3 a day is 24 work
+	// steps, which would grow it to its capacity on the way).
+	travelUnstepped(t, wm, loc.ID)
 	if err := wm.BeamDown(wm.ShipColonists()[0]); err != nil {
 		t.Fatal(err)
 	}

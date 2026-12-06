@@ -1,6 +1,6 @@
 {
   "_draft": "DRAFT: expedition_setup_plan.md stages 1 and 2 (docs/developer/expedition.md). Every name, blurb, premise and past line is placeholder text for the owner; every number is a first guess.",
-  "_vessels": "A vessel sets the hull (data/hulls.json), its own small, standard and large crew (how many pods are full; decision 7), the hold (fuel, rations, materials by blueprint), knowledge (techs already researched), the crew's lean and, on hulls with stowage, what is stowed there. lean: stat_points is how many +1 points each sleeper draws, each from the stats' weights; traits adds weight to a trait (every trait weighs 1 without); jobs adds weight to a job's liked traits and its stat (data/lives.json jobs), so more people take it. A mission's lean is added to the vessel's.",
+  "_vessels": "A vessel sets the hull (data/hulls.json), its own small, standard and large crew (how many pods are full; decision 7), the hold (fuel, rations, materials by blueprint; algae 120 each since the day of 18,000 ticks, day_length_plan.md stage 4: raw, about what three awake eat on a 12-day journey, 3 a day each), knowledge (techs already researched), the crew's lean and, on hulls with stowage, what is stowed there. lean: stat_points is how many +1 points each sleeper draws, each from the stats' weights; traits adds weight to a trait (every trait weighs 1 without); jobs adds weight to a job's liked traits and its stat (data/lives.json jobs), so more people take it. A mission's lean is added to the vessel's.",
   "random_blurb": "Rolled from the seed when the expedition launches.",
   "mission_target": {
     "_draft": "DRAFT. distance from the ship's arrival (inward of the rim): regular speed reaches it on every vessel's starting fuel. chart_radius is the old charts' circle, chart_offset how far its centre may sit from the true place. years is how late the ship is, rolled and never shown.",
@@ -57,7 +57,7 @@
           "stone": 100,
           "radioactive_material": 100,
           "wood": 80,
-          "fruit": 30,
+          "fruit": 30, "algae": 120,
           "cloth": 10,
           "machine_parts": 12,
           "circuits": 6,
@@ -101,7 +101,7 @@
           "stone": 30,
           "radioactive_material": 30,
           "wood": 30,
-          "fruit": 16,
+          "fruit": 16, "algae": 120,
           "cloth": 6,
           "machine_parts": 8,
           "circuits": 4,
@@ -152,7 +152,7 @@
           "stone": 20,
           "radioactive_material": 20,
           "wood": 24,
-          "fruit": 16,
+          "fruit": 16, "algae": 120,
           "cloth": 6,
           "machine_parts": 8,
           "circuits": 4,
@@ -209,7 +209,7 @@
           "stone": 40,
           "radioactive_material": 40,
           "wood": 30,
-          "fruit": 20,
+          "fruit": 20, "algae": 120,
           "cloth": 6,
           "machine_parts": 8,
           "circuits": 4,
@@ -262,7 +262,7 @@
           "stone": 150,
           "radioactive_material": 100,
           "wood": 100,
-          "fruit": 40,
+          "fruit": 40, "algae": 120,
           "cloth": 16,
           "machine_parts": 16,
           "circuits": 8,
@@ -351,7 +351,7 @@
           "mood": {
             "label": "The colony we came for is dead",
             "value": -10,
-            "ticks": 3000
+            "ticks": 72000
           },
           "memory": "Stood among the empty houses of the colony the crew had come to supply."
         },
@@ -387,7 +387,7 @@
           "mood": {
             "label": "The colony did not wait for us",
             "value": -6,
-            "ticks": 2250
+            "ticks": 54000
           },
           "memory": "Walked the swept streets of the colony that did not wait for the crew."
         },
@@ -415,7 +415,7 @@
           "mood": {
             "label": "Saw what the colony became",
             "value": -12,
-            "ticks": 3000
+            "ticks": 72000
           },
           "memory": "Saw what became of the colony the crew had come to supply."
         }
@@ -469,7 +469,7 @@
           "mood": {
             "label": "Some of them were still alive",
             "value": 6,
-            "ticks": 2250
+            "ticks": 54000
           },
           "memory": "Was there when the crew opened the ship that had called for help."
         },
@@ -498,7 +498,7 @@
           "mood": {
             "label": "Saw what made them call",
             "value": -10,
-            "ticks": 2250
+            "ticks": 54000
           },
           "memory": "Saw what had made the derelict call for help."
         }
@@ -532,7 +532,7 @@
           "mood": {
             "label": "The gates were real",
             "value": 8,
-            "ticks": 2250
+            "ticks": 54000
           },
           "memory": "Was there when the crew found the vault of a builders' gate."
         }
@@ -590,7 +590,7 @@
           "mood": {
             "label": "Found them dead",
             "value": -8,
-            "ticks": 2250
+            "ticks": 54000
           },
           "memory": "Helped search the wreck of the expedition the crew had been sent to find."
         },
@@ -624,7 +624,7 @@
           "mood": {
             "label": "Nobody came for them either",
             "value": -8,
-            "ticks": 2250
+            "ticks": 54000
           },
           "memory": "Opened the shelter where the lost expedition waited for help that never came."
         },
@@ -650,7 +650,7 @@
           "mood": {
             "label": "Only stones left of them",
             "value": -5,
-            "ticks": 2250
+            "ticks": 54000
           },
           "memory": "Stood at the stones where the lost expedition ended."
         }
@@ -687,7 +687,7 @@
           "mood": {
             "label": "Our world was taken",
             "value": -8,
-            "ticks": 2250
+            "ticks": 54000
           },
           "memory": "Saw the world the crew had been promised, taken by machines."
         },
@@ -703,7 +703,7 @@
           "mood": {
             "label": "Our world is overgrown",
             "value": -6,
-            "ticks": 2250
+            "ticks": 54000
           },
           "memory": "Saw the world the crew had been promised, grown over with crystal."
         },
@@ -738,7 +738,7 @@
           "mood": {
             "label": "Someone came first",
             "value": -4,
-            "ticks": 2250
+            "ticks": 54000
           },
           "memory": "Found the outpost of whoever came to the promised world first."
         }

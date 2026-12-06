@@ -7,6 +7,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/campaign"
 	"github.com/mechanical-lich/landing_party/internal/components"
 	"github.com/mechanical-lich/landing_party/internal/expedition"
+	"github.com/mechanical-lich/landing_party/internal/history"
 	"github.com/mechanical-lich/landing_party/internal/lives"
 	"github.com/mechanical-lich/landing_party/internal/ship"
 	"github.com/mechanical-lich/landing_party/internal/task_requests"
@@ -333,7 +334,7 @@ func TestOpeningFirstTripFood(t *testing.T) {
 			}
 			days0 := c.Day()
 			maxHunger := 0
-			for i := 0; wm.InTransit() && i < 200000; i++ {
+			for i, n := 0, c.Transit.Ticks+history.TicksPerDay; wm.InTransit() && i < n; i++ {
 				wm.TickBackground(nil)
 				for _, e := range wm.ShipColonists() {
 					if n, ok := e.GetComponent(components.Needs).(*components.NeedsComponent); ok && n.Hunger > maxHunger {

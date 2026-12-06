@@ -293,6 +293,13 @@ what hold the live level. The pathfinding budget resets before every background 
 
 The away-planet log line this part added was replaced by the popup in Phase 3.
 
+**The speed keys** (day length plan, `docs/brainstorm/day_length_plan.md`):
+at speed N (keys 1 to 4: 1, 2, 4, 12) a frame calls `TickBackground` N
+times (`MainState.stepFrame`, `WorldManager.stepDashboardFrame`), so the
+budget is per call: 2N background ticks a frame, the ship N. Away planets
+keep the same share of the clock at every speed; with more than two staffed
+they fall behind it as at speed 1, and the owed cap still drops the excess.
+
 The original design:
 
 In the game `Update` loop, after the live `stepWorld`: iterate `loaded` planets

@@ -72,14 +72,47 @@ func PathCostFunctionForEntity(level *Level, faction string, vacuumResist bool) 
 		if e != nil {
 			if faction != "" && IsDoorPassableByFaction(e, faction) {
 				cost += 10
+			} else if c, person := personCost(e, faction); person {
+				cost += c
 			} else {
-				cost += 1000
+				// Furniture, a closed door, a creature: a route through it
+				// is refused after the search (path.getPossiblePath), so it
+				// costs what a wall does. Priced as a person once (1000), a
+				// bed was as cheap to plan through as the people beside it,
+				// and a room of people and beds gave no path (the start
+				// room's idle crowd, day length plan).
+				cost += solidEntityCost
 			}
 		}
 
 		return cost
 	}
 }
+
+// solidEntityCost is a solid thing in the way that is not a person: a wall's
+// cost.
+const solidEntityCost = 5000.0
+
+// strangerCost is a person of another faction in the way (a mover cannot
+// ask them to stand aside).
+const strangerCost = 1000.0
+
+// PersonPathCost prices a person standing on a route for a mover of the
+// faction; person is false when e is no person (then it is a solid thing).
+// The path package sets it (anyone with a Worker component is a person) and
+// workerai refines it: an idle person of the mover's own will step aside,
+// so costs little.
+var PersonPathCost func(e *ecs.Entity, faction string) (cost float64, person bool)
+
+func personCost(e *ecs.Entity, faction string) (float64, bool) {
+	if PersonPathCost == nil {
+		return strangerCost, true // as before the hook: anything solid
+	}
+	return PersonPathCost(e, faction)
+}
+
+// StrangerPathCost is what a person of another faction costs on a route.
+func StrangerPathCost() float64 { return strangerCost }
 
 // invalidZStep is the cost of a z step with no stair for it.
 const invalidZStep = 1e7

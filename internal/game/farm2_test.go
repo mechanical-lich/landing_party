@@ -221,7 +221,16 @@ func TestFarmTrayAboard(t *testing.T) {
 	if v.Crop != "grain" {
 		t.Fatalf("the tray picked %q, want grain", v.Crop)
 	}
-	shipTicks(wm, 1500)
+	// Up to a day: the Farmer's path to the tray may be blocked by the
+	// crowd in the start room (the pathfinder's known limit) until the
+	// others leave for their shifts or their beds. 1,500 ticks once spanned
+	// two days; a day is now 18,000. A stopped task waits its delay in
+	// ticks, as in the game.
+	tick := tickClock(t)
+	for i := 0; i < lives.TicksPerDay && !v.Sown; i++ {
+		shipTicks(wm, 1)
+		tick()
+	}
 	if !v.Sown {
 		for _, tk := range s.Tasks.GetTasks() {
 			t.Logf("task %s %d,%d done=%v inprog=%v data=%+v", tk.Action, tk.X, tk.Y, tk.Completed, tk.InProgress, tk.Data)

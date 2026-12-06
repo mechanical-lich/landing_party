@@ -7,12 +7,14 @@
 // without a campaign, and Campaign can carry a *History in its save.
 package history
 
+import "github.com/mechanical-lich/landing_party/internal/clock"
+
 // StarDate is the campaign-wide day count: the colonists' own reckoning of
 // time, independent of any planet. Day 0 is the campaign's start; prehistory
 // is dated in negative star dates.
 type StarDate int
 
-// TicksPerDay is how many world ticks make one star-date day. It matches the
-// levels' own day-night clock (MainState.advanceClock), so a planet's day and
-// the campaign's run at the same rate.
-const TicksPerDay = 750
+// TicksPerDay is how many world ticks make one star-date day (clock.TicksPerDay,
+// 18,000). A planet's own day and night run on their own clock
+// (MainState.advanceClock), independent of it (day_length_plan.md, decision 3).
+const TicksPerDay = clock.TicksPerDay

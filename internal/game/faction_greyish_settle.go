@@ -542,8 +542,10 @@ func greyishSiteFields(s *MainState, loc *campaign.Location, d *campaign.Doctrin
 }
 
 // greyDoorDelay is how long a ship goes without a storage door before it
-// re-places its cockpit door: a day (the player's window to carry off a
-// spilled pocket; greyish_plan.md, "The storage pocket").
+// re-places its cockpit door: 750 ticks, a day when it was written (the
+// player's window to carry off a spilled pocket; greyish_plan.md, "The
+// storage pocket"). A faction's timing on a site stays in ticks under the
+// longer day (day_length_plan.md, section 5), so it is now an hour.
 const greyDoorDelay = 750
 
 // greyDoorWatch re-places a ship's cockpit door (an empty storage locker by

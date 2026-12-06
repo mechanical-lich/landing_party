@@ -30,7 +30,8 @@
 {"op":"assert","path":"autonz.stage","eq":1}
 {"op":"assert","path":"autonz.built.signal_core","eq":1}
 {"op":"assert","path":"autonz.materials.enforcer flesh","gte":1}
-{"op":"assert","path":"autonz.materials.wire_placer flesh","gte":1}
+# Further on at day 120 since the day length plan's stage 3: no wire placer.
+{"op":"assert","path":"autonz.materials.sentinel flesh","gte":1}
 {"op":"debug","cmd":"autonz 0 -2"}
 {"op":"wait","ticks":60}
 {"op":"screenshot","name":"viewing_hub"}

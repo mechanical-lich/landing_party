@@ -89,7 +89,7 @@ func TestFactionHazardFactor(t *testing.T) {
 	for _, id := range []string{"calm", "plague", "blight"} {
 		c.newPresence("hive", "hive", d, c.Locations[id], 3)
 	}
-	c.StarDate = 12
+	c.StarDate = 1 // 24 work steps (day length plan, stage 3): before the calm one fills
 	c.StepFactions(nil)
 	calm, plague := c.Locations["calm"].Factions[0], c.Locations["plague"].Factions[0]
 	if plague.Population >= calm.Population {
@@ -118,10 +118,15 @@ func hasEvent(c *Campaign, typ, place string) bool {
 // next one although the hive is still over its threshold; each egg flies
 // distance / egg_speed days and founds a presence.
 func TestFactionLauncherSpread(t *testing.T) {
-	c := factionTestCampaign(t, map[string]string{"hive": "earth_like", "near": "earth_like", "near2": "earth_like"})
+	c := factionTestCampaign(t, map[string]string{"hive": "earth_like", "near": "earth_like", "near2": "earth_like", "near3": "earth_like", "near4": "earth_like"})
 	hive := c.Locations["hive"]
 	c.Locations["near"].X, c.Locations["near"].Y = hive.X+20, hive.Y // in base range
 	c.Locations["near2"].X, c.Locations["near2"].Y = hive.X, hive.Y+20
+	// More free sites in range: since the day length plan's stage 3 (24
+	// work steps a day) the first egg's brood grows up and fires within the
+	// cooldown too, at one of them.
+	c.Locations["near3"].X, c.Locations["near3"].Y = hive.X-20, hive.Y
+	c.Locations["near4"].X, c.Locations["near4"].Y = hive.X, hive.Y-20
 	d := hiveDoctrine(t)
 	cap := d.CapacityAt(hive)
 	if th := d.FireThreshold(cap); th >= cap-d.Mobility.ShotPop {
@@ -482,10 +487,12 @@ func TestFactionLeavesHistoriesAlone(t *testing.T) {
 }
 
 // The pace for Rival factions 1 on a medium galaxy with no player (re-pinned
-// for the pregenerated galaxy, docs/developer/factions.md, Balance): no
-// spread by day 40, two hives at day 100 on most seeds (one to three on
-// every one), and 8 to 15 by day 300, where the old opening map filled at 6
-// to 9. Retune data/factions.json against make history-dump HFACTIONS=1 and
+// for the pregenerated galaxy, docs/developer/factions.md, Balance; re-pinned
+// again for the day length plan's stage 3, 2026-12-06: a day is 24 work
+// steps, so a hive fills in a day and its spread waits only on the cooldown
+// and its eggs' flights): one or two by day 40, two to four at day 100 on
+// most seeds (one to four on every one), and 3 to 21 by day 300 (seeds 1 to
+// 6: 3, 15, 12, 11, 19, 21), where the 750-tick day gave 8 to 15. Retune data/factions.json against make history-dump HFACTIONS=1 and
 // update these ranges on purpose, never by accident.
 func TestFactionPaceRivalOne(t *testing.T) {
 	useRepoData(t)
@@ -504,22 +511,22 @@ func TestFactionPaceRivalOne(t *testing.T) {
 		}
 		c.StarDate = 40
 		c.StepFactions(nil)
-		if n := count(); n != 1 {
-			t.Errorf("seed %d: %d presences at day 40, want 1", seed, n)
+		if n := count(); n < 1 || n > 2 {
+			t.Errorf("seed %d: %d presences at day 40, want 1-2", seed, n)
 		}
 		c.StarDate = 100
 		c.StepFactions(nil)
 		n := count()
-		if n < 1 || n > 3 {
-			t.Errorf("seed %d: %d presences at day 100, want 1-3", seed, n)
+		if n < 1 || n > 4 {
+			t.Errorf("seed %d: %d presences at day 100, want 1-4", seed, n)
 		}
 		if n >= 2 {
 			twos++
 		}
 		c.StarDate = 300
 		c.StepFactions(nil)
-		if n := count(); n < 8 || n > 15 {
-			t.Errorf("seed %d: %d presences at day 300, want 8-15", seed, n)
+		if n := count(); n < 3 || n > 21 {
+			t.Errorf("seed %d: %d presences at day 300, want 3-21", seed, n)
 		}
 	}
 	if twos < 5 {

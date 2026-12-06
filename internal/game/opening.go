@@ -139,6 +139,7 @@ func (wm *WorldManager) applyOpening() {
 	placeDebris(lvl, h, rng, randIn(rng, cfg.DebrisMin, cfg.DebrisMax))
 	if c.Locations[campaign.TutorialLocationID] != nil {
 		breach(lvl, nil, h.EngineRoom(), 1)
+		c.PatchKits = 1 // its Patch brings its own metal (orderPatch)
 	} else if cfg.BreachOneIn > 0 && rng.Intn(cfg.BreachOneIn) == 0 {
 		breach(lvl, rng, h.EngineRoom(), randIn(rng, cfg.BreachTilesMin, cfg.BreachTilesMax))
 	}

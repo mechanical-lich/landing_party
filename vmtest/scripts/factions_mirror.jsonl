@@ -38,7 +38,8 @@
 {"op":"assert","path":"campaign.diplomacy.mirror","eq":"hostile"}
 {"op":"click","target":"dash:returnSiteBtn"}
 {"op":"wait_until","path":"state","eq":"site","max_ticks":60}
-{"op":"assert","path":"rival.workers","eq":4}
+# Grown on the way since the day length plan's stage 3 (24 work steps a day).
+{"op":"assert","path":"rival.workers","gte":4}
 {"op":"assert","path":"rival.built.airlock","eq":1}
 {"op":"assert","path":"rival.built.storage_locker","gte":1}
 {"op":"wait_until","path":"rival.ordered.build:bed","gte":1,"max_ticks":600}

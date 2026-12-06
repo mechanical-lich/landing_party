@@ -106,6 +106,9 @@ type WorldManager struct {
 	viewVisited map[string]bool
 	// paused stops all background ticking (the Star-Map pause toggle).
 	paused bool
+	// speed is the world's ticks a frame, set by the speed keys (speed.go):
+	// one clock for the site, the Star Map and every world. Not saved.
+	speed int
 
 	// podQueue is people beside their stasis pod, taken in at the end of
 	// the step (stasis.go).
@@ -392,7 +395,15 @@ func (wm *WorldManager) TickBackground(live *MainState) {
 	// Rival factions step once per new star-date day; loaded planets are
 	// simulated for real and skipped.
 	wm.Campaign.StepFactions(wm.IsLoaded)
-	// Presences on loaded planets launch by the same rule, once a day.
+	// Presences on loaded planets launch by the same rule, once a day, and
+	// reconcile (stage, conversion) and try their launch at each of the
+	// day's work steps too (campaign.WorkStepTicks, 750: what their rates
+	// and the Tier 1 step were tuned to; day_length_plan.md, stage 3): a
+	// launch's cooldown is in days, so it fires no more often.
+	if day := wm.Campaign.FactionDay; day == wm.liveFactionDay && wm.Campaign.StarTick%campaign.WorkStepTicks == 0 {
+		wm.stepLiveFactions()
+		wm.syncPlayerTechs()
+	}
 	if day := wm.Campaign.FactionDay; day != wm.liveFactionDay {
 		wm.liveFactionDay = day
 		wm.stepLiveFactions()
@@ -614,14 +625,16 @@ func defaultHoldStock() map[string]int {
 // only be built from metal smelted on the Training Ground.
 const tutorialHoldMetal = 15
 
-// tutorialHoldStock is the normal hold with the metal reduced, plus what
-// the tutorial ship's one breach takes to patch (hull_breach_plan.md,
-// stage 1: the hold carries the patch material). It carries no metal ore
-// (materials stage 3): the ore the second planet's locker is smelted from
-// is mined on the Training Ground.
+// tutorialHoldStock is the normal hold with the metal reduced. The tutorial
+// ship's one breach brings its own metal (Campaign.PatchKits: its Patch
+// order starts with its cost delivered), so none of the hold's is set by
+// for it and the Patch never takes the metal the player packs (day length
+// plan, after the owner's review). It carries no metal ore (materials
+// stage 3): the ore the second planet's locker is smelted from is mined on
+// the Training Ground.
 func tutorialHoldStock() map[string]int {
 	stock := defaultHoldStock()
-	stock["metal"] = tutorialHoldMetal + tutorialPatchMetal()
+	stock["metal"] = tutorialHoldMetal
 	delete(stock, "metal_ore")
 	return stock
 }

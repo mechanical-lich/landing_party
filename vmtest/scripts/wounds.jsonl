@@ -43,10 +43,15 @@
 {"op":"wait_until","path":"hurt.Ryn.carried","eq":true,"max_ticks":900}
 {"op":"screenshot","name":"carried"}
 {"op":"wait_until","path":"hurt.Ryn.in_bed","eq":true,"max_ticks":1200}
+# The Medic, on shift, reaches the bed through the start room's crowd: the idle step aside
+# (day length plan, after the owner's review; the script once moved the clock to hour 5 for the
+# crowd to leave).
 {"op":"wait_until","path":"medkits","eq":1,"max_ticks":1500}
 {"op":"assert","path":"hurt.Ryn.wounds","contains":"burn grave medkit"}
 {"op":"debug","cmd":"focus name:Ryn"}
 {"op":"screenshot","name":"treated"}
+# Back to the working day: the Medic is on shift again.
+{"op":"debug","cmd":"hour 9"}
 {"op":"debug","cmd":"wound Dax cut serious"}
 {"op":"wait_until","path":"hurt.Dax.wounds","contains":"cut serious medkit","max_ticks":1500}
 {"op":"assert","path":"medkits","eq":0}

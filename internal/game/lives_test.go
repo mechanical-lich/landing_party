@@ -414,11 +414,11 @@ func TestTitleClockIsTheCampaigns(t *testing.T) {
 	lvl := world.NewLevel(4, 4, 1)
 	lvl.Hour, lvl.Day = 10, 99
 	s := &MainState{campaign: c, level: lvl}
-	if got, want := s.titleClock(), "Star Date:7 Hour:15"; got != want {
+	if got, want := s.titleClock(), "Star Date:7 Hour:15 Speed:x1"; got != want {
 		t.Errorf("title clock %q, want %q", got, want)
 	}
 	s.campaign = nil
-	if got, want := s.titleClock(), "Day:99 Hour:10"; got != want {
+	if got, want := s.titleClock(), "Day:99 Hour:10 Speed:x1"; got != want {
 		t.Errorf("title clock with no campaign %q, want %q", got, want)
 	}
 }

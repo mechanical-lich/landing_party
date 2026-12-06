@@ -191,7 +191,7 @@ func (a *app) Update() error {
 
 	a.handleWorldInput()
 	if a.running {
-		a.lab.Step()
+		a.lab.StepFrame()
 	}
 	game.DrainEvents()
 	a.dropDeadSelection()
@@ -332,6 +332,8 @@ func (a *app) handleWorldInput() {
 		a.lab.SetSpeed(2)
 	case inpututil.IsKeyJustPressed(ebiten.Key3):
 		a.lab.SetSpeed(4)
+	case inpututil.IsKeyJustPressed(ebiten.Key4):
+		a.lab.SetSpeed(12)
 	case inpututil.IsKeyJustPressed(ebiten.KeyC):
 		a.toggleTool(toolPlace)
 	case inpututil.IsKeyJustPressed(ebiten.KeyF):

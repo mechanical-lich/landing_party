@@ -123,8 +123,15 @@ func TestGreyishStockpileAndTierRiseAtTheMothership(t *testing.T) {
 	if !hasEventType(c, "faction_upgraded") {
 		t.Error("no faction_upgraded Legends event")
 	}
-	// Landed again, it grows to the freighter's crew.
-	for day := 0; day < 60; day++ {
+	// Landed again, it grows to the freighter's crew (a day or two: 24 work
+	// steps a day since the day length plan's stage 3; the 60 days this ran
+	// with the 750-tick day would now see it lift off and come back).
+	for day := 0; day < 3 && !f.Landed(); day++ {
+		c.StarDate++
+		c.StepFactions(nil)
+		f = c.FleetByPresence(f.Presence.ID)
+	}
+	for day := 0; day < 2; day++ {
 		c.StarDate++
 		c.StepFactions(nil)
 		f = c.FleetByPresence(f.Presence.ID)

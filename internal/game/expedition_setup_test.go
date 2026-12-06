@@ -210,6 +210,7 @@ func TestSetupTutorialAndOthers(t *testing.T) {
 	if n := len(shipSleepers(wm)); n != d.Vessel("colony").Crew["standard"] {
 		t.Fatalf("tutorial crew %d", n)
 	}
+	t.Cleanup(func() { observerRunActive = false }) // the observer run below sets it (as observerRunWorld does)
 	for _, o := range []campaign.GenOptions{{Doctrine: "greyish"}, {Observer: true}} {
 		o.Expedition = expedition.Picks{Vessel: "military"}
 		c, _, err := newExpeditionOpts("Other", 5, false, o)

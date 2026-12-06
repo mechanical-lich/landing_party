@@ -12,6 +12,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/campaign"
 	"github.com/mechanical-lich/landing_party/internal/config"
 	"github.com/mechanical-lich/landing_party/internal/generation"
+	"github.com/mechanical-lich/landing_party/internal/history"
 	fspath "github.com/mechanical-lich/landing_party/internal/path"
 )
 
@@ -44,13 +45,29 @@ func flyDashboard(wm *WorldManager, ticks int, each func(tick int)) {
 	}
 }
 
+// flyDays flies n star-date days on the dashboard the cheap way (as
+// stepDays does a site): the clock put at the last tick of its day, then
+// siteTicksPerDay ticks, calling each after every day.
+func flyDays(wm *WorldManager, n int, each func(day int)) {
+	for d := 1; d <= n; d++ {
+		wm.Campaign.StarTick = history.TicksPerDay - 1
+		flyDashboard(wm, siteTicksPerDay, nil)
+		if each != nil {
+			each(d)
+		}
+	}
+}
+
 // untilLanded steps until the expedition is on a site, at most days.
 func untilLanded(t *testing.T, c *campaign.Campaign, wm *WorldManager, days int) *campaign.Fleet {
 	t.Helper()
-	for i := 0; i < days*750; i++ {
-		flyDashboard(wm, 1, nil)
-		if f := c.Expedition(); f != nil && f.Landed() && c.Locations[f.LandedID].HasSite() {
-			return f
+	for d := 0; d < days; d++ {
+		wm.Campaign.StarTick = history.TicksPerDay - 1
+		for i := 0; i < siteTicksPerDay; i++ {
+			flyDashboard(wm, 1, nil)
+			if f := c.Expedition(); f != nil && f.Landed() && c.Locations[f.LandedID].HasSite() {
+				return f
+			}
 		}
 	}
 	t.Fatalf("the expedition never landed on a site in %d days: %+v", days, c.Expedition())
@@ -76,11 +93,9 @@ func TestObserverRunExpeditionFleet(t *testing.T) {
 			t.Fatalf("expedition fleet %+v", f)
 		}
 		var trace []string
-		flyDashboard(wm, 40*750, func(tick int) {
-			if tick%750 == 0 {
-				b, _ := json.Marshal(c.Expedition())
-				trace = append(trace, string(b))
-			}
+		flyDays(wm, 40, func(int) {
+			b, _ := json.Marshal(c.Expedition())
+			trace = append(trace, string(b))
 		})
 		return strings.Join(trace, "\n"), c, wm
 	}
@@ -152,7 +167,7 @@ func TestObserverRunViewTheExpedition(t *testing.T) {
 	if f := c.Expedition(); f == nil || f.Presence.Population <= 0 {
 		t.Fatalf("the expedition did not survive the view: %+v", f)
 	}
-	flyDashboard(wm, 5*750, nil)
+	flyDays(wm, 5, nil)
 	if c.Expedition() == nil {
 		t.Fatal("Tier 1 lost the expedition after the view")
 	}

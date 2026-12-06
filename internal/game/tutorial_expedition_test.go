@@ -53,8 +53,8 @@ func TestNewExpeditionTutorialToggle(t *testing.T) {
 	if got := holdCount(wm, "metal_ore"); got != 0 {
 		t.Errorf("hold metal ore with the tutorial on = %d, want none", got)
 	}
-	if got := holdCount(wm, "metal"); got != tutorialHoldMetal+tutorialPatchMetal() {
-		t.Errorf("hold metal with the tutorial on = %d, want %d", got, tutorialHoldMetal+tutorialPatchMetal())
+	if got := holdCount(wm, "metal"); got != tutorialHoldMetal {
+		t.Errorf("hold metal with the tutorial on = %d, want %d (the breach's Patch brings its own)", got, tutorialHoldMetal)
 	}
 	for _, bp := range []string{"crystal", "biomass", "stone", "radioactive_material"} {
 		if got := holdCount(wm, bp); got != startingResourceQty {

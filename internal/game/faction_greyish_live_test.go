@@ -6,7 +6,6 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/campaign"
 	"github.com/mechanical-lich/landing_party/internal/components"
 	"github.com/mechanical-lich/landing_party/internal/factory"
-	"github.com/mechanical-lich/landing_party/internal/history"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
 	"github.com/mechanical-lich/mlge/ecs"
 )
@@ -211,7 +210,7 @@ func TestGreyMaterialiseAgreesWithDirector(t *testing.T) {
 	// Twice the days: the live camp also gathers biomass and presses plastic
 	// for the array (since 2026-11-12); ShipBuilt has its one armory and one
 	// array by day 2 either way.
-	stepLevel(ms, 2*days*int(history.TicksPerDay), nil)
+	stepDays(ms, 2*days, nil)
 	gotLive := greyGround(ms.level, d, modules, cx, cy, cz)
 	for _, k := range d.Settlement.Ground {
 		live := gotLive[k]

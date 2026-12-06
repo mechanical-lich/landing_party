@@ -211,6 +211,16 @@ func lifeIdle(level *world.Level, entity *ecs.Entity, wc *components.WorkerCompo
 			}
 		}
 	}
+	if phase == lives.PhaseSleep || phase == lives.PhaseFree {
+		// Off shift, what they carry is put away first (a crafter's made
+		// metal, a forager's fibre), so the colony can use it, or the player
+		// beam it up, before morning (day length plan, after the owner's
+		// review). On shift the idle state does the same.
+		if sc, ok := entity.GetComponent(components.Settlement).(*components.SettlementComponent); ok &&
+			startReturningMaterials(level, entity, wc, aiMemory, sc.Name) {
+			return true
+		}
+	}
 	switch phase {
 	case lives.PhaseSleep:
 		if Rest != nil {
@@ -270,6 +280,34 @@ func spendFreeTime(level *world.Level, entity *ecs.Entity, l *components.LifeCom
 			lives.AddMoodValue(l, lives.MoodSolitude, v, r[lives.MoodSolitude].Ticks, now)
 		}
 	}
+}
+
+// leisureKeeps reports whether free time keeps blocker where they stand
+// against mover: nobody moves on someone beside a seat in their free time
+// (the spot is theirs, as a station is a worker's); and someone out for
+// their own free time (no task) moves nobody on within two of a seat, nor
+// once they are within two of one themselves, where spendFreeTime counts
+// their free time when they cannot get nearer. Newcomers to a bench with
+// one free tile beside it once moved its sitter on, each in turn, and none
+// had their free time (day length plan, after the owner's review).
+func leisureKeeps(level *world.Level, mover, blocker *ecs.Entity) bool {
+	if atLeisureWithin(level, blocker, 1) {
+		return true
+	}
+	if wc, ok := mover.GetComponent(components.Worker).(*components.WorkerComponent); !ok || wc.CurrentTask != nil || PhaseOf(mover) != lives.PhaseFree {
+		return false
+	}
+	return atLeisureWithin(level, mover, 2) || atLeisureWithin(level, blocker, 2)
+}
+
+// atLeisureWithin reports whether e is in their free time within reach of
+// a seat.
+func atLeisureWithin(level *world.Level, e *ecs.Entity, reach int) bool {
+	if PhaseOf(e) != lives.PhaseFree {
+		return false
+	}
+	pc, ok := e.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent)
+	return ok && nearestOf(level, lives.Get().Day.Seats, pc.GetX(), pc.GetY(), pc.GetZ(), reach) != nil
 }
 
 // personsNear counts the other people within r of e on its level.

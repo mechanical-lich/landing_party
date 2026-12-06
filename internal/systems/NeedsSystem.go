@@ -6,6 +6,7 @@ import (
 
 	"github.com/mechanical-lich/landing_party/internal/components"
 	"github.com/mechanical-lich/landing_party/internal/emotes"
+	"github.com/mechanical-lich/landing_party/internal/lives"
 	"github.com/mechanical-lich/landing_party/internal/task_requests"
 	"github.com/mechanical-lich/landing_party/internal/workerai"
 	"github.com/mechanical-lich/landing_party/internal/world"
@@ -22,6 +23,18 @@ const (
 	// (sleepRecoveryPerCycle), where the sleep task applies it.
 	sleepCycleLength   = 10 // turns per sleep cycle (proper bed)
 	passoutCycleLength = 40 // turns per recovery cycle (no bed, 4× slower)
+
+	// dayTireTurns: a person who lives by the day (colonist lives, a Life
+	// and the campaign clock) gains a work point of exhaustion every this
+	// many working turns, not every turn. A day of 18,000 ticks
+	// (day_length_plan.md, stage 2) has a shift of up to 12 hours (the
+	// guard's), 900 turns: 128 points, under the idle nap roll (60% of the
+	// max) even for the lowest max a trait gives (fears_the_dark, 0.8 of
+	// 300: 144), so nobody naps after a shift's work, and far from
+	// collapsing; a night's 6 hours in a bed (45 cycles, 450 points)
+	// clears it. A body without a day (robots, rival camps) tires every
+	// turn as before.
+	dayTireTurns = 7
 )
 
 // exhaustionPerAction maps task actions to the exhaustion added each colonist
@@ -147,7 +160,7 @@ func (s *NeedsSystem) UpdateEntity(levelInterface interface{}, entity *ecs.Entit
 
 	// --- Exhaustion accumulation ---
 	if wc.CurrentTask != nil && !wc.CurrentTask.Completed {
-		if gain, ok := exhaustionPerAction[wc.CurrentTask.Action]; ok {
+		if gain, ok := exhaustionPerAction[wc.CurrentTask.Action]; ok && nc.TickTire(tireEvery(entity)) {
 			nc.Exhaustion += gain
 			if nc.Exhaustion > nc.MaxExhaustion {
 				nc.Exhaustion = nc.MaxExhaustion
@@ -389,4 +402,13 @@ func treatmentBedAt(level *world.Level, x, y, z int) bool {
 		}
 	}
 	return false
+}
+
+// tireEvery is the working turns a point of exhaustion takes for entity:
+// dayTireTurns for a person living by the day, else 1.
+func tireEvery(entity *ecs.Entity) int {
+	if lives.Active() && components.LifeOf(entity) != nil {
+		return dayTireTurns
+	}
+	return 1
 }

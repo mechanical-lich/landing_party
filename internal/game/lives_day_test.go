@@ -169,7 +169,7 @@ func TestLivesMoodReasons(t *testing.T) {
 	if l.Mood != 40 {
 		t.Errorf("after a death: %d", l.Mood)
 	}
-	lives.RecomputeMood(l, 100+2250)
+	lives.RecomputeMood(l, 100+3*lives.TicksPerDay) // saw_death lasts three days
 	if l.Mood != 55 || len(l.Moods) != 0 {
 		t.Errorf("after it passed: %d %v", l.Mood, l.Moods)
 	}
@@ -227,7 +227,7 @@ func TestLivesCookSeatTable(t *testing.T) {
 	l := components.LifeOf(e)
 	sh, _ := lives.ShiftOf(colonistName(e), l)
 	setHour(wm, sh.End)
-	shipTicks(wm, 120)
+	shipTicks(wm, lives.Get().Day.FreeTurns*10+300) // a turn every 10 ticks, and the walk to the bench
 	if !lives.HasMood(l, lives.MoodFreeTime) {
 		t.Errorf("no free time had at the bench: %+v (phase %s)", l.Moods, workerai.PhaseOf(e))
 	}
@@ -238,9 +238,14 @@ func TestLivesCookSeatTable(t *testing.T) {
 	// The table's corner is reached along the room's open front row (the
 	// bunks and the stove close it from above): start them there, as the
 	// crew this test was written with happened to be, so whose free time
-	// ended where does not decide it.
-	if pc, ok := entityPos(e); ok {
-		pc.SetPosition(cx-2, cy+2, cz)
+	// ended where does not decide it. Placed on the level (a position set
+	// alone leaves the level's index where they were: a passer-by then
+	// swapped them out of the row), on its first free tile from cx-2.
+	for x := cx - 2; x < cx+2; x++ {
+		if ms.level.GetSolidEntityAt(x, cy+2, cz) == nil {
+			ms.level.PlaceEntity(x, cy+2, cz, e)
+			break
+		}
 	}
 	for i := 0; i < 3000 && !lives.HasMood(l, lives.MoodAteAtTable); i++ {
 		shipTicks(wm, 1)
@@ -332,4 +337,41 @@ func TestLivesDayCost(t *testing.T) {
 	lives.Now = clock
 	t.Logf("%d people, %d ticks: with the day %v (%v a tick), without %v (%v a tick)",
 		n, ticks, with, with/ticks, without, without/ticks)
+}
+
+// Off shift, what a person carries is put away before free time and sleep
+// (day length plan, after the owner's review): a crafter's made metal
+// reaches the hold that evening, not the next morning.
+func TestLivesStoreCarriedOffShift(t *testing.T) {
+	for _, phase := range []string{"free", "sleep"} {
+		t.Run(phase, func(t *testing.T) {
+			_, wm := livesExpedition(t, 5)
+			e := wm.ShipColonists()[0]
+			workerai.SetJob(e, "crafter")
+			metal, err := factory.Create("metal", 0, 0, 0)
+			if err != nil {
+				t.Fatal(err)
+			}
+			metal.GetComponent(components.Material).(*components.MaterialComponent).Quantity = 2
+			bagOf(e).Bag = append(bagOf(e).Bag, metal)
+			held := holdCount(wm, "metal")
+			l := components.LifeOf(e)
+			sh, _ := lives.ShiftOf(colonistName(e), l)
+			h := sh.End // free time begins
+			if phase == "sleep" {
+				h = (sh.Start + 23) % 24 // the hour before the shift: asleep
+			}
+			setHour(wm, h)
+			shipTicks(wm, 2)
+			if got := workerai.PhaseOf(e).String(); got != map[string]string{"free": "free time", "sleep": "sleeping hours"}[phase] {
+				t.Fatalf("phase %q at hour %d", got, h)
+			}
+			for i := 0; i < 1500 && holdCount(wm, "metal") < held+2; i++ {
+				shipTicks(wm, 1)
+			}
+			if got := holdCount(wm, "metal"); got != held+2 {
+				t.Errorf("hold metal %d, want %d: the carried metal was not put away off shift", got, held+2)
+			}
+		})
+	}
 }

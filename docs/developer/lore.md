@@ -18,8 +18,10 @@ where it happened. Play adds to the same history. Design and decisions:
 
 ## The star date
 
-`Campaign.StarDate` (days) and `StarTick` are the one campaign clock. The
-world manager ticks it once per world frame in `TickBackground`, so it runs
+`Campaign.StarDate` (days) and `StarTick` are the one campaign clock: a day
+is `history.TicksPerDay` ticks (18,000, five minutes at speed 1; 750 before
+the day length plan). The world manager ticks it once per world tick in
+`TickBackground` (at speed N, N ticks a frame), so it runs
 with a live level and with the dashboard open, and stops whenever the world
 clock is stopped. A jump adds `ceil(fuel / jump_fuel_per_day)` days
 (`data/generation.json`). Prehistory is dated in negative star dates

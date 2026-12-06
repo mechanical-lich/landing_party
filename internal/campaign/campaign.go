@@ -55,8 +55,11 @@ import (
 // is refused.
 // Version 20 is wounds stage 1 (wounds_sickness_plan.md: named wounds
 // saved on a body, the treatment bed, the Medic's job); an older save is
-// refused.
-const CampaignVersion = 20
+// refused. Version 21 is the day length plan, stages 1 and 2
+// (day_length_plan.md: a star-date day of 18,000 ticks, not 750, so the
+// clock, mood reasons, cooldowns, vats' tending, wounds' days and journeys
+// in a save are counted in the old day); an older save is refused.
+const CampaignVersion = 21
 
 type Campaign struct {
 	// Version is the save-schema version (see CampaignVersion).
@@ -146,6 +149,12 @@ type Campaign struct {
 	// Tutorial is the guided first landing's progress; nil when the expedition
 	// started without it (and on every older save).
 	Tutorial *TutorialProgress `json:"tutorial,omitempty"`
+
+	// PatchKits is how many Patch orders still come with their own
+	// material: the guided first landing's breach (day length plan, after
+	// the owner's review). Such an order starts with its cost delivered, so
+	// it never takes the metal the player packs.
+	PatchKits int `json:"patch_kits,omitempty"`
 
 	// Opening is a human run's damaged opening (opening.go,
 	// expedition_setup_plan.md stage 0); nil on a run that opened sound.

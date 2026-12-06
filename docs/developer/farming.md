@@ -18,8 +18,8 @@ the sow order, the plot's inspector, the Star Map line),
 ## Data
 
 - `data/lives.json` `farm`: `vat` (`algae_vat`), `crop` (`algae`),
-  `grow_days` (4), `yield` (12), `tend_ticks` (750: a tend keeps a vat
-  growing a day), `tend_lead` (250: the next tend is queued 8 hours before
+  `grow_days` (4), `yield` (90: about ten people on algae mash, the owner's choice; 12 before the day length plan, 288 for a while after it), `tend_ticks` (18,000: a tend keeps a vat
+  growing a day), `tend_lead` (6,000: the next tend is queued 8 hours before
   that runs out), `tend_work` (5) and `harvest_work` (10) work steps,
   `looks` (the vat's sprites: empty (0,224), growing (32,224), ripe
   (64,224) on `colony_structures`), `growing_at` (25 percent),
@@ -50,7 +50,7 @@ the sow order, the plot's inspector, the Star Map line),
 
 `VatComponent{Grown, Last, TendedUntil}`. `lives.VatGrow(v, now)` brings the
 account up to the campaign clock: it grows for the part of the time since
-`Last` before `TendedUntil`, up to `GrowTicks` (grow_days * 750), and
+`Last` before `TendedUntil`, up to `GrowTicks` (grow_days * `lives.TicksPerDay`, 18,000), and
 returns the ticks grown. Growth is by the clock, not by ticks run, so a vat
 grows the same live, in the background (throttled), in transit and frozen
 (counted once on the next step); `TestFarmVatGrowsByTheClock`. A ripe vat

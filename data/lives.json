@@ -626,12 +626,12 @@
       "keep": true
     }
   ],
-  "_day": "Stage 1: a person's day is the star-date day (750 ticks, 24 hours of 31.25 ticks). start_hour: the hour of each day's first tick (a campaign begins at the start of the ordinary shift; star dates are not moved). dawn: the hour people may change job. sleep_hours: how long people sleep; bedtime is that long before their shift starts, and free time runs from the shift's end to bedtime. free_turns: turns of free time at a seat (a person acts about every 10 ticks) that earn had_free_time. early/late: the hours an early riser or night owl moves their day, and the percent of people who are one. seats: where free time is spent; tables: where meals are eaten (within table_reach). guard_radius: how far from home a guard answers. death_radius: how near a death is seen. The cook stocks meal_items (counted together) by the first of meal_recipes the stores can pay for, at meal_station (materials stage 1: meals from fruit first, then algae mash; farming stage 2 puts meals from crops between them). drafted_to_hit: a drafted non-guard's loss to hit (rolled as Dex: two points a step).",
+  "_day": "Stage 1: a person's day is the star-date day (18,000 ticks, 24 hours of 750 ticks; 750 ticks a day before the day length plan, CampaignVersion 21). start_hour: the hour of each day's first tick (a campaign begins at the start of the ordinary shift; star dates are not moved). dawn: the hour people may change job. sleep_hours: how long people sleep; bedtime is that long before their shift starts, and free time runs from the shift's end to bedtime. free_turns: turns of free time at a seat (a person acts about every 10 ticks) that earn had_free_time (144: about a quarter of the eight hours' 600 turns, the share 6 turns were of a 750-tick day's). early/late: the hours an early riser or night owl moves their day, and the percent of people who are one. seats: where free time is spent; tables: where meals are eaten (within table_reach). guard_radius: how far from home a guard answers. death_radius: how near a death is seen. The cook stocks meal_items (counted together) by the first of meal_recipes the stores can pay for, at meal_station (materials stage 1: meals from fruit first, then algae mash; farming stage 2 puts meals from crops between them). drafted_to_hit: a drafted non-guard's loss to hit (rolled as Dex: two points a step).",
   "day": {
     "dawn": 5,
     "start_hour": 8,
     "sleep_hours": 6,
-    "free_turns": 6,
+    "free_turns": 144,
     "early_shift": -2,
     "late_shift": 3,
     "early_share": 25,
@@ -660,7 +660,7 @@
     ],
     "drafted_to_hit": 2
   },
-  "_mood": "Stage 1: mood is base plus the mood traits' base shift plus the reasons, 0 to 100. Work speed is work_low at 0, 1 at base, work_high at 100. reasons: label (DRAFT), value, ticks it lasts (0: while its condition holds). Wounds stage 1: hurt is held while wounded at the wounds' value (data/wounds.json: the severities' and kinds' mood), not its own; treated follows a Medic's treatment.",
+  "_mood": "Stage 1: mood is base plus the mood traits' base shift plus the reasons, 0 to 100. Work speed is work_low at 0, 1 at base, work_high at 100. reasons: label (DRAFT), value, ticks it lasts (0: while its condition holds; 18,000 a day, the day length plan multiplied each by 24 so it lasts the same days). Wounds stage 1: hurt is held while wounded at the wounds' value (data/wounds.json: the severities' and kinds' mood), not its own; treated follows a Medic's treatment.",
   "mood": {
     "base": 50,
     "work_low": 0.8,
@@ -669,47 +669,47 @@
       "slept_in_bed": {
         "label": "Slept in a bed",
         "value": 5,
-        "ticks": 750
+        "ticks": 18000
       },
       "slept_rough": {
         "label": "Slept on the floor",
         "value": -5,
-        "ticks": 750
+        "ticks": 18000
       },
       "ate_at_table": {
         "label": "Ate at a table",
         "value": 5,
-        "ticks": 750
+        "ticks": 18000
       },
       "had_free_time": {
         "label": "Had free time",
         "value": 5,
-        "ticks": 750
+        "ticks": 18000
       },
       "no_free_time": {
         "label": "No free time",
         "value": -5,
-        "ticks": 750
+        "ticks": 18000
       },
       "saw_death": {
         "label": "Saw someone die",
         "value": -15,
-        "ticks": 2250
+        "ticks": 54000
       },
       "ftl_awake": {
         "label": "Awake through the hop",
         "value": -8,
-        "ticks": 2250
+        "ticks": 54000
       },
       "ship_wrong": {
         "label": "Something is wrong aboard",
         "value": -6,
-        "ticks": 900
+        "ticks": 21600
       },
       "ftl_shaken": {
         "label": "Slept badly since the hop",
         "value": -12,
-        "ticks": 3750
+        "ticks": 90000
       },
       "hungry": {
         "label": "Hungry",
@@ -724,52 +724,52 @@
       "drafted": {
         "label": "Drafted to fight",
         "value": -10,
-        "ticks": 750
+        "ticks": 18000
       },
       "company": {
         "label": "Enjoyed company",
         "value": 5,
-        "ticks": 750
+        "ticks": 18000
       },
       "solitude": {
         "label": "Too much company",
         "value": -5,
-        "ticks": 750
+        "ticks": 18000
       },
       "friend_near": {
         "label": "Time with a friend",
         "value": 5,
-        "ticks": 750
+        "ticks": 18000
       },
       "enemy_near": {
         "label": "An enemy nearby",
         "value": -5,
-        "ticks": 375
+        "ticks": 9000
       },
       "grief": {
         "label": "Grieving",
         "value": -10,
-        "ticks": 2250
+        "ticks": 54000
       },
       "argued": {
         "label": "Had an argument",
         "value": -5,
-        "ticks": 750
+        "ticks": 18000
       },
       "brawled": {
         "label": "Got into a brawl",
         "value": -10,
-        "ticks": 1500
+        "ticks": 36000
       },
       "broke_down": {
         "label": "Let it all out",
         "value": 10,
-        "ticks": 750
+        "ticks": 18000
       },
       "partner_near": {
         "label": "Slept beside their partner",
         "value": 5,
-        "ticks": 750
+        "ticks": 18000
       },
       "worried": {
         "label": "Worried about their child",
@@ -779,17 +779,17 @@
       "kin_grief": {
         "label": "Grieving",
         "value": -30,
-        "ticks": 10500
+        "ticks": 252000
       },
       "ate_raw_algae": {
         "label": "Ate raw algae",
         "value": -6,
-        "ticks": 750
+        "ticks": 18000
       },
       "ate_algae_mash": {
         "label": "Algae again",
         "value": -2,
-        "ticks": 750
+        "ticks": 18000
       },
       "hurt": {
         "label": "Hurt",
@@ -799,11 +799,11 @@
       "treated": {
         "label": "Tended by the Medic",
         "value": 5,
-        "ticks": 750
+        "ticks": 18000
       }
     }
   },
-  "_ties": "Stage 2 (plan stage 2, decision 10). levels highest first (min: at or above; the last, below the one before). events: each moves both people's view of the other (a gain is scaled by the warm and prickly traits: 1.5 times, half). talk: two people within talk_reach in free time or at a meal, talk_chance percent a turn, a pair at most once each talk_cooldown ticks; sour when their traits clash (clashes). near_reach: how near a friend or enemy counts. grief: the mood a death gives by tie level (loyal: times its mult). DRAFT: level names.",
+  "_ties": "Stage 2 (plan stage 2, decision 10). levels highest first (min: at or above; the last, below the one before). events: each moves both people's view of the other (a gain is scaled by the warm and prickly traits: 1.5 times, half). talk: two people within talk_reach in free time or at a meal, talk_chance percent a turn, a pair at most once each talk_cooldown ticks (a quarter of a day); sour when their traits clash (clashes). near_reach: how near a friend or enemy counts. grief: the mood a death gives by tie level (loyal: times its mult). DRAFT: level names.",
   "ties": {
     "levels": [
       {
@@ -845,7 +845,7 @@
       "slept": 1,
       "fought": 2
     },
-    "talk_cooldown": 187,
+    "talk_cooldown": 4500,
     "talk_reach": 2,
     "talk_chance": 34,
     "clashes": [
@@ -869,16 +869,16 @@
     "grief": {
       "friend": {
         "value": -10,
-        "ticks": 2250
+        "ticks": 54000
       },
       "close_friend": {
         "value": -20,
-        "ticks": 5250
+        "ticks": 126000
       }
     },
     "near_reach": 3
   },
-  "_friction": "Stage 3 (plan stage 3, decisions 5 and 6). A talk between two people where either's opinion of the other is below argue_below and either's mood below argue_mood is an argument (argue_opinion each way, argued mood); between two whose opinions are both at or below brawl_below and one's mood below brawl_mood, a brawl (brawl_blows blows of brawl_damage each, never below 1 health; brawl_opinion; brawled mood). The friction traits (hothead, easygoing) multiply the opinion losses. Enemies feud: no task within feud_reach of the other's, no seat the other is at. Below break_mood a person breaks at most once a day: withdraws for break_ticks, binges, picks a fight or breaks something (break_damage to a structure within break_reach).",
+  "_friction": "Stage 3 (plan stage 3, decisions 5 and 6). A talk between two people where either's opinion of the other is below argue_below and either's mood below argue_mood is an argument (argue_opinion each way, argued mood); between two whose opinions are both at or below brawl_below and one's mood below brawl_mood, a brawl (brawl_blows blows of brawl_damage each, never below 1 health; brawl_opinion; brawled mood). The friction traits (hothead, easygoing) multiply the opinion losses. Enemies feud: no task within feud_reach of the other's, no seat the other is at. Below break_mood a person breaks at most once a day: withdraws for break_ticks (a quarter of a day), binges, picks a fight or breaks something (break_damage to a structure within break_reach).",
   "friction": {
     "argue_below": -10,
     "argue_mood": 40,
@@ -890,7 +890,7 @@
     "brawl_opinion": -10,
     "feud_reach": 4,
     "break_mood": 15,
-    "break_ticks": 187,
+    "break_ticks": 4500,
     "break_damage": 5,
     "break_reach": 5
   },
@@ -898,15 +898,15 @@
   "family": {
     "pair_days": 3,
     "childhood": {
-      "min": 40,
-      "max": 60
+      "min": 20,
+      "max": 30
     },
-    "birth_gap_days": 10,
+    "birth_gap_days": 5,
     "birth_chance": 30,
     "kin_grief": {
       "value": -30,
-      "ticks": 10500,
-      "withdrawn": 750
+      "ticks": 252000,
+      "withdrawn": 18000
     },
     "teen_work": 0.6,
     "adult_age": 18,
@@ -917,14 +917,14 @@
     "baby": "baby",
     "child": "youngster"
   },
-  "_farm": "Farming stage 1 (docs/brainstorm/farming_plan.md, docs/developer/farming.md). DRAFT numbers for the owner. vat: the vat blueprint; crop: what it grows (a material). A vat grows by the campaign clock while tended: grow_days to ripen, then yield of the crop at harvest. A Farmer's tend keeps it growing for tend_ticks; a tend is queued tend_lead ticks before that runs out, a harvest when it is ripe (a harvest tends it too). tend_work, harvest_work: work steps each. looks: the vat's sprite (SpriteX, SpriteY) empty, growing (from growing_at percent) and ripe. raw_food: materials a person eats when no food is in reach, and what one unit feeds (materials stage 1: fruit, with no mood; one without an eat mood is eaten first). eat_moods: the mood reason eating an item gives. meal_worth: food points in a meal, the unit of the dashboard's food line. Stage 2 (farm plots and trays): crops are the species a farm plot (site) or grow tray (aboard) is sown with, in the order a plot picks one and the inspector lists them: item is the harvest, seed the seed item (one sown, seed_back more with each harvest), wild the wild plant its seed is foraged from, grow_days and yield as the vat's, per_meal the units of it in a meal (for the food line; the recipes say the same), row its row on plot_sheet. needs: what it must have, by axis (light, temp, ground, air; an axis left out is any); a plot has what its biome's climate gives (data/biomes), a tray tray_climate. A plot looks tilled, sprouting (sown), growing (from plot_growing_at percent) and ripe: plot_sheet columns 0, 32, 64, 96, a tray the same from tray_column. sow_work: work steps a sowing takes.",
+  "_farm": "Farming stage 1 (docs/brainstorm/farming_plan.md, docs/developer/farming.md). DRAFT numbers for the owner. vat: the vat blueprint; crop: what it grows (a material). A vat grows by the campaign clock while tended: grow_days to ripen, then yield of the crop at harvest (7.5 times the 12 it was before the day of 18,000 ticks: a vat feeds about ten people on algae mash, the owner's choice; day_length_plan.md, farm yields). A Farmer's tend keeps it growing for tend_ticks (a day); a tend is queued tend_lead ticks (a third of a day) before that runs out, a harvest when it is ripe (a harvest tends it too). tend_work, harvest_work: work steps each. looks: the vat's sprite (SpriteX, SpriteY) empty, growing (from growing_at percent) and ripe. raw_food: materials a person eats when no food is in reach, and what one unit feeds (materials stage 1: fruit, with no mood; one without an eat mood is eaten first). eat_moods: the mood reason eating an item gives. meal_worth: food points in a meal, the unit of the dashboard's food line. Stage 2 (farm plots and trays): crops are the species a farm plot (site) or grow tray (aboard) is sown with, in the order a plot picks one and the inspector lists them: item is the harvest, seed the seed item (one sown, seed_back more with each harvest), wild the wild plant its seed is foraged from, grow_days and yield as the vat's, per_meal the units of it in a meal (for the food line; the recipes say the same), row its row on plot_sheet. needs: what it must have, by axis (light, temp, ground, air; an axis left out is any); a plot has what its biome's climate gives (data/biomes), a tray tray_climate. A plot looks tilled, sprouting (sown), growing (from plot_growing_at percent) and ripe: plot_sheet columns 0, 32, 64, 96, a tray the same from tray_column. sow_work: work steps a sowing takes.",
   "farm": {
     "vat": "algae_vat",
     "crop": "algae",
     "grow_days": 4,
-    "yield": 12,
-    "tend_ticks": 750,
-    "tend_lead": 250,
+    "yield": 90,
+    "tend_ticks": 18000,
+    "tend_lead": 6000,
     "tend_work": 5,
     "harvest_work": 10,
     "looks": {
@@ -971,7 +971,7 @@
         "seed": "grain_seed",
         "wild": "wild_grain",
         "grow_days": 5,
-        "yield": 12,
+        "yield": 90,
         "seed_back": 2,
         "per_meal": 2,
         "row": 0,
@@ -988,7 +988,7 @@
         "seed": "tuber_seed",
         "wild": "wild_tuber",
         "grow_days": 4,
-        "yield": 10,
+        "yield": 75,
         "seed_back": 2,
         "per_meal": 2,
         "row": 1,
@@ -1004,7 +1004,7 @@
         "seed": "gourd_seed",
         "wild": "wild_gourd",
         "grow_days": 4,
-        "yield": 8,
+        "yield": 60,
         "seed_back": 2,
         "per_meal": 2,
         "row": 2,

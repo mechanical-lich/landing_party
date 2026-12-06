@@ -5,6 +5,7 @@ import (
 	"log"
 	"strings"
 
+	"github.com/mechanical-lich/landing_party/internal/campaign"
 	"github.com/mechanical-lich/landing_party/internal/components"
 	"github.com/mechanical-lich/landing_party/internal/construction"
 	"github.com/mechanical-lich/landing_party/internal/factory"
@@ -29,8 +30,10 @@ import (
 const patchBuild = "hull_patch"
 
 // orderPatch posts a Patch on (x, y, z) when it is a hull breach with no
-// Patch already ordered. It reports whether one is (now) open there.
-func orderPatch(st *settlement.Settlement, level *world.Level, x, y, z int) bool {
+// Patch already ordered. It reports whether one is (now) open there. With a
+// patch kit left in c (the tutorial's breach) the order takes one and starts
+// with its cost delivered: its own metal, never the hold's.
+func orderPatch(st *settlement.Settlement, level *world.Level, x, y, z int, c *campaign.Campaign) bool {
 	if st == nil || !workerai.IsBreach(level, x, y, z) {
 		return false
 	}
@@ -40,9 +43,17 @@ func orderPatch(st *settlement.Settlement, level *world.Level, x, y, z int) bool
 		}
 	}
 	b := construction.GetBuildable(patchBuild)
+	req := task_requests.BuildRequest{X: x, Y: y, Z: z, Type: patchBuild, Required: b.BuildTime}
+	if c != nil && c.PatchKits > 0 {
+		c.PatchKits--
+		req.Delivered = make(map[string]int, len(b.Cost))
+		for k, n := range b.Cost {
+			req.Delivered[k] = n
+		}
+	}
 	st.Tasks.AddTask(&task.Task{
 		Action: task_requests.BuildAction,
-		Data:   task_requests.BuildRequest{X: x, Y: y, Z: z, Type: patchBuild, Required: b.BuildTime},
+		Data:   req,
 		X:      x, Y: y, Z: z,
 	})
 	return true
@@ -50,7 +61,11 @@ func orderPatch(st *settlement.Settlement, level *world.Level, x, y, z int) bool
 
 // addPatchTask is the Patch cursor's order at (x, y) on the camera's deck.
 func (s *MainState) addPatchTask(x, y int) bool {
-	return orderPatch(s.MainSettlement, s.level, x, y, s.camera.Z)
+	var c *campaign.Campaign
+	if s.wm != nil {
+		c = s.wm.Campaign
+	}
+	return orderPatch(s.MainSettlement, s.level, x, y, s.camera.Z, c)
 }
 
 // isPatchTask reports whether t is a Patch order.

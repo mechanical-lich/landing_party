@@ -91,8 +91,8 @@ func defaultTravelConfig() TravelConfig {
 	return TravelConfig{
 		RegularFuelMult: 0.5, RegularDaysMult: 4,
 		FTLSpread: 0.1, FTLLongOneIn: 8, FTLLongMin: 0.25, FTLLongMax: 0.5,
-		FFTicksPerFrame: 40, AutoTicksPerFrame: 3000, FrameBudgetMS: 14,
-		ExposureEvery: 375, ExposureChance: 0.18,
+		FFTicksPerFrame: 960, AutoTicksPerFrame: 72000, FrameBudgetMS: 14,
+		ExposureEvery: history.TicksPerDay / 2, ExposureChance: 0.18,
 		Outcomes:           []OutcomeWeight{{ID: "shaken", Weight: 84}, {ID: "marked", Weight: 14}, {ID: "changed", Weight: 2}},
 		RobotOutcomes:      []OutcomeWeight{{ID: "corrupt", Weight: 80}, {ID: "turned", Weight: 20}},
 		ShipChancePerAwake: 0.002, ShipOutcomes: []OutcomeWeight{{ID: "haunt", Weight: 75}, {ID: "incursion", Weight: 25}},

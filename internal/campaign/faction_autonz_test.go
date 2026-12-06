@@ -96,13 +96,15 @@ func TestAutonzConversionDrivesGrowthAndCapacity(t *testing.T) {
 	}
 	p.Conversion = 0
 
-	// Thirty days on an ore site against one without ore.
+	// A day on an ore site against one without ore (24 work steps since
+	// the day length plan's stage 3: about the 30 days this once ran, before
+	// either reaches the cap).
 	q := c.newPresence("autonz", "autonz", d, b, 3)
-	c.StarDate = 30
+	c.StarDate = 1
 	c.StepFactions(nil)
 	p, q = a.Presence("autonz"), b.Presence("autonz")
 	if p.Conversion <= 0 || q.Conversion <= 0 || p.Conversion <= q.Conversion {
-		t.Errorf("conversion after 30 days: ore %.4f, no ore %.4f", p.Conversion, q.Conversion)
+		t.Errorf("conversion after a day: ore %.4f, no ore %.4f", p.Conversion, q.Conversion)
 	}
 	if p.Population > d.ConvertCap(a, p) {
 		t.Errorf("population %d above its conversion cap %d", p.Population, d.ConvertCap(a, p))
@@ -114,11 +116,11 @@ func TestAutonzConversionDrivesGrowthAndCapacity(t *testing.T) {
 
 	// Long run: conversion reaches the cap and never passes it, the
 	// population fills the capacity it allows.
-	c.StarDate = 2000
+	c.StarDate = 100 // 2,400 work steps
 	c.StepFactions(nil)
 	p = a.Presence("autonz")
 	if p == nil || p.Conversion > d.ConversionCap()+1e-9 || p.Conversion < d.ConversionCap()-1e-9 {
-		t.Fatalf("after 2000 days: %+v", p)
+		t.Fatalf("after 100 days: %+v", p)
 	}
 }
 
@@ -155,7 +157,7 @@ func TestAutonzSignalSpread(t *testing.T) {
 		a := c.Locations["a"]
 		c.Locations["near"].X, c.Locations["near"].Y = a.X+8, a.Y
 		c.Locations["near2"].X, c.Locations["near2"].Y = a.X, a.Y+12
-		c.Locations["far"].X, c.Locations["far"].Y = a.X+d.Mobility.BaseRange+5, a.Y
+		c.Locations["far"].X, c.Locations["far"].Y = a.X-10*d.Mobility.BaseRange, a.Y // out of every range: a day is 24 work steps since stage 3 of the day length plan, so children grow up and range techs are learned within the test
 		p := c.newPresence("autonz", "autonz", d, a, 8)
 		p.Stage = 1
 		p.Conversion = d.Mobility.SignalConversion
@@ -190,8 +192,11 @@ func TestAutonzSignalSpread(t *testing.T) {
 	c.Locations["a"].Presence("autonz").Population = 8
 	c.StarDate = history.StarDate(cool)
 	c.StepFactions(nil)
-	if n := len(dormant(c)) + countAwake(c) - 1; n != 1 {
-		t.Fatalf("%d signals inside the %d-day cooldown", n, cool)
+	// The first presence's own signals: its first child may grow up and
+	// signal within the cooldown (a day's work is 24 steps since the day
+	// length plan's stage 3), which is not the parent breaking its cooldown.
+	if last := c.Locations["a"].Presence("autonz").LastShotDay; last != 1 {
+		t.Fatalf("signalled again on day %d inside the %d-day cooldown", last, cool)
 	}
 	c.Locations["a"].Presence("autonz").Population = 8
 	c.StarDate = history.StarDate(cool + 1)
