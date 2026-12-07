@@ -309,6 +309,19 @@
         "category": "hive",
         "order": 1
     },
+    "photosynthesis_pool": {
+        "name": "Photosynthesis Pool",
+        "_name": "DRAFT: the owner's Photosynthesis Pool (the hive's food, day length plan). Its blueprint's PhotoPool (DRAFT numbers): 30 biomass a day (four hive bodies' food), up to 60; a Pool Tender is sent once 10 have gathered.",
+        "type": "photosynthesis_pool",
+        "description": "DRAFT. A green pool that drinks the light and slowly gathers biomass. A Pool Tender carries it to the Biomass Pools. Grown on lichen.",
+        "build_time": 20,
+        "is_entity": true,
+        "allow_multiple": true,
+        "required_floor": "hive_resin",
+        "cost": { "biomass": 6 },
+        "category": "hive",
+        "order": 6
+    },
     "hive_node": {
         "name": "Hive Node",
         "_name": "DRAFT: the owner's Hive Node.",

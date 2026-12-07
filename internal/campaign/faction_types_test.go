@@ -7,19 +7,24 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/history"
 )
 
-// The hive's types are data: eight of them (hive_rework_plan.md, a), one
-// morph, each at its cell of the sheet; the stage mixes name types; the
-// fallbacks, the maturing graph and the aliases resolve.
+// The hive's types are data: nine of them (hive_rework_plan.md, a; the
+// Pool Tender since the hive's food), one morph, each at its cell of the
+// sheet (the Pool Tender borrows the Viner's until it has art of its own);
+// the stage mixes name types; the fallbacks, the maturing graph and the
+// aliases resolve.
 func TestHiveTypesLoad(t *testing.T) {
 	useRepoData(t)
 	d := hiveDoctrine(t)
-	if len(d.Types) != 8 {
-		t.Fatalf("%d types, want 8", len(d.Types))
+	if len(d.Types) != 9 {
+		t.Fatalf("%d types, want 9", len(d.Types))
 	}
 	cells := map[int]bool{}
 	for k, ty := range d.Types {
 		if d.Morphs[ty.Morph] == nil || ty.SpriteDX%64 != 0 || ty.SpriteDX > 448 || ty.Name == "" || ty.Health <= 0 {
 			t.Errorf("type %s: %+v", k, ty)
+		}
+		if k == "pool_tender" {
+			continue // the Viner's cell, borrowed (DRAFT: no art yet)
 		}
 		if cells[ty.SpriteDX] {
 			t.Errorf("type %s shares cell %d", k, ty.SpriteDX)
@@ -39,21 +44,22 @@ func TestHiveTypesLoad(t *testing.T) {
 		}
 	}
 	open := d.TypesUnlocked(nil)
-	for _, k := range []string{"crawler", "viner", "slasher", "mother_plant"} {
+	for _, k := range []string{"crawler", "viner", "slasher", "mother_plant", "pool_tender"} {
 		if !open[k] {
 			t.Errorf("unlocked at the start: %v, want %s", open, k)
 		}
 	}
-	if len(open) != 4 {
-		t.Errorf("unlocked at the start: %v, want four", open)
+	if len(open) != 5 {
+		t.Errorf("unlocked at the start: %v, want five", open)
 	}
 	open = d.TypesUnlocked([]string{"tier_advanced", "tier_elite"})
 	if !open["hive_guard"] || !open["scythe"] || open["spitter"] {
 		t.Errorf("an old save's tier techs unlock %v, want the guard and the scythe", open)
 	}
-	// The graph: Crawler to Viner or Spitter, Viner to Slasher or Scythe,
-	// Slasher to Hive Guard, Spitter to Lobber, Lobber to Mother Plant.
-	want := map[string][]string{"crawler": {"viner", "spitter"}, "viner": {"slasher", "scythe"}, "slasher": {"hive_guard"},
+	// The graph: Crawler to Viner, Spitter or Pool Tender, Viner to Slasher
+	// or Scythe, Slasher to Hive Guard, Spitter to Lobber, Lobber to Mother
+	// Plant.
+	want := map[string][]string{"crawler": {"viner", "spitter", "pool_tender"}, "viner": {"slasher", "scythe"}, "slasher": {"hive_guard"},
 		"spitter": {"lobber"}, "lobber": {"mother_plant"}}
 	for k := range d.Types {
 		got := d.MatureEdges(k)

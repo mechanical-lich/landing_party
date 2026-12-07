@@ -16,5 +16,12 @@
     { "kind": "scatter_entity", "count": 60, "biome": "alien_forest", "params": { "blueprint": "alien_flora" } },
     { "kind": "scatter_entity", "count": 40, "biome": "alien_forest", "params": { "blueprint": "round_tree" } },
     { "kind": "scatter_entity", "count": 30, "biome": "alien_forest", "params": { "blueprint": "spikey_tree" } }
+  ],
+  "_spawnables": "DRAFT (day length plan, the full soaks' food): what appears on the biome's open natural ground while its site is played, each up to max standing in the biome, per_day on average while under (game/spawnables.go). Plants up to their scatter count, a tenth of it a day; wildlife here, not in the scenarios.",
+  "spawnables": [
+    { "blueprint": "alien_flora", "max": 60, "per_day": 6 },
+    { "blueprint": "round_tree", "max": 40, "per_day": 4 },
+    { "blueprint": "spikey_tree", "max": 30, "per_day": 3 },
+    { "blueprint": "critter", "max": 8, "per_day": 6 }
   ]
 }

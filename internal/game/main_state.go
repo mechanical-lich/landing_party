@@ -167,16 +167,21 @@ type MainState struct {
 	// marquee is the KeeperRL-style rectangle drag-select for Dig/Mine: press to
 	// anchor a corner, drag to the opposite corner, release to queue a task on
 	// every eligible tile in the box. A plain click is just a 1x1 marquee.
-	marqueeActive    bool
-	marqueeStartX    int
-	marqueeStartY    int
-	marqueeEndX      int
-	marqueeEndY      int
-	hoverTileX       int
-	hoverTileY       int
-	hoverActive      bool
-	hoverHasEntity   bool // an entity (not just a tile) is under the cursor
-	settlementCfg    SettlementConfig
+	marqueeActive  bool
+	marqueeStartX  int
+	marqueeStartY  int
+	marqueeEndX    int
+	marqueeEndY    int
+	hoverTileX     int
+	hoverTileY     int
+	hoverActive    bool
+	hoverHasEntity bool // an entity (not just a tile) is under the cursor
+	settlementCfg  SettlementConfig
+
+	// spawnHour is the campaign hour of the last spawnables check and
+	// spawnCols each biome's columns (spawnables.go).
+	spawnHour        int
+	spawnCols        map[string][][2]int
 	done             bool
 	next             state.StateInterface
 	mapModal         *MapModal

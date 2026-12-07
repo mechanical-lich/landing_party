@@ -630,6 +630,16 @@
         "station": "transit_shield",
         "feed_station": true
     },
+    "hive_pod_pool_tender": {
+        "name": "Feed Pool Tender Pod",
+        "description": "DRAFT. Carry the biomass a pod needs to its side and feed it: the unit inside ripens into a Pool Tender.",
+        "output": "",
+        "kin_type": "pool_tender",
+        "build_time": 20,
+        "cost": { "biomass": 2 },
+        "station": "hive_pod",
+        "feed_station": true
+    },
     "hive_pod_viner": {
         "name": "Feed Viner Pod",
         "description": "DRAFT. Carry the biomass a pod needs to its side and feed it: the unit inside ripens into a Viner.",

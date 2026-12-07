@@ -16,5 +16,11 @@
     { "kind": "scatter_entity", "count": 20, "biome": "desert", "params": { "blueprint": "spikey_tree" } },
     { "kind": "scatter_entity", "count": 8,  "biome": "desert", "params": { "blueprint": "orange_tree" } },
     { "kind": "scatter_entity", "count": 6, "biome": "desert", "params": { "blueprint": "wild_gourd" }, "stream": "wild_gourd:desert" }
+  ],
+  "_spawnables": "DRAFT (day length plan, the full soaks' food): what appears on the biome's open natural ground while its site is played, each up to max standing in the biome, per_day on average while under (game/spawnables.go). Plants up to their scatter count, a tenth of it a day; wildlife here, not in the scenarios.",
+  "spawnables": [
+    { "blueprint": "spikey_tree", "max": 20, "per_day": 2 },
+    { "blueprint": "orange_tree", "max": 8, "per_day": 0.8 },
+    { "blueprint": "wild_gourd", "max": 6, "per_day": 0.6 }
   ]
 }

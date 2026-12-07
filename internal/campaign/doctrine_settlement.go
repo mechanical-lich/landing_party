@@ -396,6 +396,11 @@ type DirectorPriority struct {
 	// is ordered (materials stage 4: the colony makes machine parts for
 	// its gun bench, and no more once the bench is under way).
 	Until string `json:"until,omitempty"`
+	// People: the rung runs only when the colony's workers are people (a
+	// life: a job, a day). Farm work is a person's (a Farmer's), so a crew
+	// with no lives (a rival colony's, robots) builds no vat it cannot work
+	// (the full soaks' food, 2026-12-06).
+	People bool `json:"people,omitempty"`
 	// Near "mines": a build rung of a storage container wants one standing
 	// within 8 tiles of the open mine orders on ore (their nearest; below
 	// the camp or beyond its radius; never a plant), and builds it

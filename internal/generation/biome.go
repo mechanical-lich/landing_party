@@ -39,6 +39,17 @@ type Biome struct {
 	// Climate is what the biome gives a crop sown in a farm plot, by need
 	// axis (light, temp, ground, air; farming stage 2, lives.NeedAxes).
 	Climate map[string]string `json:"climate,omitempty"`
+	// Spawnables are what may appear on the biome's open natural ground while
+	// its site is played (plants and wildlife; game/spawnables.go): each up
+	// to Max standing in the biome's columns, PerDay on average while under.
+	Spawnables []Spawnable `json:"spawnables,omitempty"`
+}
+
+// Spawnable is one thing a biome's ground spawns while played.
+type Spawnable struct {
+	Blueprint string  `json:"blueprint"`
+	Max       int     `json:"max"`
+	PerDay    float64 `json:"per_day"`
 }
 
 var biomes = map[string]*Biome{}

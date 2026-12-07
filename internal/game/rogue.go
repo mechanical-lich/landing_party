@@ -51,8 +51,10 @@ func (s *MainState) stepWorld() {
 	s.stepHull()
 	s.stepFamily()      // colonist lives, stage 4
 	s.stepFarms()       // farming, stage 1
+	s.stepPhotoPools()  // the hive's photosynthesis pools (photo_pool.go)
 	s.stepConversions() // materials, stage 1: the hive's and autonz' stores
 	s.stepRegrowth()    // materials: picked fruit trees grow their fruit back
+	s.stepSpawnables()  // the biomes' plants and wildlife (spawnables.go)
 	s.stepReactors()    // materials, stage 3: a reactor glows while worked
 	s.collectDatapads()
 	effect.GetEffectManager().Update()
@@ -101,8 +103,10 @@ func (s *MainState) stepBackground() {
 	s.stepHull()
 	s.stepFamily()      // colonist lives, stage 4
 	s.stepFarms()       // farming, stage 1
+	s.stepPhotoPools()  // the hive's photosynthesis pools (photo_pool.go)
 	s.stepConversions() // materials, stage 1: the hive's and autonz' stores
 	s.stepRegrowth()    // materials: picked fruit trees grow their fruit back
+	s.stepSpawnables()  // the biomes' plants and wildlife (spawnables.go)
 	s.stepReactors()    // materials, stage 3: a reactor glows while worked
 	s.advanceClock()
 	if s.tick%30 == 0 {

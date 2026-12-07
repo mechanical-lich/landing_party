@@ -28,6 +28,9 @@ type VatComponent struct {
 	// is in the ground (sown, growing or ripe) or waits to be sown.
 	Crop string `json:"crop,omitempty"`
 	Sown bool   `json:"sown,omitempty"`
+	// Owner is the settlement that built it, whose Farmers work it ("" the
+	// player's: the ship's own vat, a vat placed or saved before owners).
+	Owner string `json:"owner,omitempty"`
 }
 
 func (v *VatComponent) GetType() ecs.ComponentType { return Vat }

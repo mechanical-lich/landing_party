@@ -39,5 +39,9 @@
       "kind": "bedrock",
       "tile": "bedrock"
     }
+  ],
+  "_spawnables": "DRAFT (day length plan, the full soaks' food): what appears on the biome's open natural ground while its site is played, each up to max standing in the biome, per_day on average while under (game/spawnables.go). Plants up to their scatter count, a tenth of it a day; wildlife here, not in the scenarios.",
+  "spawnables": [
+    { "blueprint": "critter", "max": 8, "per_day": 6 }
   ]
 }

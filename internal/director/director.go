@@ -330,6 +330,9 @@ func (d *Director) Plan(s *Site, tick int) {
 		if p.Until != "" && snap.built[p.Until]+snap.openBuild[p.Until] > 0 {
 			continue // done once that structure stands or is ordered (the colony's parts for its gun bench)
 		}
+		if p.People && !snap.people() {
+			continue // a crew with no lives cannot farm
+		}
 		snap.reserve = 0
 		if p.Reserve > 0 && s.HoldTarget > 0 {
 			snap.reserve = int(p.Reserve * float64(s.HoldTarget))
@@ -414,6 +417,13 @@ func (d *Director) Plan(s *Site, tick int) {
 				if snap.openBuild[p.Build] > 0 {
 					unmet = true
 				}
+				continue
+			}
+			if !snap.builders() {
+				// Nobody here builds (a hive before its first Slasher): an
+				// order would only hold its slot and set its cost aside, and
+				// the maturing that would bring a builder never found the
+				// biomass (the hive's photosynthesis pools).
 				continue
 			}
 			want := p.Want(n)
@@ -1437,6 +1447,37 @@ func (s *Site) Owns(e *ecs.Entity) bool {
 	}
 	if e.HasComponent(components.Storage) && e.GetComponent(components.Storage).(*components.StorageComponent).OwnedBy == s.Colony {
 		return true
+	}
+	return false
+}
+
+// people reports whether any of the colony's workers is a person (has a
+// life: a job and a day).
+func (snap *snapshot) people() bool {
+	for _, e := range snap.colonists {
+		if components.LifeOf(e) != nil {
+			return true
+		}
+	}
+	return false
+}
+
+// builders reports whether any of the colony's workers takes build work (a
+// task list of nil takes everything).
+func (snap *snapshot) builders() bool {
+	for _, e := range snap.colonists {
+		wc, ok := e.GetComponent(components.Worker).(*components.WorkerComponent)
+		if !ok {
+			continue
+		}
+		if wc.AllowedTasks == nil {
+			return true
+		}
+		for _, a := range wc.AllowedTasks {
+			if a == task_requests.BuildAction {
+				return true
+			}
+		}
 	}
 	return false
 }

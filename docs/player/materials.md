@@ -21,7 +21,11 @@ green marker shows each order. Foraging is a **Labourer's** work; Miners
 no longer chop. The cut wood, fibre or resin, or the picked fruit, drops where the plant stood
 and is carried to storage. The plant stays where it was, as a stump (or a
 cut cactus, a tapped bloom); building over a stump clears it. A **picked
-fruit tree** grows its fruit back after 4 days and can be foraged again.
+fruit tree** grows its fruit back after 4 days and can be foraged again,
+and a felled tree's stump grows back into its tree after 8 days, unless
+its ground has been built over. New plants and wild creatures also turn
+up now and then on a world's open ground, each kind up to what its land
+holds. DRAFT
 
 - **Mine** takes ore deposits, crystals, rocks and wrecks, and leaves
   plants alone.

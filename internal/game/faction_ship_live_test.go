@@ -206,6 +206,7 @@ func TestStuckShipStaysLive(t *testing.T) {
 			Stockpile: map[string]int{"metal_ore": 30, "crystal": 15}, Seed: 4243, LastShotDay: campaign.NeverFired},
 	})
 	name := "mirror:" + loc.ID
+	ms.gm.suppressSpawns = true // the camp is counted by entities: no waves, no spawnables
 	stepDays(ms, 2, nil)
 	f := c.FleetByPresence("fp901")
 	if f == nil || !f.Landed() {

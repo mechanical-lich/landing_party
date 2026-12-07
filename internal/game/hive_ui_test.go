@@ -33,11 +33,11 @@ func TestHiveRunMatureSection(t *testing.T) {
 	if got := ms.guiManager.UnitModalShown(); !contains(got, gui.SectionMature) {
 		t.Fatalf("unit modal %v: want the mature section", got)
 	}
-	if got := ms.guiManager.UnitActionIDs(); len(got) != 1 || got[0] != "mature:viner" {
-		t.Fatalf("crawler actions %v, want only the viner (the spitter is locked)", got)
+	if got := ms.guiManager.UnitActionIDs(); len(got) != 2 || got[0] != "mature:viner" || got[1] != "mature:pool_tender" {
+		t.Fatalf("crawler actions %v, want the viner and the pool tender (the spitter is locked)", got)
 	}
 	lines, acts := ms.unitExtras(crawler)
-	if len(lines) != 0 || len(acts) != 2 || acts[1].Enabled || !strings.Contains(acts[1].Label, "needs") {
+	if len(lines) != 0 || len(acts) != 3 || acts[1].Enabled || !strings.Contains(acts[1].Label, "needs") || !acts[2].Enabled {
 		t.Errorf("crawler extras %v %+v", lines, acts)
 	}
 	lines, _ = ms.unitExtras(mother)

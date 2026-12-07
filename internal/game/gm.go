@@ -128,13 +128,15 @@ func (gm *GameMaster) GetFreeSpaceAtZ(z int) (int, int) {
 // hostiles counts the level's hostile bodies toward hostile_max: every
 // scripted or faction creature and every settled hive body, wild or settled
 // (hive_plan.md), never the player's own (phase F: a player hive's drones
-// would otherwise throttle the scenario's waves).
+// would otherwise throttle the scenario's waves), nor wildlife: the biomes
+// spawn and cap that (spawnables.go), and a full site of critters must not
+// hold a scenario's waves back.
 func (gm *GameMaster) hostiles() int {
 	n := 0
 	for _, e := range gm.level.Entities {
 		if !e.HasComponent(rlcomponents.Dead) &&
 			(e.HasComponent(components.FactionAI) || e.HasComponent(components.ScriptedAI) || hiveWorker(e)) &&
-			!gm.players(e) {
+			!gm.players(e) && !isWildlife(e) {
 			n++
 		}
 	}
@@ -157,4 +159,17 @@ func ownedBySettlement(e *ecs.Entity, name string) bool {
 	}
 	k := components.KinOf(e)
 	return k != nil && k.Settlement == name
+}
+
+// wildlifeFaction is the faction of the biomes' creatures (data/blueprints,
+// critters).
+const wildlifeFaction = "wildlife"
+
+// isWildlife reports whether e is one of the biomes' wild creatures.
+func isWildlife(e *ecs.Entity) bool {
+	if fa, ok := e.GetComponent(components.FactionAI).(*components.FactionAIComponent); ok && fa.Faction == wildlifeFaction {
+		return true
+	}
+	dc, ok := e.GetComponent(rlcomponents.Description).(*rlcomponents.DescriptionComponent)
+	return ok && dc.Faction == wildlifeFaction
 }

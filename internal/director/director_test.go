@@ -237,7 +237,7 @@ func testSite(t *testing.T, n int, stock map[string]int) (*Site, *fakeOrders) {
 	return s, o
 }
 
-// The ladder in the colony's order: shelter first, then storage, a
+// The ladder in the colony's order (a crew with no lives: no farm rungs): shelter first, then storage, a
 // workbench, a lab, research once a lab stands (in tree order, skipping
 // techs no colonist is clever enough for), defences, arms; build, research
 // and craft share max_open (2) orders per plan. Mining waits while the stock
@@ -265,6 +265,36 @@ func TestDirectorPriorityOrder(t *testing.T) {
 		if l == "mine" || l == "forage" {
 			t.Error("mined with the stock already covering the targets")
 		}
+	}
+}
+
+// A colony of people (lives: jobs and days) farms: its first order is an
+// algae vat (the farm rung, one per four colonists), and once the vat
+// stands a stove; a crew with no lives builds neither (above).
+func TestDirectorPeopleFarm(t *testing.T) {
+	s, o := testSite(t, 2, map[string]int{"metal": 50, "metal_ore": 50, "crystal": 20, "wood": 20, "fruit": 10, "machine_parts": 2})
+	for _, e := range s.Level.Entities {
+		if e.HasComponent(components.Worker) {
+			e.AddComponent(&components.LifeComponent{Job: "labourer"})
+		}
+	}
+	o.instant = true
+	d := New(1)
+	for tick := 0; tick < 6; tick++ {
+		d.Plan(s, tick*100)
+	}
+	if len(o.log) == 0 || o.log[0] != "build:algae_vat" {
+		t.Fatalf("first orders %v, want the algae vat first", o.log)
+	}
+	vats, stove := 0, false
+	for _, l := range o.log {
+		if l == "build:algae_vat" {
+			vats++
+		}
+		stove = stove || l == "build:stove"
+	}
+	if vats != 1 || !stove {
+		t.Errorf("%d vats, stove %v, want one vat for two people and a stove: %v", vats, stove, o.log)
 	}
 }
 

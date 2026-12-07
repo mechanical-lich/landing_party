@@ -10,19 +10,9 @@
     "supported_maps": [
         "frozen_planet"
     ],
-    "spawn_rules": {
-        "critter": {
-            "spawn_rate": 50,
-            "light_min": 0,
-            "tiles": [
-                "ice_floor",
-                "rock_floor"
-            ],
-            "min_z_delta": -1,
-            "max_z_delta": 1
-        }
-    },
+    "spawn_rules": {},
     "lighting": {
         "mode": "day_night"
-    }
+    },
+    "_spawn_rules": "Wildlife (the critter) spawns from the biomes now (data/biomes spawnables; day length plan), not here."
 }

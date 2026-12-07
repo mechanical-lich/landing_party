@@ -17,5 +17,13 @@
     { "kind": "scatter_entity", "count": 35, "biome": "forest", "params": { "blueprint": "pointed_tree" } },
     { "kind": "scatter_entity", "count": 20, "biome": "forest", "params": { "blueprint": "fruit_tree" } },
     { "kind": "scatter_entity", "count": 6, "biome": "forest", "params": { "blueprint": "wild_grain" }, "stream": "wild_grain:forest" }
+  ],
+  "_spawnables": "DRAFT (day length plan, the full soaks' food): what appears on the biome's open natural ground while its site is played, each up to max standing in the biome, per_day on average while under (game/spawnables.go). Plants up to their scatter count, a tenth of it a day; wildlife here, not in the scenarios.",
+  "spawnables": [
+    { "blueprint": "round_tree", "max": 50, "per_day": 5 },
+    { "blueprint": "pointed_tree", "max": 35, "per_day": 3.5 },
+    { "blueprint": "fruit_tree", "max": 20, "per_day": 2 },
+    { "blueprint": "wild_grain", "max": 6, "per_day": 0.6 },
+    { "blueprint": "critter", "max": 8, "per_day": 6 }
   ]
 }

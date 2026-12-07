@@ -1118,6 +1118,12 @@ func handleBuildTask(level *world.Level, entity *ecs.Entity, wc *components.Work
 							storageC := newEntity.GetComponent(components.Storage).(*components.StorageComponent)
 							storageC.OwnedBy = sc.Name
 						}
+						if v := components.VatOf(newEntity); v != nil {
+							v.Owner = sc.Name // its builder's Farmers work it (a rival colony's vat)
+						}
+						if p := components.PhotoPoolOf(newEntity); p != nil {
+							p.Owner = sc.Name // its builder's Pool Tenders collect
+						}
 						if newEntity.HasComponent(rlcomponents.Door) {
 							door := newEntity.GetComponent(rlcomponents.Door).(*rlcomponents.DoorComponent)
 							faction := sc.Name

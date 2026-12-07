@@ -101,8 +101,9 @@ func hostileCount(lvl *world.Level) int {
 }
 
 // Fauna spawns from the scenario's rules unless the tool switches spawns off.
+// (Yeti territory: earth_like's critters are the biomes' spawnables now.)
 func TestPlanetLabSpawnsFollowSpec(t *testing.T) {
-	spec := labSpec(t, "earth_like", "earth_like")
+	spec := labSpec(t, "earth_like", "yeti_territory")
 	lab, err := NewPlanetLab(spec)
 	if err != nil {
 		t.Fatal(err)

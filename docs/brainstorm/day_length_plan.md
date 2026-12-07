@@ -950,3 +950,91 @@ source each can use (the colony director farming, as the player can; the
 hive's plants regrowing, or a hive food it grows), or more creatures. Until then the full soaks' observer and hive starvation stay a
 known failure.
 
+### Spawnables (branch `claude/spawnables-004e41`, 2026-12-06)
+
+Owner: each site has a list of random spawnables by its biomes; trees
+regrow where the ground is not built; seeded as the wild crops' stream.
+Built as `docs/developer/world_generation.md`, "Spawnables and regrowth"
+says (owner's choices: the biomes own wildlife, plants and wildlife both,
+a branch of its own).
+
+Checks: `make test` passes; `make vmtest-all` 71 of 71 (`gate` lost its
+debug kill of the vault's brute: the party now kills it); `make soak` all
+eight pass, 59 rows moved, none near a threshold. The full observer and
+hive soaks still fail, as before:
+
+- observer: every seed loses all four, first deaths at ticks 24,400 to
+  30,400 (as without spawnables). The director's food is unchanged: its
+  fruit forage sits low on its ladder, most hunts are called off, it does
+  not farm.
+- hive: 19 to 23 starved a seed, chops 421 to 560 (about as before). One
+  chop is one wood, one biomass, 30 food; 24 bodies eat 5,400 a day, 180
+  chops' worth. A forest's spawnables bring back about 11 plants a day,
+  the start's plants in reach last about 3 days, and a stump regrows in 8
+  days, past the full soak's 5.
+
+So the spawnables at these DRAFT rates are an order of magnitude or two
+short of a full hive's appetite, and the colony director does not go for
+what they bring. Choices for the owner: the hive's appetite (`xeno_crew`
+`HungerRate` 8, 2.5 times a person's) or its biomass per plant, the
+spawn rates, the hive's population cap; and the colony director's food
+(fruit higher on its ladder, hunting, farming).
+
+### The colony director farms (2026-12-06)
+
+Owner: fix the colony director's food. The colony ladder builds an algae
+vat right after its food rungs (one per four colonists) and a stove once
+it stands, for a crew of people only (`people`: farm work is a Farmer's;
+a rival crew with no lives skips both); the expedition kit and the
+observer soak's carry 48 algae (DRAFT) to the first harvest. A vat works
+for the settlement that built it (`VatComponent.Owner`): a rival's vat had
+queued its tends on the player's queue.
+
+Checks on 44486fc: `make test` passes; `make vmtest-all` 71 of 71; `make
+soak` all eight pass (observer: every seed builds its vat, all four alive
+at 20,000; its first locker now at 600 to 1,950 and research at 1,350 to
+2,250, the vat first). `make soak-full-observer` passes: nine seeds keep
+all four alive to tick 108,000, seed 10 loses one at 88,400 (3 alive, the
+threshold). On seed 1 the first harvest came at about 85,000 to 91,000,
+the kit's algae down to 12: the margin is thin, and seed 10's death falls
+in the same window. The full hive soak still starves (not changed here).
+
+### The hive's food: Photosynthesis Pools and Pool Tenders (2026-12-06)
+
+Owner: a Pool Tender the hive spawns, and a Photosynthesis Pool on the
+lichen that slowly gathers biomass, carried by the tender to the Biomass
+Pools. Built (DRAFT numbers): the pool costs 6 biomass, gathers 30 a day
+up to 60 (four bodies' food), and orders a collecting once it holds 10
+(`game/photo_pool.go`, `components.PhotoPoolComponent`); the Pool Tender is
+a Crawler's maturing, its one task `collect` (`workerai/collect.go`), drawn
+in the Viner's cell until it has art. The hive director grows a pool per
+four bodies after its Slashers, and tenders (one plus a twelfth of the
+bodies) once a pool stands. The director now orders no build while none of
+its workers builds: a pool ordered before the first Slasher held its slot
+and its biomass for good, and the hive stayed at 10 bodies.
+
+Checks on a3375dd: `make test` passes (a ship-generation timing check
+failed once under load, then passed); `make vmtest-all` 71 of 71 (the
+`tutorial` failed once on a click at a moving colonist, then passed); `make
+soak` all eight pass (the hive: seed 2 no launch inside 30,000 ticks, seed
+6 starved 4: a miss, within the two allowed). `make soak-full-hive`
+passes: every seed holds its full 22 or 24 bodies to tick 90,000 and
+launches; starved 0 but seed 6's 4 (was 19 to 23 a seed). With the full
+observer soak passing (above), both long-run starvations are gone.
+
+### The full soaks on `claude/spawnables-004e41` (2026-12-06)
+
+All eight full soaks pass on c50c1ac (about 46 minutes in all): observer
+(137 s; 9 seeds keep all four, seed 10 three), hive (221 s; starved 0
+but seed 6's 4), expedition (25 s), autonz (782 s; misses node 1, hub 1,
+as usual), greyish (1,139 s), hive run (260 s; the live hive ends at 22 or
+24, starved 0 but seed 10's 3, was 19 to 22 after its launch), autonz run
+(153 s), grey run (31 s).
+
+The expedition passes at its limit: seeds 8 and 9 never land in 108,000
+ticks (still flying, to sys_10 and sys_40), two seeds never landed being
+the most allowed. Dev at 264b2bd does the same, so it is no change of this
+branch; the full soaks before the owner's review (428bd53) landed every
+seed by day 4, so one of the changes since (all on dev) moved it. Not yet
+looked into.
+

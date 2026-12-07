@@ -206,7 +206,9 @@ func gatherNow(level *world.Level) int {
 const regrowEvery = 150
 
 // stepRegrowth turns a gathered plant whose time has come back into the
-// plant it was (a picked fruit tree into a fruit tree). By the campaign
+// plant it was (a picked fruit tree into a fruit tree, a stump into its
+// tree), where its ground is still natural (spawnables.go, naturalGround):
+// never on a player's or a faction's built floor. By the campaign
 // clock, so a level frozen or in the background catches up when it next
 // steps.
 func (s *MainState) stepRegrowth() {
@@ -226,6 +228,9 @@ func (s *MainState) stepRegrowth() {
 		x, y, z, ok := entityXYZ(e)
 		if !ok {
 			continue
+		}
+		if !naturalGround(s.level, x, y, z) {
+			continue // built over (a floor, the hive's resin): it stays as it is
 		}
 		grown, err := factory.Create(components.GatheredOf(e).RegrowInto, x, y, z)
 		if err != nil {

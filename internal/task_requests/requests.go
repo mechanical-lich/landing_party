@@ -243,7 +243,19 @@ const (
 	// queued; their Data is a *CarryRequest or a *TreatRequest.
 	CarryAction task.TaskAction = "carry"
 	TreatAction task.TaskAction = "treat"
+	// CollectAction is a Pool Tender's collecting of the biomass a
+	// photosynthesis pool has gathered (the hive's food; day length plan):
+	// the task's tile is the pool, its Data a CollectRequest. Hive work,
+	// not a Farmer's: bodies with no life take it.
+	CollectAction task.TaskAction = "collect"
 )
+
+// CollectRequest is a collecting at the photosynthesis pool on the task's
+// tile: Required work steps, then the pool's biomass into the bag.
+type CollectRequest struct {
+	Progress int
+	Required int
+}
 
 // FarmRequest is a tend, a harvest or a sowing at the vat or plot on the
 // task's tile. Cost is what a sowing takes (one of the crop's seed), and

@@ -233,7 +233,10 @@
             "LongDescription": "DRAFT. A tall snapped stump in a snow drift, one frosted twig left."
         },
         "Inanimate": {},
-        "Gathered": {}
+        "Gathered": {
+            "RegrowInto": "frosted_pointed_tree",
+            "RegrowDays": 8
+        }
     },
     "fruit_tree_picked": {
         "Appearance": {
@@ -270,7 +273,10 @@
             "LongDescription": "DRAFT. A slant-cut stump, its orange leaves heaped beside it."
         },
         "Inanimate": {},
-        "Gathered": {}
+        "Gathered": {
+            "RegrowInto": "orange_tree",
+            "RegrowDays": 8
+        }
     },
     "pointed_tree_stump": {
         "Appearance": {
@@ -287,7 +293,10 @@
             "LongDescription": "DRAFT. A low stump with one live branch, resin and a cone."
         },
         "Inanimate": {},
-        "Gathered": {}
+        "Gathered": {
+            "RegrowInto": "pointed_tree",
+            "RegrowDays": 8
+        }
     },
     "round_tree_stump": {
         "Appearance": {
@@ -304,7 +313,10 @@
             "LongDescription": "DRAFT. A wide old stump: roots, rings, moss and new shoots."
         },
         "Inanimate": {},
-        "Gathered": {}
+        "Gathered": {
+            "RegrowInto": "round_tree",
+            "RegrowDays": 8
+        }
     },
     "spikey_tree_cut": {
         "Appearance": {
@@ -321,7 +333,10 @@
             "LongDescription": "DRAFT. A cactus cut down to its base."
         },
         "Inanimate": {},
-        "Gathered": {}
+        "Gathered": {
+            "RegrowInto": "spikey_tree",
+            "RegrowDays": 8
+        }
     },
     "resin_bloom_tapped": {
         "Appearance": {

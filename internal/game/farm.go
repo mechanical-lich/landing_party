@@ -8,6 +8,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/components"
 	"github.com/mechanical-lich/landing_party/internal/factory"
 	"github.com/mechanical-lich/landing_party/internal/lives"
+	"github.com/mechanical-lich/landing_party/internal/settlement"
 	"github.com/mechanical-lich/landing_party/internal/ship"
 	"github.com/mechanical-lich/landing_party/internal/workerai"
 	"github.com/mechanical-lich/landing_party/internal/world"
@@ -50,8 +51,12 @@ func (s *MainState) stepFarms() {
 	s.level.Food.Roll(day)
 	for _, vat := range workerai.Vats(s.level) {
 		v := components.VatOf(vat)
-		if v.Plot && v.Crop == "" {
-			pickCrop(s.level, s.MainSettlement, vat)
+		st := s.MainSettlement
+		if v.Owner != "" && (st == nil || v.Owner != st.Name) {
+			st = settlement.Settlements[v.Owner] // a rival colony's: its own queue
+		}
+		if v.Plot && v.Crop == "" && st != nil {
+			pickCrop(s.level, st, vat)
 		}
 		g := lives.GrowTicksOf(v)
 		item, yield := lives.YieldOf(v)
@@ -59,8 +64,8 @@ func (s *MainState) stepFarms() {
 			s.level.Food.NoteGrown(day, float64(grew)*float64(yield)/float64(g)/float64(lives.MealUnits(v)))
 		}
 		setVatLook(vat)
-		if s.MainSettlement != nil {
-			workerai.QueueVatWork(s.level, s.MainSettlement, vat, now)
+		if st != nil {
+			workerai.QueueVatWork(s.level, st, vat, now)
 		}
 	}
 }

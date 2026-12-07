@@ -319,6 +319,28 @@
             ]
         }
     },
+    "photosynthesis_pool": {
+        "Appearance": {
+            "R": 120,
+            "G": 255,
+            "B": 140,
+            "Bounces": false,
+            "Resource": "colony_structures",
+            "SpriteX": 192,
+            "SpriteY": 64
+        },
+        "Description": {
+            "Name": "Photosynthesis Pool",
+            "Faction": "",
+            "LongDescription": "DRAFT. A green pool that drinks the light and slowly gathers biomass, for a Pool Tender to carry to the Biomass Pools."
+        },
+        "Solid": {},
+        "PhotoPool": {
+            "per_day": 30,
+            "cap": 60,
+            "collect_at": 10
+        }
+    },
     "stasis_pod": {
         "Appearance": {
             "R": 255,

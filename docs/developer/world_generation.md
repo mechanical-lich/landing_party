@@ -51,6 +51,38 @@ Generation is fully reproducible from a location's seed:
 
 The only intentionally non-reproducible generation randomness is gameplay-time deposit richness for mined rubble (`world.RollDepositRichness`), which is created during play rather than at generation.
 
+### Spawnables and regrowth (while a site is played)
+
+A biome lists what may appear on its open natural ground while its site is
+played: `spawnables` in `data/biomes/*.json`, each a `blueprint`, a `max`
+standing in the biome's columns and a `per_day` (DRAFT numbers: plants up
+to their scatter `count`, a tenth of it a day; the critter, 8 at 6 a day, in
+plains, forest, alien forest, tundra and the crystal field;
+`tutorial_plain` has none). `MainState.stepSpawnables` (`game/spawnables.go`)
+checks once an hour of the campaign clock (750 ticks): under its max, each
+spawns `per_day` / 24 on average. A spawn goes on **natural ground**
+(`naturalGround`: the floor is one of the biome's surface tiles, nothing
+solid in the tile; a built floor, a wall or the hive's resin is not), with
+nothing on the tile or beside it. Each check draws from a source of its own,
+seeded by the site's seed, the biome, the blueprint and the hour
+(`spawnRand`), as the wild crops' `stream` does, so a seed plays the same
+and no other draw moves. The ship and a level whose game master is quiet
+(`suppressSpawns`) spawn nothing.
+
+Wildlife is the biomes' now: the scenarios that spawned the critter
+(`earth_like`, `frozen_calm`, `alien_wilds`, `crystalline_blight`) no longer
+list it, and the game master's `hostiles` leaves wildlife (faction
+`wildlife`) out of `hostile_max`, so critters never hold a scenario's waves
+back and waves never crowd the critters out.
+
+Gathered plants regrow by the campaign clock (`stepRegrowth`): a picked
+fruit tree or wild crop after 4 days, and since spawnables a felled tree's
+stump (`round_tree_stump`, `pointed_tree_stump`,
+`frosted_pointed_tree_stump`, `orange_tree_stump`, `spikey_tree_cut`) after
+8 (DRAFT), each only where its ground is still natural. Cut alien flora and
+a tapped resin bloom do not regrow; the alien forest's spawnables bring
+alien flora back.
+
 ---
 
 ## Planet Generator

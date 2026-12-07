@@ -10,20 +10,9 @@
     "supported_maps": [
         "earth_like"
     ],
-    "spawn_rules": {
-        "critter": {
-            "spawn_rate": 70,
-            "light_min": 0,
-            "tiles": [
-                "grass",
-                "dirt_floor",
-                "regolith"
-            ],
-            "min_z_delta": -1,
-            "max_z_delta": 1
-        }
-    },
+    "spawn_rules": {},
     "lighting": {
         "mode": "day_night"
-    }
+    },
+    "_spawn_rules": "Wildlife (the critter) spawns from the biomes now (data/biomes spawnables; day length plan), not here."
 }

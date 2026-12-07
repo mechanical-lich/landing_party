@@ -41,8 +41,9 @@ const (
 // soakKit is beamed down with the party: the colony doctrine's expedition
 // kit (data/factions.json, colony expedition.kit), wood for the first beds
 // since materials stage 1, cloth since stage 2, metal (was metal ore) and
-// stone for the smelter since stage 3.
-var soakKit = map[string]int{"metal": 30, "crystal": 15, "wood": 12, "cloth": 6, "stone": 10}
+// stone for the smelter since stage 3, algae to the vat's first harvest
+// since the director farms (the full soaks' food).
+var soakKit = map[string]int{"metal": 30, "crystal": 15, "wood": 12, "cloth": 6, "stone": 10, "algae": 48}
 
 type soakRow struct {
 	Seed                         int64
