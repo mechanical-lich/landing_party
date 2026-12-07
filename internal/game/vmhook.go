@@ -1879,7 +1879,11 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 			st.UnlockTech(f[4])
 		}
 		x, y, z := freeLandingTile(s.level, st.CenterX+dx, st.CenterY+dy, st.CenterZ)
-		e, err := spawnFactionWorker(s.level, d.Types[f[0]].Blueprint, st.Name, campaign.PlayerFaction, x, y, z)
+		bp := d.Types[f[0]].Blueprint
+		if m := d.Morphs[d.Types[f[0]].Morph]; bp == "" && m != nil && m.Blueprint != "" {
+			bp = m.Blueprint + "_crew" // a hive type: its morph's crew body
+		}
+		e, err := spawnFactionWorker(s.level, bp, st.Name, campaign.PlayerFaction, x, y, z)
 		if err != nil {
 			return "", err
 		}
@@ -2047,6 +2051,12 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 		}
 		if e.HasComponent(components.Storage) {
 			e.GetComponent(components.Storage).(*components.StorageComponent).OwnedBy = st.Name // as a build gives it
+		}
+		if v := components.VatOf(e); v != nil {
+			v.Owner = st.Name // as a build gives it
+		}
+		if p := components.PhotoPoolOf(e); p != nil {
+			p.Owner = st.Name // as a build gives it
 		}
 		s.level.AddEntity(e)
 		return fmt.Sprintf("%s at %d,%d,%d", f[0], st.CenterX+dx, st.CenterY+dy, st.CenterZ), nil

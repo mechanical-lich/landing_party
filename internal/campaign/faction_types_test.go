@@ -9,8 +9,8 @@ import (
 
 // The hive's types are data: nine of them (hive_rework_plan.md, a; the
 // Pool Tender since the hive's food), one morph, each at its cell of the
-// sheet (the Pool Tender borrows the Viner's until it has art of its own);
-// the stage mixes name types; the fallbacks, the maturing graph and the
+// sheet (the Pool Tender's at 512, its evolved look beside it at 576); the
+// stage mixes name types; the fallbacks, the maturing graph and the
 // aliases resolve.
 func TestHiveTypesLoad(t *testing.T) {
 	useRepoData(t)
@@ -20,11 +20,8 @@ func TestHiveTypesLoad(t *testing.T) {
 	}
 	cells := map[int]bool{}
 	for k, ty := range d.Types {
-		if d.Morphs[ty.Morph] == nil || ty.SpriteDX%64 != 0 || ty.SpriteDX > 448 || ty.Name == "" || ty.Health <= 0 {
+		if d.Morphs[ty.Morph] == nil || ty.SpriteDX%64 != 0 || ty.SpriteDX > 576 || ty.Name == "" || ty.Health <= 0 {
 			t.Errorf("type %s: %+v", k, ty)
-		}
-		if k == "pool_tender" {
-			continue // the Viner's cell, borrowed (DRAFT: no art yet)
 		}
 		if cells[ty.SpriteDX] {
 			t.Errorf("type %s shares cell %d", k, ty.SpriteDX)

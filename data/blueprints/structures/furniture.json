@@ -321,13 +321,13 @@
     },
     "photosynthesis_pool": {
         "Appearance": {
-            "R": 120,
+            "R": 255,
             "G": 255,
-            "B": 140,
+            "B": 255,
             "Bounces": false,
             "Resource": "colony_structures",
-            "SpriteX": 192,
-            "SpriteY": 64
+            "SpriteX": 224,
+            "SpriteY": 128
         },
         "Description": {
             "Name": "Photosynthesis Pool",

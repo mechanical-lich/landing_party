@@ -1013,6 +1013,12 @@ bodies) once a pool stands. The director now orders no build while none of
 its workers builds: a pool ordered before the first Slasher held its slot
 and its biomass for good, and the hive stayed at 10 bodies.
 
+Art (the owner's, 2026-12-06), wired: the Pool Tender's walk frames at x
+512 and 544 of `hive_creatures_32x48.png` (now 640 wide; `sprite_dx` 512),
+its evolved look at 576 and 608 (unused while nothing evolves it); the
+Photosynthesis Pool at (224, 128) on `colony_structures`, its colour in the
+art (no tint). The hive types test takes cells up to 576.
+
 Checks on a3375dd: `make test` passes (a ship-generation timing check
 failed once under load, then passed); `make vmtest-all` 71 of 71 (the
 `tutorial` failed once on a click at a moving colonist, then passed); `make

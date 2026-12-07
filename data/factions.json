@@ -137,7 +137,7 @@
                           "unlock": "hive_scythe_graft", "fallback": "viner", "cost": 8, "mature_cost": 5, "mature_ticks": 450,
                           "health": 16, "str": 14, "dex": 18, "ac": 8,  "attack": "1d10", "initiative": 7,
                           "role": "hunter", "tasks": ["attack"] },
-        "pool_tender":  { "morph": "crawler", "sprite_dx": 0,   "name": "Pool Tender", "_sprite": "DRAFT: the Viner's cell until the Pool Tender has art of its own.",
+        "pool_tender":  { "morph": "crawler", "sprite_dx": 512, "name": "Pool Tender",
                           "cost": 3, "mature_cost": 2, "mature_ticks": 300,
                           "health": 12, "str": 8,  "dex": 12, "ac": 6,  "attack": "1d4", "initiative": 10,
                           "role": "tender", "tasks": ["collect"] },
