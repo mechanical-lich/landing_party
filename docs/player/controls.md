@@ -80,7 +80,10 @@ When no order is selected the cursor is in Default mode.
 
 ## Orders (Dig, Build, Mine, etc.)
 
-Select an order from the Build menu. The active order is shown in the tooltip near the top of the screen beside the sidebar.
+Select an order from the Build menu. The active order is shown in the tooltip near the top of the screen beside the sidebar, and beside the cursor on the map: its name ("Mine", "Build: Bed", "Cancel"), its icon where it has one, and the tile under the cursor outlined in its colour. Building shows the structure where it will stand, red where it cannot be placed.
+
+<!-- DRAFT: task colours (docs/developer/task_looks.md). -->
+Queued tasks are marked on the map in the colour of their kind, with a small icon for the exact task: blue for construction, orange for digging and mining, green for gathering and farming, yellow for hauling, red for combat, white for personal tasks (sleep, treatment, moving), violet for making and repair (patching, crafting, research). A drag box takes the order's colour. Hover over a marked tile to see its task named ("Task: Mine") above what it still needs.
 
 | Input | Action |
 |-------|--------|

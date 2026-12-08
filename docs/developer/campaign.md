@@ -447,7 +447,7 @@ its fuel and days ("2 to 4 days, sometimes longer") and a button; the awake
 list (`awakeAboard`: everyone on the ship's level with a life or a worker,
 robots included); with anyone awake the FTL button reads "FTL (3 awake)"
 and the first click arms it ("Jump: 3 awake"), the second jumps. While in
-transit the Travel button is Fast forward / Play on (disabled, "Fast
+transit the Travel button is Fast forward / Normal speed (disabled, "Fast
 forwarding", while it runs by itself), the info column and the header show
 the journey (`transitLine`), the canvas draws the ship along a dashed line
 between its ends (`drawTransit`), the list tags `[bound here]` and

@@ -40,7 +40,7 @@
 {"op":"debug","cmd":"focus name:Asha"}
 {"op":"click","target":"focused"}
 {"op":"move","at":[420,400]}
-{"op":"scroll","dx":0,"dy":-3}
+{"op":"scroll","dx":0,"dy":-6}
 {"op":"screenshot","name":"feud_page"}
 {"op":"click","target":"modal:colonistModal:close"}
 {"op":"click","target":"btn:dashboard"}

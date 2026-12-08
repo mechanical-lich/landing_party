@@ -1,0 +1,117 @@
+{"name":"cursor_modes","seed":778,"config":{"rivalsByCount":true}}
+# The cursor shows its mode on the map and task squares tell their type
+# (docs/developer/task_looks.md). Aboard a new ship, paused so nobody works
+# the orders off: Forage on a placed tree and Mine on a placed crystal (the
+# reticle tinted, the label by the cursor), a Dig drag box mid-drag, a 1x1
+# tile build (Hull Wall) placeable then blocked over its own order (the
+# ghost red), a 1x1 entity build (Storage Locker) and a 1x2 one (Bed), the
+# Cancel cursor, then the default cursor over the marked tiles of four
+# families. The hovered tile's panel names each task (hover_task).
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"VM Cursor"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"778"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"wait","ticks":20}
+{"op":"key","key":"Space"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"paused","eq":true}
+{"op":"debug","cmd":"place pointed_tree 2 1"}
+{"op":"debug","cmd":"place alien_crystal 3 1"}
+{"op":"wait","ticks":3}
+# Forage: the reticle and the label in the gathering colour.
+{"op":"click","target":"hud:cat_orders"}
+{"op":"click","target":"hud:order_forage"}
+{"op":"assert","path":"cursor_mode","eq":"forage"}
+{"op":"debug","cmd":"focus pointed_tree"}
+{"op":"move","target":"focused"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"cursor_label","eq":"Forage"}
+{"op":"screenshot","name":"forage_cursor"}
+{"op":"click","target":"focused"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"hover_task","eq":"Forage"}
+# Mine on the crystal.
+{"op":"click","target":"hud:order_mine"}
+{"op":"debug","cmd":"focus alien_crystal"}
+{"op":"move","target":"focused"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"cursor_label","eq":"Mine"}
+{"op":"screenshot","name":"mine_cursor"}
+{"op":"click","target":"focused"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"hover_task","eq":"Mine"}
+# Dig: the drag box in the digging colour, framed mid-drag and dropped with
+# a right click (nothing queued).
+{"op":"click","target":"hud:order_dig"}
+{"op":"press","target":"settle:-3,2"}
+{"op":"move","target":"settle:-1,3"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"cursor_label","eq":"Dig"}
+{"op":"screenshot","name":"dig_drag"}
+{"op":"click","target":"settle:-1,3","button":"right"}
+{"op":"release"}
+{"op":"wait","ticks":2}
+# A 1x1 tile build: the ghost, placeable; ordered; then blocked over its
+# own order (red).
+{"op":"click","target":"hud:sub_back"}
+{"op":"click","target":"hud:cat_walls"}
+{"op":"click","target":"hud:build_hull_wall"}
+{"op":"assert","path":"cursor_mode","eq":"build"}
+{"op":"move","target":"settle:2,-1"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"cursor_label","eq":"Build: Hull Wall"}
+{"op":"screenshot","name":"build_wall_ghost"}
+{"op":"click","target":"settle:2,-1"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"hover_task","eq":"Build: Hull Wall"}
+{"op":"screenshot","name":"build_wall_blocked"}
+# A 1x1 entity build and a 1x2 one.
+{"op":"click","target":"hud:sub_back"}
+{"op":"click","target":"hud:cat_structures"}
+{"op":"click","target":"hud:build_storage_locker"}
+{"op":"move","target":"settle:-2,-1"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"cursor_label","eq":"Build: Storage Locker"}
+{"op":"screenshot","name":"build_locker_ghost"}
+{"op":"click","target":"hud:build_bed"}
+{"op":"move","target":"settle:-3,-2"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"cursor_label","eq":"Build: Bed"}
+{"op":"screenshot","name":"build_bed_ghost"}
+{"op":"click","target":"settle:-3,-2"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"hover_task","eq":"Build: Bed"}
+# Right click: back to the default cursor, no label.
+{"op":"click","target":"settle:-3,-2","button":"right"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"cursor_mode","eq":"default"}
+{"op":"assert","path":"cursor_label","eq":""}
+# Cancel, over the wall's order.
+{"op":"click","target":"hud:sub_back"}
+{"op":"click","target":"hud:cat_orders"}
+{"op":"click","target":"hud:order_cancel"}
+{"op":"move","target":"settle:2,-1"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"cursor_label","eq":"Cancel"}
+{"op":"screenshot","name":"cancel_cursor"}
+# Sleep: a personal order's cursor.
+{"op":"click","target":"hud:order_sleep"}
+{"op":"move","target":"settle:0,1"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"cursor_label","eq":"Sleep"}
+{"op":"screenshot","name":"sleep_cursor"}
+# The default cursor over the marked tiles: forage, mine, build (wall and
+# bed).
+{"op":"click","target":"settle:0,1","button":"right"}
+{"op":"click","target":"hud:sub_back"}
+{"op":"debug","cmd":"focus pointed_tree"}
+{"op":"move","target":"focused"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"cursor_label","eq":""}
+{"op":"assert","path":"hover_task","eq":"Forage"}
+{"op":"screenshot","name":"marked_tiles"}

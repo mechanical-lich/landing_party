@@ -27,7 +27,10 @@ import (
 
 // scrollingVBox pairs a ScrollPanel with an inner VBox so that children
 // can be added/removed like a normal VBox while mouse-wheel scrolling works.
-// It overrides Update() to keep the VBox offset in sync with the scroll position.
+// The VBox stays at the panel's origin: the ScrollPanel shifts its children
+// by the scroll offset itself (minui's GetAbsolutePosition). Moving the VBox
+// as well scrolled the content twice and shrank the panel's measured content
+// height as it scrolled, so the clamp at the end flipped every frame.
 type scrollingVBox struct {
 	*minui.ScrollPanel
 	vbox *minui.VBox
@@ -42,9 +45,8 @@ func newScrollingVBox(id string, spacing int) *scrollingVBox {
 }
 
 func (s *scrollingVBox) Update() {
+	s.vbox.Layout() // first, so the panel measures this frame's content height
 	s.ScrollPanel.Update()
-	s.vbox.SetPosition(0, -s.ScrollPanel.ScrollOffsetY())
-	s.vbox.Layout()
 }
 
 func (s *scrollingVBox) AddContent(child minui.Element)    { s.vbox.AddChild(child) }
@@ -577,7 +579,7 @@ func (h *HUDScreen) setupBuildTab(panel *minui.Panel) {
 				}
 			}
 			if oi.description != "" {
-				h.tooltipManager.RegisterWithTitle(mi, oi.label, oi.description)
+				h.tooltipManager.RegisterWithTitle(mi, oi.label, wrapTooltip(oi.description))
 			}
 			h.buildMenuItems[oiID] = mi
 			h.buildSubPanel.AddChild(mi)
@@ -629,7 +631,7 @@ func (h *HUDScreen) setupBuildTab(panel *minui.Panel) {
 				}
 			}
 			if tooltipDesc != "" || buildable.Name != "" {
-				h.tooltipManager.Register(mi, buildable.Name, tooltipDesc, buildableTooltipIcon(buildType, buildable))
+				h.tooltipManager.Register(mi, buildable.Name, wrapTooltip(tooltipDesc), buildableTooltipIcon(buildType, buildable))
 			}
 			h.buildMenuItems["build_"+buildType] = mi
 			h.buildSubPanel.AddChild(mi)
@@ -716,7 +718,7 @@ func (h *HUDScreen) setSelectionLabel(title, desc string, icon *minui.Icon) {
 		h.selectionTooltip.Hide()
 		return
 	}
-	h.selectionTooltip.SetContent(title, desc, icon)
+	h.selectionTooltip.SetContent(title, wrapTooltip(desc), icon)
 	h.selectionTooltip.Layout()
 	h.selectionTooltip.SetPosition(hudSidebarW+4, 8)
 	h.selectionTooltip.Show()
@@ -1182,7 +1184,7 @@ func (h *HUDScreen) ShowUnitModal(colonist *ecs.Entity, storageItems []StorageIt
 			row.AddChild(drop)
 
 			if ttTitle, ttDesc := itemTooltipText(item); ttTitle != "" || ttDesc != "" {
-				h.tooltipManager.Register(row, ttTitle, ttDesc, itemTooltipIcon(item))
+				h.tooltipManager.Register(row, ttTitle, wrapTooltip(ttDesc), itemTooltipIcon(item))
 				h.colonistTooltipTargets = append(h.colonistTooltipTargets, row)
 			}
 			h.colonistInvScroll.AddContent(row)
@@ -1345,7 +1347,7 @@ func (h *HUDScreen) ShowUnitModal(colonist *ecs.Entity, storageItems []StorageIt
 					h.colonistModal.SetVisible(false)
 				}
 				if ttTitle, ttDesc := itemTooltipText(captured.item); ttTitle != "" || ttDesc != "" {
-					h.tooltipManager.Register(mi, ttTitle, ttDesc, itemTooltipIcon(captured.item))
+					h.tooltipManager.Register(mi, ttTitle, wrapTooltip(ttDesc), itemTooltipIcon(captured.item))
 					h.colonistTooltipTargets = append(h.colonistTooltipTargets, mi)
 				}
 				page.AddContent(mi)
@@ -1432,7 +1434,7 @@ func (h *HUDScreen) ShowUnitModal(colonist *ecs.Entity, storageItems []StorageIt
 			h.listTooltip.Hide()
 			return
 		}
-		h.listTooltip.SetContent(items[idx], desc, icon)
+		h.listTooltip.SetContent(items[idx], wrapTooltip(desc), icon)
 		h.listTooltip.Show()
 	}
 
@@ -1520,7 +1522,7 @@ func (h *HUDScreen) OpenCraftingModal(title string, recipes, lockedRecipes []cra
 			h.listTooltip.Hide()
 			return
 		}
-		h.listTooltip.SetContent(items[idx], desc, icon)
+		h.listTooltip.SetContent(items[idx], wrapTooltip(desc), icon)
 		h.listTooltip.Show()
 	}
 
@@ -1623,7 +1625,7 @@ func (h *HUDScreen) populateResearchTechList(available, locked []research.Tech) 
 			h.listTooltip.Hide()
 			return
 		}
-		h.listTooltip.SetContent(items[idx], desc, nil)
+		h.listTooltip.SetContent(items[idx], wrapTooltip(desc), nil)
 		h.listTooltip.Show()
 	}
 }
@@ -1719,6 +1721,9 @@ type HoveredTileInfo struct {
 	ResourceAmount           int
 	Solid, Water, Air, Space bool
 	Smells                   []TileSmell
+	// TaskName names the open tasks at this tile ("Mine", "Build: Bed"),
+	// "" when there are none.
+	TaskName string
 	// TaskNeeds lists the materials a cost-bearing task at this tile is still
 	// waiting on, in display order; nil when there is no such task or it is paid.
 	TaskNeeds []TaskNeed
@@ -1754,7 +1759,7 @@ func tileInfoEqual(a, b HoveredTileInfo) bool {
 		a.ResourceAmount != b.ResourceAmount ||
 		a.Solid != b.Solid || a.Water != b.Water || a.Air != b.Air || a.Space != b.Space ||
 		len(a.Smells) != len(b.Smells) ||
-		a.TaskPaid != b.TaskPaid || !slices.Equal(a.TaskNeeds, b.TaskNeeds) || a.TaskWaiting != b.TaskWaiting ||
+		a.TaskName != b.TaskName || a.TaskPaid != b.TaskPaid || !slices.Equal(a.TaskNeeds, b.TaskNeeds) || a.TaskWaiting != b.TaskWaiting ||
 		!slices.Equal(a.LooseStacks, b.LooseStacks) {
 		return false
 	}
@@ -1843,6 +1848,9 @@ func (h *HUDScreen) appendTileDetails(info *HoveredTileInfo) {
 		for _, sm := range info.Smells {
 			add(fmt.Sprintf("  %s %.2f", sm.Tag, sm.Strength))
 		}
+	}
+	if info.TaskName != "" {
+		add("Task: " + info.TaskName) // DRAFT
 	}
 	for _, line := range taskNeedLines(info) {
 		add(line)

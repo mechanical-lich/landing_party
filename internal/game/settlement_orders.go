@@ -28,6 +28,22 @@ import (
 // orderBuild posts a build of kind at (x, y, z), the BuildRequest position
 // (a sized entity's centre), unless one is already ordered there.
 func orderBuild(st *settlement.Settlement, level *world.Level, kind string, x, y, z int) bool {
+	if !buildAllowed(st, level, kind, x, y, z) {
+		return false
+	}
+	buildable := construction.GetBuildable(kind)
+	st.Tasks.AddTask(&task.Task{
+		Action: task_requests.BuildAction,
+		Data:   task_requests.BuildRequest{X: x, Y: y, Z: z, Type: kind, Required: buildable.BuildTime},
+		X:      x, Y: y, Z: z,
+	})
+	return true
+}
+
+// buildAllowed reports whether orderBuild would post a build of kind at
+// (x, y, z): the order path's checks, which the build cursor's ghost also
+// reads.
+func buildAllowed(st *settlement.Settlement, level *world.Level, kind string, x, y, z int) bool {
 	if st == nil {
 		return false
 	}
@@ -42,12 +58,6 @@ func orderBuild(st *settlement.Settlement, level *world.Level, kind string, x, y
 			return false
 		}
 	}
-	buildable := construction.GetBuildable(kind)
-	st.Tasks.AddTask(&task.Task{
-		Action: task_requests.BuildAction,
-		Data:   task_requests.BuildRequest{X: x, Y: y, Z: z, Type: kind, Required: buildable.BuildTime},
-		X:      x, Y: y, Z: z,
-	})
 	return true
 }
 

@@ -173,6 +173,13 @@ func vmState(cur state.StateInterface) map[string]any {
 		_, out["speed_text"] = s.guiManager.PauseIndicator()
 		out["cursor_mode"] = string(s.CursorMode)
 		out["build_mode"] = s.buildMode
+		// The label by the cursor ("Mine", "Build: Bed"; "" in the default
+		// mode) and the tasks the hovered tile's panel names.
+		_, out["cursor_label"], _ = s.cursorLook()
+		out["hover_task"] = ""
+		if s.hoverActive {
+			out["hover_task"] = s.taskNamesAt(s.hoverTileX, s.hoverTileY, s.camera.Z)
+		}
 		out["camera"] = map[string]any{"x": s.camera.X, "y": s.camera.Y, "z": s.camera.Z, "tile_w": s.camera.TileW}
 		if s.level != nil {
 			// What the view is centred on: its named room and station

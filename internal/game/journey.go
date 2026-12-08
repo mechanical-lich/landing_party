@@ -343,7 +343,7 @@ func (s *MainState) ffShown() bool {
 // syncFFBtn names what a click on the fast-forward button does.
 func (s *MainState) syncFFBtn() {
 	if s.wm.fastForward {
-		s.ffBtn.Text = "Play on" // DRAFT
+		s.ffBtn.Text = "Normal speed" // DRAFT
 	} else {
 		s.ffBtn.Text = "Fast forward" // DRAFT
 	}

@@ -444,7 +444,7 @@ func (p *starMapPanel) refreshTravelLock() {
 			p.travelBtn.Text = "Fast forwarding" // DRAFT
 			p.travelBtn.SetEnabled(false)
 		case p.wm.fastForward:
-			p.travelBtn.Text = "Play on" // DRAFT
+			p.travelBtn.Text = "Normal speed" // DRAFT
 			p.travelBtn.SetEnabled(true)
 		default:
 			p.travelBtn.Text = "Fast forward" // DRAFT

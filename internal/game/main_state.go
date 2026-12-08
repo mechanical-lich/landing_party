@@ -1163,6 +1163,7 @@ func (s *MainState) Draw(screen *ebiten.Image) {
 	s.drawOpening(s.worldImage) // the damaged opening's dark structures aboard
 	effect.GetEffectManager().Draw(s.worldImage, s.camera)
 	screen.DrawImage(s.worldImage, nil)
+	s.drawCursorLabel(screen)
 	s.drawAlarm(screen)
 	s.guiManager.Draw(screen)
 	if !s.mapModal.Visible {
@@ -2469,6 +2470,7 @@ func (s *MainState) updateHovered() {
 		}
 		taskNeeds, taskPaid := s.taskNeedsAt(tX, tY, s.camera.Z)
 		s.guiManager.SetHoveredTile(gui.HoveredTileInfo{
+			TaskName:       s.taskNamesAt(tX, tY, s.camera.Z),
 			TaskNeeds:      taskNeeds,
 			TaskPaid:       taskPaid,
 			TaskWaiting:    s.taskWaitingAt(tX, tY, s.camera.Z),
@@ -2939,29 +2941,11 @@ func (s *MainState) drawTasks(screen *ebiten.Image) {
 			if t.Completed || t.Z != s.camera.Z {
 				continue
 			}
-			// The reticle sprite is tinted per action; alpha 255 lets the sprite's
-			// own alpha define the shape.
-			var tint color.RGBA
-			switch t.Action {
-			case task_requests.BuildAction:
-				tint = color.RGBA{R: 100, G: 200, B: 255, A: 255} // blue
-			case task_requests.DigAction:
-				tint = color.RGBA{R: 220, G: 140, B: 40, A: 255} // orange
-			case task_requests.MineAction:
-				tint = color.RGBA{R: 200, G: 200, B: 50, A: 255} // yellow
-			case task_requests.ForageAction:
-				tint = color.RGBA{R: 150, G: 230, B: 60, A: 255} // leaf green
-			case task_requests.AttackAction:
-				tint = color.RGBA{R: 220, G: 60, B: 60, A: 255} // red
-			case task_requests.RetrieveAction:
-				tint = color.RGBA{R: 80, G: 200, B: 120, A: 255} // green (retrieve/store)
-			case task_requests.PickupAction:
-				tint = color.RGBA{R: 40, G: 200, B: 200, A: 255} // teal
-			case task_requests.RelocateAction:
-				tint = color.RGBA{R: 25, G: 115, B: 120, A: 255} // dark teal (drop off)
-			default:
-				tint = color.RGBA{R: 235, G: 235, B: 235, A: 255} // white (move / other)
-			}
+			// The reticle sprite is tinted by the task's family
+			// (data/task_looks.json); alpha 255 lets the sprite's own alpha
+			// define the shape.
+			look := taskLook(t)
+			tint := look.Color
 			// For multi-tile build tasks, highlight the full footprint.
 			// t.X/Y is the offset position; startX = t.X - Width/2, startY = t.Y - Height/2.
 			fpW, fpH := 1, 1
@@ -2987,6 +2971,9 @@ func (s *MainState) drawTasks(screen *ebiten.Image) {
 					}
 					sx, sy := s.camera.WorldToScreenF(tx, ty)
 					s.drawTaskReticle(screen, reticle, sx, sy, tw, th, tint, fill)
+					if dx == 0 && dy == 0 {
+						drawTaskIcon(screen, look, sx, sy, tw, th)
+					}
 				}
 			}
 		}
@@ -3007,34 +2994,25 @@ func (s *MainState) drawTasks(screen *ebiten.Image) {
 	if s.hoverActive {
 		tw := float32(s.camera.TileW)
 		th := float32(s.camera.TileH)
-		footprintW, footprintH := 1, 1
-		if s.CursorMode == gui.CursorModeBuild {
-			if sc := factory.GetSize(s.buildMode); sc != nil && sc.Width > 0 && sc.Height > 0 {
-				footprintW = sc.Width
-				footprintH = sc.Height
-			}
-		}
-		if footprintW > 1 || footprintH > 1 {
-			// Multi-tile build footprint: preview the whole area as tinted cells.
-			// hoverTileX/Y is the top-left corner, matching addBuildTask.
-			for dx := 0; dx < footprintW; dx++ {
-				for dy := 0; dy < footprintH; dy++ {
-					sx, sy := s.camera.WorldToScreenF(s.hoverTileX+dx, s.hoverTileY+dy)
-					vector.DrawFilledRect(screen, sx, sy, tw, th,
-						color.NRGBA{R: 255, G: 255, B: 255, A: 30}, false)
-					vector.StrokeRect(screen, sx, sy, tw, th,
-						1, color.NRGBA{R: 255, G: 255, B: 255, A: 70}, false)
-				}
-			}
+		look, _, moded := s.cursorLook()
+		if s.CursorMode == gui.CursorModeBuild && moded {
+			// The structure's ghost over its footprint, red where the click
+			// would place nothing.
+			s.drawBuildGhost(screen, look)
 		} else {
-			// Single tile: the cursor reticle. Frame 1 (index 0) over open ground,
-			// frame 2 (index 1) when an entity is under the cursor.
+			// Single tile: the cursor reticle, tinted with the mode's colour
+			// (untinted in the default mode). Frame 1 (index 0) over open
+			// ground, frame 2 (index 1) when an entity is under the cursor.
 			frame := 0
 			if s.hoverHasEntity {
 				frame = 1
 			}
+			tint := color.RGBA{255, 255, 255, 255}
+			if moded {
+				tint = look.Color
+			}
 			sx, sy := s.camera.WorldToScreenF(s.hoverTileX, s.hoverTileY)
-			s.drawCursorReticle(screen, resource.Textures["cursor_reticle"], frame, sx, sy, tw, th)
+			s.drawCursorReticle(screen, resource.Textures["cursor_reticle"], frame, sx, sy, tw, th, tint)
 		}
 	}
 
@@ -3043,12 +3021,13 @@ func (s *MainState) drawTasks(screen *ebiten.Image) {
 }
 
 // drawCursorReticle draws one frame of the two-frame cursor reticle sprite
-// (frame 0 = open ground, frame 1 = entity under cursor), scaled to fill a tile.
+// (frame 0 = open ground, frame 1 = entity under cursor), scaled to fill a
+// tile and tinted (white: as drawn).
 // Falls back to the subtle white square + outline if the sprite isn't loaded.
-func (s *MainState) drawCursorReticle(screen, img *ebiten.Image, frame int, sx, sy, tw, th float32) {
+func (s *MainState) drawCursorReticle(screen, img *ebiten.Image, frame int, sx, sy, tw, th float32, tint color.RGBA) {
 	if img == nil {
-		vector.DrawFilledRect(screen, sx, sy, tw, th, color.NRGBA{R: 255, G: 255, B: 255, A: 30}, false)
-		vector.StrokeRect(screen, sx, sy, tw, th, 1, color.NRGBA{R: 255, G: 255, B: 255, A: 70}, false)
+		vector.DrawFilledRect(screen, sx, sy, tw, th, color.NRGBA{R: tint.R, G: tint.G, B: tint.B, A: 30}, false)
+		vector.StrokeRect(screen, sx, sy, tw, th, 1, color.NRGBA{R: tint.R, G: tint.G, B: tint.B, A: 70}, false)
 		return
 	}
 	fw := img.Bounds().Dx() / 2 // two frames laid out horizontally
@@ -3060,6 +3039,7 @@ func (s *MainState) drawCursorReticle(screen, img *ebiten.Image, frame int, sx, 
 	op := &ebiten.DrawImageOptions{}
 	op.GeoM.Scale(float64(tw)/float64(fw), float64(th)/float64(fh))
 	op.GeoM.Translate(float64(sx), float64(sy))
+	op.ColorScale.ScaleWithColor(tint)
 	screen.DrawImage(sub, op)
 }
 
@@ -3113,32 +3093,21 @@ func (s *MainState) drawTaskReticle(screen, img *ebiten.Image, sx, sy, tw, th fl
 	draw(image.Rect(bounds.Min.X, split, bounds.Max.X, bounds.Max.Y), unpaid, 1)
 }
 
-// drawMarquee renders the live Dig/Mine drag-select: a translucent fill over each
-// on-screen tile in the box plus a single outline around the whole rectangle. The
-// fill colors match the queued-task overlays (orange dig, yellow mine).
+// drawMarquee renders the live drag-select (Dig, Mine, Forage, Patch): a
+// translucent fill over each on-screen tile in the box plus a single outline
+// around the whole rectangle, in the mode's colour from the task looks table,
+// which the squares it leaves share.
 func (s *MainState) drawMarquee(screen *ebiten.Image) {
 	if !s.marqueeActive {
 		return
 	}
-	// NRGBA (non-premultiplied) so alpha is real opacity — a premultiplied
-	// color.RGBA with RGB>A renders near-solid regardless of A.
-	var fill, border color.NRGBA
-	switch s.CursorMode {
-	case gui.CursorModeDig:
-		fill = color.NRGBA{R: 220, G: 140, B: 40, A: 45}
-		border = color.NRGBA{R: 220, G: 140, B: 40, A: 160}
-	case gui.CursorModeMine:
-		fill = color.NRGBA{R: 200, G: 200, B: 50, A: 45}
-		border = color.NRGBA{R: 200, G: 200, B: 50, A: 160}
-	case gui.CursorModeForage:
-		fill = color.NRGBA{R: 150, G: 230, B: 60, A: 45}
-		border = color.NRGBA{R: 150, G: 230, B: 60, A: 160}
-	case gui.CursorModePatch:
-		fill = color.NRGBA{R: 100, G: 200, B: 255, A: 45}
-		border = color.NRGBA{R: 100, G: 200, B: 255, A: 160}
-	default:
+	// The mode's colour (data/task_looks.json), the same as the squares
+	// the drag leaves.
+	look, _, ok := s.cursorLook()
+	if !ok {
 		return
 	}
+	fill, border := lookFill(look), lookEdge(look)
 	minX, maxX := minMax(s.marqueeStartX, s.marqueeEndX)
 	minY, maxY := minMax(s.marqueeStartY, s.marqueeEndY)
 	tw := float32(s.camera.TileW)

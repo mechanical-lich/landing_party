@@ -61,7 +61,7 @@
 {"op":"click","target":"dash:travelBtn"}
 {"op":"wait","ticks":2}
 {"op":"assert","path":"transit.fast_forward","eq":true}
-{"op":"assert","path":"travel_button","eq":"Play on"}
+{"op":"assert","path":"travel_button","eq":"Normal speed"}
 {"op":"screenshot","name":"regular_fast_forward"}
 {"op":"wait_until","path":"transit","eq":null,"max_ticks":2000}
 {"op":"assert","path":"campaign.in_orbit","eq":true}

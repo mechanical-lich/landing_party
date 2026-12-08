@@ -66,7 +66,7 @@ did. `isExtractionAction` includes it (momentum).
 - `orderForage(st, level, x, y, z)` queues it on a living
   `components.IsForageable` entity, once; `orderMine` now refuses plants.
 - The cursor: `gui.CursorModeForage` (`forage` in the Orders registry,
-  marquee and reticle in leaf green), the Dig sweep (`mine || forage ||
+  marquee and reticle in the gathering colour, `docs/developer/task_looks.md`), the Dig sweep (`mine || forage ||
   dig`), a default click on a plant, and its hint ("Forage: Fruit Tree",
   "Order a Labourer to gather this: Fruit.", `forageHint`).
 - `FilterableActions` has Forage (the unit modal's task filters).

@@ -192,8 +192,9 @@ between its two ends and the header counts the days to go.
 **Fast forward.** With nobody awake aboard and nobody on a planet there is
 nothing to play, so the days run by themselves in a moment. Otherwise
 you choose: **Fast forward** (the Travel button while under way, or the
-button beside Dashboard aboard or on a site) runs the days quickly, and
-**Play on** returns to normal speed. Fast forward runs every day, it does
+button beside Dashboard aboard or on a site) runs the days quickly; the
+same button then reads **Normal speed**, which slows them back down. Fast
+forward runs every day, it does
 not skip them; an incident on a colony stops it.
 
 **The transit shield.** The ship carries a shield, shown beside fuel. Each

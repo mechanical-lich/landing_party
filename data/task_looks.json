@@ -1,0 +1,74 @@
+{
+  "_comment": "How a task square and the cursor look (docs/developer/task_looks.md). ALL DRAFT: families, colours, names and icon picks are the owner's to rewrite. A family gives the colour; a task's icon is a 16x16 cell [x, y] on icon_sheet, or none. modes maps a cursor mode to the task it leaves (task) or to a look of its own; a mode not listed draws as today (the default cursor).",
+  "icon_sheet": "icons",
+  "icon_size": 16,
+  "families": [
+    {"id": "construction", "name": "Construction", "color": [70, 150, 255]},
+    {"id": "excavation", "name": "Digging and mining", "color": [255, 130, 0]},
+    {"id": "gathering", "name": "Gathering and farming", "color": [80, 220, 60]},
+    {"id": "hauling", "name": "Hauling", "color": [255, 235, 60]},
+    {"id": "combat", "name": "Combat", "color": [230, 40, 40]},
+    {"id": "personal", "name": "Personal", "color": [240, 240, 240]},
+    {"id": "making", "name": "Making and repair", "color": [215, 90, 255]}
+  ],
+  "fallback": {"name": "Task", "color": [128, 128, 128]},
+  "tasks": {
+    "build": {"family": "construction", "name": "Build", "icon": [32, 0]},
+    "convert": {"family": "construction", "name": "Convert"},
+    "deploy": {"family": "construction", "name": "Deploy"},
+
+    "dig": {"family": "excavation", "name": "Dig"},
+    "mine": {"family": "excavation", "name": "Mine", "icon": [16, 0]},
+
+    "forage": {"family": "gathering", "name": "Forage", "icon": [32, 32]},
+    "sow": {"family": "gathering", "name": "Sow", "icon": [128, 0]},
+    "tend": {"family": "gathering", "name": "Tend"},
+    "harvest": {"family": "gathering", "name": "Harvest"},
+    "collect": {"family": "gathering", "name": "Collect"},
+
+    "retrieve": {"family": "hauling", "name": "Retrieve", "icon": [0, 0]},
+    "pickup": {"family": "hauling", "name": "Pick up"},
+    "relocate": {"family": "hauling", "name": "Relocate", "icon": [80, 48]},
+    "carry": {"family": "hauling", "name": "Carry"},
+    "equip": {"family": "hauling", "name": "Equip", "icon": [96, 80]},
+    "unequip": {"family": "hauling", "name": "Unequip", "icon": [96, 80]},
+
+    "attack": {"family": "combat", "name": "Attack", "icon": [80, 64]},
+
+    "sleep": {"family": "personal", "name": "Sleep", "icon": [80, 16]},
+    "stasis": {"family": "personal", "name": "Stasis", "icon": [80, 16]},
+    "treat": {"family": "personal", "name": "Treat", "icon": [112, 0]},
+    "move": {"family": "personal", "name": "Move", "icon": [144, 48]},
+    "move_here": {"family": "personal", "name": "Move", "icon": [144, 48]},
+    "passout": {"family": "personal", "name": "Passed out"},
+
+    "patch": {"family": "making", "name": "Patch", "icon": [128, 80]},
+    "craft": {"family": "making", "name": "Craft", "icon": [144, 64]},
+    "research": {"family": "making", "name": "Research", "icon": [64, 0]},
+    "reforge": {"family": "making", "name": "Reforge"}
+  },
+  "modes": {
+    "build": {"task": "build"},
+    "dig": {"task": "dig"},
+    "mine": {"task": "mine"},
+    "forage": {"task": "forage"},
+    "patch": {"task": "patch"},
+    "attack": {"task": "attack"},
+    "sleep": {"task": "sleep"},
+    "relocate": {"task": "relocate"},
+    "store": {"task": "retrieve", "name": "Store"},
+    "drop": {"task": "relocate", "name": "Drop"},
+    "pickup": {"task": "pickup"},
+    "convert": {"task": "convert"},
+    "deploy": {"task": "deploy"},
+    "mature": {"task": "deploy", "name": "Mature"},
+    "reforge": {"task": "reforge"},
+    "post": {"task": "move", "name": "Post Guard", "icon": [80, 0]},
+    "expand_hull": {"family": "construction", "name": "Expand Hull", "icon": [32, 80]},
+    "add_deck": {"family": "construction", "name": "Add Deck", "icon": [32, 80]},
+    "cancel": {"name": "Cancel", "color": [255, 255, 255]},
+    "follow": {"family": "personal", "name": "Follow", "icon": [64, 16]},
+    "rogue": {"family": "personal", "name": "Direct"},
+    "setSettlementLocation": {"family": "personal", "name": "Set Location", "icon": [144, 48]}
+  }
+}
