@@ -200,7 +200,7 @@ lives branch. The owner folds these notes into the plan.
 
 **The step list (29).** `sleepers`, `wake_crew`, `to_bridge` (aboard, first:
 the tutorial opens on the ship), `choose_planet`, `beam_party` (three),
-`to_site`, `camera`, `z_levels`, `pause`, `select` (text: the Life section),
+`to_site`, `camera`, `z_levels`, `pause`, `select` (text: the Who tab),
 `close_colonist`, `haul_food`, `beam_metal`, `build_locker`, `dig`,
 `set_job`, `mine_cargo`, `storage`, `needs` (text: mood), `meal`,
 `workbench` (text: the day begins), `craft` and `research` (a line each on the job they

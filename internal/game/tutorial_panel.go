@@ -140,6 +140,14 @@ func (p *tutorialPanel) layout(ctx string) {
 		p.rect.Height = tutPanelBarH
 	} else if p.collapsed {
 		p.rect.Height = tutPanelBarH
+	} else if h := p.neededHeight(ctx); h > p.rect.Height {
+		// A long step: the panel grows to hold its text. On a level its
+		// bottom stays on the resource bar, so it grows upward; on the
+		// dashboard it grows down over the canvas.
+		if !onDash {
+			p.rect.Y -= h - p.rect.Height
+		}
+		p.rect.Height = h
 	}
 	r := p.rect
 	p.collapseBtn.SetPosition(r.X+r.Width-26, r.Y+4)
@@ -148,6 +156,30 @@ func (p *tutorialPanel) layout(ctx string) {
 	p.skipBtn.SetPosition(r.X+r.Width-140, btnY)
 	p.closeBtn.SetPosition(r.X+r.Width-110, btnY)
 	p.offerToggle.SetPosition(r.X+10, btnY)
+}
+
+// body is the text under the title in ctx, with its font size, line height
+// and offset below the title row: the end text, the step's text, or the
+// nudge back to the step's screen.
+func (p *tutorialPanel) body(ctx string) (text string, size, lineH, dy int, col color.Color) {
+	if p.ending {
+		return p.endText, 12, 16, 0, tutBodyColor
+	}
+	step := p.b.dir.Current()
+	if step == nil {
+		return "", 12, 16, 0, tutBodyColor
+	}
+	if p.b.dir.InContext(ctx) && (step.At == "" || step.At == p.b.at()) {
+		return p.b.expand(step.Text), 12, 16, 0, tutBodyColor
+	}
+	return p.b.nudgeText(ctx, p.b.at()), 13, 17, 8, tutNudgeColor
+}
+
+// neededHeight is the panel height that holds the body text in ctx above the
+// button row.
+func (p *tutorialPanel) neededHeight(ctx string) int {
+	text, size, lineH, dy, _ := p.body(ctx)
+	return 30 + dy + len(wrapLines(text, size, p.rect.Width-20))*lineH + 30
 }
 
 // Update lays the panel out and runs its buttons. Buttons are skipped while an
@@ -212,10 +244,9 @@ func (p *tutorialPanel) Draw(screen *ebiten.Image) {
 		return
 	}
 
-	bodyY := r.Y + 30
-	bodyW := r.Width - 20
+	text, size, lineH, dy, col := p.body(p.b.lastCtx)
+	drawWrapped(screen, text, size, r.X+10, r.Y+30+dy, r.Width-20, lineH, col)
 	if p.ending {
-		drawWrapped(screen, p.endText, 12, r.X+10, bodyY, bodyW, 16, tutBodyColor)
 		p.offerToggle.Draw(screen)
 		p.closeBtn.Draw(screen)
 		return
@@ -223,12 +254,6 @@ func (p *tutorialPanel) Draw(screen *ebiten.Image) {
 	step := p.b.dir.Current()
 	if step == nil {
 		return
-	}
-	ctx := p.b.lastCtx
-	if p.b.dir.InContext(ctx) && (step.At == "" || step.At == p.b.at()) {
-		drawWrapped(screen, p.b.expand(step.Text), 12, r.X+10, bodyY, bodyW, 16, tutBodyColor)
-	} else {
-		drawWrapped(screen, p.b.nudgeText(ctx, p.b.at()), 13, r.X+10, bodyY+8, bodyW, 17, tutNudgeColor)
 	}
 	if step.Topic != "" {
 		p.manualBtn.Draw(screen)

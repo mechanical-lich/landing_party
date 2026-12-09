@@ -32,7 +32,7 @@ every human run does (see [the damaged opening](star_map.md#the-damaged-opening)
    will never be more. Then click the ship's algae vat, the one food aboard
    that grows (see [Farming](farming.md)).
 3. **Land.** Beam all three down, learn the camera, depth levels, pausing,
-   a colonist's panel (their Life section: who they are, job, day, mood),
+   a colonist's panel (their Who tab: who they are, job, day, mood),
    hauling the rations lying on the ground, beaming the metal (and wood,
    cloth and stone) down from the ship's supply pad, building a locker, digging, **giving someone a job**
    (nobody digs until someone is a Miner: work waits for its worker),

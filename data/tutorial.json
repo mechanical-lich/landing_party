@@ -189,7 +189,7 @@
       "at": "tutorial",
       "context": "site",
       "title": "Meet a colonist",
-      "text": "Click one of your colonists. Their panel shows who they are in the Life section: their age, where they came from, their traits, their job and their day, and their mood with the reasons for it. Below are their stats, needs and gear.",
+      "text": "Click one of your colonists. Their panel opens on the Who tab: their age, where they came from, their traits, their job and their day, and their mood with the reasons for it. The Work, Status and Gear tabs hold their job, their stats and needs, and what they carry.",
       "highlight": [
         "entity:colonist"
       ],
@@ -286,7 +286,7 @@
       "context": "site",
       "_text": "DRAFT: colonist lives (tutorial_lives_plan.md, section 4).",
       "title": "Give someone a job",
-      "text": "Nobody is digging: work waits for someone whose job it is. Click a colonist and, in their Job section, make them a Miner. Left alone, people choose for themselves, but it takes them a while to notice.",
+      "text": "Nobody is digging: work waits for someone whose job it is. Click a colonist and, on their Work tab, make them a Miner. Left alone, people choose for themselves, but it takes them a while to notice.",
       "highlight": [
         "job:miner"
       ],
@@ -349,7 +349,7 @@
       "at": "tutorial",
       "context": "site",
       "title": "Hunger and sleep",
-      "text": "Colonists eat when hungry, as long as food is in storage, and tire as they work. Without a bed they rest badly. Build > Structures > Bed, and place one. Sleeping in a bed lifts their mood, and so do a meal at a table and free time; a happier colonist works faster. Their Life section lists every reason.",
+      "text": "Colonists eat when hungry, as long as food is in storage, and tire as they work. Without a bed they rest badly. Build > Structures > Bed, and place one. Sleeping in a bed lifts their mood, and so do a meal at a table and free time; a happier colonist works faster. Their Who tab lists every reason.",
       "highlight": [
         "hud:cat_structures",
         "hud:build_bed"
@@ -367,7 +367,7 @@
       "context": "site",
       "_text": "DRAFT: colonist lives (decision 5; open question: done when the table is built).",
       "title": "Somewhere to eat",
-      "text": "Build a Dining Table (Structures). A meal eaten at a table lifts the mood: once someone has eaten there, look for it among the reasons in their Life section.",
+      "text": "Build a Dining Table (Structures). A meal eaten at a table lifts the mood: once someone has eaten there, look for it among the reasons on their Who tab.",
       "highlight": [
         "hud:cat_structures",
         "hud:build_dining_table"
@@ -635,7 +635,7 @@
     {
       "id": "colonists",
       "title": "Colonists",
-      "body": "Click a colonist to open their panel. The Life section says who they are: age, origin, traits, past, their job and their day, their mood and its reasons, their ties and family. The Job section replaces the old work filters: they take only their job's work. Strength sets how much they carry per trip, Dexterity how fast they work, Intelligence whether they can research. B beams a selected colonist up to the ship if the sky is clear above them.",
+      "body": "Click a colonist to open their panel. The Who tab says who they are: age, origin, traits, past, their job and their day, their mood and its reasons, their ties and family. The Work tab replaces the old work filters: they take only their job's work. Strength sets how much they carry per trip, Dexterity how fast they work, Intelligence whether they can research. B beams a selected colonist up to the ship if the sky is clear above them.",
       "_text": "DRAFT: rewritten for colonist lives (tutorial_lives_plan.md, section 6)."
     },
     {

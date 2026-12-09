@@ -273,10 +273,10 @@ func (p *starMapPanel) refreshLocations() {
 		}
 		if !loc.Identified {
 			// Seen, not identified: where it is and what the jump costs.
-			labels = append(labels, fmt.Sprintf("%s — fuel %d%s%s", campaign.UnidentifiedName, p.campaign.FuelCost(loc.ID), tag, missionTag(p.campaign, loc)))
+			labels = append(labels, fmt.Sprintf("%s — fuel %d%s%s", campaign.UnidentifiedName, p.shownFuel(loc.ID), tag, missionTag(p.campaign, loc)))
 			continue
 		}
-		labels = append(labels, fmt.Sprintf("%s (%s%s) — fuel %d%s%s%s", loc.Name, kindLabel(loc), scenarioName, p.campaign.FuelCost(loc.ID), tag, missionTag(p.campaign, loc), factionListTag(p.campaign, loc)))
+		labels = append(labels, fmt.Sprintf("%s (%s%s) — fuel %d%s%s%s", loc.Name, kindLabel(loc), scenarioName, p.shownFuel(loc.ID), tag, missionTag(p.campaign, loc), factionListTag(p.campaign, loc)))
 	}
 	p.locList.SetItems(labels)
 
@@ -343,6 +343,16 @@ func (p *starMapPanel) selectByID(id string) {
 			return
 		}
 	}
+}
+
+// shownFuel is the fuel the list and the info panel quote for a trip to id:
+// the FTL cost, or the regular-speed cost while FTL is refused (the drive is
+// down), since that is the only trip the travel modal then offers.
+func (p *starMapPanel) shownFuel(id string) int {
+	if p.wm.openingRefuses(campaign.ModeFTL) != "" {
+		return p.campaign.Plan(id, campaign.ModeRegular).Fuel
+	}
+	return p.campaign.FuelCost(id)
 }
 
 func (p *starMapPanel) fuelAvailable() int {
@@ -1115,7 +1125,7 @@ func (p *starMapPanel) Draw(screen *ebiten.Image) {
 		drawWrappedClip(screen, p.wm.transitLine()+". Nothing reaches the ship until it arrives.", 12, infoX, lblY+24, infoW, 16, infoMaxY, dashBodyColor) // DRAFT
 	} else if sel != nil && !sel.Identified {
 		mlge_text.Draw(screen, campaign.UnidentifiedName, 16, infoX, lblY, color.RGBA{220, 230, 255, 255})
-		mlge_text.Draw(screen, fmt.Sprintf("fuel %d / %d", p.campaign.FuelCost(sel.ID), p.fuelAvailable()), 13, infoX, lblY+24, dashBodyColor)
+		mlge_text.Draw(screen, fmt.Sprintf("fuel %d / %d", p.shownFuel(sel.ID), p.fuelAvailable()), 13, infoX, lblY+24, dashBodyColor)
 		y := lblY + 46
 		if missionTag(p.campaign, sel) != "" {
 			y = drawTag(screen, "THE MISSION", missionColor, infoX, y) // DRAFT
@@ -1126,7 +1136,7 @@ func (p *starMapPanel) Draw(screen *ebiten.Image) {
 		drawWrappedClip(screen, blindJumpWarning, 12, infoX, y, infoW, 16, infoMaxY, color.RGBA{150, 170, 195, 255})
 	} else if sel != nil {
 		mlge_text.Draw(screen, sel.Name, 16, infoX, lblY, color.RGBA{220, 230, 255, 255})
-		line := fmt.Sprintf("%s   ·   fuel %d / %d", kindLabel(sel), p.campaign.FuelCost(sel.ID), p.fuelAvailable())
+		line := fmt.Sprintf("%s   ·   fuel %d / %d", kindLabel(sel), p.shownFuel(sel.ID), p.fuelAvailable())
 		if p.campaign.GateJump(sel.ID) {
 			line = fmt.Sprintf("%s   ·   gate jump: fuel %d / %d, no days", kindLabel(sel), p.campaign.FuelCost(sel.ID), p.fuelAvailable()) // DRAFT
 		}
