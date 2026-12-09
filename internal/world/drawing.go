@@ -1,10 +1,12 @@
 package world
 
 import (
+	"cmp"
 	"image"
 	"image/color"
 	_ "image/png"
 	"math"
+	"slices"
 	"time"
 
 	"fmt"
@@ -42,6 +44,14 @@ type pendingEntityDraw struct {
 	worldX, worldY int
 	// top is how far above the tile the drawn sprite reaches (0 or less).
 	top float64
+	// ox, oy is the sprite's movement offset in pixels (motion.go); sy is oy
+	// without the hop.
+	ox, oy, sy float64
+	// z is the entity's level, actor whether it moves (draw order); flip
+	// mirrors the sprite to face the way it last went.
+	z     int
+	actor bool
+	flip  bool
 }
 
 var pendingEntities []pendingEntityDraw
@@ -53,6 +63,7 @@ func DrawLevel(level *Level, screen *ebiten.Image, cam view.Camera) {
 	viewW, viewH := cam.ViewW(), cam.ViewH()
 
 	pendingEntities = pendingEntities[:0]
+	beginMotionFrame(level, config.Global().SmoothMovement)
 
 	disableLighting := config.Global().DebugDisableLighting
 	disableLookdown := config.Global().DebugDisableLookdown
@@ -171,12 +182,38 @@ func DrawLevel(level *Level, screen *ebiten.Image, cam view.Camera) {
 	}
 
 	// Second pass: draw all entities on top of every tile so an entity with a
-	// movement offset never gets clipped by tiles drawn after it. They are in
-	// column order, top to bottom, so a tall sprite's head is drawn over
-	// whatever stands on the tile above it.
+	// movement offset never gets clipped by tiles drawn after it. They are
+	// drawn deepest level first, then by the row they stand on (with a slide
+	// counted, a hop not), top to bottom, so a tall sprite's head is drawn
+	// over whatever stands on the row above it, even mid-step. On one row,
+	// furniture and items go under whatever moves.
 	for i := range pendingEntities {
 		p := &pendingEntities[i]
-		p.top = drawEntity(screen, p.entity, p.tX, p.tY, p.worldX, p.worldY, cameraZ, tileSizeW, tileSizeH, spriteSizeW, spriteSizeH)
+		p.ox, p.oy, p.sy, p.flip = motionOffset(p.entity, float64(tileSizeW), float64(tileSizeH))
+		p.actor = isActor(p.entity)
+		p.z = cameraZ
+		if p.entity.HasComponent(rlcomponents.Position) {
+			p.z = p.entity.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent).GetZ()
+		}
+	}
+	slices.SortStableFunc(pendingEntities, func(a, b pendingEntityDraw) int {
+		if a.z != b.z {
+			return cmp.Compare(a.z, b.z)
+		}
+		if c := cmp.Compare(a.tY+a.sy, b.tY+b.sy); c != 0 {
+			return c
+		}
+		if a.actor != b.actor {
+			if a.actor {
+				return 1
+			}
+			return -1
+		}
+		return 0
+	})
+	for i := range pendingEntities {
+		p := &pendingEntities[i]
+		p.top = drawEntity(screen, p.entity, p.tX+p.ox, p.tY+p.oy, p.flip, p.worldX, p.worldY, cameraZ, tileSizeW, tileSizeH, spriteSizeW, spriteSizeH)
 	}
 
 	// Third pass: emote bubbles above entities.
@@ -444,8 +481,10 @@ func DrawRadiationOverlay(level *Level, screen *ebiten.Image, cam view.Camera) {
 
 // drawEntity draws the entity on its tile and returns how far above the tile's
 // top its sprite reaches (0 or less), so what is drawn over its head can sit
-// above it.
-func drawEntity(screen *ebiten.Image, entity *ecs.Entity, tX, tY float64, tileWorldX, tileWorldY, cameraZ, tileSizeW, tileSizeH, spriteSizeW, spriteSizeH int) float64 {
+// above it. tX, tY already carry the movement offset and flip mirrors the
+// sprite (motion.go); a multi-tile sprite, drawn slice by slice, is never
+// mirrored.
+func drawEntity(screen *ebiten.Image, entity *ecs.Entity, tX, tY float64, flip bool, tileWorldX, tileWorldY, cameraZ, tileSizeW, tileSizeH, spriteSizeW, spriteSizeH int) float64 {
 	var resourceName string
 	var spriteX, spriteY, srcW, srcH int
 
@@ -577,44 +616,15 @@ func drawEntity(screen *ebiten.Image, entity *ecs.Entity, tX, tY float64, tileWo
 	if tall {
 		offsetY = float64(tileSizeH) - drawH
 	}
-	wx, wy := workingOffset(entity, float64(tileSizeW), float64(tileSizeH))
-	drawOp.GeoM.Scale(scale, scale)
-	drawOp.GeoM.Translate(tX+offsetX+wx, tY+offsetY+wy)
+	if flip && !multiTile(entity) {
+		drawOp.GeoM.Scale(-scale, scale)
+		drawOp.GeoM.Translate(drawW, 0)
+	} else {
+		drawOp.GeoM.Scale(scale, scale)
+	}
+	drawOp.GeoM.Translate(tX+offsetX, tY+offsetY)
 	screen.DrawImage(src, drawOp)
 	return min(offsetY, 0)
-}
-
-// workingOffset returns a small in-place sway toward whatever the entity is
-// currently interacting with — a worker's task target (research/craft/pickup),
-// a dropoff destination, or a hostile AI's tracked prey. Returns (0, 0) when
-// the entity isn't engaged or isn't adjacent to its target yet.
-func workingOffset(entity *ecs.Entity, tileW, tileH float64) (float64, float64) {
-	// Fast-path: walls, items, doors, etc. never animate — bail before doing
-	// any of the per-target component lookups below. This runs every frame on
-	// every visible entity, so the early exit matters for FPS.
-	if !entity.HasComponent(components.Worker) &&
-		!entity.HasComponent(rlcomponents.HostileAI) &&
-		!entity.HasComponent(components.FactionAI) {
-		return 0, 0
-	}
-	if !entity.HasComponent(rlcomponents.Position) {
-		return 0, 0
-	}
-	pc := entity.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent)
-
-	tx, ty, tz, ok := interactionTarget(entity)
-	if !ok {
-		return 0, 0
-	}
-	dx := tx - pc.GetX()
-	dy := ty - pc.GetY()
-	dz := tz - pc.GetZ()
-	if dz != 0 || dx < -1 || dx > 1 || dy < -1 || dy > 1 || (dx == 0 && dy == 0) {
-		return 0, 0
-	}
-	phase := 0.5 + 0.5*math.Sin(float64(time.Now().UnixMilli())*math.Pi/500.0)
-	const maxNudge = 0.25
-	return float64(dx) * tileW * maxNudge * phase, float64(dy) * tileH * maxNudge * phase
 }
 
 // isInteractAction returns true for tasks that animate as on-target work.
@@ -634,28 +644,31 @@ func isInteractAction(a task.TaskAction) bool {
 	return false
 }
 
-func interactionTarget(entity *ecs.Entity) (x, y, z int, ok bool) {
+// interactionTarget is the tile the entity is working on or fighting toward,
+// and whether it is a fight.
+func interactionTarget(entity *ecs.Entity) (x, y, z int, attack, ok bool) {
 	// Worker task (research, craft, pickup, build, attack, ...).
 	// Plain "go here" orders have an empty Action and should NOT animate as
 	// interactions — only known interact actions do.
 	if entity.HasComponent(components.Worker) {
 		wc := entity.GetComponent(components.Worker).(*components.WorkerComponent)
 		if wc.CurrentTask != nil && !wc.CurrentTask.Completed && isInteractAction(wc.CurrentTask.Action) {
+			attack := wc.CurrentTask.Action == task_requests.AttackAction
 			// If the task is targeted at an entity (e.g. attack), prefer that
 			// entity's current position so a moving target still pulls a lean.
 			if target, ok := wc.CurrentTask.Data.(*ecs.Entity); ok && target != nil &&
 				target.HasComponent(rlcomponents.Position) && !target.HasComponent(rlcomponents.Dead) {
 				tpc := target.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent)
-				return tpc.GetX(), tpc.GetY(), tpc.GetZ(), true
+				return tpc.GetX(), tpc.GetY(), tpc.GetZ(), attack, true
 			}
-			return wc.CurrentTask.X, wc.CurrentTask.Y, wc.CurrentTask.Z, true
+			return wc.CurrentTask.X, wc.CurrentTask.Y, wc.CurrentTask.Z, attack, true
 		}
 	}
 	// Dropoff is AI-state driven, not task driven.
 	if entity.HasComponent(rlcomponents.AIMemory) {
 		mem := entity.GetComponent(rlcomponents.AIMemory).(*rlcomponents.AIMemoryComponent)
 		if mem.State == "dropoff" {
-			return mem.TargetX, mem.TargetY, mem.TargetZ, true
+			return mem.TargetX, mem.TargetY, mem.TargetZ, false, true
 		}
 	}
 	// Hostile AI mobs track their prey on HostileAIComponent.TargetX/Y.
@@ -663,15 +676,24 @@ func interactionTarget(entity *ecs.Entity) (x, y, z int, ok bool) {
 		hc := entity.GetComponent(rlcomponents.HostileAI).(*rlcomponents.HostileAIComponent)
 		if hc.TargetX != 0 || hc.TargetY != 0 {
 			pc := entity.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent)
-			return hc.TargetX, hc.TargetY, pc.GetZ(), true
+			return hc.TargetX, hc.TargetY, pc.GetZ(), true, true
 		}
 	}
 	// Faction AI mobs (aliens et al) track their prey on FactionAIComponent.
 	if entity.HasComponent(components.FactionAI) {
 		fac := entity.GetComponent(components.FactionAI).(*components.FactionAIComponent)
 		if fac.HasTarget {
-			return fac.TargetX, fac.TargetY, fac.TargetZ, true
+			return fac.TargetX, fac.TargetY, fac.TargetZ, true, true
 		}
 	}
-	return 0, 0, 0, false
+	return 0, 0, 0, false, false
+}
+
+// multiTile reports whether the entity spans more than one tile.
+func multiTile(e *ecs.Entity) bool {
+	if !e.HasComponent(rlcomponents.Size) {
+		return false
+	}
+	sc := e.GetComponent(rlcomponents.Size).(*rlcomponents.SizeComponent)
+	return sc.Width > 1 || sc.Height > 1
 }

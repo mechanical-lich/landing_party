@@ -49,8 +49,8 @@ func DrawEmotes(screen *ebiten.Image, pending []pendingEntityDraw, tileSizeW, ti
 			coords.X+emotes.SpriteSizePx, coords.Y+emotes.SpriteSizePx,
 		)).(*ebiten.Image)
 
-		x := p.tX + float64(tileSizeW)/2 - drawW/2
-		y := p.tY + p.top - drawH + bounceY // above the head of a tall sprite
+		x := p.tX + p.ox + float64(tileSizeW)/2 - drawW/2
+		y := p.tY + p.oy + p.top - drawH + bounceY // above the head of a tall sprite
 
 		emoteOp.GeoM.Reset()
 		emoteOp.ColorScale.Reset()

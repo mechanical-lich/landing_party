@@ -19,7 +19,7 @@ type Config struct {
 	// Starting Z lives on each level via its SurfaceZ (set by the terrain
 	// primer) — planet maps put it at the regolith surface, station maps put
 	// it at the top floor (0). No global default.
-	Title string `json:"title"`
+	Title                  string `json:"title"`
 	DPI                    int    `json:"dpi"`
 	BlueprintPath          string `json:"blueprintPath"`
 	RenderPathfindingSteps bool   `json:"renderPathfindingSteps"`
@@ -66,6 +66,12 @@ type Config struct {
 	// still emit their sound event (AI hearing is unaffected).
 	FriendlyFootsteps bool `json:"friendlyFootsteps"`
 	EnemyFootsteps    bool `json:"enemyFootsteps"`
+
+	// SmoothMovement turns on the draw-time movement animation: entities
+	// slide and hop between tiles and lean into their work and attacks
+	// (internal/world/motion.go). Off, they snap from tile to tile. A
+	// settings-screen toggle, written to config.local.json.
+	SmoothMovement bool `json:"smoothMovement"`
 
 	// TutorialOffDefault turns the New Expedition screen's "Guided first
 	// landing" toggle off by default. Written to config.local.json by the
@@ -187,6 +193,34 @@ func mergeTutorialOverride(existing []byte, off bool) ([]byte, error) {
 	}
 	overrides["tutorialOffDefault"] = off
 	return json.MarshalIndent(overrides, "", "  ")
+}
+
+// mergeSmoothMovementOverride layers smoothMovement onto the existing
+// config.local.json contents, keeping every other local setting. Pure, like
+// mergeAudioOverrides.
+func mergeSmoothMovementOverride(existing []byte, on bool) ([]byte, error) {
+	overrides := map[string]any{}
+	if len(existing) > 0 {
+		_ = json.Unmarshal(existing, &overrides) // best effort; a bad file is replaced
+	}
+	overrides["smoothMovement"] = on
+	return json.MarshalIndent(overrides, "", "  ")
+}
+
+// SaveSmoothMovement writes the movement animation setting into
+// config.local.json (preserving other overrides) and reloads the global
+// config.
+func SaveSmoothMovement(on bool) error {
+	existing, _ := os.ReadFile(localConfigPath) // missing file → empty, fine
+	out, err := mergeSmoothMovementOverride(existing, on)
+	if err != nil {
+		return err
+	}
+	if err := os.WriteFile(localConfigPath, out, 0o644); err != nil {
+		return err
+	}
+	Reload()
+	return nil
 }
 
 // SaveTutorialDefault records whether the New Expedition screen should offer

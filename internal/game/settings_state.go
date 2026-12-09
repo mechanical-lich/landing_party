@@ -20,6 +20,7 @@ type SettingsState struct {
 	sliders      []*volumeSlider
 	friendlyFoot *minui.Toggle
 	enemyFoot    *minui.Toggle
+	smoothMove   *minui.Toggle
 	backBtn      *minui.Button
 }
 
@@ -101,9 +102,14 @@ func NewSettingsState() *SettingsState {
 	ss.enemyFoot.SetPosition(trackX-220, toggleY+40)
 	ss.enemyFoot.OnChange = func(bool) { ss.commit() }
 
+	ss.smoothMove = minui.NewToggle("settings_smooth_movement", "Smooth movement animation")
+	ss.smoothMove.On = cfg.SmoothMovement
+	ss.smoothMove.SetPosition(trackX-220, toggleY+80)
+	ss.smoothMove.OnChange = func(on bool) { _ = config.SaveSmoothMovement(on) }
+
 	ss.backBtn = minui.NewButton("settings_back", "Back")
 	ss.backBtn.SetSize(220, 36)
-	ss.backBtn.SetPosition(cx-110, toggleY+100)
+	ss.backBtn.SetPosition(cx-110, toggleY+140)
 	ss.backBtn.OnClick = func() {
 		ss.commit()
 		ss.done = true
@@ -139,6 +145,7 @@ func (ss *SettingsState) Update() state.StateInterface {
 	}
 	ss.friendlyFoot.Update()
 	ss.enemyFoot.Update()
+	ss.smoothMove.Update()
 	ss.backBtn.Update()
 	return nil
 }
@@ -155,6 +162,7 @@ func (ss *SettingsState) Draw(screen *ebiten.Image) {
 	}
 	ss.friendlyFoot.Draw(screen)
 	ss.enemyFoot.Draw(screen)
+	ss.smoothMove.Draw(screen)
 	ss.backBtn.Draw(screen)
 	minui.FlushOverlays(screen)
 }

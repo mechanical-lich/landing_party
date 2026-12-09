@@ -45,3 +45,27 @@ func TestMergeAudioOverridesFromEmpty(t *testing.T) {
 		t.Fatalf("unexpected merged result: %v", got)
 	}
 }
+
+func TestMergeSmoothMovementPreservesExisting(t *testing.T) {
+	out, err := mergeSmoothMovementOverride([]byte(`{"uiVolume": 0.3}`), false)
+	if err != nil {
+		t.Fatalf("merge: %v", err)
+	}
+	var got map[string]any
+	if err := json.Unmarshal(out, &got); err != nil {
+		t.Fatalf("result not valid JSON: %v", err)
+	}
+	if got["uiVolume"] != 0.3 || got["smoothMovement"] != false || len(got) != 2 {
+		t.Fatalf("unexpected merged result: %v", got)
+	}
+}
+
+func TestSmoothMovementOnByDefault(t *testing.T) {
+	cfg, err := LoadConfig("../../data/config.json")
+	if err != nil {
+		t.Fatalf("load: %v", err)
+	}
+	if !cfg.SmoothMovement {
+		t.Fatal("data/config.json: smoothMovement is off; the shipped default is on")
+	}
+}

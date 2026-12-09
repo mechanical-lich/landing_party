@@ -30,5 +30,6 @@
   "gameVolume": 1.0,
   "musicVolume": 1.0,
   "friendlyFootsteps": true,
-  "enemyFootsteps": false
+  "enemyFootsteps": false,
+  "smoothMovement": true
 }
