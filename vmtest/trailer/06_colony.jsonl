@@ -11,6 +11,15 @@
 {"op":"type","text":"777"}
 {"op":"click","target":"title:launch"}
 {"op":"wait_until","path":"state","eq":"dashboard","max_ticks":120}
+# A day is 18,000 ticks: each dayend turns one on the next tick (the
+# expedition launches day 1 and lands day 4, as the observer script).
+{"op":"debug","cmd":"dayend"}
+{"op":"wait_until","path":"expedition.last_move","eq":"launch","max_ticks":900}
+{"op":"debug","cmd":"dayend"}
+{"op":"wait","ticks":5}
+{"op":"debug","cmd":"dayend"}
+{"op":"wait","ticks":5}
+{"op":"debug","cmd":"dayend"}
 {"op":"wait_until","path":"expedition.site","eq":"sys_55","max_ticks":3000}
 {"op":"click","target":"row:locList:start"}
 {"op":"click","target":"dash:viewBtn"}
