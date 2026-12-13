@@ -102,7 +102,7 @@
 {"op":"assert","path":"materials.ship.resin","gte":2}
 {"op":"debug","cmd":"setjob Corda refiner"}
 {"op":"debug","cmd":"setjob Cress refiner"}
-{"op":"click","target":"entity:loom"}
+{"op":"debug","cmd":"station loom"}
 {"op":"assert","path":"modal","contains":"craftingModal"}
 {"op":"click","target":"modal:craftingModal:item:craftRecipeList:weave cloth"}
 {"op":"click","target":"modal:craftingModal:item:craftRecipeList:weave cloth"}
@@ -189,7 +189,7 @@
 {"op":"assert","path":"materials.ship.machines.reactor","eq":1}
 {"op":"assert","path":"materials.ship.reactors_running","eq":0}
 {"op":"debug","cmd":"hour 9"}
-{"op":"click","target":"entity:reactor"}
+{"op":"debug","cmd":"station reactor"}
 {"op":"assert","path":"modal","contains":"craftingModal"}
 {"op":"click","target":"modal:craftingModal:item:craftRecipeList:enrich fuel"}
 {"op":"screenshot","name":"reactor_modal"}

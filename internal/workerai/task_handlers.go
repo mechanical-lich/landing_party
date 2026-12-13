@@ -173,26 +173,53 @@ func queueRetrieveTask(entity *ecs.Entity, item *ecs.Entity, x, y, z int) {
 }
 
 // dismountSleeper moves the worker off the bed back to their pre-mount tile if
-// it's still walkable; otherwise picks any walkable tile adjacent to the bed.
-// If nothing is walkable, the worker stays on the bed (caller should still
+// they can stand there and walk out of it; otherwise to a tile beside the bed
+// (a corner only where it is not closed off: stepTo).
+// If there is none, the worker stays on the bed (caller should still
 // complete the task).
 func dismountSleeper(level *world.Level, entity *ecs.Entity, sr *task_requests.SleepRequest) {
-	if canStand(level, sr.PrevX, sr.PrevY, sr.PrevZ) {
-		level.PlaceEntity(sr.PrevX, sr.PrevY, sr.PrevZ, entity)
+	if dx, dy := sr.PrevX-sr.X, sr.PrevY-sr.Y; sr.PrevZ == sr.Z && max(abs(dx), abs(dy)) == 1 && stepTo(level, entity, sr.X, sr.Y, sr.Z, dx, dy) {
 		return
 	}
 	for dy := -1; dy <= 1; dy++ {
 		for dx := -1; dx <= 1; dx++ {
-			if dx == 0 && dy == 0 {
-				continue
-			}
-			nx, ny := sr.X+dx, sr.Y+dy
-			if canStand(level, nx, ny, sr.Z) {
-				level.PlaceEntity(nx, ny, sr.Z, entity)
+			if (dx != 0 || dy != 0) && stepTo(level, entity, sr.X, sr.Y, sr.Z, dx, dy) {
 				return
 			}
 		}
 	}
+}
+
+// offBedSteps is where a person gets off a bed: the four sides, then the
+// corners.
+var offBedSteps = [8][2]int{{0, 1}, {-1, 0}, {1, 0}, {0, -1}, {-1, 1}, {1, 1}, {-1, -1}, {1, -1}}
+
+// stepTo puts e on (x+dx, y+dy, z) from a bed at (x, y, z) when they can
+// stand there and walk on from it. Routes run on the four sides, so a corner
+// with furniture or wall on both the sides it is reached past can be a
+// pocket with no way out: a Refiner who had climbed into bed from the corner
+// by the start room's teleporter woke after a press was placed beside it and
+// stood there with the tannery's hide all day (farmers by choice,
+// 2026-12-13). Past a person is fine: they move.
+func stepTo(level *world.Level, e *ecs.Entity, x, y, z, dx, dy int) bool {
+	if !canStand(level, x+dx, y+dy, z) {
+		return false
+	}
+	if dx != 0 && dy != 0 && !passable(level, e, x+dx, y, z) && !passable(level, e, x, y+dy, z) {
+		return false
+	}
+	level.PlaceEntity(x+dx, y+dy, z, e)
+	return true
+}
+
+// passable reports whether a walker could pass (x, y, z): walkable ground
+// with nothing solid on it but a person (who would step aside or swap).
+func passable(level *world.Level, e *ecs.Entity, x, y, z int) bool {
+	if !level.IsWalkable(x, y, z) {
+		return false
+	}
+	o := level.GetSolidEntityAt(x, y, z)
+	return o == nil || o == e || o.HasComponent(components.Worker)
 }
 
 // canStand reports whether (x,y,z) has walkable terrain and no blocking entity.

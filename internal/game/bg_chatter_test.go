@@ -7,6 +7,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/chatter"
 	"github.com/mechanical-lich/landing_party/internal/components"
 	"github.com/mechanical-lich/landing_party/internal/task_requests"
+	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
 	"github.com/mechanical-lich/mlge/ecs"
 	"github.com/mechanical-lich/mlge/event"
 	"github.com/mechanical-lich/mlge/message"
@@ -14,8 +15,19 @@ import (
 )
 
 // makeHungryMidTask puts a worker over the hunger threshold while holding an
-// interruptible task, which makes the needs system post "Too hungry to continue".
+// interruptible task, with a ration in the bag (hunger puts work down only for
+// food there is, since farmers by choice), which makes the needs system post
+// "Too hungry to continue".
 func makeHungryMidTask(e *ecs.Entity) {
+	if !e.HasComponent(rlcomponents.Inventory) {
+		e.AddComponent(&rlcomponents.InventoryComponent{})
+	}
+	inv := e.GetComponent(rlcomponents.Inventory).(*rlcomponents.InventoryComponent)
+	if len(inv.Bag) == 0 {
+		ration := &ecs.Entity{Blueprint: "ration_pack"}
+		ration.AddComponent(&rlcomponents.FoodComponent{Amount: 40})
+		inv.Bag = append(inv.Bag, ration)
+	}
 	nc := e.GetComponent(components.Needs).(*components.NeedsComponent)
 	nc.Hunger = nc.HungerThreshold + 5
 	wc := e.GetComponent(components.Worker).(*components.WorkerComponent)

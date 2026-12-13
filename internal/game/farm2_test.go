@@ -194,21 +194,9 @@ func TestFarmTrayAboard(t *testing.T) {
 	_, wm := livesExpedition(t, 5)
 	s := settlement.Settlements[wm.shipSettlementName()]
 	tray, v := addTray(t, wm, 2, -1)
-	// The Farmer is the person nearest the tray, set by the player. Left to
-	// choose, who farms follows the disliked-job hash, which moves whenever
-	// a job is added (wounds stage 1 added the Medic); a Farmer from the
-	// start room's bottom row then cannot path past the crowd to the tray
-	// (the known crowd limit of the pathfinder), which is not this test's
-	// subject.
-	tx, ty, _, _ := posOf(tray)
-	var farmer *ecs.Entity
-	for _, e := range wm.ShipColonists() {
-		x, y, _, _ := posOf(e)
-		if fx, fy, _, _ := posOf(farmer); farmer == nil || max(abs(x-tx), abs(y-ty)) < max(abs(fx-tx), abs(fy-ty)) {
-			farmer = e
-		}
-	}
-	workerai.SetJob(farmer, "farmer")
+	// Nobody is set to Farmer: someone takes the job by their own choice
+	// once the tray needs sowing (farmers by choice, 2026-12-13; the test
+	// once set its Farmer by hand, when nobody chose the job).
 	seed0 := shipStock(wm, "grain_seed")
 	if seed0 == 0 {
 		t.Fatal("the colony ship's hold has no grain seed")

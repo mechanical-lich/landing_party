@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"log"
 	"os"
+	"sync"
 
 	"github.com/mechanical-lich/landing_party/internal/components"
 	"github.com/mechanical-lich/landing_party/internal/factory"
@@ -648,5 +649,38 @@ func RebuildEntity(entity *SaveEntity) *ecs.Entity {
 	}
 	// Saves older than stable IDs have none.
 	components.EnsureStableID(newEntity)
+	addMissingCon(newEntity)
 	return newEntity
+}
+
+// blueprintCon caches each blueprint's Con (0 for none), for addMissingCon.
+var (
+	blueprintConMu sync.Mutex
+	blueprintCon   = map[string]int{}
+)
+
+// addMissingCon gives a person saved before their blueprint had a Con (a
+// colonist before farmers by choice, 2026-12-13: Con 0, so nobody chose the
+// Farmer's work) their blueprint's Con on top of what they had (a vessel's
+// or mission's lean points, a farmer's levels). Nothing lowers Con, so one
+// saved since has at least the blueprint's and is left alone.
+func addMissingCon(e *ecs.Entity) {
+	sc, ok := e.GetComponent(rlcomponents.Stats).(*rlcomponents.StatsComponent)
+	if !ok || e.Blueprint == "" {
+		return
+	}
+	blueprintConMu.Lock()
+	con, seen := blueprintCon[e.Blueprint]
+	if !seen {
+		if bp := factory.GetBlueprint(e.Blueprint); bp != nil { // none loaded: ask again later
+			if bs, ok := bp.GetComponent(rlcomponents.Stats).(*rlcomponents.StatsComponent); ok {
+				con = bs.Con
+			}
+			blueprintCon[e.Blueprint] = con
+		}
+	}
+	blueprintConMu.Unlock()
+	if con > 0 && sc.Con < con {
+		sc.Con += con
+	}
 }

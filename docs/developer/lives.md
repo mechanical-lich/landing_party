@@ -185,7 +185,10 @@ player chose), `Life.JobDay`.
 
 - `workerai.ChooseJob` scores the open jobs under their caps
   (`Campaign.JobCaps` through `lives.JobCap`): aptitude (half a point a
-  point of the job's stat above 10), +3 a liked trait, the queued tasks it
+  point of the job's stat above 10; the colonist blueprint has Str, Dex,
+  Int and Con 10, so a job starts level and a vessel's or mission's lean
+  points tip it; Con was missing, 0, until farmers by choice, 2026-12-13,
+  and no one chose Farmer), +3 a liked trait, the queued tasks it
   takes (up to 6), -2 a holder already, +1 the default, -2 a job with
   nothing queued (not guard or cook), -4 the disliked job
   (`lives.Disliked`, a name hash). It runs when someone has no job, their
@@ -605,7 +608,12 @@ found and used as those are, with moods of their own on top.
   whose path crosses a solid tile (the path search lets a route run
   through rubble at a cost: `path.CrossesSolid`), goes on the person's
   `Life.SeatsOut` until bedtime, and `nearestSeat` passes it over, so
-  they try the next seat, or stand where they are.
+  they try the next seat, or stand where they are. When the first step of the
+  only route is the wall beside them, `MoveTowardsTarget` drops the route
+  with the refused step; `spendFreeTime` then plans it again (`pathTo`) to
+  see where it ran. Before farmers by choice (2026-12-13) it did not, and
+  a Farmer left on the far side of the start room's hull wall from the
+  nearest table stood the whole evening facing the wall.
 
 Known: a starving person still carries food
 to a table first: after `debug hungry` (nearly starving) on the military

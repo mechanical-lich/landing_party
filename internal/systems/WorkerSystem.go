@@ -54,6 +54,9 @@ func (s *WorkerSystem) UpdateEntity(levelInterface interface{}, entity *ecs.Enti
 		if workerC.SwapCooldown > 0 {
 			workerC.SwapCooldown--
 		}
+		if workerC.Displaced > 0 {
+			workerC.Displaced--
+		}
 	}
 
 	// Self-defense: counter-attack whoever just hit this worker, then return.

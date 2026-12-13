@@ -47,6 +47,10 @@ type WorkerComponent struct {
 	// SwapCooldown prevents a displaced colonist from being swapped again
 	// immediately, avoiding oscillation in tight corridors.
 	SwapCooldown int
+	// Displaced counts down the turns since this worker was swapped back or
+	// moved aside for someone; while it runs they displace nobody in turn
+	// (workerai.justDisplaced). Not saved: a few turns of walking.
+	Displaced int `json:"-"`
 	// WorkCarry accumulates the sub-unit remainder of stat-scaled task progress
 	// (see workerai.workStep). A worker advancing a task at e.g. 1.3 steps/tick
 	// banks the 0.3 here so fractional speed bonuses aren't lost to truncation.

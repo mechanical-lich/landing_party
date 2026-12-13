@@ -81,6 +81,20 @@ When the next tile of a worker's route holds someone (`MoveTowardsTarget`):
    no `SwapCooldown` (3 turns after a swap) trades tiles with the mover.
 3. Otherwise the route is dropped and planned again next turn.
 
+Someone just moved aside or swapped back (`WorkerComponent.Displaced`,
+3 turns, not saved) moves nobody in turn (`justDisplaced`): they wait and
+follow. Without it, two people walking one way in single file, the one
+behind taking its turn first, moved each other aside (or swapped) every
+turn and neither got anywhere: the one behind stepped up, then the one
+ahead, now behind, did the same (farmers by choice, 2026-12-13).
+
+Getting off a bed (`dismountSleeper`, `stepOffBed`, both through `stepTo`):
+a corner tile is taken only when one of the two tiles it is reached past is
+walkable and holds nothing solid but a person. Routes run on the four
+sides, so a corner closed by furniture or wall on both is a pocket with no
+way out (a sleeper who climbed in from a corner woke there after a machine
+was placed beside it).
+
 Free time keeps a person where they are (`leisureKeeps`): nobody steps
 aside or swaps someone in their free time beside a seat. Someone out for
 their own free time (no task) moves nobody within two of a seat, and

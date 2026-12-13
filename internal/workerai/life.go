@@ -274,7 +274,13 @@ func spendFreeTime(level *world.Level, entity *ecs.Entity, l *components.LifeCom
 	spc := seat.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent)
 	if !rlai.WithinRange(pc.GetX(), pc.GetY(), pc.GetZ(), spc.GetX(), spc.GetY(), spc.GetZ(), 1, 1, 0) {
 		moved, found := MoveTowardsTarget(level, entity, spc.GetX(), spc.GetY(), spc.GetZ())
-		if !found || fspath.CrossesSolid(level, entity.GetComponent(rlcomponents.AIMemory).(*rlcomponents.AIMemoryComponent).CurrentSteps) {
+		steps := entity.GetComponent(rlcomponents.AIMemory).(*rlcomponents.AIMemoryComponent).CurrentSteps
+		if found && !moved && len(steps) == 0 {
+			// The first step was refused and the path dropped with it (a wall
+			// beside them on the only route found): see where it ran.
+			steps = pathTo(level, entity, spc.GetX(), spc.GetY(), spc.GetZ())
+		}
+		if !found || fspath.CrossesSolid(level, steps) {
 			// No way there without digging (behind rubble, a sealed door):
 			// passed over until bedtime, so the next seat is tried, or none.
 			l.SeatsOut = append(l.SeatsOut, [3]int{spc.GetX(), spc.GetY(), spc.GetZ()})
@@ -308,6 +314,18 @@ func spendFreeTime(level *world.Level, entity *ecs.Entity, l *components.LifeCom
 			lives.AddMoodValue(l, lives.MoodSolitude, v, r[lives.MoodSolitude].Ticks, now)
 		}
 	}
+}
+
+// pathTo is the path a walker would plan from where it stands to x,y,z
+// (nil if none), without taking it.
+func pathTo(level *world.Level, entity *ecs.Entity, x, y, z int) []int {
+	pc := entity.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent)
+	from, _ := level.GetTileAt(pc.GetX(), pc.GetY(), pc.GetZ()).(*world.Tile)
+	to, _ := level.GetTileAt(x, y, z).(*world.Tile)
+	if from == nil || to == nil {
+		return nil
+	}
+	return fspath.GetPossiblePathForEntity(level, entity, from, to, nil)
 }
 
 // leisureKeeps reports whether free time keeps blocker where they stand
@@ -1396,9 +1414,8 @@ func stepOffBed(level *world.Level, e *ecs.Entity) {
 	if !onBed {
 		return
 	}
-	for _, d := range [][2]int{{0, 1}, {-1, 0}, {1, 0}, {0, -1}, {-1, 1}, {1, 1}, {-1, -1}, {1, -1}} {
-		if x, y := pc.GetX()+d[0], pc.GetY()+d[1]; canStand(level, x, y, pc.GetZ()) {
-			level.PlaceEntity(x, y, pc.GetZ(), e)
+	for _, d := range offBedSteps {
+		if stepTo(level, e, pc.GetX(), pc.GetY(), pc.GetZ(), d[0], d[1]) {
 			return
 		}
 	}

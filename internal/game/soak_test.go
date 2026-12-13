@@ -9,10 +9,14 @@ import (
 	"testing"
 
 	"github.com/mechanical-lich/landing_party/internal/components"
+	"github.com/mechanical-lich/landing_party/internal/lives"
 	fspath "github.com/mechanical-lich/landing_party/internal/path"
+	"github.com/mechanical-lich/landing_party/internal/task_requests"
+	"github.com/mechanical-lich/landing_party/internal/workerai"
 	"github.com/mechanical-lich/landing_party/internal/world"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
 	"github.com/mechanical-lich/mlge/ecs"
+	"github.com/mechanical-lich/mlge/task"
 )
 
 // The observer soak (phase C1; the plan's "What a soak failure looks like"):
@@ -56,8 +60,16 @@ type soakRow struct {
 	Stock                        map[string]int
 	// The director digging (phase C2): stairs and tunnel orders, mine
 	// orders, and structures built by 10k ticks and at the end.
-	Stairs, Tunnel, Mines        int
-	Built10k, BuiltEnd           int
+	Stairs, Tunnel, Mines int
+	Built10k, BuiltEnd    int
+	// The colony's food (farmers by choice, 2026-12-13): the first tick
+	// someone held Farmer, the share of samples a vat was growing (tended,
+	// not ripe) of those it was unripe, the ticks a ripe vat stood
+	// unharvested, harvests and their first tick, algae mash cooked, food
+	// points eaten, and algae and mash in the stores at the end.
+	FarmerAt, TendedPct, RipeWait int
+	Harvests, FirstHarvest, Mash  int
+	Eaten, AlgaeEnd, MashEnd      int
 }
 
 func TestObserverSoak(t *testing.T) {
@@ -121,6 +133,7 @@ func soakSeeds(kind string, n, first int) []int64 {
 func observerSoakCheck(t *testing.T, rows []soakRow, ticks int) {
 	t.Helper()
 	t.Log("\n" + soakTable(rows, ticks))
+	t.Log("\n" + soakFoodTable(rows))
 	misses := 0
 	for _, r := range rows {
 		if miss(r.Bed, soakBedBy) || miss(r.Locker, soakLockerBy) || (ticks >= soakResearchBy && miss(r.Res, soakResearchBy)) {
@@ -173,14 +186,16 @@ func soakOne(t *testing.T, seed int64, ticks int) soakRow {
 			t.Logf("seed %d: kit %s: %v", seed, bp, err)
 		}
 	}
-	r := soakRow{Seed: seed, Bed: -1, Locker: -1, Bench: -1, Lab: -1, Res: -1, FirstDeath: -1}
+	r := soakRow{Seed: seed, Bed: -1, Locker: -1, Bench: -1, Lab: -1, Res: -1, FirstDeath: -1, FarmerAt: -1, FirstHarvest: -1}
 	_ = c
+	food := soakFoodWatch(t, ms, &r)
 	progress := soakProgress(fmt.Sprintf("observer:%d", seed), ticks)
 	for tick := 1; tick <= ticks; tick++ {
 		progress(tick)
 		fspath.ResetFrameCounter() // the game's Update does this before each step
 		ms.stepWorld()
 		wm.TickBackground(ms)
+		food.step(tick)
 		if ms.tick%30 == 0 {
 			ms.purgeCompletedTasks()
 		}
@@ -188,6 +203,7 @@ func soakOne(t *testing.T, seed int64, ticks int) soakRow {
 		if tick%50 != 0 && tick != ticks {
 			continue
 		}
+		food.sample(tick)
 		st := ms.settlementStats()
 		if os.Getenv("LP_SOAK_DEBUG") != "" && tick%1000 == 0 {
 			t.Logf("seed %d tick %d stats %+v stock %v", seed, tick, st, ms.buildEvalContext().ResourceCounts)
@@ -203,9 +219,9 @@ func soakOne(t *testing.T, seed int64, ticks int) soakRow {
 			}
 			if os.Getenv("LP_SOAK_MAP") != "" {
 				st := ms.MainSettlement
-				for y := st.CenterY - 8; y <= st.CenterY + 8; y++ {
+				for y := st.CenterY - 8; y <= st.CenterY+8; y++ {
 					row := ""
-					for x := st.CenterX - 12; x <= st.CenterX + 12; x++ {
+					for x := st.CenterX - 12; x <= st.CenterX+12; x++ {
 						ch := "."
 						ti := ms.level.GetTileAt(x, y, st.CenterZ)
 						if ti == nil {
@@ -265,6 +281,8 @@ func soakOne(t *testing.T, seed int64, ticks int) soakRow {
 			r.AliveEnd, r.Techs, r.Built, r.Cancelled = st.Alive, st.Techs, st.Built, st.Cancelled
 			r.Stock = ms.buildEvalContext().ResourceCounts
 			r.BuiltEnd = sumBuilt(st.Built)
+			r.AlgaeEnd, r.MashEnd = r.Stock["algae"], r.Stock["algae_mash"]
+			food.end()
 			if ms.director != nil {
 				r.Stairs, r.Tunnel = ms.director.Ordered["dig:stairs"], ms.director.Ordered["dig:tunnel"]
 				for k, v := range ms.director.Ordered {
@@ -294,6 +312,112 @@ func researchOrdered(m map[string]int) bool {
 		}
 	}
 	return false
+}
+
+// soakFood watches an observer run's food: who farms, the vat, harvests,
+// mash cooked, food eaten.
+type soakFood struct {
+	ms              *MainState
+	r               *soakRow
+	cooked          map[*task.Task]bool
+	unripe, growing int
+}
+
+// soakFoodWatch starts the watch, counting harvests and food eaten through
+// workerai's hooks (restored after).
+func soakFoodWatch(t *testing.T, ms *MainState, r *soakRow) *soakFood {
+	t.Helper()
+	oldHarvest, oldAte := workerai.OnHarvest, workerai.OnAte
+	t.Cleanup(func() { workerai.OnHarvest, workerai.OnAte = oldHarvest, oldAte })
+	f := &soakFood{ms: ms, r: r, cooked: map[*task.Task]bool{}}
+	workerai.OnHarvest = func(level *world.Level, vat *ecs.Entity, n int) {
+		if oldHarvest != nil {
+			oldHarvest(level, vat, n)
+		}
+		if level == ms.level {
+			r.Harvests++
+			if r.FirstHarvest < 0 {
+				r.FirstHarvest = ms.tick
+			}
+		}
+	}
+	workerai.OnAte = func(level *world.Level, e *ecs.Entity, amount int) {
+		if oldAte != nil {
+			oldAte(level, e, amount)
+		}
+		if level == ms.level {
+			r.Eaten += amount
+		}
+	}
+	return f
+}
+
+// step counts algae mash cooked (a finished cook_algae, before the
+// queue is purged).
+func (f *soakFood) step(int) {
+	if f.ms.MainSettlement == nil {
+		return
+	}
+	for _, tk := range f.ms.MainSettlement.Tasks.GetTasks() {
+		if cr, ok := tk.Data.(task_requests.CraftRequest); ok && tk.Completed && cr.RecipeID == "cook_algae" && !f.cooked[tk] {
+			f.cooked[tk] = true
+			f.r.Mash++
+		}
+	}
+}
+
+// sample notes who farms and how the vats stand.
+func (f *soakFood) sample(tick int) {
+	if f.r.FarmerAt < 0 {
+		for _, e := range colonyWorkers(f.ms) {
+			if l := components.LifeOf(e); l != nil && l.Job == farmJob {
+				f.r.FarmerAt = tick
+			}
+		}
+	}
+	now := lives.Now()
+	for _, vat := range workerai.Vats(f.ms.level) {
+		v := components.VatOf(vat)
+		if v.Plot {
+			continue
+		}
+		if lives.VatRipe(v) {
+			f.r.RipeWait += 50
+			continue
+		}
+		f.unripe++
+		if lives.VatTended(v, now) {
+			f.growing++
+		}
+	}
+}
+
+func (f *soakFood) end() {
+	if f.unripe > 0 {
+		f.r.TendedPct = f.growing * 100 / f.unripe
+	}
+}
+
+// soakFoodTable is the observer soak's second table: the colony's food.
+func soakFoodTable(rows []soakRow) string {
+	var b strings.Builder
+	b.WriteString("| Seed | Farmer from | Vat tended % | Ripe unharvested | Harvests | First harvest (day) | Mash cooked | Eaten | Algae / mash at end |\n")
+	b.WriteString("|---|---|---|---|---|---|---|---|---|\n")
+	at := func(n int) string {
+		if n < 0 {
+			return "—"
+		}
+		return strconv.Itoa(n)
+	}
+	for _, r := range rows {
+		first := "—"
+		if r.FirstHarvest >= 0 {
+			first = fmt.Sprintf("%d (%.1f)", r.FirstHarvest, float64(r.FirstHarvest)/float64(lives.TicksPerDay))
+		}
+		fmt.Fprintf(&b, "| %d | %s | %d | %d | %d | %s | %d | %d | %d / %d |\n",
+			r.Seed, at(r.FarmerAt), r.TendedPct, r.RipeWait, r.Harvests, first, r.Mash, r.Eaten, r.AlgaeEnd, r.MashEnd)
+	}
+	return b.String()
 }
 
 func soakTable(rows []soakRow, ticks int) string {

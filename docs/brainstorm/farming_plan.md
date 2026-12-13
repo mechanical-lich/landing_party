@@ -999,3 +999,224 @@ Logs of the final checks are in the main checkout's `.claude/checks/`.
     traits and the yeti removed, every row is dev's): no quick soak lasts to
     a vat's first harvest, and the weariness changed no row. The full soaks, which run for days, will show both.
 
+
+### Farmers by choice (as built, 2026-12-13)
+
+**The cause.** Farmer is the only job whose stat is Con (`data/lives.json`),
+and the colonist blueprint (`data/blueprints/entities/colonists.json`) gave
+Str, Dex and Int 10 but no Con, so Con was 0. `aptitude`
+(`internal/workerai/life.go`, (stat - 10) / 2) gave every colonist -5 for
+Farmer, which exactly cancelled the +5 `ChooseJob` gives a job with work
+waiting and nobody in it. Confirmed in code and by the job-score trace on
+dev c8b7b7a (Farmer scored 1.0 in 231 of 244 choices). Nobody chose
+Farmer unless the player set it, and `farmStep` (`workRate` on Con) ran at
+its floor for anyone who did.
+
+**What changed.**
+
+- The colonist has `"Con": 10` beside its other stats. It is the only
+  blueprint that is a person: teens become `colonist` (`becomeTeen`), and
+  pod survivors, mission people and rival human colonies (`crew` in
+  `data/factions.json`) are made from it too. Babies and youngsters have no
+  Stats (no job, no work rate) and were left alone. The robots never take
+  farm work (`states.go`) and were left alone.
+- What else reads Con: `ChooseJob` and `LeanJob` (the pod inspector's "Would
+  lean to"), `workRate` for farm and pen work, `progression` (farm and pen
+  work raise Con levels, now from 10, not from 0), the lean draws in
+  `data/expeditions.json` (a vessel's or mission's Con points now sit on
+  10), and the entity inspector's "Con" line (now 10 or more, not 0). No
+  trait changes Con, and nothing in use in ml-rogue-lib reads it
+  (`rlbodycombat`'s Con save is not used). The pod inspector's stat preview
+  lists Str, Dex, Int and Health and does not show Con.
+- A person saved before then (save version 21: Con 0, or lean points) loads
+  with the blueprint's Con added (`world.addMissingCon`, in `RebuildEntity`).
+  Nothing lowers Con, so a person saved since has at least 10 and is left
+  alone. The save's shape and version (21) do not change.
+- **Free time passes over a seat behind a wall.** When the first step of
+  the only route to a seat is a wall beside the person, `MoveTowardsTarget`
+  dropped the route with the refused step, so the `SeatsOut` check
+  (`path.CrossesSolid` on the route) saw nothing and the seat was tried
+  every turn all evening. `spendFreeTime` now plans the route again
+  (`pathTo`) when that happens. Test `TestFreeTimePassesOverSeatBehindAWall`
+  fails without it.
+- **Single-file walkers stop trading places.** `tryStepAside` and
+  `tryColonistSwap`: someone just moved aside or swapped back
+  (`WorkerComponent.Displaced`, 3 turns, `json:"-"` so not saved) moves
+  nobody in turn. Test `TestCrowd_SingleFileWalkersDoNotTradePlaces` fails
+  without it.
+- **Hunger with no food keeps a worker working** (`NeedsSystem`). With the
+  walking rule, the quick hive soak moved in every seed and hives 2 and 10
+  starved (17 and 9 starved, 6 and 1 bodies at the end). Traced in seed 2:
+  the rule refused a move only 22 times, all before tick 9,700 of 30,000,
+  but it set the run on another course, one where the food lying near the
+  nest (a forage at 36,410, prey to retrieve at 38,405 and round it) ran out
+  by tick 8,000, leaving only forage tasks 20 to 30 tiles out. Both runs
+  live hand to mouth (biomass near 0 throughout). From then the viners and
+  slashers, the hive's only gatherers, were hungry: each turn `NeedsSystem`
+  put a hungry idle worker in `findfood` without asking whether there was
+  food (waking and dropping a carry did ask), `HandleFindFood` found no
+  biomass and set them idle, and the next turn sent them looking again; the
+  idle state that would have taken a forage task never ran, and the hunger
+  interrupt dropped any forage they held. The queue stood at 6 forage and 3
+  retrieves, none taken, from tick 8,000 until the hive starved. So the
+  walking rule did not starve the hive: any small change could send it down
+  that course, and a colony of people with empty stores would do the same.
+  Hunger now sends a worker for food, or off an interruptible task, only
+  when `FoodAvailable` (their diet, in the bag or the stores). Test
+  `TestHungerWithNoFoodKeepsWorking` fails without it. With it and the
+  walking rule for every worker, hive seeds 2 and 10 end with 22 bodies
+  each, launch, and starve 0 and 1.
+- **Nobody gets off a bed into a closed corner** (`stepTo`, used by
+  `dismountSleeper` and `stepOffBed`). The `materials` vmtest script's
+  Refiner, Corda, had climbed into the bed at 49,51 from the corner at 48,50
+  before the script placed the resin press at 47,51. Corda woke back onto
+  that corner, where the press, the teleporter at 48,51, a bed and the hull
+  wall leave no way out on four sides, and stood there with the tannery's
+  hide for the rest of the script. A player who builds beside a sleeper can
+  do the same. A corner is now taken only when one of the two tiles it is
+  reached past holds nothing solid but a person. Test
+  `TestOffBedNotIntoAClosedCorner` fails without it. With the rule switched
+  off this failure stays, so the job reshuffle from Con moved it (Corda had
+  not slept there before), not the walking rule.
+- The observer soak prints a second table, the colony's food
+  (`soakFoodTable`): Farmer from, vat tended %, ripe unharvested ticks,
+  harvests, first harvest (tick and day), mash cooked, food eaten, algae and
+  mash at the end.
+
+**The stall.** With Con 10, `TestLivesCookSeatTable` and
+`TestFreeTimeSkipsUnreachableSeat` failed every time. Two separate game
+faults, both traced on a map dump:
+
+- *TestLivesCookSeatTable.* The test's stove (52,54) and dining table
+  (51,55), with the bunks and the hull walls, close in the ship's vat
+  (52,55) on every side. crew[1], now the Farmer by choice, could not reach
+  it and stood at 54,55, on the far side of the start room's hull wall,
+  taking and dropping the tend. At free time the nearest seat was the
+  table, 3 tiles off. The only route found ran through the hull wall at
+  53,55, its first step, so the route was dropped before the solid-tile
+  check: the seat was never passed over and they never moved. A player can
+  hit this. Anyone in free time standing against a wall whose nearest seat
+  lies behind it and is reachable only the long way round would stall the
+  same way. Fixed in the game, as above.
+- *TestFreeTimeSkipsUnreachableSeat.* Sable (crew[0], now the Farmer) and
+  Oren (crew[1]) both went to the bench through the start room's one-wide
+  gap at 50,52, Sable behind and taking its turn first. Sable moved Oren
+  aside into the nook at 50,51 and stepped up; then Oren, his route now
+  through Sable, moved Sable aside into 51,52 and stepped up, every turn.
+  Neither ever reached the bench. A player can hit this wherever two of the
+  crew walk the same way in single file. Fixed in the game, as above.
+
+No test was changed to pass. `TestFarmTrayAboard` no longer sets its
+Farmer by hand: someone now takes the job once the tray needs sowing, and
+the test passes that way (only a Farmer sows, so the choice is checked).
+New: `TestFarmFarmerByChoiceKeepsVatTended` (aboard, nobody set: someone
+holds Farmer and the vat is tended in at least 95% of samples over two
+days; on dev someone held Farmer in only 373 of 700 samples) and
+`TestOldSavePersonGetsCon`.
+
+Known, not changed: in `TestLivesCookSeatTable` the stove and table the
+test places close the ship's vat in, so it cannot be tended there; the
+test is about the cook and the seats and passes. A player who boxes a vat
+in gets a Farmer taking and dropping its tend all shift; see the questions.
+
+**The observer colony's food** (full observer soak, 108,000 ticks, six
+days). Dev c8b7b7a: seed 1 died out (first death at tick 104,400, none
+alive at the end), the other nine kept four alive; nobody held Farmer
+unless the job happened to win at 1.0, and in the traced seeds the vat was
+never tended (seed 2) or ripened and was never harvested (seed 1). This
+branch (3a7a37d): four alive at the end in all ten seeds. From the new food
+table:
+
+| Seed | Farmer from | Vat tended % | First harvest (day) | Mash cooked | Eaten |
+|---|---|---|---|---|---|
+| 1 | 650 | 99 | 4.0 | 13 | 1900 |
+| 2 | 650 | 96 | 4.2 | 14 | 1970 |
+| 3 | 650 | 99 | 4.1 | 1 | 1980 |
+| 4 | 650 | 96 | 4.2 | 42 | 1930 |
+| 5 | 5800 | 83 | 5.0 | 20 | 1960 |
+| 6 | 650 | 97 | 4.2 | 28 | 1910 |
+| 7 | 650 | 98 | 4.1 | 28 | 1945 |
+| 8 | 650 | 99 | 4.1 | 13 | 1940 |
+| 9 | 650 | 97 | 4.2 | 4 | 1940 |
+| 10 | 650 | 98 | 4.0 | 16 | 2090 |
+
+One harvest each in six days (the vat ripens in about four tended days).
+Seed 5's vat stood from tick 1,000 but nobody took Farmer until 5,800:
+people rethink their job at dawn or after standing idle
+(`lifeIdleReconsider`), and all four were building; the tended share
+counts the samples before. Algae at the end (38 to 54) is near the kit's
+48, so the colony is not yet living off the vat alone in six days.
+
+**Tests and scripts that moved.**
+
+- `TestLivesCookSeatTable`, `TestFreeTimeSkipsUnreachableSeat`: failed
+  with Con 10; fixed in the game (the stall, above). Unchanged.
+- `TestFarmTrayAboard`: its hand-set Farmer is gone (above).
+- `TestBackgroundStepKeepsWorkerChatterOutOfTheLog`: it used the hunger
+  interrupt only to make a worker post chatter; with hunger putting work
+  down only for food there is, its worker now carries a ration. What it
+  checks (background chatter stays out of the live log) is unchanged.
+- vmtest `materials`: the click on the loom (line 105) and on the reactor
+  (line 192) landed on a person standing on the machine's tile (the
+  script's debug `place` puts a machine under whoever stands there, and
+  with jobs chosen anew different crew stood there). Both now use
+  `debug station`, made for exactly this. Its tannery step then failed on
+  the closed-corner fault, fixed in the game (above).
+- The tutorial sets jobs by hand where it teaches them (Miner, Crafter) and
+  says someone takes the Farmer's work once the vat needs it, which is now
+  true; nothing in it or the other vmtest scripts relied on nobody farming.
+
+**Quick soak rows that moved**, against dev c8b7b7a's `soak.log` (the
+baseline for cd2cdee too: derelicts stage 1 matched it row for row). Each
+moved row was attributed by rerunning the quick soaks on 3a7a37d with the
+walking rule off (`soak-toggle-walkrule-off.log`) and with the hunger fix
+off (`soak-toggle-hungerfix-off.log`, `-rest.log`):
+
+- **Expedition, grey run**: nothing moved.
+- **Autonz (all 15 rows), greyish (scout 4, 6, 10; warship 1 to 5),
+  autonz run (seeds 1, 2, 5, 6, 7, 10)**: the walking rule alone; with it
+  off every one of these rows is dev's. Timing only: all pass.
+- **Hive (all 10), hive run (all 10)**: both the walking rule and the
+  hunger fix move them. On the quick hive soak: dev starved 4 and launched
+  9 of 10; the hunger fix alone starved 0 and launched 10; the walking rule
+  alone starved 30 and launched 8 (seeds 2 and 10 collapse, the fault
+  traced above); the branch, both, starved 1 and launched 10. The hunger
+  trap was already costing the hive on dev (seed 6's four starved, seed 2's
+  missing launch). Hive run: nobody starved (dev 3 in seed 10).
+- **Observer**: seeds 5 and 8 the walking rule alone; seed 2 the walking
+  rule and more; seeds 1, 3, 6, 10 neither, so the job reshuffle from Con 10
+  (or the bed-corner fix; not separated further). All four alive
+  throughout in every seed.
+- **Full soaks**: observer as in the table above; expedition landings,
+  survivors and builds as dev's, director `orders` moved in five seeds (74
+  to 83 against 75 to 79), traced on seed 10 to the walking rule (with Con
+  removed and the rule kept the row is the branch's): repeat food-chain
+  orders (protein press, a haul, a smelt, one research), timing only.
+
+**Save version.** Unchanged at 21; nothing saved changes shape
+(`WorkerComponent.Displaced` is `json:"-"`). A version 21 save's people
+load with their saved Con plus the blueprint's 10 (`addMissingCon`).
+
+**Checks** (logs in the main checkout's `.claude/checks/`):
+
+- `make test`: passes on **3a7a37d** (`3a7a37d/make-test.log`, 1 min 48 s).
+  Its first run (`make-test-run1-timing.log`) failed
+  `TestContentPresetsBuild` on a build of 100.08 ms against its 100 ms
+  limit under the parallel run; rerun alone, it passed.
+- `make soak`: all eight pass, on **67543ea**; 3a7a37d differs from it only
+  in `bg_chatter_test.go`, so the logs stand for it.
+- `make soak-full-observer`, `make soak-full-expedition`: pass, on 67543ea.
+- `make vmtest-all`: 78 of 78, on 67543ea.
+
+**Questions for the owner.**
+
+1. A vat the player boxes in (as `TestLivesCookSeatTable`'s stove and table
+   do the ship's) gets a Farmer who takes and drops its tend all shift.
+   Should an unreachable vat's work be passed over (as free time passes
+   over a seat), or flagged on the vat ("cannot be reached")? Not built.
+2. A colony with nobody idle takes Farmer only at the next dawn (seed 5:
+   tick 5,800). Should a vat that needs tending prompt a rethink sooner, as
+   a wounded person prompts one for Medic? Not built.
+3. In six days the observer colony harvests once and ends near its starting
+   algae: the vat feeds about three, the party is four. Is that the intended
+   margin? No threshold was changed.

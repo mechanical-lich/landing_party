@@ -198,7 +198,7 @@ var stepAsideOffsets = [4][2]int{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}
 // review).
 func tryStepAside(level *world.Level, mover *ecs.Entity, route []int, ntX, ntY, ntZ int) bool {
 	blocker := level.GetSolidEntityAt(ntX, ntY, ntZ)
-	if blocker == nil || blocker == mover || !fellowSettler(mover, blocker) || !idleInTheWay(blocker) || leisureKeeps(level, mover, blocker) {
+	if blocker == nil || blocker == mover || !fellowSettler(mover, blocker) || !idleInTheWay(blocker) || leisureKeeps(level, mover, blocker) || justDisplaced(mover) {
 		return false
 	}
 	mpc := mover.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent)
@@ -215,11 +215,29 @@ func tryStepAside(level *world.Level, mover *ecs.Entity, route []int, ntX, ntY, 
 		if am, ok := blocker.GetComponent(rlcomponents.AIMemory).(*rlcomponents.AIMemoryComponent); ok {
 			am.CurrentSteps = nil
 		}
+		if wc, ok := blocker.GetComponent(components.Worker).(*components.WorkerComponent); ok {
+			wc.Displaced = displacedTurns
+		}
 		rlentity.Face(blocker, o[0], o[1])
 		EmitFootstep(level, blocker, x, y, ntZ)
 		return true
 	}
 	return false
+}
+
+// displacedTurns is how long one moved aside or swapped back displaces
+// nobody in turn.
+const displacedTurns = 3
+
+// justDisplaced reports whether e was moved aside or swapped back in the
+// last few turns (its Displaced count). One just displaced displaces nobody in
+// turn: two people walking one way in single file, the one behind taking its
+// turn first, once moved each other aside (or swapped) every turn and
+// neither got anywhere (farmers by choice, 2026-12-13). The one ahead goes
+// on and they follow.
+func justDisplaced(e *ecs.Entity) bool {
+	wc, ok := e.GetComponent(components.Worker).(*components.WorkerComponent)
+	return ok && wc.Displaced > 0
 }
 
 func onRoute(route []int, idx int) bool {
@@ -258,10 +276,14 @@ func tryColonistSwap(level *world.Level, entity *ecs.Entity, pc *rlcomponents.Po
 	if blockerWC.SwapCooldown > 0 || blockerWC.Rooted || leisureKeeps(level, entity, blocker) {
 		return false
 	}
+	if justDisplaced(entity) {
+		return false
+	}
 	myX, myY, myZ := pc.GetX(), pc.GetY(), pc.GetZ()
 	level.PlaceEntity(ntX, ntY, ntZ, entity)
 	level.PlaceEntity(myX, myY, myZ, blocker)
 	blockerWC.SwapCooldown = 3
+	blockerWC.Displaced = displacedTurns
 	if blocker.HasComponent(rlcomponents.AIMemory) {
 		blockerAI := blocker.GetComponent(rlcomponents.AIMemory).(*rlcomponents.AIMemoryComponent)
 		blockerAI.CurrentSteps = nil

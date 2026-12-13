@@ -240,3 +240,66 @@ func TestCrowd_SwappedWorkerReturnsToTheirWork(t *testing.T) {
 	assert.LessOrEqual(t, max(abs(bpc.GetX()-3), abs(bpc.GetY()-2)), 1, "the builder is not back at their work: at %d,%d", bpc.GetX(), bpc.GetY())
 	assert.Greater(t, tk.Data.(task_requests.BuildRequest).Progress, before+5, "the work did not go on")
 }
+
+// Two people walking one way in a one-wide hall with a nook beside it, the
+// one behind taking its turn first: the one behind once moved the one ahead
+// into the nook and stepped up, then the one ahead (out of the nook, its way
+// through the one behind) moved them back the same way, every turn, and
+// neither got anywhere (farmers by choice, 2026-12-13: two crew at the end
+// of their shift on their way to one bench). One just moved aside or
+// swapped displaces nobody for a few turns: the one ahead goes on.
+func TestCrowd_SingleFileWalkersDoNotTradePlaces(t *testing.T) {
+	lvl := physicalLevel(t, 12, 5)
+	for x := 0; x < 12; x++ {
+		if x != 3 {
+			setWall(lvl, x, 1, 0) // but for the nook at (3,1)
+		}
+		setWall(lvl, x, 3, 0)
+	}
+	setWall(lvl, 3, 0, 0)
+	behind := crowdPerson(lvl, 2, 2, false)
+	ahead := crowdPerson(lvl, 3, 2, false)
+	people := []*ecs.Entity{behind, ahead}
+	bpc := behind.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent)
+	apc := ahead.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent)
+	for i := 0; i < 40 && !(apc.GetX() == 10 && bpc.GetX() == 9); i++ {
+		fspath.ResetFrameCounter()
+		for _, p := range people {
+			wc := p.GetComponent(components.Worker).(*components.WorkerComponent)
+			wc.SwapCooldown = max(0, wc.SwapCooldown-1)
+			wc.Displaced = max(0, wc.Displaced-1)
+		}
+		MoveTowardsTarget(lvl, behind, 9, 2, 0)
+		MoveTowardsTarget(lvl, ahead, 10, 2, 0)
+	}
+	assert.Equal(t, [2]int{10, 2}, [2]int{apc.GetX(), apc.GetY()}, "the one ahead did not get there")
+	assert.Equal(t, [2]int{9, 2}, [2]int{bpc.GetX(), bpc.GetY()}, "the one behind did not get there")
+}
+
+// A sleeper who climbed into bed from a corner wakes beside the bed, not in
+// the corner, once furniture stands on both sides it was reached past:
+// routes run on the four sides, so the corner is a pocket with no way out (a
+// Refiner woke into the corner by the start room's teleporter after a press
+// was placed, and stood there all day; farmers by choice, 2026-12-13). The
+// same goes for someone stepped off a bed.
+func TestOffBedNotIntoAClosedCorner(t *testing.T) {
+	lvl := physicalLevel(t, 9, 9)
+	crowdFurniture(lvl, 4, 5) // beside the corner (4,4)
+	crowdFurniture(lvl, 5, 4)
+	sleeper := crowdPerson(lvl, 5, 5, false)
+	sr := &task_requests.SleepRequest{X: 5, Y: 5, Z: 0, PrevX: 4, PrevY: 4, PrevZ: 0, OnBed: true}
+	dismountSleeper(lvl, sleeper, sr)
+	pc := sleeper.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent)
+	assert.NotEqual(t, [2]int{4, 4}, [2]int{pc.GetX(), pc.GetY()}, "woke into the closed corner")
+	assert.Equal(t, 1, max(abs(pc.GetX()-5), abs(pc.GetY()-5)), "not beside the bed: at %d,%d", pc.GetX(), pc.GetY())
+
+	// Past a person the corner is open: they move.
+	lvl = physicalLevel(t, 9, 9)
+	crowdFurniture(lvl, 4, 5)
+	crowdPerson(lvl, 5, 4, false)
+	sleeper = crowdPerson(lvl, 5, 5, false)
+	sr = &task_requests.SleepRequest{X: 5, Y: 5, Z: 0, PrevX: 4, PrevY: 4, PrevZ: 0, OnBed: true}
+	dismountSleeper(lvl, sleeper, sr)
+	pc = sleeper.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent)
+	assert.Equal(t, [2]int{4, 4}, [2]int{pc.GetX(), pc.GetY()}, "not back where they climbed on")
+}

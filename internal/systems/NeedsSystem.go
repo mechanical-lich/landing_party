@@ -116,7 +116,12 @@ func (s *NeedsSystem) UpdateEntity(levelInterface interface{}, entity *ecs.Entit
 	}
 
 	// --- Hunger task interrupt ---
-	if nc.IsHungry() && wc.CurrentTask != nil && !wc.CurrentTask.Completed && wc.CurrentTask.Interruptible {
+	// Only for food there is: with none, a task (foraging, a haul of prey)
+	// may be what brings some in. The hive's gatherers, hungry with the
+	// stores empty, once dropped their forage for food that was not there,
+	// every turn, and the hive starved by its own forage tasks (farmers by
+	// choice, 2026-12-13).
+	if nc.IsHungry() && wc.CurrentTask != nil && !wc.CurrentTask.Completed && wc.CurrentTask.Interruptible && workerai.FoodAvailable(level, entity) {
 		chatter.Post(name, "Too hungry to continue, needs food.")
 		wc.CurrentTask.ReQueue()
 		wc.CurrentTask = nil
@@ -145,13 +150,18 @@ func (s *NeedsSystem) UpdateEntity(levelInterface interface{}, entity *ecs.Entit
 	}
 
 	// --- Idle food-seeking ---
-	if aiMemory.State == "idle" && nc.IsHungry() {
-		// Food-seeking returns before the sleep roll below, so a spent worker with
-		// nothing to eat has to be sent to rest here.
-		if nc.Exhaustion >= nc.MaxExhaustion && !workerai.FoodAvailable(level, entity) {
+	// Only for food there is, as waking and dropping a carry above: with none,
+	// findfood found nothing and set them idle again, and the next turn sent
+	// them looking again, so they never took the work (foraging) that would
+	// have fed them.
+	if aiMemory.State == "idle" && nc.IsHungry() && !workerai.FoodAvailable(level, entity) {
+		// Food-seeking returned before the sleep roll below, so a spent worker
+		// with nothing to eat is sent to rest here, as before.
+		if nc.Exhaustion >= nc.MaxExhaustion {
 			assignRestTask(level, entity, wc, nc, aiMemory)
 			return nil
 		}
+	} else if aiMemory.State == "idle" && nc.IsHungry() {
 		aiMemory.TargetX = -1
 		aiMemory.TargetY = -1
 		aiMemory.State = "findfood"

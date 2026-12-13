@@ -6,6 +6,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/components"
 	"github.com/mechanical-lich/landing_party/internal/factory"
 	"github.com/mechanical-lich/landing_party/internal/lives"
+	fspath "github.com/mechanical-lich/landing_party/internal/path"
 	"github.com/mechanical-lich/landing_party/internal/world"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
 	"github.com/mechanical-lich/mlge/ecs"
@@ -169,4 +170,35 @@ func TestNearestSeatPrefersRec(t *testing.T) {
 	lvl.RemoveEntity(rec)
 	placeFixture(t, lvl, "card_table", 3+prefer, 10)
 	assert.Equal(t, bench, nearestSeat(lvl, e, l, 1, 10, 0))
+}
+
+// Free time passes over a seat whose only route starts through a wall
+// beside them (two walls thick, so they are never within reach of it): the
+// route was dropped with its refused first step, before the check for a
+// route through a solid tile saw it, and they stood the evening facing the
+// wall (farmers by choice, 2026-12-13: a Farmer left beside the hull wall
+// behind the start room's table). The bench they can walk to is had.
+func TestFreeTimePassesOverSeatBehindAWall(t *testing.T) {
+	lvl := placesLevel(t)
+	for x := 1; x <= 5; x++ {
+		for y := 3; y <= 7; y++ {
+			if x != 3 || y != 5 {
+				setWall(lvl, x, y, 0)
+			}
+		}
+	}
+	walled := placeFixture(t, lvl, "bench", 3, 5)
+	open := placeFixture(t, lvl, "bench", 6, 12)
+	e, l := person(lvl, "Ana", 6, 5)
+	e.AddComponent(&components.WorkerComponent{})
+	require.Equal(t, walled, nearestSeat(lvl, e, l, 6, 5, 0), "the walled bench is the nearer")
+	pc := e.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent)
+	for i := 0; i < 20; i++ {
+		fspath.ResetFrameCounter()
+		spendFreeTime(lvl, e, l, lives.Now())
+	}
+	assert.Contains(t, l.SeatsOut, [3]int{3, 5, 0}, "the bench behind the wall is not passed over")
+	opc := open.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent)
+	assert.LessOrEqual(t, max(abs(pc.GetX()-opc.GetX()), abs(pc.GetY()-opc.GetY())), 1, "not at the open bench: at %d,%d", pc.GetX(), pc.GetY())
+	assert.Positive(t, l.FreeTicks, "no free time counted at the open bench")
 }

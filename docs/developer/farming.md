@@ -81,6 +81,21 @@ waits for a Farmer. The job opens with a vat on the level (`workplaces`).
 the cook now say so in data too, in place of the ids in code), so a Farmer
 between tends stays a Farmer.
 
+**Who farms (farmers by choice, 2026-12-13).** Farmer is the only job whose
+stat is Con. The colonist blueprint had no Con until then (0), so
+`aptitude` gave every colonist -5 for Farmer, which cancelled the +5
+`ChooseJob` gives a job with work waiting and nobody in it: nobody chose
+Farmer, and `farmStep` (`workRate` on Con) ran at its floor for anyone set
+to it. The colonist now has Con 10 like its other stats (aptitude 0, farm
+work at the normal rate), and someone takes Farmer once a vat needs tending:
+at the next dawn, or sooner once someone stands idle (`lifeIdleReconsider`).
+A person saved before then loads with the blueprint's Con added
+(`world.addMissingCon`). The observer soak's second table (`soakFoodTable`)
+shows the colony's food: the first tick someone held Farmer, the share of
+samples the vat was growing, ticks a ripe vat stood unharvested, harvests
+and the first one's tick and day, algae mash cooked, food eaten, algae and
+mash left.
+
 ## Craft stations and jobs
 
 `Job.Stations`: of craft, a job with stations takes only recipes at them,
