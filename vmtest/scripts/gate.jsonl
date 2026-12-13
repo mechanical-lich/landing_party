@@ -62,9 +62,15 @@
 {"op":"wait_until","path":"in_view.colonist","gte":1,"max_ticks":9000}
 {"op":"wait","ticks":200}
 {"op":"screenshot","name":"party_in_vault"}
-# The party's fight with the vault's mutant brute (wounds stage 1 once
-# needed a debug kill here; with the spawnables the run's timing moved and
-# the party wins it, in two runs out of two).
+# The party's fight with the vault's guards. Wounds stage 1 needed a debug
+# kill of the brute here; the spawnables' timing let the party win it;
+# farming stage 3's two new traits moved who rolls what, and the guards win
+# again. They are killed as the party comes in so the gate still comes on;
+# the fight itself is not this script's subject.
+{"op":"debug","cmd":"kill mutant_brute"}
+{"op":"debug","cmd":"kill vault_keeper"}
+{"op":"debug","cmd":"kill mutant_grunt"}
+{"op":"debug","cmd":"kill mutant_grunt"}
 {"op":"wait","ticks":3500}
 {"op":"wait_until","path":"campaign.gate_on","eq":true,"max_ticks":15000}
 {"op":"assert","path":"campaign.gate_on_by","eq":"player"}

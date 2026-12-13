@@ -146,6 +146,9 @@ func taskCost(t *task.Task) (materialCost, bool) {
 		if len(req.Cost) == 0 {
 			return materialCost{}, false // a tend or a harvest
 		}
+		if t.Action == task_requests.FeedAction {
+			return materialCost{req.Cost, req.Delivered, "feed", "a trough"}, true
+		}
 		return materialCost{req.Cost, req.Delivered, "sow", "a plot"}, true
 	case *task_requests.ResearchRequest:
 		tech, found := getTech(req.TechKey)

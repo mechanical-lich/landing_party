@@ -794,7 +794,7 @@
                          { "id": "fruit", "source": "storage" }, { "id": "food", "source": "food" } ],
           "unit_label": "Colonist", "units_label": "Colonists",
           "research_label": "Research",
-          "orders": [ { "id": "default" }, { "id": "dig" }, { "id": "mine" }, { "id": "forage" }, { "id": "patch" }, { "id": "store" }, { "id": "drop" },
+          "orders": [ { "id": "default" }, { "id": "dig" }, { "id": "mine" }, { "id": "forage" }, { "id": "catch" }, { "id": "patch" }, { "id": "store" }, { "id": "drop" },
                       { "id": "cancel" }, { "id": "attack" }, { "id": "sleep" } ],
           "unit_modal": [ "identity", "life", "job", "stats", "needs", "equipment", "task_filters", "inventory" ]
         },
@@ -826,12 +826,12 @@
         ],
         "buildables": [
           "hull_wall", "bunker_wall", "advanced_wall",
-          "hull_floor", "bunker_floor", "advanced_floor",
+          "hull_floor", "bunker_floor", "advanced_floor", "straw_floor",
           "stairs_up", "stairs_down",
           "storage_locker", "mineral_bin", "teleporter", "fuel_tank", "bio_silo", "hazmat_vault",
           "research_lab", "work_light", "bed", "basic_workbench", "gun_bench", "basic_armor_bench",
-          "advanced_armor_bench", "fuel_refiner", "robot_workbench", "dining_table", "bench", "stove", "crib", "toy_chest", "stasis_pod", "transit_shield", "algae_vat", "digester", "loom", "resin_press", "tannery", "smelter", "reactor", "farm_plot", "grow_tray", "suit_rack", "treatment_bed",
-          "airlock", "blast_door"
+          "advanced_armor_bench", "fuel_refiner", "robot_workbench", "dining_table", "bench", "stove", "crib", "toy_chest", "stasis_pod", "transit_shield", "algae_vat", "digester", "loom", "resin_press", "tannery", "smelter", "reactor", "farm_plot", "grow_tray", "suit_rack", "treatment_bed", "trough", "pen_fence",
+          "airlock", "blast_door", "pen_gate"
         ],
         "_research": "research.json entries this settlement can research.",
         "research": [
@@ -844,14 +844,14 @@
           "robotics", "excavator_robotics", "security_robotics", "construction_robotics",
           "ship_scanner_1", "ship_scanner_2", "ship_scanner_3",
           "scan_efficiency_1", "scan_efficiency_2",
-          "agronomy"
+          "agronomy", "husbandry"
         ],
         "_units": "Crafting recipes that make a unit (the Robot Workbench's robots; humans are not printed: colonist lives, stage 0, the sleepers replace the bio-printer). Units and recipes together are everything the crafting modals offer.",
         "units": [
           "hauler_robot", "excavator_robot", "security_robot", "construction_robot"
         ],
         "recipes": [
-          "refine_fuel", "medkit", "sleeping_bag", "protein_press", "cook_meal", "cook_grain", "cook_tuber", "cook_gourd", "cook_algae", "digest_algae", "digest_wood", "digest_fruit", "digest_fibre", "digest_resin", "digest_hide", "digest_grain", "digest_tuber", "digest_gourd",
+          "refine_fuel", "medkit", "sleeping_bag", "protein_press", "cook_meal", "cook_grain", "cook_tuber", "cook_gourd", "cook_meat", "cook_eggs", "cook_milk", "cook_algae", "digest_algae", "digest_wood", "digest_fruit", "digest_fibre", "digest_resin", "digest_hide", "digest_grain", "digest_tuber", "digest_gourd", "digest_meat", "digest_egg", "digest_milk",
           "weave_cloth", "press_plastic", "tan_hide", "smelt_metal", "enrich_fuel", "repair_shield",
           "make_machine_parts", "etch_circuits", "cut_seals", "mould_seals",
           "knife", "stun_baton", "laser_pistol", "pistol_shield", "flag_rifle_red", "flag_rifle_blue",

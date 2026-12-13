@@ -344,9 +344,11 @@ func rawMood(item *ecs.Entity) bool {
 // algae mash) and the food line's count.
 func NoteAte(level *world.Level, entity *ecs.Entity, item *ecs.Entity, amount int) {
 	if l := components.LifeOf(entity); l != nil && item != nil && lives.Now != nil {
-		if id, ok := lives.Get().Farm.EatMoods[item.Blueprint]; ok {
+		// Not fussy: vat food's own moods pass them by (farming stage 3).
+		if id, ok := lives.Get().Farm.EatMoods[item.Blueprint]; ok && !(lives.IsVatFood(item.Blueprint) && lives.VatUnbothered(l)) {
 			lives.AddMood(l, id, lives.Now())
 		}
+		lives.NoteVatMeal(l, item.Blueprint, lives.Now())
 	}
 	if OnAte != nil && components.LifeOf(entity) != nil {
 		OnAte(level, entity, amount)

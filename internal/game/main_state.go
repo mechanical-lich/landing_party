@@ -181,6 +181,7 @@ type MainState struct {
 	// spawnHour is the campaign hour of the last spawnables check and
 	// spawnCols each biome's columns (spawnables.go).
 	spawnHour        int
+	penMoodHour      int // the clock hour the kept mood was last given (pens.go)
 	spawnCols        map[string][][2]int
 	done             bool
 	next             state.StateInterface
@@ -202,6 +203,7 @@ type MainState struct {
 	storeTool         *storeTool
 	dropTool          *dropTool
 	pickupTool        *pickupTool
+	catchTool         *catchTool
 	smallMap          *SmallMapWidget
 	followEntity      *ecs.Entity
 	rogueEntity       *ecs.Entity
@@ -2048,7 +2050,8 @@ func (s *MainState) handleMouseClick(e input.MouseClickEvent) {
 					} else if ent.HasComponent(components.Storage) && s.storageInspector != nil {
 						s.storageInspector.Open(ent)
 					} else if components.StasisPodOf(ent) != nil || components.GraveOf(ent) != nil || components.LifeOf(ent) != nil ||
-						components.VatOf(ent) != nil { // an algae vat: how it grows (farming)
+						components.VatOf(ent) != nil || // an algae vat: how it grows (farming)
+						components.TroughOf(ent) != nil || components.KeptOf(ent) != nil { // a pen, a kept animal (farming stage 3)
 						// Who sleeps in a pod (and Wake), who lies under a
 						// marker (colonist lives, stage 0), a baby or child
 						// (stage 4: not a worker).
@@ -2141,7 +2144,7 @@ func (s *MainState) handleMouseClick(e input.MouseClickEvent) {
 						}
 					}
 				}
-			case gui.CursorModeRelocate, gui.CursorModeStore, gui.CursorModeDrop, gui.CursorModePickup:
+			case gui.CursorModeRelocate, gui.CursorModeStore, gui.CursorModeDrop, gui.CursorModePickup, gui.CursorModeCatch:
 				s.cursorTools[s.CursorMode].Click(tX, tY, s.camera.Z)
 			}
 		}
@@ -2436,6 +2439,7 @@ func (s *MainState) updateHovered() {
 		}
 		return
 	}
+	gui.EntityHoverLines = func(e *ecs.Entity) []string { return penHover(s.level, e) }
 	tX, tY := s.camera.ScreenToWorld(cX, cY)
 	s.hoverTileX = tX
 	s.hoverTileY = tY
@@ -3248,8 +3252,10 @@ func (s *MainState) openInspector(e *ecs.Entity) {
 	s.inspector.sleepers = s.podCandidates
 	s.inspector.onSleep = s.sleepFromInspector
 	s.inspector.onSow = nil
+	s.inspector.onSlaughter = nil
 	if s.MainSettlement != nil && s.campaign != nil {
 		s.inspector.onSow = s.sowFromInspector
+		s.inspector.onSlaughter = s.slaughterFromInspector
 	}
 	previewLevel = s.level // a sleeper's job lean is weighed here
 	s.inspector.Open(s.campaign, s.level, e)

@@ -179,9 +179,20 @@ func vmState(cur state.StateInterface) map[string]any {
 		_, out["cursor_label"], _ = s.cursorLook()
 		out["hover_task"] = ""
 		out["hover_waiting"] = "" // the hovered order's "Waiting:" reason (task_waiting.go)
+		out["hover_pen"] = ""     // the hover panel's pen lines on a trough or kept animal (farming stage 3)
 		if s.hoverActive {
 			out["hover_task"] = s.taskNamesAt(s.hoverTileX, s.hoverTileY, s.camera.Z)
 			out["hover_waiting"] = s.taskWaitingAt(s.hoverTileX, s.hoverTileY, s.camera.Z)
+			if s.level != nil {
+				var buf []*ecs.Entity
+				s.level.GetEntitiesAt(s.hoverTileX, s.hoverTileY, s.camera.Z, &buf)
+				for _, e := range buf {
+					if lines := penHover(s.level, e); len(lines) > 0 {
+						out["hover_pen"] = strings.Join(lines, "\n")
+						break
+					}
+				}
+			}
 		}
 		out["alerts"] = vmShipAlerts(s) // the ship alerts on screen (ship_alerts.go)
 		out["camera"] = map[string]any{"x": s.camera.X, "y": s.camera.Y, "z": s.camera.Z, "tile_w": s.camera.TileW}
@@ -303,7 +314,7 @@ func vmState(cur state.StateInterface) map[string]any {
 				bp = ei.target.Blueprint
 			}
 			out["entity_inspector"] = map[string]any{"title": ei.Title, "blueprint": bp,
-				"lines": vmList(ei.Lines), "text": strings.Join(ei.Lines, "\n"), "wake": ei.Wake, "pick": ei.Pick, "crop": ei.Crop}
+				"lines": vmList(ei.Lines), "text": strings.Join(ei.Lines, "\n"), "wake": ei.Wake, "pick": ei.Pick, "crop": ei.Crop, "slaughter": ei.Slaughter}
 		}
 		if s.guiManager != nil {
 			for _, m := range []string{"mainMenu", "saveModal", "loadModal", "craftingModal", "researchModal", "colonistModal", "structurePanel"} {
@@ -810,6 +821,8 @@ func vmTarget(cur state.StateInterface, name string) (guest.Rect, bool) {
 				return minuitarget.Element(s.inspector.modal.FindChildByID("ei_crop"))
 			case rest == "sow" && s.inspector.Crop != "":
 				return minuitarget.Element(s.inspector.modal.FindChildByID("ei_sow"))
+			case rest == "slaughter" && s.inspector.Slaughter:
+				return minuitarget.Element(s.inspector.modal.FindChildByID("ei_slaughter"))
 			}
 			return guest.Rect{}, false
 		})
@@ -1293,7 +1306,7 @@ func vmCandidates(cur state.StateInterface) []string {
 		"inspector:beam", "inspector:list", "inspector:amount", "inspector:all", "inspector:close",
 		"menu:save", "menu:load", "menu:newgame", "menu:quit",
 		"modal:colonistModal:close", "modal:craftingModal:close", "modal:researchModal:close",
-		"inspect:close", "inspect:wake", "inspect:sleep", "inspect:pick", "inspect:crop", "inspect:sow", "dash:podsBtn", "dash:tmFTL", "dash:tmRegular", "dash:tmCancel", "btn:ff", "unittab:who", "unittab:work", "unittab:status", "unittab:gear", "focused",
+		"inspect:close", "inspect:wake", "inspect:sleep", "inspect:pick", "inspect:crop", "inspect:sow", "inspect:slaughter", "dash:podsBtn", "dash:tmFTL", "dash:tmRegular", "dash:tmCancel", "btn:ff", "unittab:who", "unittab:work", "unittab:status", "unittab:gear", "focused",
 		"tutorial:skip", "tutorial:manual", "tutorial:close", "tutorial:collapse",
 		"popup:pause", "popup:travel", "popup:ignore", "popup:evade", "popup:board", "popup:parley",
 		"hud:cat_orders", "hud:cat_walls", "hud:cat_floors", "hud:cat_stairs", "hud:cat_structures", "hud:cat_doors",
@@ -2024,6 +2037,20 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 		factory.ApplyMaterial(e, f[1])
 		k := components.KinOf(e)
 		return fmt.Sprintf("%s %s %s at %d,%d", f[0], k.Material, k.Tier, x, y), nil
+	case "pen":
+		// "pen <w> <h> <dx> <dy>": a pen beside the player settlement's
+		// first person on the level (as placeby): a ring of pen fence round
+		// w x h ground whose corner is (dx, dy) from them, a pen gate in the
+		// ring's top, a trough in the middle, focused. "pen fill": every
+		// trough filled to its fill days; "pen breed": every pen's pairs a
+		// tick from a young one; "pen grow": every young one grown up;
+		// "pen straw": every pen's ground laid with the straw floor
+		// (farming stage 3).
+		s, ok := cur.(*MainState)
+		if !ok || s.level == nil {
+			return "", fmt.Errorf("usage: pen <w> <h> <dx> <dy> | pen fill|breed|grow|straw (needs a level)")
+		}
+		return vmPenCmd(s, rest)
 	case "vat":
 		// "vat ripe|empty|tend|untend": every vat on the level on screen
 		// ripens, is emptied, is tended for a day, or loses its tending
@@ -3146,6 +3173,18 @@ func vmFind(level *world.Level, spec string) *ecs.Entity {
 			return components.LifeOf(e) != nil
 		case spec == "grave":
 			return components.GraveOf(e) != nil
+		case spec == "kept": // a kept animal, grown, alone on its tile (a click reaches it: farming stage 3)
+			k := components.KeptOf(e)
+			if k == nil || k.Young {
+				return false
+			}
+			pc := e.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent)
+			var buf []*ecs.Entity
+			level.GetEntitiesAt(pc.GetX(), pc.GetY(), pc.GetZ(), &buf)
+			return len(buf) == 1
+		case spec == "young": // a kept animal's young
+			k := components.KeptOf(e)
+			return k != nil && k.Young
 		case spec == "found": // a thing an FTL hop left aboard (stage 5)
 			return e.HasComponent(components.FoundThing)
 		case spec == "transit": // a hostile that came through a hop (stage 5)
@@ -3489,7 +3528,12 @@ func vmFarmState(wm *WorldManager) map[string]any {
 		}
 		out[key] = map[string]any{"vats": vats, "plots": plots, "farmers": farmersOn(ms.level), "farm_tasks": tasks,
 			"algae": algae, "line": foodLine(key, ms.level), "seed": seed, "crops": crops, "crops_held": held, "seed_held": seedHeldAll, "meals": meals, "algae_mash": mash,
-			"sow_tasks": vmCountTasks(ms, string(task_requests.SowAction))}
+			"sow_tasks": vmCountTasks(ms, string(task_requests.SowAction)),
+			// Stage 3: the pens, the kept animals, the pen work queued, the
+			// animal food in the stores.
+			"pens": vmPens(ms.level), "kept": len(keptAnimals(ms.level)), "kept_alone": vmKeptAlone(ms.level),
+			"catch_tasks": vmCountTasks(ms, string(task_requests.CatchAction)), "feed_tasks": vmCountTasks(ms, string(task_requests.FeedAction)),
+			"slaughter_tasks": vmCountTasks(ms, string(task_requests.SlaughterAction)), "animal_food": vmAnimalFood(ms)}
 	}
 	return out
 }
@@ -3569,6 +3613,182 @@ func vmFoundPods(wm *WorldManager) int {
 				if sp := components.StasisPodOf(e); sp != nil && sp.Found && sp.Sleeper != nil {
 					n++
 				}
+			}
+		}
+	}
+	return n
+}
+
+// vmPens is a level's pens for the farm state (farming stage 3): whether
+// each is one and why not, its room and the room used, its animals and
+// young, its feed, whether it is unfed, the produce waiting.
+func vmPens(level *world.Level) []any {
+	out := []any{}
+	for _, p := range levelPens(level) {
+		tr := components.TroughOf(p.trough)
+		row := map[string]any{"why": p.why, "room": p.room(), "feed": tr.Feed, "unfed": tr.UnfedSince > 0, "look": "empty"}
+		if tr.Feed > 0 {
+			row["look"] = "full"
+		}
+		animals := penned(level, p)
+		young := 0
+		for _, e := range animals {
+			if components.KeptOf(e).Young {
+				young++
+			}
+		}
+		row["animals"], row["young"], row["used"] = len(animals), young, lives.PenRoomUsed(penAnimals(animals))
+		prod := map[string]any{}
+		for item, q := range tr.Produce {
+			prod[item] = q
+		}
+		row["produce"] = prod
+		out = append(out, row)
+	}
+	return out
+}
+
+// vmAnimalFood is the meat, eggs, milk and hide in a level's stores and
+// people's bags.
+func vmAnimalFood(ms *MainState) map[string]any {
+	out := map[string]any{}
+	have := map[string]int{}
+	if ms.MainSettlement != nil {
+		have = storage.Summarize(storage.LevelProvider{Level: ms.level}, []string{ms.MainSettlement.Name})
+	}
+	for _, item := range []string{"meat", "egg", "milk", "hide"} {
+		n := have[item]
+		for _, e := range ms.level.Entities {
+			if !e.HasComponent(rlcomponents.Inventory) || components.LifeOf(e) == nil {
+				continue
+			}
+			for _, it := range e.GetComponent(rlcomponents.Inventory).(*rlcomponents.InventoryComponent).Bag {
+				if it != nil && it.Blueprint == item {
+					n += carryUnitsOf(it)
+				}
+			}
+		}
+		out[item] = n
+	}
+	return out
+}
+
+// vmPenCmd is the "pen" debug command.
+func vmPenCmd(s *MainState, rest string) (string, error) {
+	now := 0
+	if lives.Now != nil {
+		now = lives.Now()
+	}
+	switch rest {
+	case "fill":
+		for _, p := range levelPens(s.level) {
+			tr := components.TroughOf(p.trough)
+			tr.Feed += float64(lives.FillWanted(tr, penAnimals(penned(s.level, p))))
+			setTroughLook(p.trough)
+		}
+		return "troughs filled", nil
+	case "breed":
+		for _, p := range levelPens(s.level) {
+			tr := components.TroughOf(p.trough)
+			if tr.Breed == nil {
+				tr.Breed = map[string]int{}
+			}
+			for _, sp := range lives.Get().Farm.Animals {
+				tr.Breed[sp.ID] = sp.BreedTicks() - 1
+			}
+		}
+		return "pens about to breed", nil
+	case "straw":
+		// Every pen's ground laid with the straw floor, as built (its two
+		// variants by place, as a built floor's are).
+		n := 0
+		for _, p := range levelPens(s.level) {
+			for _, c := range p.ground {
+				s.level.SetFloor(c[0], c[1], p.z, "straw_floor", (c[0]+c[1])%2)
+				n++
+			}
+		}
+		forgetPens(s.level)
+		return fmt.Sprintf("%d tiles of straw", n), nil
+	case "grow":
+		n := 0
+		for _, e := range keptAnimals(s.level) {
+			if k := components.KeptOf(e); k.Young {
+				k.GrowsAt = now
+				n++
+			}
+		}
+		return fmt.Sprintf("%d young to grow", n), nil
+	}
+	f := strings.Fields(rest)
+	if len(f) != 4 || s.MainSettlement == nil {
+		return "", fmt.Errorf("usage: pen <w> <h> <dx> <dy> | pen fill|breed|grow (a new pen needs a settlement)")
+	}
+	var v [4]int
+	for i := range f {
+		n, err := strconv.Atoi(f[i])
+		if err != nil {
+			return "", fmt.Errorf("usage: pen <w> <h> <dx> <dy>")
+		}
+		v[i] = n
+	}
+	w, h := v[0], v[1]
+	var at *rlcomponents.PositionComponent
+	for _, e := range s.level.Entities {
+		if components.IsColonyWorker(e, s.MainSettlement.Name) && components.LifeOf(e) != nil {
+			at = e.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent)
+			break
+		}
+	}
+	if at == nil || w < 2 || h < 2 {
+		return "", fmt.Errorf("pen: nobody of the settlement here, or too small")
+	}
+	x0, y0, z := at.GetX()+v[2], at.GetY()+v[3], at.GetZ()
+	fence := lives.Get().Farm.Pens.Fence
+	for x := x0 - 1; x <= x0+w; x++ {
+		for y := y0 - 1; y <= y0+h; y++ {
+			if x == x0-1 || x == x0+w || y == y0-1 || y == y0+h {
+				s.level.ClearMiddle(x, y, z)
+				s.level.SetMiddle(x, y, z, fence, 0)
+			} else {
+				s.level.ClearMiddle(x, y, z) // the ground inside cleared, as a player would
+			}
+		}
+	}
+	gx := x0 + w/2
+	s.level.ClearMiddle(gx, y0-1, z)
+	gate, err := factory.Create(lives.Get().Farm.Pens.Gate, gx, y0-1, z)
+	if err != nil {
+		return "", err
+	}
+	gate.GetComponent(rlcomponents.Door).(*rlcomponents.DoorComponent).OwnedBy = "colony" // as a build gives it
+	s.level.AddEntity(gate)
+	trough, err := factory.Create(lives.Get().Farm.Pens.Trough, x0+w/2, y0+h/2, z)
+	if err != nil {
+		return "", err
+	}
+	components.TroughOf(trough).Owner = s.MainSettlement.Name
+	s.level.AddEntity(trough)
+	forgetPens(s.level)
+	vmFocused = trough
+	s.camera.CenterOn(x0+w/2, y0+h/2, z)
+	return fmt.Sprintf("pen %dx%d at %d,%d,%d", w, h, x0, y0, z), nil
+}
+
+// vmKeptAlone counts the grown kept animals alone on their tile (a click
+// reaches them: "focus kept").
+func vmKeptAlone(level *world.Level) int {
+	n := 0
+	for _, e := range keptAnimals(level) {
+		if vmFind(level, "kept") == nil {
+			return 0
+		}
+		if k := components.KeptOf(e); !k.Young {
+			x, y, z, _ := entityXYZ(e)
+			var buf []*ecs.Entity
+			level.GetEntitiesAt(x, y, z, &buf)
+			if len(buf) == 1 {
+				n++
 			}
 		}
 	}

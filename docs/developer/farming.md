@@ -4,9 +4,10 @@ Stages 1 and 2 of [farming_plan.md](../brainstorm/farming_plan.md). Stage 1:
 the algae vat, the Farmer, algae as its own item, the digester and the
 Refiner, the ship's starting vat and the food line. Stage 2 (see "Stage 2"
 below): native crops, seed from wild plants, farm plots on a site and grow
-trays aboard, the Agronomy research. Animals and pens (stage 3) and rivals
-farming (stage 4) are not built. All numbers and text are DRAFT for the
-owner.
+trays aboard, the Agronomy research. Stage 3 (see "Stage 3" below):
+animals caught alive, pens, feed, breeding, produce and slaughter, the
+Husbandry research. Rivals farming (stage 4) is not built. All numbers and
+text are DRAFT for the owner.
 
 Code: `internal/lives/farm.go` (the rules and the vat's growth),
 `internal/workerai/farm.go` (the Farmer's work, raw food, the meal hook),
@@ -18,7 +19,7 @@ the sow order, the plot's inspector, the Star Map line),
 ## Data
 
 - `data/lives.json` `farm`: `vat` (`algae_vat`), `crop` (`algae`),
-  `grow_days` (4), `yield` (90: about ten people on algae mash, the owner's choice; 12 before the day length plan, 288 for a while after it), `tend_ticks` (18,000: a tend keeps a vat
+  `grow_days` (4), `yield` (45: about five people on algae mash, halved in farming stage 3; 90 (about ten, the owner's choice) after the day length plan; 12 before the day length plan, 288 for a while after it), `tend_ticks` (18,000: a tend keeps a vat
   growing a day), `tend_lead` (6,000: the next tend is queued 8 hours before
   that runs out), `tend_work` (5) and `harvest_work` (10) work steps,
   `looks` (the vat's sprites: empty (0,224), growing (32,224), ripe
@@ -297,3 +298,229 @@ ship-only builds, a tray aboard picked, sown from the hold, harvested
 with seed back and a tuber refused, a plot's climate and its "waits for
 seed", the food line counting a tray, the Cook's meal from crops before
 algae, a tray and a queued sowing across a save and a load.
+
+## Stage 3: animals and pens
+
+Code: `internal/lives/pens.go` (the rules, the kept species, the pen's
+account by the clock), `internal/workerai/pens.go` (the Farmer's catch,
+fill, collecting and slaughter; `KeepAnimal`), `internal/game/pens.go`
+(recognising a pen, the per-level pen step, the orders, the inspector,
+hover and food line lines), `internal/game/cursor_tool_catch.go` (the
+Catch cursor), `components.KeptComponent` and `components.TroughComponent`
+(`PenComponents.go`).
+
+### Data
+
+- `data/lives.json` `farm.animals`: the kept species. `id`, `blueprint`
+  (the wild creature caught and born), `aboard` (small: a pen aboard or on
+  a site; large: only a pen on a site's open ground), `room` (pen tiles one
+  needs), `feed_per_day`, `starve_days`, `breed_days`, `grow_days`,
+  `produce` and `produce_per_day`, `slaughter` (items by count; a young one
+  half, rounded up), `young_sheet` (the young's texture: the adult cell on
+  it). Drafted: `critter` (small; 4 tiles, 1 feed, starves in 2 days,
+  breeds in 3, grows in 3, 2 eggs a day, 3 meat and 1 hide) and `yeti`
+  (large; 12 tiles, 3 feed, 3, 8, 8, 4 milk a day, 10 meat and 3 hide).
+  `lives.validate` checks each.
+- `data/lives.json` `farm.pens`: `trough`, `gate`, `fence` (the
+  blueprints and the fence tile), `max_tiles` (150), `open_ground` (50
+  percent: a large animal's pen), `feed` (biomass, grain, tuber, gourd: in
+  the order a fill reaches for them), `fill_days` (3), `feed_lead` (6,000
+  ticks), `feed_work` (5), `catch_work` (8), `collect_work` (5),
+  `slaughter_work` (10), `collect_at` (4 units), `produce_cap_days` (3),
+  `looks` (the trough empty (128,256) and full (160,256) on
+  `colony_structures`), `meal_units` (meat, egg, milk: 2 to a meal, for the
+  food line), `wander` (20 percent a pen step), `kept_mood`, `slaughter_mood`,
+  `soft_hearted` (`warm`: no new trait, see the plan's as-built),
+  `witness_range` (8).
+- The farmer job: actions `catch`, `feed`, `collect_produce`, `slaughter`
+  added; workplace `trough` added. Moods `kept_animals` (+3, a day) and
+  `saw_slaughter` (-8, two days). `day.meal_recipes` adds `cook_meat`,
+  `cook_eggs`, `cook_milk` after the crops' and before algae; `raw_food`
+  adds milk (20).
+- Items (`resources.json`): `meat` (32,96; tags meat, organic,
+  raw_material), `egg` (192,96) and `milk` (208,96) (tags produce, organic,
+  raw_material). Hide was already an item.
+- Structures: `trough` (`furniture.json`: `Trough`, solid; build 2 wood, 1
+  metal, Husbandry, aboard or on a site), `pen_gate` (`doors.json`: a
+  `Door` with the closed and open gate (192,256), (224,256); 2 wood,
+  Husbandry), the `pen_fence` tile (`tiledefinitions/zzz_farm.json`, solid,
+  `autoTile` 2 on `tiles_farm`; 1 wood a tile, Husbandry, `site_only`; the
+  file sorts last so every earlier tile keeps its index).
+  `data/assets.json` adds `tiles_farm`, `critters_young`, `yetis_young`.
+- Research `husbandry` (2 metal, 6 biomass, 120, research lab, Int 8,
+  after `agronomy`), last in the colony doctrine's list.
+- Recipes `cook_meat`, `cook_eggs`, `cook_milk` (2 of it: a meal, stove,
+  20) and `digest_meat`, `digest_egg`, `digest_milk` (2 to 2 biomass,
+  digester, 30), in the colony doctrine's recipes. The colony's orders gain
+  `catch`; the other doctrines' orders lists are their own and do not.
+- `data/task_looks.json`: tasks `catch`, `feed`, `collect_produce`,
+  `slaughter` (gathering family) and the `catch` mode.
+
+### What a pen is
+
+`findPen` (from a trough) fills over the four-neighbour ground it can
+walk: it stops at a solid or watery tile, a tile with no floor, a solid
+structure, or a door (a pen gate is a door; one in the edge is counted).
+People and animals standing there do not bound it. A pen is that ground
+(the trough's tile left out) when the fill stays inside `max_tiles`, never
+reaches the map's edge with open ground, and found at least one pen gate;
+otherwise `why` says what is wrong ("it is not closed in", "it has no pen
+gate"). Its room is its tiles. `takes(species)`: a large animal needs
+`open_ground` percent of the pen to be open ground (`openGround`: a biome's
+column whose floor is the biome's own, `naturalGround`), so never aboard or
+on a station, nor on a built floor. `levelPens` caches the level's pens for
+the tick (`forgetPens` drops them, for a test).
+
+Aboard, the ship's doorways are open gaps, so a pen room is a room with a
+pen gate in each open doorway (a rubble-shut doorway is a wall). A gate
+somewhere on a ship with every room open would make one pen of all of it,
+if it were under `max_tiles` (none of the hulls is).
+
+### The kept animal
+
+`workerai.KeepAnimal` makes a creature kept: its `FactionAI`, `ScriptedAI`,
+`HostileAI`, `WanderAI`, `DefensiveAI` and `Solid` go, its faction is
+cleared (so it is no attack target, no hostile for the game master and no
+wild spawnable: `standingByBiome` skips it), and it gains `Kept{Species,
+Owner}`. A young one (`Young`, `GrowsAt`) wears `young_sheet`; grown, it
+takes its blueprint's texture back (`growUp`). Penned animals walk a step
+now and then within their pen (`wanderPen`: a hash of the tick, no shared
+random draw).
+
+### The pen's account
+
+`TroughComponent{Feed, Last, UnfedSince, Breed, Produce, Owner}`.
+`lives.PenStep(trough, animals, room, now)` brings it up to the clock, as
+`VatGrow` does for a vat: the animals eat `feed_per_day` each from `Feed`;
+the fed time grows the adults' produce (capped at `produce_cap_days`, at
+least `collect_at`) and each species' breeding (fed ticks times its pairs)
+while there is room for another; a young one is born at each `breed_days`
+of it; from when the feed ran out (`UnfedSince`), one animal starves at
+each starve period of the quickest-starving kind present. It returns what
+was born, starved and produced. `FeedLeftTicks` and `FillWanted` serve the
+fill.
+
+`MainState.stepPens` (both steps, every 10 ticks; nothing on a level with
+no trough and no kept animal, so the soaks' sites never run it): for each
+pen, its account (`PenStep`), the starved removed (young first), the young
+born on free pen ground (`bornInPen`), the produce counted on the food line,
+the trough's look, the Farmer's work queued in the owner's queue
+(`queuePenWork`: a fill when the feed lasts under `feed_lead`, of the first
+feed the stores hold up to `FillWanted`; a collecting at `collect_at`), the
+walk. Then each kept animal: grown up at `GrowsAt`; out of every pen and not
+carried, a carry back queued (`queueCarry`) when a pen takes it. Catch and
+slaughter squares follow their animal (`followAnimalTasks`). The kept mood
+is given to everyone on a level with animals penned, once a clock hour.
+
+### The Farmer's work
+
+Task actions (`task_requests`): `CatchAction` and `SlaughterAction` (Data
+`*AnimalRequest{Animal, Progress, Required}`, saved as the animal's stable
+id with the work done), `FeedAction` and `CollectProduceAction` (Data
+`FarmRequest`; a fill's `Cost` is its feed, fetched from the stores by
+`deliverMaterials` as a sowing's seed is). `IsFarmAction` includes them
+(`IsPenAction`), so only a Farmer takes them.
+
+- **Catch** (`handleCatchTask`): refused, with the reason, when no pen
+  takes it (`PenDest`); walk beside the animal (following it), work
+  `catch_work`, `KeepAnimal`, then carry it: the animal is placed on its
+  carrier's tile each step (`Led`), and let go on the first tile of a pen
+  that takes it and has room (`PenTakes`) or the pen's first tile
+  (`PenDest`). A carry with no way there sets it down (`Led` off), and the
+  pen step queues the carry again. An animal already kept is picked up with
+  no more work.
+- **Fill** and **collect** (`handlePenTask`): beside the trough, the work,
+  then `Feed` plus what was delivered, or the whole units of produce into
+  the bag (to the stores like any harvest).
+- **Slaughter** (`handleSlaughterTask`): beside it, the work, the
+  slaughter's items into the bag (counted on the food line,
+  `OnPenFood`), the animal removed, and `SawSlaughter`: the slaughter mood
+  for every person with a `soft_hearted` trait within `witness_range`.
+
+The guard patrol leaves an animal with a queued catch alone, and a catch
+order calls off a queued attack on it not yet started.
+
+### The orders, inspector, hover and food line
+
+- **Catch cursor** (`gui.CursorModeCatch`, the colony's orders, `catchTool`):
+  the hover says "Catch: Critter" or "Cannot catch: Yeti" with why
+  (`catchWhy`); a click is `orderCatch`.
+- **Inspector**: a trough's Pen section (`penLines`: the pen or why it is
+  none, room used, open ground or not, its animals, its feed and how long
+  it lasts, fed or how long until one starves, produce waiting, breeding
+  pairs, Farmers); a kept animal's Kept section (`keptLines`) and a
+  **Slaughter** button (`slaughterFromInspector` → `orderSlaughter`, refused
+  for an animal being carried). A click on a trough or a kept animal opens
+  the inspector.
+- **Hover**: `gui.EntityHoverLines` (set to `penHover`) adds a trough's pen
+  in brief, or a kept animal's state, to the hover panel.
+- **Food line**: produce counts as grown as it grows, meat at a slaughter
+  (`meal_units`); a level with a trough always shows its line; `penTrouble`
+  adds "a pen waits to be fed", "a pen is hungry: no feed in the stores",
+  "a pen is hungry with no Farmer".
+
+### Saves
+
+The campaign version stays 21. The new components (`Kept`, `Trough`) are
+saved with their entities like any other, and the new tasks in the queue
+(the catch and slaughter by the animal's stable id). Every new field reads
+as zero from a version 21 save, which has none of them
+(`TestPenOldSaveShape`); the old shapes are unchanged.
+
+### vmtest
+
+Script `farming_pens`: three beam down to the start system's world;
+Husbandry; `debug pen 6 5 7 -2` lays a fenced pen with a gate and trough; the
+Catch cursor over a critter and its marker; two critters caught and
+penned; `pen fill`, `pen breed` (a young one born); the hover and the
+inspector on the trough; a kept critter's inspector and Slaughter; meat in
+the stores; the food line. State `farm.<ship|site>`: `pens` (`why`, `room`,
+`used`, `animals`, `young`, `feed`, `unfed`, `look`, `produce`), `kept`,
+`catch_tasks`, `feed_tasks`, `slaughter_tasks`, `animal_food` (meat, egg,
+milk, hide in stores and bags); `hover_pen`; `entity_inspector.slaughter`;
+target `inspect:slaughter`. Debug `pen <w> <h> <dx> <dy>`, `pen
+fill|breed|grow`; focus specs `kept` (an adult alone on its tile) and
+`young`.
+
+### Tests
+
+`internal/game/farm3_test.go`: a pen recognised (room, the gate, a gap in
+the fence, open ground for a yeti), the pen's account (feed eaten, produce,
+breeding up to the room, starving), a pen aboard end to end (a critter
+caught and carried into the engine room, a yeti refused aboard, the kept
+mood, the trough filled from the hold, eggs collected, a slaughter on order
+with meat and the slaughter mood, meat cooked into a meal), breeding, the
+young sheet and growing up, a pen dying off and the food line, the Farmer
+opening on a trough, a pen and a catch across a save and a load, a version
+21 save's shape, the Catch cursor's label, hover and click, and a carry
+called off (the animal set down and a carry queued again).
+
+### After the owner's answers
+
+- **Vat weariness** (`lives.FarmRules.VatWeariness`, data
+  `farm.vat_weariness`): `workerai.NoteAte` calls `lives.NoteVatMeal`,
+  which counts `LifeComponent.VatMeals` for a vat food (`foods`) and, past
+  `grace`, sets the `mood` reason (`vat_weary`) to `per_meal` times the
+  meals over, floored at `max`, for the reason's ticks; a `relief` food
+  clears the count and the reason; any other leaves both. A person with an
+  `unbothered` trait (`plain_eater`, "Not fussy") is skipped, and their vat
+  foods' eat moods too. `TestVatFoodWears`.
+- **The vat** yields 45 (was 90): about five people.
+- **Hearty meal** (`hearty_meal`, `consumables.json`: Food 60, the meal's
+  sprite tinted until its own is drawn at (0,144) on a grown `items.png`),
+  cooked by `cook_meat` (2 meat); eat mood `ate_hearty_meal` (+4, a day);
+  in `day.meal_items`. `pens.meal_units` is a float now (meat 1.33).
+- **Traits** `soft_hearted` (the slaughter mood's, in place of `warm`) and
+  `plain_eater`, group others, effect none.
+- **Rare yetis**: `data/biomes/tundra.json` spawnables add `yeti` (max 1,
+  0.1 a day).
+- **Art cells wired**: the Catch task and mode icon (160,0) on `icons`
+  (`task_looks.json`); the `straw_floor` tile (`zzz_farm.json`, floor
+  layer, `colony_structures` (192,320) and (224,320); build Floors, 1
+  biomass, Husbandry). Both cells are empty until drawn.
+- **The art** (dev 7f272a0): all three pieces drawn; `hearty_meal` uses
+  (0,144) untinted. vmtest debug `pen straw` lays the straw floor over every
+  pen's ground.
+- vmtest: `farm.<level>.kept_alone` (grown kept animals alone on their
+  tile); the `day_length` and `gate` scripts pinned against the new rolls.
+

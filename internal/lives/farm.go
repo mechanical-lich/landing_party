@@ -55,6 +55,13 @@ type FarmRules struct {
 	PlotGrowingAt int           `json:"plot_growing_at"`
 	TrayClimate   Climate       `json:"tray_climate"`
 	Crops         []CropSpecies `json:"crops"`
+
+	// VatWeariness (stage 3) is how living on vat food wears on a person.
+	VatWeariness VatWeariness `json:"vat_weariness"`
+
+	// Stage 3 (pens.go): the pens' rules and the kept animals.
+	Pens    PenRules        `json:"pens"`
+	Animals []AnimalSpecies `json:"animals"`
 }
 
 // Climate is what a place gives a crop, by axis (NeedAxes): a biome's
@@ -298,4 +305,57 @@ func PlotSprite(v *components.VatComponent) (int, int) {
 		row = c.Row
 	}
 	return x, row * 32
+}
+
+// VatWeariness is data/lives.json's farm.vat_weariness (stage 3; the
+// owner: vat food is a little gross for most people, so it does not hold a
+// happy mood for long). Foods are the vat's; past Grace of them in a row,
+// Mood is PerMeal for each more, down to Max; one of Relief clears it.
+// A person with an Unbothered trait minds none of it.
+type VatWeariness struct {
+	Foods      []string `json:"foods"`
+	Relief     []string `json:"relief"`
+	Grace      int      `json:"grace"`
+	PerMeal    int      `json:"per_meal"`
+	Max        int      `json:"max"`
+	Mood       string   `json:"mood"`
+	Unbothered []string `json:"unbothered"`
+}
+
+// VatUnbothered reports whether l minds vat food not at all.
+func VatUnbothered(l *components.LifeComponent) bool {
+	for _, t := range Get().Farm.VatWeariness.Unbothered {
+		if HasTrait(l, t) {
+			return true
+		}
+	}
+	return false
+}
+
+// IsVatFood reports whether item is the vat's food.
+func IsVatFood(item string) bool { return hasString(Get().Farm.VatWeariness.Foods, item) }
+
+// NoteVatMeal counts a meal of item toward l's weariness of vat food: a vat
+// food adds one, and past the grace sets the mood by how many; a relief
+// clears both; anything else leaves them.
+func NoteVatMeal(l *components.LifeComponent, item string, now int) {
+	w := Get().Farm.VatWeariness
+	if w.Mood == "" || l == nil || VatUnbothered(l) {
+		return
+	}
+	switch {
+	case hasString(w.Foods, item):
+		l.VatMeals++
+		if over := l.VatMeals - w.Grace; over > 0 {
+			v := max(w.Max, w.PerMeal*over)
+			ticks := 0
+			if r, ok := Get().Mood.Reasons[w.Mood]; ok {
+				ticks = r.Ticks
+			}
+			AddMoodValue(l, w.Mood, v, ticks, now)
+		}
+	case hasString(w.Relief, item):
+		l.VatMeals = 0
+		DropMood(l, w.Mood, now)
+	}
 }

@@ -1,0 +1,111 @@
+[
+    {
+        "name": "pen_fence",
+        "label": "Pen fence",
+        "description": "DRAFT. A post-and-rail fence round a pen (farming stage 3).",
+        "solid": true,
+        "autoTile": 2,
+        "variants": [
+            {
+                "variant": 0,
+                "spriteX": 0,
+                "spriteY": 0
+            },
+            {
+                "variant": 1,
+                "spriteX": 32,
+                "spriteY": 0
+            },
+            {
+                "variant": 2,
+                "spriteX": 64,
+                "spriteY": 0
+            },
+            {
+                "variant": 3,
+                "spriteX": 96,
+                "spriteY": 0
+            },
+            {
+                "variant": 4,
+                "spriteX": 128,
+                "spriteY": 0
+            },
+            {
+                "variant": 5,
+                "spriteX": 160,
+                "spriteY": 0
+            },
+            {
+                "variant": 6,
+                "spriteX": 192,
+                "spriteY": 0
+            },
+            {
+                "variant": 7,
+                "spriteX": 224,
+                "spriteY": 0
+            },
+            {
+                "variant": 8,
+                "spriteX": 256,
+                "spriteY": 0
+            },
+            {
+                "variant": 9,
+                "spriteX": 288,
+                "spriteY": 0
+            },
+            {
+                "variant": 10,
+                "spriteX": 320,
+                "spriteY": 0
+            },
+            {
+                "variant": 11,
+                "spriteX": 352,
+                "spriteY": 0
+            },
+            {
+                "variant": 12,
+                "spriteX": 384,
+                "spriteY": 0
+            },
+            {
+                "variant": 13,
+                "spriteX": 416,
+                "spriteY": 0
+            },
+            {
+                "variant": 14,
+                "spriteX": 448,
+                "spriteY": 0
+            },
+            {
+                "variant": 15,
+                "spriteX": 480,
+                "spriteY": 0
+            }
+        ],
+        "resource": "tiles_farm"
+    },
+    {
+        "name": "straw_floor",
+        "label": "Straw floor",
+        "description": "DRAFT. Straw over the deck, for a pen room aboard (farming stage 3). Its look is colony_structures (192,320) and (224,320).",
+        "layer": "floor",
+        "variants": [
+            {
+                "variant": 0,
+                "spriteX": 192,
+                "spriteY": 320
+            },
+            {
+                "variant": 1,
+                "spriteX": 224,
+                "spriteY": 320
+            }
+        ],
+        "resource": "colony_structures"
+    }
+]

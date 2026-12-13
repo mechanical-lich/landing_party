@@ -22,6 +22,8 @@
     { "blueprint": "frosted_pointed_tree", "max": 30, "per_day": 3 },
     { "blueprint": "pointed_tree", "max": 10, "per_day": 1 },
     { "blueprint": "wild_tuber", "max": 8, "per_day": 0.8 },
-    { "blueprint": "critter", "max": 8, "per_day": 6 }
-  ]
+    { "blueprint": "critter", "max": 8, "per_day": 6 },
+    { "blueprint": "yeti", "max": 1, "per_day": 0.1 }
+  ],
+  "_yeti": "DRAFT (farming stage 3, the owner: yetis rarely outside the yeti territory): at most one, a tenth of one a day while there is none: about one tundra site in ten has one after a day, most after ten days. A large animal to keep."
 }

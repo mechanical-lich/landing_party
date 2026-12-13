@@ -1,0 +1,132 @@
+{"name":"farming_pens","seed":777,"config":{"rivalsByCount":true}}
+# Farming, stage 3 (docs/developer/farming.md, "Stage 3"): animals. On the
+# start system's world three people beam down; with Husbandry known, a
+# fenced pen with a gate and a trough is laid beside them. The Catch order's
+# cursor and its marker on two critters; a Farmer catches each alive and
+# carries it into the pen. The trough filled; a young one born (the young
+# sheet); the hover panel and the inspector on the trough; a kept critter's
+# inspector and its Slaughter order, meat in the stores; the food line.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"VM Pens"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"777"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"wait","ticks":20}
+{"op":"debug","cmd":"wake 6"}
+{"op":"debug","cmd":"hour 9"}
+{"op":"wait","ticks":20}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"row:locList:start"}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"campaign.in_orbit","eq":true}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":5}
+{"op":"click","target":"dash:returnSiteBtn"}
+{"op":"wait_until","path":"state","eq":"site","max_ticks":120}
+{"op":"debug","cmd":"hour 9"}
+{"op":"debug","cmd":"unlock husbandry"}
+{"op":"debug","cmd":"setjob @labourer farmer"}
+{"op":"debug","cmd":"pen 6 5 7 -2"}
+{"op":"wait","ticks":12}
+{"op":"assert","path":"farm.site.pens.0.why","eq":""}
+{"op":"assert","path":"farm.site.pens.0.room","eq":29}
+{"op":"screenshot","name":"pen_built"}
+# The Catch order: its cursor over a critter, then its marker.
+{"op":"debug","cmd":"placeby critter 4 4"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"hud:cat_orders"}
+{"op":"click","target":"hud:order_catch"}
+{"op":"move","target":"focused"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"cursor_label","eq":"Catch"}
+{"op":"assert","path":"context.title","contains":"Catch: Critter"}
+{"op":"screenshot","name":"catch_cursor"}
+{"op":"click","target":"focused"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"farm.site.catch_tasks","eq":1}
+{"op":"assert","path":"hover_task","eq":"Catch"}
+{"op":"screenshot","name":"catch_marker"}
+{"op":"debug","cmd":"placeby critter 5 5"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"focused"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"hud:order_default"}
+{"op":"click","target":"hud:sub_back"}
+{"op":"move","at":[110,600]}
+{"op":"wait_until","path":"farm.site.pens.0.animals","gte":2,"max_ticks":4000}
+{"op":"screenshot","name":"pen_animals"}
+# Feed: the trough filled.
+{"op":"debug","cmd":"pen fill"}
+{"op":"wait","ticks":12}
+{"op":"assert","path":"farm.site.pens.0.look","eq":"full"}
+{"op":"assert","path":"farm.site.pens.0.unfed","eq":false}
+# Breeding: the pair a tick from a young one, born on the young sheet.
+{"op":"debug","cmd":"pen breed"}
+{"op":"wait_until","path":"farm.site.pens.0.young","gte":1,"max_ticks":60}
+{"op":"debug","cmd":"focus young"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"pen_young"}
+# The hover panel and the inspector on the trough.
+{"op":"debug","cmd":"focus trough"}
+{"op":"move","target":"focused"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"hover_pen","contains":"Pen: room 12 of 29 used"}
+{"op":"screenshot","name":"pen_hover"}
+{"op":"click","target":"focused"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"entity_inspector.text","contains":"Animals: 3 critters (1 young)"}
+{"op":"assert","path":"entity_inspector.text","contains":"Fed."}
+{"op":"screenshot","name":"pen_inspector"}
+{"op":"click","target":"inspect:close"}
+{"op":"wait","ticks":2}
+# A kept critter's inspector, and the Slaughter order: meat in the stores.
+{"op":"wait_until","path":"farm.site.kept_alone","gte":1,"max_ticks":600}
+{"op":"debug","cmd":"focus kept"}
+{"op":"move","target":"focused"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"hover_pen","contains":"Kept animal"}
+{"op":"click","target":"focused"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"entity_inspector.slaughter","eq":true}
+{"op":"assert","path":"entity_inspector.text","contains":"In a pen."}
+{"op":"click","target":"inspect:slaughter"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"farm.site.slaughter_tasks","eq":1}
+{"op":"screenshot","name":"kept_inspector"}
+{"op":"click","target":"inspect:close"}
+{"op":"wait","ticks":2}
+{"op":"move","at":[110,600]}
+{"op":"wait_until","path":"farm.site.animal_food.meat","gte":3,"max_ticks":4000}
+{"op":"screenshot","name":"slaughtered"}
+# The art (dev 7f272a0): a pen floored with straw, its tiles joined; a
+# hearty meal on the ground (its sprite on the tile and in the hover). (The Catch icon shows on the
+# cursor and the task square in catch_cursor and catch_marker.)
+{"op":"debug","cmd":"pen straw"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"farm.site.pens.0.why","eq":""}
+{"op":"debug","cmd":"focus trough"}
+{"op":"move","at":[110,600]}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"pen_straw"}
+{"op":"debug","cmd":"placeby hearty_meal 1 1"}
+{"op":"move","target":"focused"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"context.title","contains":"Hearty Meal"}
+{"op":"screenshot","name":"hearty_meal_ground"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"assert","path":"farm.line","contains":"Site food"}
+{"op":"screenshot","name":"dash_food_line"}

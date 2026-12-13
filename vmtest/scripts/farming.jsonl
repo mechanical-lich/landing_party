@@ -28,15 +28,15 @@
 {"op":"assert","path":"farm.ship.vats.0.look","eq":"ripe"}
 {"op":"screenshot","name":"vat_ripe"}
 {"op":"wait_until","path":"farm.ship.vats.0.look","eq":"empty","max_ticks":1500}
-# The hold's 120 algae and the harvest's 90, a few eaten at most.
-{"op":"wait_until","path":"farm.ship.algae","gte":200,"max_ticks":1500}
+# The hold's 120 algae and the harvest's 45 (farming stage 3 halved the vat), a few eaten at most.
+{"op":"wait_until","path":"farm.ship.algae","gte":155,"max_ticks":1500}
 {"op":"screenshot","name":"harvested"}
 # A stove and a Cook: with no fruit aboard (meals from fruit come first:
 # materials stage 1) the stock is made from algae.
 {"op":"debug","cmd":"strip fruit"}
 {"op":"debug","cmd":"place stove 2 2"}
 {"op":"debug","cmd":"setjob Idris cook"}
-# The Cook's algae mash (a harvest is 90 algae and the hold carries 120
+# The Cook's algae mash (a harvest is 45 algae and the hold carries 120
 # more, so the mash is counted, not the algae it takes).
 {"op":"wait_until","path":"farm.ship.algae_mash","gte":1,"max_ticks":3000}
 # The Farmers sent to labour: the vat waits, and the dashboard says why.

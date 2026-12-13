@@ -342,6 +342,24 @@
       }
     },
     {
+      "id": "soft_hearted",
+      "name": "Soft-hearted",
+      "description": "Cannot bear to see a creature hurt.",
+      "group": "others",
+      "effect": {
+        "kind": "none"
+      }
+    },
+    {
+      "id": "plain_eater",
+      "name": "Not fussy",
+      "description": "Eats what is put in front of them, vat food and all.",
+      "group": "others",
+      "effect": {
+        "kind": "none"
+      }
+    },
+    {
       "id": "limp",
       "name": "Limp",
       "description": "An old wound slows their walk.",
@@ -593,16 +611,21 @@
     {
       "id": "farmer",
       "name": "Farmer",
-      "description": "Tends the algae vats, sows the farm plots and grow trays, tends them and harvests them all.",
+      "description": "Tends the algae vats, sows the farm plots and grow trays, tends them and harvests them all. Catches animals, feeds the pens, collects what the animals give and slaughters on order.",
       "actions": [
         "tend",
         "harvest",
-        "sow"
+        "sow",
+        "catch",
+        "feed",
+        "collect_produce",
+        "slaughter"
       ],
       "workplaces": [
         "algae_vat",
         "farm_plot",
-        "grow_tray"
+        "grow_tray",
+        "trough"
       ],
       "stat": "Con",
       "traits": [
@@ -709,11 +732,15 @@
       "cook_grain",
       "cook_tuber",
       "cook_gourd",
+      "cook_meat",
+      "cook_eggs",
+      "cook_milk",
       "cook_algae"
     ],
     "meal_station": "stove",
     "meal_items": [
       "meal",
+      "hearty_meal",
       "algae_mash"
     ],
     "drafted_to_hit": 2
@@ -888,6 +915,26 @@
         "label": "Worried for their family",
         "value": -10,
         "ticks": 36000
+      },
+      "kept_animals": {
+        "label": "Animals about the place",
+        "value": 3,
+        "ticks": 18000
+      },
+      "saw_slaughter": {
+        "label": "Saw an animal slaughtered",
+        "value": -8,
+        "ticks": 36000
+      },
+      "vat_weary": {
+        "label": "Sick of vat food",
+        "value": -2,
+        "ticks": 36000
+      },
+      "ate_hearty_meal": {
+        "label": "A hearty meal",
+        "value": 4,
+        "ticks": 18000
       }
     }
   },
@@ -1054,12 +1101,12 @@
     ],
     "comfort_reach": 4
   },
-  "_farm": "Farming stage 1 (docs/brainstorm/farming_plan.md, docs/developer/farming.md). DRAFT numbers for the owner. vat: the vat blueprint; crop: what it grows (a material). A vat grows by the campaign clock while tended: grow_days to ripen, then yield of the crop at harvest (7.5 times the 12 it was before the day of 18,000 ticks: a vat feeds about ten people on algae mash, the owner's choice; day_length_plan.md, farm yields). A Farmer's tend keeps it growing for tend_ticks (a day); a tend is queued tend_lead ticks (a third of a day) before that runs out, a harvest when it is ripe (a harvest tends it too). tend_work, harvest_work: work steps each. looks: the vat's sprite (SpriteX, SpriteY) empty, growing (from growing_at percent) and ripe. raw_food: materials a person eats when no food is in reach, and what one unit feeds (materials stage 1: fruit, with no mood; one without an eat mood is eaten first). eat_moods: the mood reason eating an item gives. meal_worth: food points in a meal, the unit of the dashboard's food line. Stage 2 (farm plots and trays): crops are the species a farm plot (site) or grow tray (aboard) is sown with, in the order a plot picks one and the inspector lists them: item is the harvest, seed the seed item (one sown, seed_back more with each harvest), wild the wild plant its seed is foraged from, grow_days and yield as the vat's, per_meal the units of it in a meal (for the food line; the recipes say the same), row its row on plot_sheet. needs: what it must have, by axis (light, temp, ground, air; an axis left out is any); a plot has what its biome's climate gives (data/biomes), a tray tray_climate. A plot looks tilled, sprouting (sown), growing (from plot_growing_at percent) and ripe: plot_sheet columns 0, 32, 64, 96, a tray the same from tray_column. sow_work: work steps a sowing takes.",
+  "_farm": "Farming stage 1 (docs/brainstorm/farming_plan.md, docs/developer/farming.md). DRAFT numbers for the owner. vat: the vat blueprint; crop: what it grows (a material). A vat grows by the campaign clock while tended: grow_days to ripen, then yield of the crop at harvest (45, DRAFT, farming stage 3: a vat feeds about five people on algae mash, halved from the 90 that fed ten, since the owner found the vat too strong beside a plot and a pen; 90 was 7.5 times the 12 of the 750-tick day). A Farmer's tend keeps it growing for tend_ticks (a day); a tend is queued tend_lead ticks (a third of a day) before that runs out, a harvest when it is ripe (a harvest tends it too). tend_work, harvest_work: work steps each. looks: the vat's sprite (SpriteX, SpriteY) empty, growing (from growing_at percent) and ripe. raw_food: materials a person eats when no food is in reach, and what one unit feeds (materials stage 1: fruit, with no mood; one without an eat mood is eaten first). eat_moods: the mood reason eating an item gives. meal_worth: food points in a meal, the unit of the dashboard's food line. Stage 2 (farm plots and trays): crops are the species a farm plot (site) or grow tray (aboard) is sown with, in the order a plot picks one and the inspector lists them: item is the harvest, seed the seed item (one sown, seed_back more with each harvest), wild the wild plant its seed is foraged from, grow_days and yield as the vat's, per_meal the units of it in a meal (for the food line; the recipes say the same), row its row on plot_sheet. needs: what it must have, by axis (light, temp, ground, air; an axis left out is any); a plot has what its biome's climate gives (data/biomes), a tray tray_climate. A plot looks tilled, sprouting (sown), growing (from plot_growing_at percent) and ripe: plot_sheet columns 0, 32, 64, 96, a tray the same from tray_column. sow_work: work steps a sowing takes. Stage 3 (animals; docs/developer/farming.md, Stage 3): animals are the wild creatures that can be caught alive and kept (blueprint), aboard (a small one, in a pen room on the ship) or only on a site with open ground (a large one); room is the pen ground one takes; feed_per_day what one eats from the trough; starve_days how long a pen goes unfed before one dies (and another each as long again); breed_days how long a fed pair takes to have a young one, with room; grow_days how long the young take to grow up (young_sheet is their texture, the adult cell on it); produce and produce_per_day what a fed adult gives; slaughter what a slaughter gives (a young one half, rounded up). pens: trough, gate and fence are the pen's blueprints and fence tile; a pen is the ground round a trough closed in by walls, fences and doors, at most max_tiles, with a gate in its edge; a large animal's pen needs open_ground percent of it natural ground. feed: what a trough takes, a unit one feed, in the order a Farmer reaches for it; a fill brings it to fill_days of the pen's eating and is queued feed_lead ticks before it runs out. feed_work, catch_work, collect_work, slaughter_work: work steps. A collecting is queued at collect_at units waiting; a pen holds produce_cap_days of it. meal_units: units of an animal food in a meal (the food line). wander: percent chance a penned animal steps each pen step. kept_mood: the people of a level with animals penned, each day; slaughter_mood: a soft_hearted person (by trait) within witness_range of a slaughter. vat_weariness (stage 3, the owner: vat food is a little gross for most people): eating one of foods counts a vat meal; past grace of them in a row, the mood reason mood is per_meal times each one more, down to max, lasting its ticks; eating one of relief clears it and the count; other food (rations, protein bars) neither adds nor clears. A person with an unbothered trait minds neither vat food nor its eat moods. ALL DRAFT.",
   "farm": {
     "vat": "algae_vat",
     "crop": "algae",
     "grow_days": 4,
-    "yield": 90,
+    "yield": 45,
     "tend_ticks": 18000,
     "tend_lead": 6000,
     "tend_work": 5,
@@ -1084,11 +1131,22 @@
       "fruit": 20,
       "grain": 15,
       "tuber": 20,
-      "gourd": 20
+      "gourd": 20,
+      "milk": 20
     },
     "eat_moods": {
       "algae": "ate_raw_algae",
-      "algae_mash": "ate_algae_mash"
+      "algae_mash": "ate_algae_mash",
+      "hearty_meal": "ate_hearty_meal"
+    },
+    "vat_weariness": {
+      "foods": ["algae", "algae_mash"],
+      "relief": ["meal", "hearty_meal", "egg", "milk", "meat", "grain", "tuber", "gourd", "fruit"],
+      "grace": 4,
+      "per_meal": -2,
+      "max": -20,
+      "mood": "vat_weary",
+      "unbothered": ["plain_eater"]
     },
     "meal_worth": 40,
     "sow_work": 8,
@@ -1151,6 +1209,66 @@
           "ground": ["soil", "sand"],
           "air": ["breathable"]
         }
+      }
+    ],
+    "pens": {
+      "trough": "trough",
+      "gate": "pen_gate",
+      "fence": "pen_fence",
+      "max_tiles": 150,
+      "open_ground": 50,
+      "feed": ["biomass", "grain", "tuber", "gourd"],
+      "fill_days": 3,
+      "feed_lead": 6000,
+      "feed_work": 5,
+      "catch_work": 8,
+      "collect_work": 5,
+      "slaughter_work": 10,
+      "collect_at": 4,
+      "produce_cap_days": 3,
+      "looks": {
+        "empty": [128, 256],
+        "full": [160, 256]
+      },
+      "meal_units": {
+        "meat": 1.33,
+        "egg": 2,
+        "milk": 2
+      },
+      "wander": 20,
+      "kept_mood": "kept_animals",
+      "slaughter_mood": "saw_slaughter",
+      "soft_hearted": ["soft_hearted"],
+      "witness_range": 8
+    },
+    "animals": [
+      {
+        "id": "critter",
+        "blueprint": "critter",
+        "aboard": true,
+        "room": 4,
+        "feed_per_day": 1,
+        "starve_days": 2,
+        "breed_days": 3,
+        "grow_days": 3,
+        "produce": "egg",
+        "produce_per_day": 2,
+        "slaughter": { "meat": 3, "hide": 1 },
+        "young_sheet": "critters_young"
+      },
+      {
+        "id": "yeti",
+        "blueprint": "yeti",
+        "aboard": false,
+        "room": 12,
+        "feed_per_day": 3,
+        "starve_days": 3,
+        "breed_days": 8,
+        "grow_days": 8,
+        "produce": "milk",
+        "produce_per_day": 4,
+        "slaughter": { "meat": 10, "hide": 3 },
+        "young_sheet": "yetis_young"
       }
     ]
   }

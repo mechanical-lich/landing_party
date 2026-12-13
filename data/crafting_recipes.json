@@ -923,6 +923,30 @@
         "cost": { "grain": 2 },
         "station": "stove"
     },
+    "cook_meat": {
+        "name": "Hearty Meal",
+        "description": "DRAFT. A hearty meal from meat: more filling than a meal, and a pleasure to eat. The cook keeps a stock of these.",
+        "output": "hearty_meal",
+        "build_time": 20,
+        "cost": { "meat": 2 },
+        "station": "stove"
+    },
+    "cook_eggs": {
+        "name": "Meal (Eggs)",
+        "description": "DRAFT. A cooked meal from eggs. The cook keeps a stock of these.",
+        "output": "meal",
+        "build_time": 20,
+        "cost": { "egg": 2 },
+        "station": "stove"
+    },
+    "cook_milk": {
+        "name": "Meal (Milk)",
+        "description": "DRAFT. A cooked meal from milk. The cook keeps a stock of these.",
+        "output": "meal",
+        "build_time": 20,
+        "cost": { "milk": 2 },
+        "station": "stove"
+    },
     "cook_tuber": {
         "name": "Meal (Tuber)",
         "description": "DRAFT. A cooked meal from tuber. The cook keeps a stock of these.",
@@ -945,6 +969,33 @@
         "output": "biomass",
         "build_time": 30,
         "cost": { "grain": 2 },
+        "station": "digester",
+        "count": 2
+    },
+    "digest_meat": {
+        "name": "Digest Meat",
+        "description": "DRAFT. Meat broken down into biomass, for fuel and anything else that asks for biomass.",
+        "output": "biomass",
+        "build_time": 30,
+        "cost": { "meat": 2 },
+        "station": "digester",
+        "count": 2
+    },
+    "digest_egg": {
+        "name": "Digest Eggs",
+        "description": "DRAFT. Eggs broken down into biomass, for fuel and anything else that asks for biomass.",
+        "output": "biomass",
+        "build_time": 30,
+        "cost": { "egg": 2 },
+        "station": "digester",
+        "count": 2
+    },
+    "digest_milk": {
+        "name": "Digest Milk",
+        "description": "DRAFT. Milk broken down into biomass, for fuel and anything else that asks for biomass.",
+        "output": "biomass",
+        "build_time": 30,
+        "cost": { "milk": 2 },
         "station": "digester",
         "count": 2
     },

@@ -194,6 +194,9 @@ func standingByBiome(level *world.Level) map[string]map[string]int {
 			if e.HasComponent(components.Settlement) {
 				continue // a colony's own
 			}
+			if components.KeptOf(e) != nil {
+				continue // a kept animal is no longer the wild's (farming stage 3)
+			}
 			x, y, _, ok := entityXYZ(e)
 			if !ok {
 				continue

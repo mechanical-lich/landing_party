@@ -107,5 +107,8 @@
     "overlays": "assets/tilesets/overlays.png",
     "hive_units": "assets/entities/hive_creatures_32x48.png",
     "hive_eggs": "assets/entities/hive_eggs.png",
-    "autonz_units": "assets/entities/autonz_creatures_32x48.png"
+    "autonz_units": "assets/entities/autonz_creatures_32x48.png",
+    "critters_young": "assets/entities/critters_young_32x48.png",
+    "yetis_young": "assets/entities/yetis_young_32x48.png",
+    "tiles_farm": "assets/tilesets/tiles_farm.png"
 }

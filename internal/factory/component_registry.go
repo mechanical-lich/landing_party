@@ -74,6 +74,8 @@ func registerComponents() {
 	jsonFactory.RegisterComponent("Pod", func() ecs.Component { return &components.PodComponent{} })
 	jsonFactory.RegisterComponent("Regrow", func() ecs.Component { return &components.RegrowComponent{} })
 	jsonFactory.RegisterComponent("Vat", func() ecs.Component { return &components.VatComponent{} })
+	jsonFactory.RegisterComponent("Kept", func() ecs.Component { return &components.KeptComponent{} })
+	jsonFactory.RegisterComponent("Trough", func() ecs.Component { return &components.TroughComponent{} })
 	jsonFactory.RegisterComponent("PhotoPool", func() ecs.Component { return &components.PhotoPoolComponent{} })
 	jsonFactory.RegisterComponent("Gathered", func() ecs.Component { return &components.GatheredComponent{} })
 	jsonFactory.RegisterComponent("ShipStation", func() ecs.Component { return &components.ShipStationComponent{} })

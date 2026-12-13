@@ -80,11 +80,13 @@ func (s *MainState) initCursorTools() {
 	s.storeTool = &storeTool{host: s}
 	s.dropTool = &dropTool{host: s}
 	s.pickupTool = &pickupTool{host: s}
+	s.catchTool = &catchTool{host: s}
 	s.cursorTools = map[gui.CursorModeType]cursorTool{
 		gui.CursorModeRelocate: s.relocateTool,
 		gui.CursorModeStore:    s.storeTool,
 		gui.CursorModeDrop:     s.dropTool,
 		gui.CursorModePickup:   s.pickupTool,
+		gui.CursorModeCatch:    s.catchTool,
 	}
 }
 

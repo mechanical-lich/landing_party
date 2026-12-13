@@ -101,6 +101,15 @@
         "required_building": "research_lab",
         "required_int": 8
     },
+    "husbandry": {
+        "name": "Husbandry",
+        "description": "_draft Catching animals alive and keeping them: the trough, the pen fence and the pen gate, and the Catch order.",
+        "duration": 120,
+        "cost": { "metal": 2, "biomass": 6 },
+        "required_building": "research_lab",
+        "required_int": 8,
+        "requires_tech": "agronomy"
+    },
     "global_inv_current": {
         "name": "Inventory Survey",
         "description": "Networked locker telemetry for a single site. Adds the Current Site tab to the Global Inventory.",

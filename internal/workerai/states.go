@@ -293,6 +293,12 @@ func HandleTaskState(level *world.Level, entity *ecs.Entity) {
 		handleTreatTask(level, entity, wc, aiMemory)
 	case task_requests.TendAction, task_requests.HarvestAction, task_requests.SowAction:
 		handleFarmTask(level, entity, wc, aiMemory)
+	case task_requests.CatchAction:
+		handleCatchTask(level, entity, wc, aiMemory)
+	case task_requests.FeedAction, task_requests.CollectProduceAction:
+		handlePenTask(level, entity, wc, aiMemory)
+	case task_requests.SlaughterAction:
+		handleSlaughterTask(level, entity, wc, aiMemory)
 	case task_requests.CollectAction:
 		handleCollectTask(level, entity, wc, aiMemory)
 	default:

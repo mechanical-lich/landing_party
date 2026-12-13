@@ -8,6 +8,7 @@ const (
 	CursorModeDig                   CursorModeType = "dig"
 	CursorModeMine                  CursorModeType = "mine"
 	CursorModeForage                CursorModeType = "forage"
+	CursorModeCatch                 CursorModeType = "catch"
 	CursorModePatch                 CursorModeType = "patch"
 	CursorModeAttack                CursorModeType = "attack"
 	CursorModeSleep                 CursorModeType = "sleep"

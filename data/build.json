@@ -705,6 +705,52 @@
         "category": "structures",
         "order": 29
     },
+    "trough": {
+        "name": "Trough",
+        "description": "DRAFT. The heart of a pen: animals kept in the ground closed round it eat from it. Close the ground in with a pen fence (or walls) and a pen gate; aboard, put it in a room with a pen gate in the doorway. Small animals live aboard, large ones only in a pen on a site's open ground.",
+        "build_time": 10,
+        "is_entity": true,
+        "allow_multiple": true,
+        "required_tech": "husbandry",
+        "cost": { "wood": 2, "metal": 1 },
+        "category": "structures",
+        "order": 33
+    },
+    "pen_gate": {
+        "name": "Pen Gate",
+        "type": "pen_gate",
+        "description": "DRAFT. A gate in a pen's fence, or in the doorway of a pen room aboard. People pass it; kept animals stay in.",
+        "build_time": 8,
+        "is_entity": true,
+        "allow_multiple": true,
+        "required_tech": "husbandry",
+        "cost": { "wood": 2 },
+        "category": "doors",
+        "order": 3
+    },
+    "straw_floor": {
+        "name": "Straw Floor",
+        "type": "straw_floor",
+        "description": "DRAFT. Straw over the floor of a pen room aboard.",
+        "build_time": 2,
+        "allow_multiple": true,
+        "required_tech": "husbandry",
+        "cost": { "biomass": 1 },
+        "category": "floors",
+        "order": 4
+    },
+    "pen_fence": {
+        "name": "Pen Fence",
+        "type": "pen_fence",
+        "description": "DRAFT. A post-and-rail fence to close a pen in on a site.",
+        "build_time": 2,
+        "allow_multiple": true,
+        "required_tech": "husbandry",
+        "site_only": true,
+        "cost": { "wood": 1 },
+        "category": "walls",
+        "order": 4
+    },
     "smelter": {
         "name": "Smelter",
         "description": "DRAFT. A Refiner's machine: smelts metal ore into metal. Built of stone, so a colony with no metal can build one.",

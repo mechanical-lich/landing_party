@@ -87,6 +87,9 @@ func TestLivesGriefAndMoment(t *testing.T) {
 	crew := wm.ShipColonists()
 	a, b := crew[0], crew[1]
 	al, bl := components.LifeOf(a), components.LifeOf(b)
+	// No traits that sour or slow a friendship: the seeded crew's rolls move
+	// whenever a trait is added (farming stage 3 added two).
+	al.Traits, bl.Traits = nil, nil
 	for i := 0; i < 30; i++ {
 		workerai.TieEvent(a, al, b, bl, lives.TieTalk)
 	}

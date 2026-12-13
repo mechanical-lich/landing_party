@@ -295,6 +295,17 @@ func (d *Data) Check() error {
 			}
 		}
 	}
+	animals := map[string]bool{}
+	for _, a := range d.Farm.Animals {
+		if a.ID == "" || animals[a.ID] || a.Blueprint == "" || a.Room <= 0 || a.FeedPerDay <= 0 || a.StarveDays <= 0 ||
+			a.BreedDays <= 0 || a.GrowDays <= 0 || a.YoungSheet == "" || a.Produce != "" && a.ProducePerDay <= 0 {
+			return fmt.Errorf("farm animal: %+v", a)
+		}
+		animals[a.ID] = true
+	}
+	if p := d.Farm.Pens; len(d.Farm.Animals) > 0 && (p.Trough == "" || p.Gate == "" || p.MaxTiles <= 0 || len(p.Feed) == 0 || p.FillDays <= 0) {
+		return fmt.Errorf("farm pens: %+v", p)
+	}
 	if len(d.Jobs) > 0 && defaults != 1 {
 		return fmt.Errorf("jobs: %d defaults, want 1", defaults)
 	}

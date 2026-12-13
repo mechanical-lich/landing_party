@@ -11,6 +11,8 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/config"
 	"github.com/mechanical-lich/landing_party/internal/lives"
 	"github.com/mechanical-lich/landing_party/internal/research"
+	"github.com/mechanical-lich/landing_party/internal/settlement"
+	"github.com/mechanical-lich/landing_party/internal/task_requests"
 	"github.com/mechanical-lich/landing_party/internal/world"
 	"github.com/mechanical-lich/landing_party/internal/wounds"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
@@ -69,6 +71,15 @@ type entityInspector struct {
 	sowWhy  string
 	// Crop is the picked crop's id ("" none), the vmtest state's.
 	Crop string
+
+	// On a kept animal (farming stage 3): Slaughter, the player's order.
+	// onSlaughter orders it and returns why not ("" when it may);
+	// slaughterWhy is the last refusal. Slaughter is whether the button
+	// shows (the vmtest state's).
+	slaughterBtn *minui.Button
+	onSlaughter  func(animal *ecs.Entity) string
+	slaughterWhy string
+	Slaughter    bool
 }
 
 const (
@@ -136,6 +147,17 @@ func newEntityInspector() *entityInspector {
 	ei.sowBtn.OnClick = func() { ei.sow() }
 	ei.sowBtn.SetVisible(false)
 	ei.modal.AddChild(ei.sowBtn)
+	ei.slaughterBtn = minui.NewButton("ei_slaughter", "Slaughter") // DRAFT
+	ei.slaughterBtn.SetPosition((eiModalW-eiCloseW)/2-eiCloseW-36, 6+eiTextH+10)
+	ei.slaughterBtn.SetSize(eiCloseW+20, eiCloseH)
+	ei.slaughterBtn.OnClick = func() {
+		if ei.target != nil && ei.onSlaughter != nil {
+			ei.slaughterWhy = ei.onSlaughter(ei.target)
+			ei.Refresh(nil, nil)
+		}
+	}
+	ei.slaughterBtn.SetVisible(false)
+	ei.modal.AddChild(ei.slaughterBtn)
 	ei.cropBtn = minui.NewButton("ei_crop", "")
 	ei.cropBtn.SetPosition((eiModalW+eiCloseW)/2+16, 6+eiTextH+10)
 	ei.cropBtn.SetSize(eiModalW-(eiModalW+eiCloseW)/2-28, eiCloseH)
@@ -195,6 +217,7 @@ func (ei *entityInspector) Open(c *campaign.Campaign, level *world.Level, e *ecs
 	if ei.target != e {
 		ei.pickIdx = 0
 		ei.sowWhy = ""
+		ei.slaughterWhy = ""
 		ei.cropIdx = 0
 		// Start the crop pick on the plot's own crop.
 		if v := components.VatOf(e); v != nil && v.Plot {
@@ -259,6 +282,16 @@ func (ei *entityInspector) fill(c *campaign.Campaign, level *world.Level, top bo
 	ei.cropBtn.Text = "Crop: " + cropName(ei.pickedCrop()) + " >" // DRAFT
 	ei.cropBtn.SetVisible(ei.Crop != "")
 	ei.sowBtn.SetVisible(ei.Crop != "")
+	ei.Slaughter = components.KeptOf(ei.target) != nil && ei.onSlaughter != nil
+	if ei.Slaughter && ei.slaughterWhy != "" {
+		ei.Lines = append(ei.Lines, "", "Cannot slaughter: "+ei.slaughterWhy) // DRAFT
+	}
+	if ei.Slaughter && ei.c != nil && ei.level != nil {
+		if st := settlement.Settlements[levelSettlement(ei.level)]; st != nil && animalTask(st, task_requests.SlaughterAction, ei.target) != nil {
+			ei.Lines = append(ei.Lines, "", "A Farmer is to slaughter it.") // DRAFT
+		}
+	}
+	ei.slaughterBtn.SetVisible(ei.Slaughter)
 	ei.pickBtn.Text = "Who: " + ei.Pick + " >" // DRAFT
 	ei.pickBtn.SetVisible(ei.Pick != "")
 	ei.sleepBtn.SetVisible(ei.Pick != "")
@@ -373,6 +406,14 @@ func inspectEntity(c *campaign.Campaign, level *world.Level, e *ecs.Entity) (str
 	}
 	if lines := plotLines(level, e); len(lines) > 0 {
 		section("Crop") // DRAFT
+		out = append(out, lines...)
+	}
+	if lines := penLines(level, e); len(lines) > 0 {
+		section("Pen") // DRAFT
+		out = append(out, lines...)
+	}
+	if lines := keptLines(level, e); len(lines) > 0 {
+		section("Kept") // DRAFT
 		out = append(out, lines...)
 	}
 	inspectStats(e, add, section)

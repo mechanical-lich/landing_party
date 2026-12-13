@@ -663,5 +663,23 @@
             "StationID": "reactor"
         },
         "Solid": {}
+    },
+    "trough": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "colony_structures",
+            "SpriteX": 128,
+            "SpriteY": 256
+        },
+        "Description": {
+            "Name": "Trough",
+            "Faction": "",
+            "LongDescription": "DRAFT. A pen's trough. Animals kept in the ground closed round it (by walls, a fence and a gate) eat what a Farmer puts in it."
+        },
+        "Trough": {},
+        "Solid": {}
     }
 }

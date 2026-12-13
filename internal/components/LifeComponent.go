@@ -58,6 +58,9 @@ type LifeComponent struct {
 	// Mood is 0 to 100, the base plus the trait shifts plus Moods.
 	Mood  int          `json:"mood"`
 	Moods []MoodReason `json:"moods,omitempty"`
+	// VatMeals is how many meals in a row have been vat food (algae, raw or
+	// mashed): farming stage 3's weariness of it. Something better clears it.
+	VatMeals int `json:"vat_meals,omitempty"`
 	// FreeTicks counts the turns of this evening's free time spent at a
 	// seat; FreeDay is 1 while an evening's free time is under way (0 once
 	// it was weighed at bedtime).

@@ -66,8 +66,8 @@ func colonySettlement(t *testing.T) *campaign.DoctrineSettlement {
 var (
 	oldBuildMenu = []gui.BuildMenuCategory{
 		{ID: "orders", Label: "Orders"},
-		{ID: "walls", Label: "Walls", Types: []string{"hull_wall", "bunker_wall", "advanced_wall"}},
-		{ID: "floors", Label: "Floors", Types: []string{"hull_floor", "bunker_floor", "advanced_floor"}},
+		{ID: "walls", Label: "Walls", Types: []string{"hull_wall", "bunker_wall", "advanced_wall", "pen_fence"}}, // the pen fence: farming stage 3
+		{ID: "floors", Label: "Floors", Types: []string{"hull_floor", "bunker_floor", "advanced_floor", "straw_floor"}}, // the straw floor: farming stage 3
 		{ID: "stairs", Label: "Stairs", Types: []string{"stairs_up", "stairs_down"}},
 		{ID: "structures", Label: "Structures", Types: []string{"storage_locker", "mineral_bin", "fuel_tank", "teleporter",
 			"bio_silo", "hazmat_vault", "research_lab", "work_light", "bed", "basic_workbench", "gun_bench",
@@ -87,15 +87,19 @@ var (
 			// Materials stage 3: the reactor (order 31).
 			"reactor",
 			// Wounds stage 1: the treatment bed (order 32).
-			"treatment_bed"}},
+			"treatment_bed",
+			// Farming stage 3: the trough (order 33).
+			"trough"}},
 		// The bio-printer joined the menu after C0 and left it with the
 		// humans' printing (colonist lives, stage 0).
-		{ID: "doors", Label: "Doors", Types: []string{"airlock", "blast_door"}},
+		// Farming stage 3: the pen gate.
+		{ID: "doors", Label: "Doors", Types: []string{"airlock", "blast_door", "pen_gate"}},
 	}
-	// agronomy is farming stage 2's (farm plots and grow trays).
+	// agronomy is farming stage 2's (farm plots and grow trays), husbandry
+	// stage 3's (pens).
 	oldResearch = []string{"advanced_metallurgy", "advanced_radiation_shielding", "agronomy", "basic_metallurgy", "combat_armor",
 		"construction_robotics", "encyclopedia", "excavator_robotics", "fuel_refining", "global_inv_all",
-		"global_inv_current", "global_inv_detailed", "powered_exoskeleton", "radiation_shielding",
+		"global_inv_current", "global_inv_detailed", "husbandry", "powered_exoskeleton", "radiation_shielding",
 		"reinforced_plating", "resource_scanner", "robotics", "scan_efficiency_1", "scan_efficiency_2",
 		"security_robotics", "ship_scanner_1", "ship_scanner_2", "ship_scanner_3", "stealth_module",
 		"tactical_systems", "thermal_insulation"}
@@ -105,9 +109,10 @@ var (
 	// phase D, deliberately: the food rung's food source (biomass into a
 	// protein bar at the workbench), the player's as well as a rival's.
 	// Farming stage 2 added the crops' meals and digester recipes; materials
-	// stage 4 the made parts (machine parts, circuits, seals).
+	// stage 4 the made parts (machine parts, circuits, seals). Farming
+	// stage 3 the meals and digester recipes of meat, eggs and milk.
 	oldRecipes = []string{
-		"autorifle", "construction_robot", "cook_algae", "cook_gourd", "cook_grain", "cook_meal", "cook_tuber", "cut_seals", "digest_algae", "digest_fibre", "digest_fruit", "digest_gourd", "digest_grain", "digest_hide", "digest_resin", "digest_tuber", "digest_wood", "energy_sword", "enrich_fuel", "enviro_boots", "enviro_helmet", "enviro_legs", "enviro_suit",
+		"autorifle", "construction_robot", "cook_algae", "cook_eggs", "cook_gourd", "cook_grain", "cook_meal", "cook_meat", "cook_milk", "cook_tuber", "cut_seals", "digest_algae", "digest_egg", "digest_fibre", "digest_fruit", "digest_gourd", "digest_grain", "digest_hide", "digest_meat", "digest_milk", "digest_resin", "digest_tuber", "digest_wood", "energy_sword", "enrich_fuel", "enviro_boots", "enviro_helmet", "enviro_legs", "enviro_suit",
 		"etch_circuits", "excavator_robot", "flag_rifle_blue", "flag_rifle_red", "flamethrower", "hauler_robot",
 		"heat_resistant_feet", "heat_resistant_head", "heat_resistant_legs", "heat_resistant_torso", "heavy_feet",
 		"heavy_head", "heavy_legs", "heavy_torso", "knife", "laser_pistol", "laser_sword", "make_machine_parts", "marine_feet",

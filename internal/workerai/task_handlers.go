@@ -1129,6 +1129,9 @@ func handleBuildTask(level *world.Level, entity *ecs.Entity, wc *components.Work
 						if v := components.VatOf(newEntity); v != nil {
 							v.Owner = sc.Name // its builder's Farmers work it (a rival colony's vat)
 						}
+						if tr := components.TroughOf(newEntity); tr != nil {
+							tr.Owner = sc.Name // its builder's Farmers feed the pen
+						}
 						if p := components.PhotoPoolOf(newEntity); p != nil {
 							p.Owner = sc.Name // its builder's Pool Tenders collect
 						}

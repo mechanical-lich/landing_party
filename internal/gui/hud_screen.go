@@ -459,6 +459,8 @@ var buildOrderItems = []hudBuildOrderItem{
 	{id: "dig", label: "Dig", description: "Drag to dig out an area: deposits and crystals inside are mined and plants foraged for their yield, the rest is cleared.", mode: CursorModeDig},
 	{id: "mine", label: "Mine", description: "Drag to mine ore deposits and break crystals and rocks. Miners do it. Plants are not mined: use Forage.", mode: CursorModeMine},
 	{id: "forage", label: "Forage", description: "Drag to gather plants: trees give wood, fruit trees fruit, other plants biomass. Labourers do it.", mode: CursorModeForage},
+	// DRAFT: the Catch order (farming_plan.md, stage 3).
+	{id: "catch", label: "Catch", description: "Click an animal to catch it alive: a Farmer carries it to a pen with room for it. Needs Husbandry and a pen.", mode: CursorModeCatch},
 	// DRAFT: the Patch order (hull_breach_plan.md, stage 1).
 	{id: "patch", label: "Patch", description: "Click or drag over hull breaches to patch them. A Labourer does it, in enviro gear or in a space suit taken from a suit rack. 2 metal ore a tile.", mode: CursorModePatch},
 	{id: "store", label: "Store", description: "Pick an item, then choose a storage container to put it in.", mode: CursorModeStore},
@@ -2067,6 +2069,11 @@ func (h *HUDScreen) updateDetailsContent() {
 // appendEntityDetails writes the selected entity's details into the
 // existing detailsVBox. Caller is responsible for VBox lifecycle and
 // visibility.
+// EntityHoverLines, set by the game, is what the hover panel adds under a
+// hovered entity's own lines (a pen's animals and feed, a kept animal's
+// state: farming stage 3); nil adds nothing.
+var EntityHoverLines func(entity *ecs.Entity) []string
+
 func (h *HUDScreen) appendEntityDetails() {
 	if h.selectedEntity == nil {
 		return
@@ -2076,6 +2083,13 @@ func (h *HUDScreen) appendEntityDetails() {
 	add := func(text string) {
 		h.detailsVBox.AddChild(minui.NewLabel(fmt.Sprintf("detail_%d", labelID), text))
 		labelID++
+	}
+	if EntityHoverLines != nil {
+		defer func() {
+			for _, l := range EntityHoverLines(entity) {
+				add(l)
+			}
+		}()
 	}
 
 	if entity.HasComponent(rlcomponents.Position) {

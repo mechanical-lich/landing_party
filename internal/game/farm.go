@@ -143,12 +143,18 @@ func foodLine(where string, level *world.Level) string {
 	if led.HasPrev {
 		grown, eaten, when = led.PrevGrown, led.PrevEaten, "yesterday"
 	}
-	if len(vats) == 0 && eaten == 0 && grown == 0 {
+	if len(vats) == 0 && eaten == 0 && grown == 0 && len(workerai.Troughs(level)) == 0 {
 		return ""
 	}
 	line := fmt.Sprintf("%s food %s: %.1f meals grown, %.1f eaten", where, when, grown, float64(eaten)/float64(worth)) // DRAFT
-	if why := vatTrouble(level, vats); why != "" {
-		line += " (" + why + ")"
+	var why []string
+	for _, w := range []string{vatTrouble(level, vats), penTrouble(level)} {
+		if w != "" {
+			why = append(why, w)
+		}
+	}
+	if len(why) > 0 {
+		line += " (" + strings.Join(why, ", ") + ")"
 	}
 	return line
 }

@@ -699,6 +699,11 @@ func guardPatrol(level *world.Level, s *settlement.Settlement, radius int) {
 				named[e] = true
 			}
 		}
+		if t.Action == task_requests.CatchAction && !t.Completed { // to be caught alive (farming stage 3)
+			if r, ok := t.Data.(*task_requests.AnimalRequest); ok && r.Animal != nil {
+				named[r.Animal] = true
+			}
+		}
 	}
 	for _, e := range level.Entities {
 		if named[e] || e.HasComponent(rlcomponents.Dead) || !components.IsDefaultAttackTarget(e) || !e.HasComponent(rlcomponents.Position) {

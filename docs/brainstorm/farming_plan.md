@@ -1,6 +1,6 @@
 # Farming plan
 
-Status: stages 1 and 2 built (see "As built"); the rest planned. Written
+Status: stages 1 to 3 built (see "As built"); stage 4 planned. Written
 2026-11-29 against dev at 1df61ca.
 
 ## Goal
@@ -641,3 +641,361 @@ the same grain look). **Still needed:** nothing.
 on dev, merged here): the gathered looks and seed packets wired. The soaks
 were not run for that alone; the run above, after the random stream, has
 both.
+
+### Stage 3 (as built)
+
+**Built.** (Developer detail: `docs/developer/farming.md`, "Stage 3";
+player guide: `docs/player/farming.md`, "Animals".)
+
+- **Kept animals** as species in data (`data/lives.json` `farm.animals`),
+  from creatures the game already spawns and whose young are drawn: the
+  **critter** (small) and the **yeti** (large). Each says what it is caught
+  from, whether it lives aboard, the pen room it needs, what it eats, how
+  long it starves, breeds and grows, what it gives, and what a slaughter
+  gives.
+- **Husbandry** (decision 8), a new tech after Agronomy, unlocks the
+  **trough**, the **pen gate** and the **pen fence**.
+- **A pen** is the ground round a trough closed in by a pen fence, walls or
+  doors, at most 150 tiles, never open to the map's edge, with **at least
+  one pen gate** in its edge. Its room is its tiles. Aboard, a room with a
+  pen gate in its open doorway is a pen (the ship's doorways are gaps). The
+  trough's inspector says whether it makes a pen, and if not, why.
+- **Catching** (decision 4): a new **Catch** order (the colony's Orders,
+  cursor mode `catch`, its own task look). Click an animal: the hover says
+  "Catch: Critter" or "Cannot catch" and why. A Farmer walks to it,
+  catches it alive and carries it into a pen with room (it goes where they
+  go), where it is let go. Kept, it loses its wild AI, is nobody's enemy and
+  is not solid; guards leave an animal ordered caught alone.
+- **Feed:** a Farmer fills the trough from the stores (biomass, then grain,
+  tuber, gourd) with three days of the pen's eating, eight hours before it
+  runs out. An unfed pen loses an animal each starve period.
+- **Breeding:** fed pairs breed while the pen has room; the young wear the
+  owner's young sheets (`critters_young`, `yetis_young`) and grow up into
+  their parents' look.
+- **Produce and slaughter:** fed adults give eggs (critter) or milk (yeti),
+  which a Farmer collects once four wait. A kept animal's inspector has a
+  **Slaughter** button; a Farmer slaughters it for meat and hide (a young
+  one half). **Meat, eggs and milk** are their own items, cooked at the
+  stove into a **meal** (two to a meal) as crops are, digested into biomass,
+  and milk drunk raw.
+- **Aboard or not:** a small animal (critter) lives in a pen aboard or on a
+  site; a large one (yeti) only in a pen on a site's open ground (half its
+  tiles natural ground), never aboard or on a built floor.
+- **Moods:** "Animals about the place" (+3, a day) for everyone on a level
+  with animals penned; "Saw an animal slaughtered" (-8, two days) for a
+  soft-hearted person within 8 tiles of a slaughter.
+- **The Farmer** opens once a trough stands, and gains catch, feed,
+  collect and slaughter.
+- **What the player sees:** the trough's inspector (the pen, room used, open
+  ground, animals and young, feed and how long it lasts, fed or how long
+  until one starves, produce waiting, breeding, Farmers); a kept animal's
+  inspector (young or grown, in a pen or being carried, what it eats and
+  gives); both in brief on the hover panel; the food line counts produce
+  as it grows and meat at a slaughter, in meals, and says when a pen is
+  hungry ("a pen waits to be fed", "a pen is hungry: no feed in the
+  stores", "a pen is hungry with no Farmer").
+- **Field Manual:** the "Farming" article goes on to animals and pens (and
+  its stale "one vat feeds about three people" now says ten).
+- **Saves:** campaign version stays 21 (below).
+
+**The kept animals** (all draft):
+
+| Animal | Size, where | Room | Eats a day | Starves | Breeds | Grows up | Gives | Slaughter |
+|---|---|---|---|---|---|---|---|---|
+| Critter | small: aboard or a site | 4 tiles | 1 feed | 2 days | 3 days a pair | 3 days | 2 eggs a day | 3 meat, 1 hide |
+| Yeti | large: a site's open ground | 12 tiles | 3 feed | 3 days | 8 days a pair | 8 days | 4 milk a day | 10 meat, 3 hide |
+
+**The numbers** (all draft, all in data; a day is 18,000 ticks, five minutes
+at speed 1; a person acts about every 10 ticks):
+
+| What | Draft | Real time at speed 1 | Where |
+|---|---|---|---|
+| Catch | 8 work steps (about 80 ticks), and the walks | about 1.5 s of work | `farm.pens.catch_work` |
+| Fill, collect | 5 steps each (50 ticks) | about 1 s | `feed_work`, `collect_work` |
+| Slaughter | 10 steps (100 ticks) | about 2 s | `slaughter_work` |
+| A fill | 3 days of the pen's eating, queued 8 hours (6,000 ticks) before it runs out | 15 min; queued 1 min 40 s ahead | `fill_days`, `feed_lead` |
+| Collecting | queued at 4 units waiting; a pen holds 3 days' worth | | `collect_at`, `produce_cap_days` |
+| Starving | critter 2 days, yeti 3; another each as long again | 10 min, 15 min | `farm.animals` |
+| Breeding | critter 3 days, yeti 8, per pair | 15 min, 40 min | same |
+| Growing up | critter 3 days, yeti 8 | 15 min, 40 min | same |
+| Pen | at most 150 tiles; a large animal's half open ground | | `max_tiles`, `open_ground` |
+| Feed | biomass, grain, tuber, gourd, a unit one feed | | `farm.pens.feed` |
+| Meals | 2 meat, eggs or milk: a meal (Food 40), 20 work; digester 2 to 2 biomass, 30; milk raw 20 | | `crafting_recipes.json`, `raw_food` |
+| Trough | 2 wood, 1 metal, build 10, Husbandry, aboard or a site | | `build.json` |
+| Pen gate | 2 wood, build 8, Husbandry | | same |
+| Pen fence | 1 wood a tile, build 2, Husbandry, site only | | same |
+| Husbandry | 2 metal, 6 biomass, 120, research lab, Int 8, after Agronomy | | `research.json` |
+| Moods | kept +3 a day (given hourly while penned); slaughter seen -8 for two days, within 8 tiles | | `lives.json` |
+
+**What one pen feeds** (a person eats about 90 food a day, 2.25 meals; a
+meal is 40):
+
+- **A critter pen of 40 tiles** holds nine critters (36 tiles of room).
+  Eight adults lay 16 eggs a day, 8 meals: **about 3.6 people**. Their four
+  pairs breed a young one every 3 days each, 1.3 a day; kept at nine by
+  slaughtering the grown surplus, that is 4 meat a day, 2 meals, about 0.9
+  people. **About 4.5 people in all**, for 9 feed a day.
+- **A yeti pen of 100 tiles** holds eight yetis. Eight adults give 32 milk
+  a day, 16 meals: about 7 people; four pairs breed one every 8 days each,
+  0.5 a day, 5 meat, about 1.1 people. **About 8 people**, for 24 feed a
+  day.
+- A pen room aboard the size of the colony ship's engine room (29 tiles)
+  holds seven critters: about 3 people.
+- **Against a vat** (about five people since the owner's answers, ten
+  before, for a Farmer's tending alone) and a plot (about four): a pen feeds
+  about as many as a vat or more, but eats feed. Fed on
+  biomass (not food) all it gives is gained; fed on grain, a critter pen's
+  9 grain a day is 4.5 meals, about 2 people, so it gains about 2.5 people
+  over eating the grain, and a yeti pen's 24 grain (12 meals) is a gain of
+  about 2.7. The owner should judge: animals are better food (no mood
+  cost, meat a second yield) but not more of it.
+
+**Choices on open points.**
+
+- **The kept animals: the critter and the yeti.** The game spawns the
+  critter (forest, plains, alien forest, tundra, crystal fields), worms and
+  the yetis of the yeti territory scenario; all three have drawn young
+  (`critters_young`, `yetis_young`). The critter is the small one (it lives
+  aboard), the plain yeti the large one. Worms burrow and the elder and
+  ancient yetis are a scenario's fierce ones, so they are not kept. The
+  wildlife sheet the plan names (`wildlife_32x48.png` and its young) is not
+  wired to any creature in the game, so none of its animals can be caught
+  yet: that is stage 4's "more species per biome".
+- **What each gives:** the critter eggs (the drawn egg), the yeti milk (the
+  drawn milk); meat (the drawn meat) and hide (already an item) from a
+  slaughter. Hide goes to the tannery as before.
+- **How a pen is recognised:** an enclosed area round a trough, with a pen
+  gate in its edge (the task's "most likely"). A pen gate is required, not
+  any door, so a ship of open doorways is never one pen by accident, and a
+  fenced area with a door but no gate is not a pen. Walls, fences, doors,
+  rubble and solid structures bound it; people and animals standing in it
+  do not.
+- **Who catches: the Farmer.** A catch needs a pen to carry to, and a pen
+  needs a trough, which opens the Farmer's job, so unlike seed (stage 2's
+  Forage, a Labourer's) the first catch is never behind the job.
+- **Carrying:** the animal is "led": placed on its carrier's tile each step
+  and drawn there, rather than put in the bag (a bag holds items; the drop-
+  off would store a critter). A carry broken off sets it down, still kept,
+  and the pen step queues the carry again.
+- **A kept animal is not solid**, so a crowded pen never blocks the
+  Farmer's path to the trough; it is no attack target and is not counted as
+  wildlife by the biomes' spawns or the game master.
+- **Animals live by the clock,** as the vat does: the trough's account (eaten,
+  hunger, breeding, produce) is brought up to the campaign clock, so a pen
+  lives the same in the background, in transit and on a frozen level.
+  Animals out of a pen (being carried, or set down) neither eat nor breed.
+- **Young eat as adults** and give half at a slaughter; they neither breed
+  nor give produce.
+- **Feed** is biomass first (it is not food), then the crops. Algae is not
+  feed: the plan says "biomass or a crop".
+- **Meat into a hearty meal, eggs and milk into a meal** (first built as an
+  ordinary meal for all three; the owner asked for the better meal: see
+  "After the owner's answers"). The meal recipes come after the crops' and
+  before algae, so a run with no animals cooks as before.
+- **Soft-hearted** was first the `warm` trait, to keep the seeded crews'
+  rolls; the owner asked for a trait of its own (see "After the owner's
+  answers").
+- **The kept mood** is given hourly to everyone on a level with animals
+  penned, so it holds while they are there and fades a day after.
+- **Husbandry is last in the colony's research list,** after Agronomy, so a
+  director researching in order reaches it after all it researched before.
+  The settlement director has no rung that builds a trough, so rivals and
+  the observer colony never keep animals (the soaks below).
+- **Catch is the colony's order only:** the hive's, the autonz' and the
+  greys' orders lists are their own.
+
+**Differs from the plan.** Nothing in the Decisions. "Some wildlife can be
+kept": two species, both from the critter and yeti sheets, not the wildlife
+sheet.
+
+**Not built.** More species per biome, special yields, rivals keeping
+animals (stage 4); selective breeding; trade in animals; wounds and
+sickness on animals (the wounds plan's stage 4); an animal's own hunger shown per animal (the pen's is shown); kept animals
+following their pen when its fence is moved (they are carried back); a HUD
+slot for meat or produce (the storage screens list them).
+
+**Known problems.**
+
+- **A click on a kept animal under a person opens the person.** Animals are
+  not solid, so they share tiles; the click takes the person. Clicking the
+  trough shows the pen.
+- **The catch marker lags its animal** by up to 10 ticks while it wanders
+  (the square follows it each pen step).
+- **The pen fence blocks sight like a wall.** The plan drew it see-through,
+  like the ruins' iron fence; tiles have no see-through flag in this game.
+- **The yeti is rare outside the yeti territory scenario** (one in ten
+  tundra sites after a day: below), so a large animal is seldom to hand.
+- **A wild animal hunted by a hostile creature or a rival** is not spared
+  by a catch order; only the player's guards stand down.
+- Everything stages 1 and 2 listed still holds.
+
+**Art.** Used: the pen fence (`tiles_farm.png`, the 16 pieces), the trough
+empty (128,256) and full (160,256), the pen gate closed (192,256) and open
+(224,256) on `colony_structures.png`; meat (32,96), egg (192,96), milk
+(208,96) on `items.png`; the young sheets `critters_young_32x48.png` and
+`yetis_young_32x48.png`. Not used: `wildlife_young_32x48.png` (no wildlife
+sheet creature is in the game). **Still needed:** see the art spec under "After the owner's
+answers" (the Catch icon, the hearty meal, the straw floor).
+
+**Saves.** The campaign version stays **21**. The saved shape gains only
+new things: two components (`Kept` on a kept animal, `Trough` on a trough),
+saved with their entities as every component is, and four task actions in
+the queue (a catch and a slaughter saved by the animal's stable id and the
+work done; a fill and a collecting as a `FarmRequest`). No existing field
+changed. A version 21 save has none of them, and each reads as zero: an
+empty trough block is an empty pen, and nothing is kept
+(`TestPenOldSaveShape` decodes the bare blocks and loads a run saved with
+no pens; `TestPenSurvivesSaveAndLoad` round-trips a pen with an adult, a
+young one, feed, breeding, produce and a half-done catch).
+
+**Checks** (on b551208 unless said).
+
+- `make test`: passes, 1 min 46 s (564 tests in the game package). New:
+  `internal/game/farm3_test.go` (nine tests; the doctrine snapshot tests take
+  the trough, gate, fence, Husbandry, the recipes and the Catch order).
+- `make vmtest-all`: 77 of 77 pass, 2 min 58 s. New script
+  `farming_pens` (frames in `vmtest/out/farming_pens/b551208/`:
+  `0001_pen_built`, `0002_catch_cursor`, `0003_catch_marker`,
+  `0004_pen_animals`, `0005_pen_young`, `0006_pen_hover`,
+  `0007_pen_inspector`, `0008_kept_inspector`, `0009_slaughtered`,
+  `0010_dash_food_line`). `make vmtest-check`: ok (`vmhook.go` changed).
+- `make soak`: all eight pass on the branch (11fbcf7, and again on
+  b551208 after the last pen-only fixes) and on dev f4c91ea (run from a
+  `git worktree` of each); every one of the 87 table rows is identical in
+  both branch runs. **Nothing moved.** No
+  soak keeps animals: nothing builds a trough, and the pen step does
+  nothing on a level with no trough and no kept animal. Husbandry, last in
+  the colony's research list, is not reached within a soak's day. Times:
+  dev 5 min 36 s, branch 6 min 53 s and 7 min 47 s (run beside other
+  work).
+
+#### After the owner's answers (2026-12-13)
+
+The owner's answers to the first report's five questions, built on the
+branch:
+
+1. "Both should have their ups and downs. While vats can feed people, most
+   of the food is a little gross for most people, so it does not maintain a
+   happy mood over long periods of time. We can probably reduce how many
+   people a single vat feeds as well if it's currently OP."
+2. Yetis outside the yeti territory: "Rarely".
+3. A better meal from meat: "Yes".
+4. Soft-hearted: "Have it be soft hearted" (a trait of its own).
+5. The art is drawn by the owner's art session, from the spec below.
+
+**What eating gave before.** Raw algae "Ate raw algae" -6 for a day; algae
+mash "Algae again" -2 for a day; a meal (from fruit, a crop, eggs or milk),
+a ration pack and a protein bar nothing. Each meal's mood was the same on
+the hundredth day of algae as on the first, so a crew on vat food held a
+mood only a few points down.
+
+**Vat food wears on mood** (`farm.vat_weariness`, all draft). Each meal of
+vat food (raw algae or algae mash) counts one in a row (`LifeComponent
+.VatMeals`); past **4** in a row (about two days of eating), "Sick of vat
+food" is **-2 for each more**, down to **-20**, lasting two days from the
+last. A meal of anything better clears it and the count: a meal, a hearty
+meal, eggs, milk, meat, grain, tuber, gourd, fruit. Rations and protein bars
+neither add nor clear. With the old eat moods on top, someone living on mash
+for a week sits about 22 below where they were. A new trait **Not fussy**
+(`plain_eater`, others group) minds none of it: no weariness and no raw
+algae or mash moods ("most people", not all).
+
+**A smaller vat.** A vat gave 90 algae in 4 days: 22.5 a day, as mash 900
+food, **about ten people**: two and a half plots (about four each), more
+than a 40-tile critter pen (about 4.5) for a Farmer's tending alone, with no
+seed, no feed and nothing to build but the vat, aboard as well as on a site.
+That is overpowered. **Now 45** (`farm.yield`): 11.25 a day, 450 food,
+**about five people**: still the best food for the work, as the survival
+food should be, but one vat no longer feeds a crew. The colony ship's crew
+of twelve awake needs two or three vats, or a vat and plots or a pen. The
+observer colony builds a vat per four colonists, which still covers them.
+The quick soaks end before a vat's first harvest (4 days), so no soak sees
+it.
+
+**Rare yetis.** The tundra's spawnables add a yeti, at most one, a tenth of
+one a day while there is none (`data/biomes/tundra.json`): checked hourly,
+about one tundra site in ten has one after a day, about two in three after
+ten days. No other biome is cold with soil and air (crystal fields are
+rock).
+
+**The hearty meal** (`hearty_meal`): cooked at the stove from **2 meat**
+(`cook_meat`), Food **60** (a meal is 40: half again as filling) and a mood,
+"A hearty meal" **+4 for a day**; it clears vat weariness. Eggs and milk
+stay ordinary meals (two to a meal): the hearty meal is meat's. The food
+line counts 1.33 meat to a meal (60 food from 2). The Cook keeps hearty
+meals in the stock with meals and mash.
+
+**Soft-hearted** (`soft_hearted`, others group, no other effect) is now the
+slaughter mood's trait, in place of `warm`.
+
+**Two traits moved the seeded crews,** as warned. Tests and scripts pinned
+to a crew were fixed by setting what they need, as earlier stages did:
+`TestLivesGriefAndMoment` clears the pair's traits before they talk; the
+`day_length` script sets the guard to labour (the guard drew the night
+shift); the `gate` script kills the vault's four guards as the party comes
+in (the party now lost the fight; the owner's own commit 30622aa had
+removed a kill there once the party won it). The `farming_pens` script
+waits for a kept critter alone on its tile (`kept_alone`).
+
+**The art spec** (for the owner's art session; wired now):
+
+| Piece | Sheet | Cell (x, y), size | Sheet grows? | Match | Until drawn |
+|---|---|---|---|---|---|
+| Catch icon (task square and cursor) | `assets/interface/icons.png` (256x96) | (160, 0), 16x16 | no (the cell is empty) | the Farmer icon (128, 0) and the Forage icon (32, 32) | the catch square and cursor show the icon's dark backing, empty |
+| Hearty meal (item) | `assets/items/items.png` (256x144, full) | (0, 144), 16x16 | **yes: to 256x160**, a new row at y = 144 | the meal (96, 96) and algae mash (160, 128) | it borrows the meal's sprite tinted brown (200, 140, 90); once drawn, `data/blueprints/items/consumables.json` `hearty_meal` takes SpriteX 0, SpriteY 144 and R, G, B 255 |
+| Straw floor, two variants (a pen room's floor) | `assets/structures/colony_structures.png` (256x352) | (192, 320) and (224, 320), 32x32 each | no (both cells are empty) | the farm plot tilled (32, 192) and the trough (128, 256) | a straw floor built before the art draws nothing there (a dark tile) |
+
+The straw floor (`straw_floor`) is a floor tile: Floors, Husbandry, 1
+biomass a tile, aboard or on a site. It is the plan's "pen room's own
+floor"; on a site it is built ground, so a large animal's pen should stay on
+the open ground.
+
+**The art is drawn** (dev 7f272a0, "Farming and food art", merged into the
+branch): the Catch icon at (160, 0) on `icons.png`, the hearty meal at
+(0, 144) on `items.png` (grown to 256x160), the straw floor at (192, 320)
+and (224, 320) on `colony_structures.png`. The hearty meal now uses its
+own cell, untinted; the stand-in notes are gone. The straw floor is a plain
+floor tile (no autotile, a variant by place), and its two drawn cells wrap,
+so a floor of it reads as one surface. The `farming_pens` script shows the
+Catch icon on the cursor and the task square (`0002_catch_cursor`,
+`0003_catch_marker`), a pen floored with straw (`pen straw`;
+`0010_pen_straw`) and a hearty meal on the ground (`0011_hearty_meal_ground`).
+Logs of the final checks are in the main checkout's `.claude/checks/`.
+
+**Checks** (on ee904c6).
+
+- `make test`: passes, 1 min 44 s. New: `TestVatFoodWears` (the grace,
+  each more meal, the floor, rations neutral, a hearty meal clearing it and
+  its mood, Not fussy), `TestYetiRareOnTundra`; `TestPenOldSaveShape` also
+  decodes a life with no `vat_meals`. The save version stays **21**: the
+  one new field (`vat_meals`) reads as zero, a person who has eaten no vat
+  meal in a row.
+- `make vmtest-all`: 77 of 77, 2 min 31 s (after the three scripts above);
+  `make vmtest-check` ok.
+- `make soak`: **all eight pass**, against dev f4c91ea. Rows moved in four
+  soaks; each was traced by switching the changes off one at a time in a
+  worktree and rerunning:
+  - **The tundra yeti** (with it removed these rows are dev's): **hive run
+    seed 10** (biomass 58 to 51, first launch 21510 to 21360; the same
+    starved and died), **greyish scout 4** (stairs, tunnels, mines 6/0/21 to
+    6/2/10, alloy refines 8 to 7, hull plating 21600 to 15750, hold end 27
+    to 29, cancelled 5 to 6), **greyish warship 4** (alloy refines 9 to 8,
+    cancelled 5 to 4). A yeti turned up on those runs' tundra. No crew lost.
+  - **The two new traits** (with them removed, and the yeti, every row is
+    dev's): **observer seeds 1, 2, 3, 4, 6, 7, 9, 10** (locker, lab and
+    research ticks, tunnels, mines, stairs, builds and cancels move; seed 9's
+    lab 1800 to 1250, seed 1's tunnel 67 to 35 and techs 2 to 1; all four
+    alive throughout in every seed), **hive seed 2** (hauls 505 to 506),
+    **greyish scout 2** (hull plating 14610 to 16710, cancelled 6 to 5),
+    **scout 7** (no technician printed; stairs, tunnels, mines 8/1/5 to
+    4/21/6; hull plating researched at 15390; hold end 34 to 38; cancelled
+    10 to 6), **warship 2** (3 workers printed, not 1; refines 10 to 11; one
+    field harness, not 2; field armour 9900 to 8580, skimmer pattern 13740 to
+    16530; specimens 7 to 4; cancelled 1 to 4). The hive and the greys have
+    no lives of their own, and the toggle shows the traits move them; how
+    (most likely the human crews' rolls shifting a draw the whole run
+    shares) is not traced further.
+  - **Vat weariness and the smaller vat moved nothing** (with only the
+    traits and the yeti removed, every row is dev's): no quick soak lasts to
+    a vat's first harvest, and the weariness changed no row. The full soaks, which run for days, will show both.
+

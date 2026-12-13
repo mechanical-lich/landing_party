@@ -248,6 +248,16 @@ const (
 	// the task's tile is the pool, its Data a CollectRequest. Hive work,
 	// not a Farmer's: bodies with no life take it.
 	CollectAction task.TaskAction = "collect"
+	// The Farmer's pen work (farming_plan.md, stage 3). CatchAction catches
+	// the animal that is its Data (an *ecs.Entity) alive and carries it to
+	// a pen; SlaughterAction slaughters the kept animal that is its Data.
+	// FeedAction fills the trough on the task's tile (a FarmRequest whose
+	// Cost is the feed, fetched from the stores); CollectProduceAction
+	// collects what the pen's animals gave (a FarmRequest).
+	CatchAction          task.TaskAction = "catch"
+	FeedAction           task.TaskAction = "feed"
+	CollectProduceAction task.TaskAction = "collect_produce"
+	SlaughterAction      task.TaskAction = "slaughter"
 )
 
 // CollectRequest is a collecting at the photosynthesis pool on the task's
@@ -267,9 +277,23 @@ type FarmRequest struct {
 	Delivered map[string]int `json:",omitempty"`
 }
 
+// AnimalRequest is a catch's or a slaughter's Data (stage 3): the animal,
+// and the work done on it (Progress of Required steps). The catch's walk
+// to a pen follows once it is caught.
+type AnimalRequest struct {
+	Animal   *ecs.Entity
+	Progress int
+	Required int
+}
+
 // IsFarmAction reports a Farmer's action: only people with the job take it.
 func IsFarmAction(action task.TaskAction) bool {
-	return action == TendAction || action == HarvestAction || action == SowAction
+	return action == TendAction || action == HarvestAction || action == SowAction || IsPenAction(action)
+}
+
+// IsPenAction reports a Farmer's pen work (stage 3).
+func IsPenAction(action task.TaskAction) bool {
+	return action == CatchAction || action == FeedAction || action == CollectProduceAction || action == SlaughterAction
 }
 
 // StasisRequest is a StasisAction's Data: the pod's tile, and the open

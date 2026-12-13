@@ -25,6 +25,10 @@
     "tend": {"family": "gathering", "name": "Tend"},
     "harvest": {"family": "gathering", "name": "Harvest"},
     "collect": {"family": "gathering", "name": "Collect"},
+    "catch": {"family": "gathering", "name": "Catch", "icon": [160, 0]},
+    "feed": {"family": "gathering", "name": "Feed"},
+    "collect_produce": {"family": "gathering", "name": "Collect produce"},
+    "slaughter": {"family": "gathering", "name": "Slaughter"},
 
     "retrieve": {"family": "hauling", "name": "Retrieve", "icon": [0, 0]},
     "pickup": {"family": "hauling", "name": "Pick up"},
@@ -52,6 +56,7 @@
     "dig": {"task": "dig"},
     "mine": {"task": "mine"},
     "forage": {"task": "forage"},
+    "catch": {"task": "catch"},
     "patch": {"task": "patch"},
     "attack": {"task": "attack"},
     "sleep": {"task": "sleep"},

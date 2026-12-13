@@ -45,6 +45,11 @@ type (
 	savedTargetRef struct {
 		TargetID string
 	}
+	savedAnimal struct {
+		TargetID string
+		Progress int `json:",omitempty"`
+		Required int `json:",omitempty"`
+	}
 	savedMine struct {
 		task_requests.MineRequest
 		TargetID string `json:",omitempty"`
@@ -76,6 +81,11 @@ func encodeBoundData(data any) (any, bool) {
 			return nil, false
 		}
 		return savedTargetRef{TargetID: refOf(d)}, true
+	case *task_requests.AnimalRequest:
+		if d == nil || d.Animal == nil {
+			return nil, false
+		}
+		return savedAnimal{TargetID: refOf(d.Animal), Progress: d.Progress, Required: d.Required}, true
 	case task_requests.MineRequest:
 		id := refOf(d.Target)
 		d.Target = nil
@@ -118,6 +128,15 @@ func resolveRef(resolve func(id string) *ecs.Entity, id string) (*ecs.Entity, bo
 // saved data binds no entity and can be decoded directly.
 func decodeBoundData(action task.TaskAction, raw json.RawMessage) (taskLink, error) {
 	switch action {
+	case task_requests.CatchAction, task_requests.SlaughterAction:
+		var d savedAnimal
+		if err := json.Unmarshal(raw, &d); err != nil {
+			return nil, err
+		}
+		return func(resolve func(string) *ecs.Entity) (any, bool) {
+			e := resolve(d.TargetID)
+			return &task_requests.AnimalRequest{Animal: e, Progress: d.Progress, Required: d.Required}, e != nil
+		}, nil
 	case task_requests.AttackAction, task_requests.PickupAction:
 		var d savedTargetRef
 		if err := json.Unmarshal(raw, &d); err != nil {
@@ -208,7 +227,7 @@ func decodeTaskData(action task.TaskAction, raw json.RawMessage) (any, error) {
 		var d task_requests.CraftRequest
 		err := json.Unmarshal(raw, &d)
 		return d, err
-	case task_requests.TendAction, task_requests.HarvestAction, task_requests.SowAction:
+	case task_requests.TendAction, task_requests.HarvestAction, task_requests.SowAction, task_requests.FeedAction, task_requests.CollectProduceAction:
 		var d task_requests.FarmRequest
 		return d, json.Unmarshal(raw, &d)
 	case task_requests.CollectAction:
