@@ -53,6 +53,22 @@ engine room with the drive and the auxiliary generator, also open; and
 more pod rooms behind rubble. The armoury's racks and the bay's crates are
 storage like any locker, already full.
 
+<!-- DRAFT: ship stations stage 1, for the owner. -->
+Each ship also comes with the rooms its make would have, their main
+stations already standing: a room is a department (bridge, mess hall,
+sick bay...) by what stands in it, and the hover panel names it. The
+new rooms start behind rubble, to be dug out. The
+stations do nothing yet; the mess hall, a rec room and crew quarters make
+people happier (see [Buildings](buildings.md#ship-stations)).
+
+| Vessel | Starts with |
+|---|---|
+| Colony ship | bridge, engine room, cryo (the crew's pod room), sick bay, hydroponics, a mess with its galley (no tables yet), all but the engine room and cryo behind rubble |
+| Science vessel | science bay (with the lab), bridge, computing, sick bay, engine room, a mess hall |
+| Military ship | bridge (with the tactical console), armoury, crew quarters (the bunk room's lockers and keepsake shelves), engine room, a mess hall through the armoury |
+| Exploration ship | bridge, science bay, sick bay, engine room, a mess hall |
+| Transport | bridge, cargo hold (the bay, with a teleporter console and pad), engine room, a mess hall |
+
 <!-- DRAFT: the mission's place (expedition_setup_plan.md, stage 3), for the owner. -->
 ### Where the mission was
 

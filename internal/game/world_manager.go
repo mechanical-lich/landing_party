@@ -347,6 +347,7 @@ func (wm *WorldManager) buildShip() error {
 	}
 	ms.teardown() // parked until visited
 	wm.shipLevel = ms
+	ms.applyDoctrine() // aboard now: the ship stations' categories (ship stations stage 1)
 	return nil
 }
 

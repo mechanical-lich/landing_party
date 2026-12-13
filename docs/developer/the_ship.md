@@ -382,11 +382,11 @@ haulers use them like lockers and the stowage counts in the ship's stock.
 
 | Hull | Size | Pods | Beds | Fixtures |
 |---|---|---|---|---|
-| colony | 22 x 15 | 32 | 7 | none |
-| science | 25 x 24 (a cross) | 20 | 5 | a research lab |
-| military | 25 x 21 (wings, an armoury) | 24 | 8 | 4 armoury racks |
-| exploration | 31 x 7 (a dart) | 14 | 4 | none |
-| transport | 30 x 19 (a tower on a bay) | 12 | 4 | 8 cargo stacks |
+| colony | 36 x 15 (the old 22 x 15 grid with a flank of two rooms each side) | 32 | 7 | stations (below) |
+| science | 25 x 24 (a cross, its corners filled with rooms) | 20 | 5 | a research lab, stations |
+| military | 25 x 21 (wings, an armoury, a bridge and a mess) | 24 | 8 | 4 armoury racks, stations |
+| exploration | 31 x 17 (a dart with a band of rooms above and below) | 14 | 4 | stations |
+| transport | 30 x 19 (a tower on a bay, a room each side of the top) | 12 | 4 | 8 cargo stacks, stations |
 
 **Tests.** `internal/ship`: every hull in the file parses, the file's
 colony is the built-in map, the parser refuses each broken rule, and the
@@ -402,6 +402,88 @@ for at least four more pods outside the start room. `TestHullsOpening`
 runs the opening on every vessel at every crew size. vmtest: `debug hull`
 frames the whole hull (16px tiles); state `setup.hull`; script
 `expedition_hulls`.
+
+## Ship stations (ship stations plan, stage 1)
+
+[ship_stations_plan.md](../brainstorm/ship_stations_plan.md), "As built
+(stage 1)". Every number and line DRAFT.
+
+**The blueprints.** `data/blueprints/structures/ship_stations.json`: every
+cell of `assets/structures/ship_stations.png` but the suit rack (already
+`suit_rack`) and the open cell door (a look of the cell door, unwired) is a
+blueprint (126), `Resource` `ship_stations`, `Inanimate`, `Solid` (not the
+pad marking or the privacy curtain), and a `ShipStation` component
+(`internal/components/ShipStationComponent.go`): `Department` (the room it
+makes: Bridge, Computing, Transport, Cryo, Sick bay, Engine room, Science
+bay, Shuttle bay, Hydroponics, Cargo hold, Armoury, Brig, Crew quarters,
+Mess hall, Rec room, Gunnery, Shipyard; the view port none) and `AuxDark`.
+The bunk, crew bed and captain's bed are `Bed`s. They do nothing else: no
+storage, crafting or job. The guns, munitions stores and shipyard pieces
+(Gunnery, Shipyard) are blueprints but not buildable. The shuttle
+(`shuttle.png`, 64x64) is not wired.
+
+**Looks** (`internal/game/looks.go`). A look is a sheet beside the
+station's own, `ship_stations_<look>` (`data/assets.json`): a station
+keeps SpriteX/SpriteY and swaps `Appearance.Resource`, as the strange
+person's corrupted robot does. `setStationLook`, `stationLookOf`; derelict
+and corrupt are the entity's own (saved with it); vmtest `debug look`.
+**Dark on auxiliary power:** `unpoweredEntity` counts a station with
+`AuxDark` while the drive is down; `darkLook` is such a station in its
+normal look, and `world.EntityResource` (a hook set round `DrawLevel` by
+`MainState.Draw`) draws it from the dark sheet; `drawOpening` skips the
+no-power icon for it. Pods, the research lab and the powered workstations
+keep the icon. Dark on aux: the bridge, computing and transport, sick bay,
+science bay, the engine room's machines, the shuttle bay's consoles and
+lights, hydroponics' consoles and racks, the cargo hold's machines, the
+charging rack, the brig's field and cell control, the guns. Lit (aux runs
+them): cryo, engineering's life support and power board, the galley, the
+quarters and the rec room.
+
+**Departments.** A room is a department by what stands in it:
+`departmentOf` counts the stations in a hull room by department, the most
+wins (ties alphabetical); `MainState.roomName` (the hover panel's Room and
+vmtest's `view_room`) gives it aboard, else the level's own room name.
+Nothing is stored: building or removing a station renames the room.
+
+**Each hull's departments** (decision 3: core stations come with the hull,
+`data/hulls.json` glyphs in `fixtures`):
+
+| Hull | Departments it starts with (core stations) |
+|---|---|
+| colony | bridge (helm, captain's chair, navigation, comms, sensors, viewscreen), cryo (cryo console in the crew's pod room), engine room (engine console, power board, life support), sick bay (diagnostic arch, surgery table, pharmacy), hydroponics (hydro console, grow racks), mess (galley unit, ship's range; no tables) |
+| science | science bay (the lab, microscope, sample fridge, telescope, holo globe), bridge, computing (terminal, databank), sick bay, engine room (engine console, power board), mess hall (galley, range, two mess tables, bench seats) |
+| military | bridge (with the tactical console), armoury (the racks, gun rack, armour stand, weapons bench), crew quarters (the start room's bunks, two clothes lockers and keepsake shelves), engine room, mess hall |
+| exploration | bridge, mess hall, science bay (telescope, microscope, sample fridge), sick bay, engine room |
+| transport | bridge, mess hall, cargo hold (the bay: manifest terminal, cargo lift, containers, teleporter console and pad), engine room |
+
+Every new room is behind rubble (the owner, 2026-12-12); free time passes
+over a seat it cannot reach (lives.md). Mess tables stand at least three tiles from a
+doorway: a person in free time beside a seat is not moved on, and one
+by the only doorway shut a room (`TestPersonWorksTheShiftAndSleepsOnce`).
+
+**The colony's core.** `HullDef.Core` (`[7, 0, 22, 15]`, the old grid):
+its tiles draw from the shared random source in the old order and the
+flanks' variants and wall damage are hashed from their place, so the
+colony ship builds and leaves the source exactly as before
+(`TestColonyCoreDrawsAsBefore`); without it every seeded run after the
+ship was built moved (the mirror's forty days starved one of four). The
+old grid keeps its place on the level (36 wide, centred), so the tutorial's
+tiles are where they were.
+
+**Built aboard.** `data/build.json`: every station but the guns and the
+yard, `ship_only`, in an aboard category of the colony doctrine's menu
+(buildings.md). Costs by kind: a console 3 metal, 1 crystal and 1 circuits
+(20 work), a machine 4 metal and 1 machine parts (25), heavy equipment 6
+metal, 2 crystal, 1 machine parts and 1 circuits (40), furniture 2 metal
+(8), beds and soft seats 1 metal and 1 cloth (6). Stations count as the
+ship's machinery under materials stage 4's parts rule (`shipMachinery`).
+
+**The living fixtures:** lives.md, "The ship's living fixtures".
+
+**Tests:** `ship_stations_test.go` (the blueprints and sheets, the looks,
+the Build menu, each hull's departments, dark on aux), `hulls_test.go`,
+`internal/ship` (the core's draws), `internal/workerai/places_test.go`.
+vmtest `ship_stations`.
 
 ## Hull breaches and suits (hull breach plan, stage 1)
 

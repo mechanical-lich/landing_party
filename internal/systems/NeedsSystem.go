@@ -304,7 +304,10 @@ func hasSleepingBag(entity *ecs.Entity) bool {
 
 // findBed returns the position of the best bed for this colonist: their known
 // bed if it still exists, otherwise the nearest visible bed. Updates nc.LastBed
-// when a new bed is discovered.
+// when a new bed is discovered. A person's own bed comes first, then a bed
+// nobody has, and only then another's (ship stations stage 1:
+// workerai.BedClass), so nobody sleeps on the floor where they did not
+// before.
 func findBed(level *world.Level, self *ecs.Entity, pc *rlcomponents.PositionComponent, nc *components.NeedsComponent) (x, y, z int, found bool) {
 	cx, cy, cz := pc.GetX(), pc.GetY(), pc.GetZ()
 	claimed := claimedBeds(level, self)
@@ -312,7 +315,8 @@ func findBed(level *world.Level, self *ecs.Entity, pc *rlcomponents.PositionComp
 	// Try the bed the colonist has used before, unless someone else has it.
 	if nc.HasKnownBed {
 		if bedExistsAt(level, nc.LastBedX, nc.LastBedY, nc.LastBedZ) && !claimed[[3]int{nc.LastBedX, nc.LastBedY, nc.LastBedZ}] &&
-			(workerai.Hurt(self) || !treatmentBedAt(level, nc.LastBedX, nc.LastBedY, nc.LastBedZ)) {
+			(workerai.Hurt(self) || !treatmentBedAt(level, nc.LastBedX, nc.LastBedY, nc.LastBedZ)) &&
+			bedClassAt(level, self, nc.LastBedX, nc.LastBedY, nc.LastBedZ) != workerai.BedTheirs {
 			return nc.LastBedX, nc.LastBedY, nc.LastBedZ, true
 		}
 		if !bedExistsAt(level, nc.LastBedX, nc.LastBedY, nc.LastBedZ) {
@@ -320,8 +324,9 @@ func findBed(level *world.Level, self *ecs.Entity, pc *rlcomponents.PositionComp
 		}
 	}
 
-	// Find the nearest currently-visible bed (check both entity lists).
-	bestDist := -1
+	// Find the nearest currently-visible bed (check both entity lists), by
+	// class first: their own, nobody's, another's.
+	bestDist, bestClass := -1, 0
 	bx, by, bz := 0, 0, 0
 	for _, ents := range [][]*ecs.Entity{level.Entities, level.StaticEntities} {
 		for _, e := range ents {
@@ -338,8 +343,9 @@ func findBed(level *world.Level, self *ecs.Entity, pc *rlcomponents.PositionComp
 			}
 			dx, dy := ex-cx, ey-cy
 			dist := dx*dx + dy*dy
-			if bestDist < 0 || dist < bestDist {
-				bestDist = dist
+			class := workerai.BedClass(level, self, e)
+			if bestDist < 0 || class < bestClass || class == bestClass && dist < bestDist {
+				bestDist, bestClass = dist, class
 				bx, by, bz = ex, ey, ez
 			}
 		}
@@ -352,6 +358,23 @@ func findBed(level *world.Level, self *ecs.Entity, pc *rlcomponents.PositionComp
 	}
 
 	return 0, 0, 0, false
+}
+
+// bedClassAt is workerai.BedClass of the bed at (x, y, z) (free when
+// there is none).
+func bedClassAt(level *world.Level, self *ecs.Entity, x, y, z int) int {
+	for _, ents := range [][]*ecs.Entity{level.Entities, level.StaticEntities} {
+		for _, e := range ents {
+			if !e.HasComponent(components.Bed) || !e.HasComponent(rlcomponents.Position) {
+				continue
+			}
+			epc := e.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent)
+			if epc.GetX() == x && epc.GetY() == y && epc.GetZ() == z {
+				return workerai.BedClass(level, self, e)
+			}
+		}
+	}
+	return workerai.BedFree
 }
 
 // bedExistsAt reports whether a bed entity is still present at (x, y, z).

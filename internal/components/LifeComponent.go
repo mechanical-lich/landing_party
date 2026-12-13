@@ -63,6 +63,10 @@ type LifeComponent struct {
 	// it was weighed at bedtime).
 	FreeTicks int `json:"free_ticks,omitempty"`
 	FreeDay   int `json:"free_day,omitempty"`
+	// SeatsOut are the seats found this evening with no path to them
+	// (behind rubble, a sealed door): free time passes them over until
+	// bedtime (ship stations stage 1).
+	SeatsOut [][3]int `json:"seats_out,omitempty"`
 
 	// Stage 2: ties. One per person they have met, their own view.
 	Ties []Tie `json:"ties,omitempty"`

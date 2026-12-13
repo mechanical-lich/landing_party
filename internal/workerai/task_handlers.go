@@ -662,10 +662,14 @@ func handleSleepTask(level *world.Level, entity *ecs.Entity, wc *components.Work
 		// Record this bed so the colonist returns here next time.
 		nc.LastBedX, nc.LastBedY, nc.LastBedZ = sr.X, sr.Y, sr.Z
 		nc.HasKnownBed = true
+		if sr.OnBed {
+			ClaimBed(level, entity, sr.X, sr.Y, sr.Z) // a bed of their own (ship stations stage 1)
+		}
 		exhausted = nc.Exhaustion > 0
 	}
 	if !exhausted && hc.Health >= hc.MaxHealth && !keepSleeping(entity) && !IsDown(entity) {
 		dismountSleeper(level, entity, sr)
+		noteQuarters(level, entity, sr.X, sr.Y, sr.Z)
 		NoteRest(level, entity, true)
 		CompleteTaskWithMessage(entity, wc.CurrentTask, "Fully rested")
 		aiMemory.State = "idle"
@@ -719,6 +723,7 @@ func handlePassoutTask(level *world.Level, entity *ecs.Entity, wc *components.Wo
 func WakeFromRest(level *world.Level, entity *ecs.Entity, wc *components.WorkerComponent) {
 	if sr, ok := wc.CurrentTask.Data.(*task_requests.SleepRequest); ok && sr.OnBed {
 		dismountSleeper(level, entity, sr)
+		noteQuarters(level, entity, sr.X, sr.Y, sr.Z)
 		NoteRest(level, entity, true)
 	} else if pr, ok := wc.CurrentTask.Data.(*task_requests.PassoutRequest); ok {
 		NoteRest(level, entity, pr.Bedroll)

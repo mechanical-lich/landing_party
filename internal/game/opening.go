@@ -254,16 +254,21 @@ func placeDebris(lvl *world.Level, h *ship.Hull, rng *rand.Rand, n int) {
 		for y := r.Y; y < r.Y+r.H; y++ {
 			for x := r.X; x < r.X+r.W; x++ {
 				t := lvl.GetTilePtr(x, y, ship.HullDeck)
-				if t == nil || !t.Middle.IsEmpty() || lvl.GetEntityAt(x, y, ship.HullDeck) != nil {
+				if e := lvl.GetEntityAt(x, y, ship.HullDeck); t == nil || !t.Middle.IsEmpty() || e != nil && components.ShipStationOf(e) == nil {
 					continue
 				}
 				free = append(free, [2]int{x, y})
 			}
 		}
 	}
+	// A ship station's tile is in the shuffle and passed over, so the
+	// stations (ship stations stage 1) leave a seed's opening as it was.
 	for _, i := range rng.Perm(len(free)) {
 		if n <= 0 {
 			break
+		}
+		if lvl.GetEntityAt(free[i][0], free[i][1], ship.HullDeck) != nil {
+			continue
 		}
 		if e, err := factory.Create(debrisBlueprint, free[i][0], free[i][1], ship.HullDeck); err == nil {
 			lvl.AddEntity(e)
@@ -455,13 +460,17 @@ func (wm *WorldManager) unpoweredWork(level *world.Level, t *task.Task) bool {
 }
 
 // unpoweredEntity reports a structure aboard that is dark while the drive
-// is down: a pod in a dark room, a powered workstation, a research lab.
+// is down: a pod in a dark room, a powered workstation, a research lab, a
+// ship station dark on auxiliary power (ship_stations_plan.md stage 1).
 func (wm *WorldManager) unpoweredEntity(e *ecs.Entity) bool {
 	if e == nil || !wm.Campaign.DriveDown() {
 		return false
 	}
 	if sp := components.StasisPodOf(e); sp != nil {
 		return sp.Unpowered
+	}
+	if st := components.ShipStationOf(e); st != nil {
+		return st.AuxDark
 	}
 	cfg := campaign.OpeningConfiguration()
 	if e.HasComponent(components.CraftingStation) {
@@ -472,7 +481,8 @@ func (wm *WorldManager) unpoweredEntity(e *ecs.Entity) bool {
 
 // drawOpening dims the ship while it is on auxiliary power and draws the
 // no-power icon over every structure aboard that is dark while the drive is
-// down, in the tile's top right corner.
+// down, in the tile's top right corner; a station with a dark look is drawn
+// in it instead (looks.go).
 func (s *MainState) drawOpening(img *ebiten.Image) {
 	if s.wm == nil || s.wm.shipLevel != s || !s.campaign.DriveDown() {
 		return
@@ -490,7 +500,7 @@ func (s *MainState) drawOpening(img *ebiten.Image) {
 	icon := tex.SubImage(image.Rect(noPowerIconX, noPowerIconY, noPowerIconX+16, noPowerIconY+16)).(*ebiten.Image)
 	size := max(10, s.camera.TileW/2)
 	for _, e := range s.level.StaticEntities {
-		if !s.wm.unpoweredEntity(e) {
+		if !s.wm.unpoweredEntity(e) || s.wm.darkLook(e) {
 			continue
 		}
 		pc, ok := entityPos(e)

@@ -84,7 +84,7 @@ func TestHiveRunStarts(t *testing.T) {
 		t.Error("the crew panel lists none of the brood")
 	}
 	var hive bool
-	for _, cat := range buildMenuOf(ms.doctrineSettlement()) {
+	for _, cat := range buildMenuOf(ms.doctrineSettlement(), ms.aboardShip()) {
 		for _, k := range cat.Types {
 			hive = hive || k == "biomass_pool"
 		}

@@ -1,0 +1,2700 @@
+{
+    "helm": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 0,
+            "SpriteY": 0
+        },
+        "Description": {
+            "Name": "Helm",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the bridge. Nobody works it yet: the ship flies itself."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Bridge",
+            "AuxDark": true
+        },
+        "Solid": {}
+    },
+    "captains_chair": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 32,
+            "SpriteY": 0
+        },
+        "Description": {
+            "Name": "Captain's Chair",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the bridge. Nobody works it yet: the ship flies itself."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Bridge",
+            "AuxDark": true
+        },
+        "Solid": {}
+    },
+    "navigation_table": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 64,
+            "SpriteY": 0
+        },
+        "Description": {
+            "Name": "Navigation Table",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the bridge. Nobody works it yet: the ship flies itself."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Bridge",
+            "AuxDark": true
+        },
+        "Solid": {}
+    },
+    "comms_console": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 96,
+            "SpriteY": 0
+        },
+        "Description": {
+            "Name": "Comms Console",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the bridge. Nobody works it yet: the ship flies itself."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Bridge",
+            "AuxDark": true
+        },
+        "Solid": {}
+    },
+    "sensor_console": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 128,
+            "SpriteY": 0
+        },
+        "Description": {
+            "Name": "Sensor Console",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the bridge. Nobody works it yet: the ship flies itself."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Bridge",
+            "AuxDark": true
+        },
+        "Solid": {}
+    },
+    "tactical_console": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 160,
+            "SpriteY": 0
+        },
+        "Description": {
+            "Name": "Tactical Console",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the bridge. Nobody works it yet: the ship flies itself."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Bridge",
+            "AuxDark": true
+        },
+        "Solid": {}
+    },
+    "flight_engineer_console": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 192,
+            "SpriteY": 0
+        },
+        "Description": {
+            "Name": "Flight Engineer's Console",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the bridge. Nobody works it yet: the ship flies itself."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Bridge",
+            "AuxDark": true
+        },
+        "Solid": {}
+    },
+    "viewscreen": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 224,
+            "SpriteY": 0
+        },
+        "Description": {
+            "Name": "Viewscreen",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the bridge. Nobody works it yet: the ship flies itself."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Bridge",
+            "AuxDark": true
+        },
+        "Solid": {}
+    },
+    "computer_terminal": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 0,
+            "SpriteY": 32
+        },
+        "Description": {
+            "Name": "Computer Terminal",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of computing. Nobody works it yet."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Computing",
+            "AuxDark": true
+        },
+        "Solid": {}
+    },
+    "mainframe_core": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 32,
+            "SpriteY": 32
+        },
+        "Description": {
+            "Name": "Mainframe Core",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of computing. Nobody works it yet."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Computing",
+            "AuxDark": true
+        },
+        "Solid": {}
+    },
+    "databank_core": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 64,
+            "SpriteY": 32
+        },
+        "Description": {
+            "Name": "Databank Core",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of computing. Nobody works it yet."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Computing",
+            "AuxDark": true
+        },
+        "Solid": {}
+    },
+    "server_rack": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 96,
+            "SpriteY": 32
+        },
+        "Description": {
+            "Name": "Server Rack",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of computing. Nobody works it yet."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Computing",
+            "AuxDark": true
+        },
+        "Solid": {}
+    },
+    "ai_core": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 128,
+            "SpriteY": 32
+        },
+        "Description": {
+            "Name": "AI Core",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of computing. Nobody works it yet."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Computing",
+            "AuxDark": true
+        },
+        "Solid": {}
+    },
+    "teleporter_pad": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 160,
+            "SpriteY": 32
+        },
+        "Description": {
+            "Name": "Teleporter Pad",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the transporter room. Beaming works from the hold without it, for now."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Transport",
+            "AuxDark": true
+        }
+    },
+    "teleporter_console": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 192,
+            "SpriteY": 32
+        },
+        "Description": {
+            "Name": "Teleporter Console",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the transporter room. Beaming works from the hold without it, for now."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Transport",
+            "AuxDark": true
+        },
+        "Solid": {}
+    },
+    "cargo_beam_console": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 224,
+            "SpriteY": 32
+        },
+        "Description": {
+            "Name": "Cargo Beam Console",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the transporter room. Beaming works from the hold without it, for now."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Transport",
+            "AuxDark": true
+        },
+        "Solid": {}
+    },
+    "cryo_console": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 0,
+            "SpriteY": 64
+        },
+        "Description": {
+            "Name": "Cryo Console",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of cryo. Pods are woken and filled by hand, for now."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Cryo"
+        },
+        "Solid": {}
+    },
+    "coolant_tank": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 32,
+            "SpriteY": 64
+        },
+        "Description": {
+            "Name": "Coolant Tank",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of cryo. Pods are woken and filled by hand, for now."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Cryo"
+        },
+        "Solid": {}
+    },
+    "revival_bed": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 64,
+            "SpriteY": 64
+        },
+        "Description": {
+            "Name": "Revival Bed",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of cryo. Pods are woken and filled by hand, for now."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Cryo"
+        },
+        "Solid": {}
+    },
+    "diagnostic_arch": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 96,
+            "SpriteY": 64
+        },
+        "Description": {
+            "Name": "Diagnostic Arch",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the sick bay. Nobody works it yet."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Sick bay",
+            "AuxDark": true
+        },
+        "Solid": {}
+    },
+    "surgery_table": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 128,
+            "SpriteY": 64
+        },
+        "Description": {
+            "Name": "Surgery Table",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the sick bay. Nobody works it yet."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Sick bay",
+            "AuxDark": true
+        },
+        "Solid": {}
+    },
+    "specimen_analyzer": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 160,
+            "SpriteY": 64
+        },
+        "Description": {
+            "Name": "Specimen Analyzer",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the science bay. Nobody works it yet: research is done at a lab."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Science bay",
+            "AuxDark": true
+        },
+        "Solid": {}
+    },
+    "quarantine_tube": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 192,
+            "SpriteY": 64
+        },
+        "Description": {
+            "Name": "Quarantine Tube",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the sick bay. Nobody works it yet."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Sick bay",
+            "AuxDark": true
+        },
+        "Solid": {}
+    },
+    "pharmacy_cabinet": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 224,
+            "SpriteY": 64
+        },
+        "Description": {
+            "Name": "Pharmacy Cabinet",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the sick bay. Nobody works it yet."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Sick bay"
+        },
+        "Solid": {}
+    },
+    "power_board": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 0,
+            "SpriteY": 96
+        },
+        "Description": {
+            "Name": "Power Board",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the engine room. Nobody works it yet: the drive keeps itself."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Engine room"
+        },
+        "Solid": {}
+    },
+    "life_support_unit": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 32,
+            "SpriteY": 96
+        },
+        "Description": {
+            "Name": "Life Support Unit",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the engine room. Nobody works it yet: the drive keeps itself."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Engine room"
+        },
+        "Solid": {}
+    },
+    "water_reclaimer": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 64,
+            "SpriteY": 96
+        },
+        "Description": {
+            "Name": "Water Reclaimer",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the engine room. Nobody works it yet: the drive keeps itself."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Engine room"
+        },
+        "Solid": {}
+    },
+    "damage_control_locker": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 96,
+            "SpriteY": 96
+        },
+        "Description": {
+            "Name": "Damage Control Locker",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the engine room. Nobody works it yet: the drive keeps itself."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Engine room"
+        },
+        "Solid": {}
+    },
+    "airlock_console": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 128,
+            "SpriteY": 96
+        },
+        "Description": {
+            "Name": "Airlock Console",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the engine room. Nobody works it yet: the drive keeps itself."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Engine room"
+        },
+        "Solid": {}
+    },
+    "security_console": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 160,
+            "SpriteY": 96
+        },
+        "Description": {
+            "Name": "Security Console",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the brig. There are no prisoners yet."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Brig",
+            "AuxDark": true
+        },
+        "Solid": {}
+    },
+    "duty_roster": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 192,
+            "SpriteY": 96
+        },
+        "Description": {
+            "Name": "Duty Roster",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the bridge. Nobody works it yet: the ship flies itself."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Bridge",
+            "AuxDark": true
+        },
+        "Solid": {}
+    },
+    "armoury_locker": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 224,
+            "SpriteY": 96
+        },
+        "Description": {
+            "Name": "Armoury Locker",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the armoury. Nobody works it yet."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Armoury"
+        },
+        "Solid": {}
+    },
+    "microscope_bench": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 0,
+            "SpriteY": 128
+        },
+        "Description": {
+            "Name": "Microscope Bench",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the science bay. Nobody works it yet: research is done at a lab."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Science bay",
+            "AuxDark": true
+        },
+        "Solid": {}
+    },
+    "sample_fridge": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 32,
+            "SpriteY": 128
+        },
+        "Description": {
+            "Name": "Sample Fridge",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the science bay. Nobody works it yet: research is done at a lab."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Science bay",
+            "AuxDark": true
+        },
+        "Solid": {}
+    },
+    "holo_globe": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 64,
+            "SpriteY": 128
+        },
+        "Description": {
+            "Name": "Holo Globe",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the science bay. Nobody works it yet: research is done at a lab."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Science bay",
+            "AuxDark": true
+        },
+        "Solid": {}
+    },
+    "containment_field": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 96,
+            "SpriteY": 128
+        },
+        "Description": {
+            "Name": "Containment Field",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the science bay. Nobody works it yet: research is done at a lab."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Science bay",
+            "AuxDark": true
+        },
+        "Solid": {}
+    },
+    "telescope": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 128,
+            "SpriteY": 128
+        },
+        "Description": {
+            "Name": "Telescope",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the science bay. Nobody works it yet: research is done at a lab."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Science bay",
+            "AuxDark": true
+        },
+        "Solid": {}
+    },
+    "centrifuge": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 160,
+            "SpriteY": 128
+        },
+        "Description": {
+            "Name": "Centrifuge",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the science bay. Nobody works it yet: research is done at a lab."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Science bay",
+            "AuxDark": true
+        },
+        "Solid": {}
+    },
+    "fume_hood": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 192,
+            "SpriteY": 128
+        },
+        "Description": {
+            "Name": "Fume Hood",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the science bay. Nobody works it yet: research is done at a lab."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Science bay",
+            "AuxDark": true
+        },
+        "Solid": {}
+    },
+    "probe_rack": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 224,
+            "SpriteY": 128
+        },
+        "Description": {
+            "Name": "Probe Rack",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the science bay. Nobody works it yet: research is done at a lab."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Science bay"
+        },
+        "Solid": {}
+    },
+    "fuel_cart": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 0,
+            "SpriteY": 160
+        },
+        "Description": {
+            "Name": "Fuel Cart",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the shuttle bay. There is no shuttle yet."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Shuttle bay"
+        },
+        "Solid": {}
+    },
+    "tool_cart": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 32,
+            "SpriteY": 160
+        },
+        "Description": {
+            "Name": "Tool Cart",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the shuttle bay. There is no shuttle yet."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Shuttle bay"
+        },
+        "Solid": {}
+    },
+    "cargo_loader": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 64,
+            "SpriteY": 160
+        },
+        "Description": {
+            "Name": "Cargo Loader",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the shuttle bay. There is no shuttle yet."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Shuttle bay"
+        },
+        "Solid": {}
+    },
+    "bay_control": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 96,
+            "SpriteY": 160
+        },
+        "Description": {
+            "Name": "Bay Control",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the shuttle bay. There is no shuttle yet."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Shuttle bay",
+            "AuxDark": true
+        },
+        "Solid": {}
+    },
+    "landing_light": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 160,
+            "SpriteY": 160
+        },
+        "Description": {
+            "Name": "Landing Light",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the shuttle bay. There is no shuttle yet."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Shuttle bay",
+            "AuxDark": true
+        },
+        "Solid": {}
+    },
+    "pad_marking": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 192,
+            "SpriteY": 160
+        },
+        "Description": {
+            "Name": "Pad Marking",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the shuttle bay. There is no shuttle yet."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Shuttle bay"
+        }
+    },
+    "launch_rail": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 224,
+            "SpriteY": 160
+        },
+        "Description": {
+            "Name": "Launch Rail",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the shuttle bay. There is no shuttle yet."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Shuttle bay",
+            "AuxDark": true
+        },
+        "Solid": {}
+    },
+    "bunk": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 0,
+            "SpriteY": 192
+        },
+        "Bed": {},
+        "Description": {
+            "Name": "Bunk",
+            "Faction": "",
+            "LongDescription": "DRAFT. A bed. The first to sleep in it without a bed of their own makes it theirs; with a locker and a keepsake shelf beside it, it is a place of their own."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Crew quarters"
+        },
+        "Solid": {}
+    },
+    "footlocker": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 32,
+            "SpriteY": 192
+        },
+        "Description": {
+            "Name": "Footlocker",
+            "Faction": "",
+            "LongDescription": "DRAFT. A locker for a bed's owner. Beside their bed, with a keepsake shelf, it makes a place of their own."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Crew quarters"
+        },
+        "Solid": {}
+    },
+    "mess_table": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 64,
+            "SpriteY": 192
+        },
+        "Description": {
+            "Name": "Mess Table",
+            "Faction": "",
+            "LongDescription": "DRAFT. A table in the mess. A meal here, with the galley in reach, lifts the mood more than a meal at any table."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Mess hall"
+        },
+        "Solid": {}
+    },
+    "galley_unit": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 96,
+            "SpriteY": 192
+        },
+        "Description": {
+            "Name": "Galley Unit",
+            "Faction": "",
+            "LongDescription": "DRAFT. The galley. A meal at a mess table with the galley in reach is a meal in the mess."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Mess hall"
+        },
+        "Solid": {}
+    },
+    "rec_table": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 128,
+            "SpriteY": 192
+        },
+        "Description": {
+            "Name": "Rec Table",
+            "Faction": "",
+            "LongDescription": "DRAFT. Somewhere in the rec room to spend free time, better than a bench."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Rec room"
+        },
+        "Solid": {}
+    },
+    "wash_unit": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 160,
+            "SpriteY": 192
+        },
+        "Description": {
+            "Name": "Wash Unit",
+            "Faction": "",
+            "LongDescription": "DRAFT. A small comfort: waking with one near the bed lifts the mood a little."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Crew quarters"
+        },
+        "Solid": {}
+    },
+    "brig_field": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 192,
+            "SpriteY": 192
+        },
+        "Description": {
+            "Name": "Brig Field",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the brig. There are no prisoners yet."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Brig",
+            "AuxDark": true
+        },
+        "Solid": {}
+    },
+    "view_port": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 224,
+            "SpriteY": 192
+        },
+        "Description": {
+            "Name": "View Port",
+            "Faction": "",
+            "LongDescription": "DRAFT. A small comfort: free time spent within sight of the stars lifts the mood a little."
+        },
+        "Inanimate": {},
+        "ShipStation": {},
+        "Solid": {}
+    },
+    "engine_console": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 0,
+            "SpriteY": 224
+        },
+        "Description": {
+            "Name": "Engine Console",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the engine room. Nobody works it yet: the drive keeps itself."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Engine room",
+            "AuxDark": true
+        },
+        "Solid": {}
+    },
+    "plasma_conduit": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 32,
+            "SpriteY": 224
+        },
+        "Description": {
+            "Name": "Plasma Conduit",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the engine room. Nobody works it yet: the drive keeps itself."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Engine room",
+            "AuxDark": true
+        },
+        "Solid": {}
+    },
+    "coolant_pump": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 64,
+            "SpriteY": 224
+        },
+        "Description": {
+            "Name": "Coolant Pump",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the engine room. Nobody works it yet: the drive keeps itself."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Engine room",
+            "AuxDark": true
+        },
+        "Solid": {}
+    },
+    "fuel_injector": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 96,
+            "SpriteY": 224
+        },
+        "Description": {
+            "Name": "Fuel Injector",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the engine room. Nobody works it yet: the drive keeps itself."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Engine room",
+            "AuxDark": true
+        },
+        "Solid": {}
+    },
+    "thruster": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 128,
+            "SpriteY": 224
+        },
+        "Description": {
+            "Name": "Thruster",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the engine room. Nobody works it yet: the drive keeps itself."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Engine room",
+            "AuxDark": true
+        },
+        "Solid": {}
+    },
+    "capacitor_bank": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 160,
+            "SpriteY": 224
+        },
+        "Description": {
+            "Name": "Capacitor Bank",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the engine room. Nobody works it yet: the drive keeps itself."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Engine room",
+            "AuxDark": true
+        },
+        "Solid": {}
+    },
+    "turbine": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 192,
+            "SpriteY": 224
+        },
+        "Description": {
+            "Name": "Turbine",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the engine room. Nobody works it yet: the drive keeps itself."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Engine room",
+            "AuxDark": true
+        },
+        "Solid": {}
+    },
+    "engineers_bench": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 224,
+            "SpriteY": 224
+        },
+        "Description": {
+            "Name": "Engineer's Bench",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the engine room. Nobody works it yet: the drive keeps itself."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Engine room"
+        },
+        "Solid": {}
+    },
+    "grow_rack": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 0,
+            "SpriteY": 256
+        },
+        "Description": {
+            "Name": "Grow Rack",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of hydroponics. Nothing grows in it yet."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Hydroponics",
+            "AuxDark": true
+        },
+        "Solid": {}
+    },
+    "nutrient_tank": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 32,
+            "SpriteY": 256
+        },
+        "Description": {
+            "Name": "Nutrient Tank",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of hydroponics. Nothing grows in it yet."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Hydroponics"
+        },
+        "Solid": {}
+    },
+    "hydro_console": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 64,
+            "SpriteY": 256
+        },
+        "Description": {
+            "Name": "Hydro Console",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of hydroponics. Nothing grows in it yet."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Hydroponics",
+            "AuxDark": true
+        },
+        "Solid": {}
+    },
+    "seed_vault": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 96,
+            "SpriteY": 256
+        },
+        "Description": {
+            "Name": "Seed Vault",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of hydroponics. Nothing grows in it yet."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Hydroponics"
+        },
+        "Solid": {}
+    },
+    "vine_tower": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 128,
+            "SpriteY": 256
+        },
+        "Description": {
+            "Name": "Vine Tower",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of hydroponics. Nothing grows in it yet."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Hydroponics"
+        },
+        "Solid": {}
+    },
+    "mushroom_rack": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 160,
+            "SpriteY": 256
+        },
+        "Description": {
+            "Name": "Mushroom Rack",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of hydroponics. Nothing grows in it yet."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Hydroponics"
+        },
+        "Solid": {}
+    },
+    "composter": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 192,
+            "SpriteY": 256
+        },
+        "Description": {
+            "Name": "Composter",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of hydroponics. Nothing grows in it yet."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Hydroponics"
+        },
+        "Solid": {}
+    },
+    "pollinator_dock": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 224,
+            "SpriteY": 256
+        },
+        "Description": {
+            "Name": "Pollinator Dock",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of hydroponics. Nothing grows in it yet."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Hydroponics",
+            "AuxDark": true
+        },
+        "Solid": {}
+    },
+    "shipping_container": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 0,
+            "SpriteY": 288
+        },
+        "Description": {
+            "Name": "Shipping Container",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the cargo hold. It holds nothing yet: the hold is the teleporter's."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Cargo hold"
+        },
+        "Solid": {}
+    },
+    "barrel_pallet": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 32,
+            "SpriteY": 288
+        },
+        "Description": {
+            "Name": "Barrel Pallet",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the cargo hold. It holds nothing yet: the hold is the teleporter's."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Cargo hold"
+        },
+        "Solid": {}
+    },
+    "netted_load": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 64,
+            "SpriteY": 288
+        },
+        "Description": {
+            "Name": "Netted Load",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the cargo hold. It holds nothing yet: the hold is the teleporter's."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Cargo hold"
+        },
+        "Solid": {}
+    },
+    "manifest_terminal": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 96,
+            "SpriteY": 288
+        },
+        "Description": {
+            "Name": "Manifest Terminal",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the cargo hold. It holds nothing yet: the hold is the teleporter's."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Cargo hold",
+            "AuxDark": true
+        },
+        "Solid": {}
+    },
+    "cargo_lift": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 128,
+            "SpriteY": 288
+        },
+        "Description": {
+            "Name": "Cargo Lift",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the cargo hold. It holds nothing yet: the hold is the teleporter's."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Cargo hold",
+            "AuxDark": true
+        },
+        "Solid": {}
+    },
+    "gantry_crane": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 160,
+            "SpriteY": 288
+        },
+        "Description": {
+            "Name": "Gantry Crane",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the cargo hold. It holds nothing yet: the hold is the teleporter's."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Cargo hold",
+            "AuxDark": true
+        },
+        "Solid": {}
+    },
+    "storage_shelves": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 192,
+            "SpriteY": 288
+        },
+        "Description": {
+            "Name": "Storage Shelves",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the cargo hold. It holds nothing yet: the hold is the teleporter's."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Cargo hold"
+        },
+        "Solid": {}
+    },
+    "weigh_station": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 224,
+            "SpriteY": 288
+        },
+        "Description": {
+            "Name": "Weigh Station",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the cargo hold. It holds nothing yet: the hold is the teleporter's."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Cargo hold",
+            "AuxDark": true
+        },
+        "Solid": {}
+    },
+    "gun_rack": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 0,
+            "SpriteY": 320
+        },
+        "Description": {
+            "Name": "Gun Rack",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the armoury. Nobody works it yet."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Armoury"
+        },
+        "Solid": {}
+    },
+    "ammo_crates": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 32,
+            "SpriteY": 320
+        },
+        "Description": {
+            "Name": "Ammo Crates",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the armoury. Nobody works it yet."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Armoury"
+        },
+        "Solid": {}
+    },
+    "armour_stand": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 64,
+            "SpriteY": 320
+        },
+        "Description": {
+            "Name": "Armour Stand",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the armoury. Nobody works it yet."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Armoury"
+        },
+        "Solid": {}
+    },
+    "weapons_bench": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 96,
+            "SpriteY": 320
+        },
+        "Description": {
+            "Name": "Weapons Bench",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the armoury. Nobody works it yet."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Armoury"
+        },
+        "Solid": {}
+    },
+    "target_dummy": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 128,
+            "SpriteY": 320
+        },
+        "Description": {
+            "Name": "Target Dummy",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the armoury. Nobody works it yet."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Armoury"
+        },
+        "Solid": {}
+    },
+    "explosives_safe": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 160,
+            "SpriteY": 320
+        },
+        "Description": {
+            "Name": "Explosives Safe",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the armoury. Nobody works it yet."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Armoury"
+        },
+        "Solid": {}
+    },
+    "charging_rack": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 192,
+            "SpriteY": 320
+        },
+        "Description": {
+            "Name": "Charging Rack",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the armoury. Nobody works it yet."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Armoury",
+            "AuxDark": true
+        },
+        "Solid": {}
+    },
+    "issue_window": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 224,
+            "SpriteY": 320
+        },
+        "Description": {
+            "Name": "Issue Window",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the armoury. Nobody works it yet."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Armoury"
+        },
+        "Solid": {}
+    },
+    "cell_door": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 0,
+            "SpriteY": 352
+        },
+        "Description": {
+            "Name": "Cell Door",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the brig. There are no prisoners yet."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Brig"
+        },
+        "Solid": {}
+    },
+    "cell_cot": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 32,
+            "SpriteY": 352
+        },
+        "Description": {
+            "Name": "Cell Cot",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the brig. There are no prisoners yet."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Brig"
+        },
+        "Solid": {}
+    },
+    "restraint_chair": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 64,
+            "SpriteY": 352
+        },
+        "Description": {
+            "Name": "Restraint Chair",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the brig. There are no prisoners yet."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Brig"
+        },
+        "Solid": {}
+    },
+    "guard_desk": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 96,
+            "SpriteY": 352
+        },
+        "Description": {
+            "Name": "Guard Desk",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the brig. There are no prisoners yet."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Brig"
+        },
+        "Solid": {}
+    },
+    "cell_control": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 128,
+            "SpriteY": 352
+        },
+        "Description": {
+            "Name": "Cell Control",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the brig. There are no prisoners yet."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Brig",
+            "AuxDark": true
+        },
+        "Solid": {}
+    },
+    "evidence_locker": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 160,
+            "SpriteY": 352
+        },
+        "Description": {
+            "Name": "Evidence Locker",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the brig. There are no prisoners yet."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Brig"
+        },
+        "Solid": {}
+    },
+    "cell_fixture": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 192,
+            "SpriteY": 352
+        },
+        "Description": {
+            "Name": "Cell Fixture",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the brig. There are no prisoners yet."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Brig"
+        },
+        "Solid": {}
+    },
+    "interview_table": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 224,
+            "SpriteY": 352
+        },
+        "Description": {
+            "Name": "Interview Table",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the brig. There are no prisoners yet."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Brig"
+        },
+        "Solid": {}
+    },
+    "crew_bed": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 0,
+            "SpriteY": 384
+        },
+        "Bed": {},
+        "Description": {
+            "Name": "Crew Bed",
+            "Faction": "",
+            "LongDescription": "DRAFT. A bed. The first to sleep in it without a bed of their own makes it theirs; with a locker and a keepsake shelf beside it, it is a place of their own."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Crew quarters"
+        },
+        "Solid": {}
+    },
+    "personal_desk": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 32,
+            "SpriteY": 384
+        },
+        "Description": {
+            "Name": "Personal Desk",
+            "Faction": "",
+            "LongDescription": "DRAFT. A desk for a bed's owner. Beside their bed it counts as their locker."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Crew quarters"
+        },
+        "Solid": {}
+    },
+    "clothes_locker": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 64,
+            "SpriteY": 384
+        },
+        "Description": {
+            "Name": "Clothes Locker",
+            "Faction": "",
+            "LongDescription": "DRAFT. A locker for a bed's owner. Beside their bed, with a keepsake shelf, it makes a place of their own."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Crew quarters"
+        },
+        "Solid": {}
+    },
+    "keepsake_shelf": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 96,
+            "SpriteY": 384
+        },
+        "Description": {
+            "Name": "Keepsake Shelf",
+            "Faction": "",
+            "LongDescription": "DRAFT. Where a bed's owner keeps what they brought. Beside their bed, with a locker, it makes a place of their own."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Crew quarters"
+        },
+        "Solid": {}
+    },
+    "privacy_curtain": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 128,
+            "SpriteY": 384
+        },
+        "Description": {
+            "Name": "Privacy Curtain",
+            "Faction": "",
+            "LongDescription": "DRAFT. A curtain round a bunk."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Crew quarters"
+        }
+    },
+    "lounge_chair": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 160,
+            "SpriteY": 384
+        },
+        "Description": {
+            "Name": "Lounge Chair",
+            "Faction": "",
+            "LongDescription": "DRAFT. A small comfort: free time spent in it lifts the mood a little."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Crew quarters"
+        },
+        "Solid": {}
+    },
+    "photo_board": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 192,
+            "SpriteY": 384
+        },
+        "Description": {
+            "Name": "Photo Board",
+            "Faction": "",
+            "LongDescription": "DRAFT. Pictures of home. Beside a bed it counts as its keepsake shelf."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Crew quarters"
+        },
+        "Solid": {}
+    },
+    "captains_bed": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 224,
+            "SpriteY": 384
+        },
+        "Bed": {},
+        "Description": {
+            "Name": "Captain's Bed",
+            "Faction": "",
+            "LongDescription": "DRAFT. A bed. The first to sleep in it without a bed of their own makes it theirs; with a locker and a keepsake shelf beside it, it is a place of their own."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Crew quarters"
+        },
+        "Solid": {}
+    },
+    "serving_counter": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 0,
+            "SpriteY": 416
+        },
+        "Description": {
+            "Name": "Serving Counter",
+            "Faction": "",
+            "LongDescription": "DRAFT. The galley's counter. A meal at a mess table with the galley in reach is a meal in the mess."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Mess hall"
+        },
+        "Solid": {}
+    },
+    "long_table": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 32,
+            "SpriteY": 416
+        },
+        "Description": {
+            "Name": "Long Table",
+            "Faction": "",
+            "LongDescription": "DRAFT. A table in the mess. A meal here, with the galley in reach, lifts the mood more than a meal at any table."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Mess hall"
+        },
+        "Solid": {}
+    },
+    "bench_seat": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 64,
+            "SpriteY": 416
+        },
+        "Description": {
+            "Name": "Bench Seat",
+            "Faction": "",
+            "LongDescription": "DRAFT. A seat in the mess, for free time."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Mess hall"
+        },
+        "Solid": {}
+    },
+    "drinks_dispenser": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 96,
+            "SpriteY": 416
+        },
+        "Description": {
+            "Name": "Drinks Dispenser",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the galley."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Mess hall"
+        },
+        "Solid": {}
+    },
+    "tray_return": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 128,
+            "SpriteY": 416
+        },
+        "Description": {
+            "Name": "Tray Return",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the galley."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Mess hall"
+        },
+        "Solid": {}
+    },
+    "pantry_shelves": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 160,
+            "SpriteY": 416
+        },
+        "Description": {
+            "Name": "Pantry Shelves",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the galley."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Mess hall"
+        },
+        "Solid": {}
+    },
+    "ships_range": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 192,
+            "SpriteY": 416
+        },
+        "Description": {
+            "Name": "Ship's Range",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the galley. It does not cook yet: the cook's stove does."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Mess hall"
+        },
+        "Solid": {}
+    },
+    "brew_station": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 224,
+            "SpriteY": 416
+        },
+        "Description": {
+            "Name": "Brew Station",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of the galley."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Mess hall"
+        },
+        "Solid": {}
+    },
+    "arcade_cabinet": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 0,
+            "SpriteY": 448
+        },
+        "Description": {
+            "Name": "Arcade Cabinet",
+            "Faction": "",
+            "LongDescription": "DRAFT. Somewhere in the rec room to spend free time, better than a bench."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Rec room"
+        },
+        "Solid": {}
+    },
+    "pool_table": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 32,
+            "SpriteY": 448
+        },
+        "Description": {
+            "Name": "Pool Table",
+            "Faction": "",
+            "LongDescription": "DRAFT. Somewhere in the rec room to spend free time, better than a bench."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Rec room"
+        },
+        "Solid": {}
+    },
+    "card_table": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 64,
+            "SpriteY": 448
+        },
+        "Description": {
+            "Name": "Card Table",
+            "Faction": "",
+            "LongDescription": "DRAFT. Somewhere in the rec room to spend free time, better than a bench."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Rec room"
+        },
+        "Solid": {}
+    },
+    "treadmill": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 96,
+            "SpriteY": 448
+        },
+        "Description": {
+            "Name": "Treadmill",
+            "Faction": "",
+            "LongDescription": "DRAFT. Somewhere in the rec room to spend free time, better than a bench."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Rec room"
+        },
+        "Solid": {}
+    },
+    "weights_bench": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 128,
+            "SpriteY": 448
+        },
+        "Description": {
+            "Name": "Weights Bench",
+            "Faction": "",
+            "LongDescription": "DRAFT. Somewhere in the rec room to spend free time, better than a bench."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Rec room"
+        },
+        "Solid": {}
+    },
+    "music_player": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 160,
+            "SpriteY": 448
+        },
+        "Description": {
+            "Name": "Music Player",
+            "Faction": "",
+            "LongDescription": "DRAFT. Somewhere in the rec room to spend free time, better than a bench."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Rec room"
+        },
+        "Solid": {}
+    },
+    "bookshelf": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 192,
+            "SpriteY": 448
+        },
+        "Description": {
+            "Name": "Bookshelf",
+            "Faction": "",
+            "LongDescription": "DRAFT. Somewhere in the rec room to spend free time, better than a bench."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Rec room"
+        },
+        "Solid": {}
+    },
+    "media_couch": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 224,
+            "SpriteY": 448
+        },
+        "Description": {
+            "Name": "Media Couch",
+            "Faction": "",
+            "LongDescription": "DRAFT. Somewhere in the rec room to spend free time, better than a bench."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Rec room"
+        },
+        "Solid": {}
+    },
+    "autocannon": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 0,
+            "SpriteY": 480
+        },
+        "Description": {
+            "Name": "Autocannon",
+            "Faction": "",
+            "LongDescription": "DRAFT. A ship's gun. Nobody fires it yet."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Gunnery",
+            "AuxDark": true
+        },
+        "Solid": {}
+    },
+    "beam_lance": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 32,
+            "SpriteY": 480
+        },
+        "Description": {
+            "Name": "Beam Lance",
+            "Faction": "",
+            "LongDescription": "DRAFT. A ship's gun. Nobody fires it yet."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Gunnery",
+            "AuxDark": true
+        },
+        "Solid": {}
+    },
+    "torpedo_tube": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 64,
+            "SpriteY": 480
+        },
+        "Description": {
+            "Name": "Torpedo Tube",
+            "Faction": "",
+            "LongDescription": "DRAFT. A ship's gun. Nobody fires it yet."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Gunnery",
+            "AuxDark": true
+        },
+        "Solid": {}
+    },
+    "munitions_rack": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 96,
+            "SpriteY": 480
+        },
+        "Description": {
+            "Name": "Munitions Rack",
+            "Faction": "",
+            "LongDescription": "DRAFT. A ship's gun. Nobody fires it yet."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Gunnery"
+        },
+        "Solid": {}
+    },
+    "magazine": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 128,
+            "SpriteY": 480
+        },
+        "Description": {
+            "Name": "Magazine",
+            "Faction": "",
+            "LongDescription": "DRAFT. A ship's gun. Nobody fires it yet."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Gunnery"
+        },
+        "Solid": {}
+    },
+    "shipyard_console": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 160,
+            "SpriteY": 480
+        },
+        "Description": {
+            "Name": "Shipyard Console",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of a shipyard. Nothing is built at it yet."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Shipyard",
+            "AuxDark": true
+        },
+        "Solid": {}
+    },
+    "welding_arm": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 192,
+            "SpriteY": 480
+        },
+        "Description": {
+            "Name": "Welding Arm",
+            "Faction": "",
+            "LongDescription": "DRAFT. Part of a shipyard. Nothing is built at it yet."
+        },
+        "Inanimate": {},
+        "ShipStation": {
+            "Department": "Shipyard",
+            "AuxDark": true
+        },
+        "Solid": {}
+    }
+}

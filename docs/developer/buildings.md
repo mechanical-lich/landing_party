@@ -41,7 +41,7 @@ Buildable structures are defined in `data/build.json`. Each entry describes what
 
 ## Categories
 
-The category list (id, label, display order) lives in `internal/gui/hud_screen.go` because one entry — `Orders` — holds cursor-mode actions (Dig, Mine, Attack…) that aren't buildables and can't be expressed in JSON.
+The category list (id, label, display order) is the player doctrine's `build_menu` in `data/factions.json`; `Orders` holds cursor-mode actions (Dig, Mine, Attack…) bound in code.
 
 Current categories:
 
@@ -53,6 +53,15 @@ Current categories:
 | `stairs` | Stairs | `stairs_up`, `stairs_down`. |
 | `structures` | Structures | Crafting stations, storage, lights, research lab, etc. |
 | `doors` | Doors | `airlock`, `blast_door`. |
+
+Since ship stations stage 1 the colony doctrine's menu also has twelve
+categories marked `"aboard": true` in `data/factions.json` (`ship_bridge`,
+`ship_computing`, `ship_medical`, `ship_engineering`, `ship_science`,
+`ship_shuttle`, `ship_hydroponics`, `ship_cargo`, `ship_security`,
+`ship_quarters`, `ship_mess`, `ship_rec`): shown only aboard the ship
+(`buildMenuOf(st, aboard)`), each listing every `build.json` entry of its
+category whether or not `buildables` names it. Their entries are the ship
+stations, all `ship_only`. See the_ship.md, "Ship stations".
 
 A buildable's `category` field must match one of these IDs. An unrecognised category means the buildable is loaded by `construction.GetBuildable` but never surfaced in the menu — equivalent to leaving the field empty.
 

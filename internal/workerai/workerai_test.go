@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/mechanical-lich/landing_party/internal/components"
+	"github.com/mechanical-lich/landing_party/internal/lives"
 	fspath "github.com/mechanical-lich/landing_party/internal/path"
 	"github.com/mechanical-lich/landing_party/internal/world"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
@@ -14,6 +15,7 @@ import (
 )
 
 func TestMain(m *testing.M) {
+	lives.Path = "../../data/lives.json" // the living fixtures' tests (places_test.go)
 	if err := world.LoadTileDefinitionsDir("../../data/tiledefinitions"); err != nil {
 		panic("failed to load tile definitions: " + err.Error())
 	}

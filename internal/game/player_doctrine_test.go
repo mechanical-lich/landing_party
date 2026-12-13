@@ -124,7 +124,7 @@ var (
 func TestColonyDoctrineBuildMenuMatchesOldGame(t *testing.T) {
 	useContentTables(t)
 	st := colonySettlement(t)
-	got := buildMenuOf(st)
+	got := buildMenuOf(st, false)
 	if !reflect.DeepEqual(got, oldBuildMenu) {
 		t.Errorf("colony build menu\n got %+v\nwant %+v", got, oldBuildMenu)
 	}
@@ -255,8 +255,12 @@ func TestColonyDoctrineCoversContent(t *testing.T) {
 	useContentTables(t)
 	st := colonySettlement(t)
 	otherBuilds := otherDoctrinesBuildables()
+	aboard := map[string]bool{} // the ship stations' categories list all their entries
+	for _, c := range st.BuildMenu {
+		aboard[c.ID] = c.Aboard
+	}
 	for key, b := range construction.ListBuildables() {
-		if b.Category != "" && !b.Hidden && !st.CanBuild(key) && !otherBuilds[key] {
+		if b.Category != "" && !b.Hidden && !st.CanBuild(key) && !otherBuilds[key] && !aboard[b.Category] {
 			t.Errorf("build.json %q (category %s) is not in the colony doctrine's buildables", key, b.Category)
 		}
 	}

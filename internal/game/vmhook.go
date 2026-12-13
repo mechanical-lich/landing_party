@@ -190,7 +190,35 @@ func vmState(cur state.StateInterface) map[string]any {
 			// module, and how many of each blueprint stand in view.
 			st := s.camera.SidebarTiles()
 			cx, cy := s.camera.X+st+(s.camera.ViewW()-st)/2, s.camera.Y+s.camera.ViewH()/2
-			out["view_room"] = s.level.RoomAt(cx, cy, s.camera.Z)
+			out["view_room"] = s.roomName(cx, cy, s.camera.Z)
+			// The ship stations on the level (ship stations stage 1): how many
+			// in each look, how many drawn dark now (on auxiliary power), and
+			// the hull's rooms by department.
+			looks := map[string]any{}
+			darkNow := 0
+			for _, list := range [][]*ecs.Entity{s.level.Entities, s.level.StaticEntities} {
+				for _, e := range list {
+					if l := stationLookOf(e); l != "" {
+						n, _ := looks[l].(int)
+						looks[l] = n + 1
+						if s.wm != nil && s.wm.darkLook(e) {
+							darkNow++
+						}
+					}
+				}
+			}
+			stations := map[string]any{"looks": looks, "dark_now": darkNow}
+			if s.aboardShip() {
+				rooms := map[string]any{}
+				for _, r := range s.wm.hull().Rooms() {
+					if d := departmentOf(s.level, r, ship.HullDeck); d != "" {
+						n, _ := rooms[d].(int)
+						rooms[d] = n + 1
+					}
+				}
+				stations["rooms"] = rooms
+			}
+			out["stations"] = stations
 			if m := s.level.ModuleAt(cx, cy, s.camera.Z); m != nil {
 				out["view_module"] = m.ID
 			} else {
@@ -452,6 +480,7 @@ func vmWorldState(out map[string]any, wm *WorldManager) {
 	// free, sleeping: their hours), and those resting (in_bed: a sleep task;
 	// lying_down: passed out, or on the floor or a bedroll; resting: both).
 	phases := map[string]int{"working": 0, "free": 0, "sleeping": 0, "in_bed": 0, "lying_down": 0, "resting": 0}
+	reasons := map[string]int{} // the crew's mood reasons, counted by id (ship stations stage 1)
 	addCrew := func(ms *MainState, where string) {
 		if ms == nil || ms.level == nil {
 			return
@@ -476,6 +505,14 @@ func vmWorldState(out map[string]any, wm *WorldManager) {
 			if l := components.LifeOf(e); l != nil {
 				row["age"], row["origin"], row["traits"] = l.Age, l.Origin, vmList(l.Traits)
 				row["job"], row["mood"], row["drafted"] = l.Job, l.Mood, l.Drafted
+				moods := []string{}
+				for _, m := range l.Moods {
+					moods = append(moods, m.ID)
+				}
+				for _, id := range moods {
+					reasons[id]++
+				}
+				row["moods"] = moods // the reasons' ids (ship stations stage 1)
 				row["phase"] = workerai.PhaseOf(e).String()
 				switch workerai.PhaseOf(e) {
 				case lives.PhaseWork:
@@ -538,6 +575,7 @@ func vmWorldState(out map[string]any, wm *WorldManager) {
 	}
 	out["crew"] = crew
 	out["crew_phases"] = phases
+	out["crew_moods"] = reasons
 	out["hurt"] = hurt
 	out["sleepers"] = wm.SleepersLeft()
 	// Wounds stage 1: medkits held aboard and on the site in view (stores and
@@ -1831,6 +1869,25 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 		}
 		e.AddComponent(&rlcomponents.DeadComponent{})
 		return fmt.Sprintf("%s %s %d,%d,%d", e.Blueprint, colonistName(e), pc.GetX(), pc.GetY(), pc.GetZ()), nil
+	case "look":
+		// "look <normal|dark|derelict|corrupt> [blueprint]" gives every ship
+		// station on the level on screen (or every one of that blueprint)
+		// that look (ship stations stage 1): derelict and corrupt ships do
+		// not appear in play yet.
+		s, ok := cur.(*MainState)
+		f := strings.Fields(rest)
+		if !ok || s.level == nil || len(f) < 1 || len(f) > 2 || !slices.Contains(stationLooks, f[0]) {
+			return "", fmt.Errorf("usage: look <normal|dark|derelict|corrupt> [blueprint] (on a level)")
+		}
+		n := 0
+		for _, list := range [][]*ecs.Entity{s.level.StaticEntities, s.level.Entities} {
+			for _, e := range list {
+				if e != nil && (len(f) == 1 || e.Blueprint == f[1]) && setStationLook(e, f[0]) {
+					n++
+				}
+			}
+		}
+		return fmt.Sprintf("%d stations %s", n, f[0]), nil
 	case "focus":
 		// "focus <spec>" centres the camera on the first living entity on
 		// the level matching spec (a blueprint, kin:<unit type>, datapad,
@@ -2024,9 +2081,23 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 		// "hungry": every food item on the level on screen gone (stores and
 		// bags) and every person nearly starving, so they eat raw food
 		// (materials stage 1: fruit before algae).
+		// "hungry soft" leaves the food and makes everyone only hungry, just
+		// over their threshold, so they fetch a meal and carry it to a table
+		// (ship stations stage 1: a meal in the mess).
 		s, ok := cur.(*MainState)
 		if !ok || s.level == nil {
-			return "", fmt.Errorf("usage: hungry (needs a level on screen)")
+			return "", fmt.Errorf("usage: hungry [soft] (needs a level on screen)")
+		}
+		if rest == "soft" {
+			n := 0
+			for _, e := range s.level.Entities {
+				if components.LifeOf(e) != nil && e.HasComponent(components.Needs) {
+					nc := e.GetComponent(components.Needs).(*components.NeedsComponent)
+					nc.Hunger = nc.HungerThreshold + 5
+					n++
+				}
+			}
+			return fmt.Sprintf("%d hungry", n), nil
 		}
 		strip := func(items []*ecs.Entity) []*ecs.Entity {
 			var keep []*ecs.Entity

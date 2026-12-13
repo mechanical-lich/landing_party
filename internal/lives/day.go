@@ -375,6 +375,11 @@ const (
 	MoodFriendNear   = "friend_near"
 	MoodEnemyNear    = "enemy_near"
 	MoodGrief        = "grief"
+	// The ship's living fixtures (ship_stations_plan.md, stage 1).
+	MoodAteInMess   = "ate_in_mess"
+	MoodRecRoom     = "rec_room"
+	MoodOwnQuarters = "own_quarters"
+	MoodComforts    = "small_comforts"
 	moodTraitBaseKey = "base"
 )
 

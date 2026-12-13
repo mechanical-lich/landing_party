@@ -506,6 +506,10 @@ type DoctrineCrew struct {
 type DoctrineMenuCategory struct {
 	ID    string `json:"id"`
 	Label string `json:"label"`
+	// Aboard: shown only aboard the ship, with every build.json entry of
+	// its category (the ship stations by department, ship_stations_plan.md
+	// stage 1), whether or not Buildables lists it.
+	Aboard bool `json:"aboard,omitempty"`
 }
 
 // PlayerDoctrine is the doctrine the player's settlement runs: the campaign's

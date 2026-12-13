@@ -558,6 +558,53 @@ A downed person runs no day: `TickWounds` spends their turn before
 its clocks are the person's turns, so asleep it is paused. See
 [wounds.md](wounds.md).
 
+## The ship's living fixtures (ship stations plan, stage 1)
+
+[ship_stations_plan.md](../brainstorm/ship_stations_plan.md), section 5.
+Code: `internal/workerai/places.go`; data `data/lives.json` `places` (and
+the new seats and tables in `day`). Every number and label DRAFT. No new
+job: the fixtures are the day's seats and tables and the needs' beds,
+found and used as those are, with moods of their own on top.
+
+- **Seats and tables.** `day.seats` gains the mess's tables and bench
+  seat, the rec room's nine fixtures and the lounge chair; `day.tables`
+  the mess table and long table. The step-aside rule (`leisureKeeps`)
+  covers them as it does a bench.
+- **Mess hall** (`noteMess`, from `ateHere`): a meal beside a
+  `places.mess_tables` table with a `places.galley` fixture within
+  `galley_reach` (6) of it is `ate_in_mess` (+3, a day) on top of
+  `ate_at_table` (+5).
+- **Rec room** (`noteSeat`, when free time is earned): at a
+  `places.rec_seats` seat, `rec_room` (+3, a day) on top of
+  `had_free_time` (+5). `nearestSeat` takes a rec seat before a nearer
+  seat fewer than `rec_prefer` (10) tiles nearer.
+- **Crew quarters.** A bed (`BedComponent.Owner`, `OwnerName`) is the
+  first person's to sleep a cycle in it (`ClaimBed`, from the sleep
+  handler) who has no other bed on that level; nobody owns a treatment
+  bed, and robots and rival camps never own one. `workerai.BedClass`:
+  their own, free (no owner, or the owner not on the level: dead, in a
+  pod or away), or another's. `findBed` takes the best class first, then
+  the nearest, so a person never sleeps on the floor where they did not
+  before; a known bed that is now another's is passed over. Waking in
+  one's own bed with a `places.lockers` and a `places.keepsakes` fixture
+  within `quarters_reach` (2) is `own_quarters` (+6, a day:
+  `noteQuarters`). The inspector says whose a bed is.
+- **Small comforts** (`small_comforts`, +2, a day, one reason): waking in
+  any bed with a wash unit within `comfort_reach` (4), or earning free time
+  in a lounge chair or with a view port within it.
+
+- **Seats out of reach** (the owner, 2026-12-12): a seat with no path, or
+  whose path crosses a solid tile (the path search lets a route run
+  through rubble at a cost: `path.CrossesSolid`), goes on the person's
+  `Life.SeatsOut` until bedtime, and `nearestSeat` passes it over, so
+  they try the next seat, or stand where they are.
+
+Known: a starving person still carries food
+to a table first: after `debug hungry` (nearly starving) on the military
+ship the crew was gone from the crew list within 250 ticks, as far as the
+frames show starved on the way to the mess (the script uses `hungry
+soft`; not looked into further).
+
 ## The unit modal's tabs
 
 The unit modal's left column is the unit's name (fixed, full width) above a

@@ -1,6 +1,7 @@
 package ship
 
 import (
+	"math/rand"
 	"os"
 	"slices"
 	"testing"
@@ -65,8 +66,9 @@ func TestBuildShipLevel_RoomsAndFloors(t *testing.T) {
 
 func TestBuildShipLevel_OuterHullIntact(t *testing.T) {
 	lvl := BuildShipLevel("ship")
-	gx, gy := gridOrigin()
-	// The outer perimeter of the grid must be solid hull_wall (never damaged),
+	gx, gy := Colony().OX, Colony().OY
+	gridW, gridH := Colony().W, Colony().H
+	// The outer perimeter of the hull must be solid hull_wall (never damaged),
 	// so digging never breaches the ship into space.
 	for lx := 0; lx < gridW(); lx++ {
 		for _, ly := range []int{0, gridH() - 1} {
@@ -389,18 +391,19 @@ func TestEngineRoom(t *testing.T) {
 	}
 }
 
-// The colony hull is the old 3x2 grid of 6x6 rooms (hulls.go's colonyMap);
-// these helpers name its places for the tests above, written for the grid.
+// The colony hull is the old 3x2 grid of 6x6 rooms (hulls.go's colonyMap)
+// with a flank of two rooms either side since ship stations stage 1 (the
+// grid keeps its place on the level); these helpers name the grid's places
+// for the tests above, written for the grid.
 const (
 	roomsX = 3
 	roomsY = 2
 	roomW  = 6
 	roomH  = 6
+	flankW = 7 // a flank's columns, its outer wall and its rooms
 )
 
-func gridOrigin() (int, int) { return Colony().OX, Colony().OY }
-func gridW() int             { return Colony().W() }
-func gridH() int             { return Colony().H() }
+func gridOrigin() (int, int) { return Colony().OX + flankW, Colony().OY }
 func startRoom() (int, int)  { return 1, 1 }
 
 func roomInterior(rx, ry int) (int, int) {
@@ -464,6 +467,62 @@ func TestParseHullRefuses(t *testing.T) {
 	} {
 		if _, err := ParseHull(HullDef{ID: "x", Map: m}, nil); err == nil {
 			t.Errorf("%s: parsed", name)
+		}
+	}
+}
+
+// oldColonyMap is the colony ship's map before ship stations stage 1 gave
+// it its flanks.
+var oldColonyMap = []string{
+	"######################",
+	"#......#......#......#",
+	"#.pppp.#.pppp.#.pppp.#",
+	"#......#.....T#......#",
+	"#......+......+......#",
+	"#.pppp.#.pppp.#.pppp.#",
+	"#......#......#......#",
+	"####+######/######+###",
+	"#......#..B.BB#......#",
+	"#.pppp.#.Hb.bb#......#",
+	"#......#......#..D.S.#",
+	"#......+.BBBB./......#",
+	"#.pppp.#.bbbb.#..A...#",
+	"#......#.....V#......#",
+	"######################",
+}
+
+// The colony ship's old grid (its core) builds tile for tile and variant
+// for variant as it did before its flanks, and leaves the shared random
+// source where it did, so what is rolled after the ship is built (the
+// tutorial's, the tests') is as before.
+func TestColonyCoreDrawsAsBefore(t *testing.T) {
+	old, err := ParseHull(HullDef{ID: "old", Map: oldColonyMap}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	build := func(h *Hull) (*world.Level, int64) {
+		rand.Seed(42)
+		lvl := h.Build("ship")
+		return lvl, rand.Int63()
+	}
+	ol, onext := build(old)
+	nl, nnext := build(Colony())
+	if onext != nnext {
+		t.Fatal("the random source is left elsewhere")
+	}
+	if old.OX != Colony().OX+flankW || old.OY != Colony().OY {
+		t.Fatalf("the grid moved: %d,%d and %d,%d", old.OX, old.OY, Colony().OX+flankW, Colony().OY)
+	}
+	for y := old.OY; y < old.OY+old.H(); y++ {
+		for x := old.OX; x < old.OX+old.W(); x++ {
+			a, b := ol.GetTilePtr(x, y, HullDeck), nl.GetTilePtr(x, y, HullDeck)
+			if a.Floor != b.Floor {
+				t.Errorf("floor at %d,%d", x, y)
+			}
+			onEdge := x == old.OX || x == old.OX+old.W()-1 || y == old.OY || y == old.OY+old.H()-1
+			if a.Middle != b.Middle && !onEdge { // a doorway in the old outer wall
+				t.Errorf("middle at %d,%d: %q, was %q", x, y, midName(b), midName(a))
+			}
 		}
 	}
 }

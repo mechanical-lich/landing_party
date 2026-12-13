@@ -97,7 +97,33 @@ treats wounds. Only the wounded sleep in it. See
 
 ### Bed
 
-A rest station for colonists. When exhaustion is high enough, a colonist will seek out a bed, sleep until exhaustion clears, then return to work. Colonists remember the last bed they slept in and will return to it. Without a bed, colonists eventually pass out on the spot and recover much more slowly — build one per colonist early.
+A rest station for colonists. When exhaustion is high enough, a colonist will seek out a bed, sleep until exhaustion clears, then return to work. Colonists remember the last bed they slept in and will return to it. A bed becomes someone's the first time they sleep in it without one of their own; others use it only when no free bed is left, and it passes on once its owner is gone (dead, back in a pod or off the ship). The inspector says whose it is. Without a bed, colonists eventually pass out on the spot and recover much more slowly — build one per colonist early.
+
+### Ship stations
+
+<!-- DRAFT: ship stations stage 1, for the owner. -->
+Aboard the ship only, the Build menu has a category per department:
+Bridge, Computing & Transport, Cryo & Sick Bay, Engineering, Science Bay,
+Shuttle Bay, Hydroponics, Cargo Hold, Armoury & Brig, Crew Quarters, Mess
+Hall and Rec Room. A room is a department by what stands in it; the hover
+panel names it. Working stations (the helm, the consoles, the engine
+room's machines) do nothing yet. On auxiliary power the powered ones go
+dark. Consoles and machines cost metal with crystal, circuits or machine
+parts; furniture metal; beds and seats metal and cloth. People spending
+free time pass over a seat they cannot reach.
+
+The living fixtures work now:
+
+- **Mess hall:** a meal at a mess table or long table with a galley fixture
+  (galley unit, counter, range...) within 6 tiles is *Ate in the mess* on
+  top of *Ate at a table*.
+- **Rec room:** free time at a rec fixture (pool table, card table,
+  arcade, couch...) is *Free time in the rec room* on top of *Had free
+  time*. People walk a little further for one than for a bench.
+- **Crew quarters:** waking in one's own bed with a locker and a keepsake
+  shelf (or photo board) within 2 tiles is *A place of their own*.
+- **Small comforts:** a wash unit by the bed, free time in a lounge chair
+  or by a view port.
 
 ### Work Light
 

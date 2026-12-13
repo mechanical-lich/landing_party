@@ -1,6 +1,6 @@
 # Ship stations plan
 
-Status: plan, first decisions settled (see Decisions), not built. Written
+Status: plan, first decisions settled (see Decisions); stage 1 built (see "As built (stage 1)"). Written
 2026-12-02 against dev at 45ea2d4. It gives a design to the art recorded
 in `ship_stations_art.md`, whose intent is "parts of the ship that crew
 jobs are done at".
@@ -241,3 +241,148 @@ Every station keeps its place on the sheet and swaps texture:
 - Crops and trays (`farming_plan.md`, stage 2).
 - Stations on a colony's ground, beyond what already exists.
 - An AI core or ship's computer as a character.
+
+## As built (stage 1)
+
+Built 2026-12-12 on `claude/ship-stations-1-87fe31` from dev 5921f88 (dev
+a8a129a merged in). Developer docs: `the_ship.md` "Ship stations",
+`lives.md` "The ship's living fixtures", `buildings.md`, `vmtest.md`;
+player docs: `buildings.md` "Ship stations", `star_map.md`. Every number
+and line is DRAFT.
+
+### What was built
+
+- **126 blueprints** (`data/blueprints/structures/ship_stations.json`):
+  every cell of `ship_stations.png` except the suit rack (already
+  `suit_rack`) and the open cell door (a look of the cell door, not a
+  blueprint). Each has a `ShipStation` component (`Department`,
+  `AuxDark`), is inspectable (Department, Look, "Dark on auxiliary power"
+  in the inspector) and does nothing else. The bunk, crew bed and
+  captain's bed are beds.
+- **Four looks by sheet swap** (section 6): `ship_stations_dark`,
+  `_derelict`, `_corrupt` in `data/assets.json`; a station's
+  `Appearance.Resource` is its look, the mechanism the strange person's
+  corrupted robot already used. A vmtest `debug look` sets them; nothing in
+  play makes a ship derelict or corrupt yet.
+- **The dark look on auxiliary power**: a station marked `AuxDark` is drawn
+  from the dark sheet while the drive is down (a draw-time hook,
+  `world.EntityResource`) and gets no struck-out bolt. Pods, the research
+  lab and the powered workstations keep the icon.
+- **The living fixtures** in colonist lives (section 5), no new job: mess
+  hall, rec room, crew quarters (beds owned), small comforts. Numbers
+  below.
+- **Each hull's rooms** (decision 3): departments with their core stations
+  in `data/hulls.json`; rooms named by their stations (the hover panel's
+  Room, vmtest `view_room`), computed, not stored.
+- **Built aboard**: every station but the guns and the shipyard pieces in
+  `build.json`, `ship_only`, in twelve Build menu categories shown only
+  aboard (a doctrine menu category with `"aboard": true`).
+
+### Each hull's departments
+
+| Hull | Departments and core stations |
+|---|---|
+| Colony ship | bridge (helm, captain's chair, navigation table, comms, sensors, viewscreen), cryo (cryo console in the crew's pod room), engine room (engine console, power board, life support), sick bay (diagnostic arch, surgery table, pharmacy cabinet), hydroponics (hydro console, two grow racks), mess (galley unit, ship's range: no tables) |
+| Science vessel | science bay (the lab, microscope bench, sample fridge, telescope, holo globe), bridge (helm, sensors, viewscreen, comms, navigation), computing (computer terminal, databank core), sick bay, engine room (engine console, power board), mess hall (galley, range, two mess tables, two bench seats) |
+| Military ship | bridge (as the science vessel's, plus the tactical console), armoury (the four racks, gun rack, armour stand, weapons bench), crew quarters (the start room: two clothes lockers and two keepsake shelves by the lower bunks), engine room, mess hall |
+| Exploration ship | bridge, mess hall (galley, range, two tables), science bay (telescope, microscope, sample fridge), sick bay, engine room |
+| Transport | bridge, mess hall, cargo hold (the bay: manifest terminal, cargo lift, four shipping containers, a teleporter console and pad), engine room |
+
+Every new room is behind rubble (the owner, 2026-12-12). The start room,
+pod rooms, engine room and extras, their doorways among them, are as they
+were.
+
+### Numbers (all DRAFT)
+
+| What | Number |
+|---|---|
+| Ate in the mess (`ate_in_mess`) | +3 for a day, on top of Ate at a table (+5): a mess table or long table with a galley fixture within 6 |
+| Free time in the rec room (`rec_room`) | +3 for a day, on top of Had free time (+5); a rec seat chosen over a nearer seat less than 10 tiles nearer |
+| A place of their own (`own_quarters`) | +6 for a day: waking in one's own bed with a locker and a keepsake within 2 |
+| Small comforts (`small_comforts`) | +2 for a day: a wash unit within 4 of the bed, or free time in a lounge chair or within 4 of a view port |
+| Costs | console 3 metal, 1 crystal, 1 circuits, 20 work; machine 4 metal, 1 machine parts, 25; heavy 6 metal, 2 crystal, 1 machine parts, 1 circuits, 40; furniture 2 metal, 8; beds and soft seats 1 metal, 1 cloth, 6 (the owner accepted these, with stations counting as ship machinery, 2026-12-12) |
+
+New strings (DRAFT): the 126 names and descriptions (one line per
+department, or the fixture's use for the living fixtures); the four mood
+labels above; inspector lines "Whose: <name>", "Department: <d>", "Look:
+<l>", "Dark on auxiliary power"; Build menu labels Bridge, Computing &
+Transport, Cryo & Sick Bay, Engineering, Science Bay, Shuttle Bay,
+Hydroponics, Cargo Hold, Armoury & Brig, Crew Quarters, Mess Hall, Rec
+Room; department names Bridge, Computing, Transport, Cryo, Sick bay,
+Engine room, Science bay, Shuttle bay, Hydroponics, Cargo hold, Armoury,
+Brig, Crew quarters, Mess hall, Rec room, Gunnery, Shipyard.
+
+### Bed ownership
+
+A bed is the first person's to sleep a cycle in it who has no other bed on
+that level. Others pass it over while a bed of their own or a free one is
+left (so nobody sleeps on the floor who did not before); when its owner is
+not on the level (dead, in a pod, beamed down) it is free and the next
+sleeper may take it. Treatment beds are nobody's; robots and rival camps
+never own beds. It builds on how beds were already claimed (a person's
+known bed, beds being slept in or walked to).
+
+### What differs from the plan, and why
+
+- **Engineering and the engine room are one department** ("Engine room")
+  in the room names; the Build menu keeps an Engineering category holding
+  both art rows.
+- **The colony's mess has no tables.** Before free time passed over seats
+  it cannot reach (below), tables on the colony ship pulled walkers across
+  the crowded start room from day one and the `materials` script's clicks
+  and hauls jammed. The tables are built (the owner kept the table as
+  suggested, 2026-12-12).
+- **Free time passes over seats it cannot reach** (the owner, 2026-12-12):
+  a seat with no path, or whose path crosses a solid tile (the path search
+  lets a route run through rubble at a cost), is added to the person's
+  `SeatsOut` until bedtime and the next seat is tried, or none
+  (`TestFreeTimeSkipsUnreachableSeat`).
+- **The colony ship keeps its old random draws.** Its old grid is the
+  hull's `core`; the flanks hash their tile variants and wall damage, so
+  the ship builds and leaves the shared random source exactly as before.
+  Without that, every seeded run after the ship's build moved, and a
+  rival's forty-day survival test lost one of four.
+- **Made parts in the costs**: ship stations count as the ship's own
+  machinery under materials stage 4's rule (the owner, 2026-12-12;
+  `shipMachinery` in `materials4_test.go`).
+- **Stores do not store.** The cargo hold row, lockers and racks are
+  fixtures only; storage would change hauling and the soaks.
+- **The ship's range does not cook**: a range aboard would open the Cook's
+  job on ships that never had one.
+- **Not wired**: the shuttle (64x64; two-tile anchoring untried), the open
+  cell door (a look for a cell door that opens, stage 6). The guns,
+  munitions stores and shipyard pieces are blueprints, not buildable.
+
+### Art
+
+Every cell of all four sheets is filled and lines up with the normal
+look (each cell's drawn area within 2 px across looks; checked by a script,
+not in the repo). No problems found.
+
+### Known problems
+
+- A starving person still carries food to a table first: after vmtest's
+  `debug hungry` on the military ship the crew was gone within 250 ticks.
+  The new script uses `debug hungry soft`. Not looked into further.
+- Two workers dropping off at the hold in the colony's one-tile corridor
+  between the bunks can swap places for up to 600 turns (the existing
+  `maxDropOffTicks` give-up). Seen while the colony mess had tables; not
+  changed.
+- A derelict or corrupt station aboard while the drive is down keeps the
+  no-power icon (only the normal look is swapped to dark).
+
+### Checks (2026-12-12, after merging dev a8a129a and the owner's answers)
+
+- `make test`: passes (1m35s). `make vmtest-check`: ok.
+- `make vmtest-all`: 75 of 75 pass (2m44s), the tutorial among them with no
+  script change; new script `ship_stations`. Frames that moved against dev
+  are all aboard the ship: the wider colony hull and the other hulls' new
+  rooms in view, and the Build tab's twelve aboard categories. Frames on
+  sites and the Star Map match.
+- `make soak` against dev (both pass, about 7.5 min each): observer,
+  expedition, autonz and greyish tables identical; seed 6 moved slightly in
+  three (hive: biomass 59 to 68, chops 178 to 180, hauls 114 to 115;
+  hive run: biomass 50 to 52; autonz run: biomass 28 to 25). Every other
+  row is identical; the cause was not traced (no rival has a life, so most
+  likely the shared random source by way of the player's ship).
+

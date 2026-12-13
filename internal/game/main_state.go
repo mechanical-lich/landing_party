@@ -1155,7 +1155,9 @@ func (s *MainState) Draw(screen *ebiten.Image) {
 	// Snapshot the on-screen rect; Update (next frame) hands it to FOV clearing
 	// and positional audio. Kept out of Level so the world model carries no view.
 	s.viewport = s.camera.Viewport()
+	world.EntityResource = s.entityResource // a station's look of the moment (looks.go)
 	world.DrawLevel(s.level, s.worldImage, s.camera)
+	world.EntityResource = nil
 	world.DrawRadiationOverlay(s.level, s.worldImage, s.camera)
 
 	s.drawTasks(s.worldImage)
@@ -2496,7 +2498,7 @@ func (s *MainState) updateHovered() {
 			Air:            def.Air,
 			Space:          def.Space,
 			Smells:         smells,
-			Room:           s.level.RoomAt(tX, tY, s.camera.Z),
+			Room:           s.roomName(tX, tY, s.camera.Z),
 		})
 	}
 

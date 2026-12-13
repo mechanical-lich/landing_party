@@ -803,14 +803,26 @@
           { "blueprint": "colonist", "share": 1.0 }
         ],
         "needs": true,
-        "_build_menu": "Build menu categories in order. Each lists the build.json entries of that category that are also in buildables, by order then name. The orders category's items are the cursor modes, bound in code.",
+        "_build_menu": "Build menu categories in order. Each lists the build.json entries of that category that are also in buildables, by order then name. The orders category's items are the cursor modes, bound in code. An aboard category is shown only aboard the ship and lists every build.json entry of its category (the ship stations by department, ship_stations_plan.md stage 1).",
         "build_menu": [
           { "id": "orders", "label": "Orders" },
           { "id": "walls", "label": "Walls" },
           { "id": "floors", "label": "Floors" },
           { "id": "stairs", "label": "Stairs" },
           { "id": "structures", "label": "Structures" },
-          { "id": "doors", "label": "Doors" }
+          { "id": "doors", "label": "Doors" },
+          { "id": "ship_bridge", "label": "Bridge", "aboard": true },
+          { "id": "ship_computing", "label": "Computing & Transport", "aboard": true },
+          { "id": "ship_medical", "label": "Cryo & Sick Bay", "aboard": true },
+          { "id": "ship_engineering", "label": "Engineering", "aboard": true },
+          { "id": "ship_science", "label": "Science Bay", "aboard": true },
+          { "id": "ship_shuttle", "label": "Shuttle Bay", "aboard": true },
+          { "id": "ship_hydroponics", "label": "Hydroponics", "aboard": true },
+          { "id": "ship_cargo", "label": "Cargo Hold", "aboard": true },
+          { "id": "ship_security", "label": "Armoury & Brig", "aboard": true },
+          { "id": "ship_quarters", "label": "Crew Quarters", "aboard": true },
+          { "id": "ship_mess", "label": "Mess Hall", "aboard": true },
+          { "id": "ship_rec", "label": "Rec Room", "aboard": true }
         ],
         "buildables": [
           "hull_wall", "bunker_wall", "advanced_wall",

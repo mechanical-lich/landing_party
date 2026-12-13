@@ -638,10 +638,25 @@
     "late_share": 25,
     "seats": [
       "bench",
-      "dining_table"
+      "dining_table",
+      "mess_table",
+      "long_table",
+      "bench_seat",
+      "rec_table",
+      "arcade_cabinet",
+      "pool_table",
+      "card_table",
+      "treadmill",
+      "weights_bench",
+      "music_player",
+      "bookshelf",
+      "media_couch",
+      "lounge_chair"
     ],
     "tables": [
-      "dining_table"
+      "dining_table",
+      "mess_table",
+      "long_table"
     ],
     "table_reach": 25,
     "guard_radius": 12,
@@ -679,6 +694,26 @@
       "ate_at_table": {
         "label": "Ate at a table",
         "value": 5,
+        "ticks": 18000
+      },
+      "ate_in_mess": {
+        "label": "Ate in the mess",
+        "value": 3,
+        "ticks": 18000
+      },
+      "rec_room": {
+        "label": "Free time in the rec room",
+        "value": 3,
+        "ticks": 18000
+      },
+      "own_quarters": {
+        "label": "A place of their own",
+        "value": 6,
+        "ticks": 18000
+      },
+      "small_comforts": {
+        "label": "Small comforts",
+        "value": 2,
         "ticks": 18000
       },
       "had_free_time": {
@@ -916,6 +951,55 @@
     "toy_chest": "toy_chest",
     "baby": "baby",
     "child": "youngster"
+  },
+  "_places": "Ship stations stage 1 (docs/brainstorm/ship_stations_plan.md, section 5; docs/developer/lives.md, \"The ship's living fixtures\"). DRAFT numbers for the owner. The living fixtures are seats, tables and beds as the day block and the beds have them; these lists give their own moods, on top of the plain ones. mess_tables: a meal at one with a galley fixture within galley_reach is ate_in_mess (as well as ate_at_table). rec_seats: free time earned at one is rec_room (as well as had_free_time); a free person goes to a rec seat before a nearer seat that is fewer than rec_prefer tiles nearer. lockers, keepsakes: waking in one's own bed (a bed is the first sleeper's who has none on that level) with one of each within quarters_reach of it is own_quarters. Small comforts (small_comforts, one reason): waking in a bed with a wash unit within comfort_reach, or earning free time at a lounge chair or with a view port within comfort_reach.",
+  "places": {
+    "mess_tables": [
+      "mess_table",
+      "long_table"
+    ],
+    "galley": [
+      "galley_unit",
+      "serving_counter",
+      "drinks_dispenser",
+      "tray_return",
+      "pantry_shelves",
+      "ships_range",
+      "brew_station"
+    ],
+    "galley_reach": 6,
+    "rec_seats": [
+      "rec_table",
+      "arcade_cabinet",
+      "pool_table",
+      "card_table",
+      "treadmill",
+      "weights_bench",
+      "music_player",
+      "bookshelf",
+      "media_couch"
+    ],
+    "rec_prefer": 10,
+    "lockers": [
+      "footlocker",
+      "clothes_locker",
+      "personal_desk"
+    ],
+    "keepsakes": [
+      "keepsake_shelf",
+      "photo_board"
+    ],
+    "quarters_reach": 2,
+    "wash": [
+      "wash_unit"
+    ],
+    "views": [
+      "view_port"
+    ],
+    "lounges": [
+      "lounge_chair"
+    ],
+    "comfort_reach": 4
   },
   "_farm": "Farming stage 1 (docs/brainstorm/farming_plan.md, docs/developer/farming.md). DRAFT numbers for the owner. vat: the vat blueprint; crop: what it grows (a material). A vat grows by the campaign clock while tended: grow_days to ripen, then yield of the crop at harvest (7.5 times the 12 it was before the day of 18,000 ticks: a vat feeds about ten people on algae mash, the owner's choice; day_length_plan.md, farm yields). A Farmer's tend keeps it growing for tend_ticks (a day); a tend is queued tend_lead ticks (a third of a day) before that runs out, a harvest when it is ripe (a harvest tends it too). tend_work, harvest_work: work steps each. looks: the vat's sprite (SpriteX, SpriteY) empty, growing (from growing_at percent) and ripe. raw_food: materials a person eats when no food is in reach, and what one unit feeds (materials stage 1: fruit, with no mood; one without an eat mood is eaten first). eat_moods: the mood reason eating an item gives. meal_worth: food points in a meal, the unit of the dashboard's food line. Stage 2 (farm plots and trays): crops are the species a farm plot (site) or grow tray (aboard) is sown with, in the order a plot picks one and the inspector lists them: item is the harvest, seed the seed item (one sown, seed_back more with each harvest), wild the wild plant its seed is foraged from, grow_days and yield as the vat's, per_meal the units of it in a meal (for the food line; the recipes say the same), row its row on plot_sheet. needs: what it must have, by axis (light, temp, ground, air; an axis left out is any); a plot has what its biome's climate gives (data/biomes), a tray tray_climate. A plot looks tilled, sprouting (sown), growing (from plot_growing_at percent) and ripe: plot_sheet columns 0, 32, 64, 96, a tray the same from tray_column. sow_work: work steps a sowing takes.",
   "farm": {

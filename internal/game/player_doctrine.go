@@ -33,21 +33,26 @@ func (s *MainState) doctrineSettlement() *campaign.DoctrineSettlement {
 func (s *MainState) applyDoctrine() {
 	if s.guiManager != nil {
 		s.guiManager.SetInterface(interfaceSpec(s.doctrineSettlement()))
-		s.guiManager.SetBuildMenu(buildMenuOf(s.doctrineSettlement()))
+		s.guiManager.SetBuildMenu(buildMenuOf(s.doctrineSettlement(), s.aboardShip()))
 	}
 }
 
 // buildMenuOf is st's build menu: its categories in order, each with the
 // build.json entries of that category it may build, by order then name.
-func buildMenuOf(st *campaign.DoctrineSettlement) []gui.BuildMenuCategory {
+// An aboard category (the ship stations) is there only aboard, with all
+// its entries.
+func buildMenuOf(st *campaign.DoctrineSettlement, aboard bool) []gui.BuildMenuCategory {
 	if st == nil {
 		return nil
 	}
 	out := make([]gui.BuildMenuCategory, 0, len(st.BuildMenu))
 	for _, c := range st.BuildMenu {
+		if c.Aboard && !aboard {
+			continue
+		}
 		cat := gui.BuildMenuCategory{ID: c.ID, Label: c.Label}
 		for _, key := range construction.BuildableTypesInCategory(c.ID) {
-			if st.CanBuild(key) {
+			if c.Aboard || st.CanBuild(key) {
 				cat.Types = append(cat.Types, key)
 			}
 		}

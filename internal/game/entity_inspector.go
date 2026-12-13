@@ -527,6 +527,20 @@ func inspectStructure(e *ecs.Entity, add func(string, ...any), section func(stri
 	}
 	if e.HasComponent(components.Bed) {
 		add("Bed")
+		if bc := e.GetComponent(components.Bed).(*components.BedComponent); bc.OwnerName != "" {
+			add("Whose: %s", bc.OwnerName) // DRAFT (ship stations stage 1)
+		}
+	}
+	if st := components.ShipStationOf(e); st != nil {
+		if st.Department != "" {
+			add("Department: %s", st.Department) // DRAFT (ship stations stage 1)
+		}
+		if l := stationLookOf(e); l != "" && l != LookNormal {
+			add("Look: %s", l) // DRAFT
+		}
+		if st.AuxDark {
+			add("Dark on auxiliary power") // DRAFT
+		}
 	}
 	if e.HasComponent(components.Powered) {
 		add("Unpowered (grid %s)", e.GetComponent(components.Powered).(*components.PoweredComponent).Grid)

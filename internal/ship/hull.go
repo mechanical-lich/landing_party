@@ -48,28 +48,38 @@ const (
 // colonyMap is the colony ship's hull, built in so a run always has a hull
 // (the file's colony is the same map).
 var colonyMap = []string{
-	"######################",
-	"#......#......#......#",
-	"#.pppp.#.pppp.#.pppp.#",
-	"#......#.....T#......#",
-	"#......+......+......#",
-	"#.pppp.#.pppp.#.pppp.#",
-	"#......#......#......#",
-	"####+######/######+###",
-	"#......#..B.BB#......#",
-	"#.pppp.#.Hb.bb#......#",
-	"#......#......#..D.S.#",
-	"#......+.BBBB./......#",
-	"#.pppp.#.bbbb.#..A...#",
-	"#......#.....V#......#",
-	"######################",
+	"####################################",
+	"#q.....#......#......#......#s.v.m.#",
+	"#......#.pppp.#.pppp.#.pppp.#......#",
+	"#.d..u.#......#k....T#......#..h...#",
+	"#......+......+......+......#..c...#",
+	"#......#.pppp.#.pppp.#.pppp.#......#",
+	"#......#......#......#......#n.....#",
+	"###+#######+######/######+######+###",
+	"#.0.90.#......#..B.BB#..ew..#g.r...#",
+	"#......#.pppp.#.Hb.bb#......#......#",
+	"#......#......#......#..D.S.#......#",
+	"#......+......+.BBBB./......+......#",
+	"#......#.pppp.#.bbbb.#..A..l#......#",
+	"#......#......#.....V#......#......#",
+	"####################################",
 }
+
+// colonyCore is the colony map's old grid, which still draws from the
+// shared random source as it did (HullDef.Core).
+var colonyCore = []int{7, 0, 22, 15}
 
 // HullDef is one hull in data/hulls.json.
 type HullDef struct {
 	ID   string   `json:"id"`
 	Name string   `json:"name"`
 	Map  []string `json:"map"`
+	// Core is the map's part (x, y, w, h) built from the shared random
+	// source, in the order it was before the rest was added; the rest's
+	// variants and wall damage are hashed from their place, drawing nothing
+	// (ship stations stage 1: the colony ship gained its flanks and still
+	// builds and leaves the source as it did). None: the whole map draws.
+	Core []int `json:"core,omitempty"`
 }
 
 // HullsFile is data/hulls.json.
@@ -124,6 +134,7 @@ type Hull struct {
 	shield   [3]int
 	vat      [3]int
 	suitRack *[3]int // nil: no rack spot
+	core     []int   // HullDef.Core
 	fixtures []Fixture
 	doorways []Doorway
 }
@@ -173,7 +184,7 @@ func loadHullsLocked() {
 		hullsByID[d.ID] = h
 	}
 	if hullsByID[ColonyID] == nil {
-		h, err := ParseHull(HullDef{ID: ColonyID, Name: "Colony ship", Map: colonyMap}, nil)
+		h, err := ParseHull(HullDef{ID: ColonyID, Name: "Colony ship", Map: colonyMap, Core: colonyCore}, nil)
 		if err != nil {
 			panic("ship: built-in colony hull: " + err.Error())
 		}
@@ -221,7 +232,10 @@ func ParseHull(d HullDef, fixtures map[string]string) (*Hull, error) {
 	if w == 0 || hgt == 0 || w > LevelWidth-2 || hgt > LevelHeight-2 {
 		return nil, fmt.Errorf("map size %dx%d", w, hgt)
 	}
-	h := &Hull{ID: d.ID, Name: d.Name, OX: (LevelWidth - w) / 2, OY: (LevelHeight - hgt) / 2}
+	h := &Hull{ID: d.ID, Name: d.Name, OX: (LevelWidth - w) / 2, OY: (LevelHeight - hgt) / 2, core: d.Core}
+	if len(d.Core) != 0 && (len(d.Core) != 4 || d.Core[0] < 0 || d.Core[1] < 0 || d.Core[2] <= 0 || d.Core[3] <= 0 || d.Core[0]+d.Core[2] > w || d.Core[1]+d.Core[3] > hgt) {
+		return nil, fmt.Errorf("core %v", d.Core)
+	}
 	h.grid = make([][]byte, hgt)
 	for y, row := range d.Map {
 		h.grid[y] = []byte(row + strings.Repeat(" ", w-len(row)))
@@ -495,7 +509,47 @@ func (h *Hull) Doorways() []Doorway { return slices.Clone(h.doorways) }
 
 // outer reports whether map tile (x, y) touches space (or the map's edge)
 // on any of its eight sides: the outer hull, never damaged.
+// drawn reports whether the map's (x, y) draws from the shared random
+// source (it is in the core, or there is none).
+func (h *Hull) drawn(x, y int) bool {
+	c := h.core
+	return len(c) == 0 || x >= c[0] && x < c[0]+c[2] && y >= c[1] && y < c[1]+c[3]
+}
+
+// variant is a tile's variant at the map's (lx, ly): drawn in the core,
+// hashed from its place outside it.
+func (h *Hull) variant(name string, lx, ly int) int {
+	if h.drawn(lx, ly) {
+		return world.RandomTileVariant(name)
+	}
+	return world.TileVariantAt(name, h.OX+lx, h.OY+ly, HullDeck)
+}
+
+// coreEdge reports whether the map's (x, y) is on the core's edge: the old
+// outer hull, a wall that drew as one (a doorway put in it since draws
+// nothing more).
+func (h *Hull) coreEdge(x, y int) bool {
+	c := h.core
+	return len(c) != 0 && h.drawn(x, y) && (x == c[0] || y == c[1] || x == c[0]+c[2]-1 || y == c[1]+c[3]-1)
+}
+
+// hashRoll is a roll in [0, n) hashed from the map's (x, y), drawing
+// nothing.
+func hashRoll(x, y, n int) int {
+	v := uint64(uint32(x))*0x9E3779B97F4A7C15 ^ uint64(uint32(y))*0xC2B2AE3D27D4EB4F ^ 0x165667B19E3779F9
+	v ^= v >> 31
+	v *= 0xD6E8FEB86659FD93
+	v ^= v >> 29
+	return int(v % uint64(n))
+}
+
+// outer reports whether the map's (x, y) touches space (or the map's edge)
+// on any of eight sides; in a hull with a core, the core's own edge counts
+// too, so the old outer hull stays undamaged.
 func (h *Hull) outer(x, y int) bool {
+	if h.coreEdge(x, y) {
+		return true
+	}
 	for dy := -1; dy <= 1; dy++ {
 		for dx := -1; dx <= 1; dx++ {
 			nx, ny := x+dx, y+dy
@@ -525,16 +579,23 @@ func (h *Hull) Build(owner string) *world.Level {
 				continue
 			}
 			x, y := h.OX+lx, h.OY+ly
-			level.SetFloor(x, y, HullDeck, "hull_floor", world.RandomTileVariant("hull_floor"))
+			level.SetFloor(x, y, HullDeck, "hull_floor", h.variant("hull_floor", lx, ly))
 			if c == glyphWall || c == glyphRubble {
-				level.SetMiddle(x, y, HullDeck, "hull_wall", world.RandomTileVariant("hull_wall"))
+				level.SetMiddle(x, y, HullDeck, "hull_wall", h.variant("hull_wall", lx, ly))
+			} else if c == glyphOpen && h.coreEdge(lx, ly) {
+				world.RandomTileVariant("hull_wall") // the old outer wall's draw, an open doorway now
 			}
 		}
 	}
 	h.damageWalls(level)
 	for _, dw := range h.doorways {
 		if !dw.Open {
-			level.SetMiddle(dw.X, dw.Y, HullDeck, "rubble_pile", world.RandomTileVariant("rubble_pile"))
+			lx, ly := dw.X-h.OX, dw.Y-h.OY
+			v := world.TileVariantAt("rubble_pile", dw.X, dw.Y, HullDeck) // a doorway the old outer hull did not have
+			if !h.coreEdge(lx, ly) {
+				v = h.variant("rubble_pile", lx, ly)
+			}
+			level.SetMiddle(dw.X, dw.Y, HullDeck, "rubble_pile", v)
 		}
 	}
 	placeShipHold(level, h.hold[0], h.hold[1], h.hold[2], owner)
@@ -568,8 +629,12 @@ func (h *Hull) damageWalls(level *world.Level) {
 			if !isWallish(c) || h.outer(lx, ly) {
 				continue
 			}
-			if rand.Intn(wallDamageOneIn) != 0 || c == glyphOpen {
-				continue
+			if h.drawn(lx, ly) {
+				if rand.Intn(wallDamageOneIn) != 0 || c == glyphOpen {
+					continue
+				}
+			} else if hashRoll(lx, ly, wallDamageOneIn) != 0 || c == glyphOpen {
+				continue // outside the core: a damage roll hashed from its place
 			}
 			x, y := h.OX+lx, h.OY+ly
 			name := "rubble_wall_h"
@@ -580,7 +645,7 @@ func (h *Hull) damageWalls(level *world.Level) {
 					name = "rubble_wall_vr"
 				}
 			}
-			level.SetMiddle(x, y, HullDeck, name, world.RandomTileVariant(name))
+			level.SetMiddle(x, y, HullDeck, name, h.variant(name, lx, ly))
 		}
 	}
 }

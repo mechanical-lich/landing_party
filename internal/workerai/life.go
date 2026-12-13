@@ -1,11 +1,14 @@
 package workerai
 
 import (
+	"slices"
+
 	"github.com/mechanical-lich/landing_party/internal/components"
 	"github.com/mechanical-lich/landing_party/internal/crafting"
 	"github.com/mechanical-lich/landing_party/internal/emotes"
 	"github.com/mechanical-lich/landing_party/internal/factory"
 	"github.com/mechanical-lich/landing_party/internal/lives"
+	fspath "github.com/mechanical-lich/landing_party/internal/path"
 	"github.com/mechanical-lich/landing_party/internal/settlement"
 	"github.com/mechanical-lich/landing_party/internal/task_requests"
 	"github.com/mechanical-lich/landing_party/internal/world"
@@ -260,7 +263,7 @@ func lifeIdle(level *world.Level, entity *ecs.Entity, wc *components.WorkerCompo
 // or solitude by their traits. With no seat they stand where they are.
 func spendFreeTime(level *world.Level, entity *ecs.Entity, l *components.LifeComponent, now int) {
 	if l.FreeDay == 0 {
-		l.FreeDay, l.FreeTicks = 1, 0 // this evening's free time begins
+		l.FreeDay, l.FreeTicks, l.SeatsOut = 1, 0, nil // this evening's free time begins
 	}
 	talk(level, entity, l, now)
 	pc := entity.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent)
@@ -270,7 +273,14 @@ func spendFreeTime(level *world.Level, entity *ecs.Entity, l *components.LifeCom
 	}
 	spc := seat.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent)
 	if !rlai.WithinRange(pc.GetX(), pc.GetY(), pc.GetZ(), spc.GetX(), spc.GetY(), spc.GetZ(), 1, 1, 0) {
-		if moved, _ := MoveTowardsTarget(level, entity, spc.GetX(), spc.GetY(), spc.GetZ()); moved {
+		moved, found := MoveTowardsTarget(level, entity, spc.GetX(), spc.GetY(), spc.GetZ())
+		if !found || fspath.CrossesSolid(level, entity.GetComponent(rlcomponents.AIMemory).(*rlcomponents.AIMemoryComponent).CurrentSteps) {
+			// No way there without digging (behind rubble, a sealed door):
+			// passed over until bedtime, so the next seat is tried, or none.
+			l.SeatsOut = append(l.SeatsOut, [3]int{spc.GetX(), spc.GetY(), spc.GetZ()})
+			return
+		}
+		if moved {
 			return
 		}
 		if !rlai.WithinRange(pc.GetX(), pc.GetY(), pc.GetZ(), spc.GetX(), spc.GetY(), spc.GetZ(), 2, 2, 0) {
@@ -283,6 +293,7 @@ func spendFreeTime(level *world.Level, entity *ecs.Entity, l *components.LifeCom
 	}
 	lives.AddMood(l, lives.MoodFreeTime, now)
 	lives.DropMood(l, lives.MoodNoFreeTime, now)
+	noteSeat(level, seat, l, now) // the rec room, the small comforts (ship stations stage 1)
 	emotes.Set(entity, emotes.FaceHappy, 5, 1)
 	if friendNear(level, entity, l) {
 		lives.AddMood(l, lives.MoodFriendNear, now)
@@ -441,7 +452,7 @@ func TickLife(level *world.Level, entity *ecs.Entity) {
 		if l.FreeTicks < d.Day.FreeTurns {
 			lives.AddMood(l, lives.MoodNoFreeTime, now)
 		}
-		l.FreeDay, l.FreeTicks = 0, 0 // weighed
+		l.FreeDay, l.FreeTicks, l.SeatsOut = 0, 0, nil // weighed
 	}
 	t := wc.CurrentTask
 	resting := t != nil && !t.Completed && (t.Action == task_requests.SleepAction || t.Action == task_requests.PassoutAction)
@@ -876,6 +887,7 @@ func ateHere(level *world.Level, entity *ecs.Entity) {
 		return
 	}
 	lives.AddMood(l, lives.MoodAteAtTable, lives.Now())
+	noteMess(level, entity, l, lives.Now()) // in the mess, with the galley in reach (ship stations stage 1)
 	eachPersonNear(level, entity, 2, func(o *ecs.Entity, ol *components.LifeComponent) {
 		TieEvent(entity, l, o, ol, lives.TieAte) // ate together
 	})
@@ -1045,15 +1057,17 @@ func noteEnemyNear(level *world.Level, e *ecs.Entity, l *components.LifeComponen
 // Stage 3: friction.
 
 // nearestSeat is the nearest seat within 30 that no one l feuds with sits
-// by.
+// by; a rec room's seat before a nearer one that is fewer than rec_prefer
+// tiles nearer (ship stations stage 1).
 func nearestSeat(level *world.Level, entity *ecs.Entity, l *components.LifeComponent, x, y, z int) *ecs.Entity {
 	foes := feudPositions(level, entity, l)
 	want := map[string]bool{}
 	for _, b := range lives.Get().Day.Seats {
 		want[b] = true
 	}
-	var best *ecs.Entity
-	bestD := 31
+	p := lives.Get().Places
+	var best, rec *ecs.Entity
+	bestD, recD := 31, 31
 	for _, list := range [][]*ecs.Entity{level.StaticEntities, level.Entities} {
 		for _, e := range list {
 			if !want[e.Blueprint] || !e.HasComponent(rlcomponents.Position) {
@@ -1063,16 +1077,23 @@ func nearestSeat(level *world.Level, entity *ecs.Entity, l *components.LifeCompo
 			if pc.GetZ() != z {
 				continue
 			}
-			taken := false
+			taken := slices.Contains(l.SeatsOut, [3]int{pc.GetX(), pc.GetY(), pc.GetZ()})
 			for _, p := range foes {
 				if p[2] == z && abs(p[0]-pc.GetX()) <= 2 && abs(p[1]-pc.GetY()) <= 2 {
 					taken = true
 				}
 			}
-			if d := max(abs(pc.GetX()-x), abs(pc.GetY()-y)); !taken && d < bestD {
+			d := max(abs(pc.GetX()-x), abs(pc.GetY()-y))
+			if !taken && d < bestD {
 				best, bestD = e, d
 			}
+			if !taken && d < recD && slices.Contains(p.RecSeats, e.Blueprint) {
+				rec, recD = e, d
+			}
 		}
+	}
+	if rec != nil && recD-bestD < p.RecPrefer {
+		return rec
 	}
 	return best
 }

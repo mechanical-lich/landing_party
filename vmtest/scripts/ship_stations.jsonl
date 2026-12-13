@@ -1,0 +1,123 @@
+{"name":"ship_stations","seed":913,"config":{"rivalsByCount":true}}
+# Ship stations, stage 1 (docs/brainstorm/ship_stations_plan.md): the
+# stations wired with their four looks, the dark look on auxiliary power,
+# each hull's departments, and the living fixtures in colonist lives.
+# Part 1, the colony ship opened damaged: the stations dark on auxiliary
+# power are drawn dark (no no-power icon on them); the rooms are named by
+# their stations; the drive restored, they light.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"VM Stations"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"913"}
+{"op":"click","target":"title:tutorial"}
+{"op":"debug","cmd":"opening damaged"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"setup.hull","eq":"colony"}
+{"op":"assert","path":"opening.drive_down","eq":true}
+{"op":"debug","cmd":"focus helm"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"view_room","eq":"Bridge"}
+{"op":"screenshot","name":"colony_bridge_aux_dark"}
+{"op":"debug","cmd":"focus engine_console"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"colony_engine_aux_dark"}
+{"op":"debug","cmd":"hull"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"stations.rooms.Bridge","eq":1}
+{"op":"assert","path":"stations.rooms.Mess hall","eq":1}
+{"op":"assert","path":"stations.rooms.Sick bay","eq":1}
+{"op":"assert","path":"stations.rooms.Hydroponics","eq":1}
+{"op":"assert","path":"stations.rooms.Cryo","eq":1}
+{"op":"assert","path":"stations.rooms.Engine room","eq":1}
+{"op":"assert","path":"stations.dark_now","gte":10}
+{"op":"screenshot","name":"colony_aux_dark"}
+{"op":"debug","cmd":"drive restore"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"opening.drive_down","eq":false}
+{"op":"assert","path":"stations.dark_now","eq":0}
+{"op":"screenshot","name":"colony_lit"}
+# Part 2, the military ship (sound): the looks, framed whole and on the
+# bridge; then a day of lives: a meal at a mess table with the galley by
+# it, free time at a rec seat, a night in a bunk with a locker and a
+# keepsake shelf by it.
+{"op":"relaunch"}
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"VM Stations"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"913"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:vessel_next"}
+{"op":"click","target":"title:vessel_next"}
+{"op":"click","target":"title:vessel_next"}
+{"op":"assert","path":"title_fields.setup.0","eq":"Military ship"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"setup.hull","eq":"military"}
+{"op":"debug","cmd":"wake 6"}
+{"op":"debug","cmd":"focus tactical_console"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"view_room","eq":"Bridge"}
+{"op":"assert","path":"stations.looks.normal","gte":15}
+{"op":"screenshot","name":"bridge_normal"}
+{"op":"debug","cmd":"look dark"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"stations.looks.dark","gte":15}
+{"op":"screenshot","name":"bridge_dark"}
+{"op":"debug","cmd":"look derelict"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"stations.looks.derelict","gte":15}
+{"op":"screenshot","name":"bridge_derelict"}
+{"op":"debug","cmd":"look corrupt"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"stations.looks.corrupt","gte":15}
+{"op":"screenshot","name":"bridge_corrupt"}
+{"op":"debug","cmd":"focus weapons_bench"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"view_room","eq":"Armoury"}
+{"op":"screenshot","name":"armoury_corrupt"}
+{"op":"debug","cmd":"look derelict"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"armoury_derelict"}
+{"op":"debug","cmd":"look normal"}
+{"op":"debug","cmd":"focus galley_unit"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"view_room","eq":"Mess hall"}
+{"op":"screenshot","name":"mess_normal"}
+# Every hull's new rooms are behind rubble, so a mess table, a galley unit
+# and two rec seats are placed in the engine room, open from the start room
+# (the military ship has no rec room of its own: it is built).
+{"op":"debug","cmd":"place galley_unit -6 2"}
+{"op":"debug","cmd":"place mess_table -7 2"}
+{"op":"debug","cmd":"place pool_table -11 2"}
+{"op":"debug","cmd":"place card_table -11 -2"}
+{"op":"debug","cmd":"stock meal 12"}
+{"op":"debug","cmd":"hungry soft"}
+{"op":"wait_until","path":"crew_moods.ate_in_mess","gte":1,"max_ticks":3000}
+{"op":"screenshot","name":"ate_in_mess"}
+{"op":"debug","cmd":"hour 18"}
+{"op":"wait_until","path":"crew_moods.rec_room","gte":1,"max_ticks":6000}
+{"op":"screenshot","name":"rec_time"}
+{"op":"debug","cmd":"focus clothes_locker"}
+{"op":"wait_until","path":"crew_moods.own_quarters","gte":1,"max_ticks":20000}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"view_room","eq":"Crew quarters"}
+{"op":"screenshot","name":"own_quarters"}
+{"op":"debug","cmd":"hull"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"stations.rooms.Bridge","eq":1}
+{"op":"assert","path":"stations.rooms.Armoury","eq":1}
+{"op":"assert","path":"stations.rooms.Mess hall","eq":1}
+{"op":"assert","path":"stations.rooms.Crew quarters","eq":1}
+{"op":"assert","path":"stations.rooms.Engine room","eq":1}
+{"op":"screenshot","name":"military_departments"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"tab:crew"}
+{"op":"screenshot","name":"crew_moods"}

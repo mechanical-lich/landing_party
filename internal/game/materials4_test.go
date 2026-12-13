@@ -38,6 +38,13 @@ var stage4PartsAllowed = map[string]bool{
 	"ftl_drive": true, "station_generator": true, "stasis_pod": true, "transit_shield": true, "repair_shield": true,
 }
 
+// shipMachinery reports a ship station built aboard: the ship's machinery,
+// which may cost parts (the owner, 2026-12-12, ship stations stage 1).
+func shipMachinery(key string) bool {
+	e, err := factory.Create(key, 0, 0, 0)
+	return err == nil && components.ShipStationOf(e) != nil && construction.GetBuildable(key).ShipOnly
+}
+
 // The re-pricing rule (materials stage 4, the owner's choices of
 // 2026-12-05): a cost asks for parts only behind a research tech, or as a
 // basic bench or the ship's or a station's machinery. No research asks for
@@ -46,7 +53,7 @@ var stage4PartsAllowed = map[string]bool{
 func TestStage4PartsRule(t *testing.T) {
 	useContentTables(t)
 	for key, b := range construction.ListBuildables() {
-		if costsParts(b.Cost) && b.RequiredTech == "" && !stage4PartsAllowed[key] {
+		if costsParts(b.Cost) && b.RequiredTech == "" && !stage4PartsAllowed[key] && !shipMachinery(key) {
 			t.Errorf("build %s costs parts with no tech and is no bench or machinery: %v", key, b.Cost)
 		}
 	}

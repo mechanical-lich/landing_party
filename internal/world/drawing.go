@@ -479,6 +479,12 @@ func DrawRadiationOverlay(level *Level, screen *ebiten.Image, cam view.Camera) {
 	}
 }
 
+// EntityResource, when set, is asked for the sheet an Appearance is drawn
+// from: res is the entity's own. The game sets it round a level's drawing
+// for a look that is the state of the moment, not the entity's (a ship
+// station dark on auxiliary power, ship_stations_plan.md stage 1).
+var EntityResource func(e *ecs.Entity, res string) string
+
 // drawEntity draws the entity on its tile and returns how far above the tile's
 // top its sprite reaches (0 or less), so what is drawn over its head can sit
 // above it. tX, tY already carry the movement offset and flip mirrors the
@@ -521,6 +527,9 @@ func drawEntity(screen *ebiten.Image, entity *ecs.Entity, tX, tY float64, flip b
 			srcH = ac.SpriteHeight
 		}
 		resourceName = ac.Resource
+		if EntityResource != nil {
+			resourceName = EntityResource(entity, resourceName)
+		}
 		colorR, colorG, colorB = ac.R, ac.G, ac.B
 		spriteX, spriteY = ac.SpriteX, ac.SpriteY
 		if entity.HasComponent(rlcomponents.Door) {

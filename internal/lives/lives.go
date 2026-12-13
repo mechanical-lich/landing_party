@@ -114,6 +114,38 @@ type Data struct {
 
 	// Farming, stage 1 (farming_plan.md): the algae vat.
 	Farm FarmRules `json:"farm"`
+
+	// The ship's living fixtures (ship_stations_plan.md, stage 1).
+	Places PlaceRules `json:"places"`
+}
+
+// PlaceRules is data/lives.json's places block: the ship's living fixtures
+// (ship_stations_plan.md, stage 1, section 5). They are found and used as
+// the day's seats, tables and beds are; these lists say which of them give
+// a mood of their own.
+type PlaceRules struct {
+	// MessTables are the tables of a mess: a meal at one with a Galley
+	// fixture within GalleyReach is a meal in the mess.
+	MessTables  []string `json:"mess_tables"`
+	Galley      []string `json:"galley"`
+	GalleyReach int      `json:"galley_reach"`
+	// RecSeats are the rec room's seats: free time at one is better than a
+	// bench. People in their free time go to one before any other seat
+	// within RecPrefer tiles more.
+	RecSeats  []string `json:"rec_seats"`
+	RecPrefer int      `json:"rec_prefer"`
+	// Lockers and Keepsakes: a person waking in their own bed with one of
+	// each within QuartersReach has a place of their own.
+	Lockers       []string `json:"lockers"`
+	Keepsakes     []string `json:"keepsakes"`
+	QuartersReach int      `json:"quarters_reach"`
+	// The small comforts, within ComfortReach: a wash unit by the bed one
+	// wakes in, a view port by the seat of one's free time, free time in a
+	// lounge chair.
+	Wash         []string `json:"wash"`
+	Views        []string `json:"views"`
+	Lounges      []string `json:"lounges"`
+	ComfortReach int      `json:"comfort_reach"`
 }
 
 var (

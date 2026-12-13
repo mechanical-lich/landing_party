@@ -226,7 +226,7 @@ func TestLivesNoHumanPrinting(t *testing.T) {
 	if b := construction.GetBuildable("bio_printer"); b.Name != "" {
 		t.Errorf("bio_printer still buildable: %+v", b)
 	}
-	for _, c := range buildMenuOf(colonySettlement(t)) {
+	for _, c := range buildMenuOf(colonySettlement(t), false) {
 		for _, k := range c.Types {
 			if k == "bio_printer" {
 				t.Error("bio_printer in the colony's build menu")

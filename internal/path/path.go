@@ -268,6 +268,10 @@ func getPossiblePath(level *world.Level, faction string, vacuumResist bool, from
 	return nil
 }
 
+// CrossesSolid is crossesSolid: a path a walker cannot follow without
+// digging (free time passes over a seat behind rubble, ship stations stage 1).
+func CrossesSolid(level *world.Level, steps []int) bool { return crossesSolid(level, steps) }
+
 // crossesSolid reports whether a path steps through a solid tile on the way
 // (the ends may be solid: a mining target, a worker's own wall tile).
 func crossesSolid(level *world.Level, steps []int) bool {
