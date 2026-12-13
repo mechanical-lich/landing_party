@@ -32,6 +32,31 @@ type TileDefinition struct {
 	// sprite is the hole); other space middles over a floor are vision
 	// markers and are not drawn.
 	Drawn bool `json:"drawn,omitempty"`
+	// Base is the tile this one is a look of (a liner's corrupted hull wall
+	// is a look of hull_wall; derelicts_corruption_plan.md, stage 1): it
+	// counts as its base wherever a rule names a tile (TileBase). "" for a
+	// tile of its own.
+	Base string `json:"base,omitempty"`
+}
+
+// TileBase is the tile name a rule should read for name: the tile it is a
+// look of, else name itself.
+func TileBase(name string) string {
+	if i, ok := TileNameToIndex[name]; ok && TileDefinitions[i].Base != "" {
+		return TileDefinitions[i].Base
+	}
+	return name
+}
+
+// TileBaseIndex is TileBase for a tile index: the index of the tile it is
+// a look of, else i.
+func TileBaseIndex(i int) int {
+	if i >= 0 && i < len(TileDefinitions) && TileDefinitions[i].Base != "" {
+		if b, ok := TileNameToIndex[TileDefinitions[i].Base]; ok {
+			return b
+		}
+	}
+	return i
 }
 
 // DisplayName is the tile's player-facing name: its Label, else its id.

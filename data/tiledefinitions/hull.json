@@ -49,6 +49,7 @@
         "name": "hull_wall",
         "solid": true,
         "autoTile": 2,
+        "mixId": 2,
         "variants": [
             {
                 "variant": 0,

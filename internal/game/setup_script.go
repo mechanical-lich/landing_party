@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 
 	"github.com/mechanical-lich/landing_party/internal/components"
+	"github.com/mechanical-lich/landing_party/internal/derelict"
 	"github.com/mechanical-lich/landing_party/internal/factory"
 	"github.com/mechanical-lich/landing_party/internal/generation"
 	"github.com/mechanical-lich/landing_party/internal/lore"
@@ -27,6 +28,11 @@ type setupContext struct {
 	// Never nil — each entry point (RunSetupScripts, RunStructureScript*,
 	// quest fixtures) supplies one.
 	rng *rand.Rand
+
+	// seed is the seed the top-level stamp was made with (0 for a setup
+	// script): a wreck's look is rolled from it and its rect, never from rng
+	// (derelicts_corruption_plan.md, stage 1).
+	seed int64
 
 	// paramStack holds one frame per active gen_structure call. set_param/
 	// get_param operate on the top frame; gen_structure pushes a copy of the
@@ -134,7 +140,7 @@ func RunStructureScript(level *world.Level, name string, x, y, w, h int, seed in
 // via get_param(...). Mirrors the way the runtime dispatcher seeds quest_id
 // before calling runGenStructure.
 func RunStructureScriptWithParams(level *world.Level, name string, x, y, w, h int, params map[string]any, seed int64) error {
-	ctx := &setupContext{Level: level, rng: rand.New(rand.NewSource(seed))}
+	ctx := &setupContext{Level: level, rng: rand.New(rand.NewSource(seed)), seed: seed}
 	if len(params) > 0 {
 		top := ctx.topParams()
 		for k, val := range params {
@@ -1049,6 +1055,38 @@ func registerSetupFuncs(interp *basic.MechBasic, ctx *setupContext) {
 		return float64(0), nil
 	})
 
+	// dress_place(kind, x, y, z, w, h) — give the place in the rect on deck z
+	// its make and condition as looks (derelicts_corruption_plan.md, stage
+	// 1): kind "ship" (a wreck, its make weighted by the param class) or
+	// "station" (a station module stamped alone). The params make, decay and
+	// corruption set them; what is not set is rolled from the stamp's seed,
+	// never from the script's draws. The param looks = "none" leaves it
+	// plain. Returns 1 when dressed.
+	reg("dress_place", func(args ...any) (any, error) {
+		if len(args) < 6 {
+			return float64(0), nil
+		}
+		p := ctx.topParams()
+		if v, _ := p["looks"].(string); v == "none" {
+			return float64(0), nil
+		}
+		kind := fmt.Sprint(args[0])
+		x, y, z := int(toSetupFloat(args[1])), int(toSetupFloat(args[2])), int(toSetupFloat(args[3]))
+		w, h := int(toSetupFloat(args[4])), int(toSetupFloat(args[5]))
+		seed := placeSeed(ctx.seed, x, y, w, h)
+		var look derelict.Look
+		if kind == derelict.Station {
+			purpose, _ := p["purpose"].(string)
+			look = derelict.RollStation(purpose, 0, seed)
+		} else {
+			class, _ := p["class"].(string)
+			look = derelict.RollShip(class, seed)
+		}
+		look = derelict.Override(look, p)
+		derelict.Dress(level, look, x, y, w, h, []int{z}, seed)
+		return float64(1), nil
+	})
+
 	// gen_structure(name, x, y, w, h) — stamp a structure script. Reentrant:
 	// a structure may call gen_structure to compose sub-structures. Returns 1
 	// on success, 0 on failure (logged).
@@ -1067,6 +1105,15 @@ func registerSetupFuncs(interp *basic.MechBasic, ctx *setupContext) {
 		}
 		return float64(1), nil
 	})
+}
+
+// placeSeed is a place's own seed: its stamp's seed and its rect.
+func placeSeed(seed int64, x, y, w, h int) int64 {
+	s := uint64(seed) ^ uint64(x)*0x9E3779B97F4A7C15 ^ uint64(y)*0xC2B2AE3D27D4EB4F ^ uint64(w)<<20 ^ uint64(h)<<40
+	s ^= s >> 33
+	s *= 0xFF51AFD7ED558CCD
+	s ^= s >> 33
+	return int64(s)
 }
 
 func regionCoord(level *world.Level, args []any, axis int) (any, error) {

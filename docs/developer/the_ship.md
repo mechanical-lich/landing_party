@@ -427,6 +427,9 @@ station's own, `ship_stations_<look>` (`data/assets.json`): a station
 keeps SpriteX/SpriteY and swaps `Appearance.Resource`, as the strange
 person's corrupted robot does. `setStationLook`, `stationLookOf`; derelict
 and corrupt are the entity's own (saved with it); vmtest `debug look`.
+A wreck or the abandoned station sets them by its condition
+(`internal/derelict`, `docs/developer/lore.md` "Derelict looks"), with the
+colony's fixtures on `colony_structures_derelict` and `_corrupt`.
 **Dark on auxiliary power:** `unpoweredEntity` counts a station with
 `AuxDark` while the drive is down; `darkLook` is such a station in its
 normal look, and `world.EntityResource` (a hook set round `DrawLevel` by

@@ -7,6 +7,7 @@ import (
 	"sort"
 
 	"github.com/mechanical-lich/landing_party/internal/components"
+	"github.com/mechanical-lich/landing_party/internal/derelict"
 	"github.com/mechanical-lich/landing_party/internal/factory"
 	"github.com/mechanical-lich/landing_party/internal/world"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
@@ -1043,7 +1044,7 @@ func buildWreck(level *world.Level, pw *PlanWreck, wr *wreckSite, runner Structu
 				continue
 			}
 			in := top + 1
-			if t := level.GetTilePtr(gx, in, z); t == nil || t.Floor.IsEmpty() || t.IsSolid() && !t.Middle.IsEmpty() && world.TileDefinitions[t.Middle.Type].Name == "hull_wall" {
+			if t := level.GetTilePtr(gx, in, z); t == nil || t.Floor.IsEmpty() || t.IsSolid() && !t.Middle.IsEmpty() && world.TileBase(world.TileDefinitions[t.Middle.Type].Name) == "hull_wall" {
 				continue // space, or a section's wall
 			}
 			for y := wr.wall; y <= top; y++ {
@@ -1088,7 +1089,7 @@ func sortedCells(m map[[2]int]bool) [][2]int {
 // the damage (1: 15%, 2: 40%, 3: 60%).
 func wireTile(level *world.Level, x, y, z, damage int, rng *rand.Rand) {
 	t := level.GetTilePtr(x, y, z)
-	if t == nil || t.Floor.IsEmpty() || !t.Middle.IsEmpty() || world.TileDefinitions[t.Floor.Type].Name != "hull_floor" {
+	if t == nil || t.Floor.IsEmpty() || !t.Middle.IsEmpty() || world.TileBase(world.TileDefinitions[t.Floor.Type].Name) != "hull_floor" {
 		return
 	}
 	if rng.Intn(100) < []int{0, 15, 40, 60}[min(damage, 3)] {
@@ -1183,4 +1184,26 @@ func stampStationCell(level *world.Level, x, y, z int, isWall bool) {
 func interiorMiddle(level *world.Level, x, y, z int) bool {
 	t := level.GetTilePtr(x, y, z)
 	return t != nil && t.Middle.IsEmpty()
+}
+
+// DressStation gives a station level built by the station primer its
+// shell, decay and corruption as looks (derelicts_corruption_plan.md, stage
+// 1): the params make, decay and corruption set them; the rest are rolled
+// from the level's seed through a source of their own, the shell weighted by
+// the plan's purpose and the decay at least the plan's station damage. Every
+// deck's plain hull is restyled; a docked wreck keeps its own make. Called
+// once the site is set up, so its growths move nothing placed before them.
+func DressStation(level *world.Level, params map[string]any, seed int64) derelict.Look {
+	plan := ParseStationPlan(params)
+	if plan == nil {
+		plan = DefaultStationPlan(seed, min(level.GetDepth(), 5))
+	}
+	look := derelict.Override(derelict.RollStation(plan.Purpose, plan.StationDamage, seed), params)
+	zs := make([]int, level.GetDepth())
+	for z := range zs {
+		zs[z] = z
+	}
+	derelict.Dress(level, look, 0, 0, level.GetWidth(), level.GetHeight(), zs, seed)
+	log.Printf("StationPrimer: dressed as %s", look)
+	return look
 }

@@ -163,7 +163,7 @@ func stampAt(level *world.Level, script string, cx, cy, w, h int, params map[str
 	}
 	x0 := min(max(cx-w/2, 0), max(level.GetWidth()-w, 0))
 	y0 := min(max(cy-h/2, 0), max(level.GetHeight()-h, 0))
-	ctx := &setupContext{Level: level, rng: rand.New(rand.NewSource(seed))}
+	ctx := &setupContext{Level: level, rng: rand.New(rand.NewSource(seed)), seed: seed}
 	top := ctx.topParams()
 	for k, v := range params {
 		top[k] = v
@@ -359,7 +359,7 @@ func ruleTile(level *world.Level, rule scenario.SpawnRule, cx, cy int, rng *rand
 		if !t.Floor.IsEmpty() {
 			name = world.TileIndexToName[t.Floor.Type]
 		}
-		if len(tiles) == 0 || tiles[name] {
+		if len(tiles) == 0 || tiles[name] || tiles[world.TileBase(name)] {
 			return x, y, z, true
 		}
 	}

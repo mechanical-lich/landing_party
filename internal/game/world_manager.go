@@ -20,6 +20,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/components"
 	"github.com/mechanical-lich/landing_party/internal/config"
 	"github.com/mechanical-lich/landing_party/internal/construction"
+	"github.com/mechanical-lich/landing_party/internal/derelict"
 	"github.com/mechanical-lich/landing_party/internal/factory"
 	"github.com/mechanical-lich/landing_party/internal/generation"
 	"github.com/mechanical-lich/landing_party/internal/history"
@@ -1210,6 +1211,9 @@ func (wm *WorldManager) buildParked(locID string) (*MainState, error) {
 	materialiseBoarding(c, loc, ms.level)
 	bindPlayerSettlement(c, loc, ms) // a spreading race: the cursor orders the player's presence
 	installCampaignStorageHook(c)
+	// A derelict's growths, last of all (derelicts_corruption_plan.md,
+	// stage 1): nothing above found their tiles taken.
+	derelict.LayPending(ms.level)
 	// Park it: detach listeners until the player Resumes.
 	ms.teardown()
 	return ms, nil
@@ -1338,6 +1342,7 @@ func spawnLocationFixtures(c *campaign.Campaign, loc *campaign.Location, level *
 			ctx := &setupContext{
 				Level:      level,
 				rng:        rand.New(rand.NewSource(loc.Seed + int64(h))),
+				seed:       loc.Seed + int64(h),
 				bindTarget: func(qid, npc string) { c.BindQuestTargetName(qid, npc) },
 			}
 			p := ctx.topParams()
@@ -1502,6 +1507,7 @@ func (wm *WorldManager) arrive(locID string, met *campaign.Encounter) error {
 		// A fixture added while this planet stayed loaded appears on arrival,
 		// as it would on a thaw.
 		spawnLocationFixtures(c, dest, ms.level)
+		derelict.LayPending(ms.level) // a derelict's growths, after it
 	} else {
 		var err error
 		if ms, err = wm.buildParked(locID); err != nil {

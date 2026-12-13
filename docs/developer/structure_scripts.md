@@ -114,6 +114,16 @@ Places a datapad bound to the structure's history event (param `event`); when th
 
 From this call to the end of the structure, every coordinate the script passes to a builtin is reflected within the rect: left-right when `flip_x` is non-zero, top-bottom when `flip_y` is. Rects (`carve_room`, `name_room`) map to their reflection, a multi-tile entity (a bed) is re-anchored to cover the reflected tiles, and coordinates a builtin returns (`get_open_x`, regions, caves) come back in script space. A structure built with `gen_structure` inherits it. Write the layout once and call `mirror(x, y, w, h, rnd_int(2), rnd_int(2))` first, so the seed picks one of four orientations; the ground scripts, hazard props and history ships (those with a `purpose`) do. Scripts whose no-params output is frozen for quests and scenarios (castle, bunker, crashed_ufo, abandoned_reactor, underground_*) do not.
 
+### `dress_place(kind, x, y, z, w, h)`
+
+Gives the place in the rect on deck z its make and condition as looks
+(`docs/developer/lore.md`, "Derelict looks"): kind `ship` (a wreck, its make
+weighted by the param `class`) or `station`. The params `make`, `decay` and
+`corruption` set them; the rest are rolled from the stamp's seed and the
+rect, never from the script's draws. `looks: "none"` leaves the plain hull.
+Restyles only `hull_wall` and `hull_floor`; its growths are placed once the
+level is built. `crashed_ship` calls it last.
+
 ### `ruin_pass` (helper script)
 
 `set_param("wall", "<wall tile>")` (and `"floor"`) then `gen_structure("ruin_pass", x, y, w, h)` degrades the footprint by the `damage` param (1 worn, 2 broken, 3 ruin): short runs of that wall fall (half as rubble piles), damage 3 cracks that floor to dirt, and any wall left standing alone becomes a rubble pile. Only walls change, so doorways stay open.
@@ -136,7 +146,7 @@ builtins: `lock_door(x, y, z, key)`, `spawn_station_log(x, y, z)`,
 
 ### Ships: `crashed_ship`
 
-`crashed_ship` lays a hull along its footprint: a crash furrow at the aft end, then its class's sections aft to fore (each its own script, sharing its end walls with the next, doorways cut along the keel), the bridge narrower at the nose. Params: `class` (`scout` 13×9 engine/quarters/bridge; `freighter` 25×13 engine/reactor/2–3 cargo/bridge; `colony` 31×17 engine/reactor/cargo/2 cryo bays/bridge; `warship` 29×15 engine/reactor/hangar/2 armouries/quarters/bridge; `mothership` a field of 3–5 wrecked sections ~60×60; `saucer` the round greyish hull `crashed_ufo` always built), `damage` (0 landed, 1 breaches, 2 broken in two with the aft half out of line, 3 broken and ruined), `crew` (`alive`: crew and a Commander quest target on the bridge; `dead`; `occupants: cryo` leaves sleepers in the cryo berths), `holds` (the cargo loot table), `clue`/`event` (the bridge datapad: why it came), `room_<section>` (room names). Sections: `ship_bridge`, `ship_quarters`, `ship_cargo`, `ship_reactor`, `ship_engine`, `ship_cryo_bay`, `ship_armoury`, `ship_hangar`; each names its room and fills its lockers. `crashed_ufo` is a wrapper for `class: saucer` and builds tile for tile what it did before (`TestContentCrashedUfoUnchanged`). Every class builds in about 1–5 ms.
+`crashed_ship` lays a hull along its footprint: a crash furrow at the aft end, then its class's sections aft to fore (each its own script, sharing its end walls with the next, doorways cut along the keel), the bridge narrower at the nose. Params: `class` (`scout` 13×9 engine/quarters/bridge; `freighter` 25×13 engine/reactor/2–3 cargo/bridge; `colony` 31×17 engine/reactor/cargo/2 cryo bays/bridge; `warship` 29×15 engine/reactor/hangar/2 armouries/quarters/bridge; `mothership` a field of 3–5 wrecked sections ~60×60; `saucer` the round greyish hull `crashed_ufo` always built), `damage` (0 landed, 1 breaches, 2 broken in two with the aft half out of line, 3 broken and ruined), `crew` (`alive`: crew and a Commander quest target on the bridge; `dead`; `occupants: cryo` leaves sleepers in the cryo berths), `holds` (the cargo loot table), `clue`/`event` (the bridge datapad: why it came), `room_<section>` (room names), `make` / `decay` / `corruption` / `looks` (its look, rolled when not given; not the saucer; see `dress_place`). Sections: `ship_bridge`, `ship_quarters`, `ship_cargo`, `ship_reactor`, `ship_engine`, `ship_cryo_bay`, `ship_armoury`, `ship_hangar`; each names its room and fills its lockers. `crashed_ufo` is a wrapper for `class: saucer` and builds tile for tile what it did before (`TestContentCrashedUfoUnchanged`). Every class builds in about 1–5 ms.
 
 ### The `occupants` param
 

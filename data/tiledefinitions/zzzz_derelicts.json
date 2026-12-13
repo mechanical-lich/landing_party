@@ -1,0 +1,6610 @@
+[
+ {
+  "name": "ship_standard_wall_0",
+  "label": "Standard hull wall",
+  "base": "hull_wall",
+  "solid": true,
+  "autoTile": 2,
+  "mixId": 2,
+  "material": "metal",
+  "description": "DRAFT. A hull wall, standard make, clean (derelicts_corruption_plan.md, stage 1). tiles_ships row y = 0.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 0
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 0
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 0
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 0
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 0
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 0
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 0
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 0
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 0
+   },
+   {
+    "variant": 9,
+    "spriteX": 288,
+    "spriteY": 0
+   },
+   {
+    "variant": 10,
+    "spriteX": 320,
+    "spriteY": 0
+   },
+   {
+    "variant": 11,
+    "spriteX": 352,
+    "spriteY": 0
+   },
+   {
+    "variant": 12,
+    "spriteX": 384,
+    "spriteY": 0
+   },
+   {
+    "variant": 13,
+    "spriteX": 416,
+    "spriteY": 0
+   },
+   {
+    "variant": 14,
+    "spriteX": 448,
+    "spriteY": 0
+   },
+   {
+    "variant": 15,
+    "spriteX": 480,
+    "spriteY": 0
+   }
+  ],
+  "resource": "tiles_ships"
+ },
+ {
+  "name": "ship_standard_floor_0",
+  "label": "Standard deck",
+  "base": "hull_floor",
+  "layer": "floor",
+  "description": "DRAFT. A hull floor, standard make, clean (derelicts_corruption_plan.md, stage 1). tiles_ship_floors (0, 0) and the two right of it.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 0
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 0
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 0
+   }
+  ],
+  "resource": "tiles_ship_floors"
+ },
+ {
+  "name": "ship_standard_wall_1",
+  "label": "Standard hull wall, violet growth",
+  "base": "hull_wall",
+  "solid": true,
+  "autoTile": 2,
+  "mixId": 2,
+  "material": "metal",
+  "description": "DRAFT. A hull wall, standard make, creeping (derelicts_corruption_plan.md, stage 1). tiles_ships row y = 32.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 32
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 32
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 32
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 32
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 32
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 32
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 32
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 32
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 32
+   },
+   {
+    "variant": 9,
+    "spriteX": 288,
+    "spriteY": 32
+   },
+   {
+    "variant": 10,
+    "spriteX": 320,
+    "spriteY": 32
+   },
+   {
+    "variant": 11,
+    "spriteX": 352,
+    "spriteY": 32
+   },
+   {
+    "variant": 12,
+    "spriteX": 384,
+    "spriteY": 32
+   },
+   {
+    "variant": 13,
+    "spriteX": 416,
+    "spriteY": 32
+   },
+   {
+    "variant": 14,
+    "spriteX": 448,
+    "spriteY": 32
+   },
+   {
+    "variant": 15,
+    "spriteX": 480,
+    "spriteY": 32
+   }
+  ],
+  "resource": "tiles_ships"
+ },
+ {
+  "name": "ship_standard_floor_1",
+  "label": "Standard deck, violet growth",
+  "base": "hull_floor",
+  "layer": "floor",
+  "description": "DRAFT. A hull floor, standard make, creeping (derelicts_corruption_plan.md, stage 1). tiles_ship_floors (96, 0) and the two right of it.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 96,
+    "spriteY": 0
+   },
+   {
+    "variant": 1,
+    "spriteX": 128,
+    "spriteY": 0
+   },
+   {
+    "variant": 2,
+    "spriteX": 160,
+    "spriteY": 0
+   }
+  ],
+  "resource": "tiles_ship_floors"
+ },
+ {
+  "name": "ship_standard_wall_2",
+  "label": "Standard hull wall, overgrown",
+  "base": "hull_wall",
+  "solid": true,
+  "autoTile": 2,
+  "mixId": 2,
+  "material": "metal",
+  "description": "DRAFT. A hull wall, standard make, spreading (derelicts_corruption_plan.md, stage 1). tiles_ships row y = 64.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 64
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 64
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 64
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 64
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 64
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 64
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 64
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 64
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 64
+   },
+   {
+    "variant": 9,
+    "spriteX": 288,
+    "spriteY": 64
+   },
+   {
+    "variant": 10,
+    "spriteX": 320,
+    "spriteY": 64
+   },
+   {
+    "variant": 11,
+    "spriteX": 352,
+    "spriteY": 64
+   },
+   {
+    "variant": 12,
+    "spriteX": 384,
+    "spriteY": 64
+   },
+   {
+    "variant": 13,
+    "spriteX": 416,
+    "spriteY": 64
+   },
+   {
+    "variant": 14,
+    "spriteX": 448,
+    "spriteY": 64
+   },
+   {
+    "variant": 15,
+    "spriteX": 480,
+    "spriteY": 64
+   }
+  ],
+  "resource": "tiles_ships"
+ },
+ {
+  "name": "ship_standard_floor_2",
+  "label": "Standard deck, overgrown",
+  "base": "hull_floor",
+  "layer": "floor",
+  "description": "DRAFT. A hull floor, standard make, spreading (derelicts_corruption_plan.md, stage 1). tiles_ship_floors (192, 0) and the two right of it.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 192,
+    "spriteY": 0
+   },
+   {
+    "variant": 1,
+    "spriteX": 224,
+    "spriteY": 0
+   },
+   {
+    "variant": 2,
+    "spriteX": 256,
+    "spriteY": 0
+   }
+  ],
+  "resource": "tiles_ship_floors"
+ },
+ {
+  "name": "ship_standard_wall_3",
+  "label": "Standard hull wall, buried in growth",
+  "base": "hull_wall",
+  "solid": true,
+  "autoTile": 2,
+  "mixId": 2,
+  "material": "metal",
+  "description": "DRAFT. A hull wall, standard make, consuming (derelicts_corruption_plan.md, stage 1). tiles_ships row y = 96.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 96
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 96
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 96
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 96
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 96
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 96
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 96
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 96
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 96
+   },
+   {
+    "variant": 9,
+    "spriteX": 288,
+    "spriteY": 96
+   },
+   {
+    "variant": 10,
+    "spriteX": 320,
+    "spriteY": 96
+   },
+   {
+    "variant": 11,
+    "spriteX": 352,
+    "spriteY": 96
+   },
+   {
+    "variant": 12,
+    "spriteX": 384,
+    "spriteY": 96
+   },
+   {
+    "variant": 13,
+    "spriteX": 416,
+    "spriteY": 96
+   },
+   {
+    "variant": 14,
+    "spriteX": 448,
+    "spriteY": 96
+   },
+   {
+    "variant": 15,
+    "spriteX": 480,
+    "spriteY": 96
+   }
+  ],
+  "resource": "tiles_ships"
+ },
+ {
+  "name": "ship_standard_floor_3",
+  "label": "Standard deck, buried in growth",
+  "base": "hull_floor",
+  "layer": "floor",
+  "description": "DRAFT. A hull floor, standard make, consuming (derelicts_corruption_plan.md, stage 1). tiles_ship_floors (288, 0) and the two right of it.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 288,
+    "spriteY": 0
+   },
+   {
+    "variant": 1,
+    "spriteX": 320,
+    "spriteY": 0
+   },
+   {
+    "variant": 2,
+    "spriteX": 352,
+    "spriteY": 0
+   }
+  ],
+  "resource": "tiles_ship_floors"
+ },
+ {
+  "name": "ship_liner_wall_0",
+  "label": "Liner hull wall",
+  "base": "hull_wall",
+  "solid": true,
+  "autoTile": 2,
+  "mixId": 2,
+  "material": "metal",
+  "description": "DRAFT. A hull wall, liner make, clean (derelicts_corruption_plan.md, stage 1). tiles_ships row y = 128.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 128
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 128
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 128
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 128
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 128
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 128
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 128
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 128
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 128
+   },
+   {
+    "variant": 9,
+    "spriteX": 288,
+    "spriteY": 128
+   },
+   {
+    "variant": 10,
+    "spriteX": 320,
+    "spriteY": 128
+   },
+   {
+    "variant": 11,
+    "spriteX": 352,
+    "spriteY": 128
+   },
+   {
+    "variant": 12,
+    "spriteX": 384,
+    "spriteY": 128
+   },
+   {
+    "variant": 13,
+    "spriteX": 416,
+    "spriteY": 128
+   },
+   {
+    "variant": 14,
+    "spriteX": 448,
+    "spriteY": 128
+   },
+   {
+    "variant": 15,
+    "spriteX": 480,
+    "spriteY": 128
+   }
+  ],
+  "resource": "tiles_ships"
+ },
+ {
+  "name": "ship_liner_floor_0",
+  "label": "Liner deck",
+  "base": "hull_floor",
+  "layer": "floor",
+  "description": "DRAFT. A hull floor, liner make, clean (derelicts_corruption_plan.md, stage 1). tiles_ship_floors (0, 32) and the two right of it.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 32
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 32
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 32
+   }
+  ],
+  "resource": "tiles_ship_floors"
+ },
+ {
+  "name": "ship_liner_wall_1",
+  "label": "Liner hull wall, violet growth",
+  "base": "hull_wall",
+  "solid": true,
+  "autoTile": 2,
+  "mixId": 2,
+  "material": "metal",
+  "description": "DRAFT. A hull wall, liner make, creeping (derelicts_corruption_plan.md, stage 1). tiles_ships row y = 160.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 160
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 160
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 160
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 160
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 160
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 160
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 160
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 160
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 160
+   },
+   {
+    "variant": 9,
+    "spriteX": 288,
+    "spriteY": 160
+   },
+   {
+    "variant": 10,
+    "spriteX": 320,
+    "spriteY": 160
+   },
+   {
+    "variant": 11,
+    "spriteX": 352,
+    "spriteY": 160
+   },
+   {
+    "variant": 12,
+    "spriteX": 384,
+    "spriteY": 160
+   },
+   {
+    "variant": 13,
+    "spriteX": 416,
+    "spriteY": 160
+   },
+   {
+    "variant": 14,
+    "spriteX": 448,
+    "spriteY": 160
+   },
+   {
+    "variant": 15,
+    "spriteX": 480,
+    "spriteY": 160
+   }
+  ],
+  "resource": "tiles_ships"
+ },
+ {
+  "name": "ship_liner_floor_1",
+  "label": "Liner deck, violet growth",
+  "base": "hull_floor",
+  "layer": "floor",
+  "description": "DRAFT. A hull floor, liner make, creeping (derelicts_corruption_plan.md, stage 1). tiles_ship_floors (96, 32) and the two right of it.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 96,
+    "spriteY": 32
+   },
+   {
+    "variant": 1,
+    "spriteX": 128,
+    "spriteY": 32
+   },
+   {
+    "variant": 2,
+    "spriteX": 160,
+    "spriteY": 32
+   }
+  ],
+  "resource": "tiles_ship_floors"
+ },
+ {
+  "name": "ship_liner_wall_2",
+  "label": "Liner hull wall, overgrown",
+  "base": "hull_wall",
+  "solid": true,
+  "autoTile": 2,
+  "mixId": 2,
+  "material": "metal",
+  "description": "DRAFT. A hull wall, liner make, spreading (derelicts_corruption_plan.md, stage 1). tiles_ships row y = 192.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 192
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 192
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 192
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 192
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 192
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 192
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 192
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 192
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 192
+   },
+   {
+    "variant": 9,
+    "spriteX": 288,
+    "spriteY": 192
+   },
+   {
+    "variant": 10,
+    "spriteX": 320,
+    "spriteY": 192
+   },
+   {
+    "variant": 11,
+    "spriteX": 352,
+    "spriteY": 192
+   },
+   {
+    "variant": 12,
+    "spriteX": 384,
+    "spriteY": 192
+   },
+   {
+    "variant": 13,
+    "spriteX": 416,
+    "spriteY": 192
+   },
+   {
+    "variant": 14,
+    "spriteX": 448,
+    "spriteY": 192
+   },
+   {
+    "variant": 15,
+    "spriteX": 480,
+    "spriteY": 192
+   }
+  ],
+  "resource": "tiles_ships"
+ },
+ {
+  "name": "ship_liner_floor_2",
+  "label": "Liner deck, overgrown",
+  "base": "hull_floor",
+  "layer": "floor",
+  "description": "DRAFT. A hull floor, liner make, spreading (derelicts_corruption_plan.md, stage 1). tiles_ship_floors (192, 32) and the two right of it.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 192,
+    "spriteY": 32
+   },
+   {
+    "variant": 1,
+    "spriteX": 224,
+    "spriteY": 32
+   },
+   {
+    "variant": 2,
+    "spriteX": 256,
+    "spriteY": 32
+   }
+  ],
+  "resource": "tiles_ship_floors"
+ },
+ {
+  "name": "ship_liner_wall_3",
+  "label": "Liner hull wall, buried in growth",
+  "base": "hull_wall",
+  "solid": true,
+  "autoTile": 2,
+  "mixId": 2,
+  "material": "metal",
+  "description": "DRAFT. A hull wall, liner make, consuming (derelicts_corruption_plan.md, stage 1). tiles_ships row y = 224.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 224
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 224
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 224
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 224
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 224
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 224
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 224
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 224
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 224
+   },
+   {
+    "variant": 9,
+    "spriteX": 288,
+    "spriteY": 224
+   },
+   {
+    "variant": 10,
+    "spriteX": 320,
+    "spriteY": 224
+   },
+   {
+    "variant": 11,
+    "spriteX": 352,
+    "spriteY": 224
+   },
+   {
+    "variant": 12,
+    "spriteX": 384,
+    "spriteY": 224
+   },
+   {
+    "variant": 13,
+    "spriteX": 416,
+    "spriteY": 224
+   },
+   {
+    "variant": 14,
+    "spriteX": 448,
+    "spriteY": 224
+   },
+   {
+    "variant": 15,
+    "spriteX": 480,
+    "spriteY": 224
+   }
+  ],
+  "resource": "tiles_ships"
+ },
+ {
+  "name": "ship_liner_floor_3",
+  "label": "Liner deck, buried in growth",
+  "base": "hull_floor",
+  "layer": "floor",
+  "description": "DRAFT. A hull floor, liner make, consuming (derelicts_corruption_plan.md, stage 1). tiles_ship_floors (288, 32) and the two right of it.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 288,
+    "spriteY": 32
+   },
+   {
+    "variant": 1,
+    "spriteX": 320,
+    "spriteY": 32
+   },
+   {
+    "variant": 2,
+    "spriteX": 352,
+    "spriteY": 32
+   }
+  ],
+  "resource": "tiles_ship_floors"
+ },
+ {
+  "name": "ship_warship_wall_0",
+  "label": "Warship hull wall",
+  "base": "hull_wall",
+  "solid": true,
+  "autoTile": 2,
+  "mixId": 2,
+  "material": "metal",
+  "description": "DRAFT. A hull wall, warship make, clean (derelicts_corruption_plan.md, stage 1). tiles_ships row y = 256.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 256
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 256
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 256
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 256
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 256
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 256
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 256
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 256
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 256
+   },
+   {
+    "variant": 9,
+    "spriteX": 288,
+    "spriteY": 256
+   },
+   {
+    "variant": 10,
+    "spriteX": 320,
+    "spriteY": 256
+   },
+   {
+    "variant": 11,
+    "spriteX": 352,
+    "spriteY": 256
+   },
+   {
+    "variant": 12,
+    "spriteX": 384,
+    "spriteY": 256
+   },
+   {
+    "variant": 13,
+    "spriteX": 416,
+    "spriteY": 256
+   },
+   {
+    "variant": 14,
+    "spriteX": 448,
+    "spriteY": 256
+   },
+   {
+    "variant": 15,
+    "spriteX": 480,
+    "spriteY": 256
+   }
+  ],
+  "resource": "tiles_ships"
+ },
+ {
+  "name": "ship_warship_floor_0",
+  "label": "Warship deck",
+  "base": "hull_floor",
+  "layer": "floor",
+  "description": "DRAFT. A hull floor, warship make, clean (derelicts_corruption_plan.md, stage 1). tiles_ship_floors (0, 64) and the two right of it.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 64
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 64
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 64
+   }
+  ],
+  "resource": "tiles_ship_floors"
+ },
+ {
+  "name": "ship_warship_wall_1",
+  "label": "Warship hull wall, violet growth",
+  "base": "hull_wall",
+  "solid": true,
+  "autoTile": 2,
+  "mixId": 2,
+  "material": "metal",
+  "description": "DRAFT. A hull wall, warship make, creeping (derelicts_corruption_plan.md, stage 1). tiles_ships row y = 288.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 288
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 288
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 288
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 288
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 288
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 288
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 288
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 288
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 288
+   },
+   {
+    "variant": 9,
+    "spriteX": 288,
+    "spriteY": 288
+   },
+   {
+    "variant": 10,
+    "spriteX": 320,
+    "spriteY": 288
+   },
+   {
+    "variant": 11,
+    "spriteX": 352,
+    "spriteY": 288
+   },
+   {
+    "variant": 12,
+    "spriteX": 384,
+    "spriteY": 288
+   },
+   {
+    "variant": 13,
+    "spriteX": 416,
+    "spriteY": 288
+   },
+   {
+    "variant": 14,
+    "spriteX": 448,
+    "spriteY": 288
+   },
+   {
+    "variant": 15,
+    "spriteX": 480,
+    "spriteY": 288
+   }
+  ],
+  "resource": "tiles_ships"
+ },
+ {
+  "name": "ship_warship_floor_1",
+  "label": "Warship deck, violet growth",
+  "base": "hull_floor",
+  "layer": "floor",
+  "description": "DRAFT. A hull floor, warship make, creeping (derelicts_corruption_plan.md, stage 1). tiles_ship_floors (96, 64) and the two right of it.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 96,
+    "spriteY": 64
+   },
+   {
+    "variant": 1,
+    "spriteX": 128,
+    "spriteY": 64
+   },
+   {
+    "variant": 2,
+    "spriteX": 160,
+    "spriteY": 64
+   }
+  ],
+  "resource": "tiles_ship_floors"
+ },
+ {
+  "name": "ship_warship_wall_2",
+  "label": "Warship hull wall, overgrown",
+  "base": "hull_wall",
+  "solid": true,
+  "autoTile": 2,
+  "mixId": 2,
+  "material": "metal",
+  "description": "DRAFT. A hull wall, warship make, spreading (derelicts_corruption_plan.md, stage 1). tiles_ships row y = 320.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 320
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 320
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 320
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 320
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 320
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 320
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 320
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 320
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 320
+   },
+   {
+    "variant": 9,
+    "spriteX": 288,
+    "spriteY": 320
+   },
+   {
+    "variant": 10,
+    "spriteX": 320,
+    "spriteY": 320
+   },
+   {
+    "variant": 11,
+    "spriteX": 352,
+    "spriteY": 320
+   },
+   {
+    "variant": 12,
+    "spriteX": 384,
+    "spriteY": 320
+   },
+   {
+    "variant": 13,
+    "spriteX": 416,
+    "spriteY": 320
+   },
+   {
+    "variant": 14,
+    "spriteX": 448,
+    "spriteY": 320
+   },
+   {
+    "variant": 15,
+    "spriteX": 480,
+    "spriteY": 320
+   }
+  ],
+  "resource": "tiles_ships"
+ },
+ {
+  "name": "ship_warship_floor_2",
+  "label": "Warship deck, overgrown",
+  "base": "hull_floor",
+  "layer": "floor",
+  "description": "DRAFT. A hull floor, warship make, spreading (derelicts_corruption_plan.md, stage 1). tiles_ship_floors (192, 64) and the two right of it.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 192,
+    "spriteY": 64
+   },
+   {
+    "variant": 1,
+    "spriteX": 224,
+    "spriteY": 64
+   },
+   {
+    "variant": 2,
+    "spriteX": 256,
+    "spriteY": 64
+   }
+  ],
+  "resource": "tiles_ship_floors"
+ },
+ {
+  "name": "ship_warship_wall_3",
+  "label": "Warship hull wall, buried in growth",
+  "base": "hull_wall",
+  "solid": true,
+  "autoTile": 2,
+  "mixId": 2,
+  "material": "metal",
+  "description": "DRAFT. A hull wall, warship make, consuming (derelicts_corruption_plan.md, stage 1). tiles_ships row y = 352.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 352
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 352
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 352
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 352
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 352
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 352
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 352
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 352
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 352
+   },
+   {
+    "variant": 9,
+    "spriteX": 288,
+    "spriteY": 352
+   },
+   {
+    "variant": 10,
+    "spriteX": 320,
+    "spriteY": 352
+   },
+   {
+    "variant": 11,
+    "spriteX": 352,
+    "spriteY": 352
+   },
+   {
+    "variant": 12,
+    "spriteX": 384,
+    "spriteY": 352
+   },
+   {
+    "variant": 13,
+    "spriteX": 416,
+    "spriteY": 352
+   },
+   {
+    "variant": 14,
+    "spriteX": 448,
+    "spriteY": 352
+   },
+   {
+    "variant": 15,
+    "spriteX": 480,
+    "spriteY": 352
+   }
+  ],
+  "resource": "tiles_ships"
+ },
+ {
+  "name": "ship_warship_floor_3",
+  "label": "Warship deck, buried in growth",
+  "base": "hull_floor",
+  "layer": "floor",
+  "description": "DRAFT. A hull floor, warship make, consuming (derelicts_corruption_plan.md, stage 1). tiles_ship_floors (288, 64) and the two right of it.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 288,
+    "spriteY": 64
+   },
+   {
+    "variant": 1,
+    "spriteX": 320,
+    "spriteY": 64
+   },
+   {
+    "variant": 2,
+    "spriteX": 352,
+    "spriteY": 64
+   }
+  ],
+  "resource": "tiles_ship_floors"
+ },
+ {
+  "name": "ship_freighter_wall_0",
+  "label": "Freighter hull wall",
+  "base": "hull_wall",
+  "solid": true,
+  "autoTile": 2,
+  "mixId": 2,
+  "material": "metal",
+  "description": "DRAFT. A hull wall, freighter make, clean (derelicts_corruption_plan.md, stage 1). tiles_ships row y = 384.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 384
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 384
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 384
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 384
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 384
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 384
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 384
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 384
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 384
+   },
+   {
+    "variant": 9,
+    "spriteX": 288,
+    "spriteY": 384
+   },
+   {
+    "variant": 10,
+    "spriteX": 320,
+    "spriteY": 384
+   },
+   {
+    "variant": 11,
+    "spriteX": 352,
+    "spriteY": 384
+   },
+   {
+    "variant": 12,
+    "spriteX": 384,
+    "spriteY": 384
+   },
+   {
+    "variant": 13,
+    "spriteX": 416,
+    "spriteY": 384
+   },
+   {
+    "variant": 14,
+    "spriteX": 448,
+    "spriteY": 384
+   },
+   {
+    "variant": 15,
+    "spriteX": 480,
+    "spriteY": 384
+   }
+  ],
+  "resource": "tiles_ships"
+ },
+ {
+  "name": "ship_freighter_floor_0",
+  "label": "Freighter deck",
+  "base": "hull_floor",
+  "layer": "floor",
+  "description": "DRAFT. A hull floor, freighter make, clean (derelicts_corruption_plan.md, stage 1). tiles_ship_floors (0, 96) and the two right of it.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 96
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 96
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 96
+   }
+  ],
+  "resource": "tiles_ship_floors"
+ },
+ {
+  "name": "ship_freighter_wall_1",
+  "label": "Freighter hull wall, violet growth",
+  "base": "hull_wall",
+  "solid": true,
+  "autoTile": 2,
+  "mixId": 2,
+  "material": "metal",
+  "description": "DRAFT. A hull wall, freighter make, creeping (derelicts_corruption_plan.md, stage 1). tiles_ships row y = 416.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 416
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 416
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 416
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 416
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 416
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 416
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 416
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 416
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 416
+   },
+   {
+    "variant": 9,
+    "spriteX": 288,
+    "spriteY": 416
+   },
+   {
+    "variant": 10,
+    "spriteX": 320,
+    "spriteY": 416
+   },
+   {
+    "variant": 11,
+    "spriteX": 352,
+    "spriteY": 416
+   },
+   {
+    "variant": 12,
+    "spriteX": 384,
+    "spriteY": 416
+   },
+   {
+    "variant": 13,
+    "spriteX": 416,
+    "spriteY": 416
+   },
+   {
+    "variant": 14,
+    "spriteX": 448,
+    "spriteY": 416
+   },
+   {
+    "variant": 15,
+    "spriteX": 480,
+    "spriteY": 416
+   }
+  ],
+  "resource": "tiles_ships"
+ },
+ {
+  "name": "ship_freighter_floor_1",
+  "label": "Freighter deck, violet growth",
+  "base": "hull_floor",
+  "layer": "floor",
+  "description": "DRAFT. A hull floor, freighter make, creeping (derelicts_corruption_plan.md, stage 1). tiles_ship_floors (96, 96) and the two right of it.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 96,
+    "spriteY": 96
+   },
+   {
+    "variant": 1,
+    "spriteX": 128,
+    "spriteY": 96
+   },
+   {
+    "variant": 2,
+    "spriteX": 160,
+    "spriteY": 96
+   }
+  ],
+  "resource": "tiles_ship_floors"
+ },
+ {
+  "name": "ship_freighter_wall_2",
+  "label": "Freighter hull wall, overgrown",
+  "base": "hull_wall",
+  "solid": true,
+  "autoTile": 2,
+  "mixId": 2,
+  "material": "metal",
+  "description": "DRAFT. A hull wall, freighter make, spreading (derelicts_corruption_plan.md, stage 1). tiles_ships row y = 448.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 448
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 448
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 448
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 448
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 448
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 448
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 448
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 448
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 448
+   },
+   {
+    "variant": 9,
+    "spriteX": 288,
+    "spriteY": 448
+   },
+   {
+    "variant": 10,
+    "spriteX": 320,
+    "spriteY": 448
+   },
+   {
+    "variant": 11,
+    "spriteX": 352,
+    "spriteY": 448
+   },
+   {
+    "variant": 12,
+    "spriteX": 384,
+    "spriteY": 448
+   },
+   {
+    "variant": 13,
+    "spriteX": 416,
+    "spriteY": 448
+   },
+   {
+    "variant": 14,
+    "spriteX": 448,
+    "spriteY": 448
+   },
+   {
+    "variant": 15,
+    "spriteX": 480,
+    "spriteY": 448
+   }
+  ],
+  "resource": "tiles_ships"
+ },
+ {
+  "name": "ship_freighter_floor_2",
+  "label": "Freighter deck, overgrown",
+  "base": "hull_floor",
+  "layer": "floor",
+  "description": "DRAFT. A hull floor, freighter make, spreading (derelicts_corruption_plan.md, stage 1). tiles_ship_floors (192, 96) and the two right of it.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 192,
+    "spriteY": 96
+   },
+   {
+    "variant": 1,
+    "spriteX": 224,
+    "spriteY": 96
+   },
+   {
+    "variant": 2,
+    "spriteX": 256,
+    "spriteY": 96
+   }
+  ],
+  "resource": "tiles_ship_floors"
+ },
+ {
+  "name": "ship_freighter_wall_3",
+  "label": "Freighter hull wall, buried in growth",
+  "base": "hull_wall",
+  "solid": true,
+  "autoTile": 2,
+  "mixId": 2,
+  "material": "metal",
+  "description": "DRAFT. A hull wall, freighter make, consuming (derelicts_corruption_plan.md, stage 1). tiles_ships row y = 480.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 480
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 480
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 480
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 480
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 480
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 480
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 480
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 480
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 480
+   },
+   {
+    "variant": 9,
+    "spriteX": 288,
+    "spriteY": 480
+   },
+   {
+    "variant": 10,
+    "spriteX": 320,
+    "spriteY": 480
+   },
+   {
+    "variant": 11,
+    "spriteX": 352,
+    "spriteY": 480
+   },
+   {
+    "variant": 12,
+    "spriteX": 384,
+    "spriteY": 480
+   },
+   {
+    "variant": 13,
+    "spriteX": 416,
+    "spriteY": 480
+   },
+   {
+    "variant": 14,
+    "spriteX": 448,
+    "spriteY": 480
+   },
+   {
+    "variant": 15,
+    "spriteX": 480,
+    "spriteY": 480
+   }
+  ],
+  "resource": "tiles_ships"
+ },
+ {
+  "name": "ship_freighter_floor_3",
+  "label": "Freighter deck, buried in growth",
+  "base": "hull_floor",
+  "layer": "floor",
+  "description": "DRAFT. A hull floor, freighter make, consuming (derelicts_corruption_plan.md, stage 1). tiles_ship_floors (288, 96) and the two right of it.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 288,
+    "spriteY": 96
+   },
+   {
+    "variant": 1,
+    "spriteX": 320,
+    "spriteY": 96
+   },
+   {
+    "variant": 2,
+    "spriteX": 352,
+    "spriteY": 96
+   }
+  ],
+  "resource": "tiles_ship_floors"
+ },
+ {
+  "name": "ship_science_wall_0",
+  "label": "Science hull wall",
+  "base": "hull_wall",
+  "solid": true,
+  "autoTile": 2,
+  "mixId": 2,
+  "material": "metal",
+  "description": "DRAFT. A hull wall, science make, clean (derelicts_corruption_plan.md, stage 1). tiles_ships row y = 512.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 512
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 512
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 512
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 512
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 512
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 512
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 512
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 512
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 512
+   },
+   {
+    "variant": 9,
+    "spriteX": 288,
+    "spriteY": 512
+   },
+   {
+    "variant": 10,
+    "spriteX": 320,
+    "spriteY": 512
+   },
+   {
+    "variant": 11,
+    "spriteX": 352,
+    "spriteY": 512
+   },
+   {
+    "variant": 12,
+    "spriteX": 384,
+    "spriteY": 512
+   },
+   {
+    "variant": 13,
+    "spriteX": 416,
+    "spriteY": 512
+   },
+   {
+    "variant": 14,
+    "spriteX": 448,
+    "spriteY": 512
+   },
+   {
+    "variant": 15,
+    "spriteX": 480,
+    "spriteY": 512
+   }
+  ],
+  "resource": "tiles_ships"
+ },
+ {
+  "name": "ship_science_floor_0",
+  "label": "Science deck",
+  "base": "hull_floor",
+  "layer": "floor",
+  "description": "DRAFT. A hull floor, science make, clean (derelicts_corruption_plan.md, stage 1). tiles_ship_floors (0, 128) and the two right of it.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 128
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 128
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 128
+   }
+  ],
+  "resource": "tiles_ship_floors"
+ },
+ {
+  "name": "ship_science_wall_1",
+  "label": "Science hull wall, violet growth",
+  "base": "hull_wall",
+  "solid": true,
+  "autoTile": 2,
+  "mixId": 2,
+  "material": "metal",
+  "description": "DRAFT. A hull wall, science make, creeping (derelicts_corruption_plan.md, stage 1). tiles_ships row y = 544.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 544
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 544
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 544
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 544
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 544
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 544
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 544
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 544
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 544
+   },
+   {
+    "variant": 9,
+    "spriteX": 288,
+    "spriteY": 544
+   },
+   {
+    "variant": 10,
+    "spriteX": 320,
+    "spriteY": 544
+   },
+   {
+    "variant": 11,
+    "spriteX": 352,
+    "spriteY": 544
+   },
+   {
+    "variant": 12,
+    "spriteX": 384,
+    "spriteY": 544
+   },
+   {
+    "variant": 13,
+    "spriteX": 416,
+    "spriteY": 544
+   },
+   {
+    "variant": 14,
+    "spriteX": 448,
+    "spriteY": 544
+   },
+   {
+    "variant": 15,
+    "spriteX": 480,
+    "spriteY": 544
+   }
+  ],
+  "resource": "tiles_ships"
+ },
+ {
+  "name": "ship_science_floor_1",
+  "label": "Science deck, violet growth",
+  "base": "hull_floor",
+  "layer": "floor",
+  "description": "DRAFT. A hull floor, science make, creeping (derelicts_corruption_plan.md, stage 1). tiles_ship_floors (96, 128) and the two right of it.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 96,
+    "spriteY": 128
+   },
+   {
+    "variant": 1,
+    "spriteX": 128,
+    "spriteY": 128
+   },
+   {
+    "variant": 2,
+    "spriteX": 160,
+    "spriteY": 128
+   }
+  ],
+  "resource": "tiles_ship_floors"
+ },
+ {
+  "name": "ship_science_wall_2",
+  "label": "Science hull wall, overgrown",
+  "base": "hull_wall",
+  "solid": true,
+  "autoTile": 2,
+  "mixId": 2,
+  "material": "metal",
+  "description": "DRAFT. A hull wall, science make, spreading (derelicts_corruption_plan.md, stage 1). tiles_ships row y = 576.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 576
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 576
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 576
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 576
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 576
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 576
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 576
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 576
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 576
+   },
+   {
+    "variant": 9,
+    "spriteX": 288,
+    "spriteY": 576
+   },
+   {
+    "variant": 10,
+    "spriteX": 320,
+    "spriteY": 576
+   },
+   {
+    "variant": 11,
+    "spriteX": 352,
+    "spriteY": 576
+   },
+   {
+    "variant": 12,
+    "spriteX": 384,
+    "spriteY": 576
+   },
+   {
+    "variant": 13,
+    "spriteX": 416,
+    "spriteY": 576
+   },
+   {
+    "variant": 14,
+    "spriteX": 448,
+    "spriteY": 576
+   },
+   {
+    "variant": 15,
+    "spriteX": 480,
+    "spriteY": 576
+   }
+  ],
+  "resource": "tiles_ships"
+ },
+ {
+  "name": "ship_science_floor_2",
+  "label": "Science deck, overgrown",
+  "base": "hull_floor",
+  "layer": "floor",
+  "description": "DRAFT. A hull floor, science make, spreading (derelicts_corruption_plan.md, stage 1). tiles_ship_floors (192, 128) and the two right of it.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 192,
+    "spriteY": 128
+   },
+   {
+    "variant": 1,
+    "spriteX": 224,
+    "spriteY": 128
+   },
+   {
+    "variant": 2,
+    "spriteX": 256,
+    "spriteY": 128
+   }
+  ],
+  "resource": "tiles_ship_floors"
+ },
+ {
+  "name": "ship_science_wall_3",
+  "label": "Science hull wall, buried in growth",
+  "base": "hull_wall",
+  "solid": true,
+  "autoTile": 2,
+  "mixId": 2,
+  "material": "metal",
+  "description": "DRAFT. A hull wall, science make, consuming (derelicts_corruption_plan.md, stage 1). tiles_ships row y = 608.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 608
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 608
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 608
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 608
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 608
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 608
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 608
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 608
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 608
+   },
+   {
+    "variant": 9,
+    "spriteX": 288,
+    "spriteY": 608
+   },
+   {
+    "variant": 10,
+    "spriteX": 320,
+    "spriteY": 608
+   },
+   {
+    "variant": 11,
+    "spriteX": 352,
+    "spriteY": 608
+   },
+   {
+    "variant": 12,
+    "spriteX": 384,
+    "spriteY": 608
+   },
+   {
+    "variant": 13,
+    "spriteX": 416,
+    "spriteY": 608
+   },
+   {
+    "variant": 14,
+    "spriteX": 448,
+    "spriteY": 608
+   },
+   {
+    "variant": 15,
+    "spriteX": 480,
+    "spriteY": 608
+   }
+  ],
+  "resource": "tiles_ships"
+ },
+ {
+  "name": "ship_science_floor_3",
+  "label": "Science deck, buried in growth",
+  "base": "hull_floor",
+  "layer": "floor",
+  "description": "DRAFT. A hull floor, science make, consuming (derelicts_corruption_plan.md, stage 1). tiles_ship_floors (288, 128) and the two right of it.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 288,
+    "spriteY": 128
+   },
+   {
+    "variant": 1,
+    "spriteX": 320,
+    "spriteY": 128
+   },
+   {
+    "variant": 2,
+    "spriteX": 352,
+    "spriteY": 128
+   }
+  ],
+  "resource": "tiles_ship_floors"
+ },
+ {
+  "name": "ship_builder_wall_0",
+  "label": "Pale hull wall",
+  "base": "hull_wall",
+  "solid": true,
+  "autoTile": 2,
+  "mixId": 2,
+  "material": "metal",
+  "description": "DRAFT. A hull wall, builder make, clean (derelicts_corruption_plan.md, stage 1). tiles_ships row y = 640.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 640
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 640
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 640
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 640
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 640
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 640
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 640
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 640
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 640
+   },
+   {
+    "variant": 9,
+    "spriteX": 288,
+    "spriteY": 640
+   },
+   {
+    "variant": 10,
+    "spriteX": 320,
+    "spriteY": 640
+   },
+   {
+    "variant": 11,
+    "spriteX": 352,
+    "spriteY": 640
+   },
+   {
+    "variant": 12,
+    "spriteX": 384,
+    "spriteY": 640
+   },
+   {
+    "variant": 13,
+    "spriteX": 416,
+    "spriteY": 640
+   },
+   {
+    "variant": 14,
+    "spriteX": 448,
+    "spriteY": 640
+   },
+   {
+    "variant": 15,
+    "spriteX": 480,
+    "spriteY": 640
+   }
+  ],
+  "resource": "tiles_ships"
+ },
+ {
+  "name": "ship_builder_floor_0",
+  "label": "Pale deck",
+  "base": "hull_floor",
+  "layer": "floor",
+  "description": "DRAFT. A hull floor, builder make, clean (derelicts_corruption_plan.md, stage 1). tiles_ship_floors (0, 160) and the two right of it.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 160
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 160
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 160
+   }
+  ],
+  "resource": "tiles_ship_floors"
+ },
+ {
+  "name": "ship_builder_wall_1",
+  "label": "Pale hull wall, violet growth",
+  "base": "hull_wall",
+  "solid": true,
+  "autoTile": 2,
+  "mixId": 2,
+  "material": "metal",
+  "description": "DRAFT. A hull wall, builder make, creeping (derelicts_corruption_plan.md, stage 1). tiles_ships row y = 672.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 672
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 672
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 672
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 672
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 672
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 672
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 672
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 672
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 672
+   },
+   {
+    "variant": 9,
+    "spriteX": 288,
+    "spriteY": 672
+   },
+   {
+    "variant": 10,
+    "spriteX": 320,
+    "spriteY": 672
+   },
+   {
+    "variant": 11,
+    "spriteX": 352,
+    "spriteY": 672
+   },
+   {
+    "variant": 12,
+    "spriteX": 384,
+    "spriteY": 672
+   },
+   {
+    "variant": 13,
+    "spriteX": 416,
+    "spriteY": 672
+   },
+   {
+    "variant": 14,
+    "spriteX": 448,
+    "spriteY": 672
+   },
+   {
+    "variant": 15,
+    "spriteX": 480,
+    "spriteY": 672
+   }
+  ],
+  "resource": "tiles_ships"
+ },
+ {
+  "name": "ship_builder_floor_1",
+  "label": "Pale deck, violet growth",
+  "base": "hull_floor",
+  "layer": "floor",
+  "description": "DRAFT. A hull floor, builder make, creeping (derelicts_corruption_plan.md, stage 1). tiles_ship_floors (96, 160) and the two right of it.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 96,
+    "spriteY": 160
+   },
+   {
+    "variant": 1,
+    "spriteX": 128,
+    "spriteY": 160
+   },
+   {
+    "variant": 2,
+    "spriteX": 160,
+    "spriteY": 160
+   }
+  ],
+  "resource": "tiles_ship_floors"
+ },
+ {
+  "name": "ship_builder_wall_2",
+  "label": "Pale hull wall, overgrown",
+  "base": "hull_wall",
+  "solid": true,
+  "autoTile": 2,
+  "mixId": 2,
+  "material": "metal",
+  "description": "DRAFT. A hull wall, builder make, spreading (derelicts_corruption_plan.md, stage 1). tiles_ships row y = 704.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 704
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 704
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 704
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 704
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 704
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 704
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 704
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 704
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 704
+   },
+   {
+    "variant": 9,
+    "spriteX": 288,
+    "spriteY": 704
+   },
+   {
+    "variant": 10,
+    "spriteX": 320,
+    "spriteY": 704
+   },
+   {
+    "variant": 11,
+    "spriteX": 352,
+    "spriteY": 704
+   },
+   {
+    "variant": 12,
+    "spriteX": 384,
+    "spriteY": 704
+   },
+   {
+    "variant": 13,
+    "spriteX": 416,
+    "spriteY": 704
+   },
+   {
+    "variant": 14,
+    "spriteX": 448,
+    "spriteY": 704
+   },
+   {
+    "variant": 15,
+    "spriteX": 480,
+    "spriteY": 704
+   }
+  ],
+  "resource": "tiles_ships"
+ },
+ {
+  "name": "ship_builder_floor_2",
+  "label": "Pale deck, overgrown",
+  "base": "hull_floor",
+  "layer": "floor",
+  "description": "DRAFT. A hull floor, builder make, spreading (derelicts_corruption_plan.md, stage 1). tiles_ship_floors (192, 160) and the two right of it.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 192,
+    "spriteY": 160
+   },
+   {
+    "variant": 1,
+    "spriteX": 224,
+    "spriteY": 160
+   },
+   {
+    "variant": 2,
+    "spriteX": 256,
+    "spriteY": 160
+   }
+  ],
+  "resource": "tiles_ship_floors"
+ },
+ {
+  "name": "ship_builder_wall_3",
+  "label": "Pale hull wall, buried in growth",
+  "base": "hull_wall",
+  "solid": true,
+  "autoTile": 2,
+  "mixId": 2,
+  "material": "metal",
+  "description": "DRAFT. A hull wall, builder make, consuming (derelicts_corruption_plan.md, stage 1). tiles_ships row y = 736.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 736
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 736
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 736
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 736
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 736
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 736
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 736
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 736
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 736
+   },
+   {
+    "variant": 9,
+    "spriteX": 288,
+    "spriteY": 736
+   },
+   {
+    "variant": 10,
+    "spriteX": 320,
+    "spriteY": 736
+   },
+   {
+    "variant": 11,
+    "spriteX": 352,
+    "spriteY": 736
+   },
+   {
+    "variant": 12,
+    "spriteX": 384,
+    "spriteY": 736
+   },
+   {
+    "variant": 13,
+    "spriteX": 416,
+    "spriteY": 736
+   },
+   {
+    "variant": 14,
+    "spriteX": 448,
+    "spriteY": 736
+   },
+   {
+    "variant": 15,
+    "spriteX": 480,
+    "spriteY": 736
+   }
+  ],
+  "resource": "tiles_ships"
+ },
+ {
+  "name": "ship_builder_floor_3",
+  "label": "Pale deck, buried in growth",
+  "base": "hull_floor",
+  "layer": "floor",
+  "description": "DRAFT. A hull floor, builder make, consuming (derelicts_corruption_plan.md, stage 1). tiles_ship_floors (288, 160) and the two right of it.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 288,
+    "spriteY": 160
+   },
+   {
+    "variant": 1,
+    "spriteX": 320,
+    "spriteY": 160
+   },
+   {
+    "variant": 2,
+    "spriteX": 352,
+    "spriteY": 160
+   }
+  ],
+  "resource": "tiles_ship_floors"
+ },
+ {
+  "name": "ship_scrap_wall_0",
+  "label": "Scrap hull wall",
+  "base": "hull_wall",
+  "solid": true,
+  "autoTile": 2,
+  "mixId": 2,
+  "material": "metal",
+  "description": "DRAFT. A hull wall, scrap make, clean (derelicts_corruption_plan.md, stage 1). tiles_ships row y = 768.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 768
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 768
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 768
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 768
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 768
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 768
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 768
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 768
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 768
+   },
+   {
+    "variant": 9,
+    "spriteX": 288,
+    "spriteY": 768
+   },
+   {
+    "variant": 10,
+    "spriteX": 320,
+    "spriteY": 768
+   },
+   {
+    "variant": 11,
+    "spriteX": 352,
+    "spriteY": 768
+   },
+   {
+    "variant": 12,
+    "spriteX": 384,
+    "spriteY": 768
+   },
+   {
+    "variant": 13,
+    "spriteX": 416,
+    "spriteY": 768
+   },
+   {
+    "variant": 14,
+    "spriteX": 448,
+    "spriteY": 768
+   },
+   {
+    "variant": 15,
+    "spriteX": 480,
+    "spriteY": 768
+   }
+  ],
+  "resource": "tiles_ships"
+ },
+ {
+  "name": "ship_scrap_floor_0",
+  "label": "Scrap deck",
+  "base": "hull_floor",
+  "layer": "floor",
+  "description": "DRAFT. A hull floor, scrap make, clean (derelicts_corruption_plan.md, stage 1). tiles_ship_floors (0, 192) and the two right of it.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 192
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 192
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 192
+   }
+  ],
+  "resource": "tiles_ship_floors"
+ },
+ {
+  "name": "ship_scrap_wall_1",
+  "label": "Scrap hull wall, violet growth",
+  "base": "hull_wall",
+  "solid": true,
+  "autoTile": 2,
+  "mixId": 2,
+  "material": "metal",
+  "description": "DRAFT. A hull wall, scrap make, creeping (derelicts_corruption_plan.md, stage 1). tiles_ships row y = 800.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 800
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 800
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 800
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 800
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 800
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 800
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 800
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 800
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 800
+   },
+   {
+    "variant": 9,
+    "spriteX": 288,
+    "spriteY": 800
+   },
+   {
+    "variant": 10,
+    "spriteX": 320,
+    "spriteY": 800
+   },
+   {
+    "variant": 11,
+    "spriteX": 352,
+    "spriteY": 800
+   },
+   {
+    "variant": 12,
+    "spriteX": 384,
+    "spriteY": 800
+   },
+   {
+    "variant": 13,
+    "spriteX": 416,
+    "spriteY": 800
+   },
+   {
+    "variant": 14,
+    "spriteX": 448,
+    "spriteY": 800
+   },
+   {
+    "variant": 15,
+    "spriteX": 480,
+    "spriteY": 800
+   }
+  ],
+  "resource": "tiles_ships"
+ },
+ {
+  "name": "ship_scrap_floor_1",
+  "label": "Scrap deck, violet growth",
+  "base": "hull_floor",
+  "layer": "floor",
+  "description": "DRAFT. A hull floor, scrap make, creeping (derelicts_corruption_plan.md, stage 1). tiles_ship_floors (96, 192) and the two right of it.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 96,
+    "spriteY": 192
+   },
+   {
+    "variant": 1,
+    "spriteX": 128,
+    "spriteY": 192
+   },
+   {
+    "variant": 2,
+    "spriteX": 160,
+    "spriteY": 192
+   }
+  ],
+  "resource": "tiles_ship_floors"
+ },
+ {
+  "name": "ship_scrap_wall_2",
+  "label": "Scrap hull wall, overgrown",
+  "base": "hull_wall",
+  "solid": true,
+  "autoTile": 2,
+  "mixId": 2,
+  "material": "metal",
+  "description": "DRAFT. A hull wall, scrap make, spreading (derelicts_corruption_plan.md, stage 1). tiles_ships row y = 832.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 832
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 832
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 832
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 832
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 832
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 832
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 832
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 832
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 832
+   },
+   {
+    "variant": 9,
+    "spriteX": 288,
+    "spriteY": 832
+   },
+   {
+    "variant": 10,
+    "spriteX": 320,
+    "spriteY": 832
+   },
+   {
+    "variant": 11,
+    "spriteX": 352,
+    "spriteY": 832
+   },
+   {
+    "variant": 12,
+    "spriteX": 384,
+    "spriteY": 832
+   },
+   {
+    "variant": 13,
+    "spriteX": 416,
+    "spriteY": 832
+   },
+   {
+    "variant": 14,
+    "spriteX": 448,
+    "spriteY": 832
+   },
+   {
+    "variant": 15,
+    "spriteX": 480,
+    "spriteY": 832
+   }
+  ],
+  "resource": "tiles_ships"
+ },
+ {
+  "name": "ship_scrap_floor_2",
+  "label": "Scrap deck, overgrown",
+  "base": "hull_floor",
+  "layer": "floor",
+  "description": "DRAFT. A hull floor, scrap make, spreading (derelicts_corruption_plan.md, stage 1). tiles_ship_floors (192, 192) and the two right of it.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 192,
+    "spriteY": 192
+   },
+   {
+    "variant": 1,
+    "spriteX": 224,
+    "spriteY": 192
+   },
+   {
+    "variant": 2,
+    "spriteX": 256,
+    "spriteY": 192
+   }
+  ],
+  "resource": "tiles_ship_floors"
+ },
+ {
+  "name": "ship_scrap_wall_3",
+  "label": "Scrap hull wall, buried in growth",
+  "base": "hull_wall",
+  "solid": true,
+  "autoTile": 2,
+  "mixId": 2,
+  "material": "metal",
+  "description": "DRAFT. A hull wall, scrap make, consuming (derelicts_corruption_plan.md, stage 1). tiles_ships row y = 864.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 864
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 864
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 864
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 864
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 864
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 864
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 864
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 864
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 864
+   },
+   {
+    "variant": 9,
+    "spriteX": 288,
+    "spriteY": 864
+   },
+   {
+    "variant": 10,
+    "spriteX": 320,
+    "spriteY": 864
+   },
+   {
+    "variant": 11,
+    "spriteX": 352,
+    "spriteY": 864
+   },
+   {
+    "variant": 12,
+    "spriteX": 384,
+    "spriteY": 864
+   },
+   {
+    "variant": 13,
+    "spriteX": 416,
+    "spriteY": 864
+   },
+   {
+    "variant": 14,
+    "spriteX": 448,
+    "spriteY": 864
+   },
+   {
+    "variant": 15,
+    "spriteX": 480,
+    "spriteY": 864
+   }
+  ],
+  "resource": "tiles_ships"
+ },
+ {
+  "name": "ship_scrap_floor_3",
+  "label": "Scrap deck, buried in growth",
+  "base": "hull_floor",
+  "layer": "floor",
+  "description": "DRAFT. A hull floor, scrap make, consuming (derelicts_corruption_plan.md, stage 1). tiles_ship_floors (288, 192) and the two right of it.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 288,
+    "spriteY": 192
+   },
+   {
+    "variant": 1,
+    "spriteX": 320,
+    "spriteY": 192
+   },
+   {
+    "variant": 2,
+    "spriteX": 352,
+    "spriteY": 192
+   }
+  ],
+  "resource": "tiles_ship_floors"
+ },
+ {
+  "name": "station_industrial_wall_0",
+  "label": "Industrial station wall",
+  "base": "hull_wall",
+  "solid": true,
+  "autoTile": 2,
+  "mixId": 2,
+  "material": "metal",
+  "description": "DRAFT. A hull wall, industrial shell, clean (derelicts_corruption_plan.md, stage 1). tiles_stations row y = 0.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 0
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 0
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 0
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 0
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 0
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 0
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 0
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 0
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 0
+   },
+   {
+    "variant": 9,
+    "spriteX": 288,
+    "spriteY": 0
+   },
+   {
+    "variant": 10,
+    "spriteX": 320,
+    "spriteY": 0
+   },
+   {
+    "variant": 11,
+    "spriteX": 352,
+    "spriteY": 0
+   },
+   {
+    "variant": 12,
+    "spriteX": 384,
+    "spriteY": 0
+   },
+   {
+    "variant": 13,
+    "spriteX": 416,
+    "spriteY": 0
+   },
+   {
+    "variant": 14,
+    "spriteX": 448,
+    "spriteY": 0
+   },
+   {
+    "variant": 15,
+    "spriteX": 480,
+    "spriteY": 0
+   }
+  ],
+  "resource": "tiles_stations"
+ },
+ {
+  "name": "station_industrial_floor_0",
+  "label": "Industrial station floor",
+  "base": "hull_floor",
+  "layer": "floor",
+  "description": "DRAFT. A hull floor, industrial shell, clean (derelicts_corruption_plan.md, stage 1). tiles_station_floors (0, 0) and the two right of it.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 0
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 0
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 0
+   }
+  ],
+  "resource": "tiles_station_floors"
+ },
+ {
+  "name": "station_industrial_wall_1",
+  "label": "Industrial station wall, stained",
+  "base": "hull_wall",
+  "solid": true,
+  "autoTile": 2,
+  "mixId": 2,
+  "material": "metal",
+  "description": "DRAFT. A hull wall, industrial shell, stained (derelicts_corruption_plan.md, stage 1). tiles_stations row y = 32.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 32
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 32
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 32
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 32
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 32
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 32
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 32
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 32
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 32
+   },
+   {
+    "variant": 9,
+    "spriteX": 288,
+    "spriteY": 32
+   },
+   {
+    "variant": 10,
+    "spriteX": 320,
+    "spriteY": 32
+   },
+   {
+    "variant": 11,
+    "spriteX": 352,
+    "spriteY": 32
+   },
+   {
+    "variant": 12,
+    "spriteX": 384,
+    "spriteY": 32
+   },
+   {
+    "variant": 13,
+    "spriteX": 416,
+    "spriteY": 32
+   },
+   {
+    "variant": 14,
+    "spriteX": 448,
+    "spriteY": 32
+   },
+   {
+    "variant": 15,
+    "spriteX": 480,
+    "spriteY": 32
+   }
+  ],
+  "resource": "tiles_stations"
+ },
+ {
+  "name": "station_industrial_floor_1",
+  "label": "Industrial station floor, stained",
+  "base": "hull_floor",
+  "layer": "floor",
+  "description": "DRAFT. A hull floor, industrial shell, stained (derelicts_corruption_plan.md, stage 1). tiles_station_floors (96, 0) and the two right of it.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 96,
+    "spriteY": 0
+   },
+   {
+    "variant": 1,
+    "spriteX": 128,
+    "spriteY": 0
+   },
+   {
+    "variant": 2,
+    "spriteX": 160,
+    "spriteY": 0
+   }
+  ],
+  "resource": "tiles_station_floors"
+ },
+ {
+  "name": "station_industrial_wall_2",
+  "label": "Industrial station wall, corroded",
+  "base": "hull_wall",
+  "solid": true,
+  "autoTile": 2,
+  "mixId": 2,
+  "material": "metal",
+  "description": "DRAFT. A hull wall, industrial shell, failing (derelicts_corruption_plan.md, stage 1). tiles_stations row y = 64.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 64
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 64
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 64
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 64
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 64
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 64
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 64
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 64
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 64
+   },
+   {
+    "variant": 9,
+    "spriteX": 288,
+    "spriteY": 64
+   },
+   {
+    "variant": 10,
+    "spriteX": 320,
+    "spriteY": 64
+   },
+   {
+    "variant": 11,
+    "spriteX": 352,
+    "spriteY": 64
+   },
+   {
+    "variant": 12,
+    "spriteX": 384,
+    "spriteY": 64
+   },
+   {
+    "variant": 13,
+    "spriteX": 416,
+    "spriteY": 64
+   },
+   {
+    "variant": 14,
+    "spriteX": 448,
+    "spriteY": 64
+   },
+   {
+    "variant": 15,
+    "spriteX": 480,
+    "spriteY": 64
+   }
+  ],
+  "resource": "tiles_stations"
+ },
+ {
+  "name": "station_industrial_floor_2",
+  "label": "Industrial station floor, corroded",
+  "base": "hull_floor",
+  "layer": "floor",
+  "description": "DRAFT. A hull floor, industrial shell, failing (derelicts_corruption_plan.md, stage 1). tiles_station_floors (192, 0) and the two right of it.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 192,
+    "spriteY": 0
+   },
+   {
+    "variant": 1,
+    "spriteX": 224,
+    "spriteY": 0
+   },
+   {
+    "variant": 2,
+    "spriteX": 256,
+    "spriteY": 0
+   }
+  ],
+  "resource": "tiles_station_floors"
+ },
+ {
+  "name": "station_industrial_wall_3",
+  "label": "Industrial station wall, decayed",
+  "base": "hull_wall",
+  "solid": true,
+  "autoTile": 2,
+  "mixId": 2,
+  "material": "metal",
+  "description": "DRAFT. A hull wall, industrial shell, derelict (derelicts_corruption_plan.md, stage 1). tiles_stations row y = 96.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 96
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 96
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 96
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 96
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 96
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 96
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 96
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 96
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 96
+   },
+   {
+    "variant": 9,
+    "spriteX": 288,
+    "spriteY": 96
+   },
+   {
+    "variant": 10,
+    "spriteX": 320,
+    "spriteY": 96
+   },
+   {
+    "variant": 11,
+    "spriteX": 352,
+    "spriteY": 96
+   },
+   {
+    "variant": 12,
+    "spriteX": 384,
+    "spriteY": 96
+   },
+   {
+    "variant": 13,
+    "spriteX": 416,
+    "spriteY": 96
+   },
+   {
+    "variant": 14,
+    "spriteX": 448,
+    "spriteY": 96
+   },
+   {
+    "variant": 15,
+    "spriteX": 480,
+    "spriteY": 96
+   }
+  ],
+  "resource": "tiles_stations"
+ },
+ {
+  "name": "station_industrial_floor_3",
+  "label": "Industrial station floor, decayed",
+  "base": "hull_floor",
+  "layer": "floor",
+  "description": "DRAFT. A hull floor, industrial shell, derelict (derelicts_corruption_plan.md, stage 1). tiles_station_floors (288, 0) and the two right of it.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 288,
+    "spriteY": 0
+   },
+   {
+    "variant": 1,
+    "spriteX": 320,
+    "spriteY": 0
+   },
+   {
+    "variant": 2,
+    "spriteX": 352,
+    "spriteY": 0
+   }
+  ],
+  "resource": "tiles_station_floors"
+ },
+ {
+  "name": "station_industrial_wall_4",
+  "label": "Industrial station wall, violet growth",
+  "base": "hull_wall",
+  "solid": true,
+  "autoTile": 2,
+  "mixId": 2,
+  "material": "metal",
+  "description": "DRAFT. A hull wall, industrial shell, creeping (derelicts_corruption_plan.md, stage 1). tiles_stations row y = 128.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 128
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 128
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 128
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 128
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 128
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 128
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 128
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 128
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 128
+   },
+   {
+    "variant": 9,
+    "spriteX": 288,
+    "spriteY": 128
+   },
+   {
+    "variant": 10,
+    "spriteX": 320,
+    "spriteY": 128
+   },
+   {
+    "variant": 11,
+    "spriteX": 352,
+    "spriteY": 128
+   },
+   {
+    "variant": 12,
+    "spriteX": 384,
+    "spriteY": 128
+   },
+   {
+    "variant": 13,
+    "spriteX": 416,
+    "spriteY": 128
+   },
+   {
+    "variant": 14,
+    "spriteX": 448,
+    "spriteY": 128
+   },
+   {
+    "variant": 15,
+    "spriteX": 480,
+    "spriteY": 128
+   }
+  ],
+  "resource": "tiles_stations"
+ },
+ {
+  "name": "station_industrial_floor_4",
+  "label": "Industrial station floor, violet growth",
+  "base": "hull_floor",
+  "layer": "floor",
+  "description": "DRAFT. A hull floor, industrial shell, creeping (derelicts_corruption_plan.md, stage 1). tiles_station_floors (384, 0) and the two right of it.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 384,
+    "spriteY": 0
+   },
+   {
+    "variant": 1,
+    "spriteX": 416,
+    "spriteY": 0
+   },
+   {
+    "variant": 2,
+    "spriteX": 448,
+    "spriteY": 0
+   }
+  ],
+  "resource": "tiles_station_floors"
+ },
+ {
+  "name": "station_industrial_wall_5",
+  "label": "Industrial station wall, overgrown",
+  "base": "hull_wall",
+  "solid": true,
+  "autoTile": 2,
+  "mixId": 2,
+  "material": "metal",
+  "description": "DRAFT. A hull wall, industrial shell, spreading (derelicts_corruption_plan.md, stage 1). tiles_stations row y = 160.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 160
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 160
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 160
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 160
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 160
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 160
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 160
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 160
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 160
+   },
+   {
+    "variant": 9,
+    "spriteX": 288,
+    "spriteY": 160
+   },
+   {
+    "variant": 10,
+    "spriteX": 320,
+    "spriteY": 160
+   },
+   {
+    "variant": 11,
+    "spriteX": 352,
+    "spriteY": 160
+   },
+   {
+    "variant": 12,
+    "spriteX": 384,
+    "spriteY": 160
+   },
+   {
+    "variant": 13,
+    "spriteX": 416,
+    "spriteY": 160
+   },
+   {
+    "variant": 14,
+    "spriteX": 448,
+    "spriteY": 160
+   },
+   {
+    "variant": 15,
+    "spriteX": 480,
+    "spriteY": 160
+   }
+  ],
+  "resource": "tiles_stations"
+ },
+ {
+  "name": "station_industrial_floor_5",
+  "label": "Industrial station floor, overgrown",
+  "base": "hull_floor",
+  "layer": "floor",
+  "description": "DRAFT. A hull floor, industrial shell, spreading (derelicts_corruption_plan.md, stage 1). tiles_station_floors (480, 0) and the two right of it.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 480,
+    "spriteY": 0
+   },
+   {
+    "variant": 1,
+    "spriteX": 512,
+    "spriteY": 0
+   },
+   {
+    "variant": 2,
+    "spriteX": 544,
+    "spriteY": 0
+   }
+  ],
+  "resource": "tiles_station_floors"
+ },
+ {
+  "name": "station_industrial_wall_6",
+  "label": "Industrial station wall, buried in growth",
+  "base": "hull_wall",
+  "solid": true,
+  "autoTile": 2,
+  "mixId": 2,
+  "material": "metal",
+  "description": "DRAFT. A hull wall, industrial shell, consuming (derelicts_corruption_plan.md, stage 1). tiles_stations row y = 192.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 192
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 192
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 192
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 192
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 192
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 192
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 192
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 192
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 192
+   },
+   {
+    "variant": 9,
+    "spriteX": 288,
+    "spriteY": 192
+   },
+   {
+    "variant": 10,
+    "spriteX": 320,
+    "spriteY": 192
+   },
+   {
+    "variant": 11,
+    "spriteX": 352,
+    "spriteY": 192
+   },
+   {
+    "variant": 12,
+    "spriteX": 384,
+    "spriteY": 192
+   },
+   {
+    "variant": 13,
+    "spriteX": 416,
+    "spriteY": 192
+   },
+   {
+    "variant": 14,
+    "spriteX": 448,
+    "spriteY": 192
+   },
+   {
+    "variant": 15,
+    "spriteX": 480,
+    "spriteY": 192
+   }
+  ],
+  "resource": "tiles_stations"
+ },
+ {
+  "name": "station_industrial_floor_6",
+  "label": "Industrial station floor, buried in growth",
+  "base": "hull_floor",
+  "layer": "floor",
+  "description": "DRAFT. A hull floor, industrial shell, consuming (derelicts_corruption_plan.md, stage 1). tiles_station_floors (576, 0) and the two right of it.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 576,
+    "spriteY": 0
+   },
+   {
+    "variant": 1,
+    "spriteX": 608,
+    "spriteY": 0
+   },
+   {
+    "variant": 2,
+    "spriteX": 640,
+    "spriteY": 0
+   }
+  ],
+  "resource": "tiles_station_floors"
+ },
+ {
+  "name": "station_research_wall_0",
+  "label": "Research station wall",
+  "base": "hull_wall",
+  "solid": true,
+  "autoTile": 2,
+  "mixId": 2,
+  "material": "metal",
+  "description": "DRAFT. A hull wall, research shell, clean (derelicts_corruption_plan.md, stage 1). tiles_stations row y = 224.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 224
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 224
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 224
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 224
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 224
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 224
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 224
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 224
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 224
+   },
+   {
+    "variant": 9,
+    "spriteX": 288,
+    "spriteY": 224
+   },
+   {
+    "variant": 10,
+    "spriteX": 320,
+    "spriteY": 224
+   },
+   {
+    "variant": 11,
+    "spriteX": 352,
+    "spriteY": 224
+   },
+   {
+    "variant": 12,
+    "spriteX": 384,
+    "spriteY": 224
+   },
+   {
+    "variant": 13,
+    "spriteX": 416,
+    "spriteY": 224
+   },
+   {
+    "variant": 14,
+    "spriteX": 448,
+    "spriteY": 224
+   },
+   {
+    "variant": 15,
+    "spriteX": 480,
+    "spriteY": 224
+   }
+  ],
+  "resource": "tiles_stations"
+ },
+ {
+  "name": "station_research_floor_0",
+  "label": "Research station floor",
+  "base": "hull_floor",
+  "layer": "floor",
+  "description": "DRAFT. A hull floor, research shell, clean (derelicts_corruption_plan.md, stage 1). tiles_station_floors (0, 32) and the two right of it.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 32
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 32
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 32
+   }
+  ],
+  "resource": "tiles_station_floors"
+ },
+ {
+  "name": "station_research_wall_1",
+  "label": "Research station wall, stained",
+  "base": "hull_wall",
+  "solid": true,
+  "autoTile": 2,
+  "mixId": 2,
+  "material": "metal",
+  "description": "DRAFT. A hull wall, research shell, stained (derelicts_corruption_plan.md, stage 1). tiles_stations row y = 256.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 256
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 256
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 256
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 256
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 256
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 256
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 256
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 256
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 256
+   },
+   {
+    "variant": 9,
+    "spriteX": 288,
+    "spriteY": 256
+   },
+   {
+    "variant": 10,
+    "spriteX": 320,
+    "spriteY": 256
+   },
+   {
+    "variant": 11,
+    "spriteX": 352,
+    "spriteY": 256
+   },
+   {
+    "variant": 12,
+    "spriteX": 384,
+    "spriteY": 256
+   },
+   {
+    "variant": 13,
+    "spriteX": 416,
+    "spriteY": 256
+   },
+   {
+    "variant": 14,
+    "spriteX": 448,
+    "spriteY": 256
+   },
+   {
+    "variant": 15,
+    "spriteX": 480,
+    "spriteY": 256
+   }
+  ],
+  "resource": "tiles_stations"
+ },
+ {
+  "name": "station_research_floor_1",
+  "label": "Research station floor, stained",
+  "base": "hull_floor",
+  "layer": "floor",
+  "description": "DRAFT. A hull floor, research shell, stained (derelicts_corruption_plan.md, stage 1). tiles_station_floors (96, 32) and the two right of it.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 96,
+    "spriteY": 32
+   },
+   {
+    "variant": 1,
+    "spriteX": 128,
+    "spriteY": 32
+   },
+   {
+    "variant": 2,
+    "spriteX": 160,
+    "spriteY": 32
+   }
+  ],
+  "resource": "tiles_station_floors"
+ },
+ {
+  "name": "station_research_wall_2",
+  "label": "Research station wall, corroded",
+  "base": "hull_wall",
+  "solid": true,
+  "autoTile": 2,
+  "mixId": 2,
+  "material": "metal",
+  "description": "DRAFT. A hull wall, research shell, failing (derelicts_corruption_plan.md, stage 1). tiles_stations row y = 288.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 288
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 288
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 288
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 288
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 288
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 288
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 288
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 288
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 288
+   },
+   {
+    "variant": 9,
+    "spriteX": 288,
+    "spriteY": 288
+   },
+   {
+    "variant": 10,
+    "spriteX": 320,
+    "spriteY": 288
+   },
+   {
+    "variant": 11,
+    "spriteX": 352,
+    "spriteY": 288
+   },
+   {
+    "variant": 12,
+    "spriteX": 384,
+    "spriteY": 288
+   },
+   {
+    "variant": 13,
+    "spriteX": 416,
+    "spriteY": 288
+   },
+   {
+    "variant": 14,
+    "spriteX": 448,
+    "spriteY": 288
+   },
+   {
+    "variant": 15,
+    "spriteX": 480,
+    "spriteY": 288
+   }
+  ],
+  "resource": "tiles_stations"
+ },
+ {
+  "name": "station_research_floor_2",
+  "label": "Research station floor, corroded",
+  "base": "hull_floor",
+  "layer": "floor",
+  "description": "DRAFT. A hull floor, research shell, failing (derelicts_corruption_plan.md, stage 1). tiles_station_floors (192, 32) and the two right of it.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 192,
+    "spriteY": 32
+   },
+   {
+    "variant": 1,
+    "spriteX": 224,
+    "spriteY": 32
+   },
+   {
+    "variant": 2,
+    "spriteX": 256,
+    "spriteY": 32
+   }
+  ],
+  "resource": "tiles_station_floors"
+ },
+ {
+  "name": "station_research_wall_3",
+  "label": "Research station wall, decayed",
+  "base": "hull_wall",
+  "solid": true,
+  "autoTile": 2,
+  "mixId": 2,
+  "material": "metal",
+  "description": "DRAFT. A hull wall, research shell, derelict (derelicts_corruption_plan.md, stage 1). tiles_stations row y = 320.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 320
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 320
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 320
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 320
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 320
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 320
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 320
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 320
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 320
+   },
+   {
+    "variant": 9,
+    "spriteX": 288,
+    "spriteY": 320
+   },
+   {
+    "variant": 10,
+    "spriteX": 320,
+    "spriteY": 320
+   },
+   {
+    "variant": 11,
+    "spriteX": 352,
+    "spriteY": 320
+   },
+   {
+    "variant": 12,
+    "spriteX": 384,
+    "spriteY": 320
+   },
+   {
+    "variant": 13,
+    "spriteX": 416,
+    "spriteY": 320
+   },
+   {
+    "variant": 14,
+    "spriteX": 448,
+    "spriteY": 320
+   },
+   {
+    "variant": 15,
+    "spriteX": 480,
+    "spriteY": 320
+   }
+  ],
+  "resource": "tiles_stations"
+ },
+ {
+  "name": "station_research_floor_3",
+  "label": "Research station floor, decayed",
+  "base": "hull_floor",
+  "layer": "floor",
+  "description": "DRAFT. A hull floor, research shell, derelict (derelicts_corruption_plan.md, stage 1). tiles_station_floors (288, 32) and the two right of it.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 288,
+    "spriteY": 32
+   },
+   {
+    "variant": 1,
+    "spriteX": 320,
+    "spriteY": 32
+   },
+   {
+    "variant": 2,
+    "spriteX": 352,
+    "spriteY": 32
+   }
+  ],
+  "resource": "tiles_station_floors"
+ },
+ {
+  "name": "station_research_wall_4",
+  "label": "Research station wall, violet growth",
+  "base": "hull_wall",
+  "solid": true,
+  "autoTile": 2,
+  "mixId": 2,
+  "material": "metal",
+  "description": "DRAFT. A hull wall, research shell, creeping (derelicts_corruption_plan.md, stage 1). tiles_stations row y = 352.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 352
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 352
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 352
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 352
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 352
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 352
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 352
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 352
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 352
+   },
+   {
+    "variant": 9,
+    "spriteX": 288,
+    "spriteY": 352
+   },
+   {
+    "variant": 10,
+    "spriteX": 320,
+    "spriteY": 352
+   },
+   {
+    "variant": 11,
+    "spriteX": 352,
+    "spriteY": 352
+   },
+   {
+    "variant": 12,
+    "spriteX": 384,
+    "spriteY": 352
+   },
+   {
+    "variant": 13,
+    "spriteX": 416,
+    "spriteY": 352
+   },
+   {
+    "variant": 14,
+    "spriteX": 448,
+    "spriteY": 352
+   },
+   {
+    "variant": 15,
+    "spriteX": 480,
+    "spriteY": 352
+   }
+  ],
+  "resource": "tiles_stations"
+ },
+ {
+  "name": "station_research_floor_4",
+  "label": "Research station floor, violet growth",
+  "base": "hull_floor",
+  "layer": "floor",
+  "description": "DRAFT. A hull floor, research shell, creeping (derelicts_corruption_plan.md, stage 1). tiles_station_floors (384, 32) and the two right of it.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 384,
+    "spriteY": 32
+   },
+   {
+    "variant": 1,
+    "spriteX": 416,
+    "spriteY": 32
+   },
+   {
+    "variant": 2,
+    "spriteX": 448,
+    "spriteY": 32
+   }
+  ],
+  "resource": "tiles_station_floors"
+ },
+ {
+  "name": "station_research_wall_5",
+  "label": "Research station wall, overgrown",
+  "base": "hull_wall",
+  "solid": true,
+  "autoTile": 2,
+  "mixId": 2,
+  "material": "metal",
+  "description": "DRAFT. A hull wall, research shell, spreading (derelicts_corruption_plan.md, stage 1). tiles_stations row y = 384.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 384
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 384
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 384
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 384
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 384
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 384
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 384
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 384
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 384
+   },
+   {
+    "variant": 9,
+    "spriteX": 288,
+    "spriteY": 384
+   },
+   {
+    "variant": 10,
+    "spriteX": 320,
+    "spriteY": 384
+   },
+   {
+    "variant": 11,
+    "spriteX": 352,
+    "spriteY": 384
+   },
+   {
+    "variant": 12,
+    "spriteX": 384,
+    "spriteY": 384
+   },
+   {
+    "variant": 13,
+    "spriteX": 416,
+    "spriteY": 384
+   },
+   {
+    "variant": 14,
+    "spriteX": 448,
+    "spriteY": 384
+   },
+   {
+    "variant": 15,
+    "spriteX": 480,
+    "spriteY": 384
+   }
+  ],
+  "resource": "tiles_stations"
+ },
+ {
+  "name": "station_research_floor_5",
+  "label": "Research station floor, overgrown",
+  "base": "hull_floor",
+  "layer": "floor",
+  "description": "DRAFT. A hull floor, research shell, spreading (derelicts_corruption_plan.md, stage 1). tiles_station_floors (480, 32) and the two right of it.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 480,
+    "spriteY": 32
+   },
+   {
+    "variant": 1,
+    "spriteX": 512,
+    "spriteY": 32
+   },
+   {
+    "variant": 2,
+    "spriteX": 544,
+    "spriteY": 32
+   }
+  ],
+  "resource": "tiles_station_floors"
+ },
+ {
+  "name": "station_research_wall_6",
+  "label": "Research station wall, buried in growth",
+  "base": "hull_wall",
+  "solid": true,
+  "autoTile": 2,
+  "mixId": 2,
+  "material": "metal",
+  "description": "DRAFT. A hull wall, research shell, consuming (derelicts_corruption_plan.md, stage 1). tiles_stations row y = 416.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 416
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 416
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 416
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 416
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 416
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 416
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 416
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 416
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 416
+   },
+   {
+    "variant": 9,
+    "spriteX": 288,
+    "spriteY": 416
+   },
+   {
+    "variant": 10,
+    "spriteX": 320,
+    "spriteY": 416
+   },
+   {
+    "variant": 11,
+    "spriteX": 352,
+    "spriteY": 416
+   },
+   {
+    "variant": 12,
+    "spriteX": 384,
+    "spriteY": 416
+   },
+   {
+    "variant": 13,
+    "spriteX": 416,
+    "spriteY": 416
+   },
+   {
+    "variant": 14,
+    "spriteX": 448,
+    "spriteY": 416
+   },
+   {
+    "variant": 15,
+    "spriteX": 480,
+    "spriteY": 416
+   }
+  ],
+  "resource": "tiles_stations"
+ },
+ {
+  "name": "station_research_floor_6",
+  "label": "Research station floor, buried in growth",
+  "base": "hull_floor",
+  "layer": "floor",
+  "description": "DRAFT. A hull floor, research shell, consuming (derelicts_corruption_plan.md, stage 1). tiles_station_floors (576, 32) and the two right of it.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 576,
+    "spriteY": 32
+   },
+   {
+    "variant": 1,
+    "spriteX": 608,
+    "spriteY": 32
+   },
+   {
+    "variant": 2,
+    "spriteX": 640,
+    "spriteY": 32
+   }
+  ],
+  "resource": "tiles_station_floors"
+ },
+ {
+  "name": "station_bastion_wall_0",
+  "label": "Bastion station wall",
+  "base": "hull_wall",
+  "solid": true,
+  "autoTile": 2,
+  "mixId": 2,
+  "material": "metal",
+  "description": "DRAFT. A hull wall, bastion shell, clean (derelicts_corruption_plan.md, stage 1). tiles_stations row y = 448.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 448
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 448
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 448
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 448
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 448
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 448
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 448
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 448
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 448
+   },
+   {
+    "variant": 9,
+    "spriteX": 288,
+    "spriteY": 448
+   },
+   {
+    "variant": 10,
+    "spriteX": 320,
+    "spriteY": 448
+   },
+   {
+    "variant": 11,
+    "spriteX": 352,
+    "spriteY": 448
+   },
+   {
+    "variant": 12,
+    "spriteX": 384,
+    "spriteY": 448
+   },
+   {
+    "variant": 13,
+    "spriteX": 416,
+    "spriteY": 448
+   },
+   {
+    "variant": 14,
+    "spriteX": 448,
+    "spriteY": 448
+   },
+   {
+    "variant": 15,
+    "spriteX": 480,
+    "spriteY": 448
+   }
+  ],
+  "resource": "tiles_stations"
+ },
+ {
+  "name": "station_bastion_floor_0",
+  "label": "Bastion station floor",
+  "base": "hull_floor",
+  "layer": "floor",
+  "description": "DRAFT. A hull floor, bastion shell, clean (derelicts_corruption_plan.md, stage 1). tiles_station_floors (0, 64) and the two right of it.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 64
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 64
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 64
+   }
+  ],
+  "resource": "tiles_station_floors"
+ },
+ {
+  "name": "station_bastion_wall_1",
+  "label": "Bastion station wall, stained",
+  "base": "hull_wall",
+  "solid": true,
+  "autoTile": 2,
+  "mixId": 2,
+  "material": "metal",
+  "description": "DRAFT. A hull wall, bastion shell, stained (derelicts_corruption_plan.md, stage 1). tiles_stations row y = 480.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 480
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 480
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 480
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 480
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 480
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 480
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 480
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 480
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 480
+   },
+   {
+    "variant": 9,
+    "spriteX": 288,
+    "spriteY": 480
+   },
+   {
+    "variant": 10,
+    "spriteX": 320,
+    "spriteY": 480
+   },
+   {
+    "variant": 11,
+    "spriteX": 352,
+    "spriteY": 480
+   },
+   {
+    "variant": 12,
+    "spriteX": 384,
+    "spriteY": 480
+   },
+   {
+    "variant": 13,
+    "spriteX": 416,
+    "spriteY": 480
+   },
+   {
+    "variant": 14,
+    "spriteX": 448,
+    "spriteY": 480
+   },
+   {
+    "variant": 15,
+    "spriteX": 480,
+    "spriteY": 480
+   }
+  ],
+  "resource": "tiles_stations"
+ },
+ {
+  "name": "station_bastion_floor_1",
+  "label": "Bastion station floor, stained",
+  "base": "hull_floor",
+  "layer": "floor",
+  "description": "DRAFT. A hull floor, bastion shell, stained (derelicts_corruption_plan.md, stage 1). tiles_station_floors (96, 64) and the two right of it.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 96,
+    "spriteY": 64
+   },
+   {
+    "variant": 1,
+    "spriteX": 128,
+    "spriteY": 64
+   },
+   {
+    "variant": 2,
+    "spriteX": 160,
+    "spriteY": 64
+   }
+  ],
+  "resource": "tiles_station_floors"
+ },
+ {
+  "name": "station_bastion_wall_2",
+  "label": "Bastion station wall, corroded",
+  "base": "hull_wall",
+  "solid": true,
+  "autoTile": 2,
+  "mixId": 2,
+  "material": "metal",
+  "description": "DRAFT. A hull wall, bastion shell, failing (derelicts_corruption_plan.md, stage 1). tiles_stations row y = 512.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 512
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 512
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 512
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 512
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 512
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 512
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 512
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 512
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 512
+   },
+   {
+    "variant": 9,
+    "spriteX": 288,
+    "spriteY": 512
+   },
+   {
+    "variant": 10,
+    "spriteX": 320,
+    "spriteY": 512
+   },
+   {
+    "variant": 11,
+    "spriteX": 352,
+    "spriteY": 512
+   },
+   {
+    "variant": 12,
+    "spriteX": 384,
+    "spriteY": 512
+   },
+   {
+    "variant": 13,
+    "spriteX": 416,
+    "spriteY": 512
+   },
+   {
+    "variant": 14,
+    "spriteX": 448,
+    "spriteY": 512
+   },
+   {
+    "variant": 15,
+    "spriteX": 480,
+    "spriteY": 512
+   }
+  ],
+  "resource": "tiles_stations"
+ },
+ {
+  "name": "station_bastion_floor_2",
+  "label": "Bastion station floor, corroded",
+  "base": "hull_floor",
+  "layer": "floor",
+  "description": "DRAFT. A hull floor, bastion shell, failing (derelicts_corruption_plan.md, stage 1). tiles_station_floors (192, 64) and the two right of it.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 192,
+    "spriteY": 64
+   },
+   {
+    "variant": 1,
+    "spriteX": 224,
+    "spriteY": 64
+   },
+   {
+    "variant": 2,
+    "spriteX": 256,
+    "spriteY": 64
+   }
+  ],
+  "resource": "tiles_station_floors"
+ },
+ {
+  "name": "station_bastion_wall_3",
+  "label": "Bastion station wall, decayed",
+  "base": "hull_wall",
+  "solid": true,
+  "autoTile": 2,
+  "mixId": 2,
+  "material": "metal",
+  "description": "DRAFT. A hull wall, bastion shell, derelict (derelicts_corruption_plan.md, stage 1). tiles_stations row y = 544.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 544
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 544
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 544
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 544
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 544
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 544
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 544
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 544
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 544
+   },
+   {
+    "variant": 9,
+    "spriteX": 288,
+    "spriteY": 544
+   },
+   {
+    "variant": 10,
+    "spriteX": 320,
+    "spriteY": 544
+   },
+   {
+    "variant": 11,
+    "spriteX": 352,
+    "spriteY": 544
+   },
+   {
+    "variant": 12,
+    "spriteX": 384,
+    "spriteY": 544
+   },
+   {
+    "variant": 13,
+    "spriteX": 416,
+    "spriteY": 544
+   },
+   {
+    "variant": 14,
+    "spriteX": 448,
+    "spriteY": 544
+   },
+   {
+    "variant": 15,
+    "spriteX": 480,
+    "spriteY": 544
+   }
+  ],
+  "resource": "tiles_stations"
+ },
+ {
+  "name": "station_bastion_floor_3",
+  "label": "Bastion station floor, decayed",
+  "base": "hull_floor",
+  "layer": "floor",
+  "description": "DRAFT. A hull floor, bastion shell, derelict (derelicts_corruption_plan.md, stage 1). tiles_station_floors (288, 64) and the two right of it.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 288,
+    "spriteY": 64
+   },
+   {
+    "variant": 1,
+    "spriteX": 320,
+    "spriteY": 64
+   },
+   {
+    "variant": 2,
+    "spriteX": 352,
+    "spriteY": 64
+   }
+  ],
+  "resource": "tiles_station_floors"
+ },
+ {
+  "name": "station_bastion_wall_4",
+  "label": "Bastion station wall, violet growth",
+  "base": "hull_wall",
+  "solid": true,
+  "autoTile": 2,
+  "mixId": 2,
+  "material": "metal",
+  "description": "DRAFT. A hull wall, bastion shell, creeping (derelicts_corruption_plan.md, stage 1). tiles_stations row y = 576.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 576
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 576
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 576
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 576
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 576
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 576
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 576
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 576
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 576
+   },
+   {
+    "variant": 9,
+    "spriteX": 288,
+    "spriteY": 576
+   },
+   {
+    "variant": 10,
+    "spriteX": 320,
+    "spriteY": 576
+   },
+   {
+    "variant": 11,
+    "spriteX": 352,
+    "spriteY": 576
+   },
+   {
+    "variant": 12,
+    "spriteX": 384,
+    "spriteY": 576
+   },
+   {
+    "variant": 13,
+    "spriteX": 416,
+    "spriteY": 576
+   },
+   {
+    "variant": 14,
+    "spriteX": 448,
+    "spriteY": 576
+   },
+   {
+    "variant": 15,
+    "spriteX": 480,
+    "spriteY": 576
+   }
+  ],
+  "resource": "tiles_stations"
+ },
+ {
+  "name": "station_bastion_floor_4",
+  "label": "Bastion station floor, violet growth",
+  "base": "hull_floor",
+  "layer": "floor",
+  "description": "DRAFT. A hull floor, bastion shell, creeping (derelicts_corruption_plan.md, stage 1). tiles_station_floors (384, 64) and the two right of it.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 384,
+    "spriteY": 64
+   },
+   {
+    "variant": 1,
+    "spriteX": 416,
+    "spriteY": 64
+   },
+   {
+    "variant": 2,
+    "spriteX": 448,
+    "spriteY": 64
+   }
+  ],
+  "resource": "tiles_station_floors"
+ },
+ {
+  "name": "station_bastion_wall_5",
+  "label": "Bastion station wall, overgrown",
+  "base": "hull_wall",
+  "solid": true,
+  "autoTile": 2,
+  "mixId": 2,
+  "material": "metal",
+  "description": "DRAFT. A hull wall, bastion shell, spreading (derelicts_corruption_plan.md, stage 1). tiles_stations row y = 608.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 608
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 608
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 608
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 608
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 608
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 608
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 608
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 608
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 608
+   },
+   {
+    "variant": 9,
+    "spriteX": 288,
+    "spriteY": 608
+   },
+   {
+    "variant": 10,
+    "spriteX": 320,
+    "spriteY": 608
+   },
+   {
+    "variant": 11,
+    "spriteX": 352,
+    "spriteY": 608
+   },
+   {
+    "variant": 12,
+    "spriteX": 384,
+    "spriteY": 608
+   },
+   {
+    "variant": 13,
+    "spriteX": 416,
+    "spriteY": 608
+   },
+   {
+    "variant": 14,
+    "spriteX": 448,
+    "spriteY": 608
+   },
+   {
+    "variant": 15,
+    "spriteX": 480,
+    "spriteY": 608
+   }
+  ],
+  "resource": "tiles_stations"
+ },
+ {
+  "name": "station_bastion_floor_5",
+  "label": "Bastion station floor, overgrown",
+  "base": "hull_floor",
+  "layer": "floor",
+  "description": "DRAFT. A hull floor, bastion shell, spreading (derelicts_corruption_plan.md, stage 1). tiles_station_floors (480, 64) and the two right of it.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 480,
+    "spriteY": 64
+   },
+   {
+    "variant": 1,
+    "spriteX": 512,
+    "spriteY": 64
+   },
+   {
+    "variant": 2,
+    "spriteX": 544,
+    "spriteY": 64
+   }
+  ],
+  "resource": "tiles_station_floors"
+ },
+ {
+  "name": "station_bastion_wall_6",
+  "label": "Bastion station wall, buried in growth",
+  "base": "hull_wall",
+  "solid": true,
+  "autoTile": 2,
+  "mixId": 2,
+  "material": "metal",
+  "description": "DRAFT. A hull wall, bastion shell, consuming (derelicts_corruption_plan.md, stage 1). tiles_stations row y = 640.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 640
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 640
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 640
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 640
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 640
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 640
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 640
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 640
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 640
+   },
+   {
+    "variant": 9,
+    "spriteX": 288,
+    "spriteY": 640
+   },
+   {
+    "variant": 10,
+    "spriteX": 320,
+    "spriteY": 640
+   },
+   {
+    "variant": 11,
+    "spriteX": 352,
+    "spriteY": 640
+   },
+   {
+    "variant": 12,
+    "spriteX": 384,
+    "spriteY": 640
+   },
+   {
+    "variant": 13,
+    "spriteX": 416,
+    "spriteY": 640
+   },
+   {
+    "variant": 14,
+    "spriteX": 448,
+    "spriteY": 640
+   },
+   {
+    "variant": 15,
+    "spriteX": 480,
+    "spriteY": 640
+   }
+  ],
+  "resource": "tiles_stations"
+ },
+ {
+  "name": "station_bastion_floor_6",
+  "label": "Bastion station floor, buried in growth",
+  "base": "hull_floor",
+  "layer": "floor",
+  "description": "DRAFT. A hull floor, bastion shell, consuming (derelicts_corruption_plan.md, stage 1). tiles_station_floors (576, 64) and the two right of it.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 576,
+    "spriteY": 64
+   },
+   {
+    "variant": 1,
+    "spriteX": 608,
+    "spriteY": 64
+   },
+   {
+    "variant": 2,
+    "spriteX": 640,
+    "spriteY": 64
+   }
+  ],
+  "resource": "tiles_station_floors"
+ },
+ {
+  "name": "station_habitat_wall_0",
+  "label": "Habitat station wall",
+  "base": "hull_wall",
+  "solid": true,
+  "autoTile": 2,
+  "mixId": 2,
+  "material": "metal",
+  "description": "DRAFT. A hull wall, habitat shell, clean (derelicts_corruption_plan.md, stage 1). tiles_stations row y = 672.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 672
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 672
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 672
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 672
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 672
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 672
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 672
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 672
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 672
+   },
+   {
+    "variant": 9,
+    "spriteX": 288,
+    "spriteY": 672
+   },
+   {
+    "variant": 10,
+    "spriteX": 320,
+    "spriteY": 672
+   },
+   {
+    "variant": 11,
+    "spriteX": 352,
+    "spriteY": 672
+   },
+   {
+    "variant": 12,
+    "spriteX": 384,
+    "spriteY": 672
+   },
+   {
+    "variant": 13,
+    "spriteX": 416,
+    "spriteY": 672
+   },
+   {
+    "variant": 14,
+    "spriteX": 448,
+    "spriteY": 672
+   },
+   {
+    "variant": 15,
+    "spriteX": 480,
+    "spriteY": 672
+   }
+  ],
+  "resource": "tiles_stations"
+ },
+ {
+  "name": "station_habitat_floor_0",
+  "label": "Habitat station floor",
+  "base": "hull_floor",
+  "layer": "floor",
+  "description": "DRAFT. A hull floor, habitat shell, clean (derelicts_corruption_plan.md, stage 1). tiles_station_floors (0, 96) and the two right of it.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 96
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 96
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 96
+   }
+  ],
+  "resource": "tiles_station_floors"
+ },
+ {
+  "name": "station_habitat_wall_1",
+  "label": "Habitat station wall, stained",
+  "base": "hull_wall",
+  "solid": true,
+  "autoTile": 2,
+  "mixId": 2,
+  "material": "metal",
+  "description": "DRAFT. A hull wall, habitat shell, stained (derelicts_corruption_plan.md, stage 1). tiles_stations row y = 704.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 704
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 704
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 704
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 704
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 704
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 704
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 704
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 704
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 704
+   },
+   {
+    "variant": 9,
+    "spriteX": 288,
+    "spriteY": 704
+   },
+   {
+    "variant": 10,
+    "spriteX": 320,
+    "spriteY": 704
+   },
+   {
+    "variant": 11,
+    "spriteX": 352,
+    "spriteY": 704
+   },
+   {
+    "variant": 12,
+    "spriteX": 384,
+    "spriteY": 704
+   },
+   {
+    "variant": 13,
+    "spriteX": 416,
+    "spriteY": 704
+   },
+   {
+    "variant": 14,
+    "spriteX": 448,
+    "spriteY": 704
+   },
+   {
+    "variant": 15,
+    "spriteX": 480,
+    "spriteY": 704
+   }
+  ],
+  "resource": "tiles_stations"
+ },
+ {
+  "name": "station_habitat_floor_1",
+  "label": "Habitat station floor, stained",
+  "base": "hull_floor",
+  "layer": "floor",
+  "description": "DRAFT. A hull floor, habitat shell, stained (derelicts_corruption_plan.md, stage 1). tiles_station_floors (96, 96) and the two right of it.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 96,
+    "spriteY": 96
+   },
+   {
+    "variant": 1,
+    "spriteX": 128,
+    "spriteY": 96
+   },
+   {
+    "variant": 2,
+    "spriteX": 160,
+    "spriteY": 96
+   }
+  ],
+  "resource": "tiles_station_floors"
+ },
+ {
+  "name": "station_habitat_wall_2",
+  "label": "Habitat station wall, corroded",
+  "base": "hull_wall",
+  "solid": true,
+  "autoTile": 2,
+  "mixId": 2,
+  "material": "metal",
+  "description": "DRAFT. A hull wall, habitat shell, failing (derelicts_corruption_plan.md, stage 1). tiles_stations row y = 736.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 736
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 736
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 736
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 736
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 736
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 736
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 736
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 736
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 736
+   },
+   {
+    "variant": 9,
+    "spriteX": 288,
+    "spriteY": 736
+   },
+   {
+    "variant": 10,
+    "spriteX": 320,
+    "spriteY": 736
+   },
+   {
+    "variant": 11,
+    "spriteX": 352,
+    "spriteY": 736
+   },
+   {
+    "variant": 12,
+    "spriteX": 384,
+    "spriteY": 736
+   },
+   {
+    "variant": 13,
+    "spriteX": 416,
+    "spriteY": 736
+   },
+   {
+    "variant": 14,
+    "spriteX": 448,
+    "spriteY": 736
+   },
+   {
+    "variant": 15,
+    "spriteX": 480,
+    "spriteY": 736
+   }
+  ],
+  "resource": "tiles_stations"
+ },
+ {
+  "name": "station_habitat_floor_2",
+  "label": "Habitat station floor, corroded",
+  "base": "hull_floor",
+  "layer": "floor",
+  "description": "DRAFT. A hull floor, habitat shell, failing (derelicts_corruption_plan.md, stage 1). tiles_station_floors (192, 96) and the two right of it.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 192,
+    "spriteY": 96
+   },
+   {
+    "variant": 1,
+    "spriteX": 224,
+    "spriteY": 96
+   },
+   {
+    "variant": 2,
+    "spriteX": 256,
+    "spriteY": 96
+   }
+  ],
+  "resource": "tiles_station_floors"
+ },
+ {
+  "name": "station_habitat_wall_3",
+  "label": "Habitat station wall, decayed",
+  "base": "hull_wall",
+  "solid": true,
+  "autoTile": 2,
+  "mixId": 2,
+  "material": "metal",
+  "description": "DRAFT. A hull wall, habitat shell, derelict (derelicts_corruption_plan.md, stage 1). tiles_stations row y = 768.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 768
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 768
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 768
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 768
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 768
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 768
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 768
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 768
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 768
+   },
+   {
+    "variant": 9,
+    "spriteX": 288,
+    "spriteY": 768
+   },
+   {
+    "variant": 10,
+    "spriteX": 320,
+    "spriteY": 768
+   },
+   {
+    "variant": 11,
+    "spriteX": 352,
+    "spriteY": 768
+   },
+   {
+    "variant": 12,
+    "spriteX": 384,
+    "spriteY": 768
+   },
+   {
+    "variant": 13,
+    "spriteX": 416,
+    "spriteY": 768
+   },
+   {
+    "variant": 14,
+    "spriteX": 448,
+    "spriteY": 768
+   },
+   {
+    "variant": 15,
+    "spriteX": 480,
+    "spriteY": 768
+   }
+  ],
+  "resource": "tiles_stations"
+ },
+ {
+  "name": "station_habitat_floor_3",
+  "label": "Habitat station floor, decayed",
+  "base": "hull_floor",
+  "layer": "floor",
+  "description": "DRAFT. A hull floor, habitat shell, derelict (derelicts_corruption_plan.md, stage 1). tiles_station_floors (288, 96) and the two right of it.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 288,
+    "spriteY": 96
+   },
+   {
+    "variant": 1,
+    "spriteX": 320,
+    "spriteY": 96
+   },
+   {
+    "variant": 2,
+    "spriteX": 352,
+    "spriteY": 96
+   }
+  ],
+  "resource": "tiles_station_floors"
+ },
+ {
+  "name": "station_habitat_wall_4",
+  "label": "Habitat station wall, violet growth",
+  "base": "hull_wall",
+  "solid": true,
+  "autoTile": 2,
+  "mixId": 2,
+  "material": "metal",
+  "description": "DRAFT. A hull wall, habitat shell, creeping (derelicts_corruption_plan.md, stage 1). tiles_stations row y = 800.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 800
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 800
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 800
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 800
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 800
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 800
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 800
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 800
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 800
+   },
+   {
+    "variant": 9,
+    "spriteX": 288,
+    "spriteY": 800
+   },
+   {
+    "variant": 10,
+    "spriteX": 320,
+    "spriteY": 800
+   },
+   {
+    "variant": 11,
+    "spriteX": 352,
+    "spriteY": 800
+   },
+   {
+    "variant": 12,
+    "spriteX": 384,
+    "spriteY": 800
+   },
+   {
+    "variant": 13,
+    "spriteX": 416,
+    "spriteY": 800
+   },
+   {
+    "variant": 14,
+    "spriteX": 448,
+    "spriteY": 800
+   },
+   {
+    "variant": 15,
+    "spriteX": 480,
+    "spriteY": 800
+   }
+  ],
+  "resource": "tiles_stations"
+ },
+ {
+  "name": "station_habitat_floor_4",
+  "label": "Habitat station floor, violet growth",
+  "base": "hull_floor",
+  "layer": "floor",
+  "description": "DRAFT. A hull floor, habitat shell, creeping (derelicts_corruption_plan.md, stage 1). tiles_station_floors (384, 96) and the two right of it.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 384,
+    "spriteY": 96
+   },
+   {
+    "variant": 1,
+    "spriteX": 416,
+    "spriteY": 96
+   },
+   {
+    "variant": 2,
+    "spriteX": 448,
+    "spriteY": 96
+   }
+  ],
+  "resource": "tiles_station_floors"
+ },
+ {
+  "name": "station_habitat_wall_5",
+  "label": "Habitat station wall, overgrown",
+  "base": "hull_wall",
+  "solid": true,
+  "autoTile": 2,
+  "mixId": 2,
+  "material": "metal",
+  "description": "DRAFT. A hull wall, habitat shell, spreading (derelicts_corruption_plan.md, stage 1). tiles_stations row y = 832.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 832
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 832
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 832
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 832
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 832
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 832
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 832
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 832
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 832
+   },
+   {
+    "variant": 9,
+    "spriteX": 288,
+    "spriteY": 832
+   },
+   {
+    "variant": 10,
+    "spriteX": 320,
+    "spriteY": 832
+   },
+   {
+    "variant": 11,
+    "spriteX": 352,
+    "spriteY": 832
+   },
+   {
+    "variant": 12,
+    "spriteX": 384,
+    "spriteY": 832
+   },
+   {
+    "variant": 13,
+    "spriteX": 416,
+    "spriteY": 832
+   },
+   {
+    "variant": 14,
+    "spriteX": 448,
+    "spriteY": 832
+   },
+   {
+    "variant": 15,
+    "spriteX": 480,
+    "spriteY": 832
+   }
+  ],
+  "resource": "tiles_stations"
+ },
+ {
+  "name": "station_habitat_floor_5",
+  "label": "Habitat station floor, overgrown",
+  "base": "hull_floor",
+  "layer": "floor",
+  "description": "DRAFT. A hull floor, habitat shell, spreading (derelicts_corruption_plan.md, stage 1). tiles_station_floors (480, 96) and the two right of it.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 480,
+    "spriteY": 96
+   },
+   {
+    "variant": 1,
+    "spriteX": 512,
+    "spriteY": 96
+   },
+   {
+    "variant": 2,
+    "spriteX": 544,
+    "spriteY": 96
+   }
+  ],
+  "resource": "tiles_station_floors"
+ },
+ {
+  "name": "station_habitat_wall_6",
+  "label": "Habitat station wall, buried in growth",
+  "base": "hull_wall",
+  "solid": true,
+  "autoTile": 2,
+  "mixId": 2,
+  "material": "metal",
+  "description": "DRAFT. A hull wall, habitat shell, consuming (derelicts_corruption_plan.md, stage 1). tiles_stations row y = 864.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 864
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 864
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 864
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 864
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 864
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 864
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 864
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 864
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 864
+   },
+   {
+    "variant": 9,
+    "spriteX": 288,
+    "spriteY": 864
+   },
+   {
+    "variant": 10,
+    "spriteX": 320,
+    "spriteY": 864
+   },
+   {
+    "variant": 11,
+    "spriteX": 352,
+    "spriteY": 864
+   },
+   {
+    "variant": 12,
+    "spriteX": 384,
+    "spriteY": 864
+   },
+   {
+    "variant": 13,
+    "spriteX": 416,
+    "spriteY": 864
+   },
+   {
+    "variant": 14,
+    "spriteX": 448,
+    "spriteY": 864
+   },
+   {
+    "variant": 15,
+    "spriteX": 480,
+    "spriteY": 864
+   }
+  ],
+  "resource": "tiles_stations"
+ },
+ {
+  "name": "station_habitat_floor_6",
+  "label": "Habitat station floor, buried in growth",
+  "base": "hull_floor",
+  "layer": "floor",
+  "description": "DRAFT. A hull floor, habitat shell, consuming (derelicts_corruption_plan.md, stage 1). tiles_station_floors (576, 96) and the two right of it.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 576,
+    "spriteY": 96
+   },
+   {
+    "variant": 1,
+    "spriteX": 608,
+    "spriteY": 96
+   },
+   {
+    "variant": 2,
+    "spriteX": 640,
+    "spriteY": 96
+   }
+  ],
+  "resource": "tiles_station_floors"
+ }
+]

@@ -20,6 +20,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/campaign"
 	"github.com/mechanical-lich/landing_party/internal/components"
 	"github.com/mechanical-lich/landing_party/internal/construction"
+	"github.com/mechanical-lich/landing_party/internal/derelict"
 	"github.com/mechanical-lich/landing_party/internal/factory"
 	"github.com/mechanical-lich/landing_party/internal/generation"
 	"github.com/mechanical-lich/landing_party/internal/gui"
@@ -230,6 +231,13 @@ func vmState(cur state.StateInterface) map[string]any {
 				stations["rooms"] = rooms
 			}
 			out["stations"] = stations
+			growths := 0
+			for _, e := range s.level.StaticEntities {
+				if e != nil && strings.HasPrefix(e.Blueprint, "growth_") {
+					growths++
+				}
+			}
+			out["derelict"] = map[string]any{"last": vmDerelictLast, "growths": growths}
 			if m := s.level.ModuleAt(cx, cy, s.camera.Z); m != nil {
 				out["view_module"] = m.ID
 			} else {
@@ -1953,6 +1961,121 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 			}
 		}
 		return fmt.Sprintf("%d stations %s", n, f[0]), nil
+	case "derelict":
+		// "derelict ship <make> <decay> <corruption> [class] [docked]",
+		// "derelict station <shell> <decay> <corruption>" and "derelict
+		// growths" build a wreck (crashed_ship), a station module
+		// (station_lab, 13x9), the eight growths in a row ("derelict
+		// pool": the photosynthesis pool clean, derelict and corrupt) at the camera's
+		// centre, on cleared ground, in that look, its growths laid
+		// (derelicts_corruption_plan.md, stage 1), and centre on it.
+		s, ok := cur.(*MainState)
+		f := strings.Fields(rest)
+		if !ok || s.level == nil || len(f) < 1 {
+			return "", fmt.Errorf("usage: derelict ship|station <make> <decay> <corruption> [class] [docked] | derelict growths (on a level)")
+		}
+		// Every build goes on the spot the first was built on, so the frames
+		// line up (centring the camera moves its centre by a tile).
+		if vmDerelictAnchor[2] != s.level {
+			x, y := s.camera.X+s.camera.ViewW()/2, s.camera.Y+s.camera.ViewH()/2
+			ground := ""
+			if t := s.level.GetTilePtr(x, y, s.level.GetSurfaceZ(x, y)); t != nil && !t.Floor.IsEmpty() {
+				ground = world.TileIndexToName[t.Floor.Type]
+			}
+			vmDerelictAnchor = [3]any{x, y, s.level}
+			vmDerelictGround = ground
+		}
+		cx, cy := vmDerelictAnchor[0].(int), vmDerelictAnchor[1].(int)
+		// Bare ground under the last build: nothing left of the one before.
+		{
+			z := s.level.GetSurfaceZ(cx, cy)
+			generation.ClearFootprint(s.level, cx-20, cy-12, 41, 25)
+			for y := cy - 12; y < cy+13; y++ {
+				for x := cx - 20; x < cx+21; x++ {
+					if s.level.InBounds(x, y, z) && vmDerelictGround != "" {
+						s.level.SetFloor(x, y, z, vmDerelictGround, world.TileVariantAt(vmDerelictGround, x, y, z))
+						s.level.ClearMiddle(x, y, z)
+					}
+				}
+			}
+		}
+		if f[0] == "pool" {
+			// Three pads of research station floor, each with a
+			// photosynthesis pool, dressed clean, derelict and consuming.
+			z := s.level.GetSurfaceZ(cx, cy)
+			for i, look := range []derelict.Look{
+				{Kind: derelict.Station, Make: "research"},
+				{Kind: derelict.Station, Make: "research", Decay: derelict.Derelict},
+				{Kind: derelict.Station, Make: "research", Corruption: derelict.Consuming},
+			} {
+				x0 := cx - 7 + i*5
+				for y := cy - 1; y <= cy+1; y++ {
+					for x := x0; x < x0+3; x++ {
+						s.level.SetFloor(x, y, z, derelict.HullFloor, world.TileVariantAt(derelict.HullFloor, x, y, z))
+					}
+				}
+				if e, err := factory.Create("photosynthesis_pool", x0+1, cy, z); err == nil {
+					s.level.AddEntity(e)
+				}
+				derelict.Dress(s.level, look, x0, cy-1, 3, 3, []int{z}, int64(i))
+			}
+			s.level.Pending = nil // the pool's frame, not the growths'
+			s.camera.CenterOn(cx, cy, z)
+			vmDerelictLast = "pool"
+			return "pools clean, derelict, corrupt", nil
+		}
+		if f[0] == "growths" {
+			gs := derelict.Get().Growths()
+			x0, z := cx-len(gs), s.level.GetSurfaceZ(cx, cy)
+			for i, g := range gs {
+				if e, err := factory.Create(g, x0+2*i, cy, z); err == nil {
+					s.level.AddEntity(e)
+				}
+			}
+			s.camera.CenterOn(cx, cy, z)
+			vmDerelictLast = "growths"
+			return fmt.Sprintf("%d growths", len(gs)), nil
+		}
+		if len(f) < 4 {
+			return "", fmt.Errorf("usage: derelict ship|station <make> <decay> <corruption> [class] [docked]")
+		}
+		decay, err1 := strconv.Atoi(f[2])
+		corr, err2 := strconv.Atoi(f[3])
+		if err1 != nil || err2 != nil {
+			return "", fmt.Errorf("decay and corruption are numbers")
+		}
+		params := map[string]any{"make": f[1], "decay": float64(decay), "corruption": float64(corr), "crew": "dead", "occupants": "none", "damage": 0.0}
+		script, w, h := "crashed_ship", 29, 15
+		if f[0] == "station" {
+			script, w, h = "station_lab", 13, 9
+		} else {
+			params["class"] = "freighter"
+			if len(f) > 4 {
+				params["class"] = f[4]
+			}
+			if params["class"] == "warship" {
+				w, h = 35, 19
+			}
+			if len(f) > 5 && f[5] == "docked" {
+				params["frame"] = "station" // a docked hull: no furrow, its hangar's doors
+			}
+		}
+		x, y := cx-w/2, cy-h/2
+		z := s.level.GetSurfaceZ(cx, cy)
+		params["z"] = float64(z)
+		generation.ClearFootprint(s.level, x, y, w, h)
+		if err := RunStructureScriptWithParams(s.level, script, x, y, w, h, params, 1); err != nil {
+			return "", err
+		}
+		look := derelict.Override(derelict.Look{Kind: derelict.Ship}, params)
+		if f[0] == "station" {
+			look = derelict.Override(derelict.Look{Kind: derelict.Station}, params)
+			derelict.Dress(s.level, look, x, y, w, h, []int{z}, 1)
+		}
+		n := derelict.LayPending(s.level)
+		s.camera.CenterOn(cx, cy, z)
+		vmDerelictLast = look.String()
+		return fmt.Sprintf("%s at %d,%d,%d, %d growths", look, x, y, z, n), nil
 	case "focus":
 		// "focus <spec>" centres the camera on the first living entity on
 		// the level matching spec (a blueprint, kin:<unit type>, datapad,
@@ -3147,6 +3270,14 @@ func (p *factionsPanel) rowRect(id string) (guest.Rect, bool) {
 
 // vmFocused is the entity the last "focus" debug command found.
 var vmFocused *ecs.Entity
+
+// vmDerelictLast is the look the debug command derelict last built;
+// vmDerelictAnchor the spot (x, y, level) it builds on.
+var (
+	vmDerelictLast   string
+	vmDerelictAnchor [3]any
+	vmDerelictGround string
+)
 
 // vmFind is the first living entity on level matching spec: a blueprint,
 // kin:<unit type>, datapad, storage, or structure (a static entity with

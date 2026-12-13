@@ -7,6 +7,7 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/mechanical-lich/landing_party/internal/campaign"
 	"github.com/mechanical-lich/landing_party/internal/components"
+	"github.com/mechanical-lich/landing_party/internal/derelict"
 	"github.com/mechanical-lich/landing_party/internal/effect"
 	"github.com/mechanical-lich/landing_party/internal/generation"
 	"github.com/mechanical-lich/landing_party/internal/history"
@@ -102,6 +103,7 @@ func NewPlanetLab(spec PlanetLabSpec) (*PlanetLab, error) {
 		// The game spawns these as location fixtures on arrival; same code here.
 		loc := &campaign.Location{Name: "Planet Lab", Seed: spec.Seed, Fixtures: campaign.LoreDatapadFixtures(lore.evidence.Datapads)}
 		spawnLocationFixtures(nil, loc, s.level)
+		derelict.LayPending(s.level)
 	}
 	s.gm.suppressSpawns = spec.SuppressSpawns
 	s.level.RevealAll = true

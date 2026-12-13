@@ -36,7 +36,8 @@ func (r SpawnRule) tileMatches(tileName string) bool {
 	if len(r.Tiles) == 0 {
 		return true
 	}
-	return utility.Contains(r.Tiles, tileName)
+	// A look of a tile (a derelict's restyled hull floor) counts as the tile.
+	return utility.Contains(r.Tiles, tileName) || utility.Contains(r.Tiles, world.TileBase(tileName))
 }
 
 // Matches reports whether rule applies at the tile described by (tileName,

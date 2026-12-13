@@ -57,6 +57,22 @@ some are rubble.
   stars. Salvaged machine parts are the same parts a Crafter makes, ready to
   build with (see [Materials](materials.md)).
 
+## Makes and condition
+
+Wrecked ships and the Abandoned Station are not all alike. A ship was built
+in one of several makes (a standard hull, a liner with cream panels and red
+carpet, an olive warship, a rust-orange freighter, a white science vessel,
+a hull of welded scrap, and rarely a pale one with a gold rim nobody
+recognises); a station's shell is industrial, research, bastion or habitat.
+Hover over a wall or floor to read its make.
+
+Some are older than others. A station shows its age in stains, rust and
+failing panels; a ship's age shows in its fittings, left grey and broken.
+
+A few are overgrown with a violet growth: veined, swelling in places, and in
+the worst of them something like eyes on stalks. Nobody aboard knows what it
+is. For now it only marks where it is: it does not spread or harm anyone.
+
 ## What factions leave behind
 
 | What | Left by | What is there |

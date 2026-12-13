@@ -9,6 +9,7 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/mechanical-lich/landing_party/internal/components"
 	"github.com/mechanical-lich/landing_party/internal/config"
+	"github.com/mechanical-lich/landing_party/internal/derelict"
 	"github.com/mechanical-lich/landing_party/internal/factory"
 	"github.com/mechanical-lich/landing_party/internal/generation"
 	"github.com/mechanical-lich/landing_party/internal/research"
@@ -334,6 +335,7 @@ func (cm *CheatModal) runCommand(raw string) {
 			message.PostMessage("cheat", fmt.Sprintf("stamp: %v", err))
 			return
 		}
+		derelict.LayPending(cm.ms.level) // a derelict's growths
 		message.PostMessage("cheat", fmt.Sprintf("stamped %s %dx%d at %d,%d", parts[1], w, h, x, y))
 
 	case "research":

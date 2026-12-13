@@ -166,7 +166,8 @@ func materialiseBoarding(c *campaign.Campaign, loc *campaign.Location, level *wo
 		cx, cy, cz = pts[0][0], pts[0][1], pts[0][2]
 	}
 	w, h := 29, 17
-	params := map[string]any{"class": b.Class, "damage": "1", "crew": "dead", "frame": "station", "z": cz}
+	// A living rival's ship: its plain hull, no derelict look (looks none).
+	params := map[string]any{"class": b.Class, "damage": "1", "crew": "dead", "frame": "station", "z": cz, "looks": "none"}
 	if b.Class == "scout" {
 		w, h = 15, 11
 	}

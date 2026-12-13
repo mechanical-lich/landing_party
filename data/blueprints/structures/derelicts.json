@@ -1,0 +1,1474 @@
+{
+ "ship_standard_door_0": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "ship_doors",
+   "SpriteX": 0,
+   "SpriteY": 0
+  },
+  "Description": {
+   "Name": "Standard door",
+   "Faction": "",
+   "LongDescription": "DRAFT. A door of the same make, standard make, clean (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Door": {
+   "ClosedSpriteX": 0,
+   "ClosedSpriteY": 0,
+   "OpenedSpriteX": 32,
+   "OpenedSpriteY": 0,
+   "OwnedBy": "",
+   "AllowedFactions": []
+  },
+  "Solid": {}
+ },
+ "ship_standard_door_1": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "ship_doors",
+   "SpriteX": 64,
+   "SpriteY": 0
+  },
+  "Description": {
+   "Name": "Standard door, violet growth",
+   "Faction": "",
+   "LongDescription": "DRAFT. A door of the same make, standard make, creeping (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Door": {
+   "ClosedSpriteX": 64,
+   "ClosedSpriteY": 0,
+   "OpenedSpriteX": 96,
+   "OpenedSpriteY": 0,
+   "OwnedBy": "",
+   "AllowedFactions": []
+  },
+  "Solid": {}
+ },
+ "ship_standard_door_2": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "ship_doors",
+   "SpriteX": 128,
+   "SpriteY": 0
+  },
+  "Description": {
+   "Name": "Standard door, overgrown",
+   "Faction": "",
+   "LongDescription": "DRAFT. A door of the same make, standard make, spreading (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Door": {
+   "ClosedSpriteX": 128,
+   "ClosedSpriteY": 0,
+   "OpenedSpriteX": 160,
+   "OpenedSpriteY": 0,
+   "OwnedBy": "",
+   "AllowedFactions": []
+  },
+  "Solid": {}
+ },
+ "ship_standard_door_3": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "ship_doors",
+   "SpriteX": 192,
+   "SpriteY": 0
+  },
+  "Description": {
+   "Name": "Standard door, buried in growth",
+   "Faction": "",
+   "LongDescription": "DRAFT. A door of the same make, standard make, consuming (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Door": {
+   "ClosedSpriteX": 192,
+   "ClosedSpriteY": 0,
+   "OpenedSpriteX": 224,
+   "OpenedSpriteY": 0,
+   "OwnedBy": "",
+   "AllowedFactions": []
+  },
+  "Solid": {}
+ },
+ "ship_liner_door_0": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "ship_doors",
+   "SpriteX": 0,
+   "SpriteY": 32
+  },
+  "Description": {
+   "Name": "Liner door",
+   "Faction": "",
+   "LongDescription": "DRAFT. A door of the same make, liner make, clean (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Door": {
+   "ClosedSpriteX": 0,
+   "ClosedSpriteY": 32,
+   "OpenedSpriteX": 32,
+   "OpenedSpriteY": 32,
+   "OwnedBy": "",
+   "AllowedFactions": []
+  },
+  "Solid": {}
+ },
+ "ship_liner_door_1": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "ship_doors",
+   "SpriteX": 64,
+   "SpriteY": 32
+  },
+  "Description": {
+   "Name": "Liner door, violet growth",
+   "Faction": "",
+   "LongDescription": "DRAFT. A door of the same make, liner make, creeping (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Door": {
+   "ClosedSpriteX": 64,
+   "ClosedSpriteY": 32,
+   "OpenedSpriteX": 96,
+   "OpenedSpriteY": 32,
+   "OwnedBy": "",
+   "AllowedFactions": []
+  },
+  "Solid": {}
+ },
+ "ship_liner_door_2": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "ship_doors",
+   "SpriteX": 128,
+   "SpriteY": 32
+  },
+  "Description": {
+   "Name": "Liner door, overgrown",
+   "Faction": "",
+   "LongDescription": "DRAFT. A door of the same make, liner make, spreading (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Door": {
+   "ClosedSpriteX": 128,
+   "ClosedSpriteY": 32,
+   "OpenedSpriteX": 160,
+   "OpenedSpriteY": 32,
+   "OwnedBy": "",
+   "AllowedFactions": []
+  },
+  "Solid": {}
+ },
+ "ship_liner_door_3": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "ship_doors",
+   "SpriteX": 192,
+   "SpriteY": 32
+  },
+  "Description": {
+   "Name": "Liner door, buried in growth",
+   "Faction": "",
+   "LongDescription": "DRAFT. A door of the same make, liner make, consuming (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Door": {
+   "ClosedSpriteX": 192,
+   "ClosedSpriteY": 32,
+   "OpenedSpriteX": 224,
+   "OpenedSpriteY": 32,
+   "OwnedBy": "",
+   "AllowedFactions": []
+  },
+  "Solid": {}
+ },
+ "ship_warship_door_0": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "ship_doors",
+   "SpriteX": 0,
+   "SpriteY": 64
+  },
+  "Description": {
+   "Name": "Warship door",
+   "Faction": "",
+   "LongDescription": "DRAFT. A door of the same make, warship make, clean (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Door": {
+   "ClosedSpriteX": 0,
+   "ClosedSpriteY": 64,
+   "OpenedSpriteX": 32,
+   "OpenedSpriteY": 64,
+   "OwnedBy": "",
+   "AllowedFactions": []
+  },
+  "Solid": {}
+ },
+ "ship_warship_door_1": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "ship_doors",
+   "SpriteX": 64,
+   "SpriteY": 64
+  },
+  "Description": {
+   "Name": "Warship door, violet growth",
+   "Faction": "",
+   "LongDescription": "DRAFT. A door of the same make, warship make, creeping (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Door": {
+   "ClosedSpriteX": 64,
+   "ClosedSpriteY": 64,
+   "OpenedSpriteX": 96,
+   "OpenedSpriteY": 64,
+   "OwnedBy": "",
+   "AllowedFactions": []
+  },
+  "Solid": {}
+ },
+ "ship_warship_door_2": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "ship_doors",
+   "SpriteX": 128,
+   "SpriteY": 64
+  },
+  "Description": {
+   "Name": "Warship door, overgrown",
+   "Faction": "",
+   "LongDescription": "DRAFT. A door of the same make, warship make, spreading (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Door": {
+   "ClosedSpriteX": 128,
+   "ClosedSpriteY": 64,
+   "OpenedSpriteX": 160,
+   "OpenedSpriteY": 64,
+   "OwnedBy": "",
+   "AllowedFactions": []
+  },
+  "Solid": {}
+ },
+ "ship_warship_door_3": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "ship_doors",
+   "SpriteX": 192,
+   "SpriteY": 64
+  },
+  "Description": {
+   "Name": "Warship door, buried in growth",
+   "Faction": "",
+   "LongDescription": "DRAFT. A door of the same make, warship make, consuming (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Door": {
+   "ClosedSpriteX": 192,
+   "ClosedSpriteY": 64,
+   "OpenedSpriteX": 224,
+   "OpenedSpriteY": 64,
+   "OwnedBy": "",
+   "AllowedFactions": []
+  },
+  "Solid": {}
+ },
+ "ship_freighter_door_0": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "ship_doors",
+   "SpriteX": 0,
+   "SpriteY": 96
+  },
+  "Description": {
+   "Name": "Freighter door",
+   "Faction": "",
+   "LongDescription": "DRAFT. A door of the same make, freighter make, clean (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Door": {
+   "ClosedSpriteX": 0,
+   "ClosedSpriteY": 96,
+   "OpenedSpriteX": 32,
+   "OpenedSpriteY": 96,
+   "OwnedBy": "",
+   "AllowedFactions": []
+  },
+  "Solid": {}
+ },
+ "ship_freighter_door_1": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "ship_doors",
+   "SpriteX": 64,
+   "SpriteY": 96
+  },
+  "Description": {
+   "Name": "Freighter door, violet growth",
+   "Faction": "",
+   "LongDescription": "DRAFT. A door of the same make, freighter make, creeping (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Door": {
+   "ClosedSpriteX": 64,
+   "ClosedSpriteY": 96,
+   "OpenedSpriteX": 96,
+   "OpenedSpriteY": 96,
+   "OwnedBy": "",
+   "AllowedFactions": []
+  },
+  "Solid": {}
+ },
+ "ship_freighter_door_2": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "ship_doors",
+   "SpriteX": 128,
+   "SpriteY": 96
+  },
+  "Description": {
+   "Name": "Freighter door, overgrown",
+   "Faction": "",
+   "LongDescription": "DRAFT. A door of the same make, freighter make, spreading (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Door": {
+   "ClosedSpriteX": 128,
+   "ClosedSpriteY": 96,
+   "OpenedSpriteX": 160,
+   "OpenedSpriteY": 96,
+   "OwnedBy": "",
+   "AllowedFactions": []
+  },
+  "Solid": {}
+ },
+ "ship_freighter_door_3": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "ship_doors",
+   "SpriteX": 192,
+   "SpriteY": 96
+  },
+  "Description": {
+   "Name": "Freighter door, buried in growth",
+   "Faction": "",
+   "LongDescription": "DRAFT. A door of the same make, freighter make, consuming (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Door": {
+   "ClosedSpriteX": 192,
+   "ClosedSpriteY": 96,
+   "OpenedSpriteX": 224,
+   "OpenedSpriteY": 96,
+   "OwnedBy": "",
+   "AllowedFactions": []
+  },
+  "Solid": {}
+ },
+ "ship_science_door_0": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "ship_doors",
+   "SpriteX": 0,
+   "SpriteY": 128
+  },
+  "Description": {
+   "Name": "Science door",
+   "Faction": "",
+   "LongDescription": "DRAFT. A door of the same make, science make, clean (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Door": {
+   "ClosedSpriteX": 0,
+   "ClosedSpriteY": 128,
+   "OpenedSpriteX": 32,
+   "OpenedSpriteY": 128,
+   "OwnedBy": "",
+   "AllowedFactions": []
+  },
+  "Solid": {}
+ },
+ "ship_science_door_1": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "ship_doors",
+   "SpriteX": 64,
+   "SpriteY": 128
+  },
+  "Description": {
+   "Name": "Science door, violet growth",
+   "Faction": "",
+   "LongDescription": "DRAFT. A door of the same make, science make, creeping (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Door": {
+   "ClosedSpriteX": 64,
+   "ClosedSpriteY": 128,
+   "OpenedSpriteX": 96,
+   "OpenedSpriteY": 128,
+   "OwnedBy": "",
+   "AllowedFactions": []
+  },
+  "Solid": {}
+ },
+ "ship_science_door_2": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "ship_doors",
+   "SpriteX": 128,
+   "SpriteY": 128
+  },
+  "Description": {
+   "Name": "Science door, overgrown",
+   "Faction": "",
+   "LongDescription": "DRAFT. A door of the same make, science make, spreading (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Door": {
+   "ClosedSpriteX": 128,
+   "ClosedSpriteY": 128,
+   "OpenedSpriteX": 160,
+   "OpenedSpriteY": 128,
+   "OwnedBy": "",
+   "AllowedFactions": []
+  },
+  "Solid": {}
+ },
+ "ship_science_door_3": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "ship_doors",
+   "SpriteX": 192,
+   "SpriteY": 128
+  },
+  "Description": {
+   "Name": "Science door, buried in growth",
+   "Faction": "",
+   "LongDescription": "DRAFT. A door of the same make, science make, consuming (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Door": {
+   "ClosedSpriteX": 192,
+   "ClosedSpriteY": 128,
+   "OpenedSpriteX": 224,
+   "OpenedSpriteY": 128,
+   "OwnedBy": "",
+   "AllowedFactions": []
+  },
+  "Solid": {}
+ },
+ "ship_builder_door_0": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "ship_doors",
+   "SpriteX": 0,
+   "SpriteY": 160
+  },
+  "Description": {
+   "Name": "Pale door",
+   "Faction": "",
+   "LongDescription": "DRAFT. A door of the same make, builder make, clean (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Door": {
+   "ClosedSpriteX": 0,
+   "ClosedSpriteY": 160,
+   "OpenedSpriteX": 32,
+   "OpenedSpriteY": 160,
+   "OwnedBy": "",
+   "AllowedFactions": []
+  },
+  "Solid": {}
+ },
+ "ship_builder_door_1": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "ship_doors",
+   "SpriteX": 64,
+   "SpriteY": 160
+  },
+  "Description": {
+   "Name": "Pale door, violet growth",
+   "Faction": "",
+   "LongDescription": "DRAFT. A door of the same make, builder make, creeping (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Door": {
+   "ClosedSpriteX": 64,
+   "ClosedSpriteY": 160,
+   "OpenedSpriteX": 96,
+   "OpenedSpriteY": 160,
+   "OwnedBy": "",
+   "AllowedFactions": []
+  },
+  "Solid": {}
+ },
+ "ship_builder_door_2": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "ship_doors",
+   "SpriteX": 128,
+   "SpriteY": 160
+  },
+  "Description": {
+   "Name": "Pale door, overgrown",
+   "Faction": "",
+   "LongDescription": "DRAFT. A door of the same make, builder make, spreading (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Door": {
+   "ClosedSpriteX": 128,
+   "ClosedSpriteY": 160,
+   "OpenedSpriteX": 160,
+   "OpenedSpriteY": 160,
+   "OwnedBy": "",
+   "AllowedFactions": []
+  },
+  "Solid": {}
+ },
+ "ship_builder_door_3": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "ship_doors",
+   "SpriteX": 192,
+   "SpriteY": 160
+  },
+  "Description": {
+   "Name": "Pale door, buried in growth",
+   "Faction": "",
+   "LongDescription": "DRAFT. A door of the same make, builder make, consuming (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Door": {
+   "ClosedSpriteX": 192,
+   "ClosedSpriteY": 160,
+   "OpenedSpriteX": 224,
+   "OpenedSpriteY": 160,
+   "OwnedBy": "",
+   "AllowedFactions": []
+  },
+  "Solid": {}
+ },
+ "ship_scrap_door_0": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "ship_doors",
+   "SpriteX": 0,
+   "SpriteY": 192
+  },
+  "Description": {
+   "Name": "Scrap door",
+   "Faction": "",
+   "LongDescription": "DRAFT. A door of the same make, scrap make, clean (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Door": {
+   "ClosedSpriteX": 0,
+   "ClosedSpriteY": 192,
+   "OpenedSpriteX": 32,
+   "OpenedSpriteY": 192,
+   "OwnedBy": "",
+   "AllowedFactions": []
+  },
+  "Solid": {}
+ },
+ "ship_scrap_door_1": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "ship_doors",
+   "SpriteX": 64,
+   "SpriteY": 192
+  },
+  "Description": {
+   "Name": "Scrap door, violet growth",
+   "Faction": "",
+   "LongDescription": "DRAFT. A door of the same make, scrap make, creeping (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Door": {
+   "ClosedSpriteX": 64,
+   "ClosedSpriteY": 192,
+   "OpenedSpriteX": 96,
+   "OpenedSpriteY": 192,
+   "OwnedBy": "",
+   "AllowedFactions": []
+  },
+  "Solid": {}
+ },
+ "ship_scrap_door_2": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "ship_doors",
+   "SpriteX": 128,
+   "SpriteY": 192
+  },
+  "Description": {
+   "Name": "Scrap door, overgrown",
+   "Faction": "",
+   "LongDescription": "DRAFT. A door of the same make, scrap make, spreading (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Door": {
+   "ClosedSpriteX": 128,
+   "ClosedSpriteY": 192,
+   "OpenedSpriteX": 160,
+   "OpenedSpriteY": 192,
+   "OwnedBy": "",
+   "AllowedFactions": []
+  },
+  "Solid": {}
+ },
+ "ship_scrap_door_3": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "ship_doors",
+   "SpriteX": 192,
+   "SpriteY": 192
+  },
+  "Description": {
+   "Name": "Scrap door, buried in growth",
+   "Faction": "",
+   "LongDescription": "DRAFT. A door of the same make, scrap make, consuming (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Door": {
+   "ClosedSpriteX": 192,
+   "ClosedSpriteY": 192,
+   "OpenedSpriteX": 224,
+   "OpenedSpriteY": 192,
+   "OwnedBy": "",
+   "AllowedFactions": []
+  },
+  "Solid": {}
+ },
+ "station_industrial_door_0": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "station_doors",
+   "SpriteX": 0,
+   "SpriteY": 0
+  },
+  "Description": {
+   "Name": "Industrial station door",
+   "Faction": "",
+   "LongDescription": "DRAFT. A door of the same make, industrial shell, clean (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Door": {
+   "ClosedSpriteX": 0,
+   "ClosedSpriteY": 0,
+   "OpenedSpriteX": 32,
+   "OpenedSpriteY": 0,
+   "OwnedBy": "",
+   "AllowedFactions": []
+  },
+  "Solid": {}
+ },
+ "station_industrial_door_1": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "station_doors",
+   "SpriteX": 64,
+   "SpriteY": 0
+  },
+  "Description": {
+   "Name": "Industrial station door, stained",
+   "Faction": "",
+   "LongDescription": "DRAFT. A door of the same make, industrial shell, stained (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Door": {
+   "ClosedSpriteX": 64,
+   "ClosedSpriteY": 0,
+   "OpenedSpriteX": 96,
+   "OpenedSpriteY": 0,
+   "OwnedBy": "",
+   "AllowedFactions": []
+  },
+  "Solid": {}
+ },
+ "station_industrial_door_2": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "station_doors",
+   "SpriteX": 128,
+   "SpriteY": 0
+  },
+  "Description": {
+   "Name": "Industrial station door, corroded",
+   "Faction": "",
+   "LongDescription": "DRAFT. A door of the same make, industrial shell, failing (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Door": {
+   "ClosedSpriteX": 128,
+   "ClosedSpriteY": 0,
+   "OpenedSpriteX": 160,
+   "OpenedSpriteY": 0,
+   "OwnedBy": "",
+   "AllowedFactions": []
+  },
+  "Solid": {}
+ },
+ "station_industrial_door_3": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "station_doors",
+   "SpriteX": 192,
+   "SpriteY": 0
+  },
+  "Description": {
+   "Name": "Industrial station door, decayed",
+   "Faction": "",
+   "LongDescription": "DRAFT. A door of the same make, industrial shell, derelict (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Door": {
+   "ClosedSpriteX": 192,
+   "ClosedSpriteY": 0,
+   "OpenedSpriteX": 224,
+   "OpenedSpriteY": 0,
+   "OwnedBy": "",
+   "AllowedFactions": []
+  },
+  "Solid": {}
+ },
+ "station_industrial_door_4": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "station_doors",
+   "SpriteX": 256,
+   "SpriteY": 0
+  },
+  "Description": {
+   "Name": "Industrial station door, violet growth",
+   "Faction": "",
+   "LongDescription": "DRAFT. A door of the same make, industrial shell, creeping (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Door": {
+   "ClosedSpriteX": 256,
+   "ClosedSpriteY": 0,
+   "OpenedSpriteX": 288,
+   "OpenedSpriteY": 0,
+   "OwnedBy": "",
+   "AllowedFactions": []
+  },
+  "Solid": {}
+ },
+ "station_industrial_door_5": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "station_doors",
+   "SpriteX": 320,
+   "SpriteY": 0
+  },
+  "Description": {
+   "Name": "Industrial station door, overgrown",
+   "Faction": "",
+   "LongDescription": "DRAFT. A door of the same make, industrial shell, spreading (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Door": {
+   "ClosedSpriteX": 320,
+   "ClosedSpriteY": 0,
+   "OpenedSpriteX": 352,
+   "OpenedSpriteY": 0,
+   "OwnedBy": "",
+   "AllowedFactions": []
+  },
+  "Solid": {}
+ },
+ "station_industrial_door_6": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "station_doors",
+   "SpriteX": 384,
+   "SpriteY": 0
+  },
+  "Description": {
+   "Name": "Industrial station door, buried in growth",
+   "Faction": "",
+   "LongDescription": "DRAFT. A door of the same make, industrial shell, consuming (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Door": {
+   "ClosedSpriteX": 384,
+   "ClosedSpriteY": 0,
+   "OpenedSpriteX": 416,
+   "OpenedSpriteY": 0,
+   "OwnedBy": "",
+   "AllowedFactions": []
+  },
+  "Solid": {}
+ },
+ "station_research_door_0": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "station_doors",
+   "SpriteX": 0,
+   "SpriteY": 32
+  },
+  "Description": {
+   "Name": "Research station door",
+   "Faction": "",
+   "LongDescription": "DRAFT. A door of the same make, research shell, clean (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Door": {
+   "ClosedSpriteX": 0,
+   "ClosedSpriteY": 32,
+   "OpenedSpriteX": 32,
+   "OpenedSpriteY": 32,
+   "OwnedBy": "",
+   "AllowedFactions": []
+  },
+  "Solid": {}
+ },
+ "station_research_door_1": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "station_doors",
+   "SpriteX": 64,
+   "SpriteY": 32
+  },
+  "Description": {
+   "Name": "Research station door, stained",
+   "Faction": "",
+   "LongDescription": "DRAFT. A door of the same make, research shell, stained (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Door": {
+   "ClosedSpriteX": 64,
+   "ClosedSpriteY": 32,
+   "OpenedSpriteX": 96,
+   "OpenedSpriteY": 32,
+   "OwnedBy": "",
+   "AllowedFactions": []
+  },
+  "Solid": {}
+ },
+ "station_research_door_2": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "station_doors",
+   "SpriteX": 128,
+   "SpriteY": 32
+  },
+  "Description": {
+   "Name": "Research station door, corroded",
+   "Faction": "",
+   "LongDescription": "DRAFT. A door of the same make, research shell, failing (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Door": {
+   "ClosedSpriteX": 128,
+   "ClosedSpriteY": 32,
+   "OpenedSpriteX": 160,
+   "OpenedSpriteY": 32,
+   "OwnedBy": "",
+   "AllowedFactions": []
+  },
+  "Solid": {}
+ },
+ "station_research_door_3": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "station_doors",
+   "SpriteX": 192,
+   "SpriteY": 32
+  },
+  "Description": {
+   "Name": "Research station door, decayed",
+   "Faction": "",
+   "LongDescription": "DRAFT. A door of the same make, research shell, derelict (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Door": {
+   "ClosedSpriteX": 192,
+   "ClosedSpriteY": 32,
+   "OpenedSpriteX": 224,
+   "OpenedSpriteY": 32,
+   "OwnedBy": "",
+   "AllowedFactions": []
+  },
+  "Solid": {}
+ },
+ "station_research_door_4": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "station_doors",
+   "SpriteX": 256,
+   "SpriteY": 32
+  },
+  "Description": {
+   "Name": "Research station door, violet growth",
+   "Faction": "",
+   "LongDescription": "DRAFT. A door of the same make, research shell, creeping (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Door": {
+   "ClosedSpriteX": 256,
+   "ClosedSpriteY": 32,
+   "OpenedSpriteX": 288,
+   "OpenedSpriteY": 32,
+   "OwnedBy": "",
+   "AllowedFactions": []
+  },
+  "Solid": {}
+ },
+ "station_research_door_5": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "station_doors",
+   "SpriteX": 320,
+   "SpriteY": 32
+  },
+  "Description": {
+   "Name": "Research station door, overgrown",
+   "Faction": "",
+   "LongDescription": "DRAFT. A door of the same make, research shell, spreading (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Door": {
+   "ClosedSpriteX": 320,
+   "ClosedSpriteY": 32,
+   "OpenedSpriteX": 352,
+   "OpenedSpriteY": 32,
+   "OwnedBy": "",
+   "AllowedFactions": []
+  },
+  "Solid": {}
+ },
+ "station_research_door_6": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "station_doors",
+   "SpriteX": 384,
+   "SpriteY": 32
+  },
+  "Description": {
+   "Name": "Research station door, buried in growth",
+   "Faction": "",
+   "LongDescription": "DRAFT. A door of the same make, research shell, consuming (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Door": {
+   "ClosedSpriteX": 384,
+   "ClosedSpriteY": 32,
+   "OpenedSpriteX": 416,
+   "OpenedSpriteY": 32,
+   "OwnedBy": "",
+   "AllowedFactions": []
+  },
+  "Solid": {}
+ },
+ "station_bastion_door_0": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "station_doors",
+   "SpriteX": 0,
+   "SpriteY": 64
+  },
+  "Description": {
+   "Name": "Bastion station door",
+   "Faction": "",
+   "LongDescription": "DRAFT. A door of the same make, bastion shell, clean (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Door": {
+   "ClosedSpriteX": 0,
+   "ClosedSpriteY": 64,
+   "OpenedSpriteX": 32,
+   "OpenedSpriteY": 64,
+   "OwnedBy": "",
+   "AllowedFactions": []
+  },
+  "Solid": {}
+ },
+ "station_bastion_door_1": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "station_doors",
+   "SpriteX": 64,
+   "SpriteY": 64
+  },
+  "Description": {
+   "Name": "Bastion station door, stained",
+   "Faction": "",
+   "LongDescription": "DRAFT. A door of the same make, bastion shell, stained (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Door": {
+   "ClosedSpriteX": 64,
+   "ClosedSpriteY": 64,
+   "OpenedSpriteX": 96,
+   "OpenedSpriteY": 64,
+   "OwnedBy": "",
+   "AllowedFactions": []
+  },
+  "Solid": {}
+ },
+ "station_bastion_door_2": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "station_doors",
+   "SpriteX": 128,
+   "SpriteY": 64
+  },
+  "Description": {
+   "Name": "Bastion station door, corroded",
+   "Faction": "",
+   "LongDescription": "DRAFT. A door of the same make, bastion shell, failing (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Door": {
+   "ClosedSpriteX": 128,
+   "ClosedSpriteY": 64,
+   "OpenedSpriteX": 160,
+   "OpenedSpriteY": 64,
+   "OwnedBy": "",
+   "AllowedFactions": []
+  },
+  "Solid": {}
+ },
+ "station_bastion_door_3": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "station_doors",
+   "SpriteX": 192,
+   "SpriteY": 64
+  },
+  "Description": {
+   "Name": "Bastion station door, decayed",
+   "Faction": "",
+   "LongDescription": "DRAFT. A door of the same make, bastion shell, derelict (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Door": {
+   "ClosedSpriteX": 192,
+   "ClosedSpriteY": 64,
+   "OpenedSpriteX": 224,
+   "OpenedSpriteY": 64,
+   "OwnedBy": "",
+   "AllowedFactions": []
+  },
+  "Solid": {}
+ },
+ "station_bastion_door_4": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "station_doors",
+   "SpriteX": 256,
+   "SpriteY": 64
+  },
+  "Description": {
+   "Name": "Bastion station door, violet growth",
+   "Faction": "",
+   "LongDescription": "DRAFT. A door of the same make, bastion shell, creeping (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Door": {
+   "ClosedSpriteX": 256,
+   "ClosedSpriteY": 64,
+   "OpenedSpriteX": 288,
+   "OpenedSpriteY": 64,
+   "OwnedBy": "",
+   "AllowedFactions": []
+  },
+  "Solid": {}
+ },
+ "station_bastion_door_5": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "station_doors",
+   "SpriteX": 320,
+   "SpriteY": 64
+  },
+  "Description": {
+   "Name": "Bastion station door, overgrown",
+   "Faction": "",
+   "LongDescription": "DRAFT. A door of the same make, bastion shell, spreading (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Door": {
+   "ClosedSpriteX": 320,
+   "ClosedSpriteY": 64,
+   "OpenedSpriteX": 352,
+   "OpenedSpriteY": 64,
+   "OwnedBy": "",
+   "AllowedFactions": []
+  },
+  "Solid": {}
+ },
+ "station_bastion_door_6": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "station_doors",
+   "SpriteX": 384,
+   "SpriteY": 64
+  },
+  "Description": {
+   "Name": "Bastion station door, buried in growth",
+   "Faction": "",
+   "LongDescription": "DRAFT. A door of the same make, bastion shell, consuming (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Door": {
+   "ClosedSpriteX": 384,
+   "ClosedSpriteY": 64,
+   "OpenedSpriteX": 416,
+   "OpenedSpriteY": 64,
+   "OwnedBy": "",
+   "AllowedFactions": []
+  },
+  "Solid": {}
+ },
+ "station_habitat_door_0": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "station_doors",
+   "SpriteX": 0,
+   "SpriteY": 96
+  },
+  "Description": {
+   "Name": "Habitat station door",
+   "Faction": "",
+   "LongDescription": "DRAFT. A door of the same make, habitat shell, clean (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Door": {
+   "ClosedSpriteX": 0,
+   "ClosedSpriteY": 96,
+   "OpenedSpriteX": 32,
+   "OpenedSpriteY": 96,
+   "OwnedBy": "",
+   "AllowedFactions": []
+  },
+  "Solid": {}
+ },
+ "station_habitat_door_1": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "station_doors",
+   "SpriteX": 64,
+   "SpriteY": 96
+  },
+  "Description": {
+   "Name": "Habitat station door, stained",
+   "Faction": "",
+   "LongDescription": "DRAFT. A door of the same make, habitat shell, stained (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Door": {
+   "ClosedSpriteX": 64,
+   "ClosedSpriteY": 96,
+   "OpenedSpriteX": 96,
+   "OpenedSpriteY": 96,
+   "OwnedBy": "",
+   "AllowedFactions": []
+  },
+  "Solid": {}
+ },
+ "station_habitat_door_2": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "station_doors",
+   "SpriteX": 128,
+   "SpriteY": 96
+  },
+  "Description": {
+   "Name": "Habitat station door, corroded",
+   "Faction": "",
+   "LongDescription": "DRAFT. A door of the same make, habitat shell, failing (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Door": {
+   "ClosedSpriteX": 128,
+   "ClosedSpriteY": 96,
+   "OpenedSpriteX": 160,
+   "OpenedSpriteY": 96,
+   "OwnedBy": "",
+   "AllowedFactions": []
+  },
+  "Solid": {}
+ },
+ "station_habitat_door_3": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "station_doors",
+   "SpriteX": 192,
+   "SpriteY": 96
+  },
+  "Description": {
+   "Name": "Habitat station door, decayed",
+   "Faction": "",
+   "LongDescription": "DRAFT. A door of the same make, habitat shell, derelict (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Door": {
+   "ClosedSpriteX": 192,
+   "ClosedSpriteY": 96,
+   "OpenedSpriteX": 224,
+   "OpenedSpriteY": 96,
+   "OwnedBy": "",
+   "AllowedFactions": []
+  },
+  "Solid": {}
+ },
+ "station_habitat_door_4": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "station_doors",
+   "SpriteX": 256,
+   "SpriteY": 96
+  },
+  "Description": {
+   "Name": "Habitat station door, violet growth",
+   "Faction": "",
+   "LongDescription": "DRAFT. A door of the same make, habitat shell, creeping (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Door": {
+   "ClosedSpriteX": 256,
+   "ClosedSpriteY": 96,
+   "OpenedSpriteX": 288,
+   "OpenedSpriteY": 96,
+   "OwnedBy": "",
+   "AllowedFactions": []
+  },
+  "Solid": {}
+ },
+ "station_habitat_door_5": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "station_doors",
+   "SpriteX": 320,
+   "SpriteY": 96
+  },
+  "Description": {
+   "Name": "Habitat station door, overgrown",
+   "Faction": "",
+   "LongDescription": "DRAFT. A door of the same make, habitat shell, spreading (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Door": {
+   "ClosedSpriteX": 320,
+   "ClosedSpriteY": 96,
+   "OpenedSpriteX": 352,
+   "OpenedSpriteY": 96,
+   "OwnedBy": "",
+   "AllowedFactions": []
+  },
+  "Solid": {}
+ },
+ "station_habitat_door_6": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "station_doors",
+   "SpriteX": 384,
+   "SpriteY": 96
+  },
+  "Description": {
+   "Name": "Habitat station door, buried in growth",
+   "Faction": "",
+   "LongDescription": "DRAFT. A door of the same make, habitat shell, consuming (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Door": {
+   "ClosedSpriteX": 384,
+   "ClosedSpriteY": 96,
+   "OpenedSpriteX": 416,
+   "OpenedSpriteY": 96,
+   "OwnedBy": "",
+   "AllowedFactions": []
+  },
+  "Solid": {}
+ },
+ "growth_pustules": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "corruption_props",
+   "SpriteX": 0,
+   "SpriteY": 0
+  },
+  "Description": {
+   "Name": "Pustules",
+   "Faction": "",
+   "LongDescription": "DRAFT. A cluster of swollen violet blisters on the deck. It does nothing yet (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Inanimate": {}
+ },
+ "growth_tendril": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "corruption_props",
+   "SpriteX": 32,
+   "SpriteY": 0
+  },
+  "Description": {
+   "Name": "Tendril",
+   "Faction": "",
+   "LongDescription": "DRAFT. A violet tendril lying across the deck, thick as an arm. It does nothing yet (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Inanimate": {}
+ },
+ "growth_eye_stalk": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "corruption_props",
+   "SpriteX": 64,
+   "SpriteY": 0
+  },
+  "Description": {
+   "Name": "Stalk",
+   "Faction": "",
+   "LongDescription": "DRAFT. A stalk of the growth ending in something like an eye. It does nothing yet (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Inanimate": {}
+ },
+ "growth_flesh_mound": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "corruption_props",
+   "SpriteX": 96,
+   "SpriteY": 0
+  },
+  "Description": {
+   "Name": "Mound",
+   "Faction": "",
+   "LongDescription": "DRAFT. A soft mound of the growth, veined and warm-looking. It does nothing yet (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Inanimate": {}
+ },
+ "growth_maw": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "corruption_props",
+   "SpriteX": 128,
+   "SpriteY": 0
+  },
+  "Description": {
+   "Name": "Maw",
+   "Faction": "",
+   "LongDescription": "DRAFT. An opening in the growth, ringed with something like teeth. It does nothing yet (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Inanimate": {}
+ },
+ "growth_spore_sac": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "corruption_props",
+   "SpriteX": 160,
+   "SpriteY": 0
+  },
+  "Description": {
+   "Name": "Spore sac",
+   "Faction": "",
+   "LongDescription": "DRAFT. A taut sac of the growth, dusted with fine powder. It does nothing yet (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Inanimate": {}
+ },
+ "growth_vein_node": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "corruption_props",
+   "SpriteX": 192,
+   "SpriteY": 0
+  },
+  "Description": {
+   "Name": "Vein knot",
+   "Faction": "",
+   "LongDescription": "DRAFT. A knot where the growth's veins meet, thicker than the rest. It does nothing yet (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Inanimate": {}
+ },
+ "growth_taken_console": {
+  "Appearance": {
+   "R": 255,
+   "G": 255,
+   "B": 255,
+   "Resource": "corruption_props",
+   "SpriteX": 224,
+   "SpriteY": 0
+  },
+  "Description": {
+   "Name": "Overgrown console",
+   "Faction": "",
+   "LongDescription": "DRAFT. A console the growth has grown into and over. It does nothing yet (derelicts_corruption_plan.md, stage 1)."
+  },
+  "Inanimate": {}
+ }
+}

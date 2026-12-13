@@ -15,6 +15,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/campaign"
 	"github.com/mechanical-lich/landing_party/internal/components"
 	"github.com/mechanical-lich/landing_party/internal/config"
+	"github.com/mechanical-lich/landing_party/internal/derelict"
 	"github.com/mechanical-lich/landing_party/internal/factory"
 	"github.com/mechanical-lich/landing_party/internal/generation"
 	"github.com/mechanical-lich/landing_party/internal/history"
@@ -42,7 +43,7 @@ func TestMain(m *testing.M) {
 		&campaign.LocationTemplatePath, &campaign.QuestTemplatePath,
 		&generation.LoreBudgetPath, &LootPath, &lives.Path, &lore.NamesPath,
 		&paperdoll.ManifestPath, &tutorial.DefinitionPath, &expedition.Path,
-		&ship.HullsPath, &wounds.Path, &tasklook.Path,
+		&ship.HullsPath, &wounds.Path, &tasklook.Path, &derelict.Path,
 	} {
 		abs, err := filepath.Abs(*p)
 		if err != nil {

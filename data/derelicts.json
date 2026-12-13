@@ -1,0 +1,42 @@
+{
+  "_doc": "Derelicts and corruption, stage 1 (docs/brainstorm/derelicts_corruption_plan.md, 'As built (stage 1)'): what a wreck or the abandoned station rolls for its make, decay and corruption, all DRAFT. Weights are relative. A wreck's make is weighted by its class, a station's shell by its purpose; 'default' covers the rest. Decay is clean, stained, failing, derelict; corruption is none, creeping, spreading, consuming. The roll draws from its own source seeded from the place's own seed, never a shared one.",
+  "ship_makes": ["standard", "liner", "warship", "freighter", "science", "builder", "scrap"],
+  "station_shells": ["industrial", "research", "bastion", "habitat"],
+  "ship_make_weights": {
+    "default":    {"standard": 30, "liner": 10, "warship": 10, "freighter": 18, "science": 14, "builder": 2, "scrap": 16},
+    "scout":      {"standard": 30, "liner": 3, "warship": 10, "freighter": 8, "science": 27, "builder": 2, "scrap": 20},
+    "freighter":  {"standard": 20, "liner": 8, "freighter": 55, "builder": 2, "scrap": 15},
+    "colony":     {"standard": 40, "liner": 35, "science": 10, "builder": 2, "scrap": 13},
+    "warship":    {"standard": 20, "warship": 65, "builder": 2, "scrap": 13},
+    "mothership": {"standard": 30, "warship": 50, "builder": 2, "scrap": 18}
+  },
+  "station_shell_weights": {
+    "default":  {"industrial": 35, "research": 25, "bastion": 15, "habitat": 25},
+    "research": {"industrial": 15, "research": 70, "habitat": 15},
+    "garrison": {"industrial": 20, "research": 10, "bastion": 70},
+    "habitat":  {"industrial": 15, "research": 15, "habitat": 70},
+    "refinery": {"industrial": 75, "bastion": 15, "habitat": 10},
+    "shipyard": {"industrial": 75, "bastion": 15, "habitat": 10},
+    "relay":    {"industrial": 45, "research": 40, "bastion": 15}
+  },
+  "decay_weights": {"ship": [15, 35, 30, 20], "station": [10, 35, 35, 20]},
+  "corruption_percent": 20,
+  "corruption_level_weights": [60, 30, 10],
+  "_corruption_reach": "Tiles from a source per level of growth: a tile's corruption is the place's level less one for every reach tiles from the nearest source. A consuming place is at least creeping everywhere.",
+  "corruption_reach": [0, 3, 5, 7],
+  "floor_tiles_per_source": 150,
+  "sources": ["growth_vein_node", "growth_maw"],
+  "_growths_by_state": "What may grow on a tile at each state of corruption; a name listed more than once is that much likelier.",
+  "growth_percent": [0, 3, 6, 12],
+  "growths_by_state": [
+    [],
+    ["growth_pustules", "growth_tendril"],
+    ["growth_pustules", "growth_tendril", "growth_flesh_mound", "growth_spore_sac"],
+    ["growth_pustules", "growth_pustules", "growth_pustules", "growth_tendril", "growth_tendril", "growth_tendril", "growth_flesh_mound", "growth_flesh_mound", "growth_spore_sac", "growth_spore_sac", "growth_eye_stalk", "growth_eye_stalk", "growth_taken_console"]
+  ],
+  "_fixture_looks": "Sheets whose fixtures have a derelict and a corrupt look beside them (<sheet>_derelict, <sheet>_corrupt). A fixture takes its corrupt look on a corrupted tile, else its derelict look from derelict_from_decay.",
+  "fixture_looks": {"colony_structures": ["derelict", "corrupt"], "ship_stations": ["derelict", "corrupt"]},
+  "derelict_from_decay": 2,
+  "_door_from": "Doors restyled to the make's door: these blueprints, kept as they are but drawn from the style's sheet.",
+  "door_from": ["airlock", "blast_door"]
+}

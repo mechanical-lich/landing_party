@@ -454,6 +454,76 @@ Every station site gets the `station_power` quest, and one with a sealed
 archive `station_archive` (`addStationQuests`, drawn from the site's own
 data, not the campaign stream).
 
+## Derelict looks
+
+Derelicts and corruption, stage 1 ([derelicts_corruption_plan.md](../brainstorm/derelicts_corruption_plan.md),
+"As built (stage 1)"). Every wreck and the abandoned station has a **make**
+(a ship's hull style or a station's shell), a **decay** (0 clean, 1 stained,
+2 failing, 3 derelict) and a **corruption** (0 none, 1 creeping, 2
+spreading, 3 consuming). They are looks only: nothing here changes a
+place's layout, loot, inhabitants or walkability, and nothing acts in play.
+Package `internal/derelict`, data `data/derelicts.json` (all DRAFT).
+
+- **The roll** (`RollShip(class, seed)`, `RollStation(purpose, floor,
+  seed)`): its own `math/rand` source seeded from the place's seed (xor
+  "Look"), so it moves no other draw. A wreck's seed is its stamp's seed
+  mixed with its rect (`placeSeed`; the stamp seed is the setup context's
+  `seed`, set by every entry point that stamps a wreck); the station's is
+  the level's. The make is weighted by the wreck's class or the station's
+  purpose; a station's decay is at least its plan's `StationDamage`. Every
+  draw is made whatever is overridden, and `Override` then applies the
+  params `make`, `decay`, `corruption`. `derelict.Force` changes every roll
+  (tests).
+- **Tiles**: `ship_<make>_wall_<s>` / `_floor_<s>` (s 0 clean, 1 to 3
+  corruption; `tiles_ships`, `tiles_ship_floors`) and
+  `station_<shell>_wall_<s>` / `_floor_<s>` (s 0 clean, 1 to 3 decay, 4 to
+  6 corruption; `tiles_stations`, `tiles_station_floors`), in
+  `data/tiledefinitions/zzzz_derelicts.json`, written by
+  `scripts/derelict_looks.py`. Each has `base` `hull_wall` or `hull_floor`:
+  `world.TileBase` reads it, so a rule naming a hull tile holds on its looks
+  (spawn rules, `ruleTile`, the station's gangway and wiring checks). The
+  walls share `mixId` 2 with `hull_wall`, so a wall's shape is drawn as it
+  always was. A ship has no decay tiles: its age shows in its fixtures.
+- **Doors**: `ship_<make>_door_<s>` and `station_<shell>_door_<s>`
+  (`ship_doors`, `station_doors`) are door blueprints; `Dress` restyles an
+  `airlock` or `blast_door` (`door_from`) in place to its make's sprites,
+  keeping its blueprint, name, owner, lock and power.
+- **Fixtures**: a fixture on a sheet in `fixture_looks`
+  (`colony_structures`, `ship_stations`) swaps its `Appearance.Resource` to
+  `<sheet>_corrupt` on a corrupted tile, else to `<sheet>_derelict` from
+  decay `derelict_from_decay` (2), as a ship station's look does
+  (`looks.go`). Every fixture on those sheets has both looks drawn
+  (`TestDerelictSheetCells`).
+- **Growths**: eight blueprints `growth_*` on `corruption_props`, inanimate,
+  not solid, doing nothing. A corrupted place has sources (a vein knot or a
+  maw in turn, `level * floor tiles / floor_tiles_per_source`, at least the
+  level); a tile's corruption is the place's level less one per
+  `corruption_reach` tiles from the nearest source on its deck, ragged; a
+  consuming place is at least creeping everywhere. Growths are laid out on
+  corrupted floor at `growth_percent` by state, from `growths_by_state`.
+- **Dress** (`derelict.Dress(level, look, x, y, w, h, zs, seed)`) restyles
+  only tiles named `hull_wall` / `hull_floor`, so a wreck docked in a
+  station keeps its own make; on a station only what stands on the
+  station's own floor is dressed. The growths go to `level.Pending`, not the
+  level: `derelict.LayPending` places them once the site is built (the end
+  of `MainState.generate` outside a campaign, the end of `buildParked`
+  after the fixtures and factions, after fixtures spawned on arrival, the
+  cheat `stamp`, vmtest `derelict`), each on its tile only if it is still
+  free, so nothing placed before them moved.
+- **Where**: `crashed_ship` calls `dress_place("ship", ...)` last (not the
+  saucer); the faction encounter's living ship passes `looks: "none"`. The
+  station: `generation.DressStation` at the end of `MainState.generate`,
+  once the setup script has run.
+- **Saves**: the look is its tiles (saved by name) and its entities'
+  sheets (saved with them); the level save and the campaign version (21)
+  are unchanged. A place built before this stage keeps its plain hull.
+- **Tests**: `TestDerelictLayoutUnchanged` (every wreck class, six station
+  sites and four worlds with a wreck, against a golden written on dev
+  c8b7b7a, as rolled, at the worst and clean), `TestDerelictSheetCells`,
+  `TestDerelictRoll`, `TestDerelictWrecksBuildEveryLook`,
+  `TestDerelictStationBuildsEveryLook`, `TestDerelictTilesCountAsTheirBase`,
+  `TestDerelictSaveLoad`. vmtest script `derelicts`.
+
 ## Determinism
 
 - History randomness never touches the campaign's rng: the civ pool draws from

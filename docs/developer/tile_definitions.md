@@ -15,7 +15,7 @@ world.LoadTileDefinitionsDir("data/tiledefinitions")
 - Definitions are appended in file order, then in array order within each file.
 - A single-file form, `world.LoadTileDefinitions(path)`, exists for tests and one-off fixtures but isn't used in production.
 
-A `TileDefinition` extends `rllayered.TileDefinition` with a `Space bool` flag. The other fields (`name`, `layer`, `solid`, `air`, `autoTile`, `mixId`, `variants`, `resource`, …) are inherited from rllayered; see `cmd/tile-editor/main.go` for the full set of editable fields.
+A `TileDefinition` extends `rllayered.TileDefinition` with a `Space bool` flag, a `label` (the hover name) and a `base`: the tile it is a look of (a derelict's restyled hull is a look of `hull_wall` or `hull_floor`; `world.TileBase`), read wherever a rule names a tile. The other fields (`name`, `layer`, `solid`, `air`, `autoTile`, `mixId`, `variants`, `resource`, …) are inherited from rllayered; see `cmd/tile-editor/main.go` for the full set of editable fields.
 
 ```json
 [

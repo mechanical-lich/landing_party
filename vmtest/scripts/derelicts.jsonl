@@ -1,0 +1,191 @@
+{"name":"derelicts","seed":11,"config":{"debugDisableLighting":true,"rivalsByCount":true}}
+# Derelicts and corruption, stage 1 (docs/brainstorm/derelicts_corruption_plan.md,
+# 'As built (stage 1)'): every ship hull style clean and at its worst
+# corruption, every station shell clean, at each decay level and at its worst
+# corruption, and the eight growths. Each is built by the debug command
+# derelict at the camera on seed 11's landfall world, lighting off. A warship
+# docked (frame station) is the one wreck with doors: its hangar's blast
+# doors, drawn as the make's door. Looks only: nothing here acts.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"VM Derelicts"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"11"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"debug","cmd":"wake 6"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"row:locList:start"}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"wait","ticks":5}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":5}
+{"op":"click","target":"dash:returnSiteBtn"}
+{"op":"wait_until","path":"state","eq":"site","max_ticks":60}
+{"op":"wait","ticks":5}
+# Part 1: the seven hull styles, docked warships, clean then consuming.
+{"op":"debug","cmd":"derelict ship standard 0 0 warship docked"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"derelict.last","eq":"ship standard decay 0 corruption 0"}
+{"op":"screenshot","name":"ship_standard_clean"}
+{"op":"debug","cmd":"derelict ship standard 0 3 warship docked"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"derelict.last","eq":"ship standard decay 0 corruption 3"}
+{"op":"assert","path":"derelict.growths","gte":1}
+{"op":"screenshot","name":"ship_standard_consuming"}
+{"op":"debug","cmd":"derelict ship liner 0 0 warship docked"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"derelict.last","eq":"ship liner decay 0 corruption 0"}
+{"op":"screenshot","name":"ship_liner_clean"}
+{"op":"debug","cmd":"derelict ship liner 0 3 warship docked"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"derelict.last","eq":"ship liner decay 0 corruption 3"}
+{"op":"assert","path":"derelict.growths","gte":1}
+{"op":"screenshot","name":"ship_liner_consuming"}
+{"op":"debug","cmd":"derelict ship warship 0 0 warship docked"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"derelict.last","eq":"ship warship decay 0 corruption 0"}
+{"op":"screenshot","name":"ship_warship_clean"}
+{"op":"debug","cmd":"derelict ship warship 0 3 warship docked"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"derelict.last","eq":"ship warship decay 0 corruption 3"}
+{"op":"assert","path":"derelict.growths","gte":1}
+{"op":"screenshot","name":"ship_warship_consuming"}
+{"op":"debug","cmd":"derelict ship freighter 0 0 warship docked"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"derelict.last","eq":"ship freighter decay 0 corruption 0"}
+{"op":"screenshot","name":"ship_freighter_clean"}
+{"op":"debug","cmd":"derelict ship freighter 0 3 warship docked"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"derelict.last","eq":"ship freighter decay 0 corruption 3"}
+{"op":"assert","path":"derelict.growths","gte":1}
+{"op":"screenshot","name":"ship_freighter_consuming"}
+{"op":"debug","cmd":"derelict ship science 0 0 warship docked"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"derelict.last","eq":"ship science decay 0 corruption 0"}
+{"op":"screenshot","name":"ship_science_clean"}
+{"op":"debug","cmd":"derelict ship science 0 3 warship docked"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"derelict.last","eq":"ship science decay 0 corruption 3"}
+{"op":"assert","path":"derelict.growths","gte":1}
+{"op":"screenshot","name":"ship_science_consuming"}
+{"op":"debug","cmd":"derelict ship builder 0 0 warship docked"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"derelict.last","eq":"ship builder decay 0 corruption 0"}
+{"op":"screenshot","name":"ship_builder_clean"}
+{"op":"debug","cmd":"derelict ship builder 0 3 warship docked"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"derelict.last","eq":"ship builder decay 0 corruption 3"}
+{"op":"assert","path":"derelict.growths","gte":1}
+{"op":"screenshot","name":"ship_builder_consuming"}
+{"op":"debug","cmd":"derelict ship scrap 0 0 warship docked"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"derelict.last","eq":"ship scrap decay 0 corruption 0"}
+{"op":"screenshot","name":"ship_scrap_clean"}
+{"op":"debug","cmd":"derelict ship scrap 0 3 warship docked"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"derelict.last","eq":"ship scrap decay 0 corruption 3"}
+{"op":"assert","path":"derelict.growths","gte":1}
+{"op":"screenshot","name":"ship_scrap_consuming"}
+# A ship's age shows only in its fixtures: a freighter left for centuries.
+{"op":"debug","cmd":"derelict ship standard 3 0 freighter"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"ship_standard_derelict_fixtures"}
+# Part 2: the four station shells, a laboratory module: clean, stained,
+# failing, derelict, then consuming.
+{"op":"debug","cmd":"derelict station industrial 0 0"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"derelict.last","eq":"station industrial decay 0 corruption 0"}
+{"op":"screenshot","name":"station_industrial_clean"}
+{"op":"debug","cmd":"derelict station industrial 1 0"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"derelict.last","eq":"station industrial decay 1 corruption 0"}
+{"op":"screenshot","name":"station_industrial_stained"}
+{"op":"debug","cmd":"derelict station industrial 2 0"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"derelict.last","eq":"station industrial decay 2 corruption 0"}
+{"op":"screenshot","name":"station_industrial_failing"}
+{"op":"debug","cmd":"derelict station industrial 3 0"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"derelict.last","eq":"station industrial decay 3 corruption 0"}
+{"op":"screenshot","name":"station_industrial_derelict"}
+{"op":"debug","cmd":"derelict station industrial 0 3"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"derelict.last","eq":"station industrial decay 0 corruption 3"}
+{"op":"screenshot","name":"station_industrial_consuming"}
+{"op":"debug","cmd":"derelict station research 0 0"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"derelict.last","eq":"station research decay 0 corruption 0"}
+{"op":"screenshot","name":"station_research_clean"}
+{"op":"debug","cmd":"derelict station research 1 0"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"derelict.last","eq":"station research decay 1 corruption 0"}
+{"op":"screenshot","name":"station_research_stained"}
+{"op":"debug","cmd":"derelict station research 2 0"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"derelict.last","eq":"station research decay 2 corruption 0"}
+{"op":"screenshot","name":"station_research_failing"}
+{"op":"debug","cmd":"derelict station research 3 0"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"derelict.last","eq":"station research decay 3 corruption 0"}
+{"op":"screenshot","name":"station_research_derelict"}
+{"op":"debug","cmd":"derelict station research 0 3"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"derelict.last","eq":"station research decay 0 corruption 3"}
+{"op":"screenshot","name":"station_research_consuming"}
+{"op":"debug","cmd":"derelict station bastion 0 0"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"derelict.last","eq":"station bastion decay 0 corruption 0"}
+{"op":"screenshot","name":"station_bastion_clean"}
+{"op":"debug","cmd":"derelict station bastion 1 0"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"derelict.last","eq":"station bastion decay 1 corruption 0"}
+{"op":"screenshot","name":"station_bastion_stained"}
+{"op":"debug","cmd":"derelict station bastion 2 0"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"derelict.last","eq":"station bastion decay 2 corruption 0"}
+{"op":"screenshot","name":"station_bastion_failing"}
+{"op":"debug","cmd":"derelict station bastion 3 0"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"derelict.last","eq":"station bastion decay 3 corruption 0"}
+{"op":"screenshot","name":"station_bastion_derelict"}
+{"op":"debug","cmd":"derelict station bastion 0 3"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"derelict.last","eq":"station bastion decay 0 corruption 3"}
+{"op":"screenshot","name":"station_bastion_consuming"}
+{"op":"debug","cmd":"derelict station habitat 0 0"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"derelict.last","eq":"station habitat decay 0 corruption 0"}
+{"op":"screenshot","name":"station_habitat_clean"}
+{"op":"debug","cmd":"derelict station habitat 1 0"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"derelict.last","eq":"station habitat decay 1 corruption 0"}
+{"op":"screenshot","name":"station_habitat_stained"}
+{"op":"debug","cmd":"derelict station habitat 2 0"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"derelict.last","eq":"station habitat decay 2 corruption 0"}
+{"op":"screenshot","name":"station_habitat_failing"}
+{"op":"debug","cmd":"derelict station habitat 3 0"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"derelict.last","eq":"station habitat decay 3 corruption 0"}
+{"op":"screenshot","name":"station_habitat_derelict"}
+{"op":"debug","cmd":"derelict station habitat 0 3"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"derelict.last","eq":"station habitat decay 0 corruption 3"}
+{"op":"screenshot","name":"station_habitat_consuming"}
+# Part 3: the eight growths in a row: pustules, tendril, stalk, mound, maw,
+# spore sac, vein knot, overgrown console.
+{"op":"debug","cmd":"derelict growths"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"derelict.last","eq":"growths"}
+{"op":"screenshot","name":"growths"}
+# Part 4: the photosynthesis pool (its looks drawn 2026-12-13) on research
+# station floor: clean, derelict, consuming.
+{"op":"debug","cmd":"derelict pool"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"derelict.last","eq":"pool"}
+{"op":"screenshot","name":"pool_looks"}

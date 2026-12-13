@@ -19,6 +19,14 @@
 #   z        the deck to build on (a hull docked at a station); default the
 #            ground under the footprint.
 #   frame    "station": docked, not crashed (no furrow); passed to the sections.
+#   make, decay, corruption  its look (derelicts_corruption_plan.md, stage 1):
+#            make a hull style (standard, liner, warship, freighter, science,
+#            builder, scrap), decay 0-3 (clean, stained, failing, derelict;
+#            a ship shows it only in its fixtures), corruption 0-3 (none,
+#            creeping, spreading, consuming). Each one not given is rolled
+#            from the stamp's own seed (data/derelicts.json), after the
+#            hull is built, so the look never moves the layout. looks "none"
+#            leaves the plain hull (a rival's living ship). Not the saucer.
 #
 # The footprint is the ship's: nothing is drawn outside x..x+w-1, y..y+h-1.
 
@@ -78,6 +86,9 @@ function generate(x, y, w, h)
         set_param("damage", damage)
     endif
     gen_structure("ruin_pass", x, y, w, h)
+    # Its make and condition, as looks: the hull's tiles, doors and fixtures,
+    # and any growth.
+    dress_place("ship", x, y, sz, w, h)
 endfunction
 
 # crew_alive: 1 when the crew walked away from it.

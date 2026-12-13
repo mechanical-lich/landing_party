@@ -42,6 +42,13 @@ const (
 	TKStructure                      // tile placed by station/blueprint primer; biome rules skip
 )
 
+// PendingEntity is a blueprint to place at (X, Y, Z) once the level is
+// built (Level.Pending).
+type PendingEntity struct {
+	Blueprint string
+	X, Y, Z   int
+}
+
 // Level embeds rllayered.Level and adds rendering state and z-band metadata.
 type Level struct {
 	*rllayered.Level
@@ -93,6 +100,12 @@ type Level struct {
 	// faction presence sited after a thaw keeps clear (persisted in the
 	// level's save).
 	StampFootprints [][6]int
+
+	// Pending is what a generator laid out to place once the level is
+	// built (a derelict's growths, derelict.LayPending), so nothing placed
+	// after it in the same build finds a tile taken that was free before.
+	// Generation-only; not persisted.
+	Pending []PendingEntity
 
 	// Terrain skeleton produced by a TerrainPrimer. Indexed by (z*H + y)*W + x.
 	// Empty until a primer fills it.

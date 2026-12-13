@@ -2,6 +2,7 @@ package game
 
 import (
 	"fmt"
+	"github.com/mechanical-lich/landing_party/internal/world"
 	"os"
 	"path/filepath"
 	"sort"
@@ -141,7 +142,9 @@ func contentSnapshot(t *testing.T, script string, w, h int, params map[string]an
 		for y := 0; y < h+10; y++ {
 			for x := 0; x < w+10; x++ {
 				tl := level.GetTilePtr(x, y, z)
-				out = append(out, fmt.Sprint(tl.Floor.Type, "/", tl.Middle.Type))
+				// A look of a tile (a derelict's restyled hull) is its base:
+				// the layout, not the look (derelicts_corruption_plan.md).
+				out = append(out, fmt.Sprint(world.TileBaseIndex(tl.Floor.Type), "/", world.TileBaseIndex(tl.Middle.Type)))
 			}
 		}
 	}

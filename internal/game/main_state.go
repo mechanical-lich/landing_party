@@ -23,6 +23,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/config"
 	"github.com/mechanical-lich/landing_party/internal/construction"
 	"github.com/mechanical-lich/landing_party/internal/crafting"
+	"github.com/mechanical-lich/landing_party/internal/derelict"
 	"github.com/mechanical-lich/landing_party/internal/effect"
 	"github.com/mechanical-lich/landing_party/internal/eventsystem"
 	"github.com/mechanical-lich/landing_party/internal/factory"
@@ -858,6 +859,17 @@ func (s *MainState) generate(md *mapdef.MapDef, activeScenario *scenario.Scenari
 				}
 			}
 		}
+	}
+	// The abandoned station's shell and condition, as looks, once everything
+	// the site sets up stands (derelicts_corruption_plan.md, stage 1).
+	if md.Terrain == "station" {
+		generation.DressStation(s.level, opts.TerrainParams, seed)
+	}
+	// A derelict's growths go down last, once nothing else of the site is
+	// to be placed: in a campaign, buildParked lays them after the fixtures
+	// and the factions.
+	if !s.settlementCfg.CampaignMode {
+		derelict.LayPending(s.level)
 	}
 	s.day = 0
 	s.lastDay = 0
