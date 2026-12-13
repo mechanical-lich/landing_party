@@ -27,6 +27,10 @@ const MedicJob = "medic"
 const (
 	MoodHurt    = "hurt"
 	MoodTreated = "treated"
+	// Stage 2: a friend's or kin's worry when one goes down or a wound
+	// turns infected (labelled per person: id + ":" + their stable id).
+	MoodFriendHurt = "friend_hurt"
+	MoodKinHurt    = "kin_hurt"
 )
 
 // carryGiveUp is how many turns a carry or a treatment walk may fail to
@@ -94,6 +98,7 @@ func TickWounds(level *world.Level, entity *ecs.Entity) bool {
 		}
 	}
 	if len(wc.List) == 0 {
+		wc.Worry, wc.Worried = 0, nil // healed: a new hurt is a new worry
 		return false
 	}
 	worker, _ := entity.GetComponent(components.Worker).(*components.WorkerComponent)
@@ -109,11 +114,23 @@ func TickWounds(level *world.Level, entity *ecs.Entity) bool {
 	} else if wc.List[0].Age%10 == 0 {
 		selfTreat(level, entity, wc)
 	}
-	res := wounds.Step(wc, wounds.StepOpts{InBed: inBed(worker), Roll: rand.Float64})
-	if len(res.Healed)+len(res.Eased)+len(res.Worsened) > 0 || res.Up || res.WentDown {
-		if OnWoundChange != nil {
-			OnWoundChange(entity, res)
+	res := wounds.Step(wc, wounds.StepOpts{InBed: inBed(worker), Roll: rand.Float64, Turn: turnMult(entity, l)})
+	if res.Damage > 0 {
+		infectionTakes(entity, wc, &res)
+	}
+	if l != nil {
+		for _, w := range res.Healed {
+			if id := rollMark(entity, l, w); id != "" {
+				res.Marks = append(res.Marks, wounds.Marked{ID: id, Wound: w})
+			}
 		}
+		worryOver(level, entity, wc)
+	}
+	if res.Changed() && OnWoundChange != nil {
+		OnWoundChange(entity, res)
+	}
+	if res.Died {
+		return true
 	}
 	if l != nil && lives.Now != nil && (len(wc.List) == 0 || wc.List[0].Age%10 == 0 || res.Up || res.WentDown) {
 		noteHurt(l, wc)
@@ -122,6 +139,122 @@ func TickWounds(level *world.Level, entity *ecs.Entity) bool {
 		return false // the player's control ends on their next move (MainState.rogueDown)
 	}
 	return lieDown(level, entity, wc, worker)
+}
+
+// turnMult is the odds of an untreated day for e (stage 2): hungry, tired,
+// old.
+func turnMult(e *ecs.Entity, l *components.LifeComponent) float64 {
+	hungry, ex, maxEx, age := false, 0, 0, 0
+	if nc, ok := e.GetComponent(components.Needs).(*components.NeedsComponent); ok {
+		hungry, ex, maxEx = nc.IsHungry(), nc.Exhaustion, nc.MaxExhaustion
+	}
+	if l != nil {
+		age = l.Age
+	}
+	return wounds.TurnMult(hungry, ex, maxEx, age)
+}
+
+// infectionTakes takes the health an untreated infection took this turn;
+// the last of it kills them, the wound named as the cause (stage 2).
+func infectionTakes(e *ecs.Entity, wc *components.WoundsComponent, res *wounds.StepResult) {
+	hc, ok := e.GetComponent(rlcomponents.Health).(*rlcomponents.HealthComponent)
+	if !ok {
+		return
+	}
+	hc.Health -= res.Damage
+	if hc.Health > 0 {
+		return
+	}
+	hc.Health = 0
+	if res.Killer != nil {
+		wc.DiedOf = wounds.Named(*res.Killer)
+	}
+	res.Died = true
+	e.AddComponent(&rlcomponents.DeadComponent{})
+}
+
+// rollMark rolls whether a healed wound leaves a lasting mark on e and gives
+// it (a trait of group wound); the mark's id, "" for none (stage 2).
+func rollMark(e *ecs.Entity, l *components.LifeComponent, w components.Wound) string {
+	p := wounds.MarkChance(w)
+	if p <= 0 || rand.Float64() >= p {
+		return ""
+	}
+	id := wounds.PickMark(w.Kind, func(id string) bool { return lives.HasTrait(l, id) }, rand.Float64())
+	if id == "" || !lives.Mark(e, id) {
+		return ""
+	}
+	return id
+}
+
+// worryOver lets e's friends and kin worry for them once a step, as it gets
+// worse (down, then a wound infected; stage 2): those on the level at the
+// time, and one elsewhere when they share a level again while e still holds
+// a wound (looked for every tenth turn). Worry is the worst step since they
+// were last whole.
+func worryOver(level *world.Level, e *ecs.Entity, wc *components.WoundsComponent) {
+	step := 0
+	if wc.Down {
+		step = 1
+	}
+	if wounds.Infected(wc) {
+		step = 2
+	}
+	rose := step > wc.Worry
+	if rose {
+		wc.Worry = step
+	}
+	if wc.Worry == 0 || !rose && wc.List[0].Age%10 != 0 || lives.Now == nil || level == nil {
+		return
+	}
+	id := components.EnsureStableID(e)
+	name := personName(e)
+	now := lives.Now()
+	reasons := lives.Get().Mood.Reasons
+	for _, o := range level.Entities {
+		ol := components.LifeOf(o)
+		if ol == nil || o == e || o.HasComponent(rlcomponents.Dead) {
+			continue
+		}
+		oid := components.EnsureStableID(o)
+		if worriedAt(wc, oid) >= wc.Worry {
+			continue
+		}
+		if k := lives.KinOf(ol, id); k != nil && !k.Dead {
+			noteWorried(wc, oid)
+			if r, ok := reasons[MoodKinHurt]; ok {
+				lives.AddMoodLabelled(ol, MoodKinHurt+":"+id, "Worried for "+name+", their "+lives.RelName(k.Rel), r.Value, r.Ticks, now) // DRAFT
+			}
+			continue
+		}
+		if t := lives.TieOf(ol, id); t != nil && lives.IsFriend(lives.TieLevelOf(t.Opinion).ID) {
+			noteWorried(wc, oid)
+			if r, ok := reasons[MoodFriendHurt]; ok {
+				lives.AddMoodLabelled(ol, MoodFriendHurt+":"+id, "Worried for "+name, r.Value, r.Ticks, now) // DRAFT
+			}
+		}
+	}
+}
+
+// worriedAt is the step id has felt worry for wc's wearer at, 0 none.
+func worriedAt(wc *components.WoundsComponent, id string) int {
+	for _, n := range wc.Worried {
+		if n.ID == id {
+			return n.Step
+		}
+	}
+	return 0
+}
+
+// noteWorried records that id has felt the worry at wc's present step.
+func noteWorried(wc *components.WoundsComponent, id string) {
+	for i := range wc.Worried {
+		if wc.Worried[i].ID == id {
+			wc.Worried[i].Step = wc.Worry
+			return
+		}
+	}
+	wc.Worried = append(wc.Worried, components.WorryNote{ID: id, Step: wc.Worry})
 }
 
 // noteHurt keeps the hurt mood at the wounds' value (dropped once healed).
@@ -261,14 +394,18 @@ func takeFromBag(e *ecs.Entity, blueprint string) bool {
 	return ok && inv.RemoveItemByName(blueprint)
 }
 
-// WalkSlowed is a wounded walker's limp (a break): true when this step is
-// lost. The lost share of steps is 1 - the wounds' walking speed.
+// WalkSlowed is a wounded walker's limp (a break, or the lasting limp an
+// old wound left): true when this step is lost. The lost share of steps is
+// 1 - the walking speed.
 func WalkSlowed(entity *ecs.Entity) bool {
 	wc := components.WoundsOf(entity)
-	if wc == nil || len(wc.List) == 0 {
-		return false
+	if wc == nil {
+		return false // a limp is left by a wound, so its body holds the component
 	}
-	m := wounds.WalkMult(wc)
+	m := lives.WalkMult(components.LifeOf(entity)) // a limp (stage 2)
+	if len(wc.List) > 0 {
+		m *= wounds.WalkMult(wc)
+	}
 	if m >= 1 {
 		return false
 	}

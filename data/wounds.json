@@ -1,5 +1,5 @@
 {
-  "_draft": "Wounds and the Medic, stage 1 (docs/brainstorm/wounds_sickness_plan.md; docs/developer/wounds.md). Every number and every text here is a DRAFT for the owner.",
+  "_draft": "Wounds and the Medic, stages 1 and 2 (docs/brainstorm/wounds_sickness_plan.md; docs/developer/wounds.md). Every number and every text here is a DRAFT for the owner.",
   "_bodies": "Blueprints that take wounds: people, the player's and rival human expeditions (a teen is a colonist of the teen build). Robots and the other races take damage only; stage 4 adds the rest of the living.",
   "bodies": ["colonist"],
   "_shares": "A hit that takes wound_at of the body's max health or more leaves a wound (less is a graze: health only); serious_at and grave_at are the shares for the worse severities. A colonist has 20 health: 4, 7 and 10.",
@@ -20,12 +20,26 @@
   },
   "unarmed_kind": "break",
   "brawl_kind": "break",
-  "_severities": "In order, mildest first. slow: the multiplier on what the kind slows (work, walk, carry), per wound, multiplied across wounds and floored at min_mult. days: days of healing to step down one severity (grave to serious to minor to healed; a third of the 3, 6 and 6 they were since the day of 18,000 ticks: day_length_plan.md, decision 11). untreated: the healing rate with no treatment. worsen: the chance each untreated day that it steps up one severity (serious to grave; a grave wound's worsening, infection and death, is stage 2). down: it puts the person down. mood: the mood reason value while held.",
+  "_severities": "In order, mildest first. slow: the multiplier on what the kind slows (work, walk, carry), per wound, multiplied across wounds and floored at min_mult. days: days of healing to step down one severity (grave to serious to minor to healed; a third of the 3, 6 and 6 they were since the day of 18,000 ticks: day_length_plan.md, decision 11). untreated: the healing rate with no treatment. worsen: the chance each untreated day that it steps up one severity (serious to grave). infect: the chance each untreated day that it turns infected (stage 2; serious and grave). down: it puts the person down. mood: the mood reason value while held.",
   "severities": [
-    { "id": "minor", "name": "minor", "slow": 0.9, "days": 1, "untreated": 1.0, "worsen": 0, "mood": -3 },
-    { "id": "serious", "name": "serious", "slow": 0.75, "days": 2, "untreated": 0.5, "worsen": 0.1, "mood": -6 },
-    { "id": "grave", "name": "grave", "slow": 0.5, "days": 2, "untreated": 0.25, "worsen": 0, "down": true, "mood": -10 }
+    { "id": "minor", "name": "minor", "slow": 0.9, "days": 1, "untreated": 1.0, "worsen": 0, "infect": 0, "mood": -3 },
+    { "id": "serious", "name": "serious", "slow": 0.75, "days": 2, "untreated": 0.5, "worsen": 0.1, "infect": 0.05, "mood": -6 },
+    { "id": "grave", "name": "grave", "slow": 0.5, "days": 2, "untreated": 0.25, "worsen": 0, "infect": 0.15, "down": true, "mood": -10 }
   ],
+  "_turning": "Stage 2: the odds of an untreated day. Each of hungry (hungry or worse), tired (exhaustion at tired_at of their most or more) and old (age old_age or more) multiplies both a wound's worsen and its infect chance.",
+  "turning": { "hungry": 1.5, "tired": 1.5, "tired_at": 0.75, "old": 1.5, "old_age": 50 },
+  "_infection": "Stage 2: an infected wound. It does not heal while infected, and the body regains no health in sleep. damage: the health an untreated day takes (it can kill: a colonist has 20). clear_untreated: the chance an untreated day that it clears by itself, so a colony with no Medic still resolves one way or the other. cure_days: days of healing at the treatment's rate (rates, times bed while in one) that clear it. A treated day takes no health and does not worsen. mood: the hurt mood's extra value while infected.",
+  "infection": { "damage": 3, "clear_untreated": 0.15, "cure_days": 1, "mood": -5 },
+  "_marks": "Stage 2: a bad case that heals can leave a lasting mark, a trait of data/lives.json's group wound. chance: by the worst severity the wound reached (a minor one leaves none), plus infected if it was ever infected; then times care, by the best treatment it had (none: never treated). by_kind: the marks a kind can leave and their weights; a mark the person already has is passed over.",
+  "marks": {
+    "chance": { "serious": 0.1, "grave": 0.3, "infected": 0.2 },
+    "care": { "none": 1.0, "camp": 0.8, "plain": 0.8, "self": 0.7, "medkit": 0.5 },
+    "by_kind": {
+      "cut": { "weak_arm": 1, "scar": 2 },
+      "break": { "limp": 2, "scar": 1 },
+      "burn": { "scar": 2, "weak_lungs": 1 }
+    }
+  },
   "min_mult": 0.4,
   "mood_floor": -25,
   "_rates": "Healing multipliers. bed: resting in a bed (any bed). A treatment lasts a day and heals at: medkit (a Medic with a medkit), plain (a Medic without one: still helps, slowly), self (their own medkit, no Medic in reach: a weaker result), camp (a rival's or an observer run's people, who have no Medic: the camp tends its own, never with supplies).",

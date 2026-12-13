@@ -4321,6 +4321,17 @@
       "text": "{date}: {colonist} came through the hop awake and has not been the same since: {mark}."
     },
     {
+      "id": "marked_by_wound",
+      "live": true,
+      "_text": "DRAFT: wounds stage 2, a bad wound healed and left a lasting mark. {wound} is \"cut from a stalker\", {mark} the mark's name in lower case.",
+      "fills": [
+        "colonist",
+        "wound",
+        "mark"
+      ],
+      "text": "{date}: {colonist}'s {wound} healed, and left its mark: {mark}."
+    },
+    {
       "id": "brawl",
       "live": true,
       "_text": "DRAFT: colonist lives stage 3, two of the player's people came to blows.",

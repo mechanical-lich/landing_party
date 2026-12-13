@@ -104,7 +104,7 @@ func (d *Data) rollTraits(rng *rand.Rand, lean *Lean) []string {
 	pick := func(group string) {
 		var pool []Trait
 		for _, t := range d.Traits {
-			if t.Group != GroupMarked && (group == "" || t.Group == group) && !clash(t) {
+			if !Lasting(t.Group) && (group == "" || t.Group == group) && !clash(t) {
 				pool = append(pool, t)
 			}
 		}
@@ -249,6 +249,35 @@ func Mark(e *ecs.Entity, id string) bool {
 	l.Traits = append(l.Traits, id)
 	applyEffect(e, t.Effect)
 	return true
+}
+
+// WalkMult is how fast l's traits let them walk (a limp), 1 for most.
+func WalkMult(l *components.LifeComponent) float64 {
+	if l == nil || len(l.Traits) == 0 {
+		return 1
+	}
+	m := 1.0
+	for _, id := range l.Traits {
+		if t := Get().Trait(id); t != nil && t.Effect.Kind == EffectWalk && t.Effect.Mult > 0 {
+			m *= t.Effect.Mult
+		}
+	}
+	return m
+}
+
+// WoundMarks is the names of l's lasting marks of old wounds (group
+// wound), in the order gained.
+func WoundMarks(l *components.LifeComponent) []string {
+	if l == nil {
+		return nil
+	}
+	var out []string
+	for _, id := range l.Traits {
+		if t := Get().Trait(id); t != nil && t.Group == GroupWound {
+			out = append(out, t.Name)
+		}
+	}
+	return out
 }
 
 // HasTrait reports whether l has the trait id.

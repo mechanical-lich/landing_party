@@ -79,6 +79,9 @@ func (r *loreRecorder) recordDeath(e *ecs.Entity) {
 	if k := r.lastHit[e]; k != "" {
 		cause = ", killed by " + k
 	}
+	if wc := components.WoundsOf(e); wc != nil && wc.DiedOf != "" {
+		cause = ", of " + wc.DiedOf // wounds stage 2: an infection took them
+	}
 	loc := s.location()
 	vars := map[string]string{"cause": cause}
 	if loc == nil && s.wm != nil && s == s.wm.shipLevel {

@@ -222,19 +222,21 @@ func TestMarksNotRolledNorInherited(t *testing.T) {
 	for i := 0; i < 500; i++ {
 		p := Roll(rng, "")
 		for _, id := range p.Life.Traits {
-			if d.Trait(id).Group == GroupMarked {
+			if Lasting(d.Trait(id).Group) {
 				t.Fatalf("born with the mark %s", id)
 			}
 		}
 	}
 	var a, b components.LifeComponent
-	for _, m := range d.Marks() {
-		a.Traits = append(a.Traits, m.ID)
-		b.Traits = append(b.Traits, m.ID)
+	for _, m := range d.Traits {
+		if Lasting(m.Group) { // a hop's marks and, wounds stage 2, a wound's
+			a.Traits = append(a.Traits, m.ID)
+			b.Traits = append(b.Traits, m.ID)
+		}
 	}
 	for n := uint32(0); n < 50; n++ {
 		for _, id := range Inherit(&a, &b, n) {
-			if d.Trait(id).Group == GroupMarked {
+			if Lasting(d.Trait(id).Group) {
 				t.Fatalf("inherited the mark %s", id)
 			}
 		}

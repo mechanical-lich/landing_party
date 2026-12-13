@@ -58,7 +58,7 @@
       "past": []
     }
   ],
-  "_traits": "group work: changes a work rate, a need or a stat (applied when the person becomes an entity). group others: changes ties or mood, recorded for stages 1 and 2 and unused now. effect kinds: stat (target Str, Dex, Int, Con, MaxHealth; add), need (target hunger_rate: turns between hunger ticks, so a mult above 1 is slower hunger; max_exhaustion; mult), work (target all, mine, dig, farm; mult), tie and mood (unused).",
+  "_traits": "group work: changes a work rate, a need or a stat (applied when the person becomes an entity). group others: changes ties or mood, recorded for stages 1 and 2 and unused now. effect kinds: stat (target Str, Dex, Int, Con, MaxHealth; add), need (target hunger_rate: turns between hunger ticks, so a mult above 1 is slower hunger; max_exhaustion; mult), work (target all, mine, dig, farm; mult), tie and mood (unused). Wounds stage 2: group wound is the lasting marks a bad wound leaves as it heals (data/wounds.json marks), never rolled at birth or inherited, as group marked; effect kinds walk (target all; mult below 1 slows walking: a limp) and none (a scar). DRAFT: their names and descriptions.",
   "traits": [
     {
       "id": "strong_back",
@@ -339,6 +339,49 @@
         "kind": "work",
         "target": "farm",
         "mult": 1.25
+      }
+    },
+    {
+      "id": "limp",
+      "name": "Limp",
+      "description": "An old wound slows their walk.",
+      "group": "wound",
+      "effect": {
+        "kind": "walk",
+        "target": "all",
+        "mult": 0.85
+      }
+    },
+    {
+      "id": "weak_arm",
+      "name": "Weak arm",
+      "description": "An old wound slows their hands at work.",
+      "group": "wound",
+      "effect": {
+        "kind": "work",
+        "target": "all",
+        "mult": 0.9
+      }
+    },
+    {
+      "id": "scar",
+      "name": "Scarred",
+      "description": "An old wound left its mark, and a story they tell.",
+      "group": "wound",
+      "effect": {
+        "kind": "none",
+        "target": ""
+      }
+    },
+    {
+      "id": "weak_lungs",
+      "name": "Weak lungs",
+      "description": "An old burn left them short of breath: they tire sooner.",
+      "group": "wound",
+      "effect": {
+        "kind": "need",
+        "target": "max_exhaustion",
+        "mult": 0.85
       }
     }
   ],
@@ -675,7 +718,7 @@
     ],
     "drafted_to_hit": 2
   },
-  "_mood": "Stage 1: mood is base plus the mood traits' base shift plus the reasons, 0 to 100. Work speed is work_low at 0, 1 at base, work_high at 100. reasons: label (DRAFT), value, ticks it lasts (0: while its condition holds; 18,000 a day, the day length plan multiplied each by 24 so it lasts the same days). Wounds stage 1: hurt is held while wounded at the wounds' value (data/wounds.json: the severities' and kinds' mood), not its own; treated follows a Medic's treatment.",
+  "_mood": "Stage 1: mood is base plus the mood traits' base shift plus the reasons, 0 to 100. Work speed is work_low at 0, 1 at base, work_high at 100. reasons: label (DRAFT), value, ticks it lasts (0: while its condition holds; 18,000 a day, the day length plan multiplied each by 24 so it lasts the same days). Wounds stage 1: hurt is held while wounded at the wounds' value (data/wounds.json: the severities' and kinds' mood), not its own; treated follows a Medic's treatment. Wounds stage 2: friend_hurt and kin_hurt are felt by a person's friends and kin when they go down with a wound and again when one turns infected (labelled with who it is for); a death of a wound is grief, as any death.",
   "mood": {
     "base": 50,
     "work_low": 0.8,
@@ -835,6 +878,16 @@
         "label": "Tended by the Medic",
         "value": 5,
         "ticks": 18000
+      },
+      "friend_hurt": {
+        "label": "Worried for a friend",
+        "value": -5,
+        "ticks": 36000
+      },
+      "kin_hurt": {
+        "label": "Worried for their family",
+        "value": -10,
+        "ticks": 36000
       }
     }
   },

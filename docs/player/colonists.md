@@ -293,7 +293,7 @@ suit with the rest of their things.
 
 ## Wounds and the Medic
 
-<!-- DRAFT: wounds_sickness_plan.md, stage 1. Wording and numbers are drafts for the owner. -->
+<!-- DRAFT: wounds_sickness_plan.md, stages 1 and 2. Wording and numbers are drafts for the owner. -->
 A hard hit leaves a **wound**; a graze only takes health. Health is still
 how close to death someone is and comes back with sleep; a wound is what
 keeps a rested person slow. Each wound has a **kind**, from what made it:
@@ -332,9 +332,32 @@ made it, the day, and whether it was treated today. The crew list's foot
 counts who is hurt, who is down, who was treated today, and the medkits.
 A grave wound is in the message log. A killing hit still kills.
 
+**Infection.** A serious or grave wound left untreated may turn
+**infected** on any day; the hungry, the tired and those over fifty run a
+worse chance. An infected wound stops healing, the body gets no health back
+from sleep, and each untreated day it takes some health: it can kill. It
+may clear by itself, and a treatment (a Medic's, or a medkit of their own)
+stops it taking health and clears it within a day or so. The panel says
+"infected", the crew list tags the row and counts the infected, and the
+message log tells when a wound turns, when it clears, and a death.
+
+**Lasting marks.** A bad wound that heals can leave a **mark** for life:
+a **limp** (walks slower), a **weak arm** (works slower), **weak lungs**
+(tire sooner) or a **scar** (only a story). The worse it got, and an
+infection, make a mark likelier; good care, a Medic with a medkit above
+all, makes it less likely. A mark is an **old wound**: it has its own
+section on their panel, apart from the wounds they hold now, the crew list
+tags them `[old wound]`, and it is among their traits, in their past and
+in the Legends. A death of a wound is in the Legends too.
+
+**Friends and family worry.** When someone goes down, and again when a
+wound turns infected, their friends and kin on the same ship or site feel
+it for two days. One who was away feels it when they meet again, if a
+wound is still held. A death of a wound is grieved as any death.
+
 Rival expeditions' people are wounded the same way; their camp tends its
-own, so their wounds never worsen, and their downed lie where they fell
-until they can stand.
+own, so their wounds never worsen or turn infected, and their downed lie
+where they fell until they can stand.
 
 ## Combat
 

@@ -19,6 +19,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/settlement"
 	"github.com/mechanical-lich/landing_party/internal/task_requests"
 	"github.com/mechanical-lich/landing_party/internal/world"
+	"github.com/mechanical-lich/landing_party/internal/wounds"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlai"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlentity"
@@ -649,7 +650,7 @@ func handleSleepTask(level *world.Level, entity *ecs.Entity, wc *components.Work
 	// Cycle complete: heal 1 HP and drain exhaustion.
 	sr.Progress = 0
 	hc := entity.GetComponent(rlcomponents.Health).(*rlcomponents.HealthComponent)
-	if hc.Health < hc.MaxHealth {
+	if hc.Health < hc.MaxHealth && !wounds.Infected(components.WoundsOf(entity)) { // an infection: none back (wounds stage 2)
 		hc.Health++
 	}
 	exhausted := false
@@ -667,7 +668,9 @@ func handleSleepTask(level *world.Level, entity *ecs.Entity, wc *components.Work
 		}
 		exhausted = nc.Exhaustion > 0
 	}
-	if !exhausted && hc.Health >= hc.MaxHealth && !keepSleeping(entity) && !IsDown(entity) {
+	// An infected sleeper regains no health: rested, they get up anyway.
+	healed := hc.Health >= hc.MaxHealth || wounds.Infected(components.WoundsOf(entity))
+	if !exhausted && healed && !keepSleeping(entity) && !IsDown(entity) {
 		dismountSleeper(level, entity, sr)
 		noteQuarters(level, entity, sr.X, sr.Y, sr.Z)
 		NoteRest(level, entity, true)

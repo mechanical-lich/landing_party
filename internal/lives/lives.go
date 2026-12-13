@@ -28,6 +28,11 @@ const (
 	// EffectBehaviour is a mark's rule the game reads by target
 	// ("no_pods": will not go into a stasis pod; ftl_travel_plan.md stage 3).
 	EffectBehaviour = "behaviour"
+	// EffectWalk multiplies how fast they walk (a limp, wounds stage 2:
+	// Mult below 1 loses steps); EffectNone does nothing (a scar: a line
+	// in their story).
+	EffectWalk = "walk"
+	EffectNone = "none"
 )
 
 // Behaviour targets.
@@ -40,7 +45,15 @@ const (
 	// GroupMarked is the marks an awake FTL hop leaves (ftl_travel_plan.md,
 	// stage 3): never rolled at birth, never inherited, never lost.
 	GroupMarked = "marked"
+	// GroupWound is the lasting marks a bad wound leaves as it heals
+	// (wounds_sickness_plan.md, stage 2): as a hop's marks, never rolled,
+	// never inherited, never lost.
+	GroupWound = "wound"
 )
+
+// Lasting reports whether a trait of group is a mark a person gains in
+// their life (a hop's or a wound's) rather than one they are born with.
+func Lasting(group string) bool { return group == GroupMarked || group == GroupWound }
 
 // Range is an inclusive [Min, Max].
 type Range struct {
@@ -207,7 +220,7 @@ func (d *Data) Check() error {
 			return fmt.Errorf("trait id %q empty or repeated", t.ID)
 		}
 		seen[t.ID] = true
-		if t.Group != GroupWork && t.Group != GroupOthers && t.Group != GroupMarked {
+		if t.Group != GroupWork && t.Group != GroupOthers && !Lasting(t.Group) {
 			return fmt.Errorf("trait %s: group %q", t.ID, t.Group)
 		}
 		groups[t.Group]++
@@ -224,7 +237,11 @@ func (d *Data) Check() error {
 			if t.Effect.Target != "all" && t.Effect.Target != "mine" && t.Effect.Target != "dig" && t.Effect.Target != "farm" || t.Effect.Mult <= 0 {
 				return fmt.Errorf("trait %s: work %q x%v", t.ID, t.Effect.Target, t.Effect.Mult)
 			}
-		case EffectTie, EffectMood:
+		case EffectTie, EffectMood, EffectNone:
+		case EffectWalk:
+			if t.Effect.Mult <= 0 || t.Effect.Mult > 1 {
+				return fmt.Errorf("trait %s: walk x%v must be in (0,1]", t.ID, t.Effect.Mult)
+			}
 		case EffectBehaviour:
 			if t.Effect.Target != BehaviourNoPods {
 				return fmt.Errorf("trait %s: behaviour %q", t.ID, t.Effect.Target)

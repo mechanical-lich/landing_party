@@ -5,8 +5,10 @@ severity, what made it and the day. Health stays the measure of how close
 to death a body is; a wound is what slows it, heals or worsens over days,
 and what a Medic treats. This page is stage 1 of
 [wounds_sickness_plan.md](../brainstorm/wounds_sickness_plan.md) as built
-(its "Stage 1 (as built)" section lists every number and choice). Sickness,
-infection, lasting marks and the other races' wounds are later stages.
+(its "Stage 1 (as built)" section lists every number and choice) and stage 2,
+infection, death of a wound, lasting marks, the Legends and the worry (its
+"Stage 2 (as built)"). Sickness and the other races' wounds are later
+stages.
 
 Code: `internal/wounds` (data and the rules that need no world),
 `internal/components/WoundsComponent.go`, `internal/workerai/wounds.go`
@@ -38,7 +40,10 @@ text is DRAFT.
 | `kinds` | `{id, name, work, walk, carry, mood}`: what the kind slows, an extra mood value |
 | `damage_kinds` | damage type to kind (`bludgeoning` is a creature's natural attack: a cut) |
 | `unarmed_kind`, `brawl_kind` | a person's bare hands, a brawl: a break |
-| `severities` | mildest first: `slow` (multiplier on what the kind slows), `days` (to step down: minor 1, serious 2, grave 2; 3, 6 and 6 before the day length plan, decision 11), `untreated` (healing rate), `worsen` (daily chance untreated), `down`, `mood` |
+| `severities` | mildest first: `slow` (multiplier on what the kind slows), `days` (to step down: minor 1, serious 2, grave 2; 3, 6 and 6 before the day length plan, decision 11), `untreated` (healing rate), `worsen` (daily chance untreated), `infect` (stage 2: daily chance untreated of turning infected), `down`, `mood` |
+| `turning` | stage 2: `hungry`, `tired` (exhaustion at `tired_at` of their most), `old` (age `old_age` or more): each multiplies an untreated day's `worsen` and `infect` |
+| `infection` | stage 2: `damage` (health an untreated infected day takes), `clear_untreated` (daily chance it clears by itself), `cure_days` (days of curing at the treatment's rate that clear it), `mood` (the hurt mood's extra) |
+| `marks` | stage 2: `chance` by the worst severity reached (`serious`, `grave`) plus `infected` if it ever was; `care` multiplies it by the best treatment it had (`none`, `camp`, `plain`, `self`, `medkit`); `by_kind` the marks (lives trait ids) a kind can leave, with weights |
 | `min_mult`, `mood_floor` | the floor of the slowing product and of the hurt mood |
 | `rates` | healing rate multipliers: `bed`, and a treatment's `medkit`, `plain`, `self`, `camp` |
 | `turns_per_day` | a body's turns in a day (1,800: the 18,000-tick day at a turn every 10 ticks; 75 before the day length plan) |
@@ -53,7 +58,13 @@ held them) and `NoCarryUntil` (after a failed carry). A `Wound` is `Kind`,
 `Severity`, `Cause`, `Day` (star date, 0 with no campaign clock), `Age` (the
 wearer's turns since it was made), `Heal` (days of healing toward the next
 step down), `TreatedUntil` (the `Age` a treatment lasts to: a day),
-`Treatment` (`medkit`, `plain`, `self`, `camp`), `Worsened`.
+`Treatment` (`medkit`, `plain`, `self`, `camp`), `Worsened`; stage 2:
+`Infected`, `Cure` (days of curing done), `WasInfected`, `Peak` (the worst
+severity it reached), `Care` (the best treatment it had). The component
+gains `Worry` (the worst it has been since they were last whole: 1 down, 2
+infected; 0 once healed) and `Worried` (who has felt the worry, and at
+which step), and, live only, `DiedOf` ("an infected cut", set as an infection
+kills them).
 
 The clocks count the wearer's own turns, not the star date: a body nobody
 steps (in a stasis pod, on a frozen world) is paused, which is the pod's
@@ -95,12 +106,27 @@ does (before the player's direct control and self-defence):
    `days` steps down (grave to serious to minor to gone, `Heal` back to 0).
    On each day's turn (`Age` a multiple of `turns_per_day`) a wound not
    treated as that turn began rolls its severity's `worsen` (the global
-   random source) and steps up one (serious to grave; a grave wound does
-   not worsen in stage 1).
-3. `workerai.OnWoundChange` (the game: news of a wound turned worse, of
-   going down, of being back up), and for a person the `hurt` mood at the
-   wounds' value (`wounds.MoodValue`), dropped once healed.
-4. Down: `lieDown`. A body that is no longer down and still in the `down`
+   random source) and steps up one (serious to grave), then its `infect`
+   and turns infected (stage 2); both chances times `StepOpts.Turn`
+   (`wounds.TurnMult`: hungry, tired, old). An infected wound does not
+   heal: a treated turn cures it (`Cure` grows at the treatment's rate,
+   clearing at `cure_days`); an untreated day's turn rolls
+   `clear_untreated`, else takes `damage` health (`StepResult.Damage`,
+   `Killer`). An infected serious wound can still worsen.
+3. Stage 2: `infectionTakes` takes the damage from health; at 0 the body
+   is dead (`Dead` added, `DiedOf` named). For a person, each healed wound
+   rolls `wounds.MarkChance` and, by `wounds.PickMark`, gains a mark
+   (`lives.Mark`: a trait of group `wound`, its effect applied once); and
+   `worryOver` gives their friends (`lives.IsFriend`) and kin on the level
+   `friend_hurt` or `kin_hurt` once a step (down, infected): when it rises,
+   and every tenth turn for one who has come to the level since, while a
+   wound is held (`Worried`). Healed, both reset.
+4. `workerai.OnWoundChange` (the game: news of a wound turned worse, of
+   going down, of being back up; stage 2: turned infected, cleared, a mark,
+   a death), and for a person the `hurt` mood at the wounds' value
+   (`wounds.MoodValue`, an infection adding its `mood`), dropped once
+   healed. A death ends the turn.
+5. Down: `lieDown`. A body that is no longer down and still in the `down`
    state goes back to `idle`.
 
 **Slowing.** `wounds.WorkMult` (the cuts' and burns' `slow`, multiplied,
@@ -108,7 +134,12 @@ floored at `min_mult`) joins the mood and the suit in `moodMult`, so every
 `workStep` slows. `wounds.WalkMult` (breaks): `MoveTowardsTarget` loses a
 step when `WalkSlowed` (the lost share is 1 - the multiplier, banked in
 `WalkDebt`); the flood step and swaps are not slowed. `wounds.CarryMult`
-(breaks) cuts `CarryCapacity`.
+(breaks) cuts `CarryCapacity`. A limp (stage 2, a `walk` trait:
+`lives.WalkMult`) joins the breaks in `WalkSlowed`, wounded or not.
+
+**An infection and sleep.** The sleep cycle gives no health back while
+`wounds.Infected` (`handleSleepTask`), and an infected sleeper gets up
+once rested though short of health.
 
 ## Being down
 
@@ -176,6 +207,20 @@ grave one with a medkit (the Medic's bag, then the patient's) while there
 are any (`medkit`), the rest without (`plain`). The patient takes the
 `treated` mood and the heart emote.
 
+## Death, marks and the Legends (stage 2)
+
+- **A death of a wound:** the cleanup's death hook runs as for any death
+  (`loreRecorder.recordDeath`): `DiedOf` replaces the last hit as the
+  cause, so the grave and the `person_died` Legends line say ", of an
+  infected cut". Friends and kin grieve as for any death; the news says
+  "Ryn has died of an infected cut".
+- **A mark** (`noteMark`): the news, a line appended to the person's
+  `Past` ("Star date 12: a cut from a stalker healed and left its mark:
+  limp."), and the Legends event `marked_by_wound` (colonist, wound,
+  mark; `data/history/events.json`).
+- **Rivals** have no life, so no marks, no worry, no Legends; their camp's
+  daily care treats every wound, so none turns infected.
+
 ## What the player sees
 
 - The unit modal's Who tab and the entity inspector: a Wounds section
@@ -186,7 +231,14 @@ are any (`medkit`), the rest without (`plain`). The patient takes the
   hurt, down and treated today and the medkits held aboard and on the site
   in view (`woundSummary`).
 - News (`Crew`): a grave wound and the person down, a wound worsened, back
-  on their feet.
+  on their feet; stage 2: a wound turned infected, an infection cleared, a
+  mark left, a death of a wound.
+- Stage 2: the wound's line says ", infected"; the crew row's tag
+  `[hurt, infected]`; the footer counts the infected. A mark is an old
+  wound, shown apart: an "Old wounds" section (`oldWoundLines`: the trait's
+  name and description) in the Who tab and the inspector, "Old wounds:
+  Limp" in the crew list's detail, the row tag `[old wound]`; and among
+  their traits.
 - Emotes: the red cross (`emotes.Cross`) for hurt, the heart when treated.
 - Mood: `hurt` (the wounds' value while held), `treated` (+5 for a day).
 
@@ -194,7 +246,9 @@ are any (`medkit`), the rest without (`plain`). The patient takes the
 
 Script `wounds`. State `hurt` (name to `wounds`, `down`, `carried`,
 `in_bed`), `medkits`, crew rows' `wounds`, `down`, `carried`; target
-`row:crew:<n>`; `debug wound <name> <kind> <severity>`.
+`row:crew:<n>`; `debug wound <name> <kind> <severity>`. Stage 2: script
+`wounds_infection`; `hurt`'s and crew rows' `infected`, crew rows' `marks`;
+`debug infect <name>`, `debug mark <name> <mark>`.
 
 ## Tests
 
@@ -203,4 +257,10 @@ Script `wounds`. State `hurt` (name to `wounds`, `down`, `carried`,
 bed and to a pod, the Medic's carry, fetch and treatment, treatment without
 a medkit, self-treatment, the camp's care, the pod's pause, the treatment
 bed kept for the hurt, a brawl's wounds, getting up). Each sets up its own
-ship and people.
+ship and people. Stage 2: `internal/wounds/wounds_test.go` (turning
+infected, treatment curing, the odds' multiplier, a mark's chance and
+pick, `TestNoMedicResolves`: an untreated grave wound always ends, healed
+or dead, with the odds in its log) and `internal/game/wounds2_test.go`
+(infected with its news and page, treatment stopping it, an infection
+killing with the Legends, grave and grief, a mark and its effects, the
+worry, the pod's pause, the save).

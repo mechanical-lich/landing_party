@@ -1,0 +1,49 @@
+{"name":"wounds_infection","seed":777,"config":{"rivalsByCount":true}}
+# Wounds stage 2 (docs/developer/wounds.md): an infected wound and a lasting
+# mark on a person. Aboard the ship (seed 777, as the wounds script), Ryn takes
+# a serious cut and it turns infected (debug infect: an untreated day's roll);
+# Dax is left a limp by an old cut (debug mark: the mark a healing wound
+# leaves). Frames: Ryn infected on the level, Ryn's panel with the infected
+# wound, Dax's panel with the mark (Wounds and Traits), the crew list with the
+# infected tag and the count, the Legends line of the mark.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"VM Infection"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"777"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"debug","cmd":"wake 6"}
+{"op":"debug","cmd":"hour 10"}
+{"op":"wait","ticks":10}
+{"op":"debug","cmd":"wound Ryn cut serious"}
+{"op":"debug","cmd":"infect Ryn"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"hurt.Ryn.infected","eq":true}
+{"op":"assert","path":"messages","contains":"[Crew] Ryn's cut has turned: it is infected."}
+{"op":"debug","cmd":"focus name:Ryn"}
+{"op":"screenshot","name":"infected"}
+{"op":"click","target":"focused"}
+{"op":"assert","path":"modal","contains":"colonistModal"}
+{"op":"click","target":"unittab:who"}
+{"op":"screenshot","name":"ryn_infected_panel"}
+{"op":"click","target":"modal:colonistModal:close"}
+{"op":"debug","cmd":"mark Dax limp"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"messages","contains":"[Crew] Dax's cut from a debug blow has healed, and left its mark: limp."}
+{"op":"debug","cmd":"focus name:Dax"}
+{"op":"click","target":"focused"}
+{"op":"assert","path":"modal","contains":"colonistModal"}
+{"op":"click","target":"unittab:who"}
+{"op":"screenshot","name":"dax_mark_panel"}
+{"op":"click","target":"modal:colonistModal:close"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"tab:crew"}
+{"op":"click","target":"row:crew:3"}
+{"op":"screenshot","name":"crew_infected"}
+{"op":"click","target":"tab:legends"}
+{"op":"assert","path":"legends_text","contains":"Dax's cut from a debug blow healed, and left its mark: limp."}
+{"op":"screenshot","name":"legends_mark"}

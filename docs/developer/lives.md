@@ -558,6 +558,14 @@ A downed person runs no day: `TickWounds` spends their turn before
 its clocks are the person's turns, so asleep it is paused. See
 [wounds.md](wounds.md).
 
+Stage 2 adds a trait group, `wound` (`lives.GroupWound`): the lasting
+marks a healed wound leaves (`limp`, `weak_arm`, `scar`, `weak_lungs`).
+Like a hop's `marked` group (`lives.Lasting` names both) they are never
+rolled at birth nor inherited. Two effect kinds come with them: `walk`
+(a mult on walking: `lives.WalkMult`, read by `workerai.WalkSlowed`) and
+`none` (a scar). Two mood reasons: `friend_hurt` and `kin_hurt`, labelled
+per person as grief is (`id:<stable id>`).
+
 ## The ship's living fixtures (ship stations plan, stage 1)
 
 [ship_stations_plan.md](../brainstorm/ship_stations_plan.md), section 5.

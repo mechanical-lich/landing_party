@@ -59,6 +59,11 @@ import (
 // (day_length_plan.md: a star-date day of 18,000 ticks, not 750, so the
 // clock, mood reasons, cooldowns, vats' tending, wounds' days and journeys
 // in a save are counted in the old day); an older save is refused.
+// Wounds stage 2 (wounds_sickness_plan.md) stays on 21 (owner's decision):
+// a wound's infection, worst severity and best care and a body's worry are
+// new fields that read as zero from a version 21 save (an uninfected wound,
+// its worst severity its present one, its best care none); the lasting
+// marks are traits (TestWoundsLoadVersion21Shape).
 const CampaignVersion = 21
 
 type Campaign struct {

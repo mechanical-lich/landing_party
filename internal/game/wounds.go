@@ -7,6 +7,8 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/campaign"
 	"github.com/mechanical-lich/landing_party/internal/components"
 	"github.com/mechanical-lich/landing_party/internal/emotes"
+	"github.com/mechanical-lich/landing_party/internal/history"
+	"github.com/mechanical-lich/landing_party/internal/lives"
 	"github.com/mechanical-lich/landing_party/internal/workerai"
 	"github.com/mechanical-lich/landing_party/internal/world"
 	"github.com/mechanical-lich/landing_party/internal/wounds"
@@ -15,9 +17,9 @@ import (
 	"github.com/mechanical-lich/mlge/message"
 )
 
-// Wounds and the Medic (wounds_sickness_plan.md, stage 1;
-// docs/developer/wounds.md): the news, the person's page, the crew's
-// summary.
+// Wounds and the Medic (wounds_sickness_plan.md, stages 1 and 2;
+// docs/developer/wounds.md): the news, the Legends, the person's page, the
+// crew's summary.
 
 // setWoundNews points the wound hooks at the message log: every wound shows
 // the hurt emote; a grave wound, a wound turned worse and a person back on
@@ -48,42 +50,116 @@ func setWoundNews(c *campaign.Campaign) {
 		if res.Up {
 			message.PostMessage("Crew", fmt.Sprintf("%s is back on their feet.", colonistName(e))) // DRAFT
 		}
+		// Stage 2: infection, marks, a death.
+		for _, w := range res.Infected {
+			message.PostMessage("Crew", fmt.Sprintf("%s's %s has turned: it is infected.", colonistName(e),
+				strings.ToLower(wounds.KindName(w.Kind)))) // DRAFT
+		}
+		for _, w := range res.Cleared {
+			if !res.Died {
+				message.PostMessage("Crew", fmt.Sprintf("The infection in %s's %s has cleared.", colonistName(e),
+					strings.ToLower(wounds.KindName(w.Kind)))) // DRAFT
+			}
+		}
+		for _, m := range res.Marks {
+			noteMark(c, e, m)
+		}
+		if res.Died {
+			message.PostMessage("Crew", fmt.Sprintf("%s has died of %s.", colonistName(e),
+				components.WoundsOf(e).DiedOf)) // DRAFT
+		}
 	}
+}
+
+// noteMark tells of a lasting mark a healed wound left: news, a line of
+// their Past and an entry in the Legends.
+func noteMark(c *campaign.Campaign, e *ecs.Entity, m wounds.Marked) {
+	name := colonistName(e)
+	mark := m.ID
+	if t := lives.Get().Trait(m.ID); t != nil {
+		mark = strings.ToLower(t.Name)
+	}
+	wound := woundStory(m.Wound)
+	message.PostMessage("Crew", fmt.Sprintf("%s's %s has healed, and left its mark: %s.", name, wound, mark)) // DRAFT
+	if l := components.LifeOf(e); l != nil {
+		l.Past = append(l.Past, fmt.Sprintf("%s: a %s healed and left its mark: %s.", history.FormatDate(c.StarDate), wound, mark)) // DRAFT
+	}
+	c.RecordLive("marked_by_wound", nil, map[string]string{"colonist": name, "wound": wound, "mark": mark})
+}
+
+// woundStory is a wound as a story names it: "cut from a stalker". DRAFT.
+func woundStory(w components.Wound) string {
+	s := strings.ToLower(wounds.KindName(w.Kind))
+	if w.Cause != "" {
+		s += " from " + w.Cause
+	}
+	return s
 }
 
 // woundLines is a body's wounds for its page ("Wounds" and a line each),
-// nil when unhurt.
+// then, apart, its old wounds ("Old wounds" and a line each). nil with
+// neither.
 func woundLines(e *ecs.Entity) []string {
-	lines := wounds.Lines(components.WoundsOf(e))
-	if len(lines) == 0 {
+	var out []string
+	if lines := wounds.Lines(components.WoundsOf(e)); len(lines) > 0 {
+		out = append(append(out, "— Wounds —"), lines...) // DRAFT
+	}
+	if old := oldWoundLines(e); len(old) > 0 {
+		if len(out) > 0 {
+			out = append(out, "")
+		}
+		out = append(append(out, "— Old wounds —"), old...) // DRAFT
+	}
+	return out
+}
+
+// oldWoundLines is the lasting marks old wounds left a person (stage 2),
+// apart from the wounds they hold now: "Limp: An old wound slows their
+// walk." nil with none.
+func oldWoundLines(e *ecs.Entity) []string {
+	l := components.LifeOf(e)
+	if l == nil {
 		return nil
 	}
-	return append([]string{"— Wounds —"}, lines...) // DRAFT
+	var out []string
+	for _, id := range l.Traits {
+		if t := lives.Get().Trait(id); t != nil && t.Group == lives.GroupWound {
+			out = append(out, t.Name+": "+t.Description)
+		}
+	}
+	return out
 }
 
 // woundTag is a crew row's note of their wounds, after the name: " [down]",
-// " [hurt]", with ", treated" once every wound is treated today. "" when
-// unhurt.
+// " [hurt]", with ", infected", ", treated" once every wound is treated
+// today; and " [old wound]" for a lasting mark (stage 2). "" with neither.
 func woundTag(e *ecs.Entity) string {
+	old := ""
+	if len(lives.WoundMarks(components.LifeOf(e))) > 0 {
+		old = " [old wound]" // DRAFT
+	}
 	wc := components.WoundsOf(e)
 	if wc == nil || len(wc.List) == 0 {
-		return ""
+		return old
 	}
 	tag := "hurt" // DRAFT
 	if wc.Down {
 		tag = "down" // DRAFT
 	}
+	if wounds.Infected(wc) {
+		tag += ", infected" // DRAFT
+	}
 	if !wounds.Untreated(wc) {
 		tag += ", treated" // DRAFT
 	}
-	return " [" + tag + "]"
+	return " [" + tag + "]" + old
 }
 
 // woundSummary is the crew's wounds at a glance for the crew list: who is
 // hurt, down and treated today, and the medkits held (stores and bags) on
 // the levels given. "" when nobody is hurt and no medkit is held.
 func woundSummary(levels []*world.Level, people []*ecs.Entity) string {
-	hurt, down, treated := 0, 0, 0
+	hurt, down, treated, infected := 0, 0, 0, 0
 	for _, e := range people {
 		wc := components.WoundsOf(e)
 		if wc == nil || len(wc.List) == 0 {
@@ -92,6 +168,9 @@ func woundSummary(levels []*world.Level, people []*ecs.Entity) string {
 		hurt++
 		if wc.Down {
 			down++
+		}
+		if wounds.Infected(wc) {
+			infected++
 		}
 		if !wounds.Untreated(wc) {
 			treated++
@@ -104,7 +183,11 @@ func woundSummary(levels []*world.Level, people []*ecs.Entity) string {
 	if hurt == 0 && kits == 0 {
 		return ""
 	}
-	return fmt.Sprintf("Hurt %d  ·  down %d  ·  treated today %d  ·  medkits %d", hurt, down, treated, kits) // DRAFT
+	sum := fmt.Sprintf("Hurt %d  ·  down %d", hurt, down) // DRAFT
+	if infected > 0 {
+		sum += fmt.Sprintf("  ·  infected %d", infected) // DRAFT
+	}
+	return sum + fmt.Sprintf("  ·  treated today %d  ·  medkits %d", treated, kits) // DRAFT
 }
 
 // medkitsOn counts the medkits on a level: in containers and in bags.

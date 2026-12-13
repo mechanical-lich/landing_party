@@ -363,6 +363,10 @@ func inspectEntity(c *campaign.Campaign, level *world.Level, e *ecs.Entity) (str
 		section("Wounds") // DRAFT
 		out = append(out, lines...)
 	}
+	if lines := oldWoundLines(e); len(lines) > 0 {
+		section("Old wounds") // DRAFT
+		out = append(out, lines...)
+	}
 	if lines := vatLines(level, e); len(lines) > 0 {
 		section("Vat") // DRAFT
 		out = append(out, lines...)

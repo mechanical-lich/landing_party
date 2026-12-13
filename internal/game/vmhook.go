@@ -549,8 +549,13 @@ func vmWorldState(out map[string]any, wm *WorldManager) {
 					ws = append(ws, w.Kind+" "+w.Severity+" "+t)
 				}
 				row["wounds"], row["down"], row["carried"] = ws, wc.Down, workerai.Carried(ms.level, e)
+				row["infected"] = wounds.Infected(wc) // stage 2
 				hurt[colonistName(e)] = map[string]any{"wounds": ws, "down": wc.Down,
-					"carried": workerai.Carried(ms.level, e), "in_bed": workerai.InBed(e)}
+					"carried": workerai.Carried(ms.level, e), "in_bed": workerai.InBed(e), "infected": wounds.Infected(wc)}
+			}
+			// Wounds stage 2: the lasting marks old wounds left ("Limp").
+			if marks := lives.WoundMarks(components.LifeOf(e)); len(marks) > 0 {
+				row["marks"] = strings.Join(marks, ", ")
 			}
 			rows = append(rows, row)
 		}
@@ -1826,6 +1831,53 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 		l := components.LifeOf(e)
 		lives.AddMoodLabelled(l, "debug", "A hard day", v, lives.TicksPerDay, lives.Now())
 		return fmt.Sprintf("%s mood %d", f[0], l.Mood), nil
+	case "infect", "mark":
+		// Wounds stage 2. "infect <name>" turns a person's worst serious or
+		// grave wound infected now, as an untreated day's roll would (with
+		// its news). "mark <name> <limp|weak_arm|scar|weak_lungs>" gives the
+		// lasting mark their first wound (else a debug cut) would leave as it
+		// heals: the trait, the news, the Past line and the Legends.
+		s, ok := cur.(*MainState)
+		f := strings.Fields(rest)
+		if !ok || s.level == nil || len(f) != 1 && verb == "infect" || len(f) != 2 && verb == "mark" {
+			return "", fmt.Errorf("usage: infect <name> | mark <name> <mark> (on a level)")
+		}
+		e := vmFind(s.level, "name:"+f[0])
+		if e == nil {
+			return "", fmt.Errorf("no such person %q", f[0])
+		}
+		wc := components.WoundsOf(e)
+		if verb == "infect" {
+			best, bestRank := -1, 0
+			if wc != nil {
+				for i := range wc.List {
+					if _, r := wounds.Get().Severity(wc.List[i].Severity); r >= 1 && r > bestRank {
+						best, bestRank = i, r
+					}
+				}
+			}
+			if best < 0 {
+				return "", fmt.Errorf("%s has no serious or grave wound", f[0])
+			}
+			w := &wc.List[best]
+			w.Infected, w.WasInfected, w.Cure = true, true, 0
+			if workerai.OnWoundChange != nil {
+				workerai.OnWoundChange(e, wounds.StepResult{Infected: []components.Wound{*w}})
+			}
+			return fmt.Sprintf("%s: %s", f[0], wounds.Line(*w)), nil
+		}
+		if s.campaign == nil || lives.Get().Trait(f[1]) == nil || lives.Get().Trait(f[1]).Group != lives.GroupWound {
+			return "", fmt.Errorf("unknown mark %q (or no campaign)", f[1])
+		}
+		w := components.Wound{Kind: "cut", Severity: wounds.Minor(), Cause: "a debug blow"}
+		if wc != nil && len(wc.List) > 0 {
+			w = wc.List[0]
+		}
+		if !lives.Mark(e, f[1]) {
+			return "", fmt.Errorf("%s has that mark already", f[0])
+		}
+		noteMark(s.campaign, e, wounds.Marked{ID: f[1], Wound: w})
+		return fmt.Sprintf("%s marked: %s", f[0], f[1]), nil
 	case "wound":
 		// "wound <name> <kind> <severity>" gives a person on the level on
 		// screen a wound now, as a hit would (wounds stage 1).

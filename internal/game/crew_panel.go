@@ -6,6 +6,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/wounds"
 	"image/color"
 	"sort"
+	"strings"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/mechanical-lich/landing_party/internal/campaign"
@@ -201,6 +202,11 @@ func (p *crewPanel) Draw(screen *ebiten.Image) {
 			y += 20
 		}
 		y += 6
+	}
+	// Old wounds (stage 2): the lasting marks, apart from the wounds held.
+	if marks := lives.WoundMarks(components.LifeOf(e)); len(marks) > 0 {
+		mlge_text.Draw(screen, "Old wounds: "+strings.Join(marks, ", "), 13, x, y, color.RGBA{200, 170, 160, 255}) // DRAFT
+		y += 26
 	}
 	sec := p.sections()
 	if sec[gui.SectionNeeds] && e.HasComponent(components.Needs) {

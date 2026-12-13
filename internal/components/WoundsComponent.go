@@ -27,6 +27,18 @@ type Wound struct {
 	Treatment    string `json:"treatment,omitempty"`
 	// Worsened: it was made worse by an untreated day (shown on the person).
 	Worsened bool `json:"worsened,omitempty"`
+
+	// Stage 2 (infection and marks). Infected: an untreated day turned it;
+	// it does not heal while infected, takes health each untreated day, and
+	// Cure is the days of curing done toward clearing it. WasInfected: it
+	// was infected at some time. Peak is the worst severity it reached and
+	// Care the best treatment it had ("" never treated), which weigh a
+	// lasting mark when it heals.
+	Infected    bool    `json:"infected,omitempty"`
+	Cure        float64 `json:"cure,omitempty"`
+	WasInfected bool    `json:"was_infected,omitempty"`
+	Peak        string  `json:"peak,omitempty"`
+	Care        string  `json:"care,omitempty"`
 }
 
 // Treated reports whether the wound counts as treated now.
@@ -40,11 +52,29 @@ type WoundsComponent struct {
 	WalkDebt float64 `json:"walk_debt,omitempty"`
 	// Down: a grave wound has put them down (they cannot work or walk).
 	Down bool `json:"down,omitempty"`
+	// Worry is the worst it has been while they are hurt (stage 2: 1 down,
+	// 2 infected, 0 neither), back to 0 once every wound has healed.
+	// Worried is who has felt the worry, and at which step: a friend or kin
+	// feels it once a step, when they share a level with them (at the time,
+	// or when they meet again while a wound is still held).
+	Worry   int         `json:"worry,omitempty"`
+	Worried []WorryNote `json:"worried,omitempty"`
+	// DiedOf names the wound that killed them ("an infected cut"), set as
+	// an infection takes the last of their health (live only: the death is
+	// recorded the same tick).
+	DiedOf string `json:"-"`
 	// CarriedAt is the level tick a carrier last held them (live only).
 	CarriedAt uint64 `json:"-"`
 	// NoCarryUntil is the level tick a failed carry leaves them be until
 	// (live only).
 	NoCarryUntil uint64 `json:"-"`
+}
+
+// WorryNote is a friend's or kin's worry felt for a hurt person: their
+// stable id and the step (Worry) they felt it at.
+type WorryNote struct {
+	ID   string `json:"id"`
+	Step int    `json:"step"`
 }
 
 func (w *WoundsComponent) GetType() ecs.ComponentType { return Wounds }
