@@ -119,6 +119,23 @@ func jobTakesTask(j *lives.Job, t *task.Task) bool {
 	return j.Takes(string(t.Action), taskIsFood(t), taskStation(t))
 }
 
+// JobsTaking is the ids of the jobs whose work queue task t is, in the
+// data's order: none for a ground click (anyone takes it) or work no job
+// names. It reads only; the hover's "nobody here is a Miner" names them.
+func JobsTaking(t *task.Task) []string {
+	if t == nil || t.Action == task_requests.MoveHereAction {
+		return nil
+	}
+	var out []string
+	d := lives.Get()
+	for i := range d.Jobs {
+		if jobTakesTask(&d.Jobs[i], t) {
+			out = append(out, d.Jobs[i].ID)
+		}
+	}
+	return out
+}
+
 // jobTakes reports whether a person with l takes queue task t now: the
 // player's own clicks always; a drafted person attacks; else only what the
 // job takes.

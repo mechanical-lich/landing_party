@@ -117,9 +117,6 @@ type WorldManager struct {
 	// arrived is set when a journey ends (journey.go).
 	fastForward bool
 	arrived     bool
-	// alarmLeft is the frames the damaged opening's alarm still pulses
-	// aboard (opening.go); not saved.
-	alarmLeft int
 
 	// Cached landing zone for the loaded location so every beam-down arrives
 	// at the same plaza (recomputed on Travel).

@@ -1,0 +1,73 @@
+{"name":"ship_alerts","seed":21,"config":{"rivalsByCount":true}}
+# Ship alerts (ship_alerts.go) and the breach found and patched outside
+# the tutorial: the damaged opening with a breach open shows two red lines
+# (two breaches at this seed, not ordered; auxiliary power) and an outline on the breach;
+# a click on the breach line brings the camera to it; a plain click on the
+# breach (default cursor) orders the Patch, the hover saying Patch, and the
+# line says it is ordered; the hovered order's Waiting line names why it
+# waits (nobody awake). The lines are gone on the Star Map and on a site.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"VM Alerts"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"21"}
+{"op":"click","target":"title:tutorial"}
+{"op":"debug","cmd":"opening damaged"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"breach.count","eq":2}
+{"op":"assert","path":"breach.patch_tasks","eq":0}
+{"op":"assert","path":"alerts.0.key","eq":"breach"}
+{"op":"assert","path":"alerts.0.text","eq":"HULL BREACH x2 - NO PATCH"}
+{"op":"assert","path":"alerts.1.key","eq":"aux_power"}
+{"op":"screenshot","name":"alerts"}
+{"op":"debug","cmd":"focus suit_rack"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"camera_away"}
+{"op":"click","target":"alert:0"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"breach.patch_tasks","eq":0}
+{"op":"screenshot","name":"camera_on_breach"}
+{"op":"move","target":"tile:59,50,0"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"cursor_mode","eq":"default"}
+{"op":"assert","path":"context.title","eq":"Patch: Hull breach"}
+{"op":"screenshot","name":"breach_hover"}
+{"op":"click","target":"tile:59,50,0"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"breach.patch_tasks","eq":1}
+{"op":"assert","path":"alerts.0.text","eq":"HULL BREACH x2 - NO PATCH"}
+{"op":"click","target":"tile:59,50,0"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"breach.patch_tasks","eq":1}
+{"op":"click","target":"tile:54,55,0"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"breach.patch_tasks","eq":2}
+{"op":"assert","path":"alerts.0.text","eq":"HULL BREACH x2 - PATCH ORDERED"}
+{"op":"move","target":"tile:59,50,0"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"hover_waiting","contains":"nobody"}
+{"op":"screenshot","name":"patch_ordered"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"assert","path":"alerts","eq":[]}
+{"op":"screenshot","name":"dashboard_no_alerts"}
+{"op":"debug","cmd":"wake 1"}
+{"op":"debug","cmd":"journeys played"}
+{"op":"click","target":"row:locList:start"}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"wait","ticks":2}
+{"op":"click","target":"dash:tmRegular"}
+{"op":"wait","ticks":2}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"wait_until","path":"transit","eq":null,"max_ticks":3000}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait_until","path":"crew_on_site","eq":1,"max_ticks":60}
+{"op":"click","target":"dash:returnSiteBtn"}
+{"op":"wait_until","path":"state","eq":"site","max_ticks":60}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"alerts","eq":[]}
+{"op":"screenshot","name":"site_no_alerts"}

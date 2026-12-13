@@ -251,7 +251,7 @@ stream: the galaxy, the crew and the simulation draw nothing different):
   breaches and suits", below);
 - the shield's health is rolled between `shield_min` and `shield_max`;
 - the ship's light is `aux_ambient` (45; `shipAmbient` also sets it when a
-  save is loaded) and the alarm runs `alarm_frames` ticks.
+  save is loaded).
 
 **While the drive is down** (`Campaign.DriveDown`):
 
@@ -270,8 +270,9 @@ stream: the galaxy, the crew and the simulation draw nothing different):
   `pickAffordableTask` for everyone, robots too.
 - Drawing (`drawOpening`, aboard): the world image is dimmed by
   `(100 - ambient) * 2` alpha, then the no-power icon (icons.png (112,16))
-  over each dark structure (`unpoweredEntity`); `drawAlarm` pulses a red
-  frame while `alarmLeft` lasts (counted down per tick in `checkDrive`).
+  over each dark structure (`unpoweredEntity`). The ship alerts
+  (`ship_alerts.go`) show "AUX POWER - FTL DRIVE DOWN" while it lasts (the
+  red alarm frame round the screen was removed, 2026-12-12).
 - The dashboard header shows "Drive: down (auxiliary power)"; the Star Map
   list tags `PartAt` "[the drive's part]".
 

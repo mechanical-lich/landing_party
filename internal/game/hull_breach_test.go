@@ -164,6 +164,7 @@ func TestPatchWaitsAndSaysWhy(t *testing.T) {
 		t.Fatalf("no Labourer: %q", why)
 	}
 	workerai.SetJob(e, "labourer")
+	holdWorkHour(t, e) // on shift: the hover also names off-shift hours
 	if why := vacuumTaskWaiting(lvl, owner, task); why != "" {
 		t.Fatalf("a Labourer and a free suit: %q", why)
 	}

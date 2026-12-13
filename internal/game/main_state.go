@@ -1159,12 +1159,13 @@ func (s *MainState) Draw(screen *ebiten.Image) {
 	world.DrawRadiationOverlay(s.level, s.worldImage, s.camera)
 
 	s.drawTasks(s.worldImage)
+	s.drawBreachMarkers(s.worldImage) // hull breaches aboard, outlined (ship_alerts.go)
 	drawStackLabels(s.worldImage, s.level, s.camera)
 	s.drawOpening(s.worldImage) // the damaged opening's dark structures aboard
 	effect.GetEffectManager().Draw(s.worldImage, s.camera)
 	screen.DrawImage(s.worldImage, nil)
 	s.drawCursorLabel(screen)
-	s.drawAlarm(screen)
+	s.drawShipAlerts(screen) // under the HUD's modals and panels
 	s.guiManager.Draw(screen)
 	if !s.mapModal.Visible {
 		s.smallMap.Draw(screen)
@@ -1923,6 +1924,9 @@ func (s *MainState) handleMouseClick(e input.MouseClickEvent) {
 	if s.smallMap.WithinBounds(cXg, cYg) || tutorialBlocksClick(cXg, cYg) {
 		return
 	}
+	if e.Button == ebiten.MouseButtonLeft && s.clickAlert(cXg, cYg) {
+		return // a ship alert's line: the camera goes to its place
+	}
 	if s.wm != nil {
 		fx := (config.Global().ScreenWidth - smallMapSize - smallMapMargin) - followBtnW - 2
 		bx := fx - dashboardBtnW - 6
@@ -1999,6 +2003,10 @@ func (s *MainState) handleMouseClick(e input.MouseClickEvent) {
 				s.addSleepTask(tX, tY)
 			} else if orders && ent != nil && ent.HasComponent(components.Repairable) && s.MainSettlement != nil {
 				s.addRepairTask(ent)
+			} else if orders && s.clickPatches(ent, tX, tY) {
+				// A hull breach: the Patch order, as the Patch cursor gives it
+				// (once: orderPatch adds none where one is open).
+				s.addPatchTask(tX, tY)
 			} else {
 				// Select entity (colonist, building, etc.)
 				for _, e := range s.level.Entities {
@@ -2576,6 +2584,11 @@ func (s *MainState) updateDefaultContext(tX, tY int) {
 			s.SetContextEntity("Inspect: "+name, "View equipment, inventory, and task filters.", entity)
 			return
 		}
+	}
+
+	if s.clickPatches(s.level.GetEntityAt(tX, tY, s.camera.Z), tX, tY) {
+		s.patchContext(tX, tY, s.camera.Z) // a click orders the Patch
+		return
 	}
 
 	tile := s.level.GetTileAt(tX, tY, s.camera.Z)

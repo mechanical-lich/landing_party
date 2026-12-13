@@ -68,6 +68,17 @@ func (s *MainState) addPatchTask(x, y int) bool {
 	return orderPatch(s.MainSettlement, s.level, x, y, s.camera.Z, c)
 }
 
+// clickPatches reports whether a default-mode click at (x, y) on the
+// camera's deck orders a Patch: the tile is a hull breach and no colonist
+// of ours stands on it (a click on one selects them). ent is what the
+// click found there; the cases before it (attack, forage, ...) come first.
+func (s *MainState) clickPatches(ent *ecs.Entity, x, y int) bool {
+	if s.MainSettlement == nil || !workerai.IsBreach(s.level, x, y, s.camera.Z) {
+		return false
+	}
+	return ent == nil || !components.IsColonyWorker(ent, s.colonyName())
+}
+
 // isPatchTask reports whether t is a Patch order.
 func isPatchTask(t *task.Task) bool {
 	if t == nil || t.Action != task_requests.BuildAction {
@@ -91,9 +102,8 @@ func (s *MainState) patchContext(x, y, z int) {
 }
 
 // taskWaitingAt is why the order at (x, y, z) waits, for the tile hover
-// panel: vacuum work with nobody to do it (a Patch), or an order short of
-// metal with none in store (materials stage 3), or short of a made part
-// with none in store (stage 4); "" for anything else.
+// panel (taskWaiting, task_waiting.go); "" when nothing it can name holds
+// any order there.
 func (s *MainState) taskWaitingAt(x, y, z int) string {
 	if s.MainSettlement == nil {
 		return ""
@@ -102,15 +112,7 @@ func (s *MainState) taskWaitingAt(x, y, z int) string {
 		if t.Completed || t.X != x || t.Y != y || t.Z != z {
 			continue
 		}
-		if !t.InProgress && workerai.TaskInVacuum(s.level, t) {
-			if why := vacuumTaskWaiting(s.level, s.colonyName(), t); why != "" {
-				return why
-			}
-		}
-		if why := metalWaiting(s.level, s.colonyName(), t); why != "" {
-			return why
-		}
-		if why := partWaiting(s.level, s.colonyName(), t); why != "" {
+		if why := taskWaiting(s.level, s.colonyName(), s.waitWhere(), t); why != "" {
 			return why
 		}
 	}
@@ -154,8 +156,8 @@ func vacuumTaskWaiting(level *world.Level, owner string, t *task.Task) string {
 		}
 	}
 	if takers == 0 {
-		if isPatchTask(t) {
-			return "nobody here is a Labourer to do it" // DRAFT
+		if jobs := workerai.JobsTaking(t); len(jobs) > 0 {
+			return nobodyIs("here", jobs[0])
 		}
 		return "nobody here to do it" // DRAFT
 	}

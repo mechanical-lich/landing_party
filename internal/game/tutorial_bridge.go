@@ -666,7 +666,7 @@ func (b *tutorialBridge) statusText() (text string, warn bool) {
 		metal := max(b.siteOre-base[baseSiteOre], 0)
 		if metal < 1 || b.siteCrys < 3 {
 			if b.jobs["miner"] == 0 {
-				return "Waiting: nobody is a Miner", true
+				return "Waiting: " + nobodyIs("", "miner"), true
 			}
 			if b.mineOrders == 0 {
 				return "Waiting: no Mine orders", true
@@ -678,7 +678,7 @@ func (b *tutorialBridge) statusText() (text string, warn bool) {
 			return "", false
 		}
 		if b.jobs["crafter"] == 0 {
-			return "Waiting: nobody is the Crafter", true
+			return "Waiting: " + nobodyIs("", "crafter"), true
 		}
 		return "", false
 	case "research":
@@ -686,13 +686,13 @@ func (b *tutorialBridge) statusText() (text string, warn bool) {
 			return "", false
 		}
 		if b.jobs["researcher"] == 0 {
-			return "Waiting: nobody is the Researcher", true
+			return "Waiting: " + nobodyIs("", "researcher"), true
 		}
 		return fmt.Sprintf("Basic Metallurgy %d%%", b.researchPct), false
 	case "smelt":
 		made := max(b.siteMetaHeld-base[baseSiteMetalHeld], 0)
 		if made < b.lockerCost && b.craftQueued && b.jobs["refiner"] == 0 {
-			return "Waiting: nobody is the Refiner", true // DRAFT
+			return "Waiting: " + nobodyIs("", "refiner"), true
 		}
 		return fmt.Sprintf("Metal smelted %d/%d", min(made, b.lockerCost), b.lockerCost), false // DRAFT
 	case "salvage":
@@ -700,7 +700,7 @@ func (b *tutorialBridge) statusText() (text string, warn bool) {
 			return "", false
 		}
 		if b.jobs["miner"] == 0 {
-			return "Waiting: nobody is a Miner", true
+			return "Waiting: " + nobodyIs("", "miner"), true
 		}
 		return "", false
 	case "repair_drive":
@@ -881,7 +881,7 @@ func (b *tutorialBridge) repairStatus() (string, bool) {
 	case wm.partOnDeck():
 		return "Waiting: the part lies on the deck: click it to have it stored", true // DRAFT
 	case wm.shipLevel != nil && wm.shipLevel.level != nil && workerai.JobHolders(wm.shipLevel.level, wm.shipSettlementName(), "labourer", nil) == 0:
-		return "Waiting: nobody aboard is a Labourer", true // DRAFT
+		return "Waiting: " + nobodyIs("aboard", "labourer"), true
 	}
 	return "Fitting the part", false // DRAFT
 }

@@ -32,7 +32,6 @@ type OpeningConfig struct {
 	PartDistanceMin int      `json:"part_distance_min"`
 	PartDistanceMax int      `json:"part_distance_max"`
 	TutorialPartOff [2]int   `json:"tutorial_part_offset"`
-	AlarmFrames     int      `json:"alarm_frames"`
 }
 
 // defaultOpeningConfig is the opening without a data file.
@@ -41,7 +40,7 @@ func defaultOpeningConfig() OpeningConfig {
 		DeadMin: 1, DeadMax: 3, MinSurvivors: 6, MinWakeable: 4, DarkPodRooms: 2,
 		DebrisMin: 2, DebrisMax: 4, BreachOneIn: 2, BreachTilesMin: 2, BreachTilesMax: 4,
 		ShieldMin: 45, ShieldMax: 80, AuxAmbient: 45, ResearchPowered: true,
-		PartDistanceMin: 6, PartDistanceMax: 12, TutorialPartOff: [2]int{-1, -7}, AlarmFrames: 480,
+		PartDistanceMin: 6, PartDistanceMax: 12, TutorialPartOff: [2]int{-1, -7},
 	}
 }
 

@@ -13,7 +13,6 @@ import (
 	"github.com/hajimehoshi/ebiten/v2/vector"
 	"github.com/mechanical-lich/landing_party/internal/campaign"
 	"github.com/mechanical-lich/landing_party/internal/components"
-	"github.com/mechanical-lich/landing_party/internal/config"
 	"github.com/mechanical-lich/landing_party/internal/factory"
 	"github.com/mechanical-lich/landing_party/internal/history"
 	"github.com/mechanical-lich/landing_party/internal/ship"
@@ -149,7 +148,6 @@ func (wm *WorldManager) applyOpening() {
 		setShieldSprite(e)
 	}
 	lvl.FixedAmbient = cfg.AuxAmbient
-	wm.alarmLeft = cfg.AlarmFrames
 }
 
 // randIn is a roll from lo to hi inclusive (lo when hi is not above it).
@@ -330,9 +328,6 @@ func (wm *WorldManager) checkDrive() {
 	if !c.DriveDown() || wm.shipLevel == nil || wm.shipLevel.level == nil {
 		return
 	}
-	if wm.alarmLeft > 0 {
-		wm.alarmLeft-- // the alarm runs its first moments of play
-	}
 	lvl := wm.shipLevel.level
 	if v, ok := lvl.Flags[drivePowerFlag]; ok && v != nil && v != 0.0 {
 		wm.restoreDrive()
@@ -383,7 +378,6 @@ func (wm *WorldManager) restoreDrive() {
 		components.StasisPodOf(p).Unpowered = false
 	}
 	lvl.FixedAmbient = restoredShipAmbience
-	wm.alarmLeft = 0
 	from := "a nearby world" // DRAFT
 	if loc := c.Locations[c.Opening.PartAt]; loc != nil {
 		from = loc.Name
@@ -509,25 +503,6 @@ func (s *MainState) drawOpening(img *ebiten.Image) {
 		op.GeoM.Translate(float64(sx+s.camera.TileW-size), float64(sy))
 		img.DrawImage(icon, op)
 	}
-}
-
-// drawAlarm pulses a red frame round the screen aboard for the first
-// alarm_frames ticks of a damaged opening (the alarms; nothing is heard yet: no alarm
-// sound is in the game).
-func (s *MainState) drawAlarm(screen *ebiten.Image) {
-	wm := s.wm
-	if wm == nil || wm.alarmLeft <= 0 || wm.shipLevel != s || !s.campaign.DriveDown() {
-		return
-	}
-	cfg := config.Global()
-	pulse := 0.5 + 0.5*math.Sin(float64(wm.alarmLeft)*0.12)
-	clr := color.RGBA{220, 30, 30, uint8(60 + 120*pulse)}
-	w, h := float32(cfg.ScreenWidth), float32(cfg.ScreenHeight)
-	const t = 10
-	vector.DrawFilledRect(screen, 0, 0, w, t, clr, false)
-	vector.DrawFilledRect(screen, 0, h-t, w, t, clr, false)
-	vector.DrawFilledRect(screen, 0, 0, t, h, clr, false)
-	vector.DrawFilledRect(screen, w-t, 0, t, h, clr, false)
 }
 
 // partSite is where the drive's part lies on its world: a tile the landing

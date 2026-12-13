@@ -9,8 +9,9 @@ import (
 // A rival ship's long straight flight comes out wrong: on arrival it is
 // lost with its crew, a Legends line records it, and its derelict waits at
 // the destination (a crashed_ship fixture, crew dead). A flight through the
-// gates, a ship bound home and a mothership never go wrong; the roll is the
-// flight's own, the same twice.
+// gates, a ship bound home and a mothership never go wrong. The roll is the
+// flight's own: asked twice it answers the same, and flights launched on
+// different days roll apart.
 func TestRivalHopGoesWrong(t *testing.T) {
 	c, d, f, _ := greyTestCampaign(t)
 	to := c.Locations["b"]
@@ -20,8 +21,28 @@ func TestRivalHopGoesWrong(t *testing.T) {
 	}
 	// A flight long enough that the roll cannot miss.
 	f.ArriveDay = f.LaunchDay + history.StarDate(int(1/TravelCfg().RivalWrongPerDay)+1)
-	if !c.hopGoesWrong(f) || !c.hopGoesWrong(f) {
+	if !c.hopGoesWrong(f) {
 		t.Fatal("a certain hop did not go wrong")
+	}
+	// Flights at about an even chance, one for each of twenty launch days:
+	// each answers the same when asked again, and they do not all agree.
+	if half := int(0.5 / TravelCfg().RivalWrongPerDay); half > 0 {
+		wrong := 0
+		for i := 0; i < 20; i++ {
+			g := *f
+			g.LaunchDay += history.StarDate(i)
+			g.ArriveDay = g.LaunchDay + history.StarDate(half)
+			first := c.hopGoesWrong(&g)
+			if again := c.hopGoesWrong(&g); again != first {
+				t.Fatalf("launch day %d: the roll changed when asked again (%v, then %v)", g.LaunchDay, first, again)
+			}
+			if first {
+				wrong++
+			}
+		}
+		if wrong == 0 || wrong == 20 {
+			t.Errorf("twenty even-chance flights all rolled alike (%d wrong): the roll is not the flight's own", wrong)
+		}
 	}
 	for _, safe := range []func(*Fleet){
 		func(g *Fleet) { g.ViaA = "gate" },

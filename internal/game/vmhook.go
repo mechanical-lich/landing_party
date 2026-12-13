@@ -85,6 +85,7 @@ var titleScreenNames = map[titleScreen]string{screenMain: "main", screenNewSettl
 
 func vmState(cur state.StateInterface) map[string]any {
 	out := map[string]any{}
+	out["alerts"] = vmShipAlerts(nil) // none off the ship's level; a MainState sets its own
 	var modals []string
 	switch s := cur.(type) {
 	case nil:
@@ -177,9 +178,12 @@ func vmState(cur state.StateInterface) map[string]any {
 		// mode) and the tasks the hovered tile's panel names.
 		_, out["cursor_label"], _ = s.cursorLook()
 		out["hover_task"] = ""
+		out["hover_waiting"] = "" // the hovered order's "Waiting:" reason (task_waiting.go)
 		if s.hoverActive {
 			out["hover_task"] = s.taskNamesAt(s.hoverTileX, s.hoverTileY, s.camera.Z)
+			out["hover_waiting"] = s.taskWaitingAt(s.hoverTileX, s.hoverTileY, s.camera.Z)
 		}
+		out["alerts"] = vmShipAlerts(s) // the ship alerts on screen (ship_alerts.go)
 		out["camera"] = map[string]any{"x": s.camera.X, "y": s.camera.Y, "z": s.camera.Z, "tile_w": s.camera.TileW}
 		if s.level != nil {
 			// What the view is centred on: its named room and station
@@ -785,6 +789,19 @@ func vmTarget(cur state.StateInterface, name string) (guest.Rect, bool) {
 				return guest.Rect{}, false
 			}
 			return vmTileTarget(s, fmt.Sprintf("%d,%d,%d", pc.GetX(), pc.GetY(), pc.GetZ()))
+		})
+		// alert:<n> is the nth ship alert's line (0: the top one).
+		r.Handle("alert", func(rest string) (guest.Rect, bool) {
+			var n int
+			if _, err := fmt.Sscanf(rest, "%d", &n); err != nil {
+				return guest.Rect{}, false
+			}
+			lines := s.alertLayout()
+			if n < 0 || n >= len(lines) {
+				return guest.Rect{}, false
+			}
+			l := lines[n]
+			return guest.Rect{X: float64(l.x), Y: float64(l.y), W: float64(l.w), H: float64(l.h)}, true
 		})
 		r.Handle("btn", func(rest string) (guest.Rect, bool) {
 			if rest == "dashboard" && s.dashboardBtn != nil {
