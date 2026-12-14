@@ -24,7 +24,7 @@ func fleetTestCampaign(t *testing.T) (*Campaign, *Doctrine) {
 // and the tick, and lands as a brood presence carrying its parent's techs.
 func TestFleetMotionAndArrival(t *testing.T) {
 	c, d := fleetTestCampaign(t)
-	c.Locations["hive"].Factions[0].KnownTechs = []string{"tier_advanced"}
+	c.Locations["hive"].Factions[0].KnownTechs = []string{"hive_guard_graft"}
 	c.StarDate = 1
 	c.StepFactions(nil)
 	if len(c.Fleets) != 1 {
@@ -53,7 +53,7 @@ func TestFleetMotionAndArrival(t *testing.T) {
 	p := far.Presence("hive")
 	// It lands and does the day's work at once (24 work steps since the day
 	// length plan's stage 3), so it has grown from the egg's population.
-	if p == nil || p.Population < d.Mobility.EggPop || p.ArrivedDay != 41 || p.Materialized || len(p.KnownTechs) == 0 || p.KnownTechs[0] != "tier_advanced" { // the launcher's techs first, then its own day's research
+	if p == nil || p.Population < d.Mobility.EggPop || p.ArrivedDay != 41 || p.Materialized || len(p.KnownTechs) == 0 || p.KnownTechs[0] != "hive_guard_graft" { // the launcher's techs first, then its own day's research
 		t.Errorf("brood = %+v", p)
 	}
 }

@@ -287,8 +287,8 @@ func (s *Settlement) MarshalJSON() ([]byte, error) {
 	}{(*plain)(s), saved})
 }
 
-// UnmarshalJSON restores the settlement and its task queue. Saves written before
-// queues were persisted hold "Tasks":{} and load with an empty queue.
+// UnmarshalJSON restores the settlement and its task queue. Anything but a
+// list (null, absent) loads as an empty queue.
 func (s *Settlement) UnmarshalJSON(b []byte) error {
 	type plain Settlement
 	aux := struct {

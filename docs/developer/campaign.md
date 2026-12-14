@@ -223,7 +223,10 @@ driven by data templates + a tuning file:
   locations in `Campaign.Locations`. `GenSeq`/`TravelSeq` number systems and
   quests and count jumps. Loading a save **replays** the persisted data and
   `BindQuests()` rebuilds runtime indices/evaluators — content is never
-  re-derived. `CampaignVersion` is 11 (see `campaign.go` for each step); older saves are refused.
+  re-derived. `CampaignVersion` (`campaign.go`) is the save's schema version,
+  bumped when a save's shape changes; `campaign.CheckLoadedCampaign` (called by
+  `game.LoadCampaign`) refuses any other version, older or newer: there is no
+  migration.
 - **Star charts:** a quest reward with `spawn_systems > 0` calls
   `Campaign.RevealCharts(n)`: the n nearest systems the player does not know
   become known. Nothing is created.
@@ -247,8 +250,7 @@ driven by data templates + a tuning file:
   sees; `offerQuest` sees a news quest's system; `ChartRaceReach` sees within
   sight of each world a spreading race holds. `MapLocations` returns only
   seen locations, so the Star Map's list, clicks, selection and jumps cover
-  nothing unseen. Saves with no `seen` field anywhere load fully seen
-  (`migrateSeen`). A new expedition identifies only its landfall system (an observer
+  nothing unseen. A new expedition identifies only its landfall system (an observer
   run everything). Identifying: `Campaign.Scan`, arriving
   (`WorldManager.Travel`, so a blind jump learns on arrival), accepting a
   quest (`revealQuestLocation`), star charts (`RevealCharts`), a spreading
@@ -385,7 +387,7 @@ length once from the campaign seed, `TravelSeq` and the hop's two ends
 `ftl_long_one_in` longer by `ftl_long_min..max`. Tuning: `generation.json`
 `travel` (`TravelConfig`).
 
-**In transit.** `Campaign.Transit` (saved; `CampaignVersion` 9): `From`,
+**In transit.** `Campaign.Transit` (saved): `From`,
 `To`, `Mode`, `Ticks`, `Done`, `Fuel`, `Seq`, `Met` (the interception found
 on leaving, answered on arrival), `Events` (the journey's moments not yet
 spent: `At`, `Kind`, `Who`, `Arg`, `Done`). `CurrentLocationID` stays the

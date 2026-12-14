@@ -174,7 +174,7 @@ func unitTypeLine(c *campaign.Campaign, e *ecs.Entity) string {
 	if d != nil && d.Types[k.Type] != nil && d.Types[k.Type].Name != "" {
 		name = d.Types[k.Type].Name
 	}
-	if k.Tier != "" && d.Tier(k.Tier) != nil { // an old save's bronze reads as a plain unit
+	if k.Tier != "" && d.Tier(k.Tier) != nil {
 		name += " · " + k.Tier
 	}
 	if m := materialName(d, k.Material); m != "" {

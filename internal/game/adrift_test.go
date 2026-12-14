@@ -126,29 +126,3 @@ func TestAdriftStart(t *testing.T) {
 		t.Errorf("travel() moved the ship to %s", c.CurrentLocationID)
 	}
 }
-
-// An old-format campaign whose current location is a planet still loads and
-// parks that planet, exactly as before the adrift start existed.
-func TestOldCampaignWithPlanetCurrentStillLoads(t *testing.T) {
-	loadTutorialData(t)
-	isolateSettlements(t)
-	c := &campaign.Campaign{Name: "Old", Seed: 5, CurrentLocationID: "sys_1", Locations: map[string]*campaign.Location{
-		"gate":  {ID: "gate", Name: "The Gate", Kind: campaign.GateKind, Identified: true, X: 300},
-		"sys_1": {ID: "sys_1", Name: "Old Start", Kind: "planet", MapID: "tutorial", ScenarioID: "tutorial", Seed: 9, Identified: true},
-	}}
-	c.BindQuests()
-	wm := NewWorldManager(c)
-	wm.SeedShipCrew(2)
-	if err := wm.EnterStartingOrbit(); err != nil {
-		t.Fatal(err)
-	}
-	if c.IsAdrift() || wm.Current() == nil || wm.Current().locationID != "sys_1" {
-		t.Fatalf("old campaign: adrift=%v current=%v", c.IsAdrift(), wm.Current())
-	}
-	if err := wm.BeamDown(wm.ShipColonists()[0]); err != nil {
-		t.Fatalf("beam down on the old start: %v", err)
-	}
-	if c.Locations[campaign.AdriftLocationID] != nil {
-		t.Error("loading an old campaign invented a Wreck Site")
-	}
-}

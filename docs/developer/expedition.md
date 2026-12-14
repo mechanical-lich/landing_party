@@ -70,8 +70,7 @@ the picks (`GenOptions.Expedition` is carried, not read, by generation).
 
 `newExpeditionOpts` (title_state.go) resolves them for a human run
 (`livesRun`: not an observer run, not another race) into `Campaign.Setup`
-(`expedition.Chosen{Vessel, Mission, Crew, Sleepers, Picked}`, saved;
-version 12). The guided first landing uses `tutorial` whatever was picked.
+(`expedition.Chosen{Vessel, Mission, Crew, Sleepers, Picked}`, saved). The guided first landing uses `tutorial` whatever was picked.
 `resolveSetup` also honours `randomIsColony`: the game package's `TestMain`
 and the vmtest guest set it so a row left on Random is the colony ship with
 a standard crew for the tests and scripts written before the rows (`debug
@@ -125,7 +124,7 @@ memory the crew carry, and the galaxy answers it with what happened while
 they slept. Nothing completes, nothing is paid, nothing nags, and it never
 ends a run. Code: `internal/campaign/mission.go` (placing, the saved state,
 finding), `internal/game/mission.go` (the site, the crew, the Star Map and
-dashboard). Save version 13.
+dashboard).
 
 **Data** (`data/expeditions.json`): per mission `line` (the dashboard's
 sentence before anyone goes), `chart` (the old charts' label), `tag` (the

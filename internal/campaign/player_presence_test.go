@@ -6,23 +6,16 @@ import (
 	"testing"
 )
 
-// Every save from before the pregenerated galaxy is refused: no migration.
-func TestOlderSavesRefused(t *testing.T) {
+// A current campaign passes the load check and survives a JSON round trip.
+func TestCampaignRoundTripLoads(t *testing.T) {
 	useRepoData(t)
 	c := genCampaign(t, 1)
-	if err := MigrateCampaign(c); err != nil {
+	if err := CheckLoadedCampaign(c); err != nil {
 		t.Fatalf("a current save is refused: %v", err)
-	}
-	for v := 0; v < CampaignVersion; v++ {
-		old := *c
-		old.Version = v
-		if err := MigrateCampaign(&old); err == nil {
-			t.Errorf("a version %d save loads", v)
-		}
 	}
 	b, _ := json.Marshal(c)
 	var back Campaign
-	if err := json.Unmarshal(b, &back); err != nil || MigrateCampaign(&back) != nil || back.Galaxy == nil || back.StartID != c.StartID {
+	if err := json.Unmarshal(b, &back); err != nil || CheckLoadedCampaign(&back) != nil || back.Galaxy == nil || back.StartID != c.StartID {
 		t.Fatalf("round trip: %v, galaxy %v", err, back.Galaxy)
 	}
 }

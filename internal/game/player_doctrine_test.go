@@ -178,7 +178,7 @@ func TestColonyDoctrineResearchMatchesOldGame(t *testing.T) {
 	if len(known) != len(oldResearch) {
 		t.Errorf("walked %d techs, want %d", len(known), len(oldResearch))
 	}
-	if !st.CanResearch("robotics") || st.CanResearch("hive_warrior_brood") {
+	if !st.CanResearch("robotics") || st.CanResearch("hive_guard_graft") {
 		t.Error("CanResearch: robotics should be in the tree, the hive's warrior brood not")
 	}
 }

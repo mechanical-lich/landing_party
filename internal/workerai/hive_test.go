@@ -18,7 +18,7 @@ import (
 
 // eggRecipe is a hive egg recipe: laid on a grey egg, in its place.
 var eggRecipe = crafting.Recipe{Name: "Warrior Egg", Output: "xeno_egg", KinType: "warrior", Station: "hive_larva",
-	ConsumeStation: true, DeployOnCraft: true, RequiresTech: "hive_warrior_brood"}
+	ConsumeStation: true, DeployOnCraft: true, RequiresTech: "hive_guard_graft"}
 
 // layEgg runs a free, one-step egg craft at a larva beside a drone of
 // presence fp1, its settlement knowing techs. It returns the level, the larva
@@ -75,7 +75,7 @@ func eggsOn(lvl *world.Level) []*ecs.Entity {
 // An egg recipe uses its station up: the grey egg goes and the coloured egg
 // stands on its tile, of the crafter's presence and settlement, typed.
 func TestCraft_ConsumesStation(t *testing.T) {
-	lvl, larva := layEgg(t, true, "hive_warrior_brood")
+	lvl, larva := layEgg(t, true, "hive_guard_graft")
 	assert.True(t, larva.HasComponent(rlcomponents.Dead) || !onLevel(lvl, larva), "the grey egg is used up")
 	eggs := eggsOn(lvl)
 	require.Len(t, eggs, 1)
@@ -87,7 +87,7 @@ func TestCraft_ConsumesStation(t *testing.T) {
 	assert.Equal(t, [2]int{3, 1}, [2]int{pc.GetX(), pc.GetY()}, "on the larva's tile")
 	assert.False(t, eggs[0].HasComponent(components.Worker), "an egg is not a worker")
 
-	lvl, _ = layEgg(t, false, "hive_warrior_brood")
+	lvl, _ = layEgg(t, false, "hive_guard_graft")
 	assert.Empty(t, eggsOn(lvl), "no grey egg, no egg: nothing is made from nothing")
 }
 

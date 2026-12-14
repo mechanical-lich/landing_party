@@ -6,7 +6,6 @@ import (
 
 	"github.com/mechanical-lich/landing_party/internal/campaign"
 	"github.com/mechanical-lich/landing_party/internal/components"
-	"github.com/mechanical-lich/landing_party/internal/factory"
 	"github.com/mechanical-lich/landing_party/internal/task_requests"
 	"github.com/mechanical-lich/mlge/ecs"
 	"github.com/mechanical-lich/mlge/task"
@@ -106,41 +105,6 @@ func TestAutonzMaterialiseDeterministic(t *testing.T) {
 	a, b := place(), place()
 	if !reflect.DeepEqual(a, b) || len(a) == 0 {
 		t.Errorf("two materialises: %v and %v", a, b)
-	}
-}
-
-// A Phase E crew (untyped, the old sprites) is adopted once: each body is
-// replaced by its type's print with the new sprite.
-func TestAutonzAdoptsPhaseEBodies(t *testing.T) {
-	ms, loc, c, p := autonzHubSite(t)
-	name := factionSettlementName(p, loc.ID)
-	// Make one worker a Phase E body: no type, the antenna walker's sprite.
-	old := settlementWorkers(ms.level, name)[0]
-	components.KinOf(old).Type = ""
-	old.GetComponent(components.Appearance).(*components.AppearanceComponent).SpriteX = 0
-	bp := old.Blueprint
-	materialiseFactions(c, loc, ms.level, ms.scenario)
-	for _, e := range settlementWorkers(ms.level, name) {
-		if e == old {
-			t.Fatal("the Phase E body is still on the level")
-		}
-		if k := components.KinOf(e); k == nil || k.Type == "" {
-			t.Errorf("untyped %s after adoption", e.Blueprint)
-		}
-	}
-	base, _ := factory.Create(bp, 0, 0, 0)
-	want := base.GetComponent(components.Appearance).(*components.AppearanceComponent).SpriteX
-	n := 0
-	for _, e := range settlementWorkers(ms.level, name) {
-		if e.Blueprint == bp && e.GetComponent(components.Appearance).(*components.AppearanceComponent).SpriteX == want {
-			n++
-		}
-	}
-	if n == 0 {
-		t.Errorf("no %s at x %d after adoption", bp, want)
-	}
-	if got := len(settlementWorkers(ms.level, name)); got != 8 {
-		t.Errorf("%d workers after adoption, want 8", got)
 	}
 }
 

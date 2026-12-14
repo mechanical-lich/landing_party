@@ -166,34 +166,6 @@ func TestGreyWarshipMaterialisesAndReconciles(t *testing.T) {
 	}
 }
 
-// A Phase D crew (untyped bodies) is adopted once by its type's print: the
-// old green miner becomes a worker (open question 2), not a heavy.
-func TestGreyPhaseDCrewAdopted(t *testing.T) {
-	_, ms, loc, f := greyLanded(t, 3, 3, 0, nil, 0, nil, nil)
-	name := factionSettlementName(&f.Presence, loc.ID)
-	d := greyishDoctrineT(t)
-	for _, e := range settlementWorkers(ms.level, name) {
-		removeBody(ms.level, e)
-	}
-	for _, bp := range []string{"greenish_crew", "whitish_crew", "pinkish_crew"} {
-		cx, cy, cz, _ := originOf(ms.level, f.Presence.ID)
-		x, y, z := freeLandingTile(ms.level, cx, cy+3, cz)
-		if _, err := spawnFactionWorker(ms.level, bp, name, "greyish", x, y, z); err != nil {
-			t.Fatal(err)
-		}
-	}
-	f.Presence.Units = nil
-	materialiseGreyish(ms.campaign, ms.level, loc, d, &f.Presence, true)
-	ty := typesOf(ms, name)
-	if ty["grey_heavy"] != 0 || ty["grey_worker"] != 1 || ty["grey_technician"] != 1 || ty["grey_soldier"] != 1 {
-		t.Errorf("adopted crew %v: the green miner should be a worker", ty)
-	}
-	materialiseGreyish(ms.campaign, ms.level, loc, d, &f.Presence, true)
-	if again := typesOf(ms, name); len(settlementWorkers(ms.level, name)) != 3 || again["grey_worker"] != 1 {
-		t.Errorf("a second materialise re-adopted: %v", again)
-	}
-}
-
 // Lifting off live packs the modules (no vat, no console, no carried
 // armory), leaves each ground structure as its wreck in place, takes the
 // hull (a landing scar) and the cockpit locker; a ruin stamped unseen from

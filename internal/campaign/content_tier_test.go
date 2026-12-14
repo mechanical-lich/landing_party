@@ -2,8 +2,7 @@ package campaign
 
 import "testing"
 
-// Every charted site carries its history's tier for the Star Map, and a save
-// from before tiers (no Tier on the location) derives the same one.
+// Every charted site carries its history's tier for the Star Map.
 func TestContentLocationsCarryTier(t *testing.T) {
 	useRepoData(t)
 	seen := map[string]int{}
@@ -21,15 +20,6 @@ func TestContentLocationsCarryTier(t *testing.T) {
 				t.Errorf("seed %d %s: location tier %q, site tier %q", seed, loc.ID, loc.Tier, site.Tier)
 			}
 			seen[loc.Tier]++
-			old := *loc
-			old.Tier = ""
-			oldSite := *site
-			oldSite.Tier = ""
-			c.History.Sites[site.ID] = &oldSite
-			if got := c.LocationTier(&old); got != loc.Tier {
-				t.Errorf("seed %d %s: an old save derives tier %q, want %q", seed, loc.ID, got, loc.Tier)
-			}
-			c.History.Sites[site.ID] = site
 		}
 	}
 	for _, tier := range []string{"threat", "hazard", "quiet"} {

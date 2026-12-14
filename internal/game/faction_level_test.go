@@ -112,12 +112,12 @@ func TestMaterialiseRespectsKeepOuts(t *testing.T) {
 	}
 }
 
-// Every body carries a type of the stage's mix, among the unlocked ones (an
-// old save's tier_advanced is the warrior brood), drawn in its type's colour
+// Every body carries a type of the stage's mix, among the unlocked ones (the
+// guard graft unlocks the Hive Guard), drawn in its type's colour
 // block; growth while away tops the level up, and a stage reached while
 // away stands its stamp and launcher.
 func TestMaterialiseTopsUpAndTypes(t *testing.T) {
-	ms, loc := factionTestSite(t, "moon", 3, 10, 1, "tier_advanced")
+	ms, loc := factionTestSite(t, "moon", 3, 10, 1, "hive_guard_graft")
 	materialiseFactions(nil, loc, ms.level, ms.scenario)
 	d := campaign.LoadFactionData().Doctrine("hive")
 	types := map[string]int{}

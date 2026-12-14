@@ -18,7 +18,7 @@ type Location struct {
 	History string `json:"history,omitempty"`
 	// Tier is the site history's danger class ("threat", "hazard", "quiet"),
 	// shown on the Star Map from charting; "" for a site without a history.
-	// Saves from before tiers derive it (Campaign.LocationTier).
+	// A location without one derives it (Campaign.LocationTier).
 	Tier string `json:"tier,omitempty"`
 	Seed int64  `json:"seed"`
 
@@ -43,8 +43,8 @@ type Location struct {
 	// tag-gated quest templates posted to an existing system.
 	QuestTag string `json:"quest_tag,omitempty"`
 	// Tags are the archetype's tags (ore, biomass, hostile, salvage, ...),
-	// read by faction carrying capacity. Saves from before factions carry
-	// only QuestTag (see CapacityTags).
+	// read by faction carrying capacity; without them QuestTag stands in
+	// (see CapacityTags).
 	Tags []string `json:"tags,omitempty"`
 
 	// Tutorial marks the Training Ground: random contracts are never posted to

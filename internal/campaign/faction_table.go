@@ -46,7 +46,7 @@ func (c *Campaign) FactionOf(key string) *Faction {
 
 // DoctrineOf is the doctrine a faction key runs: its row's, else the
 // player's (its key), the observer expedition's colony, else the key itself
-// (a scenario creature's baked faction, a save before the table).
+// (a scenario creature's baked faction).
 func (c *Campaign) DoctrineOf(key string) string {
 	if f := c.FactionOf(key); f != nil && f.Doctrine != "" {
 		return f.Doctrine
@@ -131,7 +131,7 @@ func (c *Campaign) AddFaction(doctrine string, slot, group int) *Faction {
 }
 
 // addFactionRow adds a row for an existing key (the player, the expedition,
-// a save's faction) unless it has one.
+// a presence's faction) unless it has one.
 func (c *Campaign) addFactionRow(key, doctrine string, slot, group int) {
 	if key == "" || c.FactionOf(key) != nil {
 		return
@@ -172,7 +172,7 @@ func (c *Campaign) Factions() []*Faction {
 // EnsureFactionTable gives every faction the campaign holds a row: the
 // player (group 1), the observer expedition (group 1: the player's seat),
 // then every presence's and fleet's faction in key order, each in a group
-// of its own (a save from before the table, a count-seeded campaign).
+// of its own (a count-seeded campaign, or one loaded without a table).
 func (c *Campaign) EnsureFactionTable() {
 	if c.Player != nil {
 		c.addFactionRow(c.Player.Faction, c.Player.Doctrine, 0, PlayerGroup)

@@ -420,24 +420,3 @@ func TestTutorialStatusLine(t *testing.T) {
 		t.Fatalf("dig status = %q, want none", got)
 	}
 }
-
-// TestTutorialOldDayStepLoads: a save on the folded-away the_day step resumes
-// at the workbench step with the day running.
-func TestTutorialOldDayStepLoads(t *testing.T) {
-	loadTutorialData(t)
-	isolateSettlements(t)
-	c, wm, err := newExpedition("Old", 7, true)
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { activeTutorial = nil })
-	c.Tutorial.StepID = "the_day"
-	startTutorial(c, wm)
-	if activeTutorial == nil || activeTutorial.dir.Current().ID != tutorialDayStep {
-		t.Fatalf("resumed at %v", activeTutorial.dir.Current())
-	}
-	activeTutorial.onStepChanged(nil)
-	if c.Tutorial.ClockHeld {
-		t.Fatal("the clock is still held at the workbench step")
-	}
-}

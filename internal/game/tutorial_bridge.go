@@ -141,10 +141,6 @@ func startTutorial(c *campaign.Campaign, wm *WorldManager) {
 		log.Printf("tutorial: %v", err)
 		return
 	}
-	if c.Tutorial.StepID == "the_day" {
-		// A save from before the_day was folded into the workbench step.
-		c.Tutorial.StepID = tutorialDayStep
-	}
 	b := &tutorialBridge{
 		c: c, wm: wm, def: def,
 		dir:        tutorial.New(def, c.Tutorial.StepID),
@@ -152,8 +148,9 @@ func startTutorial(c *campaign.Campaign, wm *WorldManager) {
 		lockerCost: tutorialLockerMetalCost(),
 	}
 	if len(c.Tutorial.Baselines) == 0 {
-		// A fresh start, or a save from before this step had baselines: capture
-		// them on the first frame, so a pre-placed locker is not "added".
+		// A fresh start (or a save made before the first frame took them):
+		// capture them on the first frame, so a pre-placed locker is not
+		// "added".
 		c.Tutorial.Baselines = map[string]int{}
 		b.needBaselines = true
 	}

@@ -829,8 +829,8 @@ func handleMineTask(level *world.Level, entity *ecs.Entity, wc *components.Worke
 		}
 		dropBlueprint := world.DepositDrop(tileName)
 
-		// Seed richness lazily if a deposit has no entry (legacy save, or a tile
-		// placed outside the feature placers) so every deposit is minable.
+		// Seed richness lazily if a deposit has no entry (a tile placed
+		// outside the feature placers) so every deposit is minable.
 		if dropBlueprint != "" && level.ResourceAmountAt(tx, ty, tz) <= 0 {
 			level.SetResourceAmount(tx, ty, tz, world.RollDepositRichness(tileName))
 		}

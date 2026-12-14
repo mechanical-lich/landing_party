@@ -155,7 +155,7 @@ func TestFourthDoctrineUnitModal(t *testing.T) {
 func TestRaceRunSharedTechs(t *testing.T) {
 	c, wm, ms := hiveRun(t, 7, 0)
 	st := ms.MainSettlement
-	st.UnlockTech("hive_warrior_brood")
+	st.UnlockTech("hive_guard_graft")
 	var other *campaign.Location
 	for _, l := range c.Locations {
 		if l.ID != c.StartID && l.HasSite() && len(l.Factions) == 0 {
@@ -166,15 +166,15 @@ func TestRaceRunSharedTechs(t *testing.T) {
 	other.Factions = append(other.Factions, campaign.FactionPresence{ID: "fpx", Faction: campaign.PlayerFaction, Doctrine: "hive", Population: 3})
 	c.Fleets = append(c.Fleets, campaign.Fleet{ID: "egg", Kind: campaign.FleetProjectile, Presence: campaign.FactionPresence{Faction: campaign.PlayerFaction, Doctrine: "hive"}})
 	wm.syncPlayerTechs()
-	if !containsStr(other.Presence(campaign.PlayerFaction).KnownTechs, "hive_warrior_brood") {
+	if !containsStr(other.Presence(campaign.PlayerFaction).KnownTechs, "hive_guard_graft") {
 		t.Error("the other world's presence does not know the evolve")
 	}
-	if !containsStr(c.Fleets[len(c.Fleets)-1].Presence.KnownTechs, "hive_warrior_brood") || !containsStr(c.Player.KnownTechs, "hive_warrior_brood") {
+	if !containsStr(c.Fleets[len(c.Fleets)-1].Presence.KnownTechs, "hive_guard_graft") || !containsStr(c.Player.KnownTechs, "hive_guard_graft") {
 		t.Error("the egg in flight or the pool lacks the evolve")
 	}
-	other.Factions[0].KnownTechs = append(other.Factions[0].KnownTechs, "hive_resin_flow_1")
+	other.Factions[0].KnownTechs = append(other.Factions[0].KnownTechs, "hive_lichen_flow_1")
 	wm.syncPlayerTechs()
-	if !settlement.Settlements[st.Name].HasTech("hive_resin_flow_1") {
+	if !settlement.Settlements[st.Name].HasTech("hive_lichen_flow_1") {
 		t.Error("the loaded world's settlement did not get the other's evolve")
 	}
 }

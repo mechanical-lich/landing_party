@@ -132,20 +132,6 @@ func (d *Doctrine) CanMature(from, into string, techs []string, standing int) bo
 	return t.UnlockBeyond > 0 && standing < t.UnlockBeyond
 }
 
-// TypeAlias is the type an old save's typ became ("drone" to "viner"),
-// typ itself when it is current or unknown.
-func (d *Doctrine) TypeAlias(typ string) string {
-	if d == nil {
-		return typ
-	}
-	if d.Types[typ] == nil {
-		if a, ok := d.TypeAliases[typ]; ok {
-			return a
-		}
-	}
-	return typ
-}
-
 // DoctrineDeploy is a type's deploy: after Ticks of work on a tile whose
 // floor is one of Floor, the unit is replaced by the As structure.
 type DoctrineDeploy struct {
@@ -238,24 +224,19 @@ func (d *Doctrine) TypeKeys() []string {
 	return out
 }
 
-// knownWithAliases is techs with every alias of a known tech added (an old
-// save's tier_advanced is the warrior brood).
-func (d *Doctrine) knownWithAliases(techs []string) map[string]bool {
-	out := map[string]bool{}
+// knownTechs is techs as a set.
+func knownTechs(techs []string) map[string]bool {
+	out := make(map[string]bool, len(techs))
 	for _, t := range techs {
 		out[t] = true
-		if a, ok := d.TechAliases[t]; ok {
-			out[a] = true
-		}
 	}
 	return out
 }
 
 // TypesUnlocked is the set of d's types a presence knowing techs can raise:
-// those with no Unlock and those whose Unlock (or an alias of a known tech)
-// is known.
+// those with no Unlock and those whose Unlock is known.
 func (d *Doctrine) TypesUnlocked(techs []string) map[string]bool {
-	known := d.knownWithAliases(techs)
+	known := knownTechs(techs)
 	out := map[string]bool{}
 	for k, t := range d.Types {
 		// A type with unlock_beyond is raisable before its unlock (the
@@ -267,9 +248,14 @@ func (d *Doctrine) TypesUnlocked(techs []string) map[string]bool {
 	return out
 }
 
-// KnowsTech reports whether techs know tech, through an alias too.
+// KnowsTech reports whether techs know tech.
 func (d *Doctrine) KnowsTech(techs []string, tech string) bool {
-	return d.knownWithAliases(techs)[tech]
+	for _, t := range techs {
+		if t == tech {
+			return true
+		}
+	}
+	return false
 }
 
 // FallbackType is the type a locked type of morph gives its share to ("" for
@@ -460,8 +446,8 @@ func (d *Doctrine) AddEconomyUnits(p *FactionPresence, n int) {
 // EnsureKeep gives p one body of each of d's KeepTypes it lacks (the hive's
 // Mother Plant), taken from its economy types (the most numerous first),
 // else from any other type: a presence built onto its level always has its
-// heart (an old save's nest, or one that lost its plant while away, where a
-// Lobber would have rooted a new one). A presence with no bodies gets none.
+// heart (one that lost its plant while away, where a Lobber would have
+// rooted a new one). A presence with no bodies gets none.
 func (d *Doctrine) EnsureKeep(p *FactionPresence) {
 	for _, k := range d.KeepTypes {
 		if d.Types[k] == nil || p.Units[k] > 0 || p.UnitsTotal() == 0 {
@@ -583,7 +569,6 @@ func (d *Doctrine) NormalizeUnits(p *FactionPresence, loc *Location) {
 		p.Units = nil
 		return
 	}
-	d.AliasUnits(p)
 	switch n := p.Population - p.UnitsTotal(); {
 	case n > 0:
 		d.AddUnits(p, loc, n)
@@ -592,38 +577,6 @@ func (d *Doctrine) NormalizeUnits(p *FactionPresence, loc *Location) {
 	}
 	if len(p.Units) == 0 {
 		p.Units = nil
-	}
-}
-
-// AliasUnits renames an old save's types in p's Units to the ones that
-// replaced them (TypeAliases: the hive's drones are Viners); a type that
-// is neither current nor aliased goes to the default morph's fallback.
-func (d *Doctrine) AliasUnits(p *FactionPresence) {
-	if len(p.Units) == 0 {
-		return
-	}
-	var out map[string]int
-	for _, k := range sortedUnitKeys(p.Units) {
-		n := d.TypeAlias(k)
-		if d.Types[n] == nil {
-			n = d.FallbackType(d.DefaultMorph)
-		}
-		if n == k && out == nil {
-			continue
-		}
-		if out == nil {
-			out = map[string]int{}
-			for _, j := range sortedUnitKeys(p.Units) {
-				if j == k {
-					break
-				}
-				out[j] = p.Units[j]
-			}
-		}
-		out[n] += p.Units[k]
-	}
-	if out != nil {
-		p.Units = out
 	}
 }
 

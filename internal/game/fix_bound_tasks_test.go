@@ -1,14 +1,12 @@
 package game
 
 import (
-	"encoding/json"
 	"slices"
 	"testing"
 
 	"github.com/mechanical-lich/landing_party/internal/components"
 	"github.com/mechanical-lich/landing_party/internal/factory"
 	"github.com/mechanical-lich/landing_party/internal/task_requests"
-	"github.com/mechanical-lich/landing_party/internal/world"
 	"github.com/mechanical-lich/mlge/ecs"
 	"github.com/mechanical-lich/mlge/task"
 	"github.com/stretchr/testify/assert"
@@ -132,61 +130,4 @@ func TestRelocateResumesWithWhatIsLeft(t *testing.T) {
 	assert.False(t, rel.PickedUp)
 	assert.Zero(t, rel.Carried)
 	assert.Equal(t, 7, rel.DestX)
-}
-
-// A save from before stable IDs and persisted queues: no StableID components and
-// "Tasks":{}. It loads, and every entity, including container contents, gets an ID.
-func TestOldFormatSaveLoadsAndAssignsIDs(t *testing.T) {
-	ms := b0Planet(t, "Old Save")
-	locker := placed(t, ms, "storage_locker", 2, 2)
-	ration, err := factory.Create("ration_pack", 0, 0, 0)
-	require.NoError(t, err)
-	require.True(t, locker.GetComponent(components.Storage).(*components.StorageComponent).AddItem(ration))
-
-	raw, err := json.Marshal(world.SaveLevel(ms.level, ms.MainSettlement.Name))
-	require.NoError(t, err)
-	var doc map[string]any
-	require.NoError(t, json.Unmarshal(raw, &doc))
-	stripIDs(doc)
-	for _, s := range doc["Settlements"].(map[string]any) {
-		s.(map[string]any)["Tasks"] = map[string]any{}
-	}
-	raw, err = json.Marshal(doc)
-	require.NoError(t, err)
-	require.NotContains(t, string(raw), "StableID")
-
-	var data world.SaveData
-	require.NoError(t, json.Unmarshal(raw, &data))
-	level := world.LoadSaveData(data)
-	require.NotNil(t, level)
-
-	seen := map[string]bool{}
-	for _, ents := range [][]*ecs.Entity{level.Entities, level.StaticEntities} {
-		for _, e := range ents {
-			require.True(t, e.HasComponent(components.StableID), e.Blueprint)
-			id := components.EnsureStableID(e)
-			assert.False(t, seen[id], "duplicate ID")
-			seen[id] = true
-			if e.HasComponent(components.Storage) {
-				for _, item := range e.GetComponent(components.Storage).(*components.StorageComponent).Items {
-					assert.True(t, item.HasComponent(components.StableID), item.Blueprint)
-				}
-			}
-		}
-	}
-	assert.NotEmpty(t, seen)
-}
-
-func stripIDs(v any) {
-	switch d := v.(type) {
-	case map[string]any:
-		delete(d, "StableID")
-		for _, child := range d {
-			stripIDs(child)
-		}
-	case []any:
-		for _, child := range d {
-			stripIDs(child)
-		}
-	}
 }

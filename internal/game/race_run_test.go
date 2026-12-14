@@ -388,11 +388,11 @@ func TestTakeOverOnAnyWorld(t *testing.T) {
 
 // A conversion-rate entry acts live as in the abstract step: a convert
 // order posted by a settlement carries its doctrine's ConversionRate over
-// the settlement's known techs (Resin Flow and Resin Surge for the hive,
+// the settlement's known techs (Lichen Flow and Lichen Surge for the hive,
 // Lattice Weave I and II for the autonz), the multiplier convertWork reads.
 func TestLiveConvertReadsRateTechs(t *testing.T) {
 	for race, techs := range map[string][]string{
-		"hive":   {"hive_resin_flow_1", "hive_resin_flow_2"},
+		"hive":   {"hive_lichen_flow_1", "hive_lichen_flow_2"},
 		"autonz": {"conversion_rate_1", "conversion_rate_2"},
 	} {
 		_, _, ms := raceRun(t, race, 7, 0)

@@ -12,7 +12,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/mechanical-lich/landing_party/internal/campaign"
 	"github.com/mechanical-lich/landing_party/internal/components"
 	"github.com/mechanical-lich/landing_party/internal/derelict"
 	"github.com/mechanical-lich/landing_party/internal/factory"
@@ -423,15 +422,10 @@ func TestDerelictTilesCountAsTheirBase(t *testing.T) {
 }
 
 // A rolled place saves and loads as it was: its tiles by name, its doors'
-// and fixtures' sheets, its growths. The level's save has no new field (the
-// look is its tiles and sheets), so the campaign stays at version 21: a
-// place built before this stage loads as it was, the standard make, clean,
-// uncorrupted.
+// and fixtures' sheets, its growths (the look is its tiles and sheets), a
+// made, decayed and corrupted place and a plain one alike.
 func TestDerelictSaveLoad(t *testing.T) {
 	loreLoadData(t)
-	if campaign.CampaignVersion != 21 {
-		t.Errorf("campaign version %d: this stage needs no new one", campaign.CampaignVersion)
-	}
 	snap := func(level *world.Level) string {
 		var b strings.Builder
 		for z := 0; z < level.GetDepth(); z++ {
@@ -462,7 +456,7 @@ func TestDerelictSaveLoad(t *testing.T) {
 	dir := t.TempDir()
 	for i, p := range []map[string]any{
 		{"class": "warship", "damage": 1.0, "make": "liner", "decay": 3.0, "corruption": 3.0},
-		{"class": "warship", "damage": 1.0, "looks": "none"}, // as dev built it
+		{"class": "warship", "damage": 1.0, "looks": "none"}, // no looks
 	} {
 		level, _ := contentBuild(t, "crashed_ship", 29, 15, p, 11, "*")
 		derelict.LayPending(level)

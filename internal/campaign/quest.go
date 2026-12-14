@@ -92,8 +92,8 @@ func (c *Campaign) BindQuests() {
 		c.Quests[q.ID] = &QuestProgress{Status: startingStatus(q)}
 	}
 	// Re-validate prerequisite gating against the (possibly stale) saved
-	// progress and current definitions — a quest may have gained/changed a
-	// requires_quest, or a save predates it.
+	// progress and current definitions — a quest may have gained or changed
+	// a requires_quest since the progress was saved.
 	c.reconcileQuestGates()
 	// Any quest already accepted/active keeps its location revealed.
 	for i := range c.QuestDefs {

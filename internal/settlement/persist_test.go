@@ -109,15 +109,3 @@ func TestSleepMountStateIsNotRestored(t *testing.T) {
 		t.Errorf("mount state restored: %+v", got)
 	}
 }
-
-// Saves written before queues were persisted hold an empty object.
-func TestLegacySaveLoadsWithEmptyQueue(t *testing.T) {
-	var s Settlement
-	raw := `{"Name":"old","Color":null,"CenterX":2,"CenterY":0,"CenterZ":0,"Tasks":{},"KnownTechs":["t"]}`
-	if err := json.Unmarshal([]byte(raw), &s); err != nil {
-		t.Fatalf("legacy save failed to load: %v", err)
-	}
-	if s.Name != "old" || s.CenterX != 2 || !s.HasTech("t") || s.Tasks.Count() != 0 {
-		t.Errorf("legacy settlement = %+v", s)
-	}
-}

@@ -314,8 +314,7 @@ func (c *Campaign) fleetView(d *Doctrine, f *Fleet, day history.StarDate, isLoad
 }
 
 // fleetFuel is a table-flown ship's fuel for planning: what it carries,
-// or a full tank when it was never flown by the table (a save or a ship
-// from before it). A view reads it; only a real move writes it
+// or a full tank when it was never flown by the table. A view reads it; only a real move writes it
 // (DepartShip), so asking whether a ship would leave changes nothing.
 func fleetFuel(d *Doctrine, f *Fleet) int {
 	if d.Expedition != nil && f.Presence.Fuel == 0 && f.LastMove == "" {

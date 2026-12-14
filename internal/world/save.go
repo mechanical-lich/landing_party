@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"log"
 	"os"
-	"sync"
 
 	"github.com/mechanical-lich/landing_party/internal/components"
 	"github.com/mechanical-lich/landing_party/internal/factory"
@@ -42,9 +41,9 @@ type saveInventory struct {
 	StartingInventory []string      `json:"StartingInventory,omitempty"`
 }
 
-// SaveVersion is the current save-schema version, written into every SaveData.
-// Bump it when a change isn't purely additive, and branch on data.Version in
-// LoadSaveData to migrate. Legacy saves have Version 0.
+// SaveVersion is the level-save schema version, written into every SaveData.
+// Nothing reads it yet: a level's shape is versioned by the campaign it
+// belongs to (campaign.CampaignVersion), whose load refuses any other.
 const SaveVersion = 1
 
 type TileRun struct {
@@ -146,14 +145,12 @@ func decodeStrRuns(runs []StrRun, n int) []string {
 type SaveData struct {
 	FloorRuns  []TileRun `json:"FloorRuns,omitempty"`
 	MiddleRuns []TileRun `json:"MiddleRuns,omitempty"`
-	// CeilingRuns was a third slot in older saves; the ceiling is now the Floor
-	// of the cell above (see rllayered.Tile). Old saves' CeilingRuns key is
-	// ignored on load — it was always empty, so nothing is lost.
+	// The ceiling is the Floor of the cell above (see rllayered.Tile): there
+	// is no third slot.
 	// TileCatalog is a snapshot of TileIndexToName at save time. On load we
-	// rebuild an old-index -> current-index remap by name so re-ordering or
+	// rebuild a saved-index -> current-index remap by name so re-ordering or
 	// splitting tile_definitions/*.json (which shifts indices) doesn't
-	// silently rewrite the world. Absent on legacy saves -> indices are used
-	// raw (graceful degradation, matches old behavior).
+	// silently rewrite the world. Absent -> indices are used raw.
 	TileCatalog    []string `json:"TileCatalog,omitempty"`
 	Entities       []*SaveEntity
 	StaticEntities []*SaveEntity
@@ -168,11 +165,10 @@ type SaveData struct {
 
 	// StampFootprints are the level's stamps (Level.StampFootprints), so a
 	// stamp placed after a thaw (a faction presence first sited then) keeps
-	// clear of what was stamped before. Absent on older saves.
+	// clear of what was stamped before.
 	StampFootprints [][6]int `json:"StampFootprints,omitempty"`
 
-	// Version is the save-schema version (see SaveVersion). Absent (0) on legacy
-	// saves, which predate the terrain-skeleton/Flags persistence below.
+	// Version is the save-schema version (see SaveVersion).
 	Version int `json:"Version,omitempty"`
 
 	// Terrain skeleton — not derivable from the tile slots, and read at runtime
@@ -482,9 +478,8 @@ func SaveLevelToFile(level *Level, filename string) error {
 
 func LoadSaveData(data SaveData) *Level {
 	// MapSize is written by SaveLevel and must always be present in a valid
-	// save. A zero or negative dimension means the save predates the
-	// per-location size persistence or is corrupted — fail loudly rather
-	// than silently picking arbitrary defaults.
+	// save. A zero or negative dimension means the save is corrupted —
+	// fail loudly rather than silently picking arbitrary defaults.
 	if data.MapSizeW <= 0 || data.MapSizeH <= 0 || data.MapSizeZ <= 0 {
 		log.Printf("save: invalid map size in save data (W=%d H=%d Z=%d); cannot load",
 			data.MapSizeW, data.MapSizeH, data.MapSizeZ)
@@ -503,7 +498,7 @@ func LoadSaveData(data SaveData) *Level {
 	}
 
 	// Terrain skeleton: allocate defaults, then overlay whatever the save carried.
-	// Legacy saves (no runs) at least get non-nil maps instead of void terrain.
+	// A save without runs at least gets non-nil maps instead of void terrain.
 	level.AllocTerrain()
 	w, h, d := level.GetWidth(), level.GetHeight(), level.GetDepth()
 	if len(data.TerrainRuns) > 0 {
@@ -647,40 +642,7 @@ func RebuildEntity(entity *SaveEntity) *ecs.Entity {
 		}
 		newEntity.AddComponent(comp)
 	}
-	// Saves older than stable IDs have none.
+	// Cheap safety: every saved entity should already carry its stable ID.
 	components.EnsureStableID(newEntity)
-	addMissingCon(newEntity)
 	return newEntity
-}
-
-// blueprintCon caches each blueprint's Con (0 for none), for addMissingCon.
-var (
-	blueprintConMu sync.Mutex
-	blueprintCon   = map[string]int{}
-)
-
-// addMissingCon gives a person saved before their blueprint had a Con (a
-// colonist before farmers by choice, 2026-12-13: Con 0, so nobody chose the
-// Farmer's work) their blueprint's Con on top of what they had (a vessel's
-// or mission's lean points, a farmer's levels). Nothing lowers Con, so one
-// saved since has at least the blueprint's and is left alone.
-func addMissingCon(e *ecs.Entity) {
-	sc, ok := e.GetComponent(rlcomponents.Stats).(*rlcomponents.StatsComponent)
-	if !ok || e.Blueprint == "" {
-		return
-	}
-	blueprintConMu.Lock()
-	con, seen := blueprintCon[e.Blueprint]
-	if !seen {
-		if bp := factory.GetBlueprint(e.Blueprint); bp != nil { // none loaded: ask again later
-			if bs, ok := bp.GetComponent(rlcomponents.Stats).(*rlcomponents.StatsComponent); ok {
-				con = bs.Con
-			}
-			blueprintCon[e.Blueprint] = con
-		}
-	}
-	blueprintConMu.Unlock()
-	if con > 0 && sc.Con < con {
-		sc.Con += con
-	}
 }

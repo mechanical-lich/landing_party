@@ -89,8 +89,7 @@ Farmer, and `farmStep` (`workRate` on Con) ran at its floor for anyone set
 to it. The colonist now has Con 10 like its other stats (aptitude 0, farm
 work at the normal rate), and someone takes Farmer once a vat needs tending:
 at the next dawn, or sooner once someone stands idle (`lifeIdleReconsider`).
-A person saved before then loads with the blueprint's Con added
-(`world.addMissingCon`). The observer soak's second table (`soakFoodTable`)
+The observer soak's second table (`soakFoodTable`)
 shows the colony's food: the first tick someone held Farmer, the share of
 samples the vat was growing, ticks a ripe vat stood unharvested, harvests
 and the first one's tick and day, algae mash cooked, food eaten, algae and
@@ -153,8 +152,8 @@ done once its inspector opens (`ui.vat_inspected`); see tutorial.md.
 
 ## Saves
 
-Campaign version 10: the vat's component, the farm orders in the queue, the
-worker's `FarmMult`, the starting vat, each level's food ledger. Older saves are refused.
+Saved: the vat's component, the farm orders in the queue, the worker's
+`FarmMult`, the starting vat, each level's food ledger.
 
 ## vmtest
 
@@ -286,9 +285,8 @@ damaged opening.
 
 ### Saves
 
-Campaign version 16: the grower's crop and sowing, the sow order in the
-queue (its seed cost and delivery), the wild plants. Older saves are
-refused.
+Saved: the grower's crop and sowing, the sow order in the queue (its seed
+cost and delivery), the wild plants.
 
 ### vmtest
 
@@ -476,11 +474,9 @@ order calls off a queued attack on it not yet started.
 
 ### Saves
 
-The campaign version stays 21. The new components (`Kept`, `Trough`) are
-saved with their entities like any other, and the new tasks in the queue
-(the catch and slaughter by the animal's stable id). Every new field reads
-as zero from a version 21 save, which has none of them
-(`TestPenOldSaveShape`); the old shapes are unchanged.
+The new components (`Kept`, `Trough`) are saved with their entities like
+any other, and the new tasks in the queue (the catch and slaughter by the
+animal's stable id).
 
 ### vmtest
 
@@ -506,8 +502,8 @@ caught and carried into the engine room, a yeti refused aboard, the kept
 mood, the trough filled from the hold, eggs collected, a slaughter on order
 with meat and the slaughter mood, meat cooked into a meal), breeding, the
 young sheet and growing up, a pen dying off and the food line, the Farmer
-opening on a trough, a pen and a catch across a save and a load, a version
-21 save's shape, the Catch cursor's label, hover and click, and a carry
+opening on a trough, a pen and a catch across a save and a load, the Catch
+cursor's label, hover and click, and a carry
 called off (the animal set down and a carry queued again).
 
 ### After the owner's answers

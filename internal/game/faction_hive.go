@@ -305,14 +305,12 @@ func hiveLarvae(level *world.Level, name string) []*ecs.Entity {
 	return out
 }
 
-// bodyType is a hive body's type: its Kin type, else (a Phase B base-tier
-// body) its morph's fallback.
+// bodyType is a hive body's type: its Kin type, else (an untyped or unknown
+// type) its morph's fallback.
 func bodyType(d *campaign.Doctrine, e *ecs.Entity) string {
 	k := components.KinOf(e)
-	if k.Type != "" {
-		if t := d.TypeAlias(k.Type); d.Types[t] != nil {
-			return t // an old save's drone is a Viner
-		}
+	if k.Type != "" && d.Types[k.Type] != nil {
+		return k.Type
 	}
 	return d.FallbackType(k.Morph)
 }
@@ -349,7 +347,7 @@ func hiveRadius(d *campaign.Doctrine) int {
 // materialiseHive builds a hive presence onto level as a settlement: the
 // staged camp (heart, pool, the stage's stamp laid with resin), resin out to
 // its share, the stage's structures on resin, the stock into its pools, its
-// bodies by type (Phase B's scripted bodies adopted), and its larvae.
+// bodies by type, and its larvae.
 // Idempotent and deterministic from the presence's seed and the level.
 func materialiseHive(level *world.Level, loc *campaign.Location, d *campaign.Doctrine, p *campaign.FactionPresence, hostile bool) {
 	cx, cy, cz, ok := presenceCentre(level, loc, d, p)
@@ -370,7 +368,6 @@ func materialiseHive(level *world.Level, loc *campaign.Location, d *campaign.Doc
 	}
 	presenceSettlement[p.ID] = name
 	notePresenceTechs(p.ID, p.KnownTechs)
-	clearOldHive(level, d, p, name)
 	if first || p.LevelStage < stage {
 		buildHiveCamp(level, d, p, name, stage, cx, cy, cz)
 	}
@@ -380,7 +377,9 @@ func materialiseHive(level *world.Level, loc *campaign.Location, d *campaign.Doc
 		fillFactionStock(level, name, p.Stockpile, cx, cy, cz)
 	}
 	if len(p.Units) == 0 && p.Population > 0 {
-		// An old save: its units by the composition rule.
+		// A presence that came with a population but no units (an observer
+		// run's landed expedition, a debug presence): its units by the
+		// composition rule.
 		p.Units = map[string]int{}
 		for _, b := range presenceComposition(d, loc, stage, p.KnownTechs, p.Population, 0) {
 			p.Units[b.typ]++
@@ -388,39 +387,9 @@ func materialiseHive(level *world.Level, loc *campaign.Location, d *campaign.Doc
 	}
 	d.NormalizeUnits(p, loc)
 	d.EnsureKeep(p) // a nest always lands with its Mother Plant
-	adoptHiveBodies(level, d, p, name, hostile)
 	topUpHiveBodies(level, loc, d, p, name, cx, cy, cz, hostile)
 	topUpLarvae(level, d, p, name, cx, cy, cz)
 	p.Materialized = true
-}
-
-// oldHiveThings are the blueprints of Phase E2's hive that the rework took
-// away (the heart, the egg clusters and the grey eggs): the Mother Plant is
-// the centre and spawns the Crawlers (hive_rework_plan.md, e).
-var oldHiveThings = map[string]bool{"hive_heart": true, "egg_cluster": true, "hive_larva": true}
-
-// clearOldHive removes an old save's heart, clusters and larvae of the
-// presence from level, when its doctrine no longer has them (no larva
-// timer), and forgets its larvae.
-func clearOldHive(level *world.Level, d *campaign.Doctrine, p *campaign.FactionPresence, name string) {
-	if d.Settlement.Larvae != nil {
-		return
-	}
-	p.Larvae = 0
-	var gone []*ecs.Entity
-	for _, list := range [][]*ecs.Entity{level.Entities, level.StaticEntities} {
-		for _, e := range list {
-			if e == nil || !oldHiveThings[e.Blueprint] {
-				continue
-			}
-			if k := components.KinOf(e); k != nil && (k.Presence == p.ID || k.Settlement == name) {
-				gone = append(gone, e)
-			}
-		}
-	}
-	for _, e := range gone {
-		level.RemoveEntity(e)
-	}
 }
 
 // buildHiveCamp is the hive's staged camp: at the brood a resin patch round
@@ -612,47 +581,6 @@ func placeHiveStructures(level *world.Level, d *campaign.Doctrine, p *campaign.F
 			break
 		}
 		placeHiveThing(level, hiveStorage(d), p.ID, name, x, y, cz)
-	}
-}
-
-// adoptHiveBodies brings a Phase B presence's scripted bodies into the
-// settlement, once: an adult (stage 2 or 3, no Worker) is replaced on its
-// tile by its type's crew body; an egg or hatchling is marked the
-// settlement's, so it grows into one.
-func adoptHiveBodies(level *world.Level, d *campaign.Doctrine, p *campaign.FactionPresence, name string, hostile bool) {
-	for _, e := range hiveBodies(level, p.ID, name) {
-		k := components.KinOf(e)
-		if e.HasComponent(components.Worker) {
-			if !e.HasComponent(rlcomponents.NeverSleep) {
-				// An old save's crew body, from before the blueprint's
-				// NeverSleep: the hive does not sleep.
-				e.AddComponent(&rlcomponents.NeverSleepComponent{})
-			}
-			if k.Type != "" && d.Types[k.Type] == nil {
-				// An old save's body (a drone, a scout): replaced on its
-				// tile by a crew body of the type that took its place.
-				pc, _ := entityPos(e)
-				x, y, z := pc.GetX(), pc.GetY(), pc.GetZ()
-				typ := bodyType(d, e)
-				level.RemoveEntity(e)
-				spawnHiveCrew(level, d, p, name, typ, x, y, z, hostile)
-			}
-			continue
-		}
-		if strings.HasSuffix(e.Blueprint, "_stage2") || strings.HasSuffix(e.Blueprint, "_stage3") {
-			pc, _ := entityPos(e)
-			x, y, z := pc.GetX(), pc.GetY(), pc.GetZ()
-			typ := bodyType(d, e)
-			level.RemoveEntity(e)
-			spawnHiveCrew(level, d, p, name, typ, x, y, z, hostile)
-			continue
-		}
-		if k.Settlement == "" {
-			k.Settlement = name
-			if k.Type == "" {
-				k.Type = bodyType(d, e)
-			}
-		}
 	}
 }
 

@@ -29,7 +29,7 @@ type VatComponent struct {
 	Crop string `json:"crop,omitempty"`
 	Sown bool   `json:"sown,omitempty"`
 	// Owner is the settlement that built it, whose Farmers work it ("" the
-	// player's: the ship's own vat, a vat placed or saved before owners).
+	// player's: the ship's own vat, a vat placed without an owner).
 	Owner string `json:"owner,omitempty"`
 }
 

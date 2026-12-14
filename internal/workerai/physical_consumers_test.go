@@ -138,11 +138,13 @@ func TestResearch_NoProgressUntilDeliveredCoversCost(t *testing.T) {
 	assert.Greater(t, rr.Progress, 0)
 }
 
-func TestResearch_InProgressFromOldSaveIsNotChargedAgain(t *testing.T) {
+// Research with progress has been paid: it is not charged again, even with
+// nothing in its delivered tally.
+func TestResearch_InProgressIsNotChargedAgain(t *testing.T) {
 	fakeTech(t, map[string]int{"crystal": 3})
 	lvl := physicalLevel(t, 6, 6)
 	e, wc, mem := physicalWorker(lvl, 2, 2)
-	tk, rr := researchTask(3, 2, 10) // paid from the pool under the old rules
+	tk, rr := researchTask(3, 2, 10) // under way, its tally empty
 	wc.CurrentTask = tk
 
 	HandleTaskState(lvl, e)

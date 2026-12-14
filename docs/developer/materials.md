@@ -385,11 +385,9 @@ fetches two machine parts with the part; the hold carries 8.
 
 ## Saves
 
-Campaign version 15 (stage 2: a saved plant or animal carries its old
-drops). Campaign version 18 (stage 3: holds, kits and the autonz' and the
-greys' stockpiles in metal). Campaign version 19 (stage 4: made parts, holds
-carry them, salvaged machine parts are the made item). Older saves are
-refused.
+A saved plant or animal carries its drops (stage 2); holds, kits and the
+autonz' and the greys' stockpiles are kept in metal (stage 3); holds carry
+made parts, and salvaged machine parts are the made item (stage 4).
 
 ## vmtest
 

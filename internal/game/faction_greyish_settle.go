@@ -143,8 +143,8 @@ func greyWant(d *campaign.Doctrine, p *campaign.FactionPresence, g greyShip) (wa
 
 // materialiseGreyish builds a grey ship presence onto level: the saucer
 // (once, its cockpit locker the hold), its modules and ground structures,
-// its pocket linked and filled (first build), its bodies by type (Phase D
-// crew adopted once), and their gear. Idempotent and deterministic from the
+// its pocket linked and filled (first build), its bodies by type, and
+// their gear. Idempotent and deterministic from the
 // seed and the level.
 func materialiseGreyish(c *campaign.Campaign, level *world.Level, loc *campaign.Location, d *campaign.Doctrine, p *campaign.FactionPresence, hostile bool) {
 	cx, cy, cz, ok := presenceCentre(level, loc, d, p)
@@ -174,7 +174,6 @@ func materialiseGreyish(c *campaign.Campaign, level *world.Level, loc *campaign.
 		fillFactionStock(level, name, p.Stockpile, cx, cy, cz)
 	}
 	d.NormalizeUnits(p, loc)
-	adoptGreyBodies(level, d, p, name, hostile)
 	topUpAutonzBodies(level, d, p, name, cx, cy, cz, hostile)
 	handOutGreyGear(level, d, p, name, greyGearWant(d, p))
 	p.Materialized = true
@@ -196,14 +195,11 @@ func campStands(level *world.Level, d *campaign.Doctrine, name string, cx, cy, c
 	return false
 }
 
-// greyTypeOf is a body's type: its Kin type, else (a Phase D body) the
-// doctrine's adopt entry, its crew entry's type, the type fallback.
+// greyTypeOf is a body's type: its Kin type, else its crew entry's type,
+// else the type fallback.
 func greyTypeOf(d *campaign.Doctrine, e *ecs.Entity) string {
 	if k := components.KinOf(e); k != nil && k.Type != "" {
 		return k.Type
-	}
-	if t, ok := d.Settlement.Adopt[e.Blueprint]; ok {
-		return t
 	}
 	for _, cr := range d.Settlement.Crew {
 		if cr.Blueprint == e.Blueprint && cr.Type != "" {
@@ -211,25 +207,6 @@ func greyTypeOf(d *campaign.Doctrine, e *ecs.Entity) string {
 		}
 	}
 	return d.TypeFallback
-}
-
-// adoptGreyBodies replaces a Phase D crew body (no Kin type) on its tile by
-// its type's print, once (open question 2: the old green miner becomes a
-// worker, not a free heavy).
-func adoptGreyBodies(level *world.Level, d *campaign.Doctrine, p *campaign.FactionPresence, name string, hostile bool) {
-	for _, e := range settlementWorkers(level, name) {
-		if k := components.KinOf(e); k != nil && k.Type != "" {
-			continue
-		}
-		typ := greyTypeOf(d, e)
-		if typ == "" {
-			continue
-		}
-		pc, _ := entityPos(e)
-		x, y, z := pc.GetX(), pc.GetY(), pc.GetZ()
-		removeBody(level, e)
-		spawnAutonzUnit(level, d, p, name, typ, x, y, z, hostile)
-	}
 }
 
 // greyGearItems is the blueprints a grey body's gear is counted from: the

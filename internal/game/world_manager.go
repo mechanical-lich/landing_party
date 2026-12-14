@@ -1854,19 +1854,13 @@ func LoadCampaign(name string) (*campaign.Campaign, error) {
 	if err := readGz(filepath.Join(campaignRoot(name), "campaign.json.gz"), &c); err != nil {
 		return nil, err
 	}
-	// Campaigns from before the generated history (version 2) are not migrated:
-	// their sites were charted with rolled scenarios and no past to explain them.
-	// Version 2 gains an empty faction layer (campaign.MigrateCampaign).
-	if err := campaign.MigrateCampaign(&c); err != nil {
-		return nil, fmt.Errorf("campaign %q is from an older version of the game (save version %d, need %d) and can't be loaded; start a new expedition", name, c.Version, campaign.CampaignVersion)
-	}
-	// Saves from before per-location settlements tag everything on a planet with
-	// the old shared colony name, so its workers would find no settlement and sit
-	// idle. There is no migration; refuse them rather than load a dead colony.
-	for _, loc := range c.Locations {
-		if loc.SaveFile != "" && loc.SettlementName == "" {
-			return nil, fmt.Errorf("campaign %q predates per-location settlements and can't be loaded", name)
+	// A campaign of another version is refused, not migrated.
+	if err := campaign.CheckLoadedCampaign(&c); err != nil {
+		which := "an older"
+		if c.Version > campaign.CampaignVersion {
+			which = "a newer"
 		}
+		return nil, fmt.Errorf("campaign %q is from %s version of the game (save version %d, need %d) and can't be loaded; start a new expedition", name, which, c.Version, campaign.CampaignVersion)
 	}
 	return &c, nil
 }

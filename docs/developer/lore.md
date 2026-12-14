@@ -185,7 +185,7 @@ A history ends in two rolls on the site stream: a tier by the map's `tiers`
 that tier by per-map `weight`. A tier with nothing eligible falls back threat →
 hazard → quiet. A first jump (`BindSiteSafe`) rolls `safe_tiers` (`hazard` 60,
 `quiet` 40) and takes only `safe_start` hazards. `SiteHistory.Tier` records the
-outcome (`TierOf` derives it for saves from before tiers).
+outcome (`TierOf` derives it from the chapter when it is empty).
 
 Hazards spawn finitely at generation, through their evidence, anchored at
 their origin (at most six hostiles); they add no spawn rules. Each sets the
@@ -231,7 +231,7 @@ stay threats (`worms` via `burrowers_stir`, `yeti_territory` via
 The Star Map shows a tag before a charted site's summary, `Calm`, `Hazard` or
 `Threat` in its colour (`data/history/tiers.json`, draft words): the danger
 class, never the scenario. `Location.Tier` holds it (saved);
-`Campaign.LocationTier` derives it for older saves.
+`Campaign.LocationTier` derives it from the site history when it is empty.
 
 ## The landing reserve and the lore budget
 
@@ -515,8 +515,7 @@ Package `internal/derelict`, data `data/derelicts.json` (all DRAFT).
   station: `generation.DressStation` at the end of `MainState.generate`,
   once the setup script has run.
 - **Saves**: the look is its tiles (saved by name) and its entities'
-  sheets (saved with them); the level save and the campaign version (21)
-  are unchanged. A place built before this stage keeps its plain hull.
+  sheets (saved with them); the level save's shape is unchanged.
 - **Tests**: `TestDerelictLayoutUnchanged` (every wreck class, six station
   sites and four worlds with a wreck, against a golden written on dev
   c8b7b7a, as rolled, at the worst and clean), `TestDerelictSheetCells`,

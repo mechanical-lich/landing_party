@@ -41,12 +41,7 @@ func placeSleeper(level *world.Level, loc *campaign.Location, d *campaign.Doctri
 	if d.Level.Sleeper == "" {
 		return
 	}
-	if e := sleeperOf(level, d, p.ID); e != nil {
-		// An older save's node keeps its blueprint's look (Phase E3: the
-		// dark core block, once the dormant enforcer).
-		if base, err := factory.Create(d.Level.Sleeper, 0, 0, 0); err == nil && base.HasComponent(components.Appearance) && e.HasComponent(components.Appearance) {
-			*e.GetComponent(components.Appearance).(*components.AppearanceComponent) = *base.GetComponent(components.Appearance).(*components.AppearanceComponent)
-		}
+	if sleeperOf(level, d, p.ID) != nil {
 		return
 	}
 	if _, _, _, placed := generation.Origin(level, factionOriginKey(p.ID)); placed {

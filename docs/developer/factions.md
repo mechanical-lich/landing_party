@@ -177,8 +177,6 @@ own, waiting to be stamped on the level.
       "morph_fallback": { "crawler": "viner" },
       "economy_types": [ "crawler", "viner" ], "keep_types": [ "mother_plant" ],
       "found": [ "mother_plant", "viner", "viner", "viner", "viner", "crawler", "crawler" ],
-      "tech_aliases": { "tier_advanced": "hive_guard_graft", "hive_warrior_brood": "hive_guard_graft", "...": "..." },
-      "type_aliases": { "drone": "viner", "scout": "scythe", "warrior": "hive_guard", "hunter": "scythe", "burrower": "slasher" },
       "body_skills": [ "radiation_resist" ],
       "settlement": { "...": "The hive as a settlement" },
       "biomass": { "per_drone": 3, "tag": 0.5, "eat": 0.5, "cap": 60, "per_pool": 10 },
@@ -208,7 +206,7 @@ own, waiting to be stamped on the level.
 | `aggression` | for materialised units (Phase C) |
 | `morphs.*.blueprint` | the prefix of the morph's life-stage blueprints (`xeno`: `xeno_egg`, `xeno_hatchling`, `xeno_stage2`, `xeno_stage3`, `xeno_egg_cracked`) |
 | `home_scenarios` | scenarios whose threat is this faction (`exterminate_xenos`, `troid_outbreak`): a presence there builds by the chapter's origin |
-| `types`, `morph_fallback`, `tech_aliases`, `body_skills` | unit types (phase E2; [The hive's creatures](#the-hives-creatures)): the colour block, stats, role, tasks, kit and egg of each, the research that unlocks it; where a locked type's share goes; old tech keys; skills on every typed body |
+| `types`, `morph_fallback`, `body_skills` | unit types (phase E2; [The hive's creatures](#the-hives-creatures)): the colour block, stats, role, tasks, kit and egg of each, the research that unlocks it; where a locked type's share goes; skills on every typed body |
 | `stages[].stamp`, `w`, `h`, `mix`, `structures` | the structure script a presence of that stage stands on its level and its footprint; its bodies' share per type (a typed doctrine) or crew blueprint (the autonz); the structures a settlement of that stage stands |
 | `biomass` | a biomass economy's abstract daily tally (Tier 1 bookkeeping: [The hive as a settlement](#the-hive-as-a-settlement)) |
 | `level` | `egg_share` of a presence's bodies are eggs and `adult_share` of the rest adults (the others stage 2); `launcher` the blueprint at a launcher stage; `husk`, `husk_w`, `husk_h` the stamp an exhausted presence leaves |
@@ -451,8 +449,7 @@ absolute stats, initiative, skills, kit, role, tasks, `rooted` (the worker
 never walks: `WorkerComponent.Rooted`, checked by `MoveTowardsTarget`,
 `TryStep` and the colonist swap) and `no_needs` (no `Needs` component), with
 its presence's known grafts folded in (`factory.TypeSource`,
-`internal/game/faction_types.go`, reading old research ids through the
-doctrine's `tech_aliases`). The sheet has no evolved frame: no hive graft
+`internal/game/faction_types.go`). The sheet has no evolved frame: no hive graft
 sets `evolved`.
 
 | Type | Cell x | Role, tasks | Matures into | Feed (biomass), ripening | Unlocked by |
@@ -467,10 +464,6 @@ sets `evolved`.
 | mother_plant | 448 | mother: attack (lob gland); rooted, no needs | — | 20, 1500 | free while none stands, else `hive_mother_graft` |
 
 Every typed body also gets the doctrine's `body_skills` (`radiation_resist`).
-Old saves: `type_aliases` (drone → viner, scout → scythe, warrior →
-hive_guard, hunter → scythe, burrower → slasher) rename a presence's `units`
-(`Doctrine.AliasUnits`) and materialise replaces an old-typed body by a crew
-body of its new type on its tile.
 
 ## The hive as a settlement
 
@@ -484,8 +477,7 @@ greyish and the autonz.
 `economy_types` (a shot takes Crawlers, then Viners), `keep_types` (the
 Mother Plant: lost last, never shot), `found` (a new presence's bodies:
 Mother Plant, four Viners, two Crawlers; a rival of population 3 or a seed
-of 2 takes the head of the list), `tech_aliases` (Phase B's tiers and every
-Phase E2 entry to its successor), `type_aliases`, stage `mix` by type and
+of 2 takes the head of the list), stage `mix` by type and
 the stage's `structures` (thicket: the Grafting Bed, 8 plant walls;
 overgrowth: the bed, the Seed Spire, 16 walls; DRAFT stage names).
 
@@ -522,8 +514,7 @@ the presence to). With no biomass it waits; with no Mother Plant nothing
 spawns and the nest lives on its bodies. Materialise places
 `NodesFor(population)` nodes, puts the first Mother Plant on the centre, and
 gives a presence that has none one of its economy bodies as a Mother Plant
-(`Doctrine.EnsureKeep`: an old save, or a nest that lost its plant while
-frozen).
+(`Doctrine.EnsureKeep`: a nest that lost its plant while frozen).
 
 **Lichen.** `hive_resin` (id kept; it reads "lichen" through the tile's
 `label`) has a tile `speed` map `{ "hive": 0.75, "*": 1.4 }`
@@ -541,11 +532,12 @@ wall after 3000 ticks, waiting while a body stands in it. Built behind
 `ring`); materialise stands them there too. A built Kin structure carries
 its builder's settlement and presence.
 
-**Materialise** (`materialiseHive`): the settlement record; old hearts,
-clusters and larvae removed (`clearOldHive`); the staged camp; lichen to
-the record's share; the stage's structures whose research is known
-(`Doctrine.StageBuilt`), walls on their ring, nodes for the size; pools for
-the stock; old bodies adopted or retyped; bodies topped up or culled to
+**Materialise** (`materialiseHive`): the settlement record; the staged
+camp; lichen to the record's share; the stage's structures whose research
+is known (`Doctrine.StageBuilt`), walls on their ring, nodes for the size;
+pools for the stock; units by the composition rule for a presence that
+came with a population and none (an observer run's landed expedition, a
+debug presence); bodies topped up or culled to
 `units` type by type, the first Mother Plant on the centre. Idempotent and
 deterministic.
 
@@ -665,7 +657,7 @@ holds a `Faction` row per instance (key, doctrine, name, badge, slot,
 group, ordinal); `EnsureFactionTable` (at `NewWorldManager` and on load)
 gives every faction the campaign holds a row, the player in group 1.
 Keys are opaque: one faction of a doctrine keeps the doctrine's key (so the
-count path and old saves are unchanged), a second is `<key>.2`. Every
+count path is unchanged), a second is `<key>.2`. Every
 lookup by a faction key goes through `Campaign.DoctrineOf` (or the game's
 `doctrineOfFaction`). Per faction: the stance toward the player, techs, the
 mothership and hoard, spread targets, the Star Map badge and tag, the
@@ -1343,7 +1335,8 @@ not a doctrine of its own: it is the colony doctrine's **rival view**
 (`colony!rival`, derived by the loader from the colony's `rival` block: its
 name, badge, fleet mobility, ore economy, kit and seeding), and a
 count-seeded campaign keys it `mirror` (the view's legacy key, which also
-keeps its seeding order and resolves an old save's `mirror` doctrine). What
+keeps its seeding order; `FactionData.Resolve` reads a rival pick or a
+debug command's `mirror` as the view). What
 follows describes it as it was built, as the `mirror` doctrine.
 
 Phase C2. Doctrine `mirror` ("Rival Colony"): `settlement_from: "colony"`
@@ -1611,8 +1604,8 @@ and 6 crystal, aggression 6, and:
   pins the pace.
 - **Materialise** (`materialiseGreyish`): the saucer, the tier's modules,
   the ground structures (`Built`, else `Doctrine.ShipBuilt` for its tier,
-  techs and days down), the pocket, bodies by type (Phase D crew adopted:
-  `adopt`, else the crew entry's type, else `type_fallback`), and gear (the
+  techs and days down), the pocket, bodies by type (a body's Kin type, else
+  the crew entry's type, else `type_fallback`), and gear (the
   record's `Gear`, else the doctrine's `gear_floor`). Reconcile reads units,
   ground structures, gear, techs and the hold back.
 - **The director**: a lancer for each standing emitter (`grow` with `per`,
@@ -1920,7 +1913,7 @@ material only by reforging (below).
   by `reconcileAutonz` whenever there are bodies, read by
   `spawnAutonzUnit` (each new body the kind most under its share). Tier 1
   never reads it: no cost, yield, capacity or pace number depends on a
-  material. Old saves' prints have no material and read as metal.
+  material. A body with no material (a wild one) reads as metal.
 
 **The assimilation tree.** `research.json` entries with `tree: "autonz"` and
 an `assimilate` block (`unlock` a type, `tier` (unused now), `build` a
@@ -1960,8 +1953,7 @@ fabricator) lifted out and put back. Then the wire to the recorded share,
 then the recorded structures on wire (relay pylons at the wire's edge,
 defence pylons spread round it, the rest on the director's grid), the stock
 (a floor of 20 metal, 4 crystal and 10 ferrite with a foundry when the
-record has none), and the bodies by type at their tier, a Phase E crew
-adopted once (replaced on its tile by its type's print). Reconcile writes
+record has none), and the bodies by type at their tier. Reconcile writes
 `units`, `built`, stock, techs and conversion back.
 
 **The director** (`settlement.director`, walked every 30 ticks):
@@ -2018,7 +2010,7 @@ within its sense range (`Faction.GateKnown`), routing hop by hop to the
 controls world (`routeHop`), switching the gate on there (`Fleet.GateWork`
 off a level, `orderGateRepairs` on one) and leaving through the lit gate
 (`faction_left_galaxy`). All of that is gone, with its save fields
-(`gate_known`, `gate_work`, `explore_to`, ignored if an old save has them).
+(`gate_known`, `gate_work`, `explore_to`).
 The `legacy` branch keeps it.
 
 What is left:
@@ -2087,7 +2079,7 @@ on from the far one. `TestRivalShipsUseLitGates` measures it: with every
 gate of three large galaxies lit, 22 of 164 rival flights over 300 days
 went through the gates.
 - The Legends events `faction_found_gate` and `faction_left_galaxy` stay in
-  `events.json`, no longer recorded, so an older save's Legends reads.
+  `events.json`, no longer recorded.
 
 ## Where a presence may be
 
@@ -2192,24 +2184,13 @@ way and named by morph (the greyish as "grey").
 
 ## Saves
 
-`CampaignVersion` 4. Version 4 (phase C0) moved the player's techs from the
-campaign's `known_techs` onto `player`; `MigrateCampaign` moves a version 3
-save's there, under the default doctrine. Phase B's fields (`fleets`, `husks`, the presence's
-level fields) are additive; the Phase A `eggs` field only existed on the
-unmerged branch and is gone. The doctrine was renamed from `xenos` to `hive` before
-any save with presences existed, so the version did not change. `MigrateCampaign` (called by `game.LoadCampaign`) takes
-a version 2 save to an empty faction layer: no presences, `faction_count` 0,
-`faction_day` at the save's star date, and `Tags` from each site's quest tag.
-Older saves are refused as before. Phase C2's fields (`diplomacy`, a
-fleet's `landed_id` and `landed_day`, ships in `fleets`, the convert task in a
-settlement's queue) are additive, so the version stays 4. So are phase D's:
-a fleet's `ship_tier`, `mothership`, `returning`, `boarded_at`; a
-presence's `yield_frac` and `camped`; `Campaign.encounter` and
-`encounter_seq`; a location's `boarding` and `ruins`. And phase E's: a
-presence's `dormant` and `wake_day`. The review fixes add a location
-level's `StampFootprints`, a build request's `Waited`, and write a
-presence's `built` even when empty (no `omitempty`: `null` is unknown, `{}`
-razed); a save from before them reads `built` as unknown, as it did.
+The faction layer is saved with the campaign: presences, fleets, husks,
+the faction table, diplomacy, the encounter and boarding decks, ruins. A
+presence's `built` is written even when empty (no `omitempty`: `null` is
+unknown, `{}` razed). There is no migration: `campaign.CheckLoadedCampaign`
+refuses a campaign of another `CampaignVersion` (see
+[campaign.md](campaign.md)) and gives one without a faction table its rows
+(`EnsureFactionTable`).
 
 ## Tools and tests
 
@@ -2305,9 +2286,10 @@ to end on a small colony, off by default, the stats),
 Tests, Phase C0: `internal/game/player_doctrine_test.go` (the colony's
 build menu, research lists along a walk of the tree, units and recipes per
 station and crew equal snapshots of the old game; content missing from the
-colony doctrine fails), `player_techs_migrate_test.go` (a version 3 save
-loads through `LoadCampaign` with its techs), `internal/campaign/player_presence_test.go`
-(migration, the player presence on a new campaign, doctrine selection),
+colony doctrine fails), `campaign_version_test.go` (a campaign of another
+version is refused by `LoadCampaign`), `internal/campaign/player_presence_test.go`
+(the round trip and load check, the player presence on a new campaign,
+doctrine selection),
 `internal/workerai` `TestCraft_DeployOnCraft` and `TestCraft_DeployOnCraftData`,
 and `TestFactionHiveMorphNames` (the alerts never name the faction).
 
@@ -2329,7 +2311,6 @@ Tests, Phase A: `internal/campaign/faction_test.go` (growth, hazard, launcher an
 cooldown, the firing threshold, a crowded site firing late, the Rival
 factions 1 pace, loaded
 skip, determinism and the map unchanged across counts, excluded sites over 40
-seeds, events hidden until revealed, save round-trip, migration from version
-2, station capacity, histories untouched, morph names, the troid hazard and the research order). vmtest: `new_expedition` walks the
+seeds, events hidden until revealed, save round-trip, station capacity, histories untouched, morph names, the troid hazard and the research order). vmtest: `new_expedition` walks the
 stepper; `factions_starmap` shows a presence unseen, then badged from orbit
 as `XENO BROOD`, then in Legends as a xeno egg.

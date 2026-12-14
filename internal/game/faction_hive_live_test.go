@@ -64,7 +64,7 @@ func stepTicks(ms *MainState, n int, stop func() bool) {
 // once they stand there, taking those bodies off the level.
 func TestHiveLaunchesWithItsBodies(t *testing.T) {
 	wm, ms, loc := hiveOnStart(t, 7, campaign.FactionPresence{Population: 22, Stage: 2,
-		KnownTechs: []string{"hive_warrior_brood", "launcher_range_1"}, Stockpile: map[string]int{"biomass": 60}})
+		KnownTechs: []string{"hive_guard_graft", "launcher_range_1"}, Stockpile: map[string]int{"biomass": 60}})
 	c := wm.Campaign
 	p := loc.PresenceByID("fph")
 	d := campaign.LoadFactionData().Doctrine("hive")
@@ -114,7 +114,7 @@ func TestHiveLaunchesWithItsBodies(t *testing.T) {
 // raids once a scout has seen the colony, not before.
 func TestHiveGuardsAndRaid(t *testing.T) {
 	wm, ms, loc := hiveOnStart(t, 5, campaign.FactionPresence{Population: 14, Stage: 1,
-		KnownTechs: []string{"hive_warrior_brood"}, Stockpile: map[string]int{"biomass": 40}})
+		KnownTechs: []string{"hive_guard_graft"}, Stockpile: map[string]int{"biomass": 40}})
 	_ = wm
 	p := loc.PresenceByID("fph")
 	name := factionSettlementName(p, loc.ID)

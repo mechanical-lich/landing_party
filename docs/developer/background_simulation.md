@@ -186,11 +186,8 @@ sets its own lighting. It stays for the planned `ship_effects` hook
 level is first built (`locationColonyName`). Beam-down tags colonists for the
 destination planet. Location names are already unique within a campaign.
 
-**Save compatibility: old campaigns break, on purpose.** There is no migration.
-`LoadCampaign` refuses a campaign that has a frozen location without a
-`SettlementName`, and the title screen shows the error. Loading one would tag
-everything on the planet with the old shared name, so its workers would find no
-settlement and sit idle. A campaign that never froze a location still loads.
+**Save compatibility.** There is no migration: a campaign of another
+`CampaignVersion` is refused on load (see [campaign.md](campaign.md)).
 
 **3. Scoped save/load.** `world.SaveLevel(level, settlementNames...)` carries only
 the named settlements. A location save holds its colony plus any

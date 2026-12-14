@@ -49,7 +49,6 @@ func (s *ScriptedAISystem) UpdateEntity(levelInterface interface{}, entity *ecs.
 	if ai.Script == "" {
 		return nil
 	}
-	ai.Script = legacyScript(ai.Script)
 	if s.cache == nil {
 		s.cache = make(map[string]string)
 	}
@@ -88,17 +87,6 @@ func (s *ScriptedAISystem) UpdateEntity(levelInterface interface{}, entity *ecs.
 		log.Printf("ScriptedAISystem: on_turn %s: %v", ai.Script, err)
 	}
 	return nil
-}
-
-// legacyScript maps a script path an older level save may hold to its current
-// one: the troid and xeno stage scripts merged into data/scripts/hive.
-func legacyScript(path string) string {
-	for _, old := range []string{"data/scripts/troid/", "data/scripts/xeno/"} {
-		if strings.HasPrefix(path, old) {
-			return "data/scripts/hive/" + strings.TrimPrefix(path, old)
-		}
-	}
-	return path
 }
 
 func registerScriptedAIFuncs(interp *basic.MechBasic, entity *ecs.Entity, level *world.Level, ai *components.ScriptedAIComponent) {

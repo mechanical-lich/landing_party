@@ -25,13 +25,13 @@ func TestHuskTakesTheHivesStructures(t *testing.T) {
 	name := factionSettlementName(&p, loc.ID)
 	standing := func() int {
 		n := 0
-		for _, k := range []string{"hive_heart", "biomass_pool", "egg_cluster", "evolution_chamber"} {
+		for _, k := range []string{"biomass_pool", "hive_node", "evolution_chamber"} {
 			n += len(hiveStructures(ms.level, k, cx, cy, cz, hiveRadius(d)+2))
 		}
 		return n
 	}
 	// One the director built out at its radius, beyond the husk's 11x11.
-	far, err := factory.Create("egg_cluster", cx+9, cy, cz)
+	far, err := factory.Create("hive_node", cx+9, cy, cz)
 	if err != nil {
 		t.Fatal(err)
 	}

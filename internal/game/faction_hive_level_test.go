@@ -65,7 +65,7 @@ func hiveThings(level *world.Level, name string) []string {
 func TestHiveMaterialise(t *testing.T) {
 	var first []string
 	for run := 0; run < 2; run++ {
-		ms, loc := hiveTestSite(t, 7, 16, 2, 150, "hive_warrior_brood", "launcher_range_1", "hive_hunter_brood")
+		ms, loc := hiveTestSite(t, 7, 16, 2, 150, "hive_guard_graft", "launcher_range_1", "hive_scythe_graft")
 		p := &loc.Factions[0]
 		p.Conversion, p.Larvae = 0.3, 20
 		materialiseFactions(nil, loc, ms.level, ms.scenario)
@@ -128,44 +128,6 @@ func campaignShare(level *world.Level, d *campaign.Doctrine, p *campaign.Faction
 	return q.Conversion
 }
 
-// Phase B's scripted bodies of a presence are adopted once: an adult is
-// replaced by its type's crew body on its tile; an egg is marked the
-// settlement's, so it grows into one.
-func TestHiveAdoptsScriptedBodies(t *testing.T) {
-	ms, loc := hiveTestSite(t, 9, 3, 0, 10)
-	p := &loc.Factions[0]
-	d := campaign.LoadFactionData().Doctrine("hive")
-	cx, cy, cz, _ := presenceCentre(ms.level, loc, d, p)
-	adult, _ := factory.CreateTyped("xeno_stage3", cx+3, cy, cz, "hive_guard", p.ID)
-	egg, _ := factory.CreateTyped("troid_egg", cx-3, cy, cz, "", p.ID)
-	ms.level.AddEntity(adult)
-	ms.level.AddEntity(egg)
-	p.Units = map[string]int{"hive_guard": 1, "scythe": 1, "viner": 1}
-	p.KnownTechs = []string{"hive_warrior_brood"}
-	materialiseFactions(nil, loc, ms.level, ms.scenario)
-	name := factionSettlementName(p, loc.ID)
-	if !adult.HasComponent(rlcomponents.Dead) && hasEntity(ms.level, adult) {
-		t.Error("the scripted adult is still there")
-	}
-	var crew *ecs.Entity
-	for _, e := range settlementWorkers(ms.level, name) {
-		if components.KinOf(e).Type == "hive_guard" {
-			crew = e
-		}
-	}
-	if crew == nil || crew.Blueprint != "xeno_crew" {
-		t.Fatalf("no warrior crew body (workers %d)", len(settlementWorkers(ms.level, name)))
-	}
-	if k := components.KinOf(egg); k.Settlement != name || k.Type != "viner" {
-		t.Errorf("adopted egg kin %+v", k)
-	}
-	before := hiveThings(ms.level, name)
-	materialiseFactions(nil, loc, ms.level, ms.scenario)
-	if after := hiveThings(ms.level, name); fmt.Sprint(after) != fmt.Sprint(before) {
-		t.Error("adoption ran twice")
-	}
-}
-
 func hasEntity(level *world.Level, e *ecs.Entity) bool {
 	for _, x := range level.Entities {
 		if x == e {
@@ -178,18 +140,18 @@ func hasEntity(level *world.Level, e *ecs.Entity) bool {
 // Reconcile writes the level back: units, population, larvae, stock, resin
 // and techs round-trip; a dead warrior and a used larva come back as fewer.
 func TestHiveReconcileRoundTrips(t *testing.T) {
-	ms, loc := hiveTestSite(t, 5, 12, 1, 40, "hive_warrior_brood")
+	ms, loc := hiveTestSite(t, 5, 12, 1, 40, "hive_guard_graft")
 	p := &loc.Factions[0]
 	p.Conversion, p.Larvae = 0.2, 3
 	c := factionTestCampaign(loc)
 	materialiseFactions(c, loc, ms.level, ms.scenario)
 	want := *p
 	wantUnits := fmt.Sprint(p.Units)
-	settlement.Settlements[factionSettlementName(p, loc.ID)].UnlockTech("hive_drone_vigour")
+	settlement.Settlements[factionSettlementName(p, loc.ID)].UnlockTech("hive_viner_vigour")
 	reconcileFactions(c, loc, ms.level)
 	got := loc.PresenceByID("fp1")
 	if got == nil || fmt.Sprint(got.Units) != wantUnits || got.Population != want.Population || got.Larvae != 0 ||
-		got.Stockpile["biomass"] != 40 || got.Conversion < want.Conversion-0.05 || !containsStr(got.KnownTechs, "hive_drone_vigour") {
+		got.Stockpile["biomass"] != 40 || got.Conversion < want.Conversion-0.05 || !containsStr(got.KnownTechs, "hive_viner_vigour") {
 		t.Fatalf("round trip: %+v, want units %s", got, wantUnits)
 	}
 	name := factionSettlementName(p, loc.ID)
@@ -298,8 +260,8 @@ func TestHiveFreezeThaw(t *testing.T) {
 	}
 	loc := c.Locations[c.StartID]
 	loc.Factions = append(loc.Factions, campaign.FactionPresence{
-		ID: "fph", Faction: "hive", Doctrine: "hive", Population: 10, Stage: 1, Larvae: 2,
-		KnownTechs: []string{"hive_warrior_brood"}, Stockpile: map[string]int{"biomass": 30},
+		ID: "fph", Faction: "hive", Doctrine: "hive", Population: 10, Stage: 1,
+		KnownTechs: []string{"hive_guard_graft"}, Stockpile: map[string]int{"biomass": 30},
 		Seed: 5*31 + 7, LastShotDay: campaign.NeverFired,
 	})
 	if err := wm.Travel(c.StartID); err != nil {

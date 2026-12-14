@@ -93,10 +93,6 @@ type DoctrineSettlement struct {
 	// (the autonz' stock floor precedent; greyish_plan.md, open question
 	// 12): used when the record has no Gear.
 	GearFloor []DoctrineGear `json:"gear_floor,omitempty"`
-	// Adopt maps an old body's blueprint (a Phase D crew member with no
-	// type) to the type it is replaced by, once; a crew entry's blueprint
-	// is its type, else TypeFallback.
-	Adopt map[string]string `json:"adopt,omitempty"`
 }
 
 // DoctrineGear: one Item per body of Types, once RequiresTech is known (""
@@ -513,8 +509,8 @@ type DoctrineMenuCategory struct {
 }
 
 // PlayerDoctrine is the doctrine the player's settlement runs: the campaign's
-// player presence's, else DefaultPlayerDoctrine (no campaign, or an old save
-// before migration). nil only when the doctrine file lacks it.
+// player presence's, else DefaultPlayerDoctrine (no campaign, or none set).
+// nil only when the doctrine file lacks it.
 func PlayerDoctrine(c *Campaign) *Doctrine {
 	return LoadFactionData().Doctrine(PlayerDoctrineKey(c))
 }

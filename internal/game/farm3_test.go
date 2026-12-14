@@ -1,7 +1,6 @@
 package game
 
 import (
-	"encoding/json"
 	"strings"
 	"testing"
 
@@ -523,40 +522,6 @@ func TestPenSurvivesSaveAndLoad(t *testing.T) {
 	}
 	if r, ok := catch.Data.(*task_requests.AnimalRequest); !ok || r.Animal == nil || r.Progress != 3 || r.Required != 8 || r.Animal.Blueprint != "critter" {
 		t.Errorf("catch after load %+v", catch.Data)
-	}
-}
-
-// A version 21 save has none of stage 3's fields; each reads as zero and
-// means nothing kept: a trough or kept animal with an empty block, a task
-// queue with no pen work. The save's version is unchanged.
-func TestPenOldSaveShape(t *testing.T) {
-	var tr components.TroughComponent
-	if err := json.Unmarshal([]byte(`{}`), &tr); err != nil || tr.Feed != 0 || tr.Breed != nil || tr.Produce != nil || tr.UnfedSince != 0 {
-		t.Errorf("an empty trough block: %+v %v", tr, err)
-	}
-	var k components.KeptComponent
-	if err := json.Unmarshal([]byte(`{"species":"critter"}`), &k); err != nil || k.Young || k.Led || k.Owner != "" {
-		t.Errorf("a bare kept block: %+v %v", k, err)
-	}
-	// A person saved before the vat's weariness has eaten no vat meals in a
-	// row: it starts counting at the next.
-	var l components.LifeComponent
-	if err := json.Unmarshal([]byte(`{"age":30,"origin":"expedition","mood":50}`), &l); err != nil || l.VatMeals != 0 {
-		t.Errorf("an old life block: %+v %v", l.VatMeals, err)
-	}
-	// A run saved with no pens (as every version 21 save is) loads and
-	// steps with nothing kept, and its save holds none of the new keys.
-	wm := shipTestWorld(t)
-	if err := wm.EnterStartingOrbit(); err != nil {
-		t.Fatalf("thaw planet: %v", err)
-	}
-	if err := wm.SaveCampaign(wm.Current()); err != nil {
-		t.Fatal(err)
-	}
-	loaded := reloadCampaign(t, wm)
-	shipTicks(loaded, 30)
-	if n := len(keptAnimals(loaded.shipLevel.level)) + len(workerai.Troughs(loaded.shipLevel.level)); n != 0 {
-		t.Errorf("%d pens or kept animals in a run that had none", n)
 	}
 }
 

@@ -65,10 +65,10 @@ func TestHiveResinFormula(t *testing.T) {
 		t.Errorf("a day at full population: resin %.4f, want %.4f", p.Conversion, d.Conversion.PerDay)
 	}
 	p.Conversion = 0
-	p.KnownTechs = []string{"hive_warrior_brood", "launcher_range_1", "hive_hunter_brood", "launcher_range_2", "hive_resin_flow_1"}
+	p.KnownTechs = []string{"hive_guard_graft", "launcher_range_1", "hive_scythe_graft", "launcher_range_2", "hive_lichen_flow_1"}
 	c.hiveTally(d, loc, p, nil)
 	if math.Abs(p.Conversion-1.5*d.Conversion.PerDay) > 1e-9 {
-		t.Errorf("with Resin Flow: %.4f, want 1.5x", p.Conversion)
+		t.Errorf("with Lichen Flow: %.4f, want 1.5x", p.Conversion)
 	}
 	if d.ConvertCap(loc, p) != cap {
 		t.Error("resin changed the capacity")
@@ -101,8 +101,7 @@ func TestHiveTallyDay(t *testing.T) {
 	}
 }
 
-// The new fields survive a save, and a version 4 save without them loads and
-// steps.
+// A hive's units, larvae and techs survive a save.
 func TestHiveFieldsSave(t *testing.T) {
 	useRepoData(t)
 	c, err := GenerateCampaignOpts("HS", 3, GenOptions{Factions: 1})
@@ -116,55 +115,12 @@ func TestHiveFieldsSave(t *testing.T) {
 	if err := json.Unmarshal(b, &back); err != nil {
 		t.Fatal(err)
 	}
-	if err := MigrateCampaign(&back); err != nil {
+	if err := CheckLoadedCampaign(&back); err != nil {
 		t.Fatal(err)
 	}
 	for id, l := range c.Locations {
 		if !reflect.DeepEqual(l.Factions, back.Locations[id].Factions) {
 			t.Errorf("%s differs after the round trip", id)
-		}
-	}
-	// Strip the new fields (an older version 4 save): it loads and steps.
-	var raw map[string]any
-	_ = json.Unmarshal(b, &raw)
-	for _, lv := range raw["locations"].(map[string]any) {
-		l := lv.(map[string]any)
-		if fs, ok := l["factions"].([]any); ok {
-			for _, f := range fs {
-				m := f.(map[string]any)
-				delete(m, "units")
-				delete(m, "larvae")
-				kt, _ := m["known_techs"].([]any)
-				for i, k := range kt {
-					if k == "hive_warrior_brood" {
-						kt[i] = "tier_advanced"
-					}
-				}
-			}
-		}
-	}
-	old, _ := json.Marshal(raw)
-	var v4 Campaign
-	if err := json.Unmarshal(old, &v4); err != nil {
-		t.Fatal(err)
-	}
-	if err := MigrateCampaign(&v4); err != nil || v4.Version != CampaignVersion {
-		t.Fatalf("v4 load: %v version %d", err, v4.Version)
-	}
-	v4.StarDate = 90
-	v4.StepFactions(nil)
-	for _, l := range v4.Locations {
-		for _, p := range l.Factions {
-			if p.Doctrine == "hive" {
-				if p.UnitsTotal() != p.Population {
-					t.Errorf("an old save's units %v, population %d", p.Units, p.Population)
-				}
-				for _, k := range p.KnownTechs {
-					if k == "tier_advanced" {
-						t.Error("the alias was not migrated")
-					}
-				}
-			}
 		}
 	}
 }

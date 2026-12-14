@@ -406,7 +406,7 @@ func TestFactionSaveRoundTrip(t *testing.T) {
 	if err := json.Unmarshal(b, &back); err != nil {
 		t.Fatal(err)
 	}
-	if err := MigrateCampaign(&back); err != nil {
+	if err := CheckLoadedCampaign(&back); err != nil {
 		t.Fatal(err)
 	}
 	if back.FactionCount != 2 || back.FactionDay != 80 || back.FactionSeq != c.FactionSeq || !reflect.DeepEqual(back.Fleets, c.Fleets) {
@@ -591,7 +591,7 @@ func TestFactionHiveHazardAndResearch(t *testing.T) {
 		t.Errorf("range entries at %.0f and %.0f cumulative points, Phase A's 65 and 205", cum["launcher_range_1"], cum["launcher_range_2"])
 	}
 	base := d.Mobility.BaseRange
-	if r := d.Range([]string{"hive_warrior_brood", "hive_hunter_brood", "tier_advanced", "tier_elite"}); r != base {
+	if r := d.Range([]string{"hive_guard_graft", "hive_scythe_graft"}); r != base {
 		t.Errorf("unlock research changed the range: %.0f, base %.0f", r, base)
 	}
 	if r := d.Range(ids); r <= base {

@@ -1,12 +1,9 @@
 package game
 
 import (
-	"os"
-	"path/filepath"
 	"strings"
 	"testing"
 
-	"github.com/mechanical-lich/landing_party/internal/campaign"
 	"github.com/mechanical-lich/landing_party/internal/components"
 	"github.com/mechanical-lich/landing_party/internal/mapdef"
 	fspath "github.com/mechanical-lich/landing_party/internal/path"
@@ -134,38 +131,5 @@ func TestGeneratedLocationRecordsItsSettlement(t *testing.T) {
 	}
 	if c.Locations["a"].SettlementName == c.Locations["b"].SettlementName {
 		t.Error("two locations got the same settlement name")
-	}
-}
-
-// A campaign saved before per-location settlements is refused, not half-loaded.
-func TestLoadRefusesCampaignWithoutLocationSettlements(t *testing.T) {
-	b0Campaign(t, "a")
-	root := campaignRoot("Old")
-	writeOldCampaign(t, root, &campaign.Campaign{
-		Version:   campaign.CampaignVersion,
-		Name:      "Old",
-		Locations: map[string]*campaign.Location{"a": {ID: "a", SaveFile: "loc_a.json.gz"}},
-	})
-	if _, err := LoadCampaign("Old"); err == nil {
-		t.Error("old campaign loaded without error")
-	}
-	// A location never visited has no save to be out of date.
-	writeOldCampaign(t, root, &campaign.Campaign{
-		Version:   campaign.CampaignVersion,
-		Name:      "Old",
-		Locations: map[string]*campaign.Location{"a": {ID: "a"}},
-	})
-	if _, err := LoadCampaign("Old"); err != nil {
-		t.Errorf("campaign with no frozen locations refused: %v", err)
-	}
-}
-
-func writeOldCampaign(t *testing.T, root string, c *campaign.Campaign) {
-	t.Helper()
-	if err := os.MkdirAll(root, 0755); err != nil {
-		t.Fatal(err)
-	}
-	if err := writeGz(filepath.Join(root, "campaign.json.gz"), c); err != nil {
-		t.Fatal(err)
 	}
 }

@@ -6,7 +6,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/mechanical-lich/landing_party/internal/campaign"
 	"github.com/mechanical-lich/landing_party/internal/components"
 	"github.com/mechanical-lich/landing_party/internal/history"
 	"github.com/mechanical-lich/landing_party/internal/lives"
@@ -391,118 +390,6 @@ func TestWoundStage2SaveRoundTrip(t *testing.T) {
 	after := take(world.LoadSaveData(data))
 	if !reflect.DeepEqual(before, after) {
 		t.Errorf("save lost something:\nbefore %+v\nafter  %+v", before, after)
-	}
-}
-
-// stripStage2 removes, in place, every stage 2 field from a save's JSON
-// tree: a wound's infected, cure, was_infected, peak and care (an object
-// with kind and severity), a body's worry (an object with a wound list).
-// It returns how many it removed.
-func stripStage2(v any) int {
-	n := 0
-	switch x := v.(type) {
-	case map[string]any:
-		if _, k := x["kind"]; k {
-			if _, s := x["severity"]; s {
-				for _, f := range []string{"infected", "cure", "was_infected", "peak", "care"} {
-					if _, ok := x[f]; ok {
-						delete(x, f)
-						n++
-					}
-				}
-			}
-		}
-		if _, l := x["list"]; l {
-			if _, ok := x["worry"]; ok {
-				delete(x, "worry")
-				n++
-			}
-		}
-		for _, c := range x {
-			n += stripStage2(c)
-		}
-	case []any:
-		for _, c := range x {
-			n += stripStage2(c)
-		}
-	}
-	return n
-}
-
-// A save in the version 21 shape (stage 1's: no infection, worst severity,
-// best care or worry) loads on version 21, and its wound then behaves as an
-// uninfected, untreated one: it turns on a sure roll, its mark's odds are
-// an untreated wound's of its present severity.
-func TestWoundsLoadVersion21Shape(t *testing.T) {
-	if campaign.CampaignVersion != 21 {
-		t.Fatalf("save version %d, the owner kept 21", campaign.CampaignVersion)
-	}
-	_, wm := livesExpedition(t, 5)
-	ms := wm.shipLevel
-	e := wm.ShipColonists()[0]
-	name := colonistName(e)
-	woundPerson(t, e, "cut", "serious")
-	wc := components.WoundsOf(e)
-	// Every stage 2 field set, so the strip has something to take away.
-	w := &wc.List[0]
-	w.Infected, w.WasInfected, w.Cure, w.Peak, w.Care = true, true, 0.5, "grave", wounds.TreatMedkit
-	wc.Worry = 2
-	raw, err := json.Marshal(world.SaveLevel(ms.level))
-	if err != nil {
-		t.Fatal(err)
-	}
-	var tree any
-	if err := json.Unmarshal(raw, &tree); err != nil {
-		t.Fatal(err)
-	}
-	if n := stripStage2(tree); n != 6 {
-		t.Fatalf("stripped %d stage 2 fields, want 6 (five on the wound, the worry)", n)
-	}
-	old, err := json.Marshal(tree)
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, f := range []string{`"infected"`, `"was_infected"`, `"peak"`, `"care"`, `"worry"`, `"cure"`} {
-		if strings.Contains(string(old), f) {
-			t.Fatalf("the version 21 shape still holds %s", f)
-		}
-	}
-	var data world.SaveData
-	if err := json.Unmarshal(old, &data); err != nil {
-		t.Fatal(err)
-	}
-	var back *ecs.Entity
-	for _, x := range world.LoadSaveData(data).Entities {
-		if colonistName(x) == name && components.LifeOf(x) != nil {
-			back = x
-		}
-	}
-	if back == nil {
-		t.Fatal("not loaded")
-	}
-	lw := components.WoundsOf(back)
-	if lw == nil || len(lw.List) != 1 {
-		t.Fatalf("wounds %+v", lw)
-	}
-	got := lw.List[0]
-	if got.Kind != "cut" || got.Severity != "serious" || got.Infected || got.WasInfected || got.Cure != 0 ||
-		got.Peak != "" || got.Care != "" || got.Treated() || lw.Worry != 0 || wounds.Infected(lw) {
-		t.Fatalf("loaded %+v, worry %d", got, lw.Worry)
-	}
-	untreated := components.Wound{Kind: "cut", Severity: "serious", Peak: "serious"}
-	if wounds.MarkChance(got) != wounds.MarkChance(untreated) {
-		t.Fatalf("mark odds %v, an untreated serious wound's %v", wounds.MarkChance(got), wounds.MarkChance(untreated))
-	}
-	// An untreated day on sure rolls: it worsens and turns, and from then on
-	// carries its worst severity.
-	d := wounds.Get()
-	lw.List[0].Age = d.TurnsPerDay - 1
-	res := wounds.Step(lw, wounds.StepOpts{Roll: func() float64 { return 0 }})
-	if len(res.Worsened) != 1 || len(res.Infected) != 1 || res.Damage != 0 {
-		t.Fatalf("untreated day: %+v", res)
-	}
-	if nw := lw.List[0]; nw.Severity != "grave" || !nw.Infected || nw.Peak != "grave" {
-		t.Fatalf("after the day: %+v", nw)
 	}
 }
 

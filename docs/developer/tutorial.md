@@ -116,8 +116,7 @@ every 30 real frames; flags and the director run every frame, paused or not.
 
 ## Saved state
 
-`Campaign.Tutorial *TutorialProgress` (`omitempty`, nil on old saves and with
-the toggle off): `StepID`, `Done`, `Skipped`, `NextLocationID`, `Unlocked`,
+`Campaign.Tutorial *TutorialProgress` (`omitempty`, nil with the toggle off): `StepID`, `Done`, `Skipped`, `NextLocationID`, `Unlocked`,
 `Baselines`, `PadPlaced`, `ClockHeld` (colonist lives: everyone's day held at
 10:00 until the `workbench` step), `RationsLanded` (the second world's pad was given
 rations). `Location.Tutorial` marks the Training Ground so
@@ -206,8 +205,7 @@ the tutorial opens on the ship), `choose_planet`, `beam_party` (three),
 `workbench` (text: the day begins), `craft` and `research` (a line each on the job they
 open), `pack_cargo`, `crew_up`, `next_jump`, `land_again` (three),
 `land_cargo` (text: rations too), `first_build`. The existing 24 ids are
-kept, so a save mid-tutorial catches up. `the_day` was later folded into
-`workbench`; a save on it resumes there (`startTutorial`).
+kept. `the_day` was later folded into `workbench`.
 
 **Jobs on, clock held.** `lives.Paused` no longer covers the tutorial: jobs
 apply throughout. `lives.HeldHour` holds everyone's day at 10:00 while

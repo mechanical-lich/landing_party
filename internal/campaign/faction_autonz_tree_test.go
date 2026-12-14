@@ -1,7 +1,6 @@
 package campaign
 
 import (
-	"encoding/json"
 	"testing"
 
 	"github.com/mechanical-lich/landing_party/internal/crafting"
@@ -107,17 +106,6 @@ func TestAutonzTreeTwoWalks(t *testing.T) {
 	}
 	if u := d.TypesUnlocked([]string{"autonz_relay_pattern"}); !u["relay_drone"] || u["seeker"] || !u["wire_placer"] {
 		t.Errorf("unlocked %v", u)
-	}
-}
-
-// A save without assim_points loads, and the walk carries on from it.
-func TestAutonzTreeOldSave(t *testing.T) {
-	var p FactionPresence
-	if err := json.Unmarshal([]byte(`{"id":"fp1","faction":"autonz","doctrine":"autonz","population":4,"known_techs":["signal_range_1"],"research_pts":3}`), &p); err != nil {
-		t.Fatal(err)
-	}
-	if p.AssimPoints != 0 || len(p.KnownTechs) != 1 {
-		t.Errorf("%+v", p)
 	}
 }
 

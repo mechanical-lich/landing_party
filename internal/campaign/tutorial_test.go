@@ -113,7 +113,7 @@ func TestTravelQuestsSkipTutorialLocation(t *testing.T) {
 }
 
 // Progress round-trips through the campaign JSON, including the lock's allow
-// list and the baselines; an old save has no tutorial at all.
+// list and the baselines.
 func TestTutorialProgressRoundTrip(t *testing.T) {
 	c := &Campaign{Name: "RT", CurrentLocationID: "start", Locations: map[string]*Location{
 		"start":    {ID: "start"},
@@ -142,14 +142,6 @@ func TestTutorialProgressRoundTrip(t *testing.T) {
 	}
 	if !back.Locations["tutorial"].Tutorial {
 		t.Fatal("location Tutorial flag lost")
-	}
-
-	var old Campaign
-	if err := json.Unmarshal([]byte(`{"name":"old","current_location_id":"a","locations":{}}`), &old); err != nil {
-		t.Fatal(err)
-	}
-	if old.Tutorial != nil || old.TutorialActive() {
-		t.Fatal("an old save grew a tutorial")
 	}
 }
 

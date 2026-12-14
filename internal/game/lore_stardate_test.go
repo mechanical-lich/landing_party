@@ -4,7 +4,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/mechanical-lich/landing_party/internal/campaign"
 	"github.com/mechanical-lich/landing_party/internal/history"
 )
 
@@ -97,23 +96,5 @@ func TestLoreFrozenPlanetShowsCampaignDate(t *testing.T) {
 	want := "Star Date: 7"
 	if got := a.dateLine(); !strings.Contains(got, want) {
 		t.Errorf("HUD date = %q, want %q", got, want)
-	}
-}
-
-// Version 1 campaigns predate the history and are refused, not migrated.
-func TestLoreVersionOneCampaignRefused(t *testing.T) {
-	b0Campaign(t, "a")
-	root := campaignRoot("Old")
-	writeOldCampaign(t, root, &campaign.Campaign{
-		Version:   1,
-		Name:      "Old",
-		Locations: map[string]*campaign.Location{"a": {ID: "a"}},
-	})
-	_, err := LoadCampaign("Old")
-	if err == nil {
-		t.Fatal("version 1 campaign loaded")
-	}
-	if !strings.Contains(err.Error(), "older version") {
-		t.Errorf("unclear refusal: %v", err)
 	}
 }

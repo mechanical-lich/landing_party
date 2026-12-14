@@ -24,8 +24,7 @@ const (
 )
 
 // TutorialProgress is the guided first landing's state. Nil on Campaign means
-// no tutorial, which covers every older save and any expedition that turned it
-// off.
+// no tutorial: an expedition that turned it off.
 type TutorialProgress struct {
 	// StepID is the current step, by ID, so editing the step list keeps saves
 	// valid. "" means the first step.

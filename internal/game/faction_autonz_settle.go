@@ -43,8 +43,8 @@ const autonzEdge = 8
 // autonzCore is the Signal Core's blueprint.
 const autonzCore = "signal_core"
 
-// autonzTypeOf is a body's type: its Kin type, else (a Phase E body) the
-// type whose blueprint it is.
+// autonzTypeOf is a body's type: its Kin type, else the type whose
+// blueprint it is.
 func autonzTypeOf(d *campaign.Doctrine, e *ecs.Entity) string {
 	if k := components.KinOf(e); k != nil && k.Type != "" {
 		return k.Type
@@ -76,8 +76,7 @@ func autonzStructureKeys(d *campaign.Doctrine) []string {
 // materialiseAutonz builds an autonz presence onto level: the staged camp
 // (its stamp, locker and fabricator), its wire to the recorded share, then
 // the recorded structures on the wire, the stock into its lockers (a floor
-// when the record has none), its bodies by type and tier (Phase E's crew
-// adopted once). Idempotent and deterministic from the seed and the level.
+// when the record has none), its bodies by type and tier. Idempotent and deterministic from the seed and the level.
 func materialiseAutonz(level *world.Level, loc *campaign.Location, d *campaign.Doctrine, p *campaign.FactionPresence, hostile bool) {
 	cx, cy, cz, ok := presenceCentre(level, loc, d, p)
 	if !ok {
@@ -120,10 +119,9 @@ func materialiseAutonz(level *world.Level, loc *campaign.Location, d *campaign.D
 		}
 		fillFactionStock(level, name, stock, cx, cy, cz)
 	}
-	// An old save's empty units are filled by the growth rule (each body to
-	// the type most under the stage's mix), as Tier 1 adds them.
+	// Empty units are filled by the growth rule (each body to the type most
+	// under the stage's mix), as Tier 1 adds them.
 	d.NormalizeUnits(p, loc)
-	adoptAutonzBodies(level, d, p, name, hostile)
 	topUpAutonzBodies(level, d, p, name, cx, cy, cz, hostile)
 	p.Materialized = true
 }
@@ -297,25 +295,6 @@ func autonzEdgeSite(level *world.Level, cx, cy, cz, r, edge, k, n int) (int, int
 		}
 	}
 	return autonzEdgeSite(level, cx, cy, cz, r, edge, -1, -1)
-}
-
-// adoptAutonzBodies brings a Phase E presence's crew into its types, once: a
-// worker with no Kin type is replaced on its tile by its type's print (the
-// new sprite, the type's stats and role).
-func adoptAutonzBodies(level *world.Level, d *campaign.Doctrine, p *campaign.FactionPresence, name string, hostile bool) {
-	for _, e := range settlementWorkers(level, name) {
-		if k := components.KinOf(e); k != nil && k.Type != "" {
-			continue
-		}
-		typ := autonzTypeOf(d, e)
-		if typ == "" {
-			continue
-		}
-		pc, _ := entityPos(e)
-		x, y, z := pc.GetX(), pc.GetY(), pc.GetZ()
-		removeBody(level, e)
-		spawnAutonzUnit(level, d, p, name, typ, x, y, z, hostile)
-	}
 }
 
 // spawnAutonzUnit is a print of type typ of the settlement at the free tile

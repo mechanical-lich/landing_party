@@ -114,7 +114,7 @@ type SiteHistory struct {
 	// base_scenario.
 	Scenario string `json:"scenario,omitempty"`
 	// Tier is how dangerous the present is: "threat", "hazard" or "quiet"
-	// (see TierOf for saves from before tiers).
+	// (see TierOf).
 	Tier string `json:"tier,omitempty"`
 	// Civ is the site's civ for summaries: its last resident, else the first
 	// civ seen there; "" if none.
@@ -124,8 +124,8 @@ type SiteHistory struct {
 	Outcomes map[string]string `json:"outcomes,omitempty"`
 }
 
-// TierOf is a site's tier: its saved Tier, else (a save from before tiers)
-// derived from its chapter's type, quiet without one. "" for a nil site.
+// TierOf is a site's tier: its saved Tier, else derived from its chapter's
+// type, quiet without one. "" for a nil site.
 func (h *History) TierOf(lib *Library, site *SiteHistory) string {
 	if site == nil {
 		return ""

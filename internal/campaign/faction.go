@@ -317,8 +317,8 @@ type FactionData struct {
 	Doctrines          map[string]*Doctrine `json:"doctrines"`
 	// Intercept is how ships met in space are resolved (phase D).
 	Intercept InterceptRules `json:"intercept"`
-	// aliases resolve a legacy doctrine key to its view (an old save's
-	// "mirror" is the colony's rival view).
+	// aliases resolve a view's legacy key to the view ("mirror", as a
+	// rival pick or a debug command names it, is the colony's rival view).
 	aliases map[string]string
 }
 
@@ -375,15 +375,9 @@ type Doctrine struct {
 	RaidAlertText string `json:"raid_alert,omitempty"`
 	// Types are the unit types the factory applies at spawn (sprite colour
 	// block, stats, role; doctrine_types.go); MorphFallback the type a
-	// locked type's share goes to, per morph; TechAliases map an old tech
-	// key to the one that replaced it (tier_advanced to the warrior brood).
+	// locked type's share goes to, per morph.
 	Types         map[string]*DoctrineType `json:"types,omitempty"`
 	MorphFallback map[string]string        `json:"morph_fallback,omitempty"`
-	TechAliases   map[string]string        `json:"tech_aliases,omitempty"`
-	// TypeAliases map an old save's type to the one that replaced it (the
-	// hive rework: drone to viner); bodies and a presence's units are
-	// renamed on load (NormalizeTypes, the game's retyping).
-	TypeAliases map[string]string `json:"type_aliases,omitempty"`
 	// Found is the order a new presence's bodies take (the hive: its Mother
 	// Plant first, then Viners, then Crawlers): a brood that lands takes the
 	// head of the list for its population; nil for the economy type.
@@ -891,8 +885,8 @@ func (d *Doctrine) Range(techs []string) float64 {
 	return r
 }
 
-// CapacityTags are the archetype tags capacity reads: Tags, else (a save
-// charted before tags were kept) the quest tag.
+// CapacityTags are the archetype tags capacity reads: Tags, else the quest
+// tag.
 func (l *Location) CapacityTags() []string {
 	if len(l.Tags) > 0 {
 		return l.Tags
@@ -1279,7 +1273,6 @@ func (c *Campaign) stepPresence(rng *rand.Rand, fd *FactionData, d *Doctrine, lo
 		var born map[string]int
 		if d.HasTypes() && p.Population > before {
 			// The types the new bodies went to (the growth rule), for the tally.
-			d.AliasUnits(p)
 			was := map[string]int{}
 			for k, v := range p.Units {
 				was[k] = v
@@ -1757,95 +1750,17 @@ func (c *Campaign) RevealPresencesWithin(x, y, r float64) []*FactionPresence {
 	return out
 }
 
-// ---- save migration ----
+// ---- loading ----
 
-// MigrateCampaign brings a loaded campaign up to CampaignVersion. Every save
-// from before the pregenerated galaxy (version 5) charted its map as it went,
-// and every save from before 32px tiles (version 6) stores 24px sprite
-// coordinates; both are refused: no migration (pregenerated_galaxy_plan.md,
-// Saves).
-func MigrateCampaign(c *Campaign) error {
-	if c.Version < CampaignVersion {
+// CheckLoadedCampaign readies a campaign read from disk: one of another
+// CampaignVersion is refused (no migration), and one without a faction
+// table gets it (EnsureFactionTable).
+func CheckLoadedCampaign(c *Campaign) error {
+	if c.Version != CampaignVersion {
 		return fmt.Errorf("save version %d, need %d", c.Version, CampaignVersion)
 	}
-	c.migrateTechAliases()
-	c.migrateDoctrineAliases()
-	c.migrateSeen()
 	c.EnsureFactionTable()
 	return nil
-}
-
-// migrateSeen keeps a save from before sight (every system was a point on
-// the Star Map then, and no location stored Seen) as the player had it:
-// everything seen. A save with sight always has some seen point (the
-// landfall's neighbours), so this is idempotent.
-func (c *Campaign) migrateSeen() {
-	if c.Galaxy == nil {
-		return
-	}
-	for _, l := range c.Locations {
-		if l.GalaxyPoint() && l.Seen {
-			return
-		}
-	}
-	for _, l := range c.Locations {
-		if l.GalaxyPoint() {
-			l.Seen = true
-		}
-	}
-}
-
-// migrateDoctrineAliases rewrites a legacy doctrine key on every presence,
-// fleet and faction row to its view (an old save's "mirror" is the colony's
-// rival view, rival_selection_plan.md step 2), keeping each faction key:
-// unconditional and idempotent, so the version stays.
-func (c *Campaign) migrateDoctrineAliases() {
-	fd := LoadFactionData()
-	fix := func(k *string) {
-		if a, ok := fd.aliases[*k]; ok {
-			*k = a
-		}
-	}
-	for _, loc := range c.Locations {
-		for i := range loc.Factions {
-			fix(&loc.Factions[i].Doctrine)
-		}
-		for i := range loc.Husks {
-			fix(&loc.Husks[i].Doctrine)
-		}
-	}
-	for i := range c.Fleets {
-		fix(&c.Fleets[i].Presence.Doctrine)
-	}
-	for _, f := range c.FactionTable {
-		fix(&f.Doctrine)
-	}
-}
-
-// migrateTechAliases renames a doctrine's aliased techs on every presence and
-// egg in flight (a Phase B hive's tier_advanced is its warrior brood, at the
-// same place in the walk), in place: additive, so the version stays 4.
-func (c *Campaign) migrateTechAliases() {
-	fd := LoadFactionData()
-	fix := func(p *FactionPresence) {
-		d := fd.Doctrine(p.Doctrine)
-		if d == nil || len(d.TechAliases) == 0 {
-			return
-		}
-		for i, k := range p.KnownTechs {
-			if a, ok := d.TechAliases[k]; ok {
-				p.KnownTechs[i] = a
-			}
-		}
-	}
-	for _, loc := range c.Locations {
-		for i := range loc.Factions {
-			fix(&loc.Factions[i])
-		}
-	}
-	for i := range c.Fleets {
-		fix(&c.Fleets[i].Presence)
-	}
 }
 
 // tier1Rebuild is a building settlement's Tier 1 day of structures: unknown

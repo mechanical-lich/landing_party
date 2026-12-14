@@ -12,7 +12,6 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/storage"
 	"github.com/mechanical-lich/landing_party/internal/task_requests"
 	"github.com/mechanical-lich/landing_party/internal/workerai"
-	"github.com/mechanical-lich/landing_party/internal/world"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
 	"github.com/mechanical-lich/mlge/ecs"
 	"github.com/mechanical-lich/mlge/task"
@@ -363,26 +362,4 @@ func TestFarmFarmerByChoiceKeepsVatTended(t *testing.T) {
 	if tended*100 < samples*95 {
 		t.Errorf("the vat was tended in %d of %d samples: %+v", tended, samples, *v)
 	}
-}
-
-// A person from a save made before colonists had a Con (version 21: Con 0,
-// or a vessel's lean points) loads with the blueprint's Con added, so they
-// farm like anyone; one saved since keeps theirs (farmers by choice,
-// 2026-12-13). The save's shape does not change.
-func TestOldSavePersonGetsCon(t *testing.T) {
-	_, wm := livesExpedition(t, 5)
-	e := wm.ShipColonists()[0]
-	sc := e.GetComponent(rlcomponents.Stats).(*rlcomponents.StatsComponent)
-	base := sc.Con
-	if base < 10 {
-		t.Fatalf("a colonist with Con %d", base)
-	}
-	for _, c := range []struct{ saved, want int }{{0, 10}, {2, 12}, {base, base}, {base + 3, base + 3}} {
-		sc.Con = c.saved
-		got := world.RebuildLiveEntity(world.EntityToSaveEntity(e))
-		if gc := got.GetComponent(rlcomponents.Stats).(*rlcomponents.StatsComponent).Con; gc != c.want {
-			t.Errorf("saved Con %d loads as %d, want %d", c.saved, gc, c.want)
-		}
-	}
-	sc.Con = base
 }

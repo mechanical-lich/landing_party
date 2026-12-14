@@ -49,9 +49,9 @@ func TestHiveTypesLoad(t *testing.T) {
 	if len(open) != 5 {
 		t.Errorf("unlocked at the start: %v, want five", open)
 	}
-	open = d.TypesUnlocked([]string{"tier_advanced", "tier_elite"})
+	open = d.TypesUnlocked([]string{"hive_guard_graft", "hive_scythe_graft"})
 	if !open["hive_guard"] || !open["scythe"] || open["spitter"] {
-		t.Errorf("an old save's tier techs unlock %v, want the guard and the scythe", open)
+		t.Errorf("the guard and scythe grafts unlock %v, want the guard and the scythe", open)
 	}
 	// The graph: Crawler to Viner, Spitter or Pool Tender, Viner to Slasher
 	// or Scythe, Slasher to Hive Guard, Spitter to Lobber, Lobber to Mother
@@ -80,11 +80,6 @@ func TestHiveTypesLoad(t *testing.T) {
 			}
 		}
 	}
-	for old, n := range d.TypeAliases {
-		if d.Types[old] != nil || d.Types[n] == nil {
-			t.Errorf("type alias %s -> %s", old, n)
-		}
-	}
 }
 
 // Maturing: an edge needs its target's research, except a Mother Plant while
@@ -97,9 +92,6 @@ func TestCanMature(t *testing.T) {
 	}
 	if d.CanMature("slasher", "hive_guard", nil, 0) || !d.CanMature("slasher", "hive_guard", []string{"hive_guard_graft"}, 3) {
 		t.Error("the guard needs its graft")
-	}
-	if !d.CanMature("slasher", "hive_guard", []string{"hive_warrior_brood"}, 0) {
-		t.Error("an old save's warrior brood is the guard graft")
 	}
 	if !d.CanMature("lobber", "mother_plant", nil, 0) || d.CanMature("lobber", "mother_plant", nil, 1) ||
 		!d.CanMature("lobber", "mother_plant", []string{"hive_mother_graft"}, 1) {
@@ -170,12 +162,6 @@ func TestUnitsCompositionRules(t *testing.T) {
 	d.AddEconomyUnits(r, 9)
 	if r.Units["mother_plant"] != 1 || r.Units["viner"] != 6 || r.Units["crawler"] != 2 {
 		t.Errorf("a nest of nine: %v, want the found list then Viners", r.Units)
-	}
-	// An old save's units are renamed.
-	o := &FactionPresence{Population: 5, Units: map[string]int{"drone": 3, "warrior": 1, "scout": 1}}
-	d.NormalizeUnits(o, loc)
-	if o.Units["viner"] != 3 || o.Units["hive_guard"] != 1 || o.Units["scythe"] != 1 || o.UnitsTotal() != 5 {
-		t.Errorf("an old save's units: %v", o.Units)
 	}
 }
 

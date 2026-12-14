@@ -158,8 +158,7 @@ func spawnHiveAdult(t *testing.T, lvl *world.Level, bp, typ string, x int) *ecs.
 
 // Known upgrades reach new spawns and, when researched, the living: a
 // settlement that knows Guard Bark II has 1.56x-health guards, drawn in
-// their own cell (the rework's sheet has no evolved frame). An old save's
-// entry ids reach the same upgrades through the doctrine's tech aliases.
+// their own cell (the rework's sheet has no evolved frame).
 func TestHiveUpgrades(t *testing.T) {
 	lvl, st := hiveTestLevel(t)
 	if research.AllTechs()["hive_guard_bark_2"].Evolve == nil {
@@ -176,8 +175,7 @@ func TestHiveUpgrades(t *testing.T) {
 	if hp := old.GetComponent(rlcomponents.Health).(*rlcomponents.HealthComponent).MaxHealth; hp != w.Health {
 		t.Fatalf("fresh guard hp %d", hp)
 	}
-	// Bark I by its Phase E2 id (an old save), Bark II by its own.
-	for _, k := range []string{"hive_guard_graft", "hive_warrior_carapace_1", "hive_guard_bark_2"} {
+	for _, k := range []string{"hive_guard_graft", "hive_guard_bark_1", "hive_guard_bark_2"} {
 		st.UnlockTech(k)
 		retypeSettlement(lvl, st.Name, k)
 	}
@@ -273,28 +271,5 @@ func TestHiveCrewActsAtNight(t *testing.T) {
 				t.Errorf("%s (%s morph %s) sleeps through the night", bp, id, morph)
 			}
 		}
-	}
-}
-
-// An old save's crew body, saved before its blueprint carried NeverSleep,
-// gets it when its presence adopts its bodies on load.
-func TestHiveAdoptionWakesOldSaveCrew(t *testing.T) {
-	lvl, _ := hiveTestLevel(t)
-	d := campaign.LoadFactionData().Doctrine("hive")
-	p := &campaign.FactionPresence{ID: "fp_old_sleep", Faction: "f_old_sleep"}
-	var typ string
-	for name := range d.Types {
-		if crewBlueprint(d, name) != "" && (typ == "" || name < typ) {
-			typ = name
-		}
-	}
-	e := spawnHiveCrew(lvl, d, p, "hive:site", typ, 10, 6, 1, false)
-	if e == nil {
-		t.Fatalf("no crew body of %s", typ)
-	}
-	e.RemoveComponent(rlcomponents.NeverSleep)
-	adoptHiveBodies(lvl, d, p, "hive:site", false)
-	if !e.HasComponent(rlcomponents.NeverSleep) {
-		t.Error("an old save's crew body still sleeps after adoption")
 	}
 }

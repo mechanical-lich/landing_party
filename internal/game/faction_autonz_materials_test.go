@@ -3,7 +3,6 @@ package game
 import (
 	"math"
 	"reflect"
-	"strings"
 	"testing"
 
 	"github.com/mechanical-lich/landing_party/internal/campaign"
@@ -87,20 +86,7 @@ func TestAutonzMaterialsSpawn(t *testing.T) {
 	}
 }
 
-// An old save's bronze body loads as a plain unit: no tier in its line.
-func TestAutonzOldBronzeIsPlain(t *testing.T) {
-	e, err := factory.Create("enforcer_crew", 0, 0, 0)
-	if err != nil {
-		t.Fatal(err)
-	}
-	e.AddComponent(&components.KinComponent{Type: "enforcer", Tier: "bronze"})
-	c := &campaign.Campaign{}
-	if got := unitTypeLine(c, e); got != "enforcer" && !strings.HasPrefix(got, "enforcer") || strings.Contains(got, "bronze") {
-		t.Errorf("line %q", got)
-	}
-}
-
-// A body with no material (an old save's print, a wild autonz) reads as
+// A body with no material (a wild autonz) reads as
 // metal and is drawn and statted as today's.
 func TestAutonzNoMaterialIsMetal(t *testing.T) {
 	d := campaign.LoadFactionData().Doctrine("autonz")

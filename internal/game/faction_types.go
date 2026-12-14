@@ -104,9 +104,6 @@ func upgradedType(d *campaign.Doctrine, typ string, techs []string) *factory.Uni
 	keys := make([]string, 0, len(techs))
 	seen := map[string]bool{}
 	for _, k := range techs {
-		if a, ok := d.TechAliases[k]; ok {
-			k = a // an old save's entry id (hive_warrior_carapace_1)
-		}
 		if !seen[k] {
 			seen[k] = true
 			keys = append(keys, k)

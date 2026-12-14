@@ -65,7 +65,7 @@ func TestPlayerBroodAndItsEggs(t *testing.T) {
 	if target == nil {
 		t.Skip("no free site on this map")
 	}
-	c.landFleet(LoadFactionData(), Fleet{ToID: target.ID, Presence: FactionPresence{Faction: PlayerFaction, Doctrine: "hive", Population: 2, KnownTechs: []string{"hive_warrior_brood"}}})
+	c.landFleet(LoadFactionData(), Fleet{ToID: target.ID, Presence: FactionPresence{Faction: PlayerFaction, Doctrine: "hive", Population: 2, KnownTechs: []string{"hive_guard_graft"}}})
 	q := target.Presence(PlayerFaction)
 	if q == nil || q.Doctrine != "hive" || !q.Known || len(q.KnownTechs) != 1 {
 		t.Fatalf("landed %+v", q)

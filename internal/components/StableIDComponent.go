@@ -22,8 +22,8 @@ func NewStableID() *StableIDComponent {
 	return &StableIDComponent{ID: fmt.Sprintf("%016x", rand.Uint64())}
 }
 
-// EnsureStableID returns e's ID, assigning one if it has none (entities from saves
-// older than IDs, or built by hand).
+// EnsureStableID returns e's ID, assigning one if it has none (an entity built
+// by hand).
 func EnsureStableID(e *ecs.Entity) string {
 	if e.HasComponent(StableID) {
 		if sc := e.GetComponent(StableID).(*StableIDComponent); sc.ID != "" {

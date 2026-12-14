@@ -90,7 +90,7 @@ func TestSeenSurvivesSave(t *testing.T) {
 	if err := json.Unmarshal(data, back); err != nil {
 		t.Fatal(err)
 	}
-	if err := MigrateCampaign(back); err != nil {
+	if err := CheckLoadedCampaign(back); err != nil {
 		t.Fatal(err)
 	}
 	if back.SeenCount() != before || !back.IsSeen(back.Locations[far.ID]) || back.Locations[far.ID].Identified {

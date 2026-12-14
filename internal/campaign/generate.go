@@ -490,8 +490,8 @@ func (c *Campaign) bindHistory(loc *Location, wantEvent string) {
 	}
 }
 
-// LocationTier is loc's danger class for the Star Map: its Tier, else (a save
-// from before tiers) derived from its site history; "" without a history.
+// LocationTier is loc's danger class for the Star Map: its Tier, else
+// derived from its site history; "" without a history.
 func (c *Campaign) LocationTier(loc *Location) string {
 	if loc == nil {
 		return ""

@@ -160,8 +160,7 @@ func TestLoadClearsWorkerCurrentTask(t *testing.T) {
 	}
 }
 
-// TestSaveDataHasVersion: saves carry a schema version so future non-additive
-// changes can migrate instead of silently misreading old files.
+// TestSaveDataHasVersion: every level save is stamped with SaveVersion.
 func TestSaveDataHasVersion(t *testing.T) {
 	prev := settlement.Settlements
 	defer func() { settlement.Settlements = prev }()

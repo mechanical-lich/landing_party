@@ -30,7 +30,7 @@ func TestContentTablesLoadedForEveryTest(t *testing.T) {
 func TestNewCampaignForgetsPresenceTechs(t *testing.T) {
 	isolateSettlements(t)
 	t.Chdir(t.TempDir())
-	notePresenceTechs("fp1", []string{"hive_warrior_brood"})
+	notePresenceTechs("fp1", []string{"hive_guard_graft"})
 	presenceSettlement["fp1"] = "hive:old"
 	NewWorldManager(&campaign.Campaign{Version: campaign.CampaignVersion, Name: "Next",
 		Locations: map[string]*campaign.Location{}})

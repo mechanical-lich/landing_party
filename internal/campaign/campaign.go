@@ -12,59 +12,11 @@ import (
 // Campaign is the persistent root of a landing_party game: the ship hub, the
 // space overworld (Locations), and campaign-wide progress. Only one location's
 // level is live at a time; every other location is frozen on disk.
-// CampaignVersion is the current campaign-save schema version, stamped at
-// generation. Version 2 added the generated history and the star date; older
-// campaigns are refused on load rather than migrated (see game.LoadCampaign).
-// Version 3 added enemy faction presences, version 4 moved the player's known
-// techs onto the player's own presence (Player). Version 5 is the
-// pregenerated galaxy (Galaxy): every older save was charted as it went and
-// is refused (MigrateCampaign). Version 6 is the move from 24px to 32px
-// tiles: level saves hold each entity's sprite coordinates in pixels, so an
-// older save would draw the wrong sprites, and is refused. Version 7 is
-// colonist lives (stages 0 and 1: no bio-printer, the ship's stasis pods, a
-// person's life, job and mood, the job caps); an older save is refused.
-// Version 8 is the gate network (Galaxy.Gates replaces the single gate's
-// fields); an older save is refused. Version 9 is FTL travel
-// (ftl_travel_plan.md, stages 1 and 2: reusable pods that hold the whole
-// person, a ship in transit, the hull's open first pod room); an older save
-// is refused. Version 10 is farming (farming_plan.md, stage 1: the algae
-// vat's growth, the Farmer's tend and harvest orders, the ship's starting
-// vat); an older save is refused. Version 11 is the damaged opening
-// (expedition_setup_plan.md, stage 0: the drive down, its part on a world,
-// the hull's engine room, the dark pod rooms, the dead in the crossing);
-// an older save is refused. Version 12 is the expedition's setup
-// (expedition_setup_plan.md, stages 1 and 2: the vessel, mission and crew
-// size, a hull per vessel); an older save is refused. Version 13 is the
-// mission's place (stage 3: the mission's world or vault, what is there
-// now, the old charts); an older save is refused. Version 14 is materials
-// stage 1 (materials_plan.md: plants drop wood and fruit, the forage order,
-// furniture of wood, the hive's and autonz' conversion); an older save is
-// refused. Version 15 is materials stage 2 (fibre, resin and hide, the loom,
-// press and tannery; a saved plant or animal carries its old drops); an
-// older save is refused. Version 16 is farming stage 2 (farm plots and
-// grow trays: a grower's crop and sowing, the sow order in the queue, the
-// wild crop plants); an older save is refused. Version 17 is hull breach
-// stage 1 (hull_breach_plan.md: the suit rack and its suits aboard, a worn
-// suit saved on its wearer, the Patch order, the hull's rack spot); an
-// older save is refused. Version 18 is materials stage 3 (metal and the
-// smelter: costs ask for metal, holds and kits carry it, the autonz' and
-// the greys' stockpiles and costs are kept in metal); an older save is
-// refused. Version 19 is materials stage 4 (made parts: machine parts,
-// circuits and seals; salvaged machine parts are the made item, holds carry
-// parts, benches, robots and the ship's machinery cost them); an older save
-// is refused.
-// Version 20 is wounds stage 1 (wounds_sickness_plan.md: named wounds
-// saved on a body, the treatment bed, the Medic's job); an older save is
-// refused. Version 21 is the day length plan, stages 1 and 2
-// (day_length_plan.md: a star-date day of 18,000 ticks, not 750, so the
-// clock, mood reasons, cooldowns, vats' tending, wounds' days and journeys
-// in a save are counted in the old day); an older save is refused.
-// Wounds stage 2 (wounds_sickness_plan.md) stays on 21 (owner's decision):
-// a wound's infection, worst severity and best care and a body's worry are
-// new fields that read as zero from a version 21 save (an uninfected wound,
-// its worst severity its present one, its best care none); the lasting
-// marks are traits (TestWoundsLoadVersion21Shape).
-const CampaignVersion = 21
+// CampaignVersion is the campaign-save schema version, stamped at
+// generation. Bump it when a save's shape changes in a way an older save
+// can't be read as; a campaign of any other version is refused on load
+// (CheckLoadedCampaign, game.LoadCampaign).
+const CampaignVersion = 1
 
 type Campaign struct {
 	// Version is the save-schema version (see CampaignVersion).
@@ -152,7 +104,7 @@ type Campaign struct {
 	DatapadsRead []DatapadRead `json:"datapads_read,omitempty"`
 
 	// Tutorial is the guided first landing's progress; nil when the expedition
-	// started without it (and on every older save).
+	// started without it.
 	Tutorial *TutorialProgress `json:"tutorial,omitempty"`
 
 	// PatchKits is how many Patch orders still come with their own
@@ -196,8 +148,8 @@ type Campaign struct {
 	Diplomacy map[string]string `json:"diplomacy,omitempty"`
 
 	// FactionTable is the campaign's faction instances by key
-	// (faction_table.go): additive, rebuilt from the presences for a save
-	// from before it.
+	// (faction_table.go), rebuilt from the presences when absent (a
+	// count-seeded campaign; EnsureFactionTable).
 	FactionTable map[string]*Faction `json:"faction_table,omitempty"`
 	// RivalPicks are the rival boxes the run was started with (nil: the
 	// Rival factions count alone), for the sidecar and debugging.

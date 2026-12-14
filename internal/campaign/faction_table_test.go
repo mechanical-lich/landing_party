@@ -119,7 +119,7 @@ func TestTwoGreyFactionsTwoMotherships(t *testing.T) {
 	}
 }
 
-// A campaign with no table (a save from before it, the count path) gets a
+// A campaign with no table (the count path) gets a
 // row for every faction it holds, the player in group 1, each rival in a
 // group of its own; every presence's doctrine agrees with its row, then and
 // after a month of the daily step.
@@ -216,9 +216,8 @@ func TestRivalColonyIsTheColonyDoctrine(t *testing.T) {
 	}
 }
 
-// A count-seeded rival colony runs the view under the faction key "mirror";
-// an old save's "mirror" doctrine becomes the view on load, its key kept.
-func TestRivalColonySeedingAndOldSaves(t *testing.T) {
+// A count-seeded rival colony runs the view under the faction key "mirror".
+func TestRivalColonySeeding(t *testing.T) {
 	useRepoData(t)
 	c, err := GenerateCampaignOpts("Two", 3, GenOptions{Factions: 2})
 	if err != nil {
@@ -235,23 +234,6 @@ func TestRivalColonySeedingAndOldSaves(t *testing.T) {
 	}
 	if !found {
 		t.Fatal("no rival colony seeded at Rival factions 2")
-	}
-	for i := range c.Fleets {
-		if c.Fleets[i].Presence.Faction == "mirror" {
-			c.Fleets[i].Presence.Doctrine = "mirror" // as an old save has it
-		}
-	}
-	c.FactionTable = nil
-	if err := MigrateCampaign(c); err != nil {
-		t.Fatal(err)
-	}
-	for _, f := range c.Fleets {
-		if f.Presence.Faction == "mirror" && f.Presence.Doctrine != RivalColonyDoctrine {
-			t.Errorf("an old mirror ship still runs %q", f.Presence.Doctrine)
-		}
-	}
-	if c.DoctrineOf("mirror") != RivalColonyDoctrine {
-		t.Errorf("the old mirror's row runs %q", c.DoctrineOf("mirror"))
 	}
 }
 

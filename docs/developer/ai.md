@@ -34,7 +34,7 @@ All material use is physical: nothing is deducted from a container the worker is
 2. If the bag holds any of `need`, walk to the site and move it from the bag into `Delivered`.
 3. Otherwise enter `gather_materials`.
 
-`Delivered` is a `map[string]int` on `BuildRequest`, `CraftRequest`, and `ResearchRequest`. It lives on the task, so several workers and several trips add to one tally, and it is saved with the settlement's task queue. Progress only advances once it covers the cost. Materials delivered to a task that is later cancelled are lost. Started research counts as paid whatever its tally says, because research saved before delivery existed paid up front.
+`Delivered` is a `map[string]int` on `BuildRequest`, `CraftRequest`, and `ResearchRequest`. It lives on the task, so several workers and several trips add to one tally, and it is saved with the settlement's task queue. Progress only advances once it covers the cost. Materials delivered to a task that is later cancelled are lost. Started research counts as paid whatever its tally says: progress only advances once it is paid.
 
 `HandleGatherMaterialsState` builds `WorkerComponent.GatherList` once (`need` minus the bag), then repeatedly picks `GatherTarget`, the container closest to the worker holding anything listed, and takes every listed item there up to free capacity. While walking it also takes listed loose items within one tile, never detouring. It returns to `task` when the list is empty or the bag is full. Both fields are transient and rebuilt on each entry.
 

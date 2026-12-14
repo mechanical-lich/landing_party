@@ -161,9 +161,8 @@ func taskCost(t *task.Task) (materialCost, bool) {
 }
 
 // researchInputs returns what a research task still has to be paid with. Progress
-// only advances once a task is paid, so progress means nothing is owed. That also
-// covers research saved before delivery existed, which paid up front from the pool
-// and has no tally.
+// only advances once a task is paid, so progress means nothing is owed, whatever
+// its delivered tally holds.
 func researchInputs(rr *task_requests.ResearchRequest, tech research.Tech) map[string]int {
 	if rr.Progress > 0 {
 		return nil

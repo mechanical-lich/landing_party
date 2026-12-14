@@ -1,7 +1,6 @@
 package factory
 
 import (
-	"encoding/json"
 	"testing"
 
 	"github.com/mechanical-lich/landing_party/internal/components"
@@ -116,25 +115,6 @@ func TestSpawnKinCarriesTypeAndPresence(t *testing.T) {
 	}
 	if SpawnKin(egg, "stage9", 0, 0, 0) != nil {
 		t.Error("a stage with no blueprint spawned something")
-	}
-}
-
-// A Phase B save's tier maps to the type of that colour.
-func TestKinLegacyTier(t *testing.T) {
-	for _, c := range []struct {
-		js, want string
-	}{
-		{`{"Morph":"crawler","tier":1,"presence":"fp1"}`, "warrior"},
-		{`{"Morph":"crawler","tier":2}`, "burrower"},
-		{`{"Morph":"flier","tier":1}`, "hunter"},
-		{`{"Morph":"flier","tier":2}`, "spitter"},
-		{`{"Morph":"flier"}`, ""},
-		{`{"morph":"crawler","type":"drone"}`, "drone"},
-	} {
-		var k components.KinComponent
-		if err := json.Unmarshal([]byte(c.js), &k); err != nil || k.Type != c.want {
-			t.Errorf("%s: %+v %v, want %s", c.js, k, err, c.want)
-		}
 	}
 }
 
