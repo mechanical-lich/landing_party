@@ -39,29 +39,29 @@ func beamWorld(t *testing.T, capacity, preload int) (*WorldManager, *components.
 
 func TestShipHold_NonStackablesAddOnePerUnit(t *testing.T) {
 	wm := shipTestWorld(t)
-	wm.addToShipHold("ration_pack", 5)
-	if got := wm.shipLocker().CountResource("ration_pack"); got != 5 {
+	soleShip(wm).addToHold("ration_pack", 5)
+	if got := soleShip(wm).locker().CountResource("ration_pack"); got != 5 {
 		t.Fatalf("hold rations = %d, want 5", got)
 	}
 }
 
 func TestBeamDown_NonStackablesAllArrive(t *testing.T) {
 	wm, sc := beamWorld(t, 0, 0)
-	wm.addToShipHold("ration_pack", 5)
+	soleShip(wm).addToHold("ration_pack", 5)
 	if err := wm.BeamResourceDown("ration_pack", 5); err != nil {
 		t.Fatalf("beam: %v", err)
 	}
 	if got := sc.CountResource("ration_pack"); got != 5 {
 		t.Errorf("site rations = %d, want 5", got)
 	}
-	if got := wm.shipLocker().CountResource("ration_pack"); got != 0 {
+	if got := soleShip(wm).locker().CountResource("ration_pack"); got != 0 {
 		t.Errorf("hold rations = %d, want 0", got)
 	}
 }
 
 func TestBeamDown_PartialRoomDebitsOnlyWhatLanded(t *testing.T) {
 	wm, sc := beamWorld(t, 3, 1) // room for two more
-	wm.addToShipHold("ration_pack", 5)
+	soleShip(wm).addToHold("ration_pack", 5)
 	err := wm.BeamResourceDown("ration_pack", 5)
 	if err == nil || !strings.Contains(err.Error(), "2 of 5") {
 		t.Fatalf("want a '2 of 5' shortfall error, got %v", err)
@@ -69,7 +69,7 @@ func TestBeamDown_PartialRoomDebitsOnlyWhatLanded(t *testing.T) {
 	if got := sc.CountResource("ration_pack"); got != 3 {
 		t.Errorf("site rations = %d, want 3", got)
 	}
-	if got := wm.shipLocker().CountResource("ration_pack"); got != 3 {
+	if got := soleShip(wm).locker().CountResource("ration_pack"); got != 3 {
 		t.Errorf("hold rations = %d, want 3 (5 minus the 2 that landed)", got)
 	}
 }
@@ -88,7 +88,7 @@ func TestBeamDown_StackPartialFitDebitsOnlyWhatLanded(t *testing.T) {
 	if !sc.AddItem(ore) {
 		t.Fatal("ore preload rejected")
 	}
-	wm.addToShipHold("metal_ore", 30)
+	soleShip(wm).addToHold("metal_ore", 30)
 
 	err = wm.BeamResourceDown("metal_ore", 30)
 	if err == nil || !strings.Contains(err.Error(), "10 of 30") {
@@ -97,7 +97,7 @@ func TestBeamDown_StackPartialFitDebitsOnlyWhatLanded(t *testing.T) {
 	if got := sc.CountResource("metal_ore"); got != full {
 		t.Errorf("site ore = %d, want %d (stack topped up)", got, full)
 	}
-	if got := wm.shipLocker().CountResource("metal_ore"); got != 20 {
+	if got := soleShip(wm).locker().CountResource("metal_ore"); got != 20 {
 		t.Errorf("hold ore = %d, want 20", got)
 	}
 }

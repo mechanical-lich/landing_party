@@ -6,13 +6,14 @@ import (
 )
 
 func lockCampaign() *Campaign {
-	c := &Campaign{Name: "Lock", CurrentLocationID: "start", Locations: map[string]*Location{
+	c := &Campaign{Name: "Lock", Locations: map[string]*Location{
 		"start":    {ID: "start", Identified: true},
 		"tutorial": {ID: "tutorial", Identified: true, Tutorial: true},
 		"gate":     {ID: "gate", Kind: GateKind, Identified: true},
 		"sys_3":    {ID: "sys_3", Identified: true},
 		"sys_9":    {ID: "sys_9", Identified: false}, // a hidden contract destination
 	}}
+	placeShip(c, "start")
 	c.Tutorial = &TutorialProgress{NextLocationID: "start", Unlocked: []string{"tutorial"}}
 	return c
 }
@@ -22,15 +23,15 @@ func lockCampaign() *Campaign {
 // never reports a lock.
 func TestTutorialTravelLockAtStart(t *testing.T) {
 	c := lockCampaign()
-	if got := c.TutorialTravelLock("tutorial"); got != "" {
+	if got := c.TutorialTravelLock(soleShip(c), "tutorial"); got != "" {
 		t.Errorf("tutorial planet locked: %q", got)
 	}
 	for _, id := range []string{"home", "sys_3", "sys_9"} {
-		if got := c.TutorialTravelLock(id); got != lockFirstLanding {
+		if got := c.TutorialTravelLock(soleShip(c), id); got != lockFirstLanding {
 			t.Errorf("%s lock = %q, want %q", id, got, lockFirstLanding)
 		}
 	}
-	if got := c.TutorialTravelLock("start"); got != "" {
+	if got := c.TutorialTravelLock(soleShip(c), "start"); got != "" {
 		t.Errorf("current location locked: %q", got)
 	}
 }
@@ -39,8 +40,8 @@ func TestTutorialTravelLockAtStart(t *testing.T) {
 // Done, Skipped and a nil Tutorial lift the lock everywhere.
 func TestTutorialTravelLockLifts(t *testing.T) {
 	c := lockCampaign()
-	c.CurrentLocationID = "tutorial"
-	if got := c.TutorialTravelLock("start"); got != lockFirstLanding {
+	placeShip(c, "tutorial")
+	if got := c.TutorialTravelLock(soleShip(c), "start"); got != lockFirstLanding {
 		t.Fatalf("start before unlock = %q", got)
 	}
 	c.Tutorial.Unlock(c.Tutorial.NextLocationID)
@@ -48,13 +49,13 @@ func TestTutorialTravelLockLifts(t *testing.T) {
 	if len(c.Tutorial.Unlocked) != 2 {
 		t.Fatalf("unlocked = %v", c.Tutorial.Unlocked)
 	}
-	if got := c.TutorialTravelLock("start"); got != "" {
+	if got := c.TutorialTravelLock(soleShip(c), "start"); got != "" {
 		t.Errorf("next destination still locked: %q", got)
 	}
-	if got := c.TutorialTravelLock("sys_3"); got != lockFirstBuild+"start" {
+	if got := c.TutorialTravelLock(soleShip(c), "sys_3"); got != lockFirstBuild+"start" {
 		t.Errorf("sys_3 lock = %q, want %q", got, lockFirstBuild)
 	}
-	if got := c.TutorialTravelLock("tutorial"); got != "" {
+	if got := c.TutorialTravelLock(soleShip(c), "tutorial"); got != "" {
 		t.Errorf("current location locked: %q", got)
 	}
 
@@ -66,7 +67,7 @@ func TestTutorialTravelLockLifts(t *testing.T) {
 	none.Tutorial = nil
 	for name, cc := range map[string]*Campaign{"done": done, "skipped": skipped, "nil": none} {
 		for id := range cc.Locations {
-			if got := cc.TutorialTravelLock(id); got != "" {
+			if got := cc.TutorialTravelLock(soleShip(cc), id); got != "" {
 				t.Errorf("%s: %s locked: %q", name, id, got)
 			}
 		}
@@ -75,7 +76,7 @@ func TestTutorialTravelLockLifts(t *testing.T) {
 		}
 	}
 	var nilC *Campaign
-	if got := nilC.TutorialTravelLock("x"); got != "" {
+	if got := nilC.TutorialTravelLock(soleShip(nilC), "x"); got != "" {
 		t.Errorf("nil campaign locked: %q", got)
 	}
 }
@@ -85,7 +86,7 @@ func TestTutorialTravelLockLifts(t *testing.T) {
 func TestTutorialTravelLockSurvivesReload(t *testing.T) {
 	c := lockCampaign()
 	c.Tutorial.Unlock("start")
-	c.CurrentLocationID = "start"
+	placeShip(c, "start")
 	raw, err := json.Marshal(c)
 	if err != nil {
 		t.Fatal(err)
@@ -95,11 +96,11 @@ func TestTutorialTravelLockSurvivesReload(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, id := range []string{"start", "tutorial", "home", "sys_3", "sys_9"} {
-		if a, b := c.TutorialTravelLock(id), back.TutorialTravelLock(id); a != b {
+		if a, b := c.TutorialTravelLock(soleShip(c), id), back.TutorialTravelLock(soleShip(&back), id); a != b {
 			t.Errorf("%s: lock %q before save, %q after", id, a, b)
 		}
 	}
-	if back.TutorialTravelLock("tutorial") != "" || back.TutorialTravelLock("sys_3") != lockFirstBuild+"start" {
+	if back.TutorialTravelLock(soleShip(&back), "tutorial") != "" || back.TutorialTravelLock(soleShip(&back), "sys_3") != lockFirstBuild+"start" {
 		t.Errorf("reloaded lock state wrong: %v", back.Tutorial)
 	}
 }

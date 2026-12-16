@@ -101,19 +101,19 @@ func planDays(pl campaign.TravelPlan) string {
 // fillTravelModal writes the modes' lines and buttons for the destination
 // as things stand (fuel and who is awake change while it is open).
 func (p *starMapPanel) fillTravelModal() {
-	ftl := p.campaign.Plan(p.travelTo, campaign.ModeFTL)
-	reg := p.campaign.Plan(p.travelTo, campaign.ModeRegular)
+	ftl := p.campaign.Plan(p.ship().record(), p.travelTo, campaign.ModeFTL)
+	reg := p.campaign.Plan(p.ship().record(), p.travelTo, campaign.ModeRegular)
 	fuel := p.fuelAvailable()
 	p.tmFTL.Text = fmt.Sprintf("FTL: fuel %d / %d, %s", ftl.Fuel, fuel, planDays(ftl)) // DRAFT
 	p.tmShield.Text = ""
-	if p.wm.hasShieldRun() {
+	if p.ship().hasShieldRun() {
 		// What the hop costs the shield (stage 4).
-		cond := p.wm.ShieldCondition()
+		cond := p.ship().shieldCondition()
 		after := max(0, cond-shieldWear(ftl.Fuel))
 		p.tmShield.Text = fmt.Sprintf("Shield %d to %d (%s)", cond, after, shieldBand(after)) // DRAFT
 	}
 	p.tmRegular.Text = fmt.Sprintf("Regular speed: fuel %d / %d, %s", reg.Fuel, fuel, planDays(reg)) // DRAFT
-	awake := p.wm.awakeAboard()
+	awake := p.ship().awakeAboard()
 	switch {
 	case len(awake) == 0:
 		p.tmAwake.Text = "Everyone aboard is asleep." // DRAFT
@@ -126,7 +126,7 @@ func (p *starMapPanel) fillTravelModal() {
 		p.tmFTLBtn.Text = fmt.Sprintf("FTL (%d awake)", len(awake))                           // DRAFT
 	}
 	p.tmFTLBtn.SetEnabled(fuel >= ftl.Fuel)
-	if r := p.wm.openingRefuses(campaign.ModeFTL); r != "" {
+	if r := openingRefuses(p.ship().record(), campaign.ModeFTL); r != "" {
 		// The damaged opening: no FTL on auxiliary power (opening.go).
 		p.tmFTL.Text = "FTL: drive down" // DRAFT
 		p.tmShield.Text = ""
@@ -145,7 +145,7 @@ func (p *starMapPanel) updateTravelModal() {
 // travelFTL is the FTL button: with people awake the first click arms it
 // (the warning), the second jumps.
 func (p *starMapPanel) travelFTL() {
-	if len(p.wm.awakeAboard()) > 0 && !p.ftlArmed {
+	if len(p.ship().awakeAboard()) > 0 && !p.ftlArmed {
 		p.ftlArmed = true
 		p.fillTravelModal()
 		return
@@ -163,10 +163,10 @@ func (p *starMapPanel) beginJourney(mode string) {
 		p.status = "Travel failed: " + err.Error()
 		return
 	}
-	if p.campaign.InTransit() {
+	if p.ship().record().InTransit() {
 		p.status = p.wm.transitLine() + "." // DRAFT
 	} else {
-		p.status = fmt.Sprintf("In orbit over %s.", p.campaign.KnownName(p.campaign.CurrentLocation()))
+		p.status = fmt.Sprintf("In orbit over %s.", p.campaign.KnownName(p.campaign.ShipLocation(p.ship().record())))
 	}
 	p.refreshLocations()
 	p.refreshCrew()
@@ -176,7 +176,7 @@ func (p *starMapPanel) beginJourney(mode string) {
 // from where it left to where it is bound, and the ship where it is along
 // it.
 func (p *starMapPanel) drawTransit(canvas *ebiten.Image) {
-	t := p.campaign.Transit
+	t := p.ship().transit()
 	if t == nil {
 		return
 	}
@@ -198,4 +198,25 @@ func (p *starMapPanel) drawTransit(canvas *ebiten.Image) {
 	sx, sy := ax+(bx-ax)*f, ay+(by-ay)*f
 	vector.DrawFilledCircle(canvas, sx, sy, 5, col, true)
 	vector.StrokeCircle(canvas, sx, sy, 8, 1.5, col, true)
+}
+
+// ship is the ship the Star Map shows and plans for: the ship in view
+// (multiple_ships_plan.md, stage 3 makes it the ship selected on the map).
+func (p *starMapPanel) ship() *playerShip { return p.wm.viewedShip() }
+
+// shipOpening is that ship's damage from the crossing (nil: sound, or no
+// ship).
+func (p *starMapPanel) shipOpening() *campaign.Opening {
+	if r := p.ship().record(); r != nil {
+		return r.Opening
+	}
+	return nil
+}
+
+// shipPlace is where that ship is ("" with none).
+func (p *starMapPanel) shipPlace() string {
+	if r := p.ship().record(); r != nil {
+		return r.LocationID
+	}
+	return ""
 }

@@ -222,7 +222,7 @@ func (p *starMapPanel) refreshLocations() {
 
 	locs := p.campaign.MapLocations()
 	sort.Slice(locs, func(a, b int) bool {
-		fa, fb := p.campaign.FuelCost(locs[a].ID), p.campaign.FuelCost(locs[b].ID)
+		fa, fb := p.campaign.FuelCost(p.ship().record(), locs[a].ID), p.campaign.FuelCost(p.ship().record(), locs[b].ID)
 		if fa != fb {
 			return fa < fb // nearest first (current location, fuel 0, leads)
 		}
@@ -250,15 +250,15 @@ func (p *starMapPanel) refreshLocations() {
 			} else if loc.Visited && loc.HasSite() {
 				tag = "  [visited]"
 			}
-		} else if t := p.campaign.Transit; t != nil && loc.ID == t.To {
+		} else if t := p.ship().transit(); t != nil && loc.ID == t.To {
 			tag = "  [bound here]" // DRAFT
-		} else if op := p.campaign.Opening; op != nil && op.DriveDown && loc.ID == op.PartAt && loc.ID != p.campaign.CurrentLocationID {
+		} else if op := p.shipOpening(); op != nil && op.DriveDown && loc.ID == op.PartAt && loc.ID != p.shipPlace() {
 			tag = "  [the drive's part]" // DRAFT
-		} else if p.campaign.InTransit() && loc.ID == p.campaign.CurrentLocationID {
+		} else if t := p.ship().transit(); t != nil && loc.ID == t.From {
 			tag = "  [left]" // DRAFT
-		} else if loc.ID == p.campaign.CurrentLocationID && p.wm.Current() != nil {
+		} else if loc.ID == p.shipPlace() && p.wm.Current() != nil {
 			tag = "  [in orbit]"
-		} else if loc.ID == p.campaign.CurrentLocationID && loc.Kind == campaign.AdriftKind {
+		} else if loc.ID == p.shipPlace() && loc.Kind == campaign.AdriftKind {
 			tag = "  [you are here, adrift]"
 		} else if p.wm.IsLoaded(loc.ID) {
 			tag = "  [crew working]"
@@ -299,7 +299,7 @@ func (p *starMapPanel) refreshLocations() {
 }
 
 func (p *starMapPanel) refreshCrew() {
-	p.shipEnts = p.wm.ShipColonists()
+	p.shipEnts = p.ship().colonists()
 	ship := make([]string, 0, len(p.shipEnts))
 	for i, e := range p.shipEnts {
 		ship = append(ship, fmt.Sprintf("%d. %s", i+1, entityDisplayName(e)))
@@ -316,9 +316,9 @@ func (p *starMapPanel) refreshCrew() {
 	}
 	if p.wm.Current() == nil {
 		plan = []string{"(not in orbit — Travel first)"}
-		if p.campaign.InTransit() {
+		if p.ship().record().InTransit() {
 			plan = []string{"(in transit — nothing to land on)"} // DRAFT
-		} else if p.campaign.IsAdrift() {
+		} else if p.campaign.ShipAdrift(p.ship().record()) {
 			plan = []string{"(adrift — nothing to land on; Travel first)"}
 		}
 	} else if len(plan) == 0 {
@@ -349,16 +349,16 @@ func (p *starMapPanel) selectByID(id string) {
 // the FTL cost, or the regular-speed cost while FTL is refused (the drive is
 // down), since that is the only trip the travel modal then offers.
 func (p *starMapPanel) shownFuel(id string) int {
-	if p.wm.openingRefuses(campaign.ModeFTL) != "" {
-		return p.campaign.Plan(id, campaign.ModeRegular).Fuel
+	if openingRefuses(p.ship().record(), campaign.ModeFTL) != "" {
+		return p.campaign.Plan(p.ship().record(), id, campaign.ModeRegular).Fuel
 	}
-	return p.campaign.FuelCost(id)
+	return p.campaign.FuelCost(p.ship().record(), id)
 }
 
 func (p *starMapPanel) fuelAvailable() int {
 	return storage.CountResource(
-		storage.ShipProvider{Level: p.wm.ShipLevel()},
-		[]string{p.wm.shipSettlementName()},
+		storage.ShipProvider{Level: p.ship().level()},
+		[]string{p.ship().name()},
 		"fuel",
 	)
 }
@@ -438,14 +438,14 @@ func (p *starMapPanel) travelBlockReason(loc *campaign.Location) string {
 	if loc == nil {
 		return ""
 	}
-	if loc.Kind == campaign.AdriftKind && loc.ID != p.campaign.CurrentLocationID {
+	if loc.Kind == campaign.AdriftKind && loc.ID != p.shipPlace() {
 		return "The Wreck Site is empty space: nothing to orbit or land on."
 	}
-	return p.campaign.TutorialTravelLock(loc.ID)
+	return p.campaign.TutorialTravelLock(p.ship().record(), loc.ID)
 }
 
 func (p *starMapPanel) refreshTravelLock() {
-	if p.campaign.InTransit() {
+	if p.ship().record().InTransit() {
 		// Under way: no destination to choose, the button is the fast
 		// forward (journey.go). With nobody to play with it runs by itself.
 		p.travelLock = ""
@@ -475,7 +475,7 @@ func (p *starMapPanel) refreshTravelLock() {
 		}
 	} else if sel := p.selectedLocation(); sel != nil && !sel.Identified {
 		p.travelBtn.Text = "Jump Blind" // DRAFT
-	} else if sel != nil && p.campaign.GateJump(sel.ID) {
+	} else if sel != nil && p.campaign.GateJump(p.ship().record(), sel.ID) {
 		p.travelBtn.Text = "Gate Jump" // DRAFT
 	} else {
 		p.travelBtn.Text = "Travel Here"
@@ -542,7 +542,7 @@ func (p *starMapPanel) view() {
 }
 
 func (p *starMapPanel) travel() {
-	if p.campaign.InTransit() && !shiplessRun() {
+	if p.ship().record().InTransit() && !shiplessRun() {
 		// Under way, the button is the fast forward (journey.go).
 		p.wm.SetFastForward(!p.wm.fastForward)
 		return
@@ -555,12 +555,12 @@ func (p *starMapPanel) travel() {
 		p.status = lock
 		return
 	}
-	if loc.ID == p.campaign.CurrentLocationID && p.wm.Current() != nil {
+	if loc.ID == p.shipPlace() && p.wm.Current() != nil {
 		p.status = "Already in orbit here. Beam crew, then use To Site."
 		return
 	}
-	jumped, cost := p.campaign.GateJump(loc.ID), p.campaign.FuelCost(loc.ID)
-	if !instantJourneys && !jumped && p.campaign.Plan(loc.ID, campaign.ModeFTL).MaxTicks > 0 {
+	jumped, cost := p.campaign.GateJump(p.ship().record(), loc.ID), p.campaign.FuelCost(p.ship().record(), loc.ID)
+	if !instantJourneys && !jumped && p.campaign.Plan(p.ship().record(), loc.ID, campaign.ModeFTL).MaxTicks > 0 {
 		p.openTravelModal(loc)
 		return
 	}
@@ -588,11 +588,11 @@ func (p *starMapPanel) travel() {
 // scan runs one ship-scanner sweep from the current location: it spends fuel
 // and identifies every system in the scanner's range, with what holds them.
 func (p *starMapPanel) scan() {
-	if p.campaign.InTransit() {
+	if p.ship().record().InTransit() {
 		p.status = "In transit: the scanner sweeps from orbit." // DRAFT
 		return
 	}
-	if r := scanRefuses(p.campaign); r != "" {
+	if r := scanRefuses(p.ship().record()); r != "" {
 		p.showScanResult("The long scanner is dark.", "No power until the drive is restored.") // DRAFT
 		return
 	}
@@ -606,15 +606,15 @@ func (p *starMapPanel) scan() {
 		p.showScanResult("Not enough fuel to scan.", fmt.Sprintf("Have %d, need %d.", p.fuelAvailable(), cost))
 		return
 	}
-	found, ran := p.campaign.Scan(level)
+	found, ran := p.campaign.Scan(p.ship().record(), level)
 	if !ran {
 		// Precondition failed (e.g. templates unavailable) — don't charge fuel.
 		p.showScanResult("Scan systems offline.", "Unable to complete the sweep.")
 		return
 	}
 	storage.Deduct(
-		storage.ShipProvider{Level: p.wm.ShipLevel()},
-		[]string{p.wm.shipSettlementName()},
+		storage.ShipProvider{Level: p.ship().level()},
+		[]string{p.ship().name()},
 		map[string]int{"fuel": cost},
 	)
 	if len(found) > 0 {
@@ -628,13 +628,13 @@ func (p *starMapPanel) scan() {
 				line1 += "  One of them is a gate." // DRAFT
 			}
 		}
-		p.showScanResult(line1, fmt.Sprintf("Nearest: %s, %d fuel away.   (−%d fuel)", found[0].Name, p.campaign.FuelCost(found[0].ID), cost)) // DRAFT
+		p.showScanResult(line1, fmt.Sprintf("Nearest: %s, %d fuel away.   (−%d fuel)", found[0].Name, p.campaign.FuelCost(p.ship().record(), found[0].ID), cost)) // DRAFT
 	} else {
 		p.showScanResult("Nothing new in range.", fmt.Sprintf("Every system within %.0f is already identified.   (−%d fuel)", campaign.ScanRange(level), cost)) // DRAFT
 	}
 	// Stay on the world we scanned from, not wherever the list re-sorts to.
 	p.refreshLocations()
-	p.selectByID(p.campaign.CurrentLocationID)
+	p.selectByID(p.shipPlace())
 }
 
 // showScanResult opens the scan-report modal with a headline and a detail line.
@@ -673,7 +673,7 @@ func (p *starMapPanel) beamDown() {
 
 // allToPods sends everyone aboard to a free pod and says who is left over.
 func (p *starMapPanel) allToPods() {
-	if shiplessRun() || !p.wm.hasPods() {
+	if shiplessRun() || !p.ship().hasPods() {
 		return
 	}
 	sent, left := p.wm.AllToPods()
@@ -739,7 +739,7 @@ func (p *starMapPanel) Update() {
 		// A journey ended: the ship is somewhere new.
 		p.refreshLocations()
 		p.refreshCrew()
-		p.selectByID(p.campaign.CurrentLocationID)
+		p.selectByID(p.shipPlace())
 		p.status = ""
 	}
 	// The scan-report modal takes input priority while open.
@@ -777,7 +777,7 @@ func (p *starMapPanel) Update() {
 	// Ship scanner: label shows the fuel cost; disabled without a scanner or
 	// enough fuel. Level/cost are cached (see refreshLocations); only fuel is
 	// read live here, and it's in-memory.
-	if p.campaign.DriveDown() {
+	if p.ship().record().DriveDown() {
 		p.scanBtn.Text = "Scan (no power)" // DRAFT
 		p.scanBtn.SetEnabled(false)
 	} else if p.scanLevel < 1 {
@@ -798,7 +798,7 @@ func (p *starMapPanel) Update() {
 	inOrbit := p.wm.Current() != nil
 	p.beamDownBtn.SetEnabled(inOrbit)
 	p.beamUpBtn.SetEnabled(inOrbit)
-	if p.wm.hasPods() {
+	if p.ship().hasPods() {
 		p.podsBtn.Update()
 	}
 	p.shipList.Update()
@@ -827,7 +827,7 @@ func (p *starMapPanel) fitView() {
 	for _, l := range p.campaign.MapLocations() {
 		add(l.X, l.Y)
 	}
-	cur := p.campaign.CurrentLocation()
+	cur := p.campaign.ShipLocation(p.ship().record())
 	if cur != nil {
 		r := math.Max(p.campaign.SightRange(), minFrameRadius)
 		add(cur.X-r, cur.Y-r)
@@ -983,7 +983,7 @@ func (p *starMapPanel) Draw(screen *ebiten.Image) {
 	canvas := screen.SubImage(image.Rect(p.canvasX, p.canvasY, p.canvasX+p.canvasW, p.canvasY+p.canvasH)).(*ebiten.Image)
 
 	sel := p.selectedLocation()
-	cur := p.campaign.CurrentLocation()
+	cur := p.campaign.ShipLocation(p.ship().record())
 
 	p.drawBackdrop(canvas)
 
@@ -1018,7 +1018,7 @@ func (p *starMapPanel) Draw(screen *ebiten.Image) {
 		// Path line from current to the selected destination.
 		if sel != nil && sel != cur {
 			sx, sy := p.worldToScreen(sel.X, sel.Y)
-			if p.campaign.GateJump(sel.ID) {
+			if p.campaign.GateJump(p.ship().record(), sel.ID) {
 				vector.StrokeLine(canvas, cx, cy, sx, sy, 3, gateNetworkColor, true)
 			} else {
 				vector.StrokeLine(canvas, cx, cy, sx, sy, 1, color.RGBA{80, 110, 150, 160}, true)
@@ -1087,18 +1087,18 @@ func (p *starMapPanel) Draw(screen *ebiten.Image) {
 		p.drawExpedition(screen, 340, lblY)
 	} else {
 		shipTitle := "On Ship"
-		if p.wm.hasPods() {
+		if p.ship().hasPods() {
 			// Awake and asleep, for the hop (FTL plan, stage 1).
-			shipTitle = fmt.Sprintf("On Ship · %d awake · %d asleep", len(p.wm.ShipColonists()), p.wm.SleepersLeft()) // DRAFT
+			shipTitle = fmt.Sprintf("On Ship · %d awake · %d asleep", len(p.ship().colonists()), p.wm.SleepersLeft()) // DRAFT
 			p.podsBtn.Draw(screen)
 		}
 		mlge_text.Draw(screen, shipTitle, 12, 340, lblY, lbl)
 		planTitle := "Planetside"
-		if p.campaign.InTransit() {
+		if p.ship().record().InTransit() {
 			planTitle = "In transit" // DRAFT
 		} else if cur != nil && p.wm.Current() != nil {
 			planTitle = "On " + cur.Name
-		} else if p.campaign.IsAdrift() {
+		} else if p.campaign.ShipAdrift(p.ship().record()) {
 			planTitle = "Adrift"
 		}
 		mlge_text.Draw(screen, planTitle, 14, 610, lblY, lbl)
@@ -1119,7 +1119,7 @@ func (p *starMapPanel) Draw(screen *ebiten.Image) {
 	// The column ends above the Scan / Pause row; text that would run onto it
 	// is cut with an ellipsis.
 	infoMaxY := sh - smButtonRowFromBottom - 4
-	if t := p.campaign.Transit; t != nil {
+	if t := p.ship().transit(); t != nil {
 		// Under way: the journey, not the selection.
 		mlge_text.Draw(screen, "In transit", 16, infoX, lblY, color.RGBA{220, 230, 255, 255}) // DRAFT
 		drawWrappedClip(screen, p.wm.transitLine()+". Nothing reaches the ship until it arrives.", 12, infoX, lblY+24, infoW, 16, infoMaxY, dashBodyColor) // DRAFT
@@ -1137,8 +1137,8 @@ func (p *starMapPanel) Draw(screen *ebiten.Image) {
 	} else if sel != nil {
 		mlge_text.Draw(screen, sel.Name, 16, infoX, lblY, color.RGBA{220, 230, 255, 255})
 		line := fmt.Sprintf("%s   ·   fuel %d / %d", kindLabel(sel), p.shownFuel(sel.ID), p.fuelAvailable())
-		if p.campaign.GateJump(sel.ID) {
-			line = fmt.Sprintf("%s   ·   gate jump: fuel %d / %d, no days", kindLabel(sel), p.campaign.FuelCost(sel.ID), p.fuelAvailable()) // DRAFT
+		if p.campaign.GateJump(p.ship().record(), sel.ID) {
+			line = fmt.Sprintf("%s   ·   gate jump: fuel %d / %d, no days", kindLabel(sel), p.campaign.FuelCost(p.ship().record(), sel.ID), p.fuelAvailable()) // DRAFT
 		}
 		if f := p.campaign.Expedition(); observerRun() && f != nil {
 			// The expedition's jump there, from where it is, and its tanks.

@@ -18,7 +18,7 @@ func interceptCampaign(t *testing.T, seed int64, tier int) (*Campaign, *Fleet) {
 	set("p2", 40, 0)
 	set("n", 20, -20)
 	set("s", 20, 20)
-	c.CurrentLocationID = "p1"
+	placeShip(c, "p1")
 	d := greyDoctrine(t)
 	f := c.newShip("greyish", d, c.Locations["n"], 3, false)
 	f.Presence.Seed = seed*977 + 13

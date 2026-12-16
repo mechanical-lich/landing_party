@@ -251,13 +251,13 @@ func spillPocket(level *world.Level, items []*ecs.Entity, cx, cy, cz int) int {
 	return n
 }
 
-// relinkPlayerPockets relinks the ship's and the orbited site's pockets now
-// (before a beam: a locker built this second already counts).
+// relinkPlayerPockets relinks the pockets of the ship in view and the site it
+// orbits now (before a beam: a locker built this second already counts).
 func (wm *WorldManager) relinkPlayerPockets() {
 	if playerPocketBase == "" {
 		return
 	}
-	linkPockets(wm.ShipLevel())
+	linkPockets(wm.viewedShip().level())
 	if cur := wm.Current(); cur != nil {
 		linkPockets(cur.level)
 	}

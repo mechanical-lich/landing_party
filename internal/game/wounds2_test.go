@@ -71,10 +71,10 @@ func hpOf(e *ecs.Entity) *rlcomponents.HealthComponent {
 func TestWoundTurnsInfected(t *testing.T) {
 	_, wm := livesExpedition(t, 5)
 	woundData(t, func(d *wounds.Data) { d.Severities[1].Worsen, d.Severities[1].Infect = 0, 1 })
-	e := wm.ShipColonists()[0]
+	e := soleShip(wm).colonists()[0]
 	woundPerson(t, e, "cut", "serious")
 	toDayTurn(e)
-	workerai.TickWounds(wm.shipLevel.level, e)
+	workerai.TickWounds(soleShip(wm).level(), e)
 	wc := components.WoundsOf(e)
 	if !wc.List[0].Infected || !wounds.Infected(wc) {
 		t.Fatalf("not infected: %+v", wc.List[0])
@@ -103,8 +103,8 @@ func TestWoundTreatmentStopsTurning(t *testing.T) {
 		d.Severities[1].Worsen, d.Severities[1].Infect = 1, 1
 		d.Infection.ClearUntreated = 0
 	})
-	lvl := wm.shipLevel.level
-	crew := wm.ShipColonists()
+	lvl := soleShip(wm).level()
+	crew := soleShip(wm).colonists()
 	medic, a, b := crew[0], crew[1], crew[2]
 	giveMedkits(t, func(k *ecs.Entity) { bagOf(medic).AddItem(k) }, 2)
 	woundPerson(t, a, "cut", "serious")
@@ -138,7 +138,7 @@ func TestWoundTreatmentStopsTurning(t *testing.T) {
 func TestWoundInfectionKills(t *testing.T) {
 	c, wm := livesExpedition(t, 5)
 	woundData(t, func(d *wounds.Data) { d.Infection.ClearUntreated = 0 })
-	crew := wm.ShipColonists()
+	crew := soleShip(wm).colonists()
 	e, friend := crew[0], crew[1]
 	id := components.EnsureStableID(e)
 	lives.Meet(components.LifeOf(friend), id, colonistName(e)).Opinion = 80
@@ -165,7 +165,7 @@ func TestWoundInfectionKills(t *testing.T) {
 		t.Fatalf("Legends: %+v", died)
 	}
 	var grave *components.GraveComponent
-	for _, s := range wm.shipLevel.level.StaticEntities {
+	for _, s := range soleShip(wm).level().StaticEntities {
 		if g := components.GraveOf(s); g != nil && g.Person.Name == name {
 			grave = g
 		}
@@ -187,12 +187,12 @@ func TestWoundLeavesAMark(t *testing.T) {
 		d.Marks.Care[wounds.CareNone] = 1
 		d.Marks.ByKind["break"] = map[string]int{"limp": 1}
 	})
-	e := wm.ShipColonists()[0]
+	e := soleShip(wm).colonists()[0]
 	woundPerson(t, e, "break", "serious")
 	w := &components.WoundsOf(e).List[0]
 	w.Severity, w.Heal = "minor", wounds.Get().Severities[0].Days-1e-9 // healing out of a serious case
 	events := len(c.History.Events)
-	workerai.TickWounds(wm.shipLevel.level, e)
+	workerai.TickWounds(soleShip(wm).level(), e)
 	l := components.LifeOf(e)
 	if len(components.WoundsOf(e).List) != 0 || !lives.HasTrait(l, "limp") {
 		t.Fatalf("healed %v, traits %v", components.WoundsOf(e).List, l.Traits)
@@ -240,7 +240,7 @@ func TestWoundLeavesAMark(t *testing.T) {
 // sooner, a scar does nothing; none is rolled at birth or inherited.
 func TestWoundMarkEffects(t *testing.T) {
 	_, wm := livesExpedition(t, 5)
-	e := wm.ShipColonists()[0]
+	e := soleShip(wm).colonists()[0]
 	wk := e.GetComponent(components.Worker).(*components.WorkerComponent)
 	nc := e.GetComponent(components.Needs).(*components.NeedsComponent)
 	work, maxEx := wk.WorkMult, nc.MaxExhaustion
@@ -269,7 +269,7 @@ func TestWoundMarkEffects(t *testing.T) {
 func TestWoundWorry(t *testing.T) {
 	_, wm := livesExpedition(t, 5)
 	woundData(t, func(d *wounds.Data) { d.Severities[2].Infect = 1 })
-	crew := wm.ShipColonists()
+	crew := soleShip(wm).colonists()
 	e, friend, kin, stranger := crew[0], crew[1], crew[2], crew[3]
 	id := components.EnsureStableID(e)
 	lives.Meet(components.LifeOf(friend), id, colonistName(e)).Opinion = 80
@@ -280,7 +280,7 @@ func TestWoundWorry(t *testing.T) {
 	if t2 := lives.TieOf(components.LifeOf(stranger), id); t2 != nil {
 		t2.Opinion = 0
 	}
-	lvl := wm.shipLevel.level
+	lvl := soleShip(wm).level()
 	woundPerson(t, e, "cut", "grave")
 	workerai.TickWounds(lvl, e)
 	if !lives.HasMood(components.LifeOf(friend), workerai.MoodFriendHurt+":"+id) {
@@ -318,7 +318,7 @@ func TestWoundWorry(t *testing.T) {
 func TestWoundInfectionPausedInPod(t *testing.T) {
 	c, wm := livesExpedition(t, 21)
 	woundData(t, func(d *wounds.Data) { d.Infection.ClearUntreated = 0 })
-	e := wm.ShipColonists()[0]
+	e := soleShip(wm).colonists()[0]
 	woundPerson(t, e, "cut", "serious")
 	w := toDayTurn(e)
 	w.Infected = true
@@ -346,8 +346,8 @@ func TestWoundInfectionPausedInPod(t *testing.T) {
 // with its effect.
 func TestWoundStage2SaveRoundTrip(t *testing.T) {
 	_, wm := livesExpedition(t, 5)
-	ms := wm.shipLevel
-	e := wm.ShipColonists()[0]
+	ms := soleShip(wm).ms
+	e := soleShip(wm).colonists()[0]
 	woundPerson(t, e, "burn", "serious")
 	wc := components.WoundsOf(e)
 	w := &wc.List[0]
@@ -398,8 +398,8 @@ func TestWoundStage2SaveRoundTrip(t *testing.T) {
 // once a step.
 func TestWoundWorryOnMeetingAgain(t *testing.T) {
 	_, wm := livesExpedition(t, 5)
-	lvl := wm.shipLevel.level
-	crew := wm.ShipColonists()
+	lvl := soleShip(wm).level()
+	crew := soleShip(wm).colonists()
 	e, away, here := crew[0], crew[1], crew[2]
 	id := components.EnsureStableID(e)
 	for _, f := range []*ecs.Entity{away, here} {
@@ -432,8 +432,8 @@ func TestWoundWorryOnMeetingAgain(t *testing.T) {
 
 	// Healed before they meet again: no worry.
 	_, wm2 := livesExpedition(t, 6)
-	lvl2 := wm2.shipLevel.level
-	crew2 := wm2.ShipColonists()
+	lvl2 := soleShip(wm2).level()
+	crew2 := soleShip(wm2).colonists()
 	e2, away2 := crew2[0], crew2[1]
 	id2 := components.EnsureStableID(e2)
 	lives.Meet(components.LifeOf(away2), id2, colonistName(e2)).Opinion = 80

@@ -87,9 +87,9 @@ func TestStage3SmelterOpensRefiner(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	wm.shipLevel.level.AddEntity(e)
+	soleShip(wm).level().AddEntity(e)
 	open := false
-	for _, j := range workerai.OpenJobs(wm.shipLevel.level) {
+	for _, j := range workerai.OpenJobs(soleShip(wm).level()) {
 		open = open || j.ID == "refiner"
 	}
 	if !open {

@@ -75,22 +75,22 @@ func seedDrive(lvl *world.Level, h *ship.Hull) {
 	}
 }
 
-// applyOpening lays the damaged opening on a new human run's ship, from the
-// campaign seed. Nothing for another race, an observer run, or with
+// applyOpening lays the damaged opening on sh, a new human run's ship, from
+// the campaign seed. Nothing for another race, an observer run, or with
 // soundOpening set.
-func (wm *WorldManager) applyOpening() {
+func (wm *WorldManager) applyOpening(sh *playerShip) {
 	c := wm.Campaign
-	if !livesRun(c) || soundOpening || wm.shipLevel == nil || wm.shipLevel.level == nil {
+	if !livesRun(c) || soundOpening || sh.level() == nil {
 		return
 	}
-	lvl := wm.shipLevel.level
-	h := wm.hull()
+	lvl := sh.level()
+	h := sh.hull()
 	cfg := campaign.OpeningConfiguration()
-	op := c.BeginOpening()
+	op := c.BeginOpening(sh.rec)
 	rng := c.OpeningRNG()
 
 	// The drive, down.
-	if d := wm.shipDrive(); d != nil {
+	if d := sh.drive(); d != nil {
 		lvl.RemoveEntity(d)
 	}
 	at := h.DriveSpot()
@@ -102,7 +102,7 @@ func (wm *WorldManager) applyOpening() {
 	rooms := h.PodRooms()
 	var cand []ship.Room
 	for _, r := range rooms[1:] {
-		if len(podsIn(wm.shipPods(), r)) > 0 {
+		if len(podsIn(sh.pods(), r)) > 0 {
 			cand = append(cand, r)
 		}
 	}
@@ -115,7 +115,7 @@ func (wm *WorldManager) applyOpening() {
 	}
 	slices.SortFunc(dark, func(a, b ship.Room) int { return a.Index - b.Index })
 	for _, r := range dark {
-		for _, p := range podsIn(wm.shipPods(), r) {
+		for _, p := range podsIn(sh.pods(), r) {
 			components.StasisPodOf(p).Unpowered = true
 		}
 	}
@@ -129,7 +129,7 @@ func (wm *WorldManager) applyOpening() {
 	}
 
 	// The dead in the crossing (decision 2), within the floors.
-	wm.killInCrossing(rng, op, cfg)
+	wm.killInCrossing(sh, rng, op, cfg)
 
 	// Rolled damage: fallen plating in the lit rooms, a breach in the
 	// engine room, the shield worn. The breach is in a room the crew reach
@@ -138,11 +138,11 @@ func (wm *WorldManager) applyOpening() {
 	placeDebris(lvl, h, rng, randIn(rng, cfg.DebrisMin, cfg.DebrisMax))
 	if c.Locations[campaign.TutorialLocationID] != nil {
 		breach(lvl, nil, h.EngineRoom(), 1)
-		c.PatchKits = 1 // its Patch brings its own metal (orderPatch)
+		sh.rec.PatchKits = 1 // its Patch brings its own metal (orderPatch)
 	} else if cfg.BreachOneIn > 0 && rng.Intn(cfg.BreachOneIn) == 0 {
 		breach(lvl, rng, h.EngineRoom(), randIn(rng, cfg.BreachTilesMin, cfg.BreachTilesMax))
 	}
-	if e := wm.shipShield(); e != nil {
+	if e := sh.shield(); e != nil {
 		hc := e.GetComponent(rlcomponents.Health).(*rlcomponents.HealthComponent)
 		hc.Health = randIn(rng, cfg.ShieldMin, cfg.ShieldMax) * hc.MaxHealth / 100
 		setShieldSprite(e)
@@ -185,10 +185,10 @@ func sealDoorway(lvl *world.Level, x, y int) {
 // the sleepers, never so many that fewer than min_survivors live or fewer
 // than min_wakeable can be woken before the power is back. Each pod is
 // left failed and its dead are buried beside it.
-func (wm *WorldManager) killInCrossing(rng *rand.Rand, op *campaign.Opening, cfg campaign.OpeningConfig) {
+func (wm *WorldManager) killInCrossing(sh *playerShip, rng *rand.Rand, op *campaign.Opening, cfg campaign.OpeningConfig) {
 	c := wm.Campaign
-	lvl := wm.shipLevel.level
-	pods := wm.shipPods()
+	lvl := sh.level()
+	pods := sh.pods()
 	alive, wakeable := 0, 0
 	for _, p := range pods {
 		if sp := components.StasisPodOf(p); sp.Sleeper != nil {
@@ -302,12 +302,13 @@ func breach(lvl *world.Level, rng *rand.Rand, r ship.Room, n int) {
 	}
 }
 
-// shipDrive is the ship's FTL drive, down or running; nil with none.
-func (wm *WorldManager) shipDrive() *ecs.Entity {
-	if wm.shipLevel == nil || wm.shipLevel.level == nil {
+// drive is the ship's FTL drive, down or running; nil with none.
+func (sh *playerShip) drive() *ecs.Entity {
+	lvl := sh.level()
+	if lvl == nil {
 		return nil
 	}
-	for _, list := range [][]*ecs.Entity{wm.shipLevel.level.StaticEntities, wm.shipLevel.level.Entities} {
+	for _, list := range [][]*ecs.Entity{lvl.StaticEntities, lvl.Entities} {
 		for _, e := range list {
 			if e != nil && (e.Blueprint == driveBlueprint || e.Blueprint == driveDownBlueprint) && !e.HasComponent(rlcomponents.Dead) {
 				return e
@@ -317,44 +318,44 @@ func (wm *WorldManager) shipDrive() *ecs.Entity {
 	return nil
 }
 
-// shipAmbient is the ship's light: auxiliary while the drive is down.
-func shipAmbient(c *campaign.Campaign) int {
-	if c.DriveDown() {
+// shipAmbient is s's light: auxiliary while its drive is down.
+func shipAmbient(s *campaign.Ship) int {
+	if s.DriveDown() {
 		return campaign.OpeningConfiguration().AuxAmbient
 	}
 	return restoredShipAmbience
 }
 
-// checkDrive notices the drive repaired (the repair order sets the ship's
+// checkDrive notices sh's drive repaired (the repair order sets the ship's
 // level flag) and brings the power back; while it is down, the drive shows
 // its fitted part as the auxiliary look once the part is delivered.
-func (wm *WorldManager) checkDrive() {
-	c := wm.Campaign
-	if !c.DriveDown() || wm.shipLevel == nil || wm.shipLevel.level == nil {
+func (wm *WorldManager) checkDrive(sh *playerShip) {
+	if !sh.rec.DriveDown() || sh.level() == nil {
 		return
 	}
-	lvl := wm.shipLevel.level
+	lvl := sh.level()
 	if v, ok := lvl.Flags[drivePowerFlag]; ok && v != nil && v != 0.0 {
-		wm.restoreDrive()
+		wm.restoreDrive(sh)
 		return
 	}
-	wm.handInPart()
-	if d := wm.shipDrive(); d != nil && d.Blueprint == driveDownBlueprint && d.HasComponent(components.Appearance) {
+	sh.handInPart()
+	if d := sh.drive(); d != nil && d.Blueprint == driveDownBlueprint && d.HasComponent(components.Appearance) {
 		ac := d.GetComponent(components.Appearance).(*components.AppearanceComponent)
 		ac.SpriteX = driveDownSpriteX
-		if wm.partFitted(d) {
+		if sh.partFitted(d) {
 			ac.SpriteX = driveAuxSpriteX
 		}
 	}
 }
 
-// partFitted reports a repair order at the drive with its part delivered.
-func (wm *WorldManager) partFitted(d *ecs.Entity) bool {
+// partFitted reports a repair order at the drive d aboard with its part
+// delivered.
+func (sh *playerShip) partFitted(d *ecs.Entity) bool {
 	pc, ok := entityPos(d)
-	if !ok || wm.shipLevel.MainSettlement == nil {
+	if !ok || sh.ms.MainSettlement == nil {
 		return false
 	}
-	for _, t := range wm.shipLevel.MainSettlement.Tasks.GetTasks() {
+	for _, t := range sh.ms.MainSettlement.Tasks.GetTasks() {
 		if br, ok := t.Data.(task_requests.BuildRequest); ok && t.Action == task_requests.BuildAction &&
 			t.X == pc.GetX() && t.Y == pc.GetY() && t.Z == pc.GetZ() && br.Delivered[campaign.DrivePartItem] > 0 {
 			return true
@@ -363,15 +364,15 @@ func (wm *WorldManager) partFitted(d *ecs.Entity) bool {
 	return false
 }
 
-// restoreDrive brings the ship's power back: FTL and the long scanner, the
-// sealed doors open, the dark pods wake-able, the workstations working, the
-// lights up. A message and a Legends line mark it.
-func (wm *WorldManager) restoreDrive() {
+// restoreDrive brings sh's power back: FTL and the long scanner, the sealed
+// doors open, the dark pods wake-able, the workstations working, the lights
+// up. A message and a Legends line mark it.
+func (wm *WorldManager) restoreDrive(sh *playerShip) {
 	c := wm.Campaign
-	if !c.RestoreDrive() {
+	if !c.RestoreDrive(sh.rec) {
 		return
 	}
-	lvl := wm.shipLevel.level
+	lvl := sh.level()
 	for _, list := range [][]*ecs.Entity{lvl.StaticEntities, lvl.Entities} {
 		for _, e := range append([]*ecs.Entity(nil), list...) {
 			if e != nil && e.Blueprint == sealedDoorBlueprint {
@@ -379,61 +380,64 @@ func (wm *WorldManager) restoreDrive() {
 			}
 		}
 	}
-	for _, p := range wm.shipPods() {
+	for _, p := range sh.pods() {
 		components.StasisPodOf(p).Unpowered = false
 	}
 	lvl.FixedAmbient = restoredShipAmbience
 	from := "a nearby world" // DRAFT
-	if loc := c.Locations[c.Opening.PartAt]; loc != nil {
+	if loc := c.Locations[sh.rec.Opening.PartAt]; loc != nil {
 		from = loc.Name
 	}
 	message.PostMessage("Ship", "The drive is running. The ship's power is back: FTL, the long scanner, every pod room and the workstations.") // DRAFT
 	c.RecordLive("drive_restored", nil, map[string]string{"part_from": from})
 }
 
-// openingRefuses is why the drive being down refuses a journey in mode
+// openingRefuses is why s's drive being down refuses a journey in mode
 // ("" when it does not): no FTL on auxiliary power.
-func (wm *WorldManager) openingRefuses(mode string) string {
-	if mode == campaign.ModeFTL && wm.Campaign.DriveDown() {
+func openingRefuses(s *campaign.Ship, mode string) string {
+	if mode == campaign.ModeFTL && s.DriveDown() {
 		return "the FTL drive is down: regular speed only until it is repaired" // DRAFT
 	}
 	return ""
 }
 
-// scanRefuses is why the long scanner cannot sweep ("" when it can).
-func scanRefuses(c *campaign.Campaign) string {
-	if c.DriveDown() {
+// scanRefuses is why s's long scanner cannot sweep ("" when it can).
+func scanRefuses(s *campaign.Ship) string {
+	if s.DriveDown() {
 		return "the long scanner is dark: no power until the drive is restored" // DRAFT
 	}
 	return ""
 }
 
-// driveLine is the dashboard header's word on the drive while it is down.
-func driveLine(c *campaign.Campaign) string {
-	if !c.DriveDown() {
+// driveLine is the dashboard header's word on s's drive while it is down.
+func driveLine(s *campaign.Ship) string {
+	if !s.DriveDown() {
 		return ""
 	}
 	return "Drive: down (auxiliary power)" // DRAFT
 }
 
-// openingFirstRun is the first-run message of a damaged opening: the clocks
-// disagree, systems are failing, and where the part may be. It never says
-// how late (decision 9).
-func openingFirstRun(c *campaign.Campaign) string { return openingFirstRunBreach(c, 0) }
+// openingFirstRun is the first-run message of s's damaged opening: the
+// clocks disagree, systems are failing, and where the part may be. It never
+// says how late (decision 9).
+func openingFirstRun(c *campaign.Campaign, s *campaign.Ship) string {
+	return openingFirstRunBreach(c, s, 0)
+}
 
 // openingFirstRunBreach is openingFirstRun on a ship with breached tiles
 // of hull open to space: the message says so, and that a Patch closes it
 // (hull_breach_plan.md, stage 1).
-func openingFirstRunBreach(c *campaign.Campaign, breached int) string {
+func openingFirstRunBreach(c *campaign.Campaign, s *campaign.Ship, breached int) string {
 	where := "a nearby world" // DRAFT
-	if c.Opening != nil {
-		if loc := c.Locations[c.Opening.PartAt]; loc != nil {
+	op := s.Opening
+	if op != nil {
+		if loc := c.Locations[op.PartAt]; loc != nil {
 			where = loc.Name
 		}
 	}
 	dead := ""
-	if c.Opening != nil && len(c.Opening.Dead) > 0 {
-		dead = fmt.Sprintf(" %d of the pods failed in the crossing.", len(c.Opening.Dead)) // DRAFT
+	if op != nil && len(op.Dead) > 0 {
+		dead = fmt.Sprintf(" %d of the pods failed in the crossing.", len(op.Dead)) // DRAFT
 	}
 	if breached > 0 {
 		dead += " A section of the engine room is open to space: a Labourer in enviro gear, or suited from the rack, can patch it." // DRAFT
@@ -442,11 +446,11 @@ func openingFirstRunBreach(c *campaign.Campaign, breached int) string {
 		" Before the long scanner died it caught an older ship of ours wrecked on " + where + ", in reach at regular speed. Its drive may give up the part ours needs. Everyone aboard is still in stasis: wake the people you need." // DRAFT
 }
 
-// unpoweredWork is workerai.Unpowered: aboard, while the drive is down, the
+// unpoweredWork is workerai.Unpowered: aboard a ship whose drive is down, the
 // powered workstations' work waits (craft at the listed stations, research
 // when research_powered).
 func (wm *WorldManager) unpoweredWork(level *world.Level, t *task.Task) bool {
-	if !wm.Campaign.DriveDown() || wm.shipLevel == nil || level != wm.shipLevel.level {
+	if sh := wm.shipOfLevel(level); sh == nil || !sh.rec.DriveDown() {
 		return false
 	}
 	cfg := campaign.OpeningConfiguration()
@@ -459,11 +463,11 @@ func (wm *WorldManager) unpoweredWork(level *world.Level, t *task.Task) bool {
 	return false
 }
 
-// unpoweredEntity reports a structure aboard that is dark while the drive
+// unpoweredEntity reports a structure aboard sh that is dark while its drive
 // is down: a pod in a dark room, a powered workstation, a research lab, a
 // ship station dark on auxiliary power (ship_stations_plan.md stage 1).
-func (wm *WorldManager) unpoweredEntity(e *ecs.Entity) bool {
-	if e == nil || !wm.Campaign.DriveDown() {
+func unpoweredEntity(sh *playerShip, e *ecs.Entity) bool {
+	if e == nil || sh == nil || !sh.rec.DriveDown() {
 		return false
 	}
 	if sp := components.StasisPodOf(e); sp != nil {
@@ -484,7 +488,8 @@ func (wm *WorldManager) unpoweredEntity(e *ecs.Entity) bool {
 // down, in the tile's top right corner; a station with a dark look is drawn
 // in it instead (looks.go).
 func (s *MainState) drawOpening(img *ebiten.Image) {
-	if s.wm == nil || s.wm.shipLevel != s || !s.campaign.DriveDown() {
+	sh := s.wm.shipOfState(s) // the ship this deck is
+	if sh == nil || !sh.rec.DriveDown() {
 		return
 	}
 	// Dark: the ship draws revealed, so the low light is a dimming over the
@@ -500,7 +505,7 @@ func (s *MainState) drawOpening(img *ebiten.Image) {
 	icon := tex.SubImage(image.Rect(noPowerIconX, noPowerIconY, noPowerIconX+16, noPowerIconY+16)).(*ebiten.Image)
 	size := max(10, s.camera.TileW/2)
 	for _, e := range s.level.StaticEntities {
-		if !s.wm.unpoweredEntity(e) || s.wm.darkLook(e) {
+		if !unpoweredEntity(sh, e) || darkLook(sh, e) {
 			continue
 		}
 		pc, ok := entityPos(e)
@@ -569,14 +574,15 @@ func partOffset(loc *campaign.Location, lvl *world.Level, ax, ay, az, h int) (in
 
 // partAboard reports the drive's part on the ship: in the hold, carried by
 // someone aboard, or on the deck.
-func (wm *WorldManager) partAboard() bool {
-	if wm.shipLevel == nil || wm.shipLevel.level == nil {
+func (sh *playerShip) partAboard() bool {
+	lvl := sh.level()
+	if lvl == nil {
 		return false
 	}
-	if storage.CountResource(storage.ShipProvider{Level: wm.shipLevel.level}, []string{wm.shipSettlementName()}, campaign.DrivePartItem) > 0 {
+	if storage.CountResource(storage.ShipProvider{Level: lvl}, []string{sh.name()}, campaign.DrivePartItem) > 0 {
 		return true
 	}
-	for _, e := range wm.shipLevel.level.Entities {
+	for _, e := range lvl.Entities {
 		// Carried aboard, or lying on the deck (dropped where its carrier
 		// died: a Retrieve order takes it to the hold).
 		if carries(e, campaign.DrivePartItem) || e != nil && e.Blueprint == campaign.DrivePartItem {
@@ -602,22 +608,22 @@ func carries(e *ecs.Entity, bp string) bool {
 
 // putPartAboard drops a drive part into the ship's hold (the vmtest debug
 // command and tests).
-func (wm *WorldManager) putPartAboard() bool {
-	return wm.addToShipHold(campaign.DrivePartItem, 1) == 1
+func (sh *playerShip) putPartAboard() bool {
+	return sh.addToHold(campaign.DrivePartItem, 1) == 1
 }
 
 // driveRepairOrdered reports a repair order at the drive in the ship's
 // queue (the player clicked it).
-func (wm *WorldManager) driveRepairOrdered() bool {
-	d := wm.shipDrive()
-	if d == nil || d.Blueprint != driveDownBlueprint || wm.shipLevel.MainSettlement == nil {
+func (sh *playerShip) driveRepairOrdered() bool {
+	d := sh.drive()
+	if d == nil || d.Blueprint != driveDownBlueprint || sh.ms.MainSettlement == nil {
 		return false
 	}
 	pc, ok := entityPos(d)
 	if !ok {
 		return false
 	}
-	for _, t := range wm.shipLevel.MainSettlement.Tasks.GetTasks() {
+	for _, t := range sh.ms.MainSettlement.Tasks.GetTasks() {
 		if t.Action == task_requests.BuildAction && !t.Completed && t.X == pc.GetX() && t.Y == pc.GetY() && t.Z == pc.GetZ() {
 			return true
 		}
@@ -628,12 +634,12 @@ func (wm *WorldManager) driveRepairOrdered() bool {
 // handInPart puts the drive's part into the hold when someone aboard
 // carries it and is not fitting it (it came up in a pocket, with whoever
 // freed it on a world with no container), so the repair can draw on it.
-func (wm *WorldManager) handInPart() {
-	sc := wm.shipLocker()
+func (sh *playerShip) handInPart() {
+	sc := sh.locker()
 	if sc == nil {
 		return
 	}
-	for _, e := range wm.shipLevel.level.Entities {
+	for _, e := range sh.level().Entities {
 		if !carries(e, campaign.DrivePartItem) {
 			continue
 		}
@@ -657,11 +663,12 @@ func (wm *WorldManager) handInPart() {
 
 // partOnDeck reports the drive's part lying loose on the ship's deck
 // (where someone carrying it died): a click has it stored.
-func (wm *WorldManager) partOnDeck() bool {
-	if wm.shipLevel == nil || wm.shipLevel.level == nil {
+func (sh *playerShip) partOnDeck() bool {
+	lvl := sh.level()
+	if lvl == nil {
 		return false
 	}
-	for _, e := range wm.shipLevel.level.Entities {
+	for _, e := range lvl.Entities {
 		if e != nil && e.Blueprint == campaign.DrivePartItem {
 			return true
 		}
@@ -669,23 +676,25 @@ func (wm *WorldManager) partOnDeck() bool {
 	return false
 }
 
-// emergencyRelease reports whether a dark pod may be opened by hand: the
-// drive is down, no lit pod still holds anyone, and nobody of the player's
-// is awake anywhere (aboard or on any world). Without it a run whose lit
-// sleepers are all woken and whose awake have all died could never wake
-// anyone to restore the power: a soft lock.
-func (wm *WorldManager) emergencyRelease() bool {
+// emergencyRelease reports whether a dark pod aboard sh may be opened by
+// hand: its drive is down, no lit pod aboard still holds anyone, and nobody
+// of the player's is awake anywhere (aboard any ship or on any world).
+// Without it a run whose lit sleepers are all woken and whose awake have
+// all died could never wake anyone to restore the power: a soft lock.
+func (wm *WorldManager) emergencyRelease(sh *playerShip) bool {
 	c := wm.Campaign
-	if c == nil || !c.DriveDown() {
+	if c == nil || sh == nil || !sh.rec.DriveDown() {
 		return false
 	}
-	for _, p := range wm.shipPods() {
+	for _, p := range sh.pods() {
 		if sp := components.StasisPodOf(p); sp.Sleeper != nil && !sp.Unpowered {
 			return false
 		}
 	}
-	if len(wm.shipPeople()) > 0 {
-		return false
+	for _, other := range wm.ships {
+		if len(other.people()) > 0 {
+			return false
+		}
 	}
 	for id, loc := range c.Locations {
 		if ms := wm.loaded[id]; ms != nil && ms.level != nil {

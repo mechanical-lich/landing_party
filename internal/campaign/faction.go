@@ -276,15 +276,19 @@ func (c *Campaign) KnownFleets() []*Fleet {
 	return out
 }
 
-// spotFleets marks every fleet within the ship's scanner range known: a
-// scanner (ScannerLevel 1+) watches its range from the ship's location.
+// spotFleets marks every fleet within the scanner range of each of the
+// player's ships known: a scanner (ScannerLevel 1+) watches its range from
+// where each ship is, along its journey while it travels (ShipXY).
 func (c *Campaign) spotFleets() {
 	r := c.scannerRange()
-	cur := c.Locations[c.CurrentLocationID]
-	if r <= 0 || cur == nil {
+	if r <= 0 {
 		return
 	}
-	c.revealFleetsWithin(cur.X, cur.Y, r)
+	for _, s := range c.ShipsOf(OwnerPlayer) {
+		if x, y, ok := c.ShipXY(s); ok {
+			c.revealFleetsWithin(x, y, r)
+		}
+	}
 }
 
 // revealFleetsWithin marks every fleet within r of (x, y) known now.
@@ -1511,8 +1515,8 @@ func (c *Campaign) landFleet(fd *FactionData, f Fleet) {
 	// A brood: built onto the level the next time it is (materialise).
 	p := c.newPresence(e.Faction, e.Doctrine, d, loc, e.Population)
 	p.KnownTechs = append([]string(nil), e.KnownTechs...)
-	if loc.ID == c.CurrentLocationID || e.Faction == PlayerFaction {
-		p.Known = true // landed under the ship's nose
+	if c.ShipAt(OwnerPlayer, loc.ID) || e.Faction == PlayerFaction {
+		p.Known = true // landed under a ship's nose
 	}
 	c.recordFaction("faction_arrived", loc, p, d, nil)
 }

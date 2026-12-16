@@ -414,8 +414,8 @@ Star Map's **View** button (in observer mode: an observer run, where it is
 the whole interface, or the observer lock on a normal campaign; for remote
 command see below) opens any
 charted site's level for the viewer, wherever the ship is (an observer run
-has none) and whether or not anyone is on it (`WorldManager.ViewLocation`). `WorldManager.viewedID` is the planet the
-viewer is on (`EnterCurrent` sets it to the planet in orbit; `EnterShip`
+has none) and whether or not anyone is on it (`WorldManager.ViewLocation`). `WorldManager.view.world` is the planet the
+viewer is on (`EnterCurrent` sets it to the planet the ship in view orbits; `EnterShip`
 and `MainState.openDashboard` end the view, `EndView`).
 
 - **Load.** A planet not in memory is built or thawed by `buildParked` and
@@ -427,7 +427,7 @@ and `MainState.openDashboard` end the view, `EndView`).
   it ticks itself every frame) and is never frozen: not by the unstaffed
   sweep in `TickBackground`, not by `enforceLoadedCap`, and not by `Travel`
   when the ship leaves the planet the viewer is on (it stays loaded with
-  `currentID` cleared, as a staffed one does). Because it is loaded, Tier 1
+  the ship's `orbitID` cleared, as a staffed one does). Because it is loaded, Tier 1
   skips it and refuses it as an egg target, and its presences step by the
   live rule (`stepLiveFactions`), as on any loaded level.
 - **Leave.** `EndView` freezes a planet the ship is not over that has no

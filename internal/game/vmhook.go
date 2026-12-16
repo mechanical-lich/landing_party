@@ -139,10 +139,10 @@ func vmState(cur state.StateInterface) map[string]any {
 				modals = append(modals, "scan")
 			}
 			if loc := p.selectedLocation(); loc != nil {
-				out["selected_location"] = map[string]any{"id": loc.ID, "name": loc.Name, "fuel_cost": s.campaign.FuelCost(loc.ID),
+				out["selected_location"] = map[string]any{"id": loc.ID, "name": loc.Name, "fuel_cost": s.campaign.FuelCost(s.wm.viewedShip().record(), loc.ID),
 					"summary": loc.Summary, "history_summary": vmHistorySummary(s.campaign, loc), "tier": s.campaign.LocationTier(loc),
-					"known_factions": len(loc.KnownPresences()), "gate_jump": s.campaign.GateJump(loc.ID),
-					"travel_days": s.campaign.TravelDays(loc.ID), "map_id": loc.MapID}
+					"known_factions": len(loc.KnownPresences()), "gate_jump": s.campaign.GateJump(s.wm.viewedShip().record(), loc.ID),
+					"travel_days": s.campaign.TravelDays(s.wm.viewedShip().record(), loc.ID), "map_id": loc.MapID}
 				if y, ok := yieldFor(loc.MapID); ok && loc.Identified {
 					// The Star Map's resource hint, in its words (starmap_yield.go).
 					out["selected_location"].(map[string]any)["yield"] = map[string]any{
@@ -160,7 +160,7 @@ func vmState(cur state.StateInterface) map[string]any {
 		}
 		out["paused"] = s.wm.ClockStopped()
 	case *MainState:
-		if s.wm != nil && s == s.wm.shipLevel {
+		if s.wm != nil && s == s.wm.viewedShip().state() {
 			out["state"] = "ship"
 		} else {
 			out["state"] = "site"
@@ -213,7 +213,7 @@ func vmState(cur state.StateInterface) map[string]any {
 					if l := stationLookOf(e); l != "" {
 						n, _ := looks[l].(int)
 						looks[l] = n + 1
-						if s.wm != nil && s.wm.darkLook(e) {
+						if s.wm != nil && darkLook(s.wm.shipOfState(s), e) {
 							darkNow++
 						}
 					}
@@ -222,7 +222,7 @@ func vmState(cur state.StateInterface) map[string]any {
 			stations := map[string]any{"looks": looks, "dark_now": darkNow}
 			if s.aboardShip() {
 				rooms := map[string]any{}
-				for _, r := range s.wm.hull().Rooms() {
+				for _, r := range s.wm.viewedShip().hull().Rooms() {
 					if d := departmentOf(s.level, r, ship.HullDeck); d != "" {
 						n, _ := rooms[d].(int)
 						rooms[d] = n + 1
@@ -358,12 +358,22 @@ func vmList(s []string) []any {
 	return out
 }
 
+// vmShipPlace is where the ship in view is ("" under way, or with no ship).
+func vmShipPlace(wm *WorldManager) string {
+	if r := wm.viewedShip().record(); r != nil {
+		return r.LocationID
+	}
+	return ""
+}
+
 func vmWorldState(out map[string]any, wm *WorldManager) {
 	c := wm.Campaign
-	loc := c.CurrentLocation()
+	// The keys a single ship had keep their names: they are the ship in view's.
+	sh := wm.viewedShip()
+	loc := c.ShipLocation(sh.record())
 	camp := map[string]any{
-		"name": c.Name, "seed": c.Seed, "location_id": c.CurrentLocationID,
-		"adrift": c.IsAdrift(), "in_orbit": wm.Current() != nil, "lost": c.Lost,
+		"name": c.Name, "seed": c.Seed, "location_id": vmShipPlace(wm),
+		"adrift": c.ShipAdrift(sh.record()), "in_orbit": wm.Current() != nil, "lost": c.Lost,
 		"day": c.Day(),
 		// Rival factions: the New Expedition count and every presence (known
 		// or not) as id -> population, for scripts that check seeding.
@@ -374,20 +384,20 @@ func vmWorldState(out map[string]any, wm *WorldManager) {
 	}
 	// A journey under way (FTL plan, stage 2).
 	out["transit"] = nil
-	if t := c.Transit; t != nil {
+	if t := sh.transit(); t != nil {
 		out["transit"] = map[string]any{"from": t.From, "to": t.To, "mode": t.Mode, "ticks": t.Ticks, "done": t.Done,
 			"days_left": t.DaysLeft(), "fast_forward": wm.FastForwarding(), "auto": wm.AutoForward()}
 	}
-	out["awake"] = vmList(wm.awakeAboard())
-	if wm.hasShieldRun() {
-		out["shield"] = map[string]any{"condition": wm.ShieldCondition(), "band": wm.ShieldBand()}
+	out["awake"] = vmList(wm.viewedShip().awakeAboard())
+	if wm.viewedShip().hasShieldRun() {
+		out["shield"] = map[string]any{"condition": wm.viewedShip().shieldCondition(), "band": wm.viewedShip().shieldBand()}
 	}
 	out["opening"] = vmOpeningState(wm) // the damaged opening (expedition plan, stage 0)
 	out["breach"] = vmBreachState(wm)   // hull breaches and suits (hull breach plan, stage 1)
 	out["setup"] = nil // the vessel, mission and crew size (expedition plan, stages 1 and 2)
 	if st := c.Setup; st != nil {
 		out["setup"] = map[string]any{"vessel": st.Vessel, "mission": st.Mission, "crew": st.Crew, "sleepers": st.Sleepers,
-			"asleep": wm.SleepersLeft(), "pods": len(wm.shipPods()), "hull": wm.hull().ID}
+			"asleep": wm.SleepersLeft(), "pods": len(wm.viewedShip().pods()), "hull": wm.viewedShip().hull().ID}
 	}
 	out["mission"] = nil // the mission's place (expedition plan, stage 3)
 	if m := c.Mission; m != nil {
@@ -476,7 +486,7 @@ func vmWorldState(out map[string]any, wm *WorldManager) {
 		out["expedition"] = map[string]any{"landed": f.Landed(), "site": site, "to": f.ToID,
 			"crew": f.Presence.Population, "fuel": f.Presence.Fuel, "last_move": f.LastMove}
 	}
-	out["viewing"] = wm.viewedID
+	out["viewing"] = wm.view.world
 	var loadedIDs []string
 	for id := range wm.loaded {
 		loadedIDs = append(loadedIDs, id)
@@ -484,8 +494,8 @@ func vmWorldState(out map[string]any, wm *WorldManager) {
 	sort.Strings(loadedIDs)
 	out["loaded"] = vmList(loadedIDs)
 
-	shipOwners := []string{wm.shipSettlementName()}
-	ship := storage.ShipProvider{Level: wm.ShipLevel()}
+	shipOwners := []string{wm.viewedShip().name()}
+	ship := storage.ShipProvider{Level: wm.viewedShip().level()}
 	out["fuel"] = storage.CountResource(ship, shipOwners, "fuel")
 	out["hold"] = vmStock(ship, shipOwners)
 	if cur := wm.Current(); cur != nil && cur.level != nil {
@@ -505,8 +515,8 @@ func vmWorldState(out map[string]any, wm *WorldManager) {
 			return
 		}
 		colony := ms.colonyName()
-		if ms == wm.shipLevel {
-			colony = wm.shipSettlementName()
+		if ms == wm.viewedShip().state() {
+			colony = wm.viewedShip().name()
 		}
 		var rows []map[string]any
 		for _, e := range ms.level.Entities {
@@ -583,7 +593,7 @@ func vmWorldState(out map[string]any, wm *WorldManager) {
 			crew = append(crew, r)
 		}
 	}
-	addCrew(wm.shipLevel, "ship")
+	addCrew(wm.viewedShip().state(), "ship")
 	ids := make([]string, 0, len(wm.loaded))
 	for id := range wm.loaded {
 		ids = append(ids, id)
@@ -605,24 +615,24 @@ func vmWorldState(out map[string]any, wm *WorldManager) {
 	// Wounds stage 1: medkits held aboard and on the site in view (stores and
 	// bags), as the crew list counts them.
 	kits := 0
-	if wm.shipLevel != nil {
-		kits += medkitsOn(wm.shipLevel.level)
+	if wm.viewedShip().state() != nil {
+		kits += medkitsOn(wm.viewedShip().level())
 	}
-	if cur := wm.Current(); cur != nil && cur != wm.shipLevel {
+	if cur := wm.Current(); cur != nil && cur != wm.viewedShip().state() {
 		kits += medkitsOn(cur.level)
 	}
 	out["medkits"] = kits
-	out["pods"] = len(wm.shipPods())
+	out["pods"] = len(wm.viewedShip().pods())
 	out["free_pods"] = wm.FreePods()
 	going := []any{}
-	for _, e := range wm.ShipColonists() {
+	for _, e := range wm.viewedShip().colonists() {
 		if wm.goingToPod(e) {
 			going = append(going, colonistName(e))
 		}
 	}
 	out["to_pods"] = going
 	young := []any{}
-	for _, ms := range []*MainState{wm.shipLevel, wm.Current()} {
+	for _, ms := range []*MainState{wm.viewedShip().state(), wm.Current()} {
 		if ms == nil || ms.level == nil || lives.Now == nil {
 			continue
 		}
@@ -646,7 +656,7 @@ func vmWorldState(out map[string]any, wm *WorldManager) {
 		at[w] = n + 1
 	}
 	out["crew_at"] = at
-	onSite, _ := at[c.CurrentLocationID].(int)
+	onSite, _ := at[vmShipPlace(wm)].(int)
 	if wm.Current() == nil {
 		onSite = 0
 	}
@@ -732,7 +742,7 @@ func vmBridge(cur state.StateInterface) *tutorialBridge {
 	case *MainState:
 		b.lastSite = s
 		b.lastCtx = tutorial.ContextSite
-		if s == wm.shipLevel {
+		if s == wm.viewedShip().state() {
 			b.lastCtx = tutorial.ContextShip
 		}
 	}
@@ -1453,7 +1463,7 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 		}
 		n, err := strconv.Atoi(rest)
 		woke := 0
-		for _, p := range wm.shipPods() {
+		for _, p := range wm.viewedShip().pods() {
 			sp := components.StasisPodOf(p)
 			if sp.Sleeper == nil || err == nil && sp.Unpowered {
 				continue // a dark pod (the damaged opening) cannot be opened
@@ -1531,7 +1541,7 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 		if !ok || s.wm == nil || s.level == nil {
 			return "", fmt.Errorf("usage: hull (needs the ship on screen)")
 		}
-		h := s.wm.hull()
+		h := s.wm.viewedShip().hull()
 		tw := 32
 		for tw > view.MinTileSize && (h.W()*tw > s.camera.CanvasW-view.SidebarWidth-16*tw || h.H()*tw > s.camera.CanvasH-12*tw) {
 			tw /= 2
@@ -1550,13 +1560,13 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 		}
 		switch strings.TrimSpace(rest) {
 		case "restore":
-			if !wm.Campaign.DriveDown() {
+			if !wm.viewedShip().record().DriveDown() {
 				return "", fmt.Errorf("the drive is not down")
 			}
-			wm.restoreDrive()
+			wm.restoreDrive(wm.viewedShip())
 			return "drive restored", nil
 		case "part":
-			if !wm.putPartAboard() {
+			if !wm.viewedShip().putPartAboard() {
 				return "", fmt.Errorf("the hold refused the part")
 			}
 			return "part aboard", nil
@@ -1565,13 +1575,13 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 	case "arrive":
 		// "arrive" ends the journey under way now (the ship arrives).
 		wm := vmWorld(cur)
-		if wm == nil || !wm.InTransit() {
+		if wm == nil || !wm.viewedShip().record().InTransit() {
 			return "", fmt.Errorf("not in transit")
 		}
-		t := wm.Campaign.Transit
-		for wm.InTransit() {
+		t := wm.viewedShip().transit()
+		for wm.viewedShip().record().InTransit() {
 			wm.Campaign.TickStarDate()
-			wm.stepTransit()
+			wm.stepTransit(wm.viewedShip())
 		}
 		return "arrived at " + t.To, nil
 	case "outcome":
@@ -1585,12 +1595,12 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 		rng := rand.New(rand.NewSource(int64(len(rest))))
 		switch f[0] {
 		case outcomeHaunt:
-			wm.haunt(rng)
+			wm.haunt(wm.viewedShip(), rng)
 		case outcomeIncursion:
-			wm.incursion(rng)
+			wm.incursion(wm.viewedShip(), rng)
 		case outcomeCorrupt, outcomeTurned:
 			name := strings.Join(f[1:], " ")
-			for _, e := range wm.robotsAboard() {
+			for _, e := range wm.viewedShip().robotsAboard() {
 				if colonistName(e) == name {
 					wm.robotOutcome(e, f[0])
 					return f[0] + " " + name, nil
@@ -1609,14 +1619,14 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 		if wm == nil || err != nil || n < 0 || n > 100 {
 			return "", fmt.Errorf("usage: shield <0-100>")
 		}
-		e := wm.shipShield()
+		e := wm.viewedShip().shield()
 		if e == nil {
 			return "", fmt.Errorf("no shield aboard")
 		}
 		hc := e.GetComponent(rlcomponents.Health).(*rlcomponents.HealthComponent)
 		hc.Health = n * hc.MaxHealth / 100
 		setShieldSprite(e)
-		return fmt.Sprintf("shield %d (%s)", wm.ShieldCondition(), wm.ShieldBand()), nil
+		return fmt.Sprintf("shield %d (%s)", wm.viewedShip().shieldCondition(), wm.viewedShip().shieldBand()), nil
 	case "expose":
 		// "expose <name> shaken|marked|<mark id>" gives a person aboard an
 		// exposure outcome now (FTL plan, stage 3).
@@ -1626,7 +1636,7 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 			return "", fmt.Errorf("usage: expose <name> shaken|marked|<mark id>")
 		}
 		name, what := strings.Join(f[:len(f)-1], " "), f[len(f)-1]
-		for _, e := range wm.shipPeople() {
+		for _, e := range wm.viewedShip().people() {
 			if colonistName(e) != name {
 				continue
 			}
@@ -1636,7 +1646,7 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 				}
 				return name + " marked " + what, nil
 			}
-			wm.exposeOutcome(e, what, rand.New(rand.NewSource(1)))
+			wm.exposeOutcome(wm.viewedShip(), e, what, rand.New(rand.NewSource(1)))
 			return name + " " + what, nil
 		}
 		return "", fmt.Errorf("nobody aboard named %q", name)
@@ -1653,13 +1663,13 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 			now, rest = true, r
 		}
 		var who []*ecs.Entity
-		for _, e := range wm.ShipColonists() {
+		for _, e := range wm.viewedShip().colonists() {
 			if wm.canSleep(e) && (rest == "all" || colonistName(e) == rest) {
 				who = append(who, e)
 			}
 		}
-		if wm.shipLevel != nil && rest == "all" {
-			for _, e := range wm.shipLevel.level.Entities {
+		if wm.viewedShip().state() != nil && rest == "all" {
+			for _, e := range wm.viewedShip().level().Entities {
 				if wm.canSleep(e) && !e.HasComponent(components.Worker) {
 					who = append(who, e)
 				}
@@ -2440,7 +2450,7 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 			return "", fmt.Errorf("usage: freeze <location id> (needs a campaign)")
 		}
 		ms, loc := wm.loaded[rest], wm.Campaign.Locations[rest]
-		if ms == nil || loc == nil || rest == wm.viewedID {
+		if ms == nil || loc == nil || rest == wm.view.world {
 			return "", fmt.Errorf("%s is not loaded, or is on screen", rest)
 		}
 		ms.teardown()
@@ -2459,7 +2469,7 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 		if wm == nil || !ok || (st != campaign.StanceNeutral && st != campaign.StanceHostile) {
 			return "", fmt.Errorf("usage: stance <faction> <neutral|hostile> (needs a campaign)")
 		}
-		wm.Campaign.SetStance(f, st, wm.Campaign.Locations[wm.currentID])
+		wm.Campaign.SetStance(f, st, wm.Campaign.Locations[wm.viewedShip().orbit()])
 		components.SetFactionHostile(f, st == campaign.StanceHostile)
 		return f + " " + st, nil
 	case "faction":
@@ -2790,7 +2800,7 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 		if wm == nil || err != nil || n <= 0 {
 			return "", fmt.Errorf("usage: fuel <n> (needs a campaign)")
 		}
-		wm.addToShipHold("fuel", n)
+		wm.viewedShip().addToHold("fuel", n)
 		return fmt.Sprintf("fuel +%d", n), nil
 	case "hold":
 		// "hold <blueprint> <n>": n of that item into the ship's hold (the
@@ -2805,7 +2815,7 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 		if err != nil || n <= 0 {
 			return "", fmt.Errorf("usage: hold <blueprint> <n>")
 		}
-		got := wm.addToShipHold(f[0], n)
+		got := wm.viewedShip().addToHold(f[0], n)
 		if got == 0 {
 			return "", fmt.Errorf("the hold took no %s", f[0])
 		}
@@ -2879,7 +2889,7 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 		}
 		c := wm.Campaign
 		var sx, sy float64
-		if here := c.CurrentLocation(); here != nil {
+		if here := c.ShipLocation(wm.viewedShip().record()); here != nil {
 			sx, sy = here.X, here.Y
 		}
 		var best *campaign.Location
@@ -2954,7 +2964,7 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 		var ms *MainState
 		id := rest
 		if rest == "ship" || rest == "" {
-			ms, id = wm.shipLevel, ""
+			ms, id = wm.viewedShip().state(), ""
 		} else {
 			ms = wm.loaded[rest]
 		}
@@ -2962,8 +2972,8 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 			return "", fmt.Errorf("level %q is not loaded", rest)
 		}
 		colony := ms.colonyName()
-		if ms == wm.shipLevel {
-			colony = wm.shipSettlementName()
+		if ms == wm.viewedShip().state() {
+			colony = wm.viewedShip().name()
 		}
 		var victim *ecs.Entity
 		for _, e := range ms.level.Entities {
@@ -3471,8 +3481,8 @@ var vmBenches = map[string]bool{"basic_workbench": true, "gun_bench": true, "bas
 // standing (stumps, picked fruit trees).
 func vmMaterialsState(wm *WorldManager) map[string]any {
 	out := map[string]any{}
-	for key, ms := range map[string]*MainState{"ship": wm.shipLevel, "site": wm.Current()} {
-		if ms == nil || ms.level == nil || key == "site" && ms == wm.shipLevel {
+	for key, ms := range map[string]*MainState{"ship": wm.viewedShip().state(), "site": wm.Current()} {
+		if ms == nil || ms.level == nil || key == "site" && ms == wm.viewedShip().state() {
 			continue
 		}
 		stock := map[string]int{}
@@ -3570,8 +3580,8 @@ func vmCountTasks(ms *MainState, action string) int {
 // lines (farming, stage 1).
 func vmFarmState(wm *WorldManager) map[string]any {
 	out := map[string]any{"line": wm.dashFoodLine()}
-	for key, ms := range map[string]*MainState{"ship": wm.shipLevel, "site": wm.Current()} {
-		if ms == nil || ms.level == nil || key == "site" && ms == wm.shipLevel {
+	for key, ms := range map[string]*MainState{"ship": wm.viewedShip().state(), "site": wm.Current()} {
+		if ms == nil || ms.level == nil || key == "site" && ms == wm.viewedShip().state() {
 			continue
 		}
 		vats := []any{}
@@ -3673,21 +3683,22 @@ func vmFarmState(wm *WorldManager) map[string]any {
 // lies and whether it is aboard, the dead, the dark pods and sealed doors,
 // the ship's light, the repair order. nil on a run that opened sound.
 func vmOpeningState(wm *WorldManager) map[string]any {
-	op := wm.Campaign.Opening
-	if op == nil {
+	rec := wm.viewedShip().record()
+	if rec == nil || rec.Opening == nil {
 		return nil
 	}
+	op := rec.Opening
 	out := map[string]any{"drive_down": op.DriveDown, "part_at": op.PartAt, "dead": vmList(op.Dead),
-		"part_aboard": wm.partAboard(), "restored_day": op.RestoredDay, "part_carried": false}
-	for _, e := range append(wm.ShipColonists(), wm.PlanetColonists()...) {
+		"part_aboard": wm.viewedShip().partAboard(), "restored_day": op.RestoredDay, "part_carried": false}
+	for _, e := range append(wm.viewedShip().colonists(), wm.PlanetColonists()...) {
 		if carries(e, campaign.DrivePartItem) {
 			out["part_carried"] = true
 		}
 	}
 	dark, doors, failed, graves, debris, breaches := 0, 0, 0, 0, 0, 0
-	if wm.shipLevel != nil && wm.shipLevel.level != nil {
-		lvl := wm.shipLevel.level
-		for _, p := range wm.shipPods() {
+	if wm.viewedShip().state() != nil && wm.viewedShip().level() != nil {
+		lvl := wm.viewedShip().level()
+		for _, p := range wm.viewedShip().pods() {
 			if components.StasisPodOf(p).Unpowered {
 				dark++
 			}
@@ -3715,12 +3726,12 @@ func vmOpeningState(wm *WorldManager) map[string]any {
 			}
 		}
 		out["ambient"] = lvl.FixedAmbient
-		if d := wm.shipDrive(); d != nil {
+		if d := wm.viewedShip().drive(); d != nil {
 			out["drive"] = d.Blueprint
-			out["part_fitted"] = d.Blueprint == driveDownBlueprint && wm.partFitted(d)
+			out["part_fitted"] = d.Blueprint == driveDownBlueprint && wm.viewedShip().partFitted(d)
 			repair := false
-			if pc, ok := entityPos(d); ok && wm.shipLevel.MainSettlement != nil {
-				for _, t := range wm.shipLevel.MainSettlement.Tasks.GetTasks() {
+			if pc, ok := entityPos(d); ok && wm.viewedShip().state().MainSettlement != nil {
+				for _, t := range wm.viewedShip().state().MainSettlement.Tasks.GetTasks() {
 					if t.Action == task_requests.BuildAction && t.X == pc.GetX() && t.Y == pc.GetY() && !t.Completed {
 						repair = true
 					}

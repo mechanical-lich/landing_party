@@ -168,7 +168,7 @@ func soakOne(t *testing.T, seed int64, ticks int) soakRow {
 	if err := wm.Travel(c.StartID); err != nil {
 		t.Fatal(err)
 	}
-	crew := wm.ShipColonists()
+	crew := soleShip(wm).colonists()
 	for i := 0; i < soakParty && i < len(crew); i++ {
 		if err := wm.BeamDown(crew[i]); err != nil {
 			t.Fatal(err)

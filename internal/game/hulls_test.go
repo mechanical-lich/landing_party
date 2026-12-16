@@ -111,8 +111,8 @@ func TestHullsEveryVessel(t *testing.T) {
 				t.Fatal("no bunks")
 			}
 			_, wm := newSetupRun(t, 7, expedition.Picks{Vessel: v.ID, Crew: "large"})
-			lvl := wm.shipLevel.level
-			if got := wm.hull(); got != h {
+			lvl := soleShip(wm).level()
+			if got := soleShip(wm).hull(); got != h {
 				t.Fatalf("the run's hull is %s", got.ID)
 			}
 			st := shipStructures(lvl)
@@ -164,7 +164,7 @@ func TestHullsEveryVessel(t *testing.T) {
 				}
 			}
 			needed = append(needed, st["bed"]...)
-			pods := wm.shipPods()
+			pods := soleShip(wm).pods()
 			if len(pods) != large {
 				t.Fatalf("%d pods for %d sleepers", len(pods), large)
 			}
@@ -323,10 +323,10 @@ func TestHullsOpening(t *testing.T) {
 	for _, v := range expedition.Get().Vessels {
 		for i, size := range expedition.Sizes {
 			c, wm := newSetupRun(t, int64(60+i), expedition.Picks{Vessel: v.ID, Crew: size})
-			h, lvl := wm.hull(), wm.shipLevel.level
+			h, lvl := soleShip(wm).hull(), soleShip(wm).level()
 			crewRoom := h.PodRooms()[0]
 			dark := map[int]bool{}
-			for _, p := range wm.shipPods() {
+			for _, p := range soleShip(wm).pods() {
 				if components.StasisPodOf(p).Unpowered {
 					pc, _ := entityPos(p)
 					r, _ := h.RoomOf(pc.GetX(), pc.GetY())
@@ -338,7 +338,7 @@ func TestHullsOpening(t *testing.T) {
 			}
 			cand := 0
 			for _, r := range h.PodRooms()[1:] {
-				if len(podsIn(wm.shipPods(), r)) > 0 {
+				if len(podsIn(soleShip(wm).pods(), r)) > 0 {
 					cand++
 				}
 			}
@@ -367,8 +367,8 @@ func TestHullsOpening(t *testing.T) {
 					}
 				}
 			}
-			if len(c.Opening.Dead) > cfg.DeadMax {
-				t.Fatalf("%s %s: %d dead", v.ID, size, len(c.Opening.Dead))
+			if len(runShip(c).Opening.Dead) > cfg.DeadMax {
+				t.Fatalf("%s %s: %d dead", v.ID, size, len(runShip(c).Opening.Dead))
 			}
 		}
 	}

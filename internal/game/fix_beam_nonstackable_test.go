@@ -34,9 +34,9 @@ func TestInspectorEntries_ListsNonStackablesWithCount(t *testing.T) {
 
 func TestBeamDown_ThreeOfFiveRations(t *testing.T) {
 	wm, sc := beamWorld(t, 0, 0)
-	hold := wm.shipLocker()
+	hold := soleShip(wm).locker()
 	hold.DeductResource("ration_pack", hold.CountResource("ration_pack"))
-	wm.addToShipHold("ration_pack", 5)
+	soleShip(wm).addToHold("ration_pack", 5)
 
 	require.NoError(t, wm.BeamResourceDown("ration_pack", 3))
 	assert.Equal(t, 3, sc.CountResource("ration_pack"))
@@ -56,8 +56,8 @@ func TestBeamDown_TagFilteredSiteRefusesWithReason(t *testing.T) {
 	sc.OwnedBy = wm.currentColonyName()
 	wm.Current().level.AddEntity(bin)
 
-	hold := wm.shipLocker()
-	wm.addToShipHold("ration_pack", 5)
+	hold := soleShip(wm).locker()
+	soleShip(wm).addToHold("ration_pack", 5)
 	before := hold.CountResource("ration_pack")
 
 	err = wm.BeamResourceDown("ration_pack", 3)
@@ -71,7 +71,7 @@ func TestBeamDown_TagFilteredSiteRefusesWithReason(t *testing.T) {
 func TestBeamUp_FullHoldKeepsWhatDidNotLand(t *testing.T) {
 	wm, sc := beamWorld(t, 0, 5)
 	locker := wm.SiteHoldEntity()
-	hold := wm.shipLocker()
+	hold := soleShip(wm).locker()
 	hold.Capacity = len(hold.Items) + 2
 
 	err := wm.BeamResourceUpFrom(locker, "ration_pack", 5)

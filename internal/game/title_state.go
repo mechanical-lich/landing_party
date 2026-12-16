@@ -366,7 +366,8 @@ func StartNewExpeditionSetup(name string, seed int64, tutorial bool, factions in
 			log.Printf("race start view: %v", err)
 		}
 	}
-	if !observer && campaign.PlayerDoctrineKey(c) == campaign.DefaultPlayerDoctrine && !c.DriveDown() {
+	sh := wm.viewedShip() // the run's ship, which it opens on
+	if !observer && campaign.PlayerDoctrineKey(c) == campaign.DefaultPlayerDoctrine && !sh.record().DriveDown() {
 		message.PostMessage("Mission", humansArrival) // DRAFT
 	}
 	if livesRun(c) {
@@ -374,10 +375,10 @@ func StartNewExpeditionSetup(name string, seed int64, tutorial bool, factions in
 		// aboard, among the pods, for the player to choose who to wake. The
 		// guided first landing opens on the Star Map as before and has its
 		// own step aboard.
-		if c.DriveDown() {
+		if sh.record().DriveDown() {
 			// The damaged opening (opening.go): the clocks disagree,
 			// systems are failing, and where the part may be.
-			message.PostMessage("Alert", setupPremise(c)+openingFirstRunBreach(c, len(wm.shipBreaches()))) // DRAFT
+			message.PostMessage("Alert", setupPremise(c)+openingFirstRunBreach(c, sh.record(), len(sh.breaches()))) // DRAFT
 		} else if !tutorial {
 			message.PostMessage("Mission", setupPremise(c)+livesFirstRun) // DRAFT
 		}
@@ -411,7 +412,7 @@ func newExpeditionOpts(name string, seed int64, tutorial bool, opts campaign.Gen
 	if err != nil {
 		return nil, nil, fmt.Errorf("generate campaign: %w", err)
 	}
-	if c.CurrentLocationID == "" {
+	if c.Locations[campaign.AdriftLocationID] == nil {
 		return nil, nil, fmt.Errorf("campaign has no starting location")
 	}
 	cfg := campaign.GenerationConfig()
@@ -465,9 +466,10 @@ func newExpeditionOpts(name string, seed int64, tutorial bool, opts campaign.Gen
 		fuel, rations, hold = f, r, stock // the vessel's hold
 	}
 	wm := NewWorldManager(c)
-	wm.SeedShipCrew(cfg.StartColonists)            // crew spawns aboard the ship
-	wm.stockShipLockerRations(fuel, hold, rations) // and the hold is stocked
-	wm.applyOpening()                              // a human run opens damaged (opening.go)
+	sh := wm.viewedShip()                              // the run's one ship, which it opens on
+	wm.seedShipCrew(sh, cfg.StartColonists)            // crew spawns aboard the ship
+	wm.stockShipLockerRations(sh, fuel, hold, rations) // and the hold is stocked
+	wm.applyOpening(sh)                                // a human run opens damaged (opening.go)
 	if err := wm.EnterStartingOrbit(); err != nil {
 		log.Printf("EnterStartingOrbit: %v", err)
 	}

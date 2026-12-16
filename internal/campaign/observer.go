@@ -35,7 +35,7 @@ func (c *Campaign) Expedition() *Fleet {
 // The table moves it on its first day (a site-less place is left at once).
 func (c *Campaign) AddExpeditionFleet(crew int, hold map[string]int, fuel int) (*Fleet, error) {
 	d := PlayerDoctrine(c)
-	loc := c.CurrentLocation()
+	loc := c.Locations[AdriftLocationID]
 	if d == nil || loc == nil {
 		return nil, fmt.Errorf("expedition: no doctrine or no start")
 	}

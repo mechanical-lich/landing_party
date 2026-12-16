@@ -36,7 +36,7 @@ func hiveOnStart(t *testing.T, seed int64, p campaign.FactionPresence) (*WorldMa
 	if err := wm.Travel(c.StartID); err != nil {
 		t.Fatal(err)
 	}
-	if err := wm.BeamDown(wm.ShipColonists()[0]); err != nil {
+	if err := wm.BeamDown(soleShip(wm).colonists()[0]); err != nil {
 		t.Fatal(err)
 	}
 	ms, err := wm.EnterCurrent()

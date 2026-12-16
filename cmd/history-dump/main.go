@@ -524,7 +524,7 @@ func printFind(w *os.File, lib *history.Library, want string, maxSeed int) {
 			if !findMatches(c.History, site, loc, want) {
 				continue
 			}
-			fmt.Fprintf(w, "seed %-5d %-8s %-18s %-7s %-20s %-18s fuel %d\n", seed, id, loc.MapID, site.Tier, chapter, loc.ScenarioID, c.FuelCost(id))
+			fmt.Fprintf(w, "seed %-5d %-8s %-18s %-7s %-20s %-18s fuel %d\n", seed, id, loc.MapID, site.Tier, chapter, loc.ScenarioID, c.FuelCost(c.ShipsOf(campaign.OwnerPlayer)[0], id)) // from a generated run's one ship
 		}
 	}
 }

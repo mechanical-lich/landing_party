@@ -52,7 +52,7 @@ func TestGreyRunStarts(t *testing.T) {
 	if c.SpreadRun() || spreadRun() || shiplessRun() {
 		t.Fatal("a grey run is a ship run")
 	}
-	crew := wm.ShipColonists()
+	crew := soleShip(wm).colonists()
 	types := map[string]int{}
 	for _, e := range crew {
 		k := components.KinOf(e)
@@ -77,12 +77,12 @@ func TestGreyRunStarts(t *testing.T) {
 	if len(crew) != 3 || types["grey_worker"] != 1 || types["grey_technician"] != 1 || types["grey_soldier"] != 1 {
 		t.Errorf("crew %v, want a worker, a technician and a soldier", types)
 	}
-	ship := wm.ShipLevel()
+	ship := soleShip(wm).level()
 	aboard := map[string]bool{}
 	for _, list := range [][]*ecs.Entity{ship.Entities, ship.StaticEntities} {
 		for _, e := range list {
 			if e != nil && (e.Blueprint == "grey_vat" || e.Blueprint == "grey_console") {
-				if k := components.KinOf(e); k == nil || k.Settlement != wm.shipSettlementName() {
+				if k := components.KinOf(e); k == nil || k.Settlement != soleShip(wm).name() {
 					t.Errorf("%s aboard is not the ship's", e.Blueprint)
 				}
 				aboard[e.Blueprint] = true
@@ -92,7 +92,7 @@ func TestGreyRunStarts(t *testing.T) {
 	if !aboard["grey_vat"] || !aboard["grey_console"] {
 		t.Errorf("aboard %v, want the vat and the console", aboard)
 	}
-	hold := wm.shipLocker()
+	hold := soleShip(wm).locker()
 	if hold == nil || hold.CountResource("grey_alloy") != 4 || hold.CountResource("ration_pack") != 0 {
 		t.Errorf("hold: alloy %d, rations %d", hold.CountResource("grey_alloy"), hold.CountResource("ration_pack"))
 	}
@@ -106,7 +106,7 @@ func TestGreyRunHostility(t *testing.T) {
 	if !components.IsFactionHostile("greyish") {
 		t.Error("rival greys are not hostile to a grey player")
 	}
-	for _, e := range wm.ShipColonists() {
+	for _, e := range soleShip(wm).colonists() {
 		if components.IsHostileWorker(e) {
 			t.Errorf("the player's own %s counts as hostile", e.Blueprint)
 		}
@@ -131,7 +131,7 @@ func TestColonyRunDoorFaction(t *testing.T) {
 // The vat, console and array are built only aboard the ship.
 func TestShipOnlyBuildables(t *testing.T) {
 	_, wm := greyRun(t, 7, 0)
-	ship := wm.shipLevel
+	ship := soleShip(wm).ms
 	if ship == nil || !ship.aboardShip() {
 		t.Fatal("the ship state is not aboard")
 	}
@@ -182,8 +182,8 @@ func greyInOrbit(t *testing.T) (*campaign.Campaign, *WorldManager) {
 // from the whole site pocket into the ship's.
 func TestGreyLockersArePockets(t *testing.T) {
 	_, wm := greyInOrbit(t)
-	ship := wm.ShipLevel()
-	_, aboard := greyLocker(t, ship, wm.shipSettlementName(), 48, 52, 0)
+	ship := soleShip(wm).level()
+	_, aboard := greyLocker(t, ship, soleShip(wm).name(), 48, 52, 0)
 	site := wm.Current().level
 	cx, cy, cz := wm.landingZone()
 	_, a := greyLocker(t, site, wm.currentColonyName(), cx+2, cy, cz)
@@ -243,7 +243,7 @@ func TestGreyShipIsASaucer(t *testing.T) {
 			t.Errorf("no tile %q", tile)
 		}
 	}
-	lvl := wm.ShipLevel()
+	lvl := soleShip(wm).level()
 	cx, cy, cz := shippkg.HullCenter()
 	rr := world.NewRoundRoom(sp.Start.Radius)
 	if f := world.TileIndexToName[lvl.GetTilePtr(cx, cy, cz).Floor.Type]; f != sp.Floor {
@@ -273,8 +273,8 @@ func TestGreyShipIsASaucer(t *testing.T) {
 
 // greyStock tops the ship's hold up for hull work.
 func greyStock(wm *WorldManager, metal, alloy int) {
-	wm.addToShipHold("metal", metal)
-	wm.addToShipHold("grey_alloy", alloy)
+	soleShip(wm).addToHold("metal", metal)
+	soleShip(wm).addToHold("grey_alloy", alloy)
 }
 
 // The saucer grows by work (phase F step 6d): Expand Hull on deck 1 queues
@@ -285,7 +285,7 @@ func greyStock(wm *WorldManager, metal, alloy int) {
 func TestGreyHullExpands(t *testing.T) {
 	_, wm := greyRun(t, 7, 0)
 	greyStock(wm, 300, 120)
-	ship := wm.shipLevel
+	ship := soleShip(wm).ms
 	if err := ship.expandHull(0); err != nil {
 		t.Fatal(err)
 	}
@@ -336,7 +336,7 @@ func TestGreyHullExpands(t *testing.T) {
 func TestGreyHullAddsADeck(t *testing.T) {
 	_, wm := greyRun(t, 7, 0)
 	greyStock(wm, 400, 120)
-	ship := wm.shipLevel
+	ship := soleShip(wm).ms
 	if err := ship.addDeck(); err != nil {
 		t.Fatal(err)
 	}
@@ -379,7 +379,7 @@ func TestGreyHullAddsADeck(t *testing.T) {
 // on its own, never where the player sends it.
 func TestGreysTakeMoveHere(t *testing.T) {
 	_, wm := greyRun(t, 7, 0)
-	ship := wm.shipLevel
+	ship := soleShip(wm).ms
 	cx, cy, cz := shippkg.HullCenter()
 	tx, ty := cx+5, cy-2
 	tk := &task.Task{X: tx, Y: ty, Z: cz, Escalated: true}
@@ -391,7 +391,7 @@ func TestGreysTakeMoveHere(t *testing.T) {
 		t.Fatal("no grey took the Move Here order")
 	}
 	near := false
-	for _, e := range wm.ShipColonists() {
+	for _, e := range soleShip(wm).colonists() {
 		pc := e.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent)
 		if absI(pc.GetX()-tx) <= 1 && absI(pc.GetY()-ty) <= 1 {
 			near = true
@@ -411,12 +411,12 @@ func TestFilteredColonistTakesMoveHere(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, e := range wm.ShipColonists() {
+	for _, e := range soleShip(wm).colonists() {
 		e.GetComponent(components.Worker).(*components.WorkerComponent).AllowedTasks = []task.TaskAction{"mine"}
 	}
 	cx, cy, cz := shippkg.HullCenter()
 	tk := &task.Task{X: cx + 2, Y: cy - 2, Z: cz, Escalated: true}
-	wm.shipLevel.MainSettlement.Tasks.AddTask(tk)
+	soleShip(wm).ms.MainSettlement.Tasks.AddTask(tk)
 	for i := 0; i < 600 && !tk.Completed; i++ {
 		wm.TickBackground(nil)
 	}
@@ -431,7 +431,7 @@ func TestFilteredColonistTakesMoveHere(t *testing.T) {
 // known; the shared tree a rival walks keeps them.
 func TestGreyRunHidesRivalOnlyResearch(t *testing.T) {
 	_, wm := greyRun(t, 7, 0)
-	ms := wm.shipLevel
+	ms := soleShip(wm).ms
 	ui := ms.doctrineSettlement().UI()
 	hidden := []string{"grey_tractor_lock", "grey_cloak", "grey_mothership_bulwark", "grey_armory_module"}
 	for _, k := range hidden {

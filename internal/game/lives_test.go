@@ -30,8 +30,8 @@ func livesExpedition(t *testing.T, seed int64) (*campaign.Campaign, *WorldManage
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(wm.ShipColonists()) != 0 {
-		t.Fatalf("%d awake at the start, want none", len(wm.ShipColonists()))
+	if len(soleShip(wm).colonists()) != 0 {
+		t.Fatalf("%d awake at the start, want none", len(soleShip(wm).colonists()))
 	}
 	wakeCrew(t, wm, lives.Get().ExpeditionSleepers) // the ship's crew, as the lives tests were written
 	return c, wm
@@ -40,10 +40,10 @@ func livesExpedition(t *testing.T, seed int64) (*campaign.Campaign, *WorldManage
 // shipPeople is the ship's colonists' Persons and its pods' sleepers, in
 // level order.
 func shipPeople(wm *WorldManager) (crew, sleepers []components.Person) {
-	for _, e := range wm.ShipColonists() {
+	for _, e := range soleShip(wm).colonists() {
 		crew = append(crew, lives.PersonOf(e))
 	}
-	for _, p := range wm.shipPods() {
+	for _, p := range soleShip(wm).pods() {
 		if s := components.StasisPodOf(p).Sleeper; s != nil {
 			sleepers = append(sleepers, *s)
 		}
@@ -77,7 +77,7 @@ func TestLivesShipSeeded(t *testing.T) {
 	}
 	// The crew's names on the entities are the rolled ones, not the
 	// factory's throwaway roll.
-	for i, e := range wm.ShipColonists() {
+	for i, e := range soleShip(wm).colonists() {
 		if colonistName(e) != crew[i].Name {
 			t.Errorf("colonist %d named %q, life says %q", i, colonistName(e), crew[i].Name)
 		}
@@ -112,13 +112,13 @@ func TestLivesWakeSleeper(t *testing.T) {
 	if wm.wakeReason(pod) != "" {
 		t.Fatalf("cannot wake: %s", wm.wakeReason(pod))
 	}
-	before := len(wm.ShipColonists())
+	before := len(soleShip(wm).colonists())
 	e, err := wm.WakeSleeper(pod)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(wm.ShipColonists()) != before+1 || !wm.IsShipEntity(e) || !components.IsColonyWorker(e, wm.shipSettlementName()) {
-		t.Fatalf("woken colonist not aboard: %d -> %d", before, len(wm.ShipColonists()))
+	if len(soleShip(wm).colonists()) != before+1 || !wm.IsShipEntity(e) || !components.IsColonyWorker(e, soleShip(wm).name()) {
+		t.Fatalf("woken colonist not aboard: %d -> %d", before, len(soleShip(wm).colonists()))
 	}
 	got := lives.PersonOf(e)
 	if !reflect.DeepEqual(got, who) {
@@ -140,7 +140,7 @@ func TestLivesWakeSleeper(t *testing.T) {
 		t.Errorf("woke at %d,%d, the start room's centre is %d,%d", ec.GetX(), ec.GetY(), hx, hy)
 	}
 	// The ship's roster cap holds for waking as for beaming up.
-	wm.Campaign.Ship.RosterCap = len(wm.ShipColonists())
+	runShip(wm.Campaign).RosterCap = len(soleShip(wm).colonists())
 	if r := wm.wakeReason(firstSleeperPod(t, wm)); !strings.Contains(r, "beam someone down") {
 		t.Errorf("full ship: reason %q", r)
 	}
@@ -153,8 +153,8 @@ func TestLivesDeathLeavesGrave(t *testing.T) {
 	c, wm := livesExpedition(t, 5)
 	c.History = history.New(1)
 	c.StarDate = 42
-	ms := wm.shipLevel
-	e := wm.ShipColonists()[0]
+	ms := soleShip(wm).ms
+	e := soleShip(wm).colonists()[0]
 	l := *components.LifeOf(e)
 	name := colonistName(e)
 	pc := e.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent)
@@ -251,10 +251,10 @@ func TestLivesNoHumanPrinting(t *testing.T) {
 // A grey run has no pods and its crew no lives (lives are for humans).
 func TestLivesNotForGreys(t *testing.T) {
 	_, wm := greyRun(t, 3, 0)
-	if n := len(wm.shipPods()); n != 0 {
+	if n := len(soleShip(wm).pods()); n != 0 {
 		t.Errorf("%d pods aboard a saucer", n)
 	}
-	for _, e := range wm.ShipColonists() {
+	for _, e := range soleShip(wm).colonists() {
 		if components.LifeOf(e) != nil {
 			t.Errorf("grey %s has a life", e.Blueprint)
 		}
@@ -265,8 +265,8 @@ func TestLivesNotForGreys(t *testing.T) {
 // and ends once the pods are empty too.
 func TestLivesWipeWaitsForSleepers(t *testing.T) {
 	c, wm := livesExpedition(t, 5)
-	ms := wm.shipLevel
-	for _, e := range wm.ShipColonists() {
+	ms := soleShip(wm).ms
+	for _, e := range soleShip(wm).colonists() {
 		ms.level.RemoveEntity(e)
 	}
 	if wm.TotalColonists() != 0 {
@@ -276,7 +276,7 @@ func TestLivesWipeWaitsForSleepers(t *testing.T) {
 	if c.Lost {
 		t.Fatal("lost with sleepers aboard")
 	}
-	for _, p := range wm.shipPods() {
+	for _, p := range soleShip(wm).pods() {
 		components.StasisPodOf(p).Sleeper = nil
 	}
 	ms.checkTotalWipe()
@@ -289,11 +289,11 @@ func TestLivesWipeWaitsForSleepers(t *testing.T) {
 // pod, a grave's dead.
 func TestLivesSaveRoundTrip(t *testing.T) {
 	_, wm := livesExpedition(t, 5)
-	ms := wm.shipLevel
+	ms := soleShip(wm).ms
 	if _, err := wm.WakeSleeper(firstSleeperPod(t, wm)); err != nil {
 		t.Fatal(err)
 	}
-	e := wm.ShipColonists()[0]
+	e := soleShip(wm).colonists()[0]
 	g := ms.leaveGrave(ms.level, e, "the ship", "")
 	if g == nil {
 		t.Fatal("no grave")
@@ -343,7 +343,7 @@ func TestLivesSaveRoundTrip(t *testing.T) {
 // awake.
 func wakeCrew(t *testing.T, wm *WorldManager, n int) {
 	t.Helper()
-	for _, p := range wm.shipPods() {
+	for _, p := range soleShip(wm).pods() {
 		if n == 0 {
 			return
 		}
@@ -370,7 +370,7 @@ func noWakeOnSeed(t *testing.T) {
 // firstSleeperPod is the first pod aboard with someone in it.
 func firstSleeperPod(t *testing.T, wm *WorldManager) *ecs.Entity {
 	t.Helper()
-	for _, p := range wm.shipPods() {
+	for _, p := range soleShip(wm).pods() {
 		if components.StasisPodOf(p).Sleeper != nil {
 			return p
 		}

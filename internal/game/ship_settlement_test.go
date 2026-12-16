@@ -103,13 +103,13 @@ func shipTestWorld(t *testing.T) *WorldManager {
 	t.Cleanup(func() { settlement.Settlements = prev })
 
 	c := &campaign.Campaign{
-		Version:           campaign.CampaignVersion,
-		Name:              "Test",
-		CurrentLocationID: "planet",
-		Locations:         map[string]*campaign.Location{"planet": {ID: "planet", Name: "Planet"}},
+		Version:   campaign.CampaignVersion,
+		Name:      "Test",
+		Locations: map[string]*campaign.Location{"planet": {ID: "planet", Name: "Planet"}},
 	}
+	placeShip(c, "planet")
 	wm := NewWorldManager(c)
-	if wm.shipLevel == nil {
+	if soleShip(wm).ms == nil {
 		t.Fatal("ship was not built")
 	}
 
@@ -143,16 +143,16 @@ func queueShipBuildOrder(s *settlement.Settlement) *task.Task {
 // ship's storage.
 func assertShipSettlementIntact(t *testing.T, wm *WorldManager) *settlement.Settlement {
 	t.Helper()
-	name := wm.shipSettlementName()
+	name := soleShip(wm).name()
 	got, ok := settlement.Settlements[name]
 	if !ok {
 		t.Fatalf("ship settlement %q missing from global map", name)
 	}
-	if got != wm.shipLevel.MainSettlement {
+	if got != soleShip(wm).ms.MainSettlement {
 		t.Errorf("map entry %p and ship MainSettlement %p have diverged: player orders go to one, workers read the other",
-			got, wm.shipLevel.MainSettlement)
+			got, soleShip(wm).ms.MainSettlement)
 	}
-	sc := wm.shipLocker()
+	sc := soleShip(wm).locker()
 	if sc == nil {
 		t.Fatal("ship has no storage container")
 	}
@@ -178,7 +178,7 @@ func hasTask(s *settlement.Settlement, want *task.Task) bool {
 // planet save, whose settlement snapshot predates the order, is thawed.
 func TestShipBuildOrderSurvivesLocationThaw(t *testing.T) {
 	wm := shipTestWorld(t)
-	order := queueShipBuildOrder(wm.shipLevel.MainSettlement)
+	order := queueShipBuildOrder(soleShip(wm).ms.MainSettlement)
 
 	if err := wm.EnterStartingOrbit(); err != nil {
 		t.Fatalf("thaw planet: %v", err)
@@ -186,7 +186,7 @@ func TestShipBuildOrderSurvivesLocationThaw(t *testing.T) {
 	if _, err := wm.EnterShip(); err != nil {
 		t.Fatalf("enter ship: %v", err)
 	}
-	t.Cleanup(wm.shipLevel.teardown)
+	t.Cleanup(soleShip(wm).ms.teardown)
 
 	got := assertShipSettlementIntact(t, wm)
 	if !hasTask(got, order) {
@@ -224,7 +224,7 @@ func TestQueuedOrdersSurviveCampaignSaveAndLoad(t *testing.T) {
 		t.Fatalf("thaw planet: %v", err)
 	}
 	shipOrder := task_requests.BuildRequest{Type: "hull_wall", X: 3, Y: 3, Required: 10}
-	wm.shipLevel.MainSettlement.Tasks.AddTask(&task.Task{X: 3, Y: 3, Action: task_requests.BuildAction, Data: shipOrder})
+	soleShip(wm).ms.MainSettlement.Tasks.AddTask(&task.Task{X: 3, Y: 3, Action: task_requests.BuildAction, Data: shipOrder})
 	planetOrder := task_requests.DigRequest{X: 2, Y: 2, Required: 5}
 	wm.Current().MainSettlement.Tasks.AddTask(&task.Task{X: 2, Y: 2, Action: task_requests.DigAction, Data: planetOrder, InProgress: true})
 
@@ -274,16 +274,16 @@ func TestShipSettlementSurvivesCampaignLoad(t *testing.T) {
 	if _, err := loaded.EnterShip(); err != nil {
 		t.Fatalf("enter ship: %v", err)
 	}
-	t.Cleanup(loaded.shipLevel.teardown)
+	t.Cleanup(soleShip(loaded).ms.teardown)
 	got := assertShipSettlementIntact(t, loaded)
 
-	order := queueShipBuildOrder(loaded.shipLevel.MainSettlement)
+	order := queueShipBuildOrder(soleShip(loaded).ms.MainSettlement)
 	if !hasTask(got, order) {
 		t.Error("order queued on the ship is not in the settlement workers read")
 	}
 
 	delete(loaded.loaded, "planet")
-	loaded.currentID = ""
+	soleShip(loaded).orbitID = ""
 	if err := loaded.EnterStartingOrbit(); err != nil {
 		t.Fatalf("re-thaw planet: %v", err)
 	}

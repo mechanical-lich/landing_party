@@ -88,7 +88,7 @@ func AddMission(c *Campaign) *Mission {
 	}
 	start := c.Locations[c.StartID]
 	if start == nil {
-		start = c.CurrentLocation()
+		start = c.Locations[AdriftLocationID] // where every run begins
 	}
 	if start == nil {
 		return nil

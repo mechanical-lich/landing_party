@@ -87,18 +87,18 @@ const (
 	lockFirstBuild   = "Travel locked: finish the first build at "
 )
 
-// TutorialTravelLock returns why the ship may not jump to toID while the
-// tutorial runs, or "" if it may. It reads saved state only, so a loaded game
-// is locked correctly from the first frame. The check is an allow list, so
-// worlds charted later (scans, contracts) are locked without extra code. The
-// current location never reports a lock; TravelToIncident bypasses it on
-// purpose.
-func (c *Campaign) TutorialTravelLock(toID string) string {
+// TutorialTravelLock returns why s may not jump to toID while the tutorial
+// runs, or "" if it may. It reads saved state only, so a loaded game is
+// locked correctly from the first frame. The check is an allow list, so
+// worlds charted later (scans, contracts) are locked without extra code.
+// The ship's own place never reports a lock; TravelToIncident bypasses it
+// on purpose.
+func (c *Campaign) TutorialTravelLock(s *Ship, toID string) string {
 	if c == nil {
 		return ""
 	}
 	t := c.Tutorial
-	if !t.Active() || toID == c.CurrentLocationID || t.IsUnlocked(toID) {
+	if !t.Active() || (s != nil && toID == s.LocationID) || t.IsUnlocked(toID) {
 		return ""
 	}
 	if len(t.Unlocked) < 2 {
@@ -125,14 +125,14 @@ func AddTutorialLocation(c *Campaign) *Location {
 	if loc := c.Locations[TutorialLocationID]; loc != nil {
 		return loc
 	}
-	from := c.CurrentLocation()
+	from := c.Locations[AdriftLocationID] // where the run begins
 	sx, sy := 0.0, 0.0
 	if from != nil {
 		sx, sy = from.X, from.Y
 	}
 	next := c.StartID
 	if c.Locations[next] == nil {
-		next = c.CurrentLocationID
+		next = AdriftLocationID
 	}
 	// Away from the galaxy: outward from its centre, within a 120 degree arc,
 	// so the Training Ground sits beyond the rim beside the landfall, clear

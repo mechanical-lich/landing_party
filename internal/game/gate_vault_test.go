@@ -265,7 +265,7 @@ func TestGateSwitchedOnLive(t *testing.T) {
 		t.Fatal(err)
 	}
 	for i := 0; i < 4; i++ {
-		if err := wm.BeamDown(wm.ShipColonists()[0]); err != nil {
+		if err := wm.BeamDown(soleShip(wm).colonists()[0]); err != nil {
 			t.Fatal(err)
 		}
 	}

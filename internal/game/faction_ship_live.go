@@ -146,9 +146,10 @@ func liveHold(wm *WorldManager, f *campaign.Fleet) bool {
 	return true
 }
 
-// shipAlert posts text when loc is the planet in orbit, and returns it.
+// shipAlert posts text when loc is a planet a ship of the player's is in
+// orbit of, and returns it.
 func (wm *WorldManager) shipAlert(loc *campaign.Location, text string) string {
-	if loc.ID == wm.currentID {
+	if wm.inOrbit(loc.ID) {
 		message.PostMessage("Alert", text)
 	}
 	return text

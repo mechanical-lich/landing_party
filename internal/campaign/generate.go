@@ -151,7 +151,6 @@ func GenerateCampaignOpts(name string, seed int64, opts GenOptions) (*Campaign, 
 	}
 	cfg := genConfig()
 	c.Name = name
-	c.Ship = NewShipState(cfg.RosterCap)
 	c.Player = NewPlayerPresence(opts.Doctrine)
 	if c.Player.Faction == PlayerFaction {
 		c.Diplomacy = map[string]string{PlayerFaction: StanceNeutral} // a stray Stance lookup
@@ -177,14 +176,19 @@ func GenerateCampaignOpts(name string, seed int64, opts GenOptions) (*Campaign, 
 		Summary: "Where the damaged life-raft came to rest, at the edge of the galaxy. Empty space: nothing to orbit, nothing to land on. Choose a destination.", // DRAFT
 	}
 	c.Locations[adrift.ID] = adrift
-	c.CurrentLocationID = adrift.ID
+	// The player's one ship (multiple_ships_plan.md, stage 1), there: a
+	// run that flies one. A spreading race and an observer run have none.
+	if !opts.Observer && !c.SpreadRun() {
+		first := c.AddShip(OwnerPlayer, adrift.ID)
+		first.Deck, first.RosterCap = true, cfg.RosterCap
+	}
 	// From the landfall the crew can see what lies within its sight range.
 	c.SeeAround(adrift)
 
 	// One opening "contract" so a quest-defines-its-destination mission (e.g.
 	// a distress call) is offered from the very start.
 	erng := rand.New(rand.NewSource(seed*2862933555777941757 + 3037000493))
-	if qd := c.makeContract(erng, qt); qd != nil {
+	if qd := c.makeContract(erng, qt, adrift); qd != nil { // near where the run begins
 		c.QuestDefs = append(c.QuestDefs, *qd)
 		c.offerQuest()
 	}
@@ -215,16 +219,12 @@ func (c *Campaign) StartLocation() *Location {
 }
 
 // RevealCharts is a quest's star-chart reward: it makes known the n systems
-// nearest the ship that are not known yet, and returns them for the caller
-// to announce. Nothing is created.
-func (c *Campaign) RevealCharts(n int) []*Location {
+// nearest (cx, cy) (where the ship the reward came to is, ShipXY) that are
+// not known yet, and returns them for the caller to announce. Nothing is
+// created.
+func (c *Campaign) RevealCharts(cx, cy float64, n int) []*Location {
 	if n <= 0 {
 		return nil
-	}
-	cur := c.CurrentLocation()
-	var cx, cy float64
-	if cur != nil {
-		cx, cy = cur.X, cur.Y
 	}
 	var cands []*Location
 	for _, l := range c.Systems() {
@@ -249,12 +249,14 @@ func (c *Campaign) RevealCharts(n int) []*Location {
 	return cands
 }
 
-// MaybeTravelQuests is rolled on every jump to a system: a 1-in-N chance
-// (config: travel_quest_one_in) to post 1..travel_quest_max new quests, each
-// on an existing system (a contract on one of its archetype, the rest on one
-// near the ship). Keeps the run from stalling as long as the player keeps
-// moving. Returns the number of quests added.
-func (c *Campaign) MaybeTravelQuests() int {
+// MaybeTravelQuests is rolled on every jump to a system, by s, the ship
+// that made it: a 1-in-N chance (config: travel_quest_one_in) to post
+// 1..travel_quest_max new quests, each on an existing system (a contract on
+// one of its archetype, the rest on one near s). Keeps the run from
+// stalling as long as the player keeps moving. Returns the number of quests
+// added.
+func (c *Campaign) MaybeTravelQuests(s *Ship) int {
+	near := c.ShipLocation(s)
 	_, qt, err := loadGenTemplates()
 	if err != nil {
 		return 0
@@ -272,14 +274,14 @@ func (c *Campaign) MaybeTravelQuests() int {
 		// ~1/3 of rolled quests are "contracts" pointing at a system of their
 		// own archetype (e.g. a distress call).
 		if hasContracts && rng.Intn(cfg.ContractOneIn) == 0 {
-			if qd := c.makeContract(rng, qt); qd != nil {
+			if qd := c.makeContract(rng, qt, near); qd != nil {
 				c.QuestDefs = append(c.QuestDefs, *qd)
 				c.offerQuest()
 				added++
 				continue
 			}
 		}
-		target := c.questTarget(rng, nil)
+		target := c.questTarget(rng, near, nil)
 		if target == nil {
 			continue
 		}
@@ -309,17 +311,18 @@ func (c *Campaign) offerQuest() {
 }
 
 // questTarget picks the existing system a posted quest or contract points
-// at: one ok accepts (nil: any), never visited, never the ship's own, never
-// the Training Ground, weighted toward systems near the ship. nil if none.
-func (c *Campaign) questTarget(rng *rand.Rand, ok func(*Location) bool) *Location {
-	cur := c.CurrentLocation()
+// at: one ok accepts (nil: any), never visited, never where a ship of the
+// player's is, never the Training Ground, weighted toward systems near near
+// (the ship the quest is posted to). nil if none.
+func (c *Campaign) questTarget(rng *rand.Rand, near *Location, ok func(*Location) bool) *Location {
+	cur := near
 	var cx, cy float64
 	if cur != nil {
 		cx, cy = cur.X, cur.Y
 	}
 	var cands []*Location
 	for _, l := range c.Systems() {
-		if l.Visited || l.ID == c.CurrentLocationID || (ok != nil && !ok(l)) {
+		if l.Visited || c.ShipAt(OwnerPlayer, l.ID) || (ok != nil && !ok(l)) {
 			continue
 		}
 		cands = append(cands, l)
@@ -340,7 +343,8 @@ func tagSlice(t string) []string {
 	return []string{t}
 }
 
-// Scan runs one ship-scanner sweep from the current location: it identifies
+// Scan runs one ship-scanner sweep from where s is (ShipXY: its place, or
+// its point along a journey): it identifies
 // every system within the scanner tier's range (the gate as the gate) and
 // shows what holds the worlds there. No chance roll; nothing is created. It
 // returns the newly identified, nearest first.
@@ -348,7 +352,7 @@ func tagSlice(t string) []string {
 // The bool reports whether the scan actually ran: true means it executed (the
 // caller should charge fuel); false means a precondition failed (no scanner,
 // no current location) and no fuel should be spent.
-func (c *Campaign) Scan(level int) ([]*Location, bool) {
+func (c *Campaign) Scan(s *Ship, level int) ([]*Location, bool) {
 	if level < 1 {
 		return nil, false
 	}
@@ -357,12 +361,12 @@ func (c *Campaign) Scan(level int) ([]*Location, bool) {
 		return nil, false
 	}
 	tier := tiers[min(level, len(tiers))-1]
-	cur := c.Locations[c.CurrentLocationID]
-	if cur == nil {
+	x, y, ok := c.ShipXY(s)
+	if !ok {
 		return nil, false
 	}
-	found := c.IdentifyWithin(cur.X, cur.Y, tier.Range)
-	c.RevealPresencesWithin(cur.X, cur.Y, tier.Range)
+	found := c.IdentifyWithin(x, y, tier.Range)
+	c.RevealPresencesWithin(x, y, tier.Range)
 	return found, true
 }
 
@@ -705,10 +709,11 @@ func (c *Campaign) makeQuest(rng *rand.Rand, qt *questTemplates, a locArchetype,
 
 // makeContract rolls a "contract" quest pointing at an existing system made
 // from the template's spawn archetype (one whose site ends in the template's
-// spawn event preferred), near the ship by preference, not yet visited.
+// spawn event preferred), near near (the ship's place) by preference, not
+// yet visited.
 // Accepting the quest reveals the system (see Campaign.AcceptQuest). nil
 // when no system fits.
-func (c *Campaign) makeContract(rng *rand.Rand, qt *questTemplates) *Quest {
+func (c *Campaign) makeContract(rng *rand.Rand, qt *questTemplates, near *Location) *Quest {
 	contracts := contractTemplates(qt)
 	if len(contracts) == 0 {
 		return nil
@@ -723,11 +728,11 @@ func (c *Campaign) makeContract(rng *rand.Rand, qt *questTemplates) *Quest {
 			site := c.SiteHistory(l)
 			return inner(l) && site != nil && c.History.Event(site.Chapter) != nil && c.History.Event(site.Chapter).Type == t.SpawnEvent
 		}
-		if c.questTarget(rand.New(rand.NewSource(0)), fits) == nil {
+		if c.questTarget(rand.New(rand.NewSource(0)), near, fits) == nil {
 			fits = inner // no system plays it: any of the archetype
 		}
 	}
-	loc := c.questTarget(rng, fits)
+	loc := c.questTarget(rng, near, fits)
 	if loc == nil {
 		return nil
 	}

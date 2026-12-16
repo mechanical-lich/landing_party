@@ -144,7 +144,7 @@ func (c *Campaign) trySignal(rng *rand.Rand, fd *FactionData, d *Doctrine, loc *
 	q.WakeDay = day + history.StarDate(max(m.WakeDays, 1))
 	q.KnownTechs = append([]string(nil), p.KnownTechs...)
 	q.Stage = 0
-	if target.ID == c.CurrentLocationID || p.Faction == PlayerFaction {
+	if c.ShipAt(OwnerPlayer, target.ID) || p.Faction == PlayerFaction {
 		q.Known = true
 	}
 	p.LaunchTarget = "" // the player's aim is spent

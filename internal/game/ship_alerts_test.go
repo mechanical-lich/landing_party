@@ -20,7 +20,7 @@ func alertKeys(as []shipAlert) []string {
 
 func TestShipAlertsBreachAndPower(t *testing.T) {
 	c, wm, ms, _ := breachRun(t, "colony", 2)
-	if !c.DriveDown() {
+	if !runShip(c).DriveDown() {
 		t.Fatal("the opening's drive is not down")
 	}
 	got := ms.shipAlerts()
@@ -91,7 +91,7 @@ func TestShipAlertsLayoutStacks(t *testing.T) {
 func TestPlainClickPatchesBreach(t *testing.T) {
 	wmc, wm, ms, e := breachRun(t, "colony", 1)
 	_ = wmc
-	at := wm.shipBreaches()[0]
+	at := soleShip(wm).breaches()[0]
 	ms.camera.Z = at[2]
 	if !ms.clickPatches(nil, at[0], at[1]) {
 		t.Fatal("a click on the breach does not patch")
@@ -120,7 +120,7 @@ func TestPlainClickPatchesBreach(t *testing.T) {
 }
 
 func isBreachAt(ms *MainState, x, y int) bool {
-	for _, b := range ms.wm.shipBreaches() {
+	for _, b := range soleShip(ms.wm).breaches() {
 		if b[0] == x && b[1] == y {
 			return true
 		}

@@ -456,7 +456,7 @@ func (s *MainState) stepFactionDirectors() {
 			site.Skip = directorSkip(p) // the groups the player took over
 		}
 		dir.Update(site, s.tick)
-		if dir.Ordered["raids"] > raids && (s.wm == nil || s.wm.currentID == loc.ID) {
+		if dir.Ordered["raids"] > raids && (s.wm == nil || s.wm.inOrbit(loc.ID)) {
 			message.PostMessage("Alert", d.RaidAlert(loc))
 		}
 	}

@@ -83,11 +83,11 @@ func TestLoadedLevelKeepsItsScenario(t *testing.T) {
 // The ship has no scenario, so it never spawns, even with one in orbit.
 func TestShipIgnoresOrbitedScenario(t *testing.T) {
 	wm := NewWorldManager(b0Campaign(t, "a"))
-	before := len(wm.shipLevel.level.Entities)
-	wm.shipLevel.gm.Update(wm.shipLevel.scenario)
-	wm.shipLevel.gm.suppressSpawns = false
-	wm.shipLevel.gm.Update(wm.shipLevel.scenario)
-	if got := len(wm.shipLevel.level.Entities); got != before {
+	before := len(soleShip(wm).level().Entities)
+	soleShip(wm).ms.gm.Update(soleShip(wm).ms.scenario)
+	soleShip(wm).ms.gm.suppressSpawns = false
+	soleShip(wm).ms.gm.Update(soleShip(wm).ms.scenario)
+	if got := len(soleShip(wm).level().Entities); got != before {
 		t.Errorf("ship spawned %d entities", got-before)
 	}
 }

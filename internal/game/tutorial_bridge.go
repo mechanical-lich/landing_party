@@ -180,7 +180,7 @@ func tutorialFrameSite(s *MainState) {
 		return
 	}
 	ctx := tutorial.ContextSite
-	if s == b.wm.shipLevel {
+	if s == b.ship().state() {
 		ctx = tutorial.ContextShip
 	}
 	b.step(ctx, s, nil)
@@ -251,7 +251,7 @@ func (b *tutorialBridge) step(ctx string, s *MainState, d *DashboardState) {
 
 // at names the location in orbit for the director: "tutorial", "next" or "".
 func (b *tutorialBridge) at() string {
-	switch b.c.CurrentLocationID {
+	switch b.ship().record().LocationID { // where the ship is
 	case campaign.TutorialLocationID:
 		return tutorial.AtTutorial
 	case b.c.Tutorial.NextLocationID:
@@ -346,10 +346,10 @@ func (b *tutorialBridge) scanTasks(cur *MainState) {
 }
 
 func (b *tutorialBridge) holdCount(bp string) int {
-	if b.wm.ShipLevel() == nil {
+	if b.ship().level() == nil {
 		return 0
 	}
-	return storage.CountResource(storage.ShipProvider{Level: b.wm.ShipLevel()}, []string{b.wm.shipSettlementName()}, bp)
+	return storage.CountResource(storage.ShipProvider{Level: b.ship().level()}, []string{b.ship().name()}, bp)
 }
 
 // updateLatches records the one-shot UI facts a frame can show: camera moves,
@@ -357,11 +357,11 @@ func (b *tutorialBridge) holdCount(bp string) int {
 // rest of the step and are cleared when the step changes.
 func (b *tutorialBridge) updateLatches(ctx string, s *MainState, d *DashboardState) {
 	// Aboard (colonist lives): a pod's inspector was opened.
-	if s != nil && s == b.wm.shipLevel && s.inspectorUp() && components.StasisPodOf(s.inspector.target) != nil {
+	if s != nil && s == b.ship().state() && s.inspectorUp() && components.StasisPodOf(s.inspector.target) != nil {
 		b.flags["ui.pod_inspected"] = true
 	}
 	// Aboard (farming): the vat's inspector was opened.
-	if s != nil && s == b.wm.shipLevel && s.inspectorUp() && components.VatOf(s.inspector.target) != nil {
+	if s != nil && s == b.ship().state() && s.inspectorUp() && components.VatOf(s.inspector.target) != nil {
 		b.flags["ui.vat_inspected"] = true
 	}
 	if s == nil || s != b.wm.Current() {
@@ -413,25 +413,25 @@ func (b *tutorialBridge) evalWithFlags(ctx string, s *MainState, d *DashboardSta
 	flags["ui.at_tutorial"] = at == tutorial.AtTutorial
 	flags["ui.at_next"] = at == tutorial.AtNext
 	flags["ui.at_site"] = ctx == tutorial.ContextSite
-	flags["ui.crew_aboard"] = len(b.wm.PlanetColonists()) == 0 && len(b.wm.ShipColonists()) > 0
-	flags["ui.awake_3"] = len(b.wm.PlanetColonists())+len(b.wm.ShipColonists()) >= 3 // the wake step (colonist lives)
+	flags["ui.crew_aboard"] = len(b.wm.PlanetColonists()) == 0 && len(b.ship().colonists()) > 0
+	flags["ui.awake_3"] = len(b.wm.PlanetColonists())+len(b.ship().colonists()) >= 3 // the wake step (colonist lives)
 	// Everyone who can go is back in the pods (All to pods before the
 	// second hop). One who will not (marked "Can't bear the pods"), who has
 	// no pod to reach, or a robot, does not hold the step up.
-	flags["ui.all_asleep"] = b.wm.SleepersLeft() > 0 && len(b.wm.PlanetColonists()) == 0 && b.wm.couldSleep() == 0
+	flags["ui.all_asleep"] = b.wm.SleepersLeft() > 0 && len(b.wm.PlanetColonists()) == 0 && b.wm.couldSleep(b.ship()) == 0
 	flags["ui.at_starmap"] = ctx == "dash:starmap"
 	// The damaged opening (expedition plan, stage 0): the drive's repair
 	// ordered, its part found and aboard, the drive running. A run that
 	// opened sound passes them all.
-	down := b.c.DriveDown()
-	aboard := !down || b.wm.partAboard()
+	down := b.ship().record().DriveDown()
+	aboard := !down || b.ship().partAboard()
 	flags["ui.drive_restored"] = !down
-	flags["ui.drive_ordered"] = !down || b.wm.driveRepairOrdered()
+	flags["ui.drive_ordered"] = !down || b.ship().driveRepairOrdered()
 	flags["ui.part_aboard"] = aboard
 	flags["ui.part_found"] = aboard || b.sitePart
 	// A hull breach aboard (hull_breach_plan.md, stage 1): every breach
 	// tile has its Patch ordered, or there is none left.
-	flags["ui.patch_ordered"] = b.wm.breachesPatchOrdered()
+	flags["ui.patch_ordered"] = b.ship().breachesPatchOrdered()
 	if cur := b.wm.Current(); cur != nil && cur.level != nil {
 		// Someone on the site holds a job the player set (colonist lives:
 		// ui.job_set:miner).
@@ -693,7 +693,7 @@ func (b *tutorialBridge) statusText() (text string, warn bool) {
 		}
 		return fmt.Sprintf("Metal smelted %d/%d", min(made, b.lockerCost), b.lockerCost), false // DRAFT
 	case "salvage":
-		if !b.c.DriveDown() || b.sitePart {
+		if !b.ship().record().DriveDown() || b.sitePart {
 			return "", false
 		}
 		if b.jobs["miner"] == 0 {
@@ -867,18 +867,22 @@ func (b *tutorialBridge) landRations() {
 
 // repairStatus is the repair_drive step's line: what the repair waits on.
 func (b *tutorialBridge) repairStatus() (string, bool) {
-	wm := b.wm
+	sh := b.ship()
 	switch {
-	case !b.c.DriveDown():
+	case !sh.record().DriveDown():
 		return "", false
-	case !wm.driveRepairOrdered():
+	case !sh.driveRepairOrdered():
 		return "Waiting: no repair order: click the drive", true // DRAFT
-	case !wm.partAboard():
+	case !sh.partAboard():
 		return "Waiting: the part is not aboard", true // DRAFT
-	case wm.partOnDeck():
+	case sh.partOnDeck():
 		return "Waiting: the part lies on the deck: click it to have it stored", true // DRAFT
-	case wm.shipLevel != nil && wm.shipLevel.level != nil && workerai.JobHolders(wm.shipLevel.level, wm.shipSettlementName(), "labourer", nil) == 0:
+	case sh.level() != nil && workerai.JobHolders(sh.level(), sh.name(), "labourer", nil) == 0:
 		return "Waiting: " + nobodyIs("aboard", "labourer"), true
 	}
 	return "Fitting the part", false // DRAFT
 }
+
+// ship is the tutorial's ship: the ship in view. The guided first landing
+// is for one ship (multiple_ships_plan.md, section 7).
+func (b *tutorialBridge) ship() *playerShip { return b.wm.viewedShip() }

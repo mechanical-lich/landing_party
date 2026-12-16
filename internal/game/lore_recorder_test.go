@@ -87,7 +87,7 @@ func TestLoreRecorderColonyFoundedAndLeft(t *testing.T) {
 	if len(loreLive(c.History, "colony_left")) != 1 {
 		t.Error("leaving the site was not recorded")
 	}
-	if err := wm.BeamDown(wm.ShipColonists()[0]); err != nil {
+	if err := wm.BeamDown(soleShip(wm).colonists()[0]); err != nil {
 		t.Fatal(err)
 	}
 	if len(loreLive(c.History, "colony_founded")) != 1 {
@@ -141,7 +141,7 @@ func TestLoreLiveEventsUseDisplayNames(t *testing.T) {
 	if err := wm.BeamUp(worker); err != nil {
 		t.Fatal(err)
 	}
-	colonist := wm.ShipColonists()[0]
+	colonist := soleShip(wm).colonists()[0]
 	if err := wm.BeamDown(colonist); err != nil {
 		t.Fatal(err)
 	}

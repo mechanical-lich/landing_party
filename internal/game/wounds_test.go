@@ -48,9 +48,9 @@ func onBed(level *world.Level, e *ecs.Entity) *ecs.Entity {
 // holdOf is a container of the ship's settlement aboard.
 func holdOf(t *testing.T, wm *WorldManager) *components.StorageComponent {
 	t.Helper()
-	for _, list := range [][]*ecs.Entity{wm.shipLevel.level.StaticEntities, wm.shipLevel.level.Entities} {
+	for _, list := range [][]*ecs.Entity{soleShip(wm).level().StaticEntities, soleShip(wm).level().Entities} {
 		for _, e := range list {
-			if sc, ok := e.GetComponent(components.Storage).(*components.StorageComponent); ok && sc.OwnedBy == wm.shipSettlementName() {
+			if sc, ok := e.GetComponent(components.Storage).(*components.StorageComponent); ok && sc.OwnedBy == soleShip(wm).name() {
 				return sc
 			}
 		}
@@ -89,7 +89,7 @@ func countKits(items []*ecs.Entity) int {
 // break.
 func TestWoundsFromHits(t *testing.T) {
 	_, wm := livesExpedition(t, 5)
-	crew := wm.ShipColonists()
+	crew := soleShip(wm).colonists()
 	a, b := crew[0], crew[1]
 	bagOf(a).RightHand = nil // bare hands
 	maxH := b.GetComponent(rlcomponents.Health).(*rlcomponents.HealthComponent).MaxHealth
@@ -125,7 +125,7 @@ func TestWoundsFromHits(t *testing.T) {
 // A wound slows: a cut the work, a break the walk and the load.
 func TestWoundsSlow(t *testing.T) {
 	_, wm := livesExpedition(t, 5)
-	e := wm.ShipColonists()[0]
+	e := soleShip(wm).colonists()[0]
 	capBefore := workerai.CarryCapacity(e)
 	woundPerson(t, e, "break", "serious")
 	if got := workerai.CarryCapacity(e); got >= capBefore {
@@ -146,9 +146,9 @@ func TestWoundsSlow(t *testing.T) {
 // rest; nobody walks off it while down.
 func TestWoundsDownCarriedToBed(t *testing.T) {
 	_, wm := livesExpedition(t, 5)
-	lvl := wm.shipLevel.level
+	lvl := soleShip(wm).level()
 	setHour(wm, 10)
-	crew := wm.ShipColonists()
+	crew := soleShip(wm).colonists()
 	for _, e := range crew {
 		workerai.SetJob(e, "labourer")
 	}
@@ -174,11 +174,11 @@ func TestWoundsDownCarriedToBed(t *testing.T) {
 // the patient is glad of it.
 func TestWoundsMedicCarriesAndTreats(t *testing.T) {
 	_, wm := livesExpedition(t, 5)
-	ms := wm.shipLevel
+	ms := soleShip(wm).ms
 	cx, cy, cz := shipHullCenter()
 	tbed := placeEntity(t, ms, "treatment_bed", cx+2, cy+1, cz)
 	setHour(wm, 10)
-	crew := wm.ShipColonists()
+	crew := soleShip(wm).colonists()
 	for _, e := range crew {
 		workerai.SetJob(e, "labourer")
 	}
@@ -217,7 +217,7 @@ func TestWoundsMedicCarriesAndTreats(t *testing.T) {
 // Treatment without a medkit still counts (no worsening) but heals slower.
 func TestWoundsTreatWithoutMedkit(t *testing.T) {
 	_, wm := livesExpedition(t, 5)
-	crew := wm.ShipColonists()
+	crew := soleShip(wm).colonists()
 	medic, patient := crew[1], crew[0]
 	woundPerson(t, patient, "cut", "serious")
 	workerai.Treat(medic, patient)
@@ -232,7 +232,7 @@ func TestWoundsTreatWithoutMedkit(t *testing.T) {
 func TestWoundsSelfTreat(t *testing.T) {
 	_, wm := livesExpedition(t, 5)
 	setHour(wm, 10)
-	e := wm.ShipColonists()[0]
+	e := soleShip(wm).colonists()[0]
 	workerai.SetJob(e, "labourer")
 	giveMedkits(t, func(k *ecs.Entity) { bagOf(e).AddItem(k) }, 1)
 	woundPerson(t, e, "cut", "serious")
@@ -249,8 +249,8 @@ func TestWoundsSelfTreat(t *testing.T) {
 // its wounds never worsen, and heal.
 func TestWoundsCampTendsTheLifeless(t *testing.T) {
 	_, wm := livesExpedition(t, 5)
-	lvl := wm.shipLevel.level
-	e := wm.ShipColonists()[0]
+	lvl := soleShip(wm).level()
+	e := soleShip(wm).colonists()[0]
 	e.RemoveComponent(components.Life)
 	woundPerson(t, e, "cut", "serious")
 	seedGlobalRand(t, 1)
@@ -268,7 +268,7 @@ func TestWoundsCampTendsTheLifeless(t *testing.T) {
 // form, so this is also the wound's save).
 func TestWoundsPausedInPod(t *testing.T) {
 	c, wm := livesExpedition(t, 21)
-	e := wm.ShipColonists()[0]
+	e := soleShip(wm).colonists()[0]
 	woundPerson(t, e, "break", "serious")
 	wounds.Treat(&components.WoundsOf(e).List[0], wounds.TreatMedkit)
 	components.WoundsOf(e).List[0].Age = 30
@@ -295,7 +295,7 @@ func TestWoundsPausedInPod(t *testing.T) {
 func TestWoundsDownCarriedToPod(t *testing.T) {
 	_, wm := livesExpedition(t, 22)
 	setHour(wm, 10)
-	crew := wm.ShipColonists()
+	crew := soleShip(wm).colonists()
 	for _, e := range crew {
 		workerai.SetJob(e, "labourer")
 	}
@@ -318,7 +318,7 @@ func TestWoundsDownCarriedToPod(t *testing.T) {
 // Only the hurt sleep in a treatment bed; the Medic's job opens with one.
 func TestWoundsTreatmentBedIsForTheHurt(t *testing.T) {
 	_, wm := livesExpedition(t, 5)
-	ms := wm.shipLevel
+	ms := soleShip(wm).ms
 	if hasJob(workerai.OpenJobs(ms.level), workerai.MedicJob) {
 		t.Fatal("the Medic's job is open with no treatment bed")
 	}
@@ -331,7 +331,7 @@ func TestWoundsTreatmentBedIsForTheHurt(t *testing.T) {
 	setHour(wm, 2)
 	for i := 0; i < 600; i++ {
 		shipTicks(wm, 1)
-		for _, e := range wm.ShipColonists() {
+		for _, e := range soleShip(wm).colonists() {
 			if onBed(ms.level, e) == b && !workerai.Hurt(e) {
 				t.Fatalf("%s, unhurt, sleeps in the treatment bed", colonistName(e))
 			}
@@ -351,13 +351,13 @@ func hasJob(jobs []*lives.Job, id string) bool {
 // A brawl leaves both a minor wound.
 func TestWoundsBrawl(t *testing.T) {
 	_, wm := livesExpedition(t, 5)
-	crew := wm.ShipColonists()
+	crew := soleShip(wm).colonists()
 	a, b := crew[0], crew[1]
 	al, bl := components.LifeOf(a), components.LifeOf(b)
 	sour(a, b, 20)
 	lives.AddMoodValue(al, "test", -40, 0, 0)
 	lives.AddMoodValue(bl, "test", -40, 0, 0)
-	workerai.Argue(wm.shipLevel.level, a, al, b, bl, 10)
+	workerai.Argue(soleShip(wm).level(), a, al, b, bl, 10)
 	for _, e := range []*ecs.Entity{a, b} {
 		wc := components.WoundsOf(e)
 		if wc == nil || len(wc.List) != 1 || wc.List[0].Severity != "minor" || wc.List[0].Kind != "break" {
@@ -371,12 +371,12 @@ func TestWoundsBrawl(t *testing.T) {
 func TestWoundsGetUp(t *testing.T) {
 	_, wm := livesExpedition(t, 5)
 	setHour(wm, 10)
-	e := wm.ShipColonists()[0]
+	e := soleShip(wm).colonists()[0]
 	workerai.SetJob(e, "labourer")
 	woundPerson(t, e, "cut", "grave")
 	shipTicks(wm, 20)
 	ai := e.GetComponent(rlcomponents.AIMemory).(*rlcomponents.AIMemoryComponent)
-	if !workerai.IsDown(e) || (ai.State != "down" && !workerai.InBed(e) && !workerai.Carried(wm.shipLevel.level, e)) {
+	if !workerai.IsDown(e) || (ai.State != "down" && !workerai.InBed(e) && !workerai.Carried(soleShip(wm).level(), e)) {
 		t.Fatalf("down %v, state %q", workerai.IsDown(e), ai.State)
 	}
 	w := &components.WoundsOf(e).List[0]

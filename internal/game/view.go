@@ -20,14 +20,14 @@ import (
 // Tier 1 skips it and its presences step by the live rule instead.
 
 // ViewLocation opens id's level for the viewer and returns it ready to
-// switch to. The planet in orbit is entered as To Site does.
+// switch to. The planet the ship in view orbits is entered as To Site does.
 func (wm *WorldManager) ViewLocation(id string) (*MainState, error) {
 	c := wm.Campaign
 	loc := c.Locations[id]
 	if !loc.HasSite() || (!loc.Identified && !observerMode()) {
 		return nil, fmt.Errorf("nothing to view there")
 	}
-	if id == wm.currentID && wm.Current() != nil {
+	if id == wm.viewedShip().orbit() && wm.Current() != nil {
 		return wm.EnterCurrent()
 	}
 	ms := wm.loaded[id]
@@ -47,10 +47,10 @@ func (wm *WorldManager) ViewLocation(id string) (*MainState, error) {
 		wm.visits++
 		wm.lastVisit[id] = wm.visits
 	}
-	if wm.viewedID != "" && wm.viewedID != id {
-		wm.handBack(wm.viewedID)
+	if wm.view.world != "" && wm.view.world != id {
+		wm.handBack(wm.view.world)
 	}
-	wm.viewedID = id
+	wm.view.world = id
 	if c.SpreadRun() && !c.HoldsSite(loc) {
 		// A race run sees a world in its reach as a ship in orbit would:
 		// what holds it, and the whole level (none of its bodies is there to
@@ -109,39 +109,39 @@ func (wm *WorldManager) canView(loc *campaign.Location) bool {
 	}
 }
 
-// Viewing is the planet the viewer is on ("" on the ship or the dashboard).
-func (wm *WorldManager) Viewing() string { return wm.viewedID }
+// Viewing is the planet the viewer is on ("" on a ship or the dashboard).
+func (wm *WorldManager) Viewing() string { return wm.view.world }
 
-// ViewedElsewhere reports whether the viewer is on a planet the ship is not
-// over.
+// ViewedElsewhere reports whether the viewer is on a planet the ship in view
+// is not over: the world in view is apart from where the ship is.
 func (wm *WorldManager) ViewedElsewhere() bool {
-	return wm.viewedID != "" && wm.viewedID != wm.currentID
+	return wm.view.world != "" && wm.view.world != wm.viewedShip().orbit()
 }
 
 // shipAwayReason is why the ship's own actions (beaming people or cargo,
 // the ship's hold and locker, landing a party) are not offered where the
-// viewer stands: "" unless they are on a world the ship is not over in a
-// campaign with a ship. Everything the colony does by itself (build, dig,
-// zone, craft, research, priorities, drafting, the inspector) still works
-// there.
+// viewer stands: "" unless they are on a world the ship in view is not over
+// in a campaign with a ship. Everything the colony does by itself (build,
+// dig, zone, craft, research, priorities, drafting, the inspector) still
+// works there.
 func (wm *WorldManager) shipAwayReason() string {
 	if shiplessRun() || !wm.ViewedElsewhere() {
 		return ""
 	}
-	if cur := wm.Campaign.CurrentLocation(); cur != nil {
+	if cur := wm.Campaign.ShipLocation(wm.viewedShip().record()); cur != nil {
 		return "The ship is at " + cur.Name + "." // DRAFT
 	}
 	return "The ship is in transit." // DRAFT
 }
 
-// EndView is the viewer leaving the planet it was on: a planet the ship is
-// not over and no colony worker is on is frozen (its Visited as it was
-// before it was viewed); any other stays loaded as before.
+// EndView is the viewer leaving the planet it was on: a planet no ship is
+// over and no colony worker is on is frozen (its Visited as it was before it
+// was viewed); any other stays loaded as before.
 func (wm *WorldManager) EndView() {
-	id := wm.viewedID
+	id := wm.view.world
 	wm.handBack(id) // a race run's world goes back to its director
-	wm.viewedID = ""
-	if id == "" || id == wm.currentID {
+	wm.view.world = ""
+	if id == "" || wm.inOrbit(id) {
 		return
 	}
 	ms, loc := wm.loaded[id], wm.Campaign.Locations[id]
@@ -180,7 +180,7 @@ func (s *MainState) syncObserverReveal() {
 // viewLabel is the HUD's view line on a planet the ship is not over:
 // "VIEWING <planet> · SHIP AT <site>" ("" otherwise).
 func (wm *WorldManager) viewLabel(s *MainState) string {
-	if wm == nil || s == nil || s == wm.shipLevel || s.locationID == "" {
+	if wm == nil || s == nil || wm.isShipState(s) || s.locationID == "" {
 		return ""
 	}
 	if shiplessRun() {
@@ -190,11 +190,12 @@ func (wm *WorldManager) viewLabel(s *MainState) string {
 		}
 		return "VIEWING " + s.locationID
 	}
-	if s.locationID == wm.currentID {
+	sh := wm.viewedShip()
+	if s.locationID == sh.orbit() {
 		return ""
 	}
 	where := "IN TRANSIT"
-	if cur := wm.Campaign.CurrentLocation(); cur != nil {
+	if cur := wm.Campaign.ShipLocation(sh.record()); cur != nil {
 		where = "SHIP AT " + cur.Name
 	}
 	name := s.locationID

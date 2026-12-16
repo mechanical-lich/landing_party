@@ -35,7 +35,7 @@ func TestGenerateCampaignShape(t *testing.T) {
 	useRepoData(t)
 	c := genCampaign(t, 42)
 
-	if c.CurrentLocationID == "" {
+	if shipPlace(c) == "" {
 		t.Fatal("no start location set")
 	}
 	if start := c.StartLocation(); start == nil || !start.HasSite() {
@@ -89,11 +89,11 @@ func TestScannerResearchLevels(t *testing.T) {
 func TestScanRuns(t *testing.T) {
 	useRepoData(t)
 	c := genCampaign(t, 7)
-	if l, r := c.Scan(0); l != nil || r {
+	if l, r := c.Scan(soleShip(c), 0); l != nil || r {
 		t.Fatal("level 0 should not scan")
 	}
 	n := len(c.Locations)
-	if _, ran := c.Scan(3); !ran {
+	if _, ran := c.Scan(soleShip(c), 3); !ran {
 		t.Fatal("scan did not run")
 	}
 	if len(c.Locations) != n {
@@ -153,8 +153,8 @@ func TestGenerateDeterministic(t *testing.T) {
 	a := genCampaign(t, 1234)
 	b := genCampaign(t, 1234)
 
-	if a.CurrentLocationID != b.CurrentLocationID {
-		t.Fatalf("start differs: %s vs %s", a.CurrentLocationID, b.CurrentLocationID)
+	if shipPlace(a) != shipPlace(b) {
+		t.Fatalf("start differs: %s vs %s", shipPlace(a), shipPlace(b))
 	}
 	if len(a.Locations) != len(b.Locations) || len(a.QuestDefs) != len(b.QuestDefs) {
 		t.Fatalf("size differs: locs %d/%d quests %d/%d",
@@ -167,7 +167,7 @@ func TestGenerateDeterministic(t *testing.T) {
 		}
 	}
 	// Different seed should (almost certainly) produce a different layout.
-	if d := genCampaign(t, 9999); d.CurrentLocationID == a.CurrentLocationID &&
+	if d := genCampaign(t, 9999); shipPlace(d) == shipPlace(a) &&
 		len(d.Locations) == len(a.Locations) {
 		t.Log("warning: seed 9999 produced same-size layout as 1234 (not necessarily a bug)")
 	}
@@ -177,14 +177,14 @@ func TestFuelCostIsDistance(t *testing.T) {
 	useRepoData(t)
 	c := genCampaign(t, 7)
 
-	if got := c.FuelCost(c.CurrentLocationID); got != 0 {
+	if got := c.FuelCost(soleShip(c), shipPlace(c)); got != 0 {
 		t.Fatalf("fuel to current location should be 0, got %d", got)
 	}
 	for id, loc := range c.Locations {
-		if id == c.CurrentLocationID {
+		if id == shipPlace(c) {
 			continue
 		}
-		fc := c.FuelCost(id)
+		fc := c.FuelCost(soleShip(c), id)
 		if fc <= 0 {
 			t.Fatalf("nearby system %s has non-positive fuel cost %d (x=%.1f y=%.1f)", id, fc, loc.X, loc.Y)
 		}
@@ -227,7 +227,7 @@ func TestLocationBoundQuestRevealAndScope(t *testing.T) {
 	}
 
 	// Off-site: objective met elsewhere must NOT complete it.
-	c.CurrentLocationID = "elsewhere"
+	placeShip(c, "elsewhere")
 	c.EvaluateQuests(objective.EvalContext{
 		EntityCounts: map[string]int{},
 		ResourceCounts: map[string]int{
@@ -244,7 +244,7 @@ func TestBountyQuestRegistersFixture(t *testing.T) {
 	c := genCampaign(t, 3)
 	// Roll a lot of travel quests so a bounty contract is very likely.
 	for i := 0; i < 200; i++ {
-		c.MaybeTravelQuests()
+		c.MaybeTravelQuests(soleShip(c))
 	}
 	found := false
 	for i := range c.QuestDefs {
@@ -334,7 +334,7 @@ func TestTravelRollRateAndProgression(t *testing.T) {
 
 	hits := 0
 	for i := 0; i < 240; i++ {
-		if added := c.MaybeTravelQuests(); added > 0 {
+		if added := c.MaybeTravelQuests(soleShip(c)); added > 0 {
 			hits++
 			if added < 1 || added > 4 {
 				t.Fatalf("added out of 1d4 range: %d", added)
@@ -355,8 +355,8 @@ func TestTravelRollDeterministic(t *testing.T) {
 	a := genCampaign(t, 88)
 	b := genCampaign(t, 88)
 	for i := 0; i < 50; i++ {
-		na := a.MaybeTravelQuests()
-		nb := b.MaybeTravelQuests()
+		na := a.MaybeTravelQuests(soleShip(a))
+		nb := b.MaybeTravelQuests(soleShip(b))
 		if na != nb {
 			t.Fatalf("jump %d: non-deterministic travel roll (%d vs %d)", i, na, nb)
 		}

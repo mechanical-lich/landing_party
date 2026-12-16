@@ -148,7 +148,7 @@ func TestOpeningPartChangesHands(t *testing.T) {
 		t.Fatal(err)
 	}
 	site := wm.Current()
-	crew := wm.ShipColonists()
+	crew := soleShip(wm).colonists()
 	for _, e := range crew {
 		if err := wm.BeamDown(e); err != nil {
 			t.Fatal(err)
@@ -190,19 +190,19 @@ func TestOpeningPartChangesHands(t *testing.T) {
 	if err := wm.BeamUp(other); err != nil {
 		t.Fatal(err)
 	}
-	if !wm.partAboard() {
+	if !soleShip(wm).partAboard() {
 		t.Fatal("the part did not come aboard with its new carrier")
 	}
 	ship, err := wm.EnterShip()
 	if err != nil {
 		t.Fatal(err)
 	}
-	ship.addRepairTask(wm.shipDrive())
-	for i := 0; i < 20000 && c.DriveDown(); i++ {
+	ship.addRepairTask(soleShip(wm).drive())
+	for i := 0; i < 20000 && runShip(c).DriveDown(); i++ {
 		tick()
 		wm.TickBackground(nil)
 	}
-	if c.DriveDown() {
+	if runShip(c).DriveDown() {
 		t.Fatal("the drive was not repaired with the part brought home")
 	}
 }

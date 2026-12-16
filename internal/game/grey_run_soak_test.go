@@ -85,7 +85,7 @@ func greyRunSoakOne(t *testing.T, seed int64, ticks int) greyRunRow {
 	}
 	ms := wm.Current()
 	t.Cleanup(ms.teardown)
-	for _, e := range wm.ShipColonists() {
+	for _, e := range soleShip(wm).colonists() {
 		if err := wm.BeamDown(e); err != nil {
 			t.Fatalf("seed %d: beam down: %v", seed, err)
 		}

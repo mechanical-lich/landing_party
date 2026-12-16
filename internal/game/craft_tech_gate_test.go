@@ -15,7 +15,7 @@ import (
 func TestCampaignPlayerCanOrderTechGatedCraft(t *testing.T) {
 	useContentTables(t)
 	wm := shipTestWorld(t)
-	ms := wm.shipLevel
+	ms := soleShip(wm).ms
 	if ms.campaign == nil || ms.MainSettlement == nil {
 		t.Fatal("ship state has no campaign or settlement")
 	}

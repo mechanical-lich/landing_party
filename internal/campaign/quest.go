@@ -258,7 +258,7 @@ func (c *Campaign) EvaluateQuests(ctx objective.EvalContext) []*Quest {
 			}
 		}
 		// Location-bound quests only progress while the party is there.
-		if q.Location != "" && q.Location != c.CurrentLocationID {
+		if q.Location != "" && !c.ShipAt(OwnerPlayer, q.Location) {
 			continue
 		}
 		ev := c.questEval[q.ID]

@@ -65,7 +65,7 @@ func TestHiveRunStarts(t *testing.T) {
 	if !c.SpreadRun() || !spreadRun() || !shiplessRun() {
 		t.Fatalf("spread run %v / %v", c.SpreadRun(), spreadRun())
 	}
-	if n := len(wm.ShipColonists()); n != 0 {
+	if n := len(soleShip(wm).colonists()); n != 0 {
 		t.Errorf("%d crew aboard a hive run's ship", n)
 	}
 	loc := c.Locations[c.StartID]
@@ -226,7 +226,7 @@ func TestHiveRunNamesTheHive(t *testing.T) {
 // signal source.
 func TestAutonzRunStarts(t *testing.T) {
 	c, _, ms := raceRun(t, "autonz", 7, 0)
-	if !c.SpreadRun() || len(ms.wm.ShipColonists()) != 0 {
+	if !c.SpreadRun() || len(soleShip(ms.wm).colonists()) != 0 {
 		t.Fatal("not a spread run, or crew aboard")
 	}
 	loc := c.Locations[c.StartID]

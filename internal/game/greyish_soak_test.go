@@ -171,7 +171,7 @@ func greySoakOne(t *testing.T, seed int64, start string, ticks int) greyRow {
 		if l.ID == c.StartID || !c.FactionSiteOK(l, false) || !hasTag(l.CapacityTags(), "ore") {
 			continue
 		}
-		if loc == nil || c.FuelCost(l.ID) < c.FuelCost(loc.ID) || c.FuelCost(l.ID) == c.FuelCost(loc.ID) && l.ID < loc.ID {
+		if loc == nil || c.FuelCost(runShip(c), l.ID) < c.FuelCost(runShip(c), loc.ID) || c.FuelCost(runShip(c), l.ID) == c.FuelCost(runShip(c), loc.ID) && l.ID < loc.ID {
 			loc = l
 		}
 	}
@@ -224,7 +224,7 @@ func greySoakOne(t *testing.T, seed int64, start string, ticks int) greyRow {
 	// as placed (since the day length plan's stage 3 a day is 24 work
 	// steps, which would grow it to its capacity on the way).
 	travelUnstepped(t, wm, loc.ID)
-	if err := wm.BeamDown(wm.ShipColonists()[0]); err != nil {
+	if err := wm.BeamDown(soleShip(wm).colonists()[0]); err != nil {
 		t.Fatal(err)
 	}
 	ms, err := wm.EnterCurrent()

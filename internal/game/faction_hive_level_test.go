@@ -180,7 +180,7 @@ func TestHiveCrawlerBecomesAViner(t *testing.T) {
 	ms, loc := factionTestSite(t, "moon", 11, 3, 0)
 	loc.Factions[0].Stockpile = map[string]int{"biomass": 20}
 	c := factionTestCampaign(loc)
-	c.CurrentLocationID = loc.ID
+	placeShip(c, loc.ID)
 	ms.campaign, ms.locationID = c, loc.ID
 	materialiseFactions(c, loc, ms.level, ms.scenario)
 	p := loc.PresenceByID("fp1")
@@ -267,7 +267,7 @@ func TestHiveFreezeThaw(t *testing.T) {
 	if err := wm.Travel(c.StartID); err != nil {
 		t.Fatal(err)
 	}
-	if err := wm.BeamDown(wm.ShipColonists()[0]); err != nil {
+	if err := wm.BeamDown(soleShip(wm).colonists()[0]); err != nil {
 		t.Fatal(err)
 	}
 	ms, err := wm.EnterCurrent()

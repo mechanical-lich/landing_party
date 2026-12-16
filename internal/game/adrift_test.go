@@ -20,31 +20,31 @@ func TestAdriftStart(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !c.IsAdrift() || wm.Current() != nil || len(wm.loaded) != 0 {
-		t.Fatalf("start: adrift=%v current=%v loaded=%d", c.IsAdrift(), wm.Current(), len(wm.loaded))
+	if !c.ShipAdrift(runShip(c)) || wm.Current() != nil || len(wm.loaded) != 0 {
+		t.Fatalf("start: adrift=%v current=%v loaded=%d", c.ShipAdrift(runShip(c)), wm.Current(), len(wm.loaded))
 	}
 	// Nobody starts awake (colonist lives, after play); the run is not lost
 	// for it while the pods hold people.
-	if len(wm.ShipColonists()) != 0 || wm.SleepersLeft() != lives.Get().Sleepers {
-		t.Fatalf("start: %d awake, %d asleep", len(wm.ShipColonists()), wm.SleepersLeft())
+	if len(soleShip(wm).colonists()) != 0 || wm.SleepersLeft() != lives.Get().Sleepers {
+		t.Fatalf("start: %d awake, %d asleep", len(soleShip(wm).colonists()), wm.SleepersLeft())
 	}
-	wm.shipLevel.checkTotalWipe()
+	soleShip(wm).ms.checkTotalWipe()
 	if c.Lost {
 		t.Fatal("a run with everyone asleep was lost")
 	}
 	crew := campaign.GenerationConfig().StartColonists
 	wakeCrew(t, wm, crew)
-	if len(wm.ShipColonists()) != crew || wm.TotalColonists() != crew {
-		t.Fatalf("crew: aboard %d total %d, want %d", len(wm.ShipColonists()), wm.TotalColonists(), crew)
+	if len(soleShip(wm).colonists()) != crew || wm.TotalColonists() != crew {
+		t.Fatalf("crew: aboard %d total %d, want %d", len(soleShip(wm).colonists()), wm.TotalColonists(), crew)
 	}
 
 	// The ship still ticks while adrift; nothing else is loaded to tick.
-	before := wm.shipLevel.tick
+	before := soleShip(wm).ms.tick
 	for i := 0; i < 10; i++ {
 		wm.TickBackground(nil)
 	}
-	if wm.shipLevel.tick != before+10 {
-		t.Errorf("ship ticked %d times, want 10", wm.shipLevel.tick-before)
+	if soleShip(wm).ms.tick != before+10 {
+		t.Errorf("ship ticked %d times, want 10", soleShip(wm).ms.tick-before)
 	}
 
 	d := NewDashboardState(c, wm)
@@ -53,7 +53,7 @@ func TestAdriftStart(t *testing.T) {
 	if !strings.Contains(p.status, "Adrift") {
 		t.Errorf("Beam Down while adrift: %q", p.status)
 	}
-	if err := wm.BeamDown(wm.ShipColonists()[0]); err == nil {
+	if err := wm.BeamDown(soleShip(wm).colonists()[0]); err == nil {
 		t.Error("BeamDown succeeded with no level")
 	}
 	d.returnToSite()
@@ -86,7 +86,7 @@ func TestAdriftStart(t *testing.T) {
 	// Travel to the start system: fuel is charged, a level is generated and
 	// landed on normally.
 	fuel := holdCount(wm, "fuel")
-	cost := c.FuelCost(c.StartID)
+	cost := c.FuelCost(runShip(c), c.StartID)
 	if cost <= 0 {
 		t.Fatalf("start costs %d", cost)
 	}
@@ -96,13 +96,13 @@ func TestAdriftStart(t *testing.T) {
 		t.Fatalf("Travel to the start locked: %s", p.travelLock)
 	}
 	p.travel()
-	if c.CurrentLocationID != c.StartID || wm.Current() == nil || c.IsAdrift() {
-		t.Fatalf("travel: current=%s level=%v status=%q", c.CurrentLocationID, wm.Current(), p.status)
+	if runShip(c).LocationID != c.StartID || wm.Current() == nil || c.ShipAdrift(runShip(c)) {
+		t.Fatalf("travel: current=%s level=%v status=%q", runShip(c).LocationID, wm.Current(), p.status)
 	}
 	if got := holdCount(wm, "fuel"); got != fuel-cost {
 		t.Errorf("fuel %d after the jump, want %d", got, fuel-cost)
 	}
-	if err := wm.BeamDown(wm.ShipColonists()[0]); err != nil {
+	if err := wm.BeamDown(soleShip(wm).colonists()[0]); err != nil {
 		t.Fatalf("beam down after arriving: %v", err)
 	}
 	ms, err := wm.EnterCurrent()
@@ -122,7 +122,7 @@ func TestAdriftStart(t *testing.T) {
 		t.Errorf("Travel back to the wreck allowed: lock=%q", p.travelLock)
 	}
 	p.travel()
-	if c.CurrentLocationID != c.StartID {
-		t.Errorf("travel() moved the ship to %s", c.CurrentLocationID)
+	if runShip(c).LocationID != c.StartID {
+		t.Errorf("travel() moved the ship to %s", runShip(c).LocationID)
 	}
 }

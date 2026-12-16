@@ -6,6 +6,8 @@ Status: plan, first decisions settled (see Decisions), not built. Written
 This plan changes `multiple_ships_plan.md`, which decided "ships are
 boarded, not shot" (its decision 6) and put ship weapons out of scope.
 With this plan ships can shoot. Boarding stays, as one way a fight ends.
+(2026-12-13) Both sides' ships are meant to come from that plan's one
+list of ships once its follow-up stage moves rival ships into it.
 
 ## Goal
 
@@ -145,7 +147,9 @@ ships' numbers, with the player called to it first when they can be.
 3. **Endings:** running, wrecks to salvage, crippling then boarding with
    the harm stamped on the deck, being boarded.
 4. **Enemies that open fire,** and fights for a ship out of sight.
-5. **More than one ship a side,** with `multiple_ships_plan.md`.
+5. **More than one ship a side,** with `multiple_ships_plan.md`
+   (2026-12-13: both sides' ships from its one list of ships, once its
+   follow-up stage moves rival ships into it).
 
 ## Decisions (owner, 2026-12-02)
 

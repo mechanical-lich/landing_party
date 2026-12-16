@@ -84,7 +84,7 @@ func TestObserverRunExpeditionFleet(t *testing.T) {
 		if !observerRun() || !observerMode() {
 			t.Fatal("not an observer run")
 		}
-		if n := len(wm.ShipColonists()); n != 0 {
+		if n := len(soleShip(wm).colonists()); n != 0 {
 			t.Fatalf("%d colonists aboard a ship that is not the player's", n)
 		}
 		f := c.Expedition()
@@ -129,12 +129,11 @@ func TestObserverRunViewTheExpedition(t *testing.T) {
 	d := NewDashboardState(c, wm)
 	p := d.starMapPanel()
 	p.selectByID(site)
-	here := c.CurrentLocationID
 	p.travel()
 	p.refreshCrew()
 	p.beamDown()
-	if c.CurrentLocationID != here || wm.Current() != nil {
-		t.Fatal("the Star Map moved a ship in an observer run")
+	if len(c.Ships) != 0 || wm.Current() != nil {
+		t.Fatal("the Star Map made or moved a ship in an observer run")
 	}
 	p.Update()
 	if !p.viewBtn.IsEnabled() {
@@ -179,7 +178,7 @@ func pickUnloadedSite(t *testing.T, c *campaign.Campaign, wm *WorldManager, want
 	t.Helper()
 	var ids []string
 	for id, loc := range c.Locations {
-		if loc.Identified && loc.HasSite() && !wm.IsLoaded(id) && id != c.CurrentLocationID &&
+		if loc.Identified && loc.HasSite() && !wm.IsLoaded(id) && id != runShip(c).LocationID &&
 			(!want || len(loc.Factions) > 0) {
 			ids = append(ids, id)
 		}
@@ -240,7 +239,7 @@ func TestViewLoadsAndUnloads(t *testing.T) {
 	if err := wm.Travel(loc.ID); err != nil {
 		t.Fatal(err)
 	}
-	if err := wm.BeamDown(wm.ShipColonists()[0]); err != nil {
+	if err := wm.BeamDown(soleShip(wm).colonists()[0]); err != nil {
 		t.Fatal(err)
 	}
 	ms, err = wm.ViewLocation(loc.ID)

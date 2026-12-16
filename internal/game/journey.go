@@ -42,51 +42,62 @@ const (
 	eventAwakeMood = "awake_mood"
 )
 
-// InTransit reports a ship between locations.
-func (wm *WorldManager) InTransit() bool { return wm != nil && wm.Campaign.InTransit() }
+// AnyInTransit reports a ship of the player's between locations: the days of
+// a journey are running for everyone.
+func (wm *WorldManager) AnyInTransit() bool {
+	return wm != nil && wm.Campaign.InTransitOf(campaign.OwnerPlayer)
+}
 
-// journeyReason is why a journey to toID cannot begin now ("" when it can).
-func (wm *WorldManager) journeyReason(toID string) string {
+// journeyReason is why sh's journey to toID cannot begin now ("" when it
+// can).
+func (wm *WorldManager) journeyReason(sh *playerShip, toID string) string {
 	c := wm.Campaign
 	dest := c.Locations[toID]
 	switch {
-	case c.InTransit():
+	case sh == nil:
+		return errNoShip.Error()
+	case sh.rec.InTransit():
 		return "the ship is already in transit" // DRAFT
 	case dest == nil:
 		return "unknown destination"
-	case toID == c.CurrentLocationID:
+	case toID == sh.rec.LocationID:
 		return "the ship is already here" // DRAFT
 	}
 	return ""
 }
 
-// BeginJourney sets the ship off for toID in mode (campaign.ModeFTL or
-// ModeRegular), paying its fuel. A journey with no days (a gate jump, a
-// jump of no distance) is made at once, as Travel. Otherwise the ship
-// leaves its orbit and is in transit.
+// BeginJourney sets the ship in view off for toID in mode (campaign.ModeFTL
+// or ModeRegular), paying its fuel: the Star Map's travel. A journey with no
+// days (a gate jump, a jump of no distance) is made at once, as Travel.
+// Otherwise the ship leaves its orbit and is in transit.
 func (wm *WorldManager) BeginJourney(toID, mode string) error {
+	return wm.beginJourney(wm.viewedShip(), toID, mode)
+}
+
+// beginJourney is BeginJourney for sh.
+func (wm *WorldManager) beginJourney(sh *playerShip, toID, mode string) error {
 	c := wm.Campaign
-	if r := wm.journeyReason(toID); r != "" {
+	if r := wm.journeyReason(sh, toID); r != "" {
 		return fmt.Errorf("%s", r)
 	}
-	plan := c.Plan(toID, mode)
+	plan := c.Plan(sh.rec, toID, mode)
 	if plan.Mode != campaign.ModeGate {
-		if r := wm.openingRefuses(plan.Mode); r != "" {
+		if r := openingRefuses(sh.rec, plan.Mode); r != "" {
 			return fmt.Errorf("%s", r)
 		}
 	}
 	if plan.Mode == campaign.ModeGate || plan.MaxTicks == 0 {
-		return wm.TravelPaying(toID)
+		return wm.travelPaying(sh, toID)
 	}
-	hold := storage.ShipProvider{Level: wm.ShipLevel()}
-	owners := []string{wm.shipSettlementName()}
+	hold := storage.ShipProvider{Level: sh.level()}
+	owners := []string{sh.name()}
 	if have := storage.CountResource(hold, owners, "fuel"); have < plan.Fuel {
 		return fmt.Errorf("not enough fuel: have %d, need %d", have, plan.Fuel)
 	}
-	ticks := c.JourneyTicks(toID, plan.Mode)
+	ticks := c.JourneyTicks(sh.rec, toID, plan.Mode)
 	days := (ticks + history.TicksPerDay - 1) / history.TicksPerDay
-	from := c.CurrentLocationID
-	met, _, err := wm.leave(toID, days)
+	from := sh.rec.LocationID
+	met, _, err := wm.leave(sh, toID, days)
 	if err != nil {
 		return err
 	}
@@ -97,12 +108,13 @@ func (wm *WorldManager) BeginJourney(toID, mode string) error {
 	if plan.Mode == campaign.ModeFTL {
 		// The hop's middle: whoever is awake aboard then feels it.
 		t.Events = append(t.Events, campaign.TransitEvent{At: max(1, ticks/2), Kind: eventAwakeMood})
-		c.Transit = t
-		wm.wearShield(plan.Fuel)  // stage 4: the hop wears the shield
-		scheduleExposure(t)       // stage 3
-		wm.schedulePodOpenings(t) // stage 4
+		sh.rec.Transit = t
+		sh.wearShield(plan.Fuel)      // stage 4: the hop wears the shield
+		scheduleExposure(t)           // stage 3
+		wm.schedulePodOpenings(sh, t) // stage 4
 	}
-	c.Transit = t
+	sh.rec.Transit = t
+	sh.rec.LocationID = "" // under way: at neither end until it arrives (owner, 2026-12-13)
 	wm.fastForward = false
 	message.PostMessage("Star Map", fmt.Sprintf("Under way to %s: %s, about %s.", c.KnownName(c.Locations[toID]), modeName(plan.Mode), daysText(t.DaysLeft()))) // DRAFT
 	return nil
@@ -127,10 +139,10 @@ func daysText(d float64) string {
 	return fmt.Sprintf("%.1f days", d) // DRAFT
 }
 
-// stepTransit moves a journey on by one tick: its moments as they fall
+// stepTransit moves sh's journey on by one tick: its moments as they fall
 // due, and arrival at the end.
-func (wm *WorldManager) stepTransit() {
-	t := wm.Campaign.Transit
+func (wm *WorldManager) stepTransit(sh *playerShip) {
+	t := sh.rec.Transit
 	if t == nil {
 		return
 	}
@@ -139,21 +151,21 @@ func (wm *WorldManager) stepTransit() {
 		ev := &t.Events[i]
 		if !ev.Done && ev.At <= t.Done {
 			ev.Done = true
-			wm.journeyMoment(*ev)
+			wm.journeyMoment(sh, *ev)
 		}
 	}
 	if t.Done >= t.Ticks {
-		wm.finishJourney()
+		wm.finishJourney(sh)
 	}
 }
 
-// journeyMoment plays one moment of the journey under way.
-func (wm *WorldManager) journeyMoment(ev campaign.TransitEvent) {
+// journeyMoment plays one moment of sh's journey.
+func (wm *WorldManager) journeyMoment(sh *playerShip, ev campaign.TransitEvent) {
 	switch ev.Kind {
 	case eventAwakeMood:
 		n := 0
 		now := stasisNow()
-		for _, e := range wm.shipPeople() {
+		for _, e := range sh.people() {
 			if l := components.LifeOf(e); l != nil {
 				lives.AddMood(l, lives.MoodFTLAwake, now)
 				n++
@@ -163,41 +175,42 @@ func (wm *WorldManager) journeyMoment(ev campaign.TransitEvent) {
 			message.PostMessage("Ship", fmt.Sprintf("The hop drags on. %d awake aboard feel it.", n)) // DRAFT
 		}
 	default:
-		wm.exposureMoment(ev) // stages 3 to 5
+		wm.exposureMoment(sh, ev) // stages 3 to 5
 	}
 }
 
 // exposureMoment plays a moment of the exposure stages (exposure.go).
-func (wm *WorldManager) exposureMoment(ev campaign.TransitEvent) {
+func (wm *WorldManager) exposureMoment(sh *playerShip, ev campaign.TransitEvent) {
 	switch ev.Kind {
 	case eventExposure:
-		wm.exposure(ev)
+		wm.exposure(sh, ev)
 	default:
-		wm.rareMoment(ev) // stages 4 and 5
+		wm.rareMoment(sh, ev) // stages 4 and 5
 	}
 }
 
 // rareMoment is a moment of stages 4 and 5.
-func (wm *WorldManager) rareMoment(ev campaign.TransitEvent) {
+func (wm *WorldManager) rareMoment(sh *playerShip, ev campaign.TransitEvent) {
 	switch ev.Kind {
 	case eventPodOpens:
-		wm.podOpens(ev)
+		wm.podOpens(sh, ev)
 	default:
-		wm.strangeMoment(ev) // stage 5
+		wm.strangeMoment(sh, ev) // stage 5
 	}
 }
 
 // strangeMoment is a moment of stage 5; none yet.
-func (wm *WorldManager) strangeMoment(campaign.TransitEvent) {}
+func (wm *WorldManager) strangeMoment(*playerShip, campaign.TransitEvent) {}
 
-// shipPeople is everyone living aboard the ship's level who has a life
-// (the awake people; sleepers are in pods, on no level).
-func (wm *WorldManager) shipPeople() []*ecs.Entity {
-	if wm.shipLevel == nil || wm.shipLevel.level == nil {
+// people is everyone living aboard the ship's level who has a life (the
+// awake people; sleepers are in pods, on no level).
+func (sh *playerShip) people() []*ecs.Entity {
+	lvl := sh.level()
+	if lvl == nil {
 		return nil
 	}
 	var out []*ecs.Entity
-	for _, e := range wm.shipLevel.level.Entities {
+	for _, e := range lvl.Entities {
 		if components.LifeOf(e) != nil && !e.HasComponent(rlcomponents.Dead) {
 			out = append(out, e)
 		}
@@ -205,16 +218,16 @@ func (wm *WorldManager) shipPeople() []*ecs.Entity {
 	return out
 }
 
-// finishJourney ends the journey under way: the ship arrives.
-func (wm *WorldManager) finishJourney() {
+// finishJourney ends sh's journey: the ship arrives.
+func (wm *WorldManager) finishJourney(sh *playerShip) {
 	c := wm.Campaign
-	t := c.Transit
+	t := sh.rec.Transit
 	if t == nil {
 		return
 	}
-	c.Transit = nil
+	sh.rec.Transit = nil
 	wm.fastForward = false
-	if err := wm.arrive(t.To, t.Met); err != nil {
+	if err := wm.arrive(sh, t.To, t.Met); err != nil {
 		message.PostMessage("Star Map", "Arrival failed: "+err.Error())
 		return
 	}
@@ -232,10 +245,12 @@ func (wm *WorldManager) TakeArrived() bool {
 }
 
 // nobodyToPlay reports a journey with nothing for the player to do: nobody
-// awake aboard and no colony staffed.
+// awake aboard any ship and no colony staffed.
 func (wm *WorldManager) nobodyToPlay() bool {
-	if len(wm.ShipColonists()) > 0 {
-		return false
+	for _, sh := range wm.ships {
+		if len(sh.colonists()) > 0 {
+			return false
+		}
 	}
 	for _, ms := range wm.loaded {
 		if isStaffed(ms) {
@@ -247,17 +262,17 @@ func (wm *WorldManager) nobodyToPlay() bool {
 
 // AutoForward reports a journey under way that runs by itself (nobody to
 // play with).
-func (wm *WorldManager) AutoForward() bool { return wm.InTransit() && wm.nobodyToPlay() }
+func (wm *WorldManager) AutoForward() bool { return wm.AnyInTransit() && wm.nobodyToPlay() }
 
 // FastForwarding reports a journey whose days are being run quickly: by
 // itself, or by the player's choice.
 func (wm *WorldManager) FastForwarding() bool {
-	return wm.InTransit() && (wm.fastForward || wm.nobodyToPlay())
+	return wm.AnyInTransit() && (wm.fastForward || wm.nobodyToPlay())
 }
 
 // SetFastForward is the player's choice to run the journey's days quickly
 // (true) or play on (false).
-func (wm *WorldManager) SetFastForward(on bool) { wm.fastForward = on && wm.InTransit() }
+func (wm *WorldManager) SetFastForward(on bool) { wm.fastForward = on && wm.AnyInTransit() }
 
 // fastForwardFrame runs the extra ticks of a fast-forwarded journey this
 // frame (the frame's own ticks already ran: ran of them, the speed keys'
@@ -278,7 +293,7 @@ func (wm *WorldManager) fastForwardFrame(live *MainState, ran int) {
 	}
 	deadline := time.Now().Add(time.Duration(max(cfg.FrameBudgetMS, 1)) * time.Millisecond)
 	for i := max(ran, 1); i < n; i++ {
-		if !wm.InTransit() || wm.ClockStopped() || (live != nil && live.clockStopped()) {
+		if !wm.AnyInTransit() || wm.ClockStopped() || (live != nil && live.clockStopped()) {
 			return
 		}
 		if live != nil {
@@ -299,13 +314,13 @@ func (wm *WorldManager) fastForwardFrame(live *MainState, ran int) {
 
 // awakeAboard is who is awake aboard the ship: everyone a hop would
 // expose (people and robots), by name.
-func (wm *WorldManager) awakeAboard() []string {
+func (sh *playerShip) awakeAboard() []string {
 	var out []string
-	for _, e := range wm.ShipColonists() {
+	for _, e := range sh.colonists() {
 		out = append(out, colonistName(e))
 	}
-	if wm.shipLevel != nil && wm.shipLevel.level != nil {
-		for _, e := range wm.shipLevel.level.Entities {
+	if lvl := sh.level(); lvl != nil {
+		for _, e := range lvl.Entities {
 			if components.LifeOf(e) != nil && !e.HasComponent(components.Worker) && !e.HasComponent(rlcomponents.Dead) {
 				out = append(out, colonistName(e)) // the young
 			}
@@ -314,13 +329,13 @@ func (wm *WorldManager) awakeAboard() []string {
 	return out
 }
 
-// transitLine is the journey under way for a header: "In transit to X:
-// FTL, 2.4 days to go".
+// transitLine is the journey of the ship in view for a header: "In transit
+// to X: FTL, 2.4 days to go".
 func (wm *WorldManager) transitLine() string {
 	if wm == nil || wm.Campaign == nil {
 		return ""
 	}
-	t := wm.Campaign.Transit
+	t := wm.viewedShip().transit()
 	if t == nil {
 		return ""
 	}
@@ -337,7 +352,7 @@ func (wm *WorldManager) transitLine() string {
 // ffShown reports the level's fast-forward button: a journey under way
 // that the player may run quickly (not one running by itself).
 func (s *MainState) ffShown() bool {
-	return s.wm != nil && s.wm.InTransit() && !s.wm.AutoForward() && s.ffBtn != nil
+	return s.wm != nil && s.wm.AnyInTransit() && !s.wm.AutoForward() && s.ffBtn != nil
 }
 
 // syncFFBtn names what a click on the fast-forward button does.

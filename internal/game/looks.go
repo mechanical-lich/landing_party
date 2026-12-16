@@ -80,16 +80,17 @@ func setStationLook(e *ecs.Entity, look string) bool {
 }
 
 // darkLook reports whether e is drawn in its dark look now: a station in
-// its normal look, aboard, dark on auxiliary power while the drive is down.
-// Such a station is drawn dark instead of under the no-power icon.
-func (wm *WorldManager) darkLook(e *ecs.Entity) bool {
-	return stationLookOf(e) == LookNormal && wm.unpoweredEntity(e)
+// its normal look, aboard sh, dark on auxiliary power while sh's drive is
+// down. Such a station is drawn dark instead of under the no-power icon.
+func darkLook(sh *playerShip, e *ecs.Entity) bool {
+	return stationLookOf(e) == LookNormal && unpoweredEntity(sh, e)
 }
 
 // entityResource is world.EntityResource while this state draws: a station
 // dark on auxiliary power aboard is drawn from its dark sheet.
 func (s *MainState) entityResource(e *ecs.Entity, res string) string {
-	if s.wm == nil || s.wm.shipLevel != s || res != stationSheet || !hasLook(res, LookDark) || !s.wm.darkLook(e) {
+	sh := s.wm.shipOfState(s) // nil off a ship
+	if sh == nil || res != stationSheet || !hasLook(res, LookDark) || !darkLook(sh, e) {
 		return res
 	}
 	return lookSheet(stationSheet, LookDark)
@@ -125,8 +126,8 @@ func departmentOf(level *world.Level, r ship.Room, z int) string {
 
 // roomName is the name of the room at (x, y, z): aboard, its department.
 func (s *MainState) roomName(x, y, z int) string {
-	if s.aboardShip() && z == ship.HullDeck {
-		if r, ok := s.wm.hull().RoomOf(x, y); ok {
+	if sh := s.wm.shipOfState(s); sh != nil && z == ship.HullDeck {
+		if r, ok := sh.hull().RoomOf(x, y); ok {
 			if d := departmentOf(s.level, r, z); d != "" {
 				return d
 			}

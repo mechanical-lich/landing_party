@@ -179,8 +179,8 @@ func TestHullDepartments(t *testing.T) {
 	for _, v := range expedition.Get().Vessels {
 		_, wm := newSetupRun(t, 9, expedition.Picks{Vessel: v.ID, Crew: "small"})
 		got := map[string]int{}
-		for _, r := range wm.hull().Rooms() {
-			if d := departmentOf(wm.shipLevel.level, r, ship.HullDeck); d != "" {
+		for _, r := range soleShip(wm).hull().Rooms() {
+			if d := departmentOf(soleShip(wm).level(), r, ship.HullDeck); d != "" {
 				got[d]++
 			}
 		}
@@ -188,8 +188,8 @@ func TestHullDepartments(t *testing.T) {
 			t.Errorf("%s: %v, want %v", v.Hull, got, want[v.Hull])
 		}
 		// The hover panel names the room by its department.
-		er := wm.hull().EngineRoom()
-		if n := wm.shipLevel.roomName(er.X, er.Y, ship.HullDeck); n != "Engine room" {
+		er := soleShip(wm).hull().EngineRoom()
+		if n := soleShip(wm).ms.roomName(er.X, er.Y, ship.HullDeck); n != "Engine room" {
 			t.Errorf("%s: the engine room is %q", v.Hull, n)
 		}
 	}
@@ -201,24 +201,24 @@ func TestHullDepartments(t *testing.T) {
 func TestStationsDarkOnAux(t *testing.T) {
 	openingOn(t)
 	_, wm := newSetupRun(t, 9, expedition.Picks{Vessel: "colony", Crew: "small"})
-	if !wm.Campaign.DriveDown() {
+	if !runShip(wm.Campaign).DriveDown() {
 		t.Fatal("the drive is not down")
 	}
-	st := shipStructures(wm.shipLevel.level)
+	st := shipStructures(soleShip(wm).level())
 	helm, mess := st["helm"][0], st["galley_unit"][0]
-	if !wm.darkLook(helm) || wm.darkLook(mess) {
-		t.Fatalf("dark: helm %v, galley %v", wm.darkLook(helm), wm.darkLook(mess))
+	if !darkLook(soleShip(wm), helm) || darkLook(soleShip(wm), mess) {
+		t.Fatalf("dark: helm %v, galley %v", darkLook(soleShip(wm), helm), darkLook(soleShip(wm), mess))
 	}
-	if !wm.unpoweredEntity(helm) {
+	if !unpoweredEntity(soleShip(wm), helm) {
 		t.Error("the helm is not unpowered")
 	}
 	setStationLook(helm, LookDerelict)
-	if wm.darkLook(helm) {
+	if darkLook(soleShip(wm), helm) {
 		t.Error("a derelict helm drawn dark")
 	}
 	setStationLook(helm, LookNormal)
-	wm.restoreDrive()
-	if wm.darkLook(helm) {
+	wm.restoreDrive(soleShip(wm))
+	if darkLook(soleShip(wm), helm) {
 		t.Error("dark after the drive is restored")
 	}
 	if strings.Contains(stationLookOf(helm), "dark") {
@@ -231,9 +231,9 @@ func TestStationsDarkOnAux(t *testing.T) {
 // 2026-12-12).
 func TestFreeTimeSkipsUnreachableSeat(t *testing.T) {
 	_, wm := livesExpedition(t, 5)
-	ms := wm.shipLevel
+	ms := soleShip(wm).ms
 	var mess ship.Room
-	for _, r := range wm.hull().Rooms() {
+	for _, r := range soleShip(wm).hull().Rooms() {
 		if departmentOf(ms.level, r, ship.HullDeck) == "Mess hall" {
 			mess = r
 		}
@@ -244,7 +244,7 @@ func TestFreeTimeSkipsUnreachableSeat(t *testing.T) {
 	rec := placeEntity(t, ms, "pool_table", mess.X+3, mess.Y+2, ship.HullDeck)
 	setHour(wm, 9)
 	shipTicks(wm, 30) // jobs chosen
-	e := wm.ShipColonists()[1]
+	e := soleShip(wm).colonists()[1]
 	l := components.LifeOf(e)
 	free := -1
 	for h := 0; h < 24 && free < 0; h++ {

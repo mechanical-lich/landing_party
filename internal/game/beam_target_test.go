@@ -47,7 +47,7 @@ func TestBeamDownLandsWhereTheShipIs(t *testing.T) {
 	if err := wm.TravelPaying(a); err != nil {
 		t.Fatal(err)
 	}
-	crew := wm.ShipColonists()
+	crew := soleShip(wm).colonists()
 	for _, e := range crew[:3] {
 		if err := wm.BeamDown(e); err != nil {
 			t.Fatal(err)
@@ -57,7 +57,7 @@ func TestBeamDownLandsWhereTheShipIs(t *testing.T) {
 		t.Fatal(err)
 	}
 	if !wm.IsLoaded(a) || wm.Current() != wm.loaded[b] {
-		t.Fatalf("after the jump: a loaded %v, current %q", wm.IsLoaded(a), wm.currentID)
+		t.Fatalf("after the jump: a loaded %v, current %q", wm.IsLoaded(a), soleShip(wm).orbitID)
 	}
 	// The Star Map has the first planet selected; the viewer opens a third.
 	d := NewDashboardState(c, wm)
@@ -88,14 +88,14 @@ func TestBeamDownLandsWhereTheShipIs(t *testing.T) {
 	if err := wm.TravelPaying(a); err != nil {
 		t.Fatal(err)
 	}
-	last := wm.ShipColonists()[0]
+	last := soleShip(wm).colonists()[0]
 	if err := wm.BeamDown(last); err != nil {
 		t.Fatal(err)
 	}
 	if !onLevel(wm.loaded[a], last) || !components.IsColonyWorker(last, wm.loaded[a].colonyName()) {
 		t.Fatal("after the jump back the beam did not land on the first colony")
 	}
-	if c.CurrentLocationID != wm.currentID {
-		t.Errorf("campaign location %q, world manager's %q", c.CurrentLocationID, wm.currentID)
+	if runShip(c).LocationID != soleShip(wm).orbitID {
+		t.Errorf("campaign location %q, world manager's %q", runShip(c).LocationID, soleShip(wm).orbitID)
 	}
 }

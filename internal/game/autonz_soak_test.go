@@ -215,7 +215,7 @@ func autonzSoakOne(t *testing.T, seed int64, start string, ticks int) autonzRow 
 	// as placed (since the day length plan's stage 3 a day is 24 work
 	// steps, which would grow it to its capacity on the way).
 	travelUnstepped(t, wm, c.StartID)
-	if err := wm.BeamDown(wm.ShipColonists()[0]); err != nil {
+	if err := wm.BeamDown(soleShip(wm).colonists()[0]); err != nil {
 		t.Fatal(err)
 	}
 	ms, err := wm.EnterCurrent()

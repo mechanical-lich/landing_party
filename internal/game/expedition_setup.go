@@ -10,7 +10,6 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/expedition"
 	"github.com/mechanical-lich/landing_party/internal/factory"
 	"github.com/mechanical-lich/landing_party/internal/lives"
-	"github.com/mechanical-lich/landing_party/internal/ship"
 	"github.com/mechanical-lich/landing_party/internal/world"
 )
 
@@ -60,19 +59,6 @@ func setupVessel(c *campaign.Campaign) *expedition.Vessel {
 	}
 	return d.Vessel(d.Tutorial.Vessel)
 }
-
-// hullOf is the run's starting hull (expedition plan, stage 2): its
-// vessel's, the colony's for a run with no vessel (another race's colony
-// grid, a campaign built by hand).
-func hullOf(c *campaign.Campaign) *ship.Hull {
-	if v := setupVessel(c); v != nil {
-		return ship.HullFor(v.Hull)
-	}
-	return ship.Colony()
-}
-
-// hull is the ship's starting hull.
-func (wm *WorldManager) hull() *ship.Hull { return hullOf(wm.Campaign) }
 
 // setupMission is the run's mission (nil when none was chosen).
 func setupMission(c *campaign.Campaign) *expedition.Mission {

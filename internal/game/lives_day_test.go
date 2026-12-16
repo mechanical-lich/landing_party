@@ -39,7 +39,7 @@ func TestLivesJobsChosen(t *testing.T) {
 	setHour(wm, 9)
 	shipTicks(wm, 30)
 	jobs := map[string]int{}
-	for _, e := range wm.ShipColonists() {
+	for _, e := range soleShip(wm).colonists() {
 		l := components.LifeOf(e)
 		if l.Job == "" || lives.Get().Job(l.Job) == nil || l.JobSetBy != "" {
 			t.Fatalf("%s: job %q set by %q", colonistName(e), l.Job, l.JobSetBy)
@@ -59,12 +59,12 @@ func TestLivesJobsChosen(t *testing.T) {
 // taken once someone is made a miner; off shift a miner does not take it.
 func TestLivesWorkWaitsForItsJob(t *testing.T) {
 	_, wm := livesExpedition(t, 5)
-	ms := wm.shipLevel
-	crew := wm.ShipColonists()
+	ms := soleShip(wm).ms
+	crew := soleShip(wm).colonists()
 	for _, e := range crew {
 		workerai.SetJob(e, "labourer")
 	}
-	s := settlement.Settlements[wm.shipSettlementName()]
+	s := settlement.Settlements[soleShip(wm).name()]
 	// The rubble between the start room and the room above it.
 	x, y, z := rubbleNear(t, ms)
 	dig := &task.Task{Action: task_requests.DigAction, X: x, Y: y, Z: z,
@@ -121,7 +121,7 @@ func rubbleNear(t *testing.T, ms *MainState) (int, int, int) {
 // time, a mood.
 func TestLivesDayPhases(t *testing.T) {
 	_, wm := livesExpedition(t, 5)
-	crew := wm.ShipColonists()
+	crew := soleShip(wm).colonists()
 	setHour(wm, 9)
 	shipTicks(wm, 30)
 	for _, e := range crew {
@@ -188,7 +188,7 @@ func TestLivesMoodReasons(t *testing.T) {
 // short; a seat gives free time its mood; a meal at a table is a mood.
 func TestLivesCookSeatTable(t *testing.T) {
 	_, wm := livesExpedition(t, 5)
-	ms := wm.shipLevel
+	ms := soleShip(wm).ms
 	cx, cy, cz := shipHullCenter()
 	place := func(bp string, dx, dy int) *ecs.Entity {
 		e := placeEntity(t, ms, bp, cx+dx, cy+dy, cz)
@@ -198,12 +198,12 @@ func TestLivesCookSeatTable(t *testing.T) {
 	place("stove", 2, 1)
 	place("bench", -3, 2)
 	place("dining_table", 2, 2)
-	crew := wm.ShipColonists()
+	crew := soleShip(wm).colonists()
 	cook := crew[0]
 	workerai.SetJob(cook, "cook")
 	setHour(wm, 10)
 	shipTicks(wm, 400)
-	s := settlement.Settlements[wm.shipSettlementName()]
+	s := settlement.Settlements[soleShip(wm).name()]
 	cooking := false
 	for _, tk := range s.Tasks.GetTasks() {
 		if cr, ok := tk.Data.(task_requests.CraftRequest); ok && cr.RecipeID == "cook_meal" {
@@ -259,7 +259,7 @@ func TestLivesCookSeatTable(t *testing.T) {
 // worse; standing down restores it.
 func TestLivesDraft(t *testing.T) {
 	_, wm := livesExpedition(t, 5)
-	e := wm.ShipColonists()[0]
+	e := soleShip(wm).colonists()[0]
 	workerai.SetJob(e, "labourer")
 	l := components.LifeOf(e)
 	setDrafted(e, true)
@@ -315,8 +315,8 @@ func TestLivesDayCost(t *testing.T) {
 		t.Skip("timing")
 	}
 	_, wm := livesExpedition(t, 5)
-	wm.Campaign.Ship.RosterCap = 0
-	for _, p := range wm.shipPods() {
+	runShip(wm.Campaign).RosterCap = 0
+	for _, p := range soleShip(wm).pods() {
 		if components.StasisPodOf(p).Sleeper == nil {
 			continue
 		}
@@ -324,7 +324,7 @@ func TestLivesDayCost(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	n := len(wm.ShipColonists())
+	n := len(soleShip(wm).colonists())
 	const ticks = 1500
 	start := time.Now()
 	shipTicks(wm, ticks)
@@ -346,7 +346,7 @@ func TestLivesStoreCarriedOffShift(t *testing.T) {
 	for _, phase := range []string{"free", "sleep"} {
 		t.Run(phase, func(t *testing.T) {
 			_, wm := livesExpedition(t, 5)
-			e := wm.ShipColonists()[0]
+			e := soleShip(wm).colonists()[0]
 			workerai.SetJob(e, "crafter")
 			metal, err := factory.Create("metal", 0, 0, 0)
 			if err != nil {

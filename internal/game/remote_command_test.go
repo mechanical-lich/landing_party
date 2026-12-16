@@ -38,12 +38,12 @@ func newRemoteWorld(t *testing.T, seed int64) *remoteWorld {
 	// The nearest three sites, charted (a fresh galaxy has identified few).
 	var sites []string
 	for id, loc := range c.Locations {
-		if loc.HasSite() && loc.Kind != campaign.EncounterKind && id != c.CurrentLocationID {
+		if loc.HasSite() && loc.Kind != campaign.EncounterKind && id != runShip(c).LocationID {
 			sites = append(sites, id)
 		}
 	}
 	sort.Slice(sites, func(i, j int) bool {
-		fi, fj := c.FuelCost(sites[i]), c.FuelCost(sites[j])
+		fi, fj := c.FuelCost(runShip(c), sites[i]), c.FuelCost(runShip(c), sites[j])
 		if fi != fj {
 			return fi < fj
 		}
@@ -61,7 +61,7 @@ func newRemoteWorld(t *testing.T, seed int64) *remoteWorld {
 	if err := wm.Travel(w.a); err != nil {
 		t.Fatal(err)
 	}
-	w.colony = append(w.colony, wm.ShipColonists()[:2]...)
+	w.colony = append(w.colony, soleShip(wm).colonists()[:2]...)
 	for _, e := range w.colony {
 		if err := wm.BeamDown(e); err != nil {
 			t.Fatal(err)
@@ -70,8 +70,8 @@ func newRemoteWorld(t *testing.T, seed int64) *remoteWorld {
 	if err := wm.Travel(w.b); err != nil {
 		t.Fatal(err)
 	}
-	if !wm.IsLoaded(w.a) || wm.currentID != w.b {
-		t.Fatalf("setup: a loaded %v, current %q", wm.IsLoaded(w.a), wm.currentID)
+	if !wm.IsLoaded(w.a) || soleShip(wm).orbitID != w.b {
+		t.Fatalf("setup: a loaded %v, current %q", wm.IsLoaded(w.a), soleShip(wm).orbitID)
 	}
 	w.visitedSince = map[string]bool{}
 	for id, loc := range c.Locations {
@@ -91,7 +91,7 @@ func (w *remoteWorld) checkVisited(t *testing.T) {
 }
 
 func (w *remoteWorld) fuel() int {
-	return storage.CountResource(storage.ShipProvider{Level: w.wm.ShipLevel()}, []string{w.wm.shipSettlementName()}, "fuel")
+	return storage.CountResource(storage.ShipProvider{Level: soleShip(w.wm).level()}, []string{soleShip(w.wm).name()}, "fuel")
 }
 
 // The whole remote-command loop: a colony left staffed is opened from the
@@ -133,8 +133,8 @@ func TestRemoteCommandViewsAStaffedColony(t *testing.T) {
 		t.Fatalf("View did not open the colony: %q", p.status)
 	}
 	p.pending = nil
-	if !wm.ViewedElsewhere() || wm.currentID != w.b {
-		t.Fatalf("viewed %q elsewhere %v, ship at %q", wm.Viewing(), wm.ViewedElsewhere(), wm.currentID)
+	if !wm.ViewedElsewhere() || soleShip(wm).orbitID != w.b {
+		t.Fatalf("viewed %q elsewhere %v, ship at %q", wm.Viewing(), wm.ViewedElsewhere(), soleShip(wm).orbitID)
 	}
 	if got := wm.viewLabel(ms); !strings.Contains(got, "SHIP AT "+c.Locations[w.b].Name) {
 		t.Errorf("HUD view line %q", got)
@@ -205,14 +205,14 @@ func TestRemoteCommandViewsAStaffedColony(t *testing.T) {
 		t.Fatalf("after leaving: viewing %q, colony loaded %v", wm.Viewing(), wm.IsLoaded(w.a))
 	}
 	ship, err := wm.EnterShip()
-	if err != nil || ship != wm.shipLevel {
+	if err != nil || ship != soleShip(wm).ms {
 		t.Fatalf("to the ship: %v", err)
 	}
 	if !wm.IsLoaded(w.a) || c.Locations[w.a].SaveFile != "" && !wm.IsLoaded(w.a) {
 		t.Error("the staffed colony was frozen when the viewer went to the ship")
 	}
-	if wm.currentID != w.b || c.CurrentLocationID != w.b {
-		t.Errorf("the ship moved: %q", wm.currentID)
+	if soleShip(wm).orbitID != w.b || runShip(c).LocationID != w.b {
+		t.Errorf("the ship moved: %q", soleShip(wm).orbitID)
 	}
 	if f := w.fuel(); f != fuel {
 		t.Errorf("fuel %d, was %d: viewing spent fuel", f, fuel)
@@ -237,7 +237,7 @@ func TestRemoteCommandColoniesCycleAndIncidentView(t *testing.T) {
 		t.Fatalf("colonies %+v", rows)
 	}
 	// Found a second colony where the ship is.
-	if err := wm.BeamDown(wm.ShipColonists()[0]); err != nil {
+	if err := wm.BeamDown(soleShip(wm).colonists()[0]); err != nil {
 		t.Fatal(err)
 	}
 	rows = wm.colonies()
@@ -265,7 +265,7 @@ func TestRemoteCommandColoniesCycleAndIncidentView(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if cur != wm.shipLevel {
+	if cur != soleShip(wm).ms {
 		t.Fatal("the cycle did not come back to the ship")
 	}
 
@@ -312,8 +312,8 @@ func TestRemoteCommandColoniesCycleAndIncidentView(t *testing.T) {
 	if wm.ActiveIncident() != nil {
 		t.Error("the incident is still up after View")
 	}
-	if wm.currentID != w.b || !wm.ViewedElsewhere() {
-		t.Errorf("the ship moved: %q", wm.currentID)
+	if soleShip(wm).orbitID != w.b || !wm.ViewedElsewhere() {
+		t.Errorf("the ship moved: %q", soleShip(wm).orbitID)
 	}
 	if f := w.fuel(); f != fuel {
 		t.Errorf("fuel %d, was %d", f, fuel)

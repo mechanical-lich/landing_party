@@ -22,7 +22,7 @@ import (
 type colonyRow struct {
 	ID, Name, Kind string
 	Headcount      int
-	ShipHere       bool // the ship is over it
+	ShipHere       bool // a ship of the player's is over it
 	Frozen         bool // past the loaded-planet cap: not simulated until viewed
 }
 
@@ -36,7 +36,7 @@ func (wm *WorldManager) colonies() []colonyRow {
 		if !loc.HasSite() || !wm.staffedWorld(id) {
 			continue
 		}
-		r := colonyRow{ID: id, Name: loc.Name, Kind: kindLabel(loc), ShipHere: id == c.CurrentLocationID}
+		r := colonyRow{ID: id, Name: loc.Name, Kind: kindLabel(loc), ShipHere: c.ShipAt(campaign.OwnerPlayer, id)}
 		if ms := wm.loaded[id]; ms != nil {
 			r.Headcount = countLevelColonists(ms.level, ms.colonyName())
 		} else {
@@ -65,7 +65,7 @@ func colonyLabel(r colonyRow) string {
 	return s
 }
 
-// openColony opens a colonies-list or cycle-key stop: "" is the ship, any
+// openColony opens a colonies-list or cycle-key stop: "" is the ship in view, any
 // other ID that world's level (ViewLocation; the world in orbit is entered
 // as To Site does). The ship does not move and no fuel is spent.
 func (wm *WorldManager) openColony(id string) (*MainState, error) {
@@ -75,7 +75,7 @@ func (wm *WorldManager) openColony(id string) (*MainState, error) {
 	return wm.ViewLocation(id)
 }
 
-// nextColony is the cycle key's next stop after the level s: the ship first,
+// nextColony is the cycle key's next stop after the level s: the ship in view first,
 // then each colony in colonies order, wrapping round. A level not in the
 // cycle (the orbited site with nobody on it) goes to the ship. ok is false
 // when there is nowhere else to go.
@@ -86,7 +86,8 @@ func (wm *WorldManager) nextColony(s *MainState) (id string, ok bool) {
 	}
 	at := -1
 	for i, st := range stops {
-		if (st == "" && s == wm.shipLevel) || (st != "" && s != wm.shipLevel && st == s.locationID) {
+		onShip := wm.isShipState(s)
+		if (st == "" && onShip && wm.shipOfState(s) == wm.viewedShip()) || (st != "" && !onShip && st == s.locationID) {
 			at = i
 		}
 	}

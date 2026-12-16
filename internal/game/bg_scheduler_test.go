@@ -61,11 +61,11 @@ func TestOwedCapDropsExcess(t *testing.T) {
 func TestPauseStopsAccrualAndTicks(t *testing.T) {
 	wm, live := bgAway(t, "a")
 	a := wm.loaded["a"]
-	shipBefore, aBefore := wm.shipLevel.tick, a.tick
+	shipBefore, aBefore := soleShip(wm).ms.tick, a.tick
 	wm.SetPaused(true)
 	wm.TickBackground(live)
-	if wm.owed["a"] != 0 || a.tick != aBefore || wm.shipLevel.tick != shipBefore {
-		t.Errorf("paused world moved: owed %d, planet +%d, ship +%d", wm.owed["a"], a.tick-aBefore, wm.shipLevel.tick-shipBefore)
+	if wm.owed["a"] != 0 || a.tick != aBefore || soleShip(wm).ms.tick != shipBefore {
+		t.Errorf("paused world moved: owed %d, planet +%d, ship +%d", wm.owed["a"], a.tick-aBefore, soleShip(wm).ms.tick-shipBefore)
 	}
 }
 
@@ -114,9 +114,9 @@ func TestOrbitedPlanetWithoutCrewStaysButIdles(t *testing.T) {
 	cur := wm.Current()
 	bgRemoveCrew(cur)
 	before := cur.tick
-	wm.TickBackground(wm.shipLevel)
-	if !wm.IsLoaded(wm.currentID) || cur.tick != before {
-		t.Errorf("loaded=%v, ticks +%d", wm.IsLoaded(wm.currentID), cur.tick-before)
+	wm.TickBackground(soleShip(wm).ms)
+	if !wm.IsLoaded(soleShip(wm).orbitID) || cur.tick != before {
+		t.Errorf("loaded=%v, ticks +%d", wm.IsLoaded(soleShip(wm).orbitID), cur.tick-before)
 	}
 }
 
@@ -203,9 +203,9 @@ func TestIncidentStopsTheClock(t *testing.T) {
 	if wm.ActiveIncident() == nil {
 		t.Fatal("no incident")
 	}
-	before, ship := a.tick, wm.shipLevel.tick
+	before, ship := a.tick, soleShip(wm).ms.tick
 	wm.TickBackground(live)
-	if a.tick != before || wm.shipLevel.tick != ship {
+	if a.tick != before || soleShip(wm).ms.tick != ship {
 		t.Error("background ticked under the popup")
 	}
 	if !live.clockStopped() {
@@ -230,7 +230,7 @@ func TestIncidentTravelGoesThereAndPaysFuel(t *testing.T) {
 	if _, err := wm.TravelToIncident(); err == nil {
 		t.Fatal("travel with no fuel succeeded")
 	}
-	if wm.ActiveIncident() == nil || wm.currentID != "live" {
+	if wm.ActiveIncident() == nil || soleShip(wm).orbitID != "live" {
 		t.Fatal("failed travel should leave the popup and the orbit alone")
 	}
 	wm.StockShipLocker(1000, nil)
@@ -239,8 +239,8 @@ func TestIncidentTravelGoesThereAndPaysFuel(t *testing.T) {
 		t.Fatalf("travel: %v", err)
 	}
 	t.Cleanup(ms.teardown)
-	if ms != a || wm.currentID != "a" {
-		t.Errorf("arrived at %q", wm.currentID)
+	if ms != a || soleShip(wm).orbitID != "a" {
+		t.Errorf("arrived at %q", soleShip(wm).orbitID)
 	}
 	if wm.ActiveIncident() != nil {
 		t.Error("popup still up after travel")

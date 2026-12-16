@@ -6,7 +6,38 @@ every colonist who isn't currently beamed down physically lives, and it's the
 first concrete consumer of the background-simulation architecture
 (see [background_simulation.md](background_simulation.md)).
 
-Status: **designed, not built.**
+Status: **built**, and held by ship since multiple ships stage 1 (below).
+
+## Ships by ship (multiple ships, stage 1)
+
+`internal/game/player_ship.go`, `internal/campaign/ship.go`;
+docs/brainstorm/multiple_ships_plan.md, "As built (stage 1)".
+
+- **The record.** The campaign keeps one list of ships (`Campaign.Ships`),
+  each with an owner. A run has the player's one ship in it (`Owner`
+  `OwnerPlayer`, `Deck` true): its place (`LocationID`), journey
+  (`Transit`), awake limit (`RosterCap`), damage from the crossing
+  (`Opening`), Patch kits, name (its settlement) and make (its hull id).
+- **The level.** The game holds each of the player's ships with a deck as
+  a `playerShip`: the record, its `MainState` (always loaded, parked,
+  stepped every frame in `TickBackground`, saved as
+  `ship_<id>.json.gz`) and `orbitID`, the loaded location it orbits.
+  What it carries is on the level: the hold and fuel, the shield, the
+  drive, pods and sleepers, the vat, the people awake. Per-ship helpers
+  are methods on it (`colonists`, `pods`, `shield`, `drive`, `locker`,
+  `addToHold`, `hull`, `breaches`, `people`, `awakeAboard`, ...).
+- **Which ship.** Code says which ship it means: the ship in view
+  (`WorldManager.viewedShip`: the panels, the Star Map's travel, beaming,
+  the crew list, the dashboard header, quest rewards, the tutorial); the
+  ship a level, person or pod belongs to (`shipOfLevel`, `shipOfState`,
+  `shipOfEntity`, `shipOfPod`: worker hooks, pods, drawing a deck); each
+  ship's own journey and drive (`stepTransit(sh)`, `checkDrive(sh)`); or
+  every ship (`wm.ships`: stepping, saving, counting, grief, haunts, the
+  clock's fast forward).
+- **The view** (`WorldManager.view`) is what the player looks at, apart
+  from where any ship is: the ship in view and the world viewed
+  (`Viewing`, remote command). `Current()` is the level the ship in view
+  orbits. Not saved: a run opens on its first ship and no world.
 
 ## Concept
 
@@ -225,7 +256,7 @@ the geometry the opening rolls on.
 **Laid.** `WorldManager.applyOpening`, from `newExpeditionOpts` after the
 crew and hold are seeded, for a human run (`livesRun`: not an observer run,
 not another race) unless `soundOpening` is set. `Campaign.BeginOpening`
-saves `Campaign.Opening{DriveDown, PartAt, Dead, RestoredDay}` and adds the
+saves the ship's `Ship.Opening{DriveDown, PartAt, Dead, RestoredDay}` and adds the
 part's fixture to `PartAt` (the Training Ground when the tutorial is on,
 else `StartID`). Then, from `Campaign.OpeningRNG` (the seed alone, its own
 stream: the galaxy, the crew and the simulation draw nothing different):
@@ -253,7 +284,7 @@ stream: the galaxy, the crew and the simulation draw nothing different):
 - the ship's light is `aux_ambient` (45; `shipAmbient` also sets it when a
   save is loaded).
 
-**While the drive is down** (`Campaign.DriveDown`):
+**While the drive is down** (`Ship.DriveDown`):
 
 - FTL is refused (`openingRefuses` in `BeginJourney`; the travel modal's FTL
   line and button read "drive down"); regular speed and gate jumps go. The

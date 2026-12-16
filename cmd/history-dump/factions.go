@@ -250,7 +250,7 @@ func parseInts(s string) []int64 {
 func destRow(c *campaign.Campaign, id string) int {
 	locs := c.MapLocations()
 	sort.Slice(locs, func(a, b int) bool {
-		fa, fb := c.FuelCost(locs[a].ID), c.FuelCost(locs[b].ID)
+		fa, fb := c.FuelCost(c.ShipsOf(campaign.OwnerPlayer)[0], locs[a].ID), c.FuelCost(c.ShipsOf(campaign.OwnerPlayer)[0], locs[b].ID) // a generated run's one ship
 		if fa != fb {
 			return fa < fb
 		}

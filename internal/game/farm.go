@@ -232,16 +232,17 @@ func levelSettlement(level *world.Level) string {
 	return ""
 }
 
-// dashFoodLine is the dashboard's food line: the ship's, then the current
-// site's when it has one.
+// dashFoodLine is the dashboard's food line: the ship in view's, then the
+// site it orbits when it has one.
 func (wm *WorldManager) dashFoodLine() string {
 	var parts []string
-	if wm.shipLevel != nil && wm.shipLevel.level != nil {
-		if l := foodLine("Ship", wm.shipLevel.level); l != "" {
+	sh := wm.viewedShip()
+	if lvl := sh.level(); lvl != nil {
+		if l := foodLine("Ship", lvl); l != "" {
 			parts = append(parts, l)
 		}
 	}
-	if cur := wm.Current(); cur != nil && cur.level != nil && cur != wm.shipLevel {
+	if cur := wm.Current(); cur != nil && cur.level != nil && cur != sh.state() {
 		if l := foodLine("Site", cur.level); l != "" {
 			parts = append(parts, l)
 		}

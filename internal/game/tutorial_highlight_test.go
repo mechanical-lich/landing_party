@@ -95,12 +95,13 @@ func TestTutorialHighlightRegionAndEntity(t *testing.T) {
 	loadTutorialData(t)
 	isolateSettlements(t)
 	ms := tutorialSite(t, 2)
-	c := &campaign.Campaign{Name: "HL", CurrentLocationID: campaign.TutorialLocationID, Locations: map[string]*campaign.Location{
+	c := &campaign.Campaign{Name: "HL", Locations: map[string]*campaign.Location{
 		campaign.TutorialLocationID: {ID: campaign.TutorialLocationID, Tutorial: true, Identified: true},
 	}}
+	placeShip(c, campaign.TutorialLocationID)
 	c.Tutorial = &campaign.TutorialProgress{StepID: "dig", NextLocationID: "x", Unlocked: []string{campaign.TutorialLocationID}}
 	wm := NewWorldManager(c)
-	wm.setCurrent(campaign.TutorialLocationID, ms)
+	wm.setOrbit(soleShip(wm), campaign.TutorialLocationID, ms)
 	ms.wm, ms.campaign = wm, c
 	startTutorial(c, wm)
 	t.Cleanup(func() { activeTutorial = nil })
@@ -162,12 +163,13 @@ func TestTutorialHighlightStandsDownUnderModals(t *testing.T) {
 	loadTutorialData(t)
 	isolateSettlements(t)
 	s := tutorialSite(t, 2)
-	c := &campaign.Campaign{Name: "HL", CurrentLocationID: campaign.TutorialLocationID, Locations: map[string]*campaign.Location{
+	c := &campaign.Campaign{Name: "HL", Locations: map[string]*campaign.Location{
 		campaign.TutorialLocationID: {ID: campaign.TutorialLocationID, Tutorial: true, Identified: true},
 	}}
+	placeShip(c, campaign.TutorialLocationID)
 	c.Tutorial = &campaign.TutorialProgress{StepID: "dig", NextLocationID: "x", Unlocked: []string{campaign.TutorialLocationID}}
 	wm := NewWorldManager(c)
-	wm.setCurrent(campaign.TutorialLocationID, s)
+	wm.setOrbit(soleShip(wm), campaign.TutorialLocationID, s)
 	s.wm, s.campaign = wm, c
 	startTutorial(c, wm)
 	t.Cleanup(func() { activeTutorial = nil })

@@ -57,7 +57,7 @@ var (
 const corruptRobotTexture = "robots_corrupt"
 
 // laterOutcome is exposure.go's hook: a person changed (true when it was).
-func (wm *WorldManager) laterOutcome(e *ecs.Entity, id string, rng *rand.Rand) bool {
+func (wm *WorldManager) laterOutcome(sh *playerShip, e *ecs.Entity, id string, rng *rand.Rand) bool {
 	if id != outcomeChanged {
 		return false
 	}
@@ -68,14 +68,14 @@ func (wm *WorldManager) laterOutcome(e *ecs.Entity, id string, rng *rand.Rand) b
 	l.Changed = true
 	name := colonistName(e)
 	message.PostMessage("Ship", fmt.Sprintf("%s came out of the hop very quiet.", name)) // DRAFT
-	wm.Campaign.RecordLive("changed_by_hop", wm.Campaign.CurrentLocation(), map[string]string{"colonist": name})
+	wm.Campaign.RecordLive("changed_by_hop", wm.Campaign.ShipLocation(sh.rec), map[string]string{"colonist": name})
 	return true
 }
 
 // robotsAboard are the robots awake aboard (workers with no life), by name.
-func (wm *WorldManager) robotsAboard() []*ecs.Entity {
+func (sh *playerShip) robotsAboard() []*ecs.Entity {
 	var out []*ecs.Entity
-	for _, e := range wm.ShipColonists() {
+	for _, e := range sh.colonists() {
 		if components.LifeOf(e) == nil {
 			out = append(out, e)
 		}
@@ -83,9 +83,9 @@ func (wm *WorldManager) robotsAboard() []*ecs.Entity {
 	return out
 }
 
-// exposeRobots rolls each robot awake aboard at one moment.
-func (wm *WorldManager) exposeRobots(rng *rand.Rand, chance float64) {
-	for _, e := range wm.robotsAboard() {
+// exposeRobots rolls each robot awake aboard sh at one moment.
+func (wm *WorldManager) exposeRobots(sh *playerShip, rng *rand.Rand, chance float64) {
+	for _, e := range sh.robotsAboard() {
 		if rng.Float64() >= chance {
 			continue
 		}
@@ -149,36 +149,36 @@ func rollFrom(rng *rand.Rand, table []campaign.OutcomeWeight, def string) string
 	return def
 }
 
-// shipRoll is the ship's own roll at one moment: a little for everyone
-// awake aboard, scaled by the shield.
-func (wm *WorldManager) shipRoll(rng *rand.Rand) {
+// shipRoll is sh's own roll at one moment: a little for everyone awake
+// aboard, scaled by the shield.
+func (wm *WorldManager) shipRoll(sh *playerShip, rng *rand.Rand) {
 	cfg := campaign.TravelCfg()
-	n := len(wm.awakeAboard())
-	if n == 0 || rng.Float64() >= cfg.ShipChancePerAwake*float64(n)*wm.shieldExposure() {
+	n := len(sh.awakeAboard())
+	if n == 0 || rng.Float64() >= cfg.ShipChancePerAwake*float64(n)*sh.shieldExposure() {
 		return
 	}
 	id := rollFrom(rng, cfg.ShipOutcomes, outcomeHaunt)
-	t := wm.Campaign.Transit
+	t := sh.rec.Transit
 	long := t != nil && t.Ticks >= cfg.LongHopDays*history.TicksPerDay
-	if id == outcomeIncursion && (!long || wm.ShieldBand() == shieldSound) {
+	if id == outcomeIncursion && (!long || sh.shieldBand() == shieldSound) {
 		id = outcomeHaunt // something comes through only on a long hop behind a poor shield
 	}
 	switch id {
 	case outcomeIncursion:
-		wm.incursion(rng)
+		wm.incursion(sh, rng)
 	default:
-		wm.haunt(rng)
+		wm.haunt(sh, rng)
 	}
 }
 
-// shipFloorTiles is every open floor tile of the ship's deck a walker in
-// the start room can reach, outside the start room, in a fixed order.
-func (wm *WorldManager) shipFloorTiles() [][3]int {
-	if wm.shipLevel == nil || wm.shipLevel.level == nil {
+// floorTiles is every open floor tile of the ship's deck a walker in the
+// start room can reach, outside the start room, in a fixed order.
+func (sh *playerShip) floorTiles() [][3]int {
+	lvl := sh.level()
+	if lvl == nil {
 		return nil
 	}
-	lvl := wm.shipLevel.level
-	hx, hy, hz := wm.hull().Center()
+	hx, hy, hz := sh.hull().Center()
 	reach := reachTiles(lvl, hx, hy, hz)
 	var out [][3]int
 	for y := 0; y < lvl.Height; y++ {
@@ -194,9 +194,9 @@ func (wm *WorldManager) shipFloorTiles() [][3]int {
 	return out
 }
 
-// haunt leaves a found thing on a tile aboard.
-func (wm *WorldManager) haunt(rng *rand.Rand) {
-	tiles := wm.shipFloorTiles()
+// haunt leaves a found thing on a tile aboard sh.
+func (wm *WorldManager) haunt(sh *playerShip, rng *rand.Rand) {
+	tiles := sh.floorTiles()
 	if len(tiles) == 0 {
 		return
 	}
@@ -206,21 +206,21 @@ func (wm *WorldManager) haunt(rng *rand.Rand) {
 		log.Printf("[ftl] haunt: %v", err)
 		return
 	}
-	wm.shipLevel.level.AddEntity(e)
+	sh.level().AddEntity(e)
 	message.PostMessage("Ship", "The crew say one part of the ship feels wrong since the hop.") // DRAFT
-	wm.Campaign.RecordLive("ship_unsettled", wm.Campaign.CurrentLocation(), nil)
+	wm.Campaign.RecordLive("ship_unsettled", wm.Campaign.ShipLocation(sh.rec), nil)
 	wm.fastForward = false
 }
 
-// incursion puts one to three hostiles aboard, together, on a tile away
+// incursion puts one to three hostiles aboard sh, together, on a tile away
 // from the start room.
-func (wm *WorldManager) incursion(rng *rand.Rand) {
-	tiles := wm.shipFloorTiles()
+func (wm *WorldManager) incursion(sh *playerShip, rng *rand.Rand) {
+	tiles := sh.floorTiles()
 	if len(tiles) == 0 {
 		return
 	}
 	at := tiles[rng.Intn(len(tiles))]
-	lvl := wm.shipLevel.level
+	lvl := sh.level()
 	n := 1 + rng.Intn(3)
 	for i := 0; i < n; i++ {
 		x, y, z := freeLandingTile(lvl, at[0], at[1], at[2])
@@ -232,17 +232,18 @@ func (wm *WorldManager) incursion(rng *rand.Rand) {
 		lvl.AddEntity(e)
 	}
 	message.PostMessage("Alert", "Something is aboard the ship.") // DRAFT
-	wm.Campaign.RecordLive("came_through_hop", wm.Campaign.CurrentLocation(), nil)
+	wm.Campaign.RecordLive("came_through_hop", wm.Campaign.ShipLocation(sh.rec), nil)
 	wm.fastForward = false
 }
 
 // foundAboard is the found things aboard the ship.
-func (wm *WorldManager) foundAboard() []*ecs.Entity {
-	if wm.shipLevel == nil || wm.shipLevel.level == nil {
+func (sh *playerShip) foundAboard() []*ecs.Entity {
+	lvl := sh.level()
+	if lvl == nil {
 		return nil
 	}
 	var out []*ecs.Entity
-	for _, list := range [][]*ecs.Entity{wm.shipLevel.level.StaticEntities, wm.shipLevel.level.Entities} {
+	for _, list := range [][]*ecs.Entity{lvl.StaticEntities, lvl.Entities} {
 		for _, e := range list {
 			if e.HasComponent(components.FoundThing) && !e.HasComponent(rlcomponents.Dead) {
 				out = append(out, e)
@@ -252,14 +253,16 @@ func (wm *WorldManager) foundAboard() []*ecs.Entity {
 	return out
 }
 
-// shunned is workerai.Shunned: on the ship, a tile within shun_reach of a
-// found thing and not the thing's own (the order to destroy it is taken).
+// shunned is workerai.Shunned: on a ship, a tile within shun_reach of a
+// found thing aboard and not the thing's own (the order to destroy it is
+// taken).
 func (wm *WorldManager) shunned(level *world.Level, x, y, z int) bool {
-	if wm.shipLevel == nil || level != wm.shipLevel.level {
+	sh := wm.shipOfLevel(level)
+	if sh == nil {
 		return false
 	}
 	r := campaign.TravelCfg().ShunReach
-	for _, e := range wm.foundAboard() {
+	for _, e := range sh.foundAboard() {
 		pc, ok := entityPos(e)
 		if !ok || pc.GetZ() != z || (pc.GetX() == x && pc.GetY() == y) {
 			continue
@@ -271,16 +274,18 @@ func (wm *WorldManager) shunned(level *world.Level, x, y, z int) bool {
 	return false
 }
 
-// hauntDaily is the day's weight of a found thing aboard: everyone on the
-// ship takes the ship_wrong mood while one remains (decision 4: it does not
-// fade by itself).
+// hauntDaily is the day's weight of a found thing aboard: everyone on a
+// ship with one takes the ship_wrong mood while it remains (decision 4: it
+// does not fade by itself).
 func (wm *WorldManager) hauntDaily() {
-	if len(wm.foundAboard()) == 0 {
-		return
-	}
 	now := stasisNow()
-	for _, e := range wm.shipPeople() {
-		lives.AddMood(components.LifeOf(e), lives.MoodShipWrong, now)
+	for _, sh := range wm.ships {
+		if len(sh.foundAboard()) == 0 {
+			continue
+		}
+		for _, e := range sh.people() {
+			lives.AddMood(components.LifeOf(e), lives.MoodShipWrong, now)
+		}
 	}
 }
 

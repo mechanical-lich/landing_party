@@ -189,7 +189,7 @@ func (w *tutorialWorld) crewReport() string {
 
 func (w *tutorialWorld) enterSite() {
 	w.t.Helper()
-	if w.c.IsAdrift() {
+	if w.c.ShipAdrift(runShip(w.c)) {
 		// Every expedition starts adrift; a site needs a jump first.
 		if err := w.wm.Travel(w.wm.Campaign.StartID); err != nil {
 			w.t.Fatal(err)
@@ -316,7 +316,7 @@ func TestTutorialSkip(t *testing.T) {
 	w := newTutorialWorld(t, 5)
 	w.d.selectTabByID("starmap")
 	w.b.step("dash:starmap", nil, w.d)
-	if w.c.TutorialTravelLock("home") == "" {
+	if w.c.TutorialTravelLock(runShip(w.c), "home") == "" {
 		t.Fatal("Home should be locked at the start")
 	}
 	w.b.panel.onSkip()
@@ -334,7 +334,7 @@ func TestTutorialSkip(t *testing.T) {
 	if !w.c.Tutorial.Skipped || !w.b.ended || !w.b.panel.ending {
 		t.Fatalf("second click did not skip: %+v", w.c.Tutorial)
 	}
-	if w.c.TutorialTravelLock("home") != "" || w.c.TutorialActive() {
+	if w.c.TutorialTravelLock(runShip(w.c), "home") != "" || w.c.TutorialActive() {
 		t.Error("lock did not lift on Skip")
 	}
 	if w.c.Tutorial.StepID != "choose_planet" {

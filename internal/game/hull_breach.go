@@ -33,7 +33,7 @@ const patchBuild = "hull_patch"
 // Patch already ordered. It reports whether one is (now) open there. With a
 // patch kit left in c (the tutorial's breach) the order takes one and starts
 // with its cost delivered: its own metal, never the hold's.
-func orderPatch(st *settlement.Settlement, level *world.Level, x, y, z int, c *campaign.Campaign) bool {
+func orderPatch(st *settlement.Settlement, level *world.Level, x, y, z int, s *campaign.Ship) bool {
 	if st == nil || !workerai.IsBreach(level, x, y, z) {
 		return false
 	}
@@ -44,8 +44,8 @@ func orderPatch(st *settlement.Settlement, level *world.Level, x, y, z int, c *c
 	}
 	b := construction.GetBuildable(patchBuild)
 	req := task_requests.BuildRequest{X: x, Y: y, Z: z, Type: patchBuild, Required: b.BuildTime}
-	if c != nil && c.PatchKits > 0 {
-		c.PatchKits--
+	if s != nil && s.PatchKits > 0 {
+		s.PatchKits--
 		req.Delivered = make(map[string]int, len(b.Cost))
 		for k, n := range b.Cost {
 			req.Delivered[k] = n
@@ -60,12 +60,9 @@ func orderPatch(st *settlement.Settlement, level *world.Level, x, y, z int, c *c
 }
 
 // addPatchTask is the Patch cursor's order at (x, y) on the camera's deck.
+// Aboard a ship with Patch kits left, the order brings a kit's metal.
 func (s *MainState) addPatchTask(x, y int) bool {
-	var c *campaign.Campaign
-	if s.wm != nil {
-		c = s.wm.Campaign
-	}
-	return orderPatch(s.MainSettlement, s.level, x, y, s.camera.Z, c)
+	return orderPatch(s.MainSettlement, s.level, x, y, s.camera.Z, s.wm.shipOfState(s).record())
 }
 
 // clickPatches reports whether a default-mode click at (x, y) on the
@@ -200,12 +197,12 @@ func seedSuitRack(lvl *world.Level, h *ship.Hull) {
 	lvl.AddEntity(e)
 }
 
-// shipBreaches is every hull breach on the ship's deck, in reading order.
-func (wm *WorldManager) shipBreaches() [][3]int {
-	if wm.shipLevel == nil || wm.shipLevel.level == nil {
+// breaches is every hull breach on the ship's deck, in reading order.
+func (sh *playerShip) breaches() [][3]int {
+	lvl := sh.level()
+	if lvl == nil {
 		return nil
 	}
-	lvl := wm.shipLevel.level
 	var out [][3]int
 	for y := 0; y < lvl.Height; y++ {
 		for x := 0; x < lvl.Width; x++ {
@@ -232,9 +229,9 @@ func patchOrderedAt(st *settlement.Settlement, x, y, z int) bool {
 
 // breachesPatchOrdered reports whether every hull breach aboard has its
 // Patch ordered (true with none left).
-func (wm *WorldManager) breachesPatchOrdered() bool {
-	for _, at := range wm.shipBreaches() {
-		if !patchOrderedAt(wm.shipLevel.MainSettlement, at[0], at[1], at[2]) {
+func (sh *playerShip) breachesPatchOrdered() bool {
+	for _, at := range sh.breaches() {
+		if !patchOrderedAt(sh.ms.MainSettlement, at[0], at[1], at[2]) {
 			return false
 		}
 	}
@@ -245,12 +242,13 @@ func (wm *WorldManager) breachesPatchOrdered() bool {
 // the breach tiles aboard, the Patch orders open, the suits on the racks
 // and worn, and where each worn suit's wearer stands.
 func vmBreachState(wm *WorldManager) map[string]any {
-	if wm == nil || wm.shipLevel == nil || wm.shipLevel.level == nil {
+	sh := wm.viewedShip() // the ship in view
+	if sh.level() == nil {
 		return nil
 	}
-	lvl, owner := wm.shipLevel.level, wm.shipSettlementName()
+	lvl, owner := sh.level(), sh.name()
 	patches := 0
-	if st := wm.shipLevel.MainSettlement; st != nil {
+	if st := sh.ms.MainSettlement; st != nil {
 		for _, t := range st.Tasks.GetTasks() {
 			if !t.Completed && isPatchTask(t) {
 				patches++
@@ -258,8 +256,8 @@ func vmBreachState(wm *WorldManager) map[string]any {
 		}
 	}
 	return map[string]any{
-		"tiles":        wm.shipBreaches(),
-		"count":        len(wm.shipBreaches()),
+		"tiles":        sh.breaches(),
+		"count":        len(sh.breaches()),
 		"patch_tasks":  patches,
 		"racks":        workerai.SuitRacks(lvl, owner),
 		"suits_racked": workerai.SuitsStored(lvl, owner),
@@ -275,7 +273,7 @@ func vmBreachState(wm *WorldManager) map[string]any {
 func vmBreachDebug(wm *WorldManager, rest string) (string, error) {
 	if name, ok := strings.CutPrefix(strings.TrimSpace(rest), "strip "); ok && wm != nil {
 		n, who := 0, 0
-		for _, e := range wm.ShipColonists() {
+		for _, e := range wm.viewedShip().colonists() {
 			if strings.EqualFold(strings.TrimSpace(name), "all") || strings.EqualFold(colonistName(e), strings.TrimSpace(name)) {
 				n += stripVacuumGear(e)
 				who++
@@ -287,11 +285,12 @@ func vmBreachDebug(wm *WorldManager, rest string) (string, error) {
 		return "", fmt.Errorf("nobody aboard named %q", name)
 	}
 	var n int
-	if _, err := fmt.Sscanf(rest, "%d", &n); err != nil || n < 1 || n > 4 || wm == nil || wm.shipLevel == nil || wm.shipLevel.level == nil {
+	sh := wm.viewedShip() // the ship in view
+	if _, err := fmt.Sscanf(rest, "%d", &n); err != nil || n < 1 || n > 4 || sh.level() == nil {
 		return "", fmt.Errorf("usage: breach <1-4> (a run with a ship)")
 	}
-	breach(wm.shipLevel.level, nil, wm.hull().EngineRoom(), n)
-	return fmt.Sprintf("breach tiles %v", wm.shipBreaches()), nil
+	breach(sh.level(), nil, sh.hull().EngineRoom(), n)
+	return fmt.Sprintf("breach tiles %v", sh.breaches()), nil
 }
 
 // stripVacuumGear takes off and discards every worn item of e's that gives

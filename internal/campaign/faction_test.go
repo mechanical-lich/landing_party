@@ -17,7 +17,7 @@ func factionTestCampaign(t *testing.T, sites map[string]string) *Campaign {
 	useRepoData(t)
 	c := &Campaign{Version: CampaignVersion, Seed: 5, Locations: map[string]*Location{}, History: history.New(5), FactionCount: 1}
 	c.Locations[AdriftLocationID] = &Location{ID: AdriftLocationID, Kind: AdriftKind, Identified: true, Visited: true}
-	c.CurrentLocationID = AdriftLocationID
+	placeShip(c, AdriftLocationID)
 	x := 100.0
 	for id, sc := range sites {
 		c.Locations[id] = &Location{ID: id, Name: id, Kind: "planet", ScenarioID: sc, Tags: []string{"biomass", "ore"}, X: x, Y: 1000, Identified: true}

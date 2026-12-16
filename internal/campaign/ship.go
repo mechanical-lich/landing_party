@@ -1,15 +1,184 @@
 package campaign
 
-// ShipState holds the campaign-level ship data that isn't on the ship level
-// itself. The hold (storage) and crew now live as entities on the always-loaded
-// ship level (see internal/ship and docs/developer/the_ship.md); only the
-// roster cap remains here.
-type ShipState struct {
-	// RosterCap is the maximum number of colonists that may be aboard.
-	RosterCap int `json:"roster_cap"`
+import "fmt"
+
+// The campaign's ships (docs/brainstorm/multiple_ships_plan.md, stage 1
+// and the owner's decision of 2026-12-13): one list for every ship in the
+// game, each with an owner. In stage 1 it holds the player's ship alone
+// (the human ship, or a grey player's saucer); rival fleets, the greys'
+// scouts and warships and derelicts adrift stay where they are until the
+// follow-up stage moves them in.
+//
+// What is common to every ship is here: who owns it, what make it is,
+// where it is and its journey. A ship may have a deck of its own (Deck): a
+// level the game builds and keeps, where what it carries lives as entities
+// (the hold, fuel, the shield, pods and sleepers, the vat, the people
+// awake), and the parts that only a ship with a deck has (its awake limit,
+// its damage from the crossing, its Patch kits). A ship with no deck is a
+// record with a place and a journey, as a rival's ship is today. What the
+// expedition knows and owes (research, the Encyclopedia, Legends, quests,
+// the clock) stays on the Campaign.
+//
+// Where a ship is (Ship.LocationID) is not what the player is looking at:
+// the game keeps its own view (internal/game, WorldManager.view).
+
+// Ship owners.
+const (
+	// OwnerPlayer is the player's expedition (PlayerFaction's key).
+	OwnerPlayer = PlayerFaction
+	// OwnerNone is nobody: a ship adrift, there to be claimed.
+	OwnerNone = ""
+)
+
+// Ship is one ship in the campaign's list. Saved in Campaign.Ships.
+type Ship struct {
+	// ID names the ship for the game and the save; ShipSeq numbers them.
+	ID string `json:"id"`
+	// Owner is who the ship is: OwnerPlayer, a faction's key, or OwnerNone.
+	Owner string `json:"owner"`
+	// Make is what the ship was built as: the ship package's hull id for a
+	// hull ("" the colony's hull; a saucer race's ship is laid by its
+	// doctrine, not by make).
+	Make string `json:"make,omitempty"`
+	// Name names the ship. For a ship with a deck it is also the ship's
+	// own settlement aboard (its task queue and the owner of its hold); the
+	// game names a ship that has none when it first builds its level.
+	Name string `json:"name,omitempty"`
+	// LocationID is where the ship is; "" while it is under way (Transit,
+	// whose From is the place it left): a ship travelling is at neither end
+	// (owner, 2026-12-13). ShipXY is where it is along the way.
+	LocationID string `json:"location_id"`
+	// Transit is the ship between two locations, nil while it is at one
+	// (transit.go, ftl_travel_plan.md).
+	Transit *Transit `json:"transit,omitempty"`
+
+	// Deck reports a ship with a level of its own, which the game builds,
+	// steps and saves beside the campaign. The fields below are a decked
+	// ship's.
+	Deck bool `json:"deck,omitempty"`
+	// RosterCap is the most people that may be awake aboard (the awake
+	// limit); 0 has none.
+	RosterCap int `json:"roster_cap,omitempty"`
+	// Opening is the ship's damage from the crossing (opening.go,
+	// expedition_setup_plan.md stage 0); nil on a ship that is sound.
+	Opening *Opening `json:"opening,omitempty"`
+	// PatchKits is how many Patch orders aboard still come with their own
+	// material: the guided first landing's breach (day length plan, after
+	// the owner's review). Such an order starts with its cost delivered,
+	// so it never takes the metal the player packs.
+	PatchKits int `json:"patch_kits,omitempty"`
 }
 
-// NewShipState returns ship state with the given roster cap.
-func NewShipState(rosterCap int) *ShipState {
-	return &ShipState{RosterCap: rosterCap}
+// AddShip adds a ship of owner's at locID to the list and returns it.
+func (c *Campaign) AddShip(owner, locID string) *Ship {
+	c.ShipSeq++
+	s := &Ship{ID: fmt.Sprintf("ship%d", c.ShipSeq), Owner: owner, LocationID: locID}
+	c.Ships = append(c.Ships, s)
+	return s
+}
+
+// ShipByID is the ship id, nil when there is none.
+func (c *Campaign) ShipByID(id string) *Ship {
+	if c == nil {
+		return nil
+	}
+	for _, s := range c.Ships {
+		if s.ID == id {
+			return s
+		}
+	}
+	return nil
+}
+
+// ShipsOf is owner's ships, in list order.
+func (c *Campaign) ShipsOf(owner string) []*Ship {
+	if c == nil {
+		return nil
+	}
+	var out []*Ship
+	for _, s := range c.Ships {
+		if s.Owner == owner {
+			out = append(out, s)
+		}
+	}
+	return out
+}
+
+// ShipsAt is the ships whose place is locID, whoever owns them (a ship
+// under way is at no place).
+func (c *Campaign) ShipsAt(locID string) []*Ship {
+	if c == nil || locID == "" {
+		return nil
+	}
+	var out []*Ship
+	for _, s := range c.Ships {
+		if s.LocationID == locID {
+			out = append(out, s)
+		}
+	}
+	return out
+}
+
+// ShipAt reports whether a ship of owner's has locID as its place: for
+// the player, what the crew see from orbit, where a location-bound quest
+// moves on.
+func (c *Campaign) ShipAt(owner, locID string) bool {
+	for _, s := range c.ShipsAt(locID) {
+		if s.Owner == owner {
+			return true
+		}
+	}
+	return false
+}
+
+// ShipLocation is where s is (nil for no ship or no place).
+func (c *Campaign) ShipLocation(s *Ship) *Location {
+	if c == nil || s == nil {
+		return nil
+	}
+	return c.Locations[s.LocationID]
+}
+
+// ShipXY is where s is on the Star Map: its place, or while under way its
+// point along the journey by the share of it done. ok is false with no
+// place and no journey.
+func (c *Campaign) ShipXY(s *Ship) (x, y float64, ok bool) {
+	if s == nil || c == nil {
+		return 0, 0, false
+	}
+	if t := s.Transit; t != nil {
+		a, b := c.Locations[t.From], c.Locations[t.To]
+		if a == nil || b == nil {
+			return 0, 0, false
+		}
+		k := 0.0
+		if t.Ticks > 0 {
+			k = min(1, float64(t.Done)/float64(t.Ticks))
+		}
+		return a.X + (b.X-a.X)*k, a.Y + (b.Y-a.Y)*k, true
+	}
+	if loc := c.ShipLocation(s); loc != nil {
+		return loc.X, loc.Y, true
+	}
+	return 0, 0, false
+}
+
+// ShipAdrift reports whether s sits in empty space with nothing to orbit or
+// land on: the Wreck Site, or the gate.
+func (c *Campaign) ShipAdrift(s *Ship) bool {
+	loc := c.ShipLocation(s)
+	return loc != nil && (loc.Kind == AdriftKind || loc.Kind == GateKind)
+}
+
+// InTransit reports a ship between locations.
+func (s *Ship) InTransit() bool { return s != nil && s.Transit != nil }
+
+// InTransitOf reports whether any of owner's ships is under way.
+func (c *Campaign) InTransitOf(owner string) bool {
+	for _, s := range c.ShipsOf(owner) {
+		if s.InTransit() {
+			return true
+		}
+	}
+	return false
 }

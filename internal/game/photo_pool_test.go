@@ -153,15 +153,15 @@ func TestPhotoPoolSurvivesSaveAndLoad(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	wm.shipLevel.level.AddEntity(pool)
+	soleShip(wm).level().AddEntity(pool)
 	p := components.PhotoPoolOf(pool)
-	p.Stored, p.Last, p.Owner = 17.5, 1234, wm.shipLevel.MainSettlement.Name
+	p.Stored, p.Last, p.Owner = 17.5, 1234, soleShip(wm).ms.MainSettlement.Name
 	want := *p
-	wm.shipLevel.MainSettlement.Tasks.AddTask(&task.Task{Action: task_requests.CollectAction, X: cx + 2, Y: cy, Z: cz,
+	soleShip(wm).ms.MainSettlement.Tasks.AddTask(&task.Task{Action: task_requests.CollectAction, X: cx + 2, Y: cy, Z: cz,
 		Data: task_requests.CollectRequest{Required: collectWork, Progress: 2}})
 	loaded := reloadCampaign(t, wm)
 	var got *components.PhotoPoolComponent
-	for _, list := range [][]*ecs.Entity{loaded.shipLevel.level.StaticEntities, loaded.shipLevel.level.Entities} {
+	for _, list := range [][]*ecs.Entity{soleShip(loaded).level().StaticEntities, soleShip(loaded).level().Entities} {
 		for _, e := range list {
 			if g := components.PhotoPoolOf(e); g != nil {
 				got = g
@@ -172,7 +172,7 @@ func TestPhotoPoolSurvivesSaveAndLoad(t *testing.T) {
 		t.Errorf("pool after load %+v, want %+v", got, want)
 	}
 	var tk *task.Task
-	for _, o := range loaded.shipLevel.MainSettlement.Tasks.GetTasks() {
+	for _, o := range soleShip(loaded).ms.MainSettlement.Tasks.GetTasks() {
 		if o.Action == task_requests.CollectAction {
 			tk = o
 		}

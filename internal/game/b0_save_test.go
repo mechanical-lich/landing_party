@@ -41,7 +41,7 @@ func TestFreezeAndThawLeaveOtherSettlementsAlone(t *testing.T) {
 	b := b0Planet(t, locationColonyName(c, c.Locations["b"]))
 	nameA, nameB := a.MainSettlement.Name, b.MainSettlement.Name
 	settlementB := b.MainSettlement
-	settlementShip := wm.shipLevel.MainSettlement
+	settlementShip := soleShip(wm).ms.MainSettlement
 	settlement.Settlements["raiders:a"] = &settlement.Settlement{Name: "raiders:a"}
 	raidersB := &settlement.Settlement{Name: "raiders:b"}
 	settlement.Settlements["raiders:b"] = raidersB
@@ -66,7 +66,7 @@ func TestFreezeAndThawLeaveOtherSettlementsAlone(t *testing.T) {
 		if settlement.Settlements["raiders:b"] != raidersB {
 			t.Error("the other planet's faction settlement changed")
 		}
-		if settlement.Settlements[wm.shipSettlementName()] != settlementShip || !hasTask(settlementShip, orderShip) {
+		if settlement.Settlements[soleShip(wm).name()] != settlementShip || !hasTask(settlementShip, orderShip) {
 			t.Error("the ship's settlement or queue changed")
 		}
 	}
@@ -107,11 +107,11 @@ func TestSaveCampaignKeepsSettlementsLive(t *testing.T) {
 	if settlement.Settlements[colony.Name] != colony {
 		t.Error("saving dropped the live colony settlement")
 	}
-	shipSaved := b0SavedSettlements(t, wm.shipSaveFile())
-	if len(shipSaved) != 1 || shipSaved[0] != wm.shipSettlementName() {
+	shipSaved := b0SavedSettlements(t, wm.shipSaveFile(soleShip(wm)))
+	if len(shipSaved) != 1 || shipSaved[0] != soleShip(wm).name() {
 		t.Errorf("ship save carries %v", shipSaved)
 	}
-	locSaved := b0SavedSettlements(t, filepath.Join(campaignRoot(wm.Campaign.Name), wm.Campaign.CurrentLocation().SaveFile))
+	locSaved := b0SavedSettlements(t, filepath.Join(campaignRoot(wm.Campaign.Name), wm.Campaign.ShipLocation(runShip(wm.Campaign)).SaveFile))
 	if len(locSaved) != 1 || locSaved[0] != colony.Name {
 		t.Errorf("location save carries %v", locSaved)
 	}
@@ -123,10 +123,10 @@ func TestSavingFromTheShipKeepsThePlanetSave(t *testing.T) {
 	if err := wm.EnterStartingOrbit(); err != nil {
 		t.Fatalf("thaw: %v", err)
 	}
-	if err := wm.SaveCampaign(wm.shipLevel); err != nil {
+	if err := wm.SaveCampaign(soleShip(wm).ms); err != nil {
 		t.Fatalf("save: %v", err)
 	}
-	locSaved := b0SavedSettlements(t, filepath.Join(campaignRoot(wm.Campaign.Name), wm.Campaign.CurrentLocation().SaveFile))
+	locSaved := b0SavedSettlements(t, filepath.Join(campaignRoot(wm.Campaign.Name), wm.Campaign.ShipLocation(runShip(wm.Campaign)).SaveFile))
 	if len(locSaved) != 1 || locSaved[0] != wm.Current().MainSettlement.Name {
 		t.Errorf("location save carries %v, want only the planet's colony", locSaved)
 	}

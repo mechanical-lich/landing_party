@@ -403,7 +403,7 @@ func TestE2E_SaveAndLoadMidGather(t *testing.T) {
 		t.Fatalf("chest holds %d at freeze, want 5", chest.CountResource("biomass"))
 	}
 
-	if err := c.wm.Freeze(c.wm.Campaign.CurrentLocation(), c.ms); err != nil {
+	if err := c.wm.Freeze(c.wm.Campaign.ShipLocation(runShip(c.wm.Campaign)), c.ms); err != nil {
 		t.Fatalf("freeze: %v", err)
 	}
 	c.ms.teardown()

@@ -44,8 +44,9 @@ func defaultOpeningConfig() OpeningConfig {
 	}
 }
 
-// Opening is a run's damaged opening, saved; nil on a run that opened
-// sound (another race, an observer run, or the test and vmtest switch).
+// Opening is a ship's damage from the crossing (Ship.Opening), saved; nil
+// on a ship that opened sound (another race, an observer run, or the test
+// and vmtest switch).
 type Opening struct {
 	// DriveDown holds until the FTL drive is repaired: no FTL, the long
 	// scanner dark, the dark pod rooms shut, the powered stations aboard
@@ -60,10 +61,10 @@ type Opening struct {
 	RestoredDay int `json:"restored_day,omitempty"`
 }
 
-// DriveDown reports whether the ship's FTL drive is down (the damaged
-// opening, until repaired).
-func (c *Campaign) DriveDown() bool {
-	return c != nil && c.Opening != nil && c.Opening.DriveDown
+// DriveDown reports whether s's FTL drive is down (the damaged opening,
+// until repaired).
+func (s *Ship) DriveDown() bool {
+	return s != nil && s.Opening != nil && s.Opening.DriveDown
 }
 
 // DrivePartKind is the fixture kind of the drive's part where it lies
@@ -87,29 +88,29 @@ func (c *Campaign) OpeningRNG() *rand.Rand {
 	return rand.New(rand.NewSource(c.Seed*6_700_417 + 524_287))
 }
 
-// BeginOpening marks the run's opening damaged and lays the part on its
-// world: the Training Ground in the guided first landing, else the
-// landfall system, which every run starts in reach of at regular speed
-// (decision 3). Returns the opening.
-func (c *Campaign) BeginOpening() *Opening {
+// BeginOpening marks s, the run's ship, damaged by the crossing and lays
+// the part on its world: the Training Ground in the guided first landing,
+// else the landfall system, which every run starts in reach of at regular
+// speed (decision 3). Returns the opening.
+func (c *Campaign) BeginOpening(s *Ship) *Opening {
 	at := c.StartID
 	if c.Locations[TutorialLocationID] != nil {
 		at = TutorialLocationID
 	}
-	c.Opening = &Opening{DriveDown: true, PartAt: at}
+	s.Opening = &Opening{DriveDown: true, PartAt: at}
 	if loc := c.Locations[at]; loc != nil {
 		loc.AddFixture(QuestFixture{QuestID: DrivePartKind, Blueprint: DriveWreckBlueprint, Kind: DrivePartKind})
 	}
-	return c.Opening
+	return s.Opening
 }
 
-// RestoreDrive marks the drive repaired on the current star date. It
+// RestoreDrive marks s's drive repaired on the current star date. It
 // reports false when it was not down.
-func (c *Campaign) RestoreDrive() bool {
-	if !c.DriveDown() {
+func (c *Campaign) RestoreDrive(s *Ship) bool {
+	if !s.DriveDown() {
 		return false
 	}
-	c.Opening.DriveDown = false
-	c.Opening.RestoredDay = c.Day()
+	s.Opening.DriveDown = false
+	s.Opening.RestoredDay = c.Day()
 	return true
 }

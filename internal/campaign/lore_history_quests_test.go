@@ -74,7 +74,7 @@ func TestLoreHistoryQuestCompletesWhenItsEventIsKnown(t *testing.T) {
 			if loreHistoryQuestKind(q) == "" {
 				continue
 			}
-			c.CurrentLocationID = q.Location
+			placeShip(c, q.Location)
 			c.Quests[q.ID].Status = QuestActive
 			if done := c.EvaluateQuests(objective.EvalContext{}); len(done) != 0 {
 				t.Fatalf("seed %d: %s completed before its event was known", seed, q.ID)

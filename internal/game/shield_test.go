@@ -13,7 +13,7 @@ import (
 // setShield puts the ship's shield at condition c.
 func setShield(t *testing.T, wm *WorldManager, c int) {
 	t.Helper()
-	e := wm.shipShield()
+	e := soleShip(wm).shield()
 	if e == nil {
 		t.Fatal("no shield aboard")
 	}
@@ -27,27 +27,27 @@ func setShield(t *testing.T, wm *WorldManager, c int) {
 func TestShieldSeededAndWears(t *testing.T) {
 	playedJourneys(t)
 	c, wm := livesExpedition(t, 51)
-	if wm.ShieldCondition() != 100 || wm.ShieldBand() != shieldSound {
-		t.Fatalf("starting shield %d (%s)", wm.ShieldCondition(), wm.ShieldBand())
+	if soleShip(wm).shieldCondition() != 100 || soleShip(wm).shieldBand() != shieldSound {
+		t.Fatalf("starting shield %d (%s)", soleShip(wm).shieldCondition(), soleShip(wm).shieldBand())
 	}
 	if err := wm.BeginJourney(c.StartID, campaign.ModeRegular); err != nil {
 		t.Fatal(err)
 	}
-	if wm.ShieldCondition() != 100 {
-		t.Errorf("regular speed wore the shield to %d", wm.ShieldCondition())
+	if soleShip(wm).shieldCondition() != 100 {
+		t.Errorf("regular speed wore the shield to %d", soleShip(wm).shieldCondition())
 	}
-	c.Transit = nil
-	fuel := c.Plan(c.StartID, campaign.ModeFTL).Fuel
+	cancelJourney(runShip(c))
+	fuel := c.Plan(runShip(c), c.StartID, campaign.ModeFTL).Fuel
 	if err := wm.BeginJourney(c.StartID, campaign.ModeFTL); err != nil {
 		t.Fatal(err)
 	}
-	if want := 100 - shieldWear(fuel); wm.ShieldCondition() != want || want == 100 {
-		t.Errorf("after an FTL hop of %d fuel: %d, want %d", fuel, wm.ShieldCondition(), want)
+	if want := 100 - shieldWear(fuel); soleShip(wm).shieldCondition() != want || want == 100 {
+		t.Errorf("after an FTL hop of %d fuel: %d, want %d", fuel, soleShip(wm).shieldCondition(), want)
 	}
 	setShield(t, wm, 10)
-	ac := wm.shipShield().GetComponent(components.Appearance).(*components.AppearanceComponent)
-	if wm.ShieldBand() != shieldFailing || ac.SpriteX != shieldSpriteX[shieldFailing] {
-		t.Errorf("at 10: %s drawn at %d", wm.ShieldBand(), ac.SpriteX)
+	ac := soleShip(wm).shield().GetComponent(components.Appearance).(*components.AppearanceComponent)
+	if soleShip(wm).shieldBand() != shieldFailing || ac.SpriteX != shieldSpriteX[shieldFailing] {
+		t.Errorf("at 10: %s drawn at %d", soleShip(wm).shieldBand(), ac.SpriteX)
 	}
 }
 
@@ -56,20 +56,20 @@ func TestShieldSeededAndWears(t *testing.T) {
 func TestShieldExposureAndRepair(t *testing.T) {
 	_, wm := livesExpedition(t, 52)
 	cfg := campaign.TravelCfg().Shield
-	if wm.shieldExposure() != 1 {
-		t.Errorf("sound: %v", wm.shieldExposure())
+	if soleShip(wm).shieldExposure() != 1 {
+		t.Errorf("sound: %v", soleShip(wm).shieldExposure())
 	}
 	setShield(t, wm, (cfg.SoundAbove+cfg.FailingBelow)/2)
-	if x := wm.shieldExposure(); x <= 1 || x >= cfg.WornExposureMax {
+	if x := soleShip(wm).shieldExposure(); x <= 1 || x >= cfg.WornExposureMax {
 		t.Errorf("worn: %v", x)
 	}
 	setShield(t, wm, 5)
-	if wm.shieldExposure() != cfg.FailingExposure {
-		t.Errorf("failing: %v", wm.shieldExposure())
+	if soleShip(wm).shieldExposure() != cfg.FailingExposure {
+		t.Errorf("failing: %v", soleShip(wm).shieldExposure())
 	}
-	onStationFed(wm.shipLevel.level, wm.shipShield(), crafting.Recipe{Name: "Repair Shield"})
-	if wm.ShieldCondition() != 5+cfg.RepairAmount {
-		t.Errorf("repaired to %d, want %d", wm.ShieldCondition(), 5+cfg.RepairAmount)
+	onStationFed(soleShip(wm).level(), soleShip(wm).shield(), crafting.Recipe{Name: "Repair Shield"})
+	if soleShip(wm).shieldCondition() != 5+cfg.RepairAmount {
+		t.Errorf("repaired to %d, want %d", soleShip(wm).shieldCondition(), 5+cfg.RepairAmount)
 	}
 }
 
@@ -84,16 +84,16 @@ func TestShieldPodsOpen(t *testing.T) {
 		n := 0
 		for seq := 0; seq < 40; seq++ {
 			c.TravelSeq = seq
-			tr := &campaign.Transit{From: c.CurrentLocationID, To: c.StartID, Mode: campaign.ModeFTL, Ticks: 2000, Seq: seq}
-			c.Transit = tr
-			wm.schedulePodOpenings(tr)
+			tr := &campaign.Transit{From: runShip(c).LocationID, To: c.StartID, Mode: campaign.ModeFTL, Ticks: 2000, Seq: seq}
+			runShip(c).Transit = tr
+			wm.schedulePodOpenings(soleShip(wm), tr)
 			for _, ev := range tr.Events {
 				if ev.Kind == eventPodOpens {
 					n++
 				}
 			}
 		}
-		c.Transit = nil
+		cancelJourney(runShip(c))
 		return n
 	}
 	if n := count(5); n == 0 {
@@ -103,8 +103,8 @@ func TestShieldPodsOpen(t *testing.T) {
 		t.Errorf("a worn shield opened %d pods", n)
 	}
 	// A pod opens.
-	wm.Campaign.Ship.RosterCap = len(wm.ShipColonists())
-	pods := wm.shipPods()
+	runShip(wm.Campaign).RosterCap = len(soleShip(wm).colonists())
+	pods := soleShip(wm).pods()
 	idx := -1
 	for i, p := range pods {
 		if components.StasisPodOf(p).Sleeper != nil {
@@ -112,9 +112,9 @@ func TestShieldPodsOpen(t *testing.T) {
 			break
 		}
 	}
-	before := len(wm.ShipColonists())
-	wm.podOpens(campaign.TransitEvent{Kind: eventPodOpens, Arg: strconv.Itoa(idx)})
-	if components.StasisPodOf(pods[idx]).Sleeper != nil || len(wm.ShipColonists()) != before+1 {
-		t.Errorf("the pod did not open: %d awake (was %d)", len(wm.ShipColonists()), before)
+	before := len(soleShip(wm).colonists())
+	wm.podOpens(soleShip(wm), campaign.TransitEvent{Kind: eventPodOpens, Arg: strconv.Itoa(idx)})
+	if components.StasisPodOf(pods[idx]).Sleeper != nil || len(soleShip(wm).colonists()) != before+1 {
+		t.Errorf("the pod did not open: %d awake (was %d)", len(soleShip(wm).colonists()), before)
 	}
 }

@@ -16,26 +16,28 @@ import (
 // generation. Bump it when a save's shape changes in a way an older save
 // can't be read as; a campaign of any other version is refused on load
 // (CheckLoadedCampaign, game.LoadCampaign).
-const CampaignVersion = 1
+const CampaignVersion = 2
 
 type Campaign struct {
 	// Version is the save-schema version (see CampaignVersion).
-	Version           int                  `json:"version,omitempty"`
-	Name              string               `json:"name"`
-	Seed              int64                `json:"seed"`
-	CurrentLocationID string               `json:"current_location_id"`
-	Locations         map[string]*Location `json:"locations"`
+	Version   int                  `json:"version,omitempty"`
+	Name      string               `json:"name"`
+	Seed      int64                `json:"seed"`
+	Locations map[string]*Location `json:"locations"`
 	// Galaxy is the pregenerated galaxy's shape, landfalls and gate
 	// (galaxy.go); nil on a campaign built by hand.
 	Galaxy *Galaxy `json:"galaxy,omitempty"`
 	// Landfall is the index in Galaxy.Landfalls the expedition arrived at;
 	// StartID its landfall system, the first jump.
-	Landfall int        `json:"landfall"`
-	StartID  string     `json:"start_id,omitempty"`
-	Ship     *ShipState `json:"ship"`
-	// Transit is the ship between two locations, nil while it is at one
-	// (transit.go, ftl_travel_plan.md).
-	Transit *Transit `json:"transit,omitempty"`
+	Landfall int    `json:"landfall"`
+	StartID  string `json:"start_id,omitempty"`
+	// Ships is the campaign's one list of ships, each with an owner
+	// (ship.go): where each is, its journey and, for a ship with a deck,
+	// its awake limit and damage. Stage 1 holds the player's one ship only,
+	// in a run that flies one: a hive, autonz or observer run has none.
+	// ShipSeq numbers them.
+	Ships   []*Ship `json:"ships"`
+	ShipSeq int     `json:"ship_seq,omitempty"`
 	// StarDate is the single campaign clock, in days since the campaign began.
 	// It counts world ticks (TickStarDate, TicksPerDay a day) wherever the
 	// player is, stops when the world clock stops, and jumps forward by each
@@ -106,16 +108,6 @@ type Campaign struct {
 	// Tutorial is the guided first landing's progress; nil when the expedition
 	// started without it.
 	Tutorial *TutorialProgress `json:"tutorial,omitempty"`
-
-	// PatchKits is how many Patch orders still come with their own
-	// material: the guided first landing's breach (day length plan, after
-	// the owner's review). Such an order starts with its cost delivered, so
-	// it never takes the metal the player packs.
-	PatchKits int `json:"patch_kits,omitempty"`
-
-	// Opening is a human run's damaged opening (opening.go,
-	// expedition_setup_plan.md stage 0); nil on a run that opened sound.
-	Opening *Opening `json:"opening,omitempty"`
 
 	// Setup is a human run's vessel, mission and crew size
 	// (expedition_setup_plan.md, stages 1 and 2), resolved from New
@@ -247,13 +239,6 @@ const AdriftKind = "adrift"
 
 // AdriftLocationID is the fixed ID of the Wreck Site.
 const AdriftLocationID = "adrift"
-
-// IsAdrift reports whether the ship sits in empty space with nothing to
-// orbit or land on: the Wreck Site, or the gate.
-func (c *Campaign) IsAdrift() bool {
-	loc := c.CurrentLocation()
-	return loc != nil && (loc.Kind == AdriftKind || loc.Kind == GateKind)
-}
 
 // HasSite reports whether a location can hold a level: not the gate, not the
 // Wreck Site.
@@ -402,28 +387,18 @@ func (c *Campaign) MarkTargetKilled(questID string) {
 	c.KilledTargets[questID] = true
 }
 
-// CurrentLocation returns the descriptor for the location the landing party is
-// currently on, or nil if none is set.
-func (c *Campaign) CurrentLocation() *Location {
-	if c == nil {
-		return nil
-	}
-	return c.Locations[c.CurrentLocationID]
-}
-
-// FuelCost returns the fuel needed to travel from the ship's current location
-// to toID: zero if it is the current location, the gates' flat jump_fuel
-// from a lit gate to another (GateJump), otherwise the rounded star-map
-// distance between them.
-func (c *Campaign) FuelCost(toID string) int {
+// FuelCost returns the fuel s needs to travel from its place to toID: zero
+// if it is there, the gates' flat jump_fuel from a lit gate to another
+// (GateJump), otherwise the rounded star-map distance between them.
+func (c *Campaign) FuelCost(s *Ship, toID string) int {
 	to := c.Locations[toID]
-	if to == nil || toID == c.CurrentLocationID {
+	if to == nil || s == nil || toID == s.LocationID {
 		return 0
 	}
-	if c.GateJump(toID) {
+	if c.GateJump(s, toID) {
 		return gateJumpFuel() // through the gates: a flat cost, whatever the distance
 	}
-	from := c.Locations[c.CurrentLocationID]
+	from := c.Locations[s.LocationID]
 	if from == nil {
 		return 0
 	}

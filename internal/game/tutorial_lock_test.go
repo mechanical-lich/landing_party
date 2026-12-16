@@ -26,8 +26,8 @@ func TestStarMapTravelLock(t *testing.T) {
 		t.Fatalf("locked destination: lock=%q enabled=%v", p.travelLock, p.travelBtn.IsEnabled())
 	}
 	p.travel()
-	if c.CurrentLocationID != "a" || wm.Current() != wm.loaded["a"] {
-		t.Errorf("travel() moved the ship to %s", c.CurrentLocationID)
+	if runShip(c).LocationID != "a" || wm.Current() != wm.loaded["a"] {
+		t.Errorf("travel() moved the ship to %s", runShip(c).LocationID)
 	}
 	if got := holdCount(wm, "fuel"); got != fuel {
 		t.Errorf("fuel %d after a refused jump, want %d", got, fuel)
@@ -42,8 +42,8 @@ func TestStarMapTravelLock(t *testing.T) {
 		t.Fatalf("unlocked destination: lock=%q enabled=%v", p.travelLock, p.travelBtn.IsEnabled())
 	}
 	p.travel()
-	if c.CurrentLocationID != "b" {
-		t.Errorf("travel() to the unlocked planet left the ship at %s", c.CurrentLocationID)
+	if runShip(c).LocationID != "b" {
+		t.Errorf("travel() to the unlocked planet left the ship at %s", runShip(c).LocationID)
 	}
 
 	// The current location is never locked, and Skip lifts the lock at once.
@@ -68,7 +68,7 @@ func TestTravelToIncidentBypassesLock(t *testing.T) {
 	bgTravel(t, wm, "a")
 	c := wm.Campaign
 	c.Tutorial = &campaign.TutorialProgress{NextLocationID: "a", Unlocked: []string{"a"}}
-	if c.TutorialTravelLock("b") == "" {
+	if c.TutorialTravelLock(runShip(c), "b") == "" {
 		t.Fatal("b should be locked")
 	}
 	wm.incidents = []Incident{{LocationID: "b", Where: "b", Victim: "v"}}
@@ -77,7 +77,7 @@ func TestTravelToIncidentBypassesLock(t *testing.T) {
 		t.Fatalf("TravelToIncident: %v", err)
 	}
 	t.Cleanup(ms.teardown)
-	if c.CurrentLocationID != "b" || ms != wm.loaded["b"] {
-		t.Errorf("incident travel ended at %s", c.CurrentLocationID)
+	if runShip(c).LocationID != "b" || ms != wm.loaded["b"] {
+		t.Errorf("incident travel ended at %s", runShip(c).LocationID)
 	}
 }

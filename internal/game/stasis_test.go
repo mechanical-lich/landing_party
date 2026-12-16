@@ -14,7 +14,7 @@ import (
 // freePod is the first empty pod aboard.
 func freePod(t *testing.T, wm *WorldManager) *ecs.Entity {
 	t.Helper()
-	for _, p := range wm.shipPods() {
+	for _, p := range soleShip(wm).pods() {
 		if components.StasisPodOf(p).Sleeper == nil {
 			return p
 		}
@@ -28,8 +28,8 @@ func freePod(t *testing.T, wm *WorldManager) *ecs.Entity {
 // moved on by the time asleep (a mood reason keeps the time it had left).
 func TestStasisKeepsThePerson(t *testing.T) {
 	c, wm := livesExpedition(t, 21)
-	e := wm.ShipColonists()[0]
-	other := wm.ShipColonists()[1]
+	e := soleShip(wm).colonists()[0]
+	other := soleShip(wm).colonists()[1]
 	l := components.LifeOf(e)
 	l.Job, l.JobSetBy = "miner", "player"
 	lives.Event(components.LifeOf(e), components.EnsureStableID(e), colonistName(e),
@@ -74,7 +74,7 @@ func TestStasisKeepsThePerson(t *testing.T) {
 		t.Errorf("%d ties, want %d", len(bl.Ties), ties)
 	case back.GetComponent(rlcomponents.Stats).(*rlcomponents.StatsComponent).Str != 17:
 		t.Error("stats not kept")
-	case !wm.IsShipEntity(back) || !components.IsColonyWorker(back, wm.shipSettlementName()):
+	case !wm.IsShipEntity(back) || !components.IsColonyWorker(back, soleShip(wm).name()):
 		t.Error("not aboard as crew")
 	}
 	got := -1
@@ -96,7 +96,7 @@ func TestStasisKeepsThePerson(t *testing.T) {
 // sends everyone and names who is left over when the pods run out.
 func TestStasisWalkAndAllToPods(t *testing.T) {
 	_, wm := livesExpedition(t, 22)
-	lvl := wm.shipLevel.level
+	lvl := soleShip(wm).level()
 	hx, hy, hz := ship.HullCenter()
 	reach := reachTiles(lvl, hx, hy, hz)
 	first := ship.PodSpots(1)[0]
@@ -104,7 +104,7 @@ func TestStasisWalkAndAllToPods(t *testing.T) {
 		t.Fatal("the first pod cannot be reached from the start room")
 	}
 	shipTicks(wm, 200) // the woken crew step apart
-	e := wm.ShipColonists()[0]
+	e := soleShip(wm).colonists()[0]
 	if r := wm.stasisReason(e); r != "" {
 		t.Fatalf("cannot go: %s", r)
 	}
@@ -124,7 +124,7 @@ func TestStasisWalkAndAllToPods(t *testing.T) {
 
 	// All to pods with one free pod reachable: one goes, the rest are named.
 	free := 0
-	for _, p := range wm.shipPods() {
+	for _, p := range soleShip(wm).pods() {
 		if components.StasisPodOf(p).Sleeper == nil {
 			free++
 		}
@@ -132,7 +132,7 @@ func TestStasisWalkAndAllToPods(t *testing.T) {
 	if free != lives.Get().ExpeditionSleepers-1 {
 		t.Fatalf("%d free pods, want %d", free, lives.Get().ExpeditionSleepers-1)
 	}
-	awake := len(wm.ShipColonists())
+	awake := len(soleShip(wm).colonists())
 	sent, left := wm.AllToPods()
 	if sent != awake || len(left) != 0 {
 		t.Errorf("sent %d, left %v; %d awake, %d free", sent, left, awake, free)
@@ -141,7 +141,7 @@ func TestStasisWalkAndAllToPods(t *testing.T) {
 		t.Errorf("%d pods unclaimed, want %d", wm.FreePods(), free-sent)
 	}
 	// Nobody else can claim a pod already claimed.
-	for _, q := range wm.ShipColonists() {
+	for _, q := range soleShip(wm).colonists() {
 		if !wm.goingToPod(q) {
 			t.Errorf("%s not going", colonistName(q))
 		}
@@ -151,17 +151,17 @@ func TestStasisWalkAndAllToPods(t *testing.T) {
 // With every pod taken, All to pods names everyone it could not send.
 func TestStasisAllToPodsReportsLeftOver(t *testing.T) {
 	_, wm := livesExpedition(t, 23)
-	for _, p := range wm.shipPods() {
+	for _, p := range soleShip(wm).pods() {
 		sp := components.StasisPodOf(p)
 		if sp.Sleeper == nil {
 			sp.Sleeper = &components.Person{Name: "Filler"}
 		}
 	}
 	sent, left := wm.AllToPods()
-	if sent != 0 || len(left) != len(wm.ShipColonists()) {
+	if sent != 0 || len(left) != len(soleShip(wm).colonists()) {
 		t.Errorf("sent %d, left %v", sent, left)
 	}
-	if r := wm.stasisReason(wm.ShipColonists()[0]); r != "every pod is taken" {
+	if r := wm.stasisReason(soleShip(wm).colonists()[0]); r != "every pod is taken" {
 		t.Errorf("reason %q", r)
 	}
 }
@@ -169,15 +169,15 @@ func TestStasisAllToPodsReportsLeftOver(t *testing.T) {
 // A built pod is empty and drawn empty, and is a pod like any other.
 func TestStasisBuiltPodIsEmpty(t *testing.T) {
 	_, wm := livesExpedition(t, 24)
-	before := len(wm.shipPods())
+	before := len(soleShip(wm).pods())
 	hx, hy, hz := ship.HullCenter()
-	x, y, z := freeLandingTile(wm.shipLevel.level, hx+2, hy, hz)
+	x, y, z := freeLandingTile(soleShip(wm).level(), hx+2, hy, hz)
 	pod, err := factory.Create(stasisPodBlueprint, x, y, z)
 	if err != nil {
 		t.Fatal(err)
 	}
-	wm.shipLevel.level.AddEntity(pod)
-	if len(wm.shipPods()) != before+1 || components.StasisPodOf(pod).Sleeper != nil {
+	soleShip(wm).level().AddEntity(pod)
+	if len(soleShip(wm).pods()) != before+1 || components.StasisPodOf(pod).Sleeper != nil {
 		t.Fatal("built pod not an empty pod aboard")
 	}
 	if ac := pod.GetComponent(components.Appearance).(*components.AppearanceComponent); ac.SpriteX != podEmptySpriteX {

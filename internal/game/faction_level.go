@@ -524,12 +524,12 @@ func (wm *WorldManager) stepLiveFactions() {
 		}
 		stepLiveHive(c, loc, ms.level)
 		for _, a := range stepLiveAutonz(c, loc, ms.level, wm.IsLoaded) {
-			if id == wm.currentID {
+			if wm.inOrbit(id) {
 				message.PostMessage("Alert", a)
 			}
 		}
 		for _, f := range stepLiveFaction(c, loc, ms.level, wm.IsLoaded) {
-			if id != wm.currentID {
+			if !wm.inOrbit(id) {
 				continue
 			}
 			if d := campaign.LoadFactionData().Doctrine(f.Presence.Doctrine); d != nil {

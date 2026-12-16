@@ -541,7 +541,7 @@ func nearestBlueprint(level *world.Level, bps []string, x, y, z int) *ecs.Entity
 // placeVars names the ship as the place of a Legends line aboard (it has
 // no location).
 func (s *MainState) placeVars(v map[string]string) map[string]string {
-	if s.location() == nil && s.wm != nil && s == s.wm.shipLevel {
+	if s.location() == nil && s.aboardShip() {
 		v["place"] = "the ship"
 	}
 	return v

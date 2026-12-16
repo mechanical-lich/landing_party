@@ -79,7 +79,10 @@ func (wm *WorldManager) missionLanded(loc *campaign.Location, lvl *world.Level) 
 	}
 	now := stasisNow()
 	seen := map[*ecs.Entity]bool{}
-	people := wm.shipPeople()
+	var people []*ecs.Entity
+	for _, sh := range wm.ships {
+		people = append(people, sh.people()...) // awake aboard any ship
+	}
 	if lvl != nil {
 		for _, e := range lvl.Entities {
 			if components.LifeOf(e) != nil && !e.HasComponent(rlcomponents.Dead) {

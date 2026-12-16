@@ -54,10 +54,10 @@ func TestLivesTieRules(t *testing.T) {
 // Free time together at a bench: people talk, and come to know each other.
 func TestLivesTalkInFreeTime(t *testing.T) {
 	_, wm := livesExpedition(t, 5)
-	ms := wm.shipLevel
+	ms := soleShip(wm).ms
 	cx, cy, cz := shipHullCenter()
 	placeEntity(t, ms, "bench", cx+2, cy-2, cz)
-	crew := wm.ShipColonists()
+	crew := soleShip(wm).colonists()
 	for _, e := range crew {
 		components.LifeOf(e).Chrono = 0 // one evening for all
 		workerai.SetJob(e, "labourer")
@@ -83,8 +83,8 @@ func TestLivesTalkInFreeTime(t *testing.T) {
 func TestLivesGriefAndMoment(t *testing.T) {
 	c, wm := livesExpedition(t, 5)
 	c.History = history.New(1)
-	ms := wm.shipLevel
-	crew := wm.ShipColonists()
+	ms := soleShip(wm).ms
+	crew := soleShip(wm).colonists()
 	a, b := crew[0], crew[1]
 	al, bl := components.LifeOf(a), components.LifeOf(b)
 	// No traits that sour or slow a friendship: the seeded crew's rolls move

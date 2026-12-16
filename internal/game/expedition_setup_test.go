@@ -45,7 +45,7 @@ func newSetupRun(t *testing.T, seed int64, p expedition.Picks) (*campaign.Campai
 // shipSleepers is the people asleep in the ship's pods.
 func shipSleepers(wm *WorldManager) []components.Person {
 	var out []components.Person
-	for _, p := range wm.shipPods() {
+	for _, p := range soleShip(wm).pods() {
 		if s := components.StasisPodOf(p).Sleeper; s != nil {
 			out = append(out, *s)
 		}
@@ -300,7 +300,7 @@ func TestSetupOpeningEveryVessel(t *testing.T) {
 			c, wm := newSetupRun(t, int64(40+i), expedition.Picks{Vessel: v.ID, Crew: size})
 			alive, wakeable := 0, 0
 			var lit *ecs.Entity
-			for _, p := range wm.shipPods() {
+			for _, p := range soleShip(wm).pods() {
 				if sp := components.StasisPodOf(p); sp.Sleeper != nil {
 					alive++
 					if !sp.Unpowered {
@@ -311,11 +311,11 @@ func TestSetupOpeningEveryVessel(t *testing.T) {
 					}
 				}
 			}
-			dead := len(c.Opening.Dead)
+			dead := len(runShip(c).Opening.Dead)
 			if alive+dead != v.Crew[size] || alive < cfg.MinSurvivors || wakeable < cfg.MinWakeable || dead > cfg.DeadMax {
 				t.Fatalf("%s %s: alive %d wakeable %d dead %d", v.ID, size, alive, wakeable, dead)
 			}
-			if pl := c.Plan(c.StartID, campaign.ModeRegular); pl.Fuel > v.Hold.Fuel {
+			if pl := c.Plan(runShip(c), c.StartID, campaign.ModeRegular); pl.Fuel > v.Hold.Fuel {
 				t.Fatalf("%s: the first trip costs %d fuel of %d", v.ID, pl.Fuel, v.Hold.Fuel)
 			}
 			ship, err := wm.EnterShip()
@@ -327,16 +327,16 @@ func TestSetupOpeningEveryVessel(t *testing.T) {
 				t.Fatalf("%s %s: wake: %v", v.ID, size, err)
 			}
 			workerai.SetJob(e, "labourer")
-			ship.addRepairTask(wm.shipDrive())
-			if !wm.putPartAboard() {
+			ship.addRepairTask(soleShip(wm).drive())
+			if !soleShip(wm).putPartAboard() {
 				t.Fatal("the part did not go aboard")
 			}
 			tick := tickClock(t)
-			for n := 0; n < 20000 && c.DriveDown(); n++ {
+			for n := 0; n < 20000 && runShip(c).DriveDown(); n++ {
 				tick()
 				wm.TickBackground(nil)
 			}
-			if c.DriveDown() {
+			if runShip(c).DriveDown() {
 				t.Fatalf("%s %s: the drive was not repaired", v.ID, size)
 			}
 		}

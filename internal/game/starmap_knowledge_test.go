@@ -63,8 +63,8 @@ func TestStarMapBlindJumpAndScan(t *testing.T) {
 		t.Fatalf("travel button %q enabled %v", p.travelBtn.Text, p.travelBtn.IsEnabled())
 	}
 	p.travel()
-	if c.CurrentLocationID != blind.ID || !blind.Identified {
-		t.Fatalf("blind jump: at %s, identified %v (%s)", c.CurrentLocationID, blind.Identified, p.status)
+	if runShip(c).LocationID != blind.ID || !blind.Identified {
+		t.Fatalf("blind jump: at %s, identified %v (%s)", runShip(c).LocationID, blind.Identified, p.status)
 	}
 	// (and any travel quest the jump posted put its system on the map)
 	named := map[string]bool{}
@@ -91,7 +91,7 @@ func TestStarMapBlindJumpAndScan(t *testing.T) {
 	if got := holdCount(wm, "fuel"); got != fuel-c.ScanFuelCost() {
 		t.Errorf("fuel %d after a scan, want %d", got, fuel-c.ScanFuelCost())
 	}
-	cur := c.CurrentLocation()
+	cur := c.ShipLocation(runShip(c))
 	inRange := 0
 	for _, l := range c.Systems() {
 		if dx, dy := l.X-cur.X, l.Y-cur.Y; dx*dx+dy*dy <= campaign.ScanRange(1)*campaign.ScanRange(1) && !l.Identified {

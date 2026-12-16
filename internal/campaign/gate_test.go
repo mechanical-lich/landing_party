@@ -262,7 +262,7 @@ func TestGatesClearOfTheTutorial(t *testing.T) {
 			if math.Hypot(gl.X-w.X, gl.Y-w.Y) <= math.Hypot(tg.X-w.X, tg.Y-w.Y) || math.Hypot(gl.X-tg.X, gl.Y-tg.Y) <= r {
 				t.Errorf("seed %d: %s inside the tutorial's start", seed, gl.ID)
 			}
-			if c.TutorialTravelLock(gl.ID) == "" {
+			if c.TutorialTravelLock(soleShip(c), gl.ID) == "" {
 				t.Errorf("seed %d: the tutorial's travel lock lets the ship go to %s", seed, gl.ID)
 			}
 		}
@@ -278,31 +278,31 @@ func TestGateJumpRule(t *testing.T) {
 	c := genCampaign(t, 5)
 	gs := c.Gates()
 	a, b, d := c.GateLocationOf(gs[0]), c.GateLocationOf(gs[1]), c.GateLocationOf(gs[2])
-	c.CurrentLocationID = a.ID
+	placeShip(c, a.ID)
 	far := int(math.Round(math.Hypot(b.X-a.X, b.Y-a.Y)))
-	if c.GateJump(b.ID) || c.FuelCost(b.ID) != far {
-		t.Fatalf("dark gates: jump %v fuel %d, want ordinary %d", c.GateJump(b.ID), c.FuelCost(b.ID), far)
+	if c.GateJump(soleShip(c), b.ID) || c.FuelCost(soleShip(c), b.ID) != far {
+		t.Fatalf("dark gates: jump %v fuel %d, want ordinary %d", c.GateJump(soleShip(c), b.ID), c.FuelCost(soleShip(c), b.ID), far)
 	}
 	c.SwitchGateOn(gs[0], GateByPlayer)
-	if c.GateJump(b.ID) {
+	if c.GateJump(soleShip(c), b.ID) {
 		t.Fatal("a jump to a dark gate")
 	}
 	c.SwitchGateOn(gs[1], GateByPlayer)
 	cfg := GateCfg()
-	if !c.GateJump(b.ID) || c.FuelCost(b.ID) != cfg.JumpFuel || c.TravelDays(b.ID) != cfg.JumpDays {
-		t.Errorf("lit to lit: jump %v fuel %d days %d, want %d and %d", c.GateJump(b.ID), c.FuelCost(b.ID), c.TravelDays(b.ID), cfg.JumpFuel, cfg.JumpDays)
+	if !c.GateJump(soleShip(c), b.ID) || c.FuelCost(soleShip(c), b.ID) != cfg.JumpFuel || c.TravelDays(soleShip(c), b.ID) != cfg.JumpDays {
+		t.Errorf("lit to lit: jump %v fuel %d days %d, want %d and %d", c.GateJump(soleShip(c), b.ID), c.FuelCost(soleShip(c), b.ID), c.TravelDays(soleShip(c), b.ID), cfg.JumpFuel, cfg.JumpDays)
 	}
-	if c.GateJump(d.ID) || c.GateJump(a.ID) {
+	if c.GateJump(soleShip(c), d.ID) || c.GateJump(soleShip(c), a.ID) {
 		t.Error("a jump to a dark gate, or to where the ship is")
 	}
 	// Anywhere else from a lit gate is the straight line: no auto-routing.
 	ctl := c.ControlsOf(gs[1])
-	if want := int(math.Round(math.Hypot(ctl.X-a.X, ctl.Y-a.Y))); c.FuelCost(ctl.ID) != want || c.GateJump(ctl.ID) {
-		t.Errorf("to %s beside the far gate: fuel %d, want the straight %d", ctl.ID, c.FuelCost(ctl.ID), want)
+	if want := int(math.Round(math.Hypot(ctl.X-a.X, ctl.Y-a.Y))); c.FuelCost(soleShip(c), ctl.ID) != want || c.GateJump(soleShip(c), ctl.ID) {
+		t.Errorf("to %s beside the far gate: fuel %d, want the straight %d", ctl.ID, c.FuelCost(soleShip(c), ctl.ID), want)
 	}
 	// Away from the gate, the far gate costs the distance.
-	c.CurrentLocationID = c.ControlsOf(gs[0]).ID
-	if c.GateJump(b.ID) || c.TravelDays(b.ID) != JumpDays(c.FuelCost(b.ID)) {
+	placeShip(c, c.ControlsOf(gs[0]).ID)
+	if c.GateJump(soleShip(c), b.ID) || c.TravelDays(soleShip(c), b.ID) != JumpDays(c.FuelCost(soleShip(c), b.ID)) {
 		t.Error("a jump from somewhere not a gate")
 	}
 }

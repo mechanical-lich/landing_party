@@ -15,12 +15,12 @@ import (
 // their opinions of the others fall and the others' of them rise.
 func TestStrangeChangedPerson(t *testing.T) {
 	_, wm := livesExpedition(t, 64)
-	people := wm.ShipColonists()
+	people := soleShip(wm).colonists()
 	a := people[0]
-	if !wm.laterOutcome(a, outcomeChanged, rand.New(rand.NewSource(1))) || !components.LifeOf(a).Changed {
+	if !wm.laterOutcome(soleShip(wm), a, outcomeChanged, rand.New(rand.NewSource(1))) || !components.LifeOf(a).Changed {
 		t.Fatal("not changed")
 	}
-	if wm.laterOutcome(a, outcomeChanged, rand.New(rand.NewSource(1))) {
+	if wm.laterOutcome(soleShip(wm), a, outcomeChanged, rand.New(rand.NewSource(1))) {
 		t.Error("changed twice")
 	}
 	setHour(wm, 10)
@@ -47,18 +47,18 @@ func TestStrangeRobots(t *testing.T) {
 	_, wm := livesExpedition(t, 62)
 	hx, hy, hz := ship.HullCenter()
 	add := func() *components.WorkerComponent {
-		x, y, z := freeLandingTile(wm.shipLevel.level, hx, hy, hz)
+		x, y, z := freeLandingTile(soleShip(wm).level(), hx, hy, hz)
 		r, err := factory.Create("hauler_robot", x, y, z)
 		if err != nil {
 			t.Fatal(err)
 		}
-		tagColonistSettlement(r, wm.shipSettlementName())
-		wm.shipLevel.level.AddEntity(r)
+		tagColonistSettlement(r, soleShip(wm).name())
+		soleShip(wm).level().AddEntity(r)
 		return r.GetComponent(components.Worker).(*components.WorkerComponent)
 	}
 	add()
 	add()
-	robots := wm.robotsAboard()
+	robots := soleShip(wm).robotsAboard()
 	if len(robots) != 2 {
 		t.Fatalf("%d robots aboard", len(robots))
 	}
@@ -76,7 +76,7 @@ func TestStrangeRobots(t *testing.T) {
 	if wc2.AllowedTasks == nil || len(wc2.AllowedTasks) != 0 {
 		t.Errorf("turned robot still takes work: %v", wc2.AllowedTasks)
 	}
-	if len(wm.awakeAboard()) != len(wm.ShipColonists()) {
+	if len(soleShip(wm).awakeAboard()) != len(soleShip(wm).colonists()) {
 		t.Error("robots not on the awake list")
 	}
 }
@@ -87,13 +87,13 @@ func TestStrangeRobots(t *testing.T) {
 func TestStrangeHauntAndIncursion(t *testing.T) {
 	_, wm := livesExpedition(t, 63)
 	rng := rand.New(rand.NewSource(5))
-	wm.haunt(rng)
-	found := wm.foundAboard()
+	wm.haunt(soleShip(wm), rng)
+	found := soleShip(wm).foundAboard()
 	if len(found) != 1 {
 		t.Fatalf("%d found things aboard", len(found))
 	}
 	pc, _ := entityPos(found[0])
-	lvl := wm.shipLevel.level
+	lvl := soleShip(wm).level()
 	if !wm.shunned(lvl, pc.GetX()+1, pc.GetY(), pc.GetZ()) || wm.shunned(lvl, pc.GetX(), pc.GetY(), pc.GetZ()) {
 		t.Error("shunning wrong beside or on the thing")
 	}
@@ -101,13 +101,13 @@ func TestStrangeHauntAndIncursion(t *testing.T) {
 		t.Error("a found thing cannot be destroyed")
 	}
 	wm.hauntDaily()
-	for _, e := range wm.shipPeople() {
+	for _, e := range soleShip(wm).people() {
 		if !lives.HasMood(components.LifeOf(e), lives.MoodShipWrong) {
 			t.Errorf("%s unbothered by the thing aboard", colonistName(e))
 		}
 	}
 	lvl.RemoveEntity(found[0])
-	if len(wm.foundAboard()) != 0 || wm.shunned(lvl, pc.GetX()+1, pc.GetY(), pc.GetZ()) {
+	if len(soleShip(wm).foundAboard()) != 0 || wm.shunned(lvl, pc.GetX()+1, pc.GetY(), pc.GetZ()) {
 		t.Error("the thing's weight outlived it")
 	}
 
@@ -117,7 +117,7 @@ func TestStrangeHauntAndIncursion(t *testing.T) {
 			before++
 		}
 	}
-	wm.incursion(rng)
+	wm.incursion(soleShip(wm), rng)
 	after := 0
 	for _, e := range lvl.Entities {
 		if components.IsAttackTarget(e) {

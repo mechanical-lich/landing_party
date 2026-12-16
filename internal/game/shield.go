@@ -55,14 +55,15 @@ func seedShield(lvl *world.Level, h *ship.Hull) {
 	lvl.AddEntity(e)
 }
 
-// shipShield is the ship's shield in the best condition, nil with none.
-func (wm *WorldManager) shipShield() *ecs.Entity {
-	if wm.shipLevel == nil || wm.shipLevel.level == nil {
+// shield is the ship's shield in the best condition, nil with none.
+func (sh *playerShip) shield() *ecs.Entity {
+	lvl := sh.level()
+	if lvl == nil {
 		return nil
 	}
 	var best *ecs.Entity
 	bestH := -1
-	for _, list := range [][]*ecs.Entity{wm.shipLevel.level.StaticEntities, wm.shipLevel.level.Entities} {
+	for _, list := range [][]*ecs.Entity{lvl.StaticEntities, lvl.Entities} {
 		for _, e := range list {
 			if e.Blueprint != shieldBlueprint || e.HasComponent(rlcomponents.Dead) || !e.HasComponent(rlcomponents.Health) {
 				continue
@@ -75,9 +76,9 @@ func (wm *WorldManager) shipShield() *ecs.Entity {
 	return best
 }
 
-// ShieldCondition is the shield's condition, 0 to 100 (0 with none).
-func (wm *WorldManager) ShieldCondition() int {
-	e := wm.shipShield()
+// shieldCondition is the ship's shield's condition, 0 to 100 (0 with none).
+func (sh *playerShip) shieldCondition() int {
+	e := sh.shield()
 	if e == nil {
 		return 0
 	}
@@ -104,8 +105,8 @@ func shieldBand(cond int) string {
 	return shieldWorn
 }
 
-// ShieldBand is the ship's shield's band (failing with none).
-func (wm *WorldManager) ShieldBand() string { return shieldBand(wm.ShieldCondition()) }
+// shieldBand is the ship's shield's band (failing with none).
+func (sh *playerShip) shieldBand() string { return shieldBand(sh.shieldCondition()) }
 
 // setShieldSprite draws a shield by its band.
 func setShieldSprite(e *ecs.Entity) {
@@ -118,37 +119,37 @@ func setShieldSprite(e *ecs.Entity) {
 
 // hasShieldRun reports a ship that keeps a shield (a human run's: the
 // sleepers and the awake are what it protects).
-func (wm *WorldManager) hasShieldRun() bool { return wm.hasPods() }
+func (sh *playerShip) hasShieldRun() bool { return sh.hasPods() }
 
 // shieldWear is how much an FTL hop costing fuel wears the shield.
 func shieldWear(fuel int) int {
 	return int(math.Round(float64(fuel) * campaign.TravelCfg().Shield.WearPerFuel))
 }
 
-// wearShield takes an FTL hop's wear off the shield.
-func (wm *WorldManager) wearShield(fuel int) {
-	e := wm.shipShield()
+// wearShield takes an FTL hop's wear off the ship's shield.
+func (sh *playerShip) wearShield(fuel int) {
+	e := sh.shield()
 	if e == nil {
 		return
 	}
 	hc := e.GetComponent(rlcomponents.Health).(*rlcomponents.HealthComponent)
-	before := wm.ShieldBand()
+	before := sh.shieldBand()
 	hc.Health = max(0, hc.Health-shieldWear(fuel)*max(hc.MaxHealth, 1)/100)
 	setShieldSprite(e)
-	if after := wm.ShieldBand(); after != before {
-		message.PostMessage("Ship", fmt.Sprintf("The transit shield is %s (%d).", after, wm.ShieldCondition())) // DRAFT
+	if after := sh.shieldBand(); after != before {
+		message.PostMessage("Ship", fmt.Sprintf("The transit shield is %s (%d).", after, sh.shieldCondition())) // DRAFT
 	}
 }
 
 // shieldExposure scales exposure by the shield's condition: 1 sound, rising
 // to worn_exposure_max as it wears to failing, failing_exposure failing or
 // gone.
-func (wm *WorldManager) shieldExposure() float64 {
-	if !wm.hasShieldRun() {
+func (sh *playerShip) shieldExposure() float64 {
+	if !sh.hasShieldRun() {
 		return 1
 	}
 	cfg := campaign.TravelCfg().Shield
-	c := wm.ShieldCondition()
+	c := sh.shieldCondition()
 	switch shieldBand(c) {
 	case shieldSound:
 		return 1
@@ -180,19 +181,19 @@ func repairShield(e *ecs.Entity) {
 	message.PostMessage("Ship", fmt.Sprintf("Transit shield repaired: %d.", shieldPercent(hc))) // DRAFT
 }
 
-// schedulePodOpenings adds an FTL hop's pod failures to t, rolled from the
-// journey's source as it leaves (after the wear): a failing shield opens
-// each occupied pod with failing_pod_chance, at a moment along the hop; a
-// sound shield with nobody awake opens one pod one hop in
-// asleep_pod_one_in (decision 8). A worn shield opens none.
-func (wm *WorldManager) schedulePodOpenings(t *campaign.Transit) {
-	if !wm.hasShieldRun() {
+// schedulePodOpenings adds an FTL hop's pod failures aboard sh to t, its
+// journey, rolled from the journey's source as it leaves (after the wear):
+// a failing shield opens each occupied pod with failing_pod_chance, at a
+// moment along the hop; a sound shield with nobody awake opens one pod one
+// hop in asleep_pod_one_in (decision 8). A worn shield opens none.
+func (wm *WorldManager) schedulePodOpenings(sh *playerShip, t *campaign.Transit) {
+	if !sh.hasShieldRun() {
 		return
 	}
 	cfg := campaign.TravelCfg().Shield
-	rng := wm.Campaign.JourneyRNG(104_651)
+	rng := wm.Campaign.JourneyRNG(t, 104_651)
 	var occupied []int
-	for i, p := range wm.shipPods() {
+	for i, p := range sh.pods() {
 		if components.StasisPodOf(p).Sleeper != nil {
 			occupied = append(occupied, i)
 		}
@@ -200,7 +201,7 @@ func (wm *WorldManager) schedulePodOpenings(t *campaign.Transit) {
 	add := func(i int) {
 		t.Events = append(t.Events, campaign.TransitEvent{At: 1 + rng.Intn(max(t.Ticks-1, 1)), Kind: eventPodOpens, Arg: strconv.Itoa(i)})
 	}
-	switch wm.ShieldBand() {
+	switch sh.shieldBand() {
 	case shieldFailing:
 		for _, i := range occupied {
 			if rng.Float64() < cfg.FailingPodChance {
@@ -208,17 +209,17 @@ func (wm *WorldManager) schedulePodOpenings(t *campaign.Transit) {
 			}
 		}
 	case shieldSound:
-		if len(wm.awakeAboard()) == 0 && len(occupied) > 0 && cfg.AsleepPodOneIn > 0 && rng.Intn(cfg.AsleepPodOneIn) == 0 {
+		if len(sh.awakeAboard()) == 0 && len(occupied) > 0 && cfg.AsleepPodOneIn > 0 && rng.Intn(cfg.AsleepPodOneIn) == 0 {
 			add(occupied[rng.Intn(len(occupied))])
 		}
 	}
 }
 
-// podOpens is a pod failing mid-hop: its sleeper wakes and rides the rest
-// awake (the ship's cap on the awake does not hold them back).
-func (wm *WorldManager) podOpens(ev campaign.TransitEvent) {
+// podOpens is a pod failing mid-hop aboard sh: its sleeper wakes and rides
+// the rest awake (the ship's cap on the awake does not hold them back).
+func (wm *WorldManager) podOpens(sh *playerShip, ev campaign.TransitEvent) {
 	i, err := strconv.Atoi(ev.Arg)
-	pods := wm.shipPods()
+	pods := sh.pods()
 	if err != nil || i < 0 || i >= len(pods) {
 		return
 	}

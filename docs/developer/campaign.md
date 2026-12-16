@@ -18,21 +18,31 @@ rest are paused (serialized to disk or parked in memory).
 
 ### `internal/campaign`
 
-- `Campaign` — `Name`, `Seed`, `CurrentLocationID`, `Locations map[string]*Location`,
-  `Ship *ShipState`, `Day`, persisted `QuestDefs`, `GenSeq`, `TravelSeq`,
-  `Lost` (there is no win: runs are endless). Built by `GenerateCampaign` (procedural; there is no static
-  constructor). `FuelCost(toID)` is the rounded star-map distance from the
-  current location (0 if it *is* current).
+- `Campaign` — `Name`, `Seed`, `Locations map[string]*Location`,
+  `Ships []*Ship` (the one list of ships, below), `Day`, persisted
+  `QuestDefs`, `GenSeq`, `TravelSeq`, `Lost` (there is no win: runs are
+  endless). Built by `GenerateCampaign` (procedural; there is no static
+  constructor). `FuelCost(s, toID)` is the rounded star-map distance from
+  ship `s`'s place (0 if it is there).
+- `Ship` (`ship.go`; multiple_ships_plan.md stage 1) — one entry in the
+  campaign's list of ships: `ID`, `Owner` (`OwnerPlayer`, a faction's key,
+  or `OwnerNone`), `Make` (the hull id), `Name`, `LocationID` (where it is;
+  "" while under way), `Transit` (its journey), and for a
+  ship with a level of its own (`Deck`) its `RosterCap` (the awake limit),
+  `Opening` (its damage from the crossing) and `PatchKits`. Stage 1 holds
+  the player's one ship only; rival fleets, grey ships and derelicts are
+  not in it yet. Ask by owner: `ShipsOf`, `ShipAt(owner, locID)`,
+  `ShipsAt`, `InTransitOf`; `ShipLocation(s)`, `ShipAdrift(s)`.
+  Research, the Encyclopedia, Legends, quests, relationships, the setup and
+  the clock stay on the `Campaign`.
 - `Location` — a **descriptor**, never holds a `*world.Level`. Holds the
   generation recipe (`MapID`, `ScenarioID`, `Seed`), star-map `X`/`Y`,
   discovery/visited flags, `QuestTag`, `Colonists` (frozen-wipe tally), the
   per-location `SaveFile` (set once frozen), and cached view state
   (`CameraX/Y/Z`, `BuildMode`).
-- `ShipState` — `Hold []*world.SaveEntity` (a `StorageComponent` container
-  owned by the synthetic `ShipSettlementName` = `"ship"`), `Roster
-  []*world.SaveEntity` (aboard colonists), `RosterCap`. `LiveHold()` lazily
-  rebuilds the hold into mutable entities; `Sync()` flushes them back before a
-  save. The hold/roster never enter a per-location level save.
+- What a ship carries (the hold and its fuel, the shield, pods and
+  sleepers, the vat, the people awake) are entities on its level, which the
+  game holds by ship (`game.playerShip`; see [the_ship.md](the_ship.md)).
 - `BeamUp` / `OpenToSky` — roster transfer + the "no beaming through ground"
   rule (clear column above, no ceiling).
 
@@ -67,10 +77,11 @@ Key methods:
 - `buildParked(locID)` — loads (`SaveFile` set) or generates the location's
   `MainState` with `SettlementConfig.CampaignMode = true` (suppresses the
   legacy 5-colonist auto-spawn), then `teardown()`s it (parked, not entered).
-- `Travel(locID)` — if a different location is loaded, `Freeze` it first;
-  set `CurrentLocationID`; `buildParked` the destination. Stays on the Star
-  Map. (`overworld_state.go` charges fuel around this call, capturing the cost
-  *before* Travel changes "current".)
+- `Travel(locID)` — the ship in view travels: if it orbits a different
+  location, `Freeze` that first (unless staffed or viewed); set the ship's
+  `LocationID`; `buildParked` the destination and put the ship in orbit of
+  it (`playerShip.orbitID`). Stays on the Star Map. `TravelPaying` charges
+  the ship's own fuel around it.
 - `EnterCurrent()` — clears the parked state's stale `done`/`next` (set when it
   opened the Star Map, otherwise it bounces straight back), `reattach()`es it,
   and returns it for the state machine. This is **Resume / Land**.
@@ -100,7 +111,8 @@ is what makes parking/resuming the same `MainState` safe across many swaps.
 
 ```
 saves/campaign/<sanitized-name>/
-    campaign.json.gz      # Campaign incl. ShipState (hold + roster), locations
+    campaign.json.gz      # Campaign incl. its ships (records), locations
+    ship_<ship id>.json.gz  # each ship's level with a deck: hold, crew, pods
     loc_<id>.json.gz      # one per visited location: saveFile{Meta, world.SaveData}
 ```
 
@@ -205,12 +217,13 @@ driven by data templates + a tuning file:
   (`opts.Size`), then the expedition from streams of its own: a landfall
   rolled for it (`Campaign.Landfall`, its system `Campaign.StartID`), the
   **Wreck Site** (`Kind == AdriftKind`, ID `adrift`) on that landfall's point
-  where `CurrentLocationID` points, one opening contract, and the rivals.
+  where the player's one ship (`Ships`, `Owner` `OwnerPlayer`, `Deck`) is
+  put, one opening contract, and the rivals.
   The same seed and size give the same galaxy whatever the options
   (`TestGalaxyIndependentOfExpedition`).
 - **Level-less location kinds.** `GateKind` and `AdriftKind` have no map or
   scenario and never get a level; `Location.HasSite()` is false for both and
-  `IsAdrift()` true at either. `WorldManager.Travel` to either just clears
+  `ShipAdrift(s)` true for a ship at either. `WorldManager.Travel` to either just clears
   the current level (the Star Map refuses the jump back to the Wreck Site).
   While the current location has no site, `Current()` is nil:
   `EnterStartingOrbit` parks nothing (and still restores away planets),
@@ -223,12 +236,14 @@ driven by data templates + a tuning file:
   locations in `Campaign.Locations`. `GenSeq`/`TravelSeq` number systems and
   quests and count jumps. Loading a save **replays** the persisted data and
   `BindQuests()` rebuilds runtime indices/evaluators — content is never
-  re-derived. `CampaignVersion` (`campaign.go`) is the save's schema version,
+  re-derived. `CampaignVersion` (`campaign.go`, 2 since the list of ships)
+  is the save's schema version,
   bumped when a save's shape changes; `campaign.CheckLoadedCampaign` (called by
   `game.LoadCampaign`) refuses any other version, older or newer: there is no
   migration.
 - **Star charts:** a quest reward with `spawn_systems > 0` calls
-  `Campaign.RevealCharts(n)`: the n nearest systems the player does not know
+  `Campaign.RevealCharts(x, y, n)`: the n systems nearest the ship in view
+  (`ShipXY`) the player does not know
   become known. Nothing is created.
 - **Travel roll:** every actual jump to a system calls
   `Campaign.MaybeTravelQuests` — a **1-in-6** chance to post **1d4** quests on
@@ -387,11 +402,13 @@ length once from the campaign seed, `TravelSeq` and the hop's two ends
 `ftl_long_one_in` longer by `ftl_long_min..max`. Tuning: `generation.json`
 `travel` (`TravelConfig`).
 
-**In transit.** `Campaign.Transit` (saved): `From`,
+**In transit.** `Ship.Transit` (saved, each ship's own): `From`,
 `To`, `Mode`, `Ticks`, `Done`, `Fuel`, `Seq`, `Met` (the interception found
 on leaving, answered on arrival), `Events` (the journey's moments not yet
-spent: `At`, `Kind`, `Who`, `Arg`, `Done`). `CurrentLocationID` stays the
-origin until arrival. `WorldManager.Travel` is split into `leave` (the
+spent: `At`, `Kind`, `Who`, `Arg`, `Done`). A ship under way is at
+neither end: its `LocationID` is "" until it arrives (`Transit.From` is
+where it left), and `Campaign.ShipXY` is its point along the way, which
+its scanner, a scan and a quest's star charts go from. `WorldManager.Travel` is split into `leave` (the
 interception roll, the orbit frozen unless staffed or viewed, the route
 recorded) and `arrive` (orbit, identify, see, fixtures, the orbit alert,
 the interception, the travel roll). `Travel` is still the instant jump
@@ -414,7 +431,7 @@ incident popup's Travel serves only an incident aboard; for a colony it
 says to View it instead (the ship cannot be there now).
 
 **The drive down** (the damaged opening, [the_ship.md](the_ship.md)):
-while `Campaign.DriveDown`, `BeginJourney` refuses `ModeFTL`
+while the ship's `Ship.DriveDown`, `BeginJourney` refuses `ModeFTL`
 (`openingRefuses`) and the Star Map's Scan is refused; regular speed and
 gate jumps go.
 

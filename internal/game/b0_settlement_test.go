@@ -72,14 +72,14 @@ func TestBeamTagsColonistForDestinationPlanet(t *testing.T) {
 	c := b0Campaign(t, "a", "b")
 	wm := NewWorldManager(c)
 	wm.SeedShipCrew(1)
-	colonist := wm.ShipColonists()[0]
+	colonist := soleShip(wm).colonists()[0]
 	settlementOf := func() string {
 		return colonist.GetComponent(components.Settlement).(*components.SettlementComponent).Name
 	}
 
 	for _, id := range []string{"a", "b"} {
-		c.CurrentLocationID = id
-		wm.setCurrent(id, b0Planet(t, locationColonyName(c, c.Locations[id])))
+		placeShip(c, id)
+		wm.setOrbit(soleShip(wm), id, b0Planet(t, locationColonyName(c, c.Locations[id])))
 		wm.landSet = false
 		if err := wm.BeamDown(colonist); err != nil {
 			t.Fatalf("beam down to %s: %v", id, err)
@@ -90,7 +90,7 @@ func TestBeamTagsColonistForDestinationPlanet(t *testing.T) {
 		if err := wm.BeamUp(colonist); err != nil {
 			t.Fatalf("beam up from %s: %v", id, err)
 		}
-		if got, want := settlementOf(), wm.shipSettlementName(); got != want {
+		if got, want := settlementOf(), soleShip(wm).name(); got != want {
 			t.Errorf("back aboard tagged %q, want %q", got, want)
 		}
 	}

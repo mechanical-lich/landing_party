@@ -35,7 +35,7 @@ func TestDayLengthIsOneConstant(t *testing.T) {
 // a turn).
 func crewTurns(wm *WorldManager) map[string]int {
 	out := map[string]int{}
-	for _, e := range wm.ShipColonists() {
+	for _, e := range soleShip(wm).colonists() {
 		out[colonistName(e)] = e.GetComponent(components.Worker).(*components.WorkerComponent).LifeTurns
 	}
 	return out
@@ -46,7 +46,7 @@ func crewTurns(wm *WorldManager) map[string]int {
 // in the day either way: speed is the clock, not people acting more often.
 func TestSpeedRunsTheClock(t *testing.T) {
 	_, wm := livesExpedition(t, 41)
-	ship := wm.shipLevel // the level on screen: adrift, the player is aboard
+	ship := soleShip(wm).ms // the level on screen: adrift, the player is aboard
 	c := wm.Campaign
 	day := func(speed int) (frames int, turns map[string]int) {
 		wm.speed = speed
@@ -103,7 +103,7 @@ func TestSpeedRunsTheClock(t *testing.T) {
 // next shift begins.
 func TestPersonWorksTheShiftAndSleepsOnce(t *testing.T) {
 	_, wm := livesExpedition(t, 42)
-	ship := wm.shipLevel
+	ship := soleShip(wm).ms
 	wm.speed = speedKeyFactor(4)
 	setHour(wm, 9)
 	type day struct {
@@ -117,7 +117,7 @@ func TestPersonWorksTheShiftAndSleepsOnce(t *testing.T) {
 	shiftTired := 12 * clock.TicksPerHour / 10 / 7 // 12 hours of turns, a point every dayTireTurns (7)
 	for f := 0; f < 2*lives.TicksPerDay/wm.speed; f++ {
 		ship.stepFrame()
-		for _, e := range wm.ShipColonists() {
+		for _, e := range soleShip(wm).colonists() {
 			d := seen[e]
 			if d == nil {
 				d = &day{phase: workerai.PhaseOf(e)}
@@ -182,13 +182,13 @@ func TestPersonWorksTheShiftAndSleepsOnce(t *testing.T) {
 // balance; the band only catches a change of rate.
 func TestHungerOverARealDay(t *testing.T) {
 	_, wm := livesExpedition(t, 43)
-	ship := wm.shipLevel
+	ship := soleShip(wm).ms
 	wm.speed = speedKeyFactor(4)
 	last := map[*ecs.Entity]int{}
 	gained := map[*ecs.Entity]int{}
 	for f := 0; f < lives.TicksPerDay/wm.speed; f++ {
 		ship.stepFrame()
-		for _, e := range wm.ShipColonists() {
+		for _, e := range soleShip(wm).colonists() {
 			h := e.GetComponent(components.Needs).(*components.NeedsComponent).Hunger
 			if p, ok := last[e]; ok && h > p {
 				gained[e] += h - p

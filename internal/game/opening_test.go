@@ -59,7 +59,7 @@ func newOpeningRun(t *testing.T, seed int64) (*campaign.Campaign, *WorldManager)
 // shipCount counts the ship level's entities of blueprint bp.
 func shipCount(wm *WorldManager, bp string) int {
 	n := 0
-	for _, list := range [][]*ecs.Entity{wm.shipLevel.level.StaticEntities, wm.shipLevel.level.Entities} {
+	for _, list := range [][]*ecs.Entity{soleShip(wm).level().StaticEntities, soleShip(wm).level().Entities} {
 		for _, e := range list {
 			if e != nil && e.Blueprint == bp {
 				n++
@@ -76,11 +76,11 @@ func TestOpeningLaid(t *testing.T) {
 	cfg := campaign.OpeningConfiguration()
 	for _, seed := range []int64{1, 2, 3, 4, 5, 6, 7, 8} {
 		c, wm := newOpeningRun(t, seed)
-		op := c.Opening
-		if !c.DriveDown() || op.PartAt != c.StartID {
+		op := runShip(c).Opening
+		if !runShip(c).DriveDown() || op.PartAt != c.StartID {
 			t.Fatalf("seed %d: opening %+v, start %s", seed, op, c.StartID)
 		}
-		if d := wm.shipDrive(); d == nil || d.Blueprint != driveDownBlueprint || shipCount(wm, auxBlueprint) != 1 {
+		if d := soleShip(wm).drive(); d == nil || d.Blueprint != driveDownBlueprint || shipCount(wm, auxBlueprint) != 1 {
 			t.Fatalf("seed %d: drive %v, generators %d", seed, d, shipCount(wm, auxBlueprint))
 		}
 		dead := len(op.Dead)
@@ -88,7 +88,7 @@ func TestOpeningLaid(t *testing.T) {
 			t.Fatalf("seed %d: %d dead, %d failed pods, %d graves", seed, dead, shipCount(wm, failedPodBlueprint), shipCount(wm, graveMarkerBlueprint))
 		}
 		alive, wakeable, dark := 0, 0, 0
-		for _, p := range wm.shipPods() {
+		for _, p := range soleShip(wm).pods() {
 			sp := components.StasisPodOf(p)
 			if sp.Sleeper != nil {
 				alive++
@@ -108,14 +108,14 @@ func TestOpeningLaid(t *testing.T) {
 		if n := shipCount(wm, debrisBlueprint); n < cfg.DebrisMin || n > cfg.DebrisMax {
 			t.Fatalf("seed %d: %d debris", seed, n)
 		}
-		if s := wm.ShieldCondition(); s < cfg.ShieldMin-1 || s > cfg.ShieldMax {
+		if s := soleShip(wm).shieldCondition(); s < cfg.ShieldMin-1 || s > cfg.ShieldMax {
 			t.Fatalf("seed %d: shield %d", seed, s)
 		}
-		if wm.shipLevel.level.FixedAmbient != cfg.AuxAmbient {
-			t.Fatalf("seed %d: ambient %d", seed, wm.shipLevel.level.FixedAmbient)
+		if soleShip(wm).level().FixedAmbient != cfg.AuxAmbient {
+			t.Fatalf("seed %d: ambient %d", seed, soleShip(wm).level().FixedAmbient)
 		}
 		// The crew's own room is lit.
-		for _, p := range podsIn(wm.shipPods(), ship.PodRooms()[0]) {
+		for _, p := range podsIn(soleShip(wm).pods(), ship.PodRooms()[0]) {
 			if components.StasisPodOf(p).Unpowered {
 				t.Fatalf("seed %d: a dark pod in the crew's own room", seed)
 			}
@@ -127,7 +127,7 @@ func TestOpeningLaid(t *testing.T) {
 func TestOpeningBySeed(t *testing.T) {
 	look := func(seed int64) (campaign.Opening, int, int) {
 		c, wm := newOpeningRun(t, seed)
-		return *c.Opening, shipCount(wm, debrisBlueprint), wm.ShieldCondition()
+		return *runShip(c).Opening, shipCount(wm, debrisBlueprint), soleShip(wm).shieldCondition()
 	}
 	a, ad, as := look(21)
 	b, bd, bs := look(21)
@@ -149,23 +149,23 @@ func TestOpeningOnlyHumans(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.Opening != nil || c.DriveDown() || wm.shipDrive() == nil || wm.shipDrive().Blueprint != driveBlueprint {
-		t.Fatalf("a sound run: %+v", c.Opening)
+	if runShip(c).Opening != nil || runShip(c).DriveDown() || soleShip(wm).drive() == nil || soleShip(wm).drive().Blueprint != driveBlueprint {
+		t.Fatalf("a sound run: %+v", runShip(c).Opening)
 	}
 	openingOn(t)
 	c, _, err = newExpeditionOpts("Greys", 3, false, campaign.GenOptions{Doctrine: "greyish"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.Opening != nil {
+	if runShip(c).Opening != nil {
 		t.Fatal("another race opened damaged")
 	}
 	c, _, err = newExpeditionOpts("Observer", 3, false, campaign.GenOptions{Observer: true})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.Opening != nil {
-		t.Fatal("an observer run opened damaged")
+	if len(c.Ships) != 0 {
+		t.Fatal("an observer run has a ship to open damaged")
 	}
 }
 
@@ -174,14 +174,14 @@ func TestOpeningOnlyHumans(t *testing.T) {
 // work waits.
 func TestOpeningDriveDownRules(t *testing.T) {
 	c, wm := newOpeningRun(t, 4)
-	if err := wm.BeginJourney(c.StartID, campaign.ModeFTL); err == nil || wm.InTransit() {
+	if err := wm.BeginJourney(c.StartID, campaign.ModeFTL); err == nil || wm.AnyInTransit() {
 		t.Fatal("an FTL journey with the drive down")
 	}
-	if scanRefuses(c) == "" {
+	if scanRefuses(runShip(c)) == "" {
 		t.Fatal("the scanner sweeps on auxiliary power")
 	}
 	var dark *ecs.Entity
-	for _, p := range wm.shipPods() {
+	for _, p := range soleShip(wm).pods() {
 		if sp := components.StasisPodOf(p); sp.Unpowered && sp.Sleeper != nil {
 			dark = p
 			break
@@ -193,14 +193,14 @@ func TestOpeningDriveDownRules(t *testing.T) {
 	if _, err := wm.WakeSleeper(dark); err == nil {
 		t.Fatal("woke a sleeper in a dark room")
 	}
-	lvl := wm.shipLevel.level
+	lvl := soleShip(wm).level()
 	craft := &task.Task{Action: task_requests.CraftAction, Data: task_requests.CraftRequest{RecipeID: "repair_shield"}}
 	research := &task.Task{Action: task_requests.ResearchAction}
 	build := &task.Task{Action: task_requests.BuildAction}
 	if !wm.unpoweredWork(lvl, craft) || !wm.unpoweredWork(lvl, research) || wm.unpoweredWork(lvl, build) {
 		t.Fatalf("powered work aboard: craft %v research %v build %v", wm.unpoweredWork(lvl, craft), wm.unpoweredWork(lvl, research), wm.unpoweredWork(lvl, build))
 	}
-	if err := wm.BeginJourney(c.StartID, campaign.ModeRegular); err != nil || !wm.InTransit() {
+	if err := wm.BeginJourney(c.StartID, campaign.ModeRegular); err != nil || !wm.AnyInTransit() {
 		t.Fatalf("regular speed refused: %v", err)
 	}
 }
@@ -216,46 +216,46 @@ func TestOpeningRepair(t *testing.T) {
 		t.Fatal(err)
 	}
 	wakeCrew(t, wm, 1)
-	e := wm.ShipColonists()[0]
+	e := soleShip(wm).colonists()[0]
 	workerai.SetJob(e, "labourer")
-	ship.addRepairTask(wm.shipDrive())
-	if !wm.driveRepairOrdered() {
+	ship.addRepairTask(soleShip(wm).drive())
+	if !soleShip(wm).driveRepairOrdered() {
 		t.Fatal("no repair order")
 	}
 	for i := 0; i < 1500; i++ {
 		wm.TickBackground(nil)
 	}
-	if !c.DriveDown() {
+	if !runShip(c).DriveDown() {
 		t.Fatal("the drive was repaired without its part")
 	}
-	if !wm.putPartAboard() || !wm.partAboard() {
+	if !soleShip(wm).putPartAboard() || !soleShip(wm).partAboard() {
 		t.Fatal("the part did not go aboard")
 	}
 	fitted := false
 	tick := tickClock(t)
-	for i := 0; i < 20000 && c.DriveDown(); i++ {
+	for i := 0; i < 20000 && runShip(c).DriveDown(); i++ {
 		tick()
 		wm.TickBackground(nil)
-		if d := wm.shipDrive(); d != nil && d.Blueprint == driveDownBlueprint && wm.partFitted(d) {
+		if d := soleShip(wm).drive(); d != nil && d.Blueprint == driveDownBlueprint && soleShip(wm).partFitted(d) {
 			fitted = true
 		}
 	}
-	if c.DriveDown() {
+	if runShip(c).DriveDown() {
 		t.Fatalf("the drive was not repaired (job %s)", components.LifeOf(e).Job)
 	}
 	t.Logf("part seen fitted before the end: %v", fitted)
-	if shipCount(wm, sealedDoorBlueprint) != 0 || wm.shipLevel.level.FixedAmbient != restoredShipAmbience || scanRefuses(c) != "" {
+	if shipCount(wm, sealedDoorBlueprint) != 0 || soleShip(wm).level().FixedAmbient != restoredShipAmbience || scanRefuses(runShip(c)) != "" {
 		t.Fatal("the power did not come back")
 	}
-	if d := wm.shipDrive(); d == nil || d.Blueprint != driveBlueprint {
+	if d := soleShip(wm).drive(); d == nil || d.Blueprint != driveBlueprint {
 		t.Fatalf("drive %v", d)
 	}
-	for _, p := range wm.shipPods() {
+	for _, p := range soleShip(wm).pods() {
 		if components.StasisPodOf(p).Unpowered {
 			t.Fatal("a pod still dark")
 		}
 	}
-	if wm.openingRefuses(campaign.ModeFTL) != "" || c.Opening.RestoredDay != c.Day() {
+	if openingRefuses(runShip(wm.Campaign), campaign.ModeFTL) != "" || runShip(c).Opening.RestoredDay != c.Day() {
 		t.Fatal("FTL still refused")
 	}
 }
@@ -326,7 +326,7 @@ func TestOpeningFirstTripFood(t *testing.T) {
 		for _, awake := range []int{0, 3} {
 			c, wm := newOpeningRun(t, seed)
 			wakeCrew(t, wm, awake)
-			pl := c.Plan(c.StartID, campaign.ModeRegular)
+			pl := c.Plan(runShip(c), c.StartID, campaign.ModeRegular)
 			rations := holdCount(wm, "ration_pack")
 			fuel := holdCount(wm, "fuel")
 			if err := wm.BeginJourney(c.StartID, campaign.ModeRegular); err != nil {
@@ -334,24 +334,24 @@ func TestOpeningFirstTripFood(t *testing.T) {
 			}
 			days0 := c.Day()
 			maxHunger := 0
-			for i, n := 0, c.Transit.Ticks+history.TicksPerDay; wm.InTransit() && i < n; i++ {
+			for i, n := 0, runShip(c).Transit.Ticks+history.TicksPerDay; wm.AnyInTransit() && i < n; i++ {
 				wm.TickBackground(nil)
-				for _, e := range wm.ShipColonists() {
+				for _, e := range soleShip(wm).colonists() {
 					if n, ok := e.GetComponent(components.Needs).(*components.NeedsComponent); ok && n.Hunger > maxHunger {
 						maxHunger = n.Hunger
 					}
 				}
 			}
-			if wm.InTransit() || c.CurrentLocationID != c.StartID {
+			if wm.AnyInTransit() || runShip(c).LocationID != c.StartID {
 				t.Fatalf("seed %d: did not arrive", seed)
 			}
 			dead := 0
-			for _, e := range wm.ShipColonists() {
+			for _, e := range soleShip(wm).colonists() {
 				if e.HasComponent(rlcomponents.Dead) {
 					dead++
 				}
 			}
-			alive := len(wm.ShipColonists()) - dead
+			alive := len(soleShip(wm).colonists()) - dead
 			t.Logf("seed %d, %d awake: distance fuel %d, %d days (plan %d to %d), fuel %d -> %d, rations %d -> %d, algae in hold %d, peak hunger %d, %d alive of %d",
 				seed, awake, pl.Fuel, c.Day()-days0, pl.MinDays(), pl.MaxDays(), fuel, holdCount(wm, "fuel"), rations, holdCount(wm, "ration_pack"), holdCount(wm, "algae"), maxHunger, alive, awake)
 			if alive != awake {
@@ -371,7 +371,7 @@ func TestOpeningEmergencyRelease(t *testing.T) {
 	openingOn(t)
 	_, wm := newSetupRun(t, 75, expedition.Picks{Vessel: "transport", Crew: "small"})
 	var dark *ecs.Entity
-	for _, p := range wm.shipPods() {
+	for _, p := range soleShip(wm).pods() {
 		if sp := components.StasisPodOf(p); sp.Sleeper != nil && sp.Unpowered && dark == nil {
 			dark = p
 		}
@@ -383,7 +383,7 @@ func TestOpeningEmergencyRelease(t *testing.T) {
 		t.Fatalf("a dark pod opens at the start: %q", wm.wakeReason(dark))
 	}
 	var awake []*ecs.Entity
-	for _, p := range wm.shipPods() {
+	for _, p := range soleShip(wm).pods() {
 		if sp := components.StasisPodOf(p); sp.Sleeper != nil && !sp.Unpowered {
 			e, err := wm.WakeSleeper(p)
 			if err != nil {
@@ -399,7 +399,7 @@ func TestOpeningEmergencyRelease(t *testing.T) {
 		t.Fatal("a dark pod opens while someone is awake")
 	}
 	for _, e := range awake {
-		wm.shipLevel.level.RemoveEntity(e) // all of them lost
+		soleShip(wm).level().RemoveEntity(e) // all of them lost
 	}
 	if r := wm.wakeReason(dark); r != "" {
 		t.Fatalf("soft lock: the dark pod still refuses (%q)", r)
@@ -407,7 +407,7 @@ func TestOpeningEmergencyRelease(t *testing.T) {
 	if _, err := wm.WakeSleeper(dark); err != nil {
 		t.Fatal(err)
 	}
-	if !wm.Campaign.DriveDown() {
+	if !runShip(wm.Campaign).DriveDown() {
 		t.Fatal("the drive came back")
 	}
 }

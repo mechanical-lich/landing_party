@@ -32,7 +32,7 @@ func withSites(t *testing.T) {
 
 // shipFuel is the fuel in the ship's hold.
 func shipFuel(wm *WorldManager) int {
-	return storage.CountResource(storage.ShipProvider{Level: wm.ShipLevel()}, []string{wm.shipSettlementName()}, "fuel")
+	return storage.CountResource(storage.ShipProvider{Level: soleShip(wm).level()}, []string{soleShip(wm).name()}, "fuel")
 }
 
 // playedJourneys makes this test's Star Map journeys played (the default
@@ -57,9 +57,9 @@ func instantTravel(t *testing.T) {
 func TestJourneyPlans(t *testing.T) {
 	c, _ := livesExpedition(t, 31)
 	to := c.StartID
-	ftl := c.Plan(to, campaign.ModeFTL)
-	reg := c.Plan(to, campaign.ModeRegular)
-	fuel := c.FuelCost(to)
+	ftl := c.Plan(runShip(c), to, campaign.ModeFTL)
+	reg := c.Plan(runShip(c), to, campaign.ModeRegular)
+	fuel := c.FuelCost(runShip(c), to)
 	days := campaign.JumpDays(fuel)
 	if ftl.Fuel != fuel || ftl.Days != days || days == 0 {
 		t.Fatalf("FTL plan %+v, fuel %d days %d", ftl, fuel, days)
@@ -71,19 +71,19 @@ func TestJourneyPlans(t *testing.T) {
 	if ftl.MinTicks >= nom || ftl.MaxTicks <= nom {
 		t.Errorf("FTL range %d..%d round %d", ftl.MinTicks, ftl.MaxTicks, nom)
 	}
-	a, b := c.JourneyTicks(to, campaign.ModeFTL), c.JourneyTicks(to, campaign.ModeFTL)
+	a, b := c.JourneyTicks(runShip(c), to, campaign.ModeFTL), c.JourneyTicks(runShip(c), to, campaign.ModeFTL)
 	cfg := campaign.TravelCfg()
 	if a != b || a < ftl.MinTicks || float64(a) > float64(nom)*(1+cfg.FTLSpread+cfg.FTLLongMax)+1 {
 		t.Errorf("FTL hop %d then %d, plan %d..%d", a, b, ftl.MinTicks, ftl.MaxTicks)
 	}
-	if got := c.JourneyTicks(to, campaign.ModeRegular); got != reg.MinTicks {
+	if got := c.JourneyTicks(runShip(c), to, campaign.ModeRegular); got != reg.MinTicks {
 		t.Errorf("regular journey %d ticks, want %d", got, reg.MinTicks)
 	}
 	// Many hops: most within the spread, some long.
 	long := 0
 	for i := 0; i < 200; i++ {
 		c.TravelSeq = i
-		if c.JourneyTicks(to, campaign.ModeFTL) > ftl.MaxTicks {
+		if c.JourneyTicks(runShip(c), to, campaign.ModeFTL) > ftl.MaxTicks {
 			long++
 		}
 	}
@@ -100,14 +100,14 @@ func TestJourneyInTransitThenArrives(t *testing.T) {
 	withSites(t)
 	c, wm := livesExpedition(t, 32)
 	to := c.StartID
-	plan := c.Plan(to, campaign.ModeRegular)
+	plan := c.Plan(runShip(c), to, campaign.ModeRegular)
 	fuel := shipFuel(wm)
 	day := c.StarDate
 	if err := wm.BeginJourney(to, campaign.ModeRegular); err != nil {
 		t.Fatal(err)
 	}
-	if !wm.InTransit() || wm.Current() != nil || shipFuel(wm) != fuel-plan.Fuel {
-		t.Fatalf("in transit %v, current %v, fuel %d (was %d, plan %d)", wm.InTransit(), wm.Current() != nil, shipFuel(wm), fuel, plan.Fuel)
+	if !wm.AnyInTransit() || wm.Current() != nil || shipFuel(wm) != fuel-plan.Fuel {
+		t.Fatalf("in transit %v, current %v, fuel %d (was %d, plan %d)", wm.AnyInTransit(), wm.Current() != nil, shipFuel(wm), fuel, plan.Fuel)
 	}
 	if err := wm.BeginJourney(to, campaign.ModeFTL); err == nil {
 		t.Error("began a second journey in transit")
@@ -118,23 +118,23 @@ func TestJourneyInTransitThenArrives(t *testing.T) {
 	if wm.AutoForward() {
 		t.Error("six awake: the journey ran by itself")
 	}
-	ticks := c.Transit.Ticks
+	ticks := runShip(c).Transit.Ticks
 	n := 0
-	for wm.InTransit() && n < ticks+10 {
+	for wm.AnyInTransit() && n < ticks+10 {
 		wm.TickBackground(nil)
 		n++
 	}
-	if wm.InTransit() || n != ticks {
-		t.Fatalf("arrived after %d ticks (in transit %v), journey %d", n, wm.InTransit(), ticks)
+	if wm.AnyInTransit() || n != ticks {
+		t.Fatalf("arrived after %d ticks (in transit %v), journey %d", n, wm.AnyInTransit(), ticks)
 	}
-	if c.CurrentLocationID != to || wm.Current() == nil {
-		t.Fatalf("at %s, in orbit %v", c.CurrentLocationID, wm.Current() != nil)
+	if runShip(c).LocationID != to || wm.Current() == nil {
+		t.Fatalf("at %s, in orbit %v", runShip(c).LocationID, wm.Current() != nil)
 	}
 	if got := int(c.StarDate - day); got < plan.Days-1 || got > plan.Days {
 		t.Errorf("%d days passed, journey %d", got, plan.Days)
 	}
 	// Nobody had the awake-hop mood: regular speed is safe awake.
-	for _, e := range wm.shipPeople() {
+	for _, e := range soleShip(wm).people() {
 		if lives.HasMood(components.LifeOf(e), lives.MoodFTLAwake) {
 			t.Errorf("%s shaken by a regular-speed journey", colonistName(e))
 		}
@@ -148,11 +148,11 @@ func TestJourneyAwakeHopMood(t *testing.T) {
 	if err := wm.BeginJourney(c.StartID, campaign.ModeFTL); err != nil {
 		t.Fatal(err)
 	}
-	mid := c.Transit.Events[0].At
+	mid := runShip(c).Transit.Events[0].At
 	for i := 0; i < mid; i++ {
 		wm.TickBackground(nil)
 	}
-	for _, e := range wm.shipPeople() {
+	for _, e := range soleShip(wm).people() {
 		if !lives.HasMood(components.LifeOf(e), lives.MoodFTLAwake) {
 			t.Errorf("%s awake through the hop and unmoved", colonistName(e))
 		}
@@ -166,7 +166,7 @@ func TestJourneyFastForward(t *testing.T) {
 	withSites(t)
 	c, wm := livesExpedition(t, 34)
 	wm.AllToPods()
-	for _, e := range wm.ShipColonists() {
+	for _, e := range soleShip(wm).colonists() {
 		pod := wm.podFor(e)
 		if pod == nil {
 			t.Fatal("no pod")
@@ -176,7 +176,7 @@ func TestJourneyFastForward(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if len(wm.ShipColonists()) != 0 {
+	if len(soleShip(wm).colonists()) != 0 {
 		t.Fatal("someone still awake")
 	}
 	if err := wm.BeginJourney(c.StartID, campaign.ModeFTL); err != nil {
@@ -185,17 +185,17 @@ func TestJourneyFastForward(t *testing.T) {
 	if !wm.AutoForward() || !wm.FastForwarding() {
 		t.Fatal("an empty ship's journey did not run by itself")
 	}
-	before := c.Transit.Done
+	before := runShip(c).Transit.Done
 	wm.TickBackground(nil)
 	wm.fastForwardFrame(nil, 1)
-	if c.InTransit() && c.Transit.Done-before < 50 {
-		t.Errorf("a fast-forwarded frame ran %d ticks", c.Transit.Done-before)
+	if runShip(c).InTransit() && runShip(c).Transit.Done-before < 50 {
+		t.Errorf("a fast-forwarded frame ran %d ticks", runShip(c).Transit.Done-before)
 	}
-	for i := 0; i < 400 && wm.InTransit(); i++ {
+	for i := 0; i < 400 && wm.AnyInTransit(); i++ {
 		wm.TickBackground(nil)
 		wm.fastForwardFrame(nil, 1)
 	}
-	if wm.InTransit() || c.CurrentLocationID != c.StartID {
+	if wm.AnyInTransit() || runShip(c).LocationID != c.StartID {
 		t.Fatal("the journey never ended")
 	}
 
@@ -212,10 +212,10 @@ func TestJourneyFastForward(t *testing.T) {
 	if !wm2.FastForwarding() {
 		t.Fatal("fast forward refused")
 	}
-	before = c2.Transit.Done
+	before = runShip(c2).Transit.Done
 	wm2.TickBackground(nil)
 	wm2.fastForwardFrame(nil, 1)
-	if got := c2.Transit.Done - before; got < 2 || got > campaign.TravelCfg().FFTicksPerFrame {
+	if got := runShip(c2).Transit.Done - before; got < 2 || got > campaign.TravelCfg().FFTicksPerFrame {
 		t.Errorf("player's fast forward ran %d ticks in a frame", got)
 	}
 }
@@ -239,9 +239,9 @@ func TestJourneySaveHoldsTransit(t *testing.T) {
 	if err := json.Unmarshal(raw, &back); err != nil {
 		t.Fatal(err)
 	}
-	if back.Transit == nil || back.Transit.To != c.Transit.To || back.Transit.Done != c.Transit.Done ||
-		back.Transit.Mode != campaign.ModeFTL || len(back.Transit.Events) != len(c.Transit.Events) {
-		t.Fatalf("saved transit %+v, live %+v", back.Transit, c.Transit)
+	if runShip(&back).Transit == nil || runShip(&back).Transit.To != runShip(c).Transit.To || runShip(&back).Transit.Done != runShip(c).Transit.Done ||
+		runShip(&back).Transit.Mode != campaign.ModeFTL || len(runShip(&back).Transit.Events) != len(runShip(c).Transit.Events) {
+		t.Fatalf("saved transit %+v, live %+v", runShip(&back).Transit, runShip(c).Transit)
 	}
 	if err := wm.EnterStartingOrbit(); err != nil || wm.Current() != nil {
 		t.Errorf("resumed into orbit while in transit (err %v)", err)

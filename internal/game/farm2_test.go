@@ -28,8 +28,8 @@ import (
 // shipStock is a blueprint's count in the ship's stores and its people's
 // bags.
 func shipStock(wm *WorldManager, bp string) int {
-	n := storage.Summarize(storage.LevelProvider{Level: wm.shipLevel.level}, []string{wm.shipSettlementName()})[bp]
-	for _, e := range wm.ShipColonists() {
+	n := storage.Summarize(storage.LevelProvider{Level: soleShip(wm).level()}, []string{soleShip(wm).name()})[bp]
+	for _, e := range soleShip(wm).colonists() {
 		for _, it := range e.GetComponent(rlcomponents.Inventory).(*rlcomponents.InventoryComponent).Bag {
 			if it.Blueprint == bp {
 				n += carriedUnits(it)
@@ -66,7 +66,7 @@ func addTray(t *testing.T, wm *WorldManager, dx, dy int) (*ecs.Entity, *componen
 	if err != nil {
 		t.Fatal(err)
 	}
-	wm.shipLevel.level.AddEntity(tray)
+	soleShip(wm).level().AddEntity(tray)
 	v := components.VatOf(tray)
 	if v == nil || !v.Plot || !v.Tray {
 		t.Fatalf("grow tray's component %+v", v)
@@ -192,7 +192,7 @@ func TestFarmPlotsNeedResearch(t *testing.T) {
 // tuber is refused (a cold-world crop), and why is said.
 func TestFarmTrayAboard(t *testing.T) {
 	_, wm := livesExpedition(t, 5)
-	s := settlement.Settlements[wm.shipSettlementName()]
+	s := settlement.Settlements[soleShip(wm).name()]
 	tray, v := addTray(t, wm, 2, -1)
 	// Nobody is set to Farmer: someone takes the job by their own choice
 	// once the tray needs sowing (farmers by choice, 2026-12-13; the test
@@ -201,7 +201,7 @@ func TestFarmTrayAboard(t *testing.T) {
 	if seed0 == 0 {
 		t.Fatal("the colony ship's hold has no grain seed")
 	}
-	if why := sowPlot(wm.shipLevel.level, s, tray, "tuber"); !strings.Contains(why, "will not grow") {
+	if why := sowPlot(soleShip(wm).level(), s, tray, "tuber"); !strings.Contains(why, "will not grow") {
 		t.Errorf("tuber in a tray: %q, want a refusal", why)
 	}
 	setHour(wm, 9)
@@ -223,7 +223,7 @@ func TestFarmTrayAboard(t *testing.T) {
 		for _, tk := range s.Tasks.GetTasks() {
 			t.Logf("task %s %d,%d done=%v inprog=%v data=%+v", tk.Action, tk.X, tk.Y, tk.Completed, tk.InProgress, tk.Data)
 		}
-		t.Fatalf("the tray was not sown: %+v (farmers %d)", *v, farmersOn(wm.shipLevel.level))
+		t.Fatalf("the tray was not sown: %+v (farmers %d)", *v, farmersOn(soleShip(wm).level()))
 	}
 	if got := shipStock(wm, "grain_seed"); got != seed0-1 {
 		t.Errorf("grain seed %d after sowing, want %d", got, seed0-1)
@@ -231,7 +231,7 @@ func TestFarmTrayAboard(t *testing.T) {
 	if lives.VatLook(v) == "tilled" {
 		t.Errorf("a sown tray looks tilled")
 	}
-	if why := sowPlot(wm.shipLevel.level, s, tray, "gourd"); why == "" {
+	if why := sowPlot(soleShip(wm).level(), s, tray, "gourd"); why == "" {
 		t.Error("a sown tray took another crop")
 	}
 	c := lives.Get().Farm.CropByID("grain")
@@ -296,8 +296,8 @@ func TestFarmPlotClimateAndTrouble(t *testing.T) {
 		t.Errorf("off any biome the ground gives %v", cl)
 	}
 	// Aboard, the plot is refused; a tray is the ship's.
-	wm.shipLevel.MainSettlement = settlement.Settlements[wm.shipSettlementName()]
-	if wm.shipLevel.queueBuild("farm_plot", 2, 2, 0) {
+	soleShip(wm).ms.MainSettlement = settlement.Settlements[soleShip(wm).name()]
+	if soleShip(wm).ms.queueBuild("farm_plot", 2, 2, 0) {
 		t.Error("a farm plot was ordered aboard")
 	}
 }
@@ -306,7 +306,7 @@ func TestFarmPlotClimateAndTrouble(t *testing.T) {
 // and a tray waiting on a Farmer is named.
 func TestFarmFoodLineCountsTrays(t *testing.T) {
 	_, wm := livesExpedition(t, 5)
-	for _, e := range wm.ShipColonists() {
+	for _, e := range soleShip(wm).colonists() {
 		workerai.SetJob(e, "labourer")
 	}
 	_, v := addTray(t, wm, 2, -1)
@@ -314,7 +314,7 @@ func TestFarmFoodLineCountsTrays(t *testing.T) {
 	v.Crop = "grain"
 	lives.VatGrow(v, now)
 	lives.SowVat(v, now)
-	lvl := wm.shipLevel.level
+	lvl := soleShip(wm).level()
 	before := lvl.Food.Grown
 	c := lives.Get().Farm.CropByID("grain")
 	ticks := lives.Get().Farm.TendTicks / 2
@@ -340,8 +340,8 @@ func TestFarmFoodLineCountsTrays(t *testing.T) {
 // mash (a meal has no mood).
 func TestFarmCookStocksCrops(t *testing.T) {
 	_, wm := livesExpedition(t, 5)
-	ms := wm.shipLevel
-	s := settlement.Settlements[wm.shipSettlementName()]
+	ms := soleShip(wm).ms
+	s := settlement.Settlements[soleShip(wm).name()]
 	cx, cy, cz := ship.HullCenter()
 	stove, err := factory.Create("stove", cx-2, cy+2, cz)
 	if err != nil {
@@ -379,17 +379,17 @@ func TestFarmTraySurvivesSaveAndLoad(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	wm.shipLevel.level.AddEntity(tray)
+	soleShip(wm).level().AddEntity(tray)
 	v := components.VatOf(tray)
 	v.Crop, v.Sown, v.Grown, v.Last, v.TendedUntil = "gourd", true, 300, 1000, 1500
 	other, _ := factory.Create("grow_tray", cx+3, cy, cz)
-	wm.shipLevel.level.AddEntity(other)
+	soleShip(wm).level().AddEntity(other)
 	components.VatOf(other).Crop = "grain"
-	wm.shipLevel.MainSettlement.Tasks.AddTask(&task.Task{Action: task_requests.SowAction, X: cx + 3, Y: cy, Z: cz,
+	soleShip(wm).ms.MainSettlement.Tasks.AddTask(&task.Task{Action: task_requests.SowAction, X: cx + 3, Y: cy, Z: cz,
 		Data: task_requests.FarmRequest{Required: 8, Cost: map[string]int{"grain_seed": 1}, Delivered: map[string]int{"grain_seed": 1}}})
 	loaded := reloadCampaign(t, wm)
 	var gotSown, gotWaiting *components.VatComponent
-	for _, e := range workerai.Vats(loaded.shipLevel.level) {
+	for _, e := range workerai.Vats(soleShip(loaded).level()) {
 		if g := components.VatOf(e); g.Plot && g.Sown {
 			gotSown = g
 		} else if g.Plot {
@@ -403,7 +403,7 @@ func TestFarmTraySurvivesSaveAndLoad(t *testing.T) {
 		t.Errorf("waiting tray after load %+v", gotWaiting)
 	}
 	var sow *task.Task
-	for _, tk := range loaded.shipLevel.MainSettlement.Tasks.GetTasks() {
+	for _, tk := range soleShip(loaded).ms.MainSettlement.Tasks.GetTasks() {
 		if tk.Action == task_requests.SowAction {
 			sow = tk
 		}

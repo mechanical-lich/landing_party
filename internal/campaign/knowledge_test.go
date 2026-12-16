@@ -110,7 +110,7 @@ func TestBackdropDependsOnSeedAndShapeOnly(t *testing.T) {
 	for _, l := range c.Systems() {
 		c.Identify(l)
 	}
-	c.CurrentLocationID = c.Systems()[3].ID
+	placeShip(c, c.Systems()[3].ID)
 	b := c.Backdrop()
 	if len(a) != len(b) {
 		t.Fatal("backdrop changed with knowledge")
@@ -141,9 +141,9 @@ func TestQuestsNeverPointAtUnseen(t *testing.T) {
 	for seed := int64(1); seed <= 4; seed++ {
 		c := genCampaign(t, seed)
 		for i := 0; i < 30; i++ {
-			c.MaybeTravelQuests()
+			c.MaybeTravelQuests(soleShip(c))
 		}
-		c.RevealCharts(3)
+		revealNear(c, 3)
 		for _, q := range append(c.AvailableQuests(), c.ActiveQuests()...) {
 			if l := c.Locations[q.Location]; l != nil && !c.IsSeen(l) {
 				t.Errorf("seed %d: quest %s points at unseen %s", seed, q.ID, l.ID)
@@ -159,9 +159,9 @@ func TestScanIdentifiesEverythingInRange(t *testing.T) {
 	useRepoData(t)
 	c := genCampaign(t, 3)
 	gate, ctl := firstGate(c)
-	c.CurrentLocationID = ctl.ID // beside the gate
-	cur := c.CurrentLocation()
-	found, ran := c.Scan(1)
+	placeShip(c, ctl.ID) // beside the gate
+	cur := c.ShipLocation(soleShip(c))
+	found, ran := c.Scan(soleShip(c), 1)
 	if !ran {
 		t.Fatal("scan did not run")
 	}
@@ -190,7 +190,7 @@ func TestScanIdentifiesEverythingInRange(t *testing.T) {
 			t.Error("found is not nearest first")
 		}
 	}
-	if again, _ := c.Scan(1); len(again) != 0 {
+	if again, _ := c.Scan(soleShip(c), 1); len(again) != 0 {
 		t.Errorf("a second scan found %d new", len(again))
 	}
 	if ScanRange(3) <= ScanRange(2) || ScanRange(2) <= ScanRange(1) || ScanRange(0) != 0 {
@@ -211,7 +211,7 @@ func TestQuestsOfferedByKnowledge(t *testing.T) {
 	}
 	var news *Quest
 	for i := 0; i < 200 && news == nil; i++ {
-		c.MaybeTravelQuests()
+		c.MaybeTravelQuests(soleShip(c))
 		for _, q := range c.AvailableQuests() {
 			if q.Offered && !c.Locations[q.Location].Identified {
 				news = q
@@ -226,7 +226,7 @@ func TestQuestsOfferedByKnowledge(t *testing.T) {
 	}
 	// Star charts identify the nearest unknown systems.
 	before, _ := c.IdentifiedCount()
-	got := c.RevealCharts(3)
+	got := revealNear(c, 3)
 	after, _ := c.IdentifiedCount()
 	if len(got) != 3 || after != before+3 {
 		t.Errorf("charts: %d revealed, %d -> %d", len(got), before, after)

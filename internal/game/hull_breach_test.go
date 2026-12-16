@@ -30,12 +30,12 @@ func breachRun(t *testing.T, vessel string, n int) (*campaign.Campaign, *WorldMa
 	useRealCosts(t)
 	openingOn(t)
 	c, wm := newSetupRun(t, 21, expedition.Picks{Vessel: vessel, Crew: "standard"})
-	lvl := wm.shipLevel.level
-	for _, at := range wm.shipBreaches() {
+	lvl := soleShip(wm).level()
+	for _, at := range soleShip(wm).breaches() {
 		lvl.ClearMiddle(at[0], at[1], at[2])
 	}
-	breach(lvl, nil, wm.hull().EngineRoom(), n)
-	if got := len(wm.shipBreaches()); got != n {
+	breach(lvl, nil, soleShip(wm).hull().EngineRoom(), n)
+	if got := len(soleShip(wm).breaches()); got != n {
 		t.Fatalf("%d breach tiles, want %d", got, n)
 	}
 	ms, err := wm.EnterShip()
@@ -43,7 +43,7 @@ func breachRun(t *testing.T, vessel string, n int) (*campaign.Campaign, *WorldMa
 		t.Fatal(err)
 	}
 	wakeCrew(t, wm, 1)
-	e := wm.ShipColonists()[0]
+	e := soleShip(wm).colonists()[0]
 	workerai.SetJob(e, "labourer")
 	stripVacuumGear(e)
 	return c, wm, ms, e
@@ -52,7 +52,7 @@ func breachRun(t *testing.T, vessel string, n int) (*campaign.Campaign, *WorldMa
 // rackSuits counts the suits on the ship's racks.
 func rackSuits(wm *WorldManager) int {
 	n := 0
-	for _, e := range wm.shipLevel.level.Entities {
+	for _, e := range soleShip(wm).level().Entities {
 		if e != nil && e.Blueprint == suitRackBlueprint {
 			n += e.GetComponent(components.Storage).(*components.StorageComponent).OwnCount(workerai.SuitBlueprint)
 		}
@@ -63,12 +63,12 @@ func rackSuits(wm *WorldManager) int {
 // orderAllPatches orders a Patch on every breach aboard.
 func orderAllPatches(t *testing.T, wm *WorldManager, ms *MainState) {
 	t.Helper()
-	for _, at := range wm.shipBreaches() {
-		if !orderPatch(ms.MainSettlement, ms.level, at[0], at[1], at[2], wm.Campaign) {
+	for _, at := range soleShip(wm).breaches() {
+		if !orderPatch(ms.MainSettlement, ms.level, at[0], at[1], at[2], runShip(wm.Campaign)) {
 			t.Fatalf("no Patch ordered at %v", at)
 		}
 	}
-	if !wm.breachesPatchOrdered() {
+	if !soleShip(wm).breachesPatchOrdered() {
 		t.Fatal("a breach without its Patch")
 	}
 }
@@ -89,7 +89,7 @@ func TestBreachPatchedDayOneEveryVessel(t *testing.T) {
 			orderAllPatches(t, wm, ms)
 			tick := tickClock(t)
 			suited := false
-			for i := 0; i < 20000 && (len(wm.shipBreaches()) > 0 || components.WornSuit(e) != nil); i++ {
+			for i := 0; i < 20000 && (len(soleShip(wm).breaches()) > 0 || components.WornSuit(e) != nil); i++ {
 				tick()
 				wm.TickBackground(nil)
 				if components.WornSuit(e) != nil {
@@ -99,8 +99,8 @@ func TestBreachPatchedDayOneEveryVessel(t *testing.T) {
 					}
 				}
 			}
-			if len(wm.shipBreaches()) > 0 {
-				t.Fatalf("%d breach tiles left", len(wm.shipBreaches()))
+			if len(soleShip(wm).breaches()) > 0 {
+				t.Fatalf("%d breach tiles left", len(soleShip(wm).breaches()))
 			}
 			if !suited {
 				t.Fatal("patched without suiting up")
@@ -111,10 +111,10 @@ func TestBreachPatchedDayOneEveryVessel(t *testing.T) {
 			if got := holdCount(wm, "metal"); got > metal-4 {
 				t.Fatalf("hold metal %d after two patches from %d", got, metal)
 			}
-			r := wm.hull().EngineRoom()
+			r := soleShip(wm).hull().EngineRoom()
 			for _, c := range roomCorners(r) {
-				tl := wm.shipLevel.level.GetTilePtr(c[0], c[1], ship.HullDeck)
-				if world.IsSpaceTile(tl) || tl.IsSolid() && wm.shipLevel.level.GetEntityAt(c[0], c[1], ship.HullDeck) == nil {
+				tl := soleShip(wm).level().GetTilePtr(c[0], c[1], ship.HullDeck)
+				if world.IsSpaceTile(tl) || tl.IsSolid() && soleShip(wm).level().GetEntityAt(c[0], c[1], ship.HullDeck) == nil {
 					t.Fatalf("corner %v is not floor after the patch", c)
 				}
 			}
@@ -150,10 +150,10 @@ func TestPatchBreachFloorOrWall(t *testing.T) {
 // Labourer, no suit on the racks, no rack and no suit.
 func TestPatchWaitsAndSaysWhy(t *testing.T) {
 	_, wm, ms, e := breachRun(t, "colony", 1)
-	lvl := wm.shipLevel.level
-	owner := wm.shipSettlementName()
+	lvl := soleShip(wm).level()
+	owner := soleShip(wm).name()
 	orderAllPatches(t, wm, ms)
-	at := wm.shipBreaches()[0]
+	at := soleShip(wm).breaches()[0]
 	task := ms.MainSettlement.Tasks.GetTasks()[len(ms.MainSettlement.Tasks.GetTasks())-1]
 	if !isPatchTask(task) {
 		t.Fatal("the last order is not the Patch")
@@ -188,7 +188,7 @@ func TestPatchWaitsAndSaysWhy(t *testing.T) {
 	for i := 0; i < 600; i++ {
 		tick()
 		wm.TickBackground(nil)
-		if components.WornSuit(e) != nil || len(wm.shipBreaches()) == 0 {
+		if components.WornSuit(e) != nil || len(soleShip(wm).breaches()) == 0 {
 			t.Fatal("worked in vacuum with no suit")
 		}
 	}
@@ -203,11 +203,11 @@ func TestPatchWaitsAndSaysWhy(t *testing.T) {
 func TestSuitsLimitVacuumWork(t *testing.T) {
 	_, wm, ms, _ := breachRun(t, "colony", 2)
 	wakeCrew(t, wm, 1)
-	for _, p := range wm.ShipColonists() {
+	for _, p := range soleShip(wm).colonists() {
 		workerai.SetJob(p, "labourer")
 		stripVacuumGear(p)
 	}
-	for _, r := range wm.shipLevel.level.Entities {
+	for _, r := range soleShip(wm).level().Entities {
 		if r != nil && r.Blueprint == suitRackBlueprint {
 			sc := r.GetComponent(components.Storage).(*components.StorageComponent)
 			sc.Items = sc.Items[:1]
@@ -215,14 +215,14 @@ func TestSuitsLimitVacuumWork(t *testing.T) {
 	}
 	orderAllPatches(t, wm, ms)
 	tick := tickClock(t)
-	for i := 0; i < 20000 && len(wm.shipBreaches()) > 0; i++ {
+	for i := 0; i < 20000 && len(soleShip(wm).breaches()) > 0; i++ {
 		tick()
 		wm.TickBackground(nil)
-		if n := workerai.SuitsWorn(wm.shipLevel.level, wm.shipSettlementName()); n > 1 {
+		if n := workerai.SuitsWorn(soleShip(wm).level(), soleShip(wm).name()); n > 1 {
 			t.Fatalf("%d suited with one suit", n)
 		}
 	}
-	if len(wm.shipBreaches()) > 0 {
+	if len(soleShip(wm).breaches()) > 0 {
 		t.Fatal("the breaches were not patched one after the other")
 	}
 }
@@ -242,15 +242,15 @@ func TestEnviroWearerNeedsNoSuit(t *testing.T) {
 	before := rackSuits(wm)
 	orderAllPatches(t, wm, ms)
 	tick := tickClock(t)
-	for i := 0; i < 20000 && len(wm.shipBreaches()) > 0; i++ {
+	for i := 0; i < 20000 && len(soleShip(wm).breaches()) > 0; i++ {
 		tick()
 		wm.TickBackground(nil)
 		if components.WornSuit(e) != nil {
 			t.Fatal("suited up in enviro gear")
 		}
 	}
-	if len(wm.shipBreaches()) > 0 || rackSuits(wm) != before {
-		t.Fatalf("breaches %d, rack %d of %d", len(wm.shipBreaches()), rackSuits(wm), before)
+	if len(soleShip(wm).breaches()) > 0 || rackSuits(wm) != before {
+		t.Fatalf("breaches %d, rack %d of %d", len(soleShip(wm).breaches()), rackSuits(wm), before)
 	}
 }
 
@@ -287,7 +287,7 @@ func TestWornSuit(t *testing.T) {
 		t.Fatalf("after a save the suit is %+v", rs)
 	}
 	// A death drops it with everything else.
-	if n := dropCarried(wm.shipLevel.level, e); n == 0 || components.WornSuit(e) != nil {
+	if n := dropCarried(soleShip(wm).level(), e); n == 0 || components.WornSuit(e) != nil {
 		t.Fatalf("dropped %d, still suited %v", n, components.WornSuit(e) != nil)
 	}
 }
@@ -313,23 +313,23 @@ func roundTrip(t *testing.T, se *world.SaveEntity) *world.SaveEntity {
 // hold's.
 func TestPatchKitLeavesThePackedMetal(t *testing.T) {
 	_, wm, ms, e := breachRun(t, expedition.Get().Vessels[0].ID, 1)
-	hold := storage.ShipProvider{Level: wm.ShipLevel()}
-	owners := []string{wm.shipSettlementName()}
+	hold := storage.ShipProvider{Level: soleShip(wm).level()}
+	owners := []string{soleShip(wm).name()}
 	storage.Deduct(hold, owners, map[string]int{"metal": holdCount(wm, "metal") - 2})
 	if got := holdCount(wm, "metal"); got != 2 {
 		t.Fatalf("hold metal %d, want the 2 packed", got)
 	}
-	wm.Campaign.PatchKits = 1
+	runShip(wm.Campaign).PatchKits = 1
 	orderAllPatches(t, wm, ms)
-	if wm.Campaign.PatchKits != 0 {
-		t.Fatalf("%d patch kits left after the order, want 0", wm.Campaign.PatchKits)
+	if runShip(wm.Campaign).PatchKits != 0 {
+		t.Fatalf("%d patch kits left after the order, want 0", runShip(wm.Campaign).PatchKits)
 	}
 	tick := tickClock(t)
-	for i := 0; i < 20000 && (len(wm.shipBreaches()) > 0 || components.WornSuit(e) != nil); i++ {
+	for i := 0; i < 20000 && (len(soleShip(wm).breaches()) > 0 || components.WornSuit(e) != nil); i++ {
 		tick()
 		wm.TickBackground(nil)
 	}
-	if len(wm.shipBreaches()) > 0 {
+	if len(soleShip(wm).breaches()) > 0 {
 		t.Fatal("the breach was not patched")
 	}
 	if got := holdCount(wm, "metal"); got != 2 {
@@ -342,7 +342,7 @@ func TestPatchKitLeavesThePackedMetal(t *testing.T) {
 	}
 
 	// No kit left: a second breach's Patch is paid from the hold.
-	breach(wm.shipLevel.level, nil, wm.hull().EngineRoom(), 1)
+	breach(soleShip(wm).level(), nil, soleShip(wm).hull().EngineRoom(), 1)
 	orderAllPatches(t, wm, ms)
 	for _, tk := range ms.MainSettlement.Tasks.GetTasks() {
 		if br, ok := tk.Data.(task_requests.BuildRequest); ok && isPatchTask(tk) && !tk.Completed && br.Delivered["metal"] != 0 {

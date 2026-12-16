@@ -117,7 +117,7 @@ func TestMissionOutcomesFound(t *testing.T) {
 			if missionLine(c) != m.Line {
 				t.Fatalf("%s: line %q before", m.ID, missionLine(c))
 			}
-			pods := wm.shipPods()
+			pods := soleShip(wm).pods()
 			awake, err := wm.WakeSleeper(pods[0])
 			if err != nil {
 				t.Fatal(err)
@@ -154,7 +154,7 @@ func TestMissionOutcomesFound(t *testing.T) {
 			}
 			// A sleeper of this expedition woken now hears of it.
 			var later *ecs.Entity
-			for _, p := range wm.shipPods() {
+			for _, p := range soleShip(wm).pods() {
 				if sp := components.StasisPodOf(p); sp.Sleeper != nil {
 					if later, err = wm.WakeSleeper(p); err != nil {
 						t.Fatal(err)

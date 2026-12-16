@@ -27,7 +27,7 @@ func siteRun(t *testing.T, ticks int) []string {
 	}
 	ms := wm.Current()
 	defer ms.teardown()
-	if err := wm.BeamDown(wm.ShipColonists()[0]); err != nil {
+	if err := wm.BeamDown(soleShip(wm).colonists()[0]); err != nil {
 		t.Fatal(err)
 	}
 	var out []string

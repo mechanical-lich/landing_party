@@ -156,6 +156,10 @@ setting's rule that the minority stays rare.
    defences and loot. More station layouts from the existing modules.
 3. **Derelicts in space:** ships adrift and stations in orbit as places
    to board, from history and from play.
+   (2026-12-13) A ship adrift is meant to be an entry with no owner in
+   the campaign's one list of ships (`multiple_ships_plan.md`, the
+   2026-12-13 decision and its follow-up stage "every ship in the one
+   list").
 4. **Corruption in play:** sources, spreading, what it changes, what it
    does to people, removing it.
 5. **Stories:** the table above, with their inhabitants and datapads.
@@ -180,6 +184,9 @@ setting's rule that the minority stays rare.
    Amended the same day by `multiple_ships_plan.md` (decision 1): a
    sound or cleaned derelict ship can be repaired into one of the
    player's ships under that plan.
+   (2026-12-13) Claiming a ship adrift changes its owner in the
+   campaign's one list of ships (`multiple_ships_plan.md`, the 2026-12-13
+   decision and its follow-up stage).
 6. **A cult is wary and can turn:** it starts neutral or welcoming and can
    be traded with. Staying, taking its things or refusing it turns it.
    Some want the player's people to join.

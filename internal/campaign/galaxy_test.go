@@ -229,7 +229,7 @@ func TestExpeditionArrivesAtLandfall(t *testing.T) {
 		c := genCampaign(t, seed)
 		lf := c.Galaxy.Landfalls[c.Landfall]
 		w := c.Locations[AdriftLocationID]
-		if w == nil || w.X != lf.X || w.Y != lf.Y || c.CurrentLocationID != w.ID {
+		if w == nil || w.X != lf.X || w.Y != lf.Y || shipPlace(c) != w.ID {
 			t.Fatalf("seed %d: the Wreck Site is not at the landfall point", seed)
 		}
 		start := c.StartLocation()
@@ -237,7 +237,7 @@ func TestExpeditionArrivesAtLandfall(t *testing.T) {
 			t.Fatalf("seed %d: start %v is not the landfall's system within a first jump", seed, start)
 		}
 		for _, l := range c.Systems() {
-			if l != start && c.FuelCost(l.ID) < c.FuelCost(start.ID) {
+			if l != start && c.FuelCost(soleShip(c), l.ID) < c.FuelCost(soleShip(c), start.ID) {
 				t.Errorf("seed %d: %s is nearer than the landfall system", seed, l.ID)
 			}
 		}
@@ -267,10 +267,10 @@ func TestNoLocationAddedAfterGeneration(t *testing.T) {
 		before := count()
 		systems := c.Systems()
 		for i := 0; i < 60; i++ {
-			c.CurrentLocationID = systems[(i*7)%len(systems)].ID
-			c.Scan(1 + i%3)
-			c.MaybeTravelQuests()
-			c.RevealCharts(2)
+			placeShip(c, systems[(i*7)%len(systems)].ID)
+			c.Scan(soleShip(c), 1+i%3)
+			c.MaybeTravelQuests(soleShip(c))
+			revealNear(c, 2)
 		}
 		for _, q := range c.AvailableQuests() {
 			c.AcceptQuest(q.ID)
@@ -298,7 +298,7 @@ func TestContractsPointAtExistingSystems(t *testing.T) {
 		before := len(c.Locations)
 		rng := rand.New(rand.NewSource(seed))
 		for i := 0; i < 10; i++ {
-			q := c.makeContract(rng, qt)
+			q := c.makeContract(rng, qt, c.ShipLocation(soleShip(c)))
 			if q == nil {
 				continue
 			}

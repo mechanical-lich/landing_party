@@ -70,13 +70,13 @@ func (s *MainState) shipAlerts() []shipAlert {
 // breachAlert is open hull breaches aboard: how many, and whether every one
 // has its Patch ordered. Its place is the breach nearest the camera.
 func breachAlert(s *MainState) (shipAlert, bool) {
-	wm := s.wm
-	breaches := wm.shipBreaches()
+	sh := s.wm.shipOfState(s) // this deck's ship
+	breaches := sh.breaches()
 	if len(breaches) == 0 {
 		return shipAlert{}, false
 	}
 	state := "NO PATCH" // DRAFT
-	if wm.breachesPatchOrdered() {
+	if sh.breachesPatchOrdered() {
 		state = "PATCH ORDERED" // DRAFT
 	}
 	at := s.nearestTile(breaches)
@@ -92,7 +92,7 @@ func breachAlert(s *MainState) (shipAlert, bool) {
 // (the damaged opening): stations and pods aboard stay dark till it is
 // mended. No place to go to.
 func auxPowerAlert(s *MainState) (shipAlert, bool) {
-	if s.wm.Campaign == nil || !s.wm.Campaign.DriveDown() {
+	if s.wm.Campaign == nil || !s.wm.shipOfState(s).record().DriveDown() { // this deck's ship
 		return shipAlert{}, false
 	}
 	return shipAlert{Key: "aux_power", Text: "AUX POWER - FTL DRIVE DOWN", Order: 10}, true // DRAFT
@@ -260,7 +260,7 @@ func (s *MainState) drawBreachMarkers(img *ebiten.Image) {
 	tw, th := float32(s.camera.TileW), float32(s.camera.TileH)
 	clr := breachMarkerColor
 	clr.A = uint8(70 + 80*(0.5+0.5*math.Sin(float64(s.tick)*0.1)))
-	for _, b := range s.wm.shipBreaches() {
+	for _, b := range s.wm.shipOfState(s).breaches() {
 		if b[2] != s.camera.Z || b[0] < s.camera.X || b[0] >= s.camera.X+s.camera.ViewW() || b[1] < s.camera.Y || b[1] >= s.camera.Y+s.camera.ViewH() {
 			continue
 		}

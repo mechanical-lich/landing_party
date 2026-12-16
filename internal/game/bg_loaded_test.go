@@ -31,7 +31,7 @@ func bgWorld(t *testing.T, staffed []string, unstaffed ...string) *WorldManager 
 	for _, id := range unstaffed {
 		freeze(id, false)
 	}
-	c.CurrentLocationID = ""
+	placeShip(c, "")
 	return wm
 }
 
@@ -46,7 +46,7 @@ func bgTravel(t *testing.T, wm *WorldManager, ids ...string) {
 
 func assertShipAlive(t *testing.T, wm *WorldManager) {
 	t.Helper()
-	if settlement.Settlements[wm.shipSettlementName()] != wm.shipLevel.MainSettlement {
+	if settlement.Settlements[soleShip(wm).name()] != soleShip(wm).ms.MainSettlement {
 		t.Error("ship settlement diverged from the global map")
 	}
 }
@@ -63,8 +63,8 @@ func TestStaffedPlanetsStayLoadedAcrossTravel(t *testing.T) {
 	if settlement.Settlements[settlementA.Name] != settlementA {
 		t.Error("staffed planet's settlement left the global map")
 	}
-	if wm.Current() == a || wm.currentID != "b" {
-		t.Errorf("current = %q, want b", wm.currentID)
+	if wm.Current() == a || soleShip(wm).orbitID != "b" {
+		t.Errorf("current = %q, want b", soleShip(wm).orbitID)
 	}
 	bgTravel(t, wm, "a")
 	if wm.Current() != a {
@@ -137,7 +137,7 @@ func TestSaveAndLoadRestoresAllLoadedPlanets(t *testing.T) {
 	for _, id := range []string{"a", "b"} {
 		orders[id] = b0QueueBuild(wm.loaded[id], 5, 5)
 	}
-	queueShipBuildOrder(wm.shipLevel.MainSettlement)
+	queueShipBuildOrder(soleShip(wm).ms.MainSettlement)
 	if err := wm.SaveCampaign(wm.Current()); err != nil {
 		t.Fatalf("save: %v", err)
 	}
@@ -150,8 +150,8 @@ func TestSaveAndLoadRestoresAllLoadedPlanets(t *testing.T) {
 	if err := loaded.EnterStartingOrbit(); err != nil {
 		t.Fatalf("orbit: %v", err)
 	}
-	if loaded.currentID != "b" {
-		t.Errorf("orbit = %q, want b", loaded.currentID)
+	if soleShip(loaded).orbitID != "b" {
+		t.Errorf("orbit = %q, want b", soleShip(loaded).orbitID)
 	}
 	if loaded.IsLoaded("empty") {
 		t.Error("frozen planet came back loaded")
@@ -169,7 +169,7 @@ func TestSaveAndLoadRestoresAllLoadedPlanets(t *testing.T) {
 		}
 	}
 	assertShipAlive(t, loaded)
-	if len(loaded.shipLevel.MainSettlement.Tasks.GetTasks()) != 1 {
+	if len(soleShip(loaded).ms.MainSettlement.Tasks.GetTasks()) != 1 {
 		t.Error("ship lost its queue")
 	}
 }

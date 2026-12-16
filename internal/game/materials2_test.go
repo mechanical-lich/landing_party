@@ -60,7 +60,7 @@ func TestRefinerMachines(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		lvl := wm.shipLevel.level
+		lvl := soleShip(wm).level()
 		lvl.AddEntity(e)
 		open := false
 		for _, j := range workerai.OpenJobs(lvl) {

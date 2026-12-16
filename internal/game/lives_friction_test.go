@@ -25,7 +25,7 @@ func sour(a, b *ecs.Entity, n int) {
 func TestLivesArgueAndBrawl(t *testing.T) {
 	c, wm := livesExpedition(t, 5)
 	c.History = history.New(1)
-	crew := wm.ShipColonists()
+	crew := soleShip(wm).colonists()
 	a, b := crew[0], crew[1]
 	al, bl := components.LifeOf(a), components.LifeOf(b)
 	sour(a, b, 5) // -15 each way
@@ -36,14 +36,14 @@ func TestLivesArgueAndBrawl(t *testing.T) {
 			lives.TieOf(al, bID).Opinion, lives.TieOf(bl, aID).Opinion, al.Mood, bl.Mood)
 	}
 	before := lives.TieOf(al, bID).Opinion
-	workerai.Argue(wm.shipLevel.level, a, al, b, bl, 10)
+	workerai.Argue(soleShip(wm).level(), a, al, b, bl, 10)
 	if lives.TieOf(al, bID).Opinion >= before || !lives.HasMood(al, lives.MoodArgued) || !lives.HasMood(bl, lives.MoodArgued) {
 		t.Errorf("argument: opinion %d (was %d) moods %+v", lives.TieOf(al, bID).Opinion, before, al.Moods)
 	}
 	sour(a, b, 15) // well below -40
 	ha := a.GetComponent(rlcomponents.Health).(*rlcomponents.HealthComponent)
 	ha.Health = 2
-	workerai.Argue(wm.shipLevel.level, a, al, b, bl, 20)
+	workerai.Argue(soleShip(wm).level(), a, al, b, bl, 20)
 	if ha.Health != 1 || !lives.HasMood(al, lives.MoodBrawled) {
 		t.Errorf("brawl: health %d moods %+v", ha.Health, al.Moods)
 	}
@@ -58,14 +58,14 @@ func TestLivesArgueAndBrawl(t *testing.T) {
 // A feud: a person will not take a task beside the one they feud with.
 func TestLivesFeudAvoidsTask(t *testing.T) {
 	_, wm := livesExpedition(t, 5)
-	ms := wm.shipLevel
-	crew := wm.ShipColonists()
+	ms := soleShip(wm).ms
+	crew := soleShip(wm).colonists()
 	a, b := crew[0], crew[1]
 	for _, e := range crew {
 		workerai.SetJob(e, "labourer")
 	}
 	sour(a, b, 40)
-	s := settlement.Settlements[wm.shipSettlementName()]
+	s := settlement.Settlements[soleShip(wm).name()]
 	bpc := b.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent)
 	near := &task.Task{Action: task_requests.MoveHereAction, X: bpc.GetX(), Y: bpc.GetY(), Z: bpc.GetZ()}
 	_ = near
@@ -88,7 +88,7 @@ func TestLivesBreakingPoint(t *testing.T) {
 	_, wm := livesExpedition(t, 5)
 	setHour(wm, 10)
 	shipTicks(wm, 30)
-	e := wm.ShipColonists()[0]
+	e := soleShip(wm).colonists()[0]
 	l := components.LifeOf(e)
 	lives.AddMoodValue(l, "test", -60, 0, lives.Now())
 	shipTicks(wm, 60)
@@ -106,7 +106,7 @@ func TestLivesBreakingPoint(t *testing.T) {
 // their way into an argument.
 func TestLivesTalkBecomesArgument(t *testing.T) {
 	_, wm := livesExpedition(t, 5)
-	crew := wm.ShipColonists()
+	crew := soleShip(wm).colonists()
 	a, b := crew[0], crew[1]
 	for _, e := range []*ecs.Entity{a, b} {
 		workerai.SetJob(e, "labourer")
@@ -123,10 +123,10 @@ func TestLivesTalkBecomesArgument(t *testing.T) {
 		pa := a.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent)
 		pb := b.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent)
 		if absI(pa.GetX()-pb.GetX()) > 2 || absI(pa.GetY()-pb.GetY()) > 2 {
-			x, y, z := freeLandingTile(wm.shipLevel.level, pa.GetX()+1, pa.GetY(), pa.GetZ())
-			wm.shipLevel.level.RemoveEntity(b)
+			x, y, z := freeLandingTile(soleShip(wm).level(), pa.GetX()+1, pa.GetY(), pa.GetZ())
+			soleShip(wm).level().RemoveEntity(b)
 			pb.SetPosition(x, y, z)
-			wm.shipLevel.level.AddEntity(b)
+			soleShip(wm).level().AddEntity(b)
 		}
 		shipTicks(wm, 1)
 	}

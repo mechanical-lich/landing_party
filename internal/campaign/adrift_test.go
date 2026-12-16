@@ -14,8 +14,8 @@ func TestGenerateStartsAdrift(t *testing.T) {
 	cfg := genConfig()
 	for seed := int64(1); seed <= 40; seed++ {
 		c := genCampaign(t, seed)
-		cur := c.CurrentLocation()
-		if cur == nil || cur.Kind != AdriftKind || cur.ID != AdriftLocationID || !c.IsAdrift() {
+		cur := c.ShipLocation(soleShip(c))
+		if cur == nil || cur.Kind != AdriftKind || cur.ID != AdriftLocationID || !c.ShipAdrift(soleShip(c)) {
 			t.Fatalf("seed %d: current = %+v, want the Wreck Site", seed, cur)
 		}
 		if lf := c.Galaxy.Landfalls[c.Landfall]; cur.X != lf.X || cur.Y != lf.Y || cur.MapID != "" || cur.ScenarioID != "" || !cur.Identified || cur.HasSite() {
@@ -25,7 +25,7 @@ func TestGenerateStartsAdrift(t *testing.T) {
 		if start == nil || !start.HasSite() || !start.Identified {
 			t.Fatalf("seed %d: start = %+v", seed, start)
 		}
-		cost := c.FuelCost(c.StartID)
+		cost := c.FuelCost(soleShip(c), c.StartID)
 		if cost > int(math.Round(cfg.StartRadius)) {
 			t.Errorf("seed %d: first jump costs %d, want at most %v", seed, cost, cfg.StartRadius)
 		}
@@ -36,8 +36,8 @@ func TestGenerateStartsAdrift(t *testing.T) {
 			if id == AdriftLocationID || id == c.StartID {
 				continue
 			}
-			if loc.Identified && c.FuelCost(id) < cost {
-				t.Errorf("seed %d: %s (fuel %d) is as near as the start (fuel %d)", seed, id, c.FuelCost(id), cost)
+			if loc.Identified && c.FuelCost(soleShip(c), id) < cost {
+				t.Errorf("seed %d: %s (fuel %d) is as near as the start (fuel %d)", seed, id, c.FuelCost(soleShip(c), id), cost)
 			}
 		}
 		// Quests belong to the start system, not to the wreck.
@@ -63,9 +63,9 @@ func TestAdriftIsNeverATarget(t *testing.T) {
 	for seed := int64(1); seed <= 15; seed++ {
 		c := genCampaign(t, seed)
 		for i := 0; i < 60; i++ {
-			c.MaybeTravelQuests()
+			c.MaybeTravelQuests(soleShip(c))
 		}
-		c.RevealCharts(10)
+		revealNear(c, 10)
 		for _, q := range c.QuestDefs {
 			if q.Location == AdriftLocationID {
 				t.Fatalf("seed %d: quest %s posted to the Wreck Site", seed, q.ID)
@@ -74,10 +74,10 @@ func TestAdriftIsNeverATarget(t *testing.T) {
 		if len(c.Locations[AdriftLocationID].Fixtures) != 0 {
 			t.Fatalf("seed %d: fixtures on the Wreck Site", seed)
 		}
-		if _, ran := c.Scan(3); !ran {
+		if _, ran := c.Scan(soleShip(c), 3); !ran {
 			t.Fatalf("seed %d: scan from the Wreck Site did not run", seed)
 		}
-		if c.TutorialTravelLock(c.StartID) != "" {
+		if c.TutorialTravelLock(soleShip(c), c.StartID) != "" {
 			t.Fatalf("seed %d: lock reported with no tutorial", seed)
 		}
 	}

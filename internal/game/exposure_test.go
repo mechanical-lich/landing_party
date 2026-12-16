@@ -18,23 +18,23 @@ func TestExposureScheduled(t *testing.T) {
 	if err := wm.BeginJourney(c.StartID, campaign.ModeRegular); err != nil {
 		t.Fatal(err)
 	}
-	for _, ev := range c.Transit.Events {
+	for _, ev := range runShip(c).Transit.Events {
 		if ev.Kind == eventExposure {
 			t.Fatal("regular speed exposes")
 		}
 	}
-	c.Transit = nil
+	cancelJourney(runShip(c))
 	if err := wm.BeginJourney(c.StartID, campaign.ModeFTL); err != nil {
 		t.Fatal(err)
 	}
 	n := 0
-	for _, ev := range c.Transit.Events {
+	for _, ev := range runShip(c).Transit.Events {
 		if ev.Kind == eventExposure {
 			n++
 		}
 	}
-	if want := (c.Transit.Ticks - 1) / campaign.TravelCfg().ExposureEvery; n != want || n == 0 {
-		t.Errorf("%d exposure moments in %d ticks, want %d", n, c.Transit.Ticks, want)
+	if want := (runShip(c).Transit.Ticks - 1) / campaign.TravelCfg().ExposureEvery; n != want || n == 0 {
+		t.Errorf("%d exposure moments in %d ticks, want %d", n, runShip(c).Transit.Ticks, want)
 	}
 }
 
@@ -42,10 +42,10 @@ func TestExposureScheduled(t *testing.T) {
 // who dreads the pods will not go into one, and All to pods names them.
 func TestExposureOutcomes(t *testing.T) {
 	_, wm := livesExpedition(t, 42)
-	people := wm.ShipColonists()
+	people := soleShip(wm).colonists()
 	rng := rand.New(rand.NewSource(1))
 	a := people[0]
-	wm.exposeOutcome(a, outcomeShaken, rng)
+	wm.exposeOutcome(soleShip(wm), a, outcomeShaken, rng)
 	if !lives.HasMood(components.LifeOf(a), lives.MoodFTLShaken) {
 		t.Fatal("shaken left no mood")
 	}
@@ -76,7 +76,7 @@ func TestExposureOutcomes(t *testing.T) {
 	for _, m := range lives.Get().Marks() {
 		lives.Mark(d, m.ID)
 	}
-	wm.exposeOutcome(d, outcomeMarked, rng)
+	wm.exposeOutcome(soleShip(wm), d, outcomeMarked, rng)
 	if !lives.HasMood(components.LifeOf(d), lives.MoodFTLShaken) {
 		t.Error("a full set of marks gave nothing")
 	}
@@ -91,14 +91,14 @@ func TestExposureDeterministic(t *testing.T) {
 		if err := wm.BeginJourney(c.StartID, campaign.ModeFTL); err != nil {
 			t.Fatal(err)
 		}
-		c.Transit.Ticks *= 6 // a long hop, its moments rescheduled
-		c.Transit.Events = nil
-		scheduleExposure(c.Transit)
-		for wm.InTransit() && c.Transit.Done < c.Transit.Ticks-1 {
-			wm.stepTransit()
+		runShip(c).Transit.Ticks *= 6 // a long hop, its moments rescheduled
+		runShip(c).Transit.Events = nil
+		scheduleExposure(runShip(c).Transit)
+		for wm.AnyInTransit() && runShip(c).Transit.Done < runShip(c).Transit.Ticks-1 {
+			wm.stepTransit(soleShip(wm))
 		}
 		got := map[string][]string{}
-		for _, e := range wm.shipPeople() {
+		for _, e := range soleShip(wm).people() {
 			l := components.LifeOf(e)
 			var s []string
 			for _, m := range l.Moods {

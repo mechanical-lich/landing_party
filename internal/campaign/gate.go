@@ -186,19 +186,19 @@ func (c *Campaign) GateLit(locID string) bool {
 	return g != nil && g.On
 }
 
-// GateJump reports whether travel from the ship's location to toID is a
-// jump through the gates: the ship is at a lit gate and toID is another.
-func (c *Campaign) GateJump(toID string) bool {
-	return c != nil && toID != c.CurrentLocationID && c.GateLit(c.CurrentLocationID) && c.GateLit(toID)
+// GateJump reports whether travel from s's place to toID is a jump
+// through the gates: s is at a lit gate and toID is another.
+func (c *Campaign) GateJump(s *Ship, toID string) bool {
+	return c != nil && s != nil && toID != s.LocationID && c.GateLit(s.LocationID) && c.GateLit(toID)
 }
 
-// TravelDays is how many days the jump from the ship's location to toID
-// takes: a gate jump's jump_days, else in proportion to its fuel.
-func (c *Campaign) TravelDays(toID string) int {
-	if c.GateJump(toID) {
+// TravelDays is how many days s's jump from its place to toID takes: a
+// gate jump's jump_days, else in proportion to its fuel.
+func (c *Campaign) TravelDays(s *Ship, toID string) int {
+	if c.GateJump(s, toID) {
 		return max(GateCfg().JumpDays, 0)
 	}
-	return JumpDays(c.FuelCost(toID))
+	return JumpDays(c.FuelCost(s, toID))
 }
 
 // gateJumpFuel is a gate jump's fuel.

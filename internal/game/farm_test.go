@@ -20,7 +20,7 @@ import (
 // shipVat is the ship's one vat.
 func shipVat(t *testing.T, wm *WorldManager) (*ecs.Entity, *components.VatComponent) {
 	t.Helper()
-	vats := workerai.Vats(wm.shipLevel.level)
+	vats := workerai.Vats(soleShip(wm).level())
 	if len(vats) != 1 {
 		t.Fatalf("%d vats aboard, want 1", len(vats))
 	}
@@ -29,7 +29,7 @@ func shipVat(t *testing.T, wm *WorldManager) (*ecs.Entity, *components.VatCompon
 
 // shipAlgae is the algae in the ship's stores.
 func shipAlgae(wm *WorldManager) int {
-	return storage.Summarize(storage.LevelProvider{Level: wm.shipLevel.level}, []string{wm.shipSettlementName()})["algae"]
+	return storage.Summarize(storage.LevelProvider{Level: soleShip(wm).level()}, []string{soleShip(wm).name()})["algae"]
 }
 
 // A human ship starts with one vat, empty and untended, where the spot
@@ -41,7 +41,7 @@ func TestFarmStartingVat(t *testing.T) {
 	if at := ship.VatSpot(); pc.GetX() != at[0] || pc.GetY() != at[1] || pc.GetZ() != at[2] {
 		t.Errorf("vat at %d,%d,%d, want %v", pc.GetX(), pc.GetY(), pc.GetZ(), at)
 	}
-	for _, e := range wm.ShipColonists() {
+	for _, e := range soleShip(wm).colonists() {
 		workerai.SetJob(e, "labourer")
 	}
 	setHour(wm, 9)
@@ -49,8 +49,8 @@ func TestFarmStartingVat(t *testing.T) {
 	if v.Grown != 0 || lives.VatTended(v, lives.Now()) {
 		t.Errorf("an untended vat grew: %+v", *v)
 	}
-	if !strings.Contains(foodLine("Ship", wm.shipLevel.level), "no Farmer") {
-		t.Errorf("food line %q does not say the vat has no Farmer", foodLine("Ship", wm.shipLevel.level))
+	if !strings.Contains(foodLine("Ship", soleShip(wm).level()), "no Farmer") {
+		t.Errorf("food line %q does not say the vat has no Farmer", foodLine("Ship", soleShip(wm).level()))
 	}
 }
 
@@ -99,7 +99,7 @@ func TestFarmFarmerTendsAndHarvests(t *testing.T) {
 	_, v := shipVat(t, wm)
 	setHour(wm, 9)
 	shipTicks(wm, 200)
-	if farmersOn(wm.shipLevel.level) == 0 {
+	if farmersOn(soleShip(wm).level()) == 0 {
 		t.Fatal("nobody took the Farmer's job with a vat to tend")
 	}
 	shipTicks(wm, 600)
@@ -110,10 +110,10 @@ func TestFarmFarmerTendsAndHarvests(t *testing.T) {
 	before := shipAlgae(wm)
 	shipTicks(wm, 900)
 	if v.Grown >= lives.Get().Farm.GrowTicks() {
-		for _, tk := range settlement.Settlements[wm.shipSettlementName()].Tasks.GetTasks() {
+		for _, tk := range settlement.Settlements[soleShip(wm).name()].Tasks.GetTasks() {
 			t.Logf("task %s %d,%d done=%v inprog=%v data=%+v", tk.Action, tk.X, tk.Y, tk.Completed, tk.InProgress, tk.Data)
 		}
-		for _, e := range wm.ShipColonists() {
+		for _, e := range soleShip(wm).colonists() {
 			l := components.LifeOf(e)
 			t.Logf("%s %s phase=%v", colonistName(e), l.Job, workerai.PhaseOf(e))
 		}
@@ -122,7 +122,7 @@ func TestFarmFarmerTendsAndHarvests(t *testing.T) {
 	if got := shipAlgae(wm) - before; got <= 0 {
 		// The harvest may still be in the Farmer's bag on its way.
 		carried := 0
-		for _, e := range wm.ShipColonists() {
+		for _, e := range soleShip(wm).colonists() {
 			for _, it := range e.GetComponent(rlcomponents.Inventory).(*rlcomponents.InventoryComponent).Bag {
 				if it.Blueprint == "algae" {
 					carried += it.GetComponent(components.Material).(*components.MaterialComponent).Quantity
@@ -138,8 +138,8 @@ func TestFarmFarmerTendsAndHarvests(t *testing.T) {
 // A farm task is a person's: a worker with no life passes it by.
 func TestFarmWorkIsForPeople(t *testing.T) {
 	_, wm := livesExpedition(t, 5)
-	s := settlement.Settlements[wm.shipSettlementName()]
-	for _, e := range wm.ShipColonists() {
+	s := settlement.Settlements[soleShip(wm).name()]
+	for _, e := range soleShip(wm).colonists() {
 		workerai.SetJob(e, "labourer")
 	}
 	robot, err := factory.Create("hauler_robot", 0, 0, 0)
@@ -148,8 +148,8 @@ func TestFarmWorkIsForPeople(t *testing.T) {
 	}
 	cx, cy, cz := ship.HullCenter()
 	robot.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent).SetPosition(cx, cy, cz)
-	tagColonistSettlement(robot, wm.shipSettlementName())
-	wm.shipLevel.level.AddEntity(robot)
+	tagColonistSettlement(robot, soleShip(wm).name())
+	soleShip(wm).level().AddEntity(robot)
 	setHour(wm, 9)
 	shipTicks(wm, 300)
 	for _, tk := range s.Tasks.GetTasks() {
@@ -163,7 +163,7 @@ func TestFarmWorkIsForPeople(t *testing.T) {
 // raw, at a mood. A Cook makes algae mash from it before biomass meals.
 func TestFarmEatingAlgae(t *testing.T) {
 	_, wm := livesExpedition(t, 5)
-	lvl := wm.shipLevel.level
+	lvl := soleShip(wm).level()
 	noFood := func(items []*ecs.Entity) []*ecs.Entity {
 		var keep []*ecs.Entity
 		for _, it := range items {
@@ -190,7 +190,7 @@ func TestFarmEatingAlgae(t *testing.T) {
 	}
 	algae.GetComponent(components.Material).(*components.MaterialComponent).Quantity = 20
 	sc.Items = append(sc.Items, algae)
-	e := wm.ShipColonists()[0]
+	e := soleShip(wm).colonists()[0]
 	nc := e.GetComponent(components.Needs).(*components.NeedsComponent)
 	nc.Hunger = nc.MaxHunger - 5
 	if !workerai.FoodAvailable(lvl, e) {
@@ -213,8 +213,8 @@ func TestFarmEatingAlgae(t *testing.T) {
 // and for algae mash when there is no fruit.
 func TestFarmCookStocksAlgae(t *testing.T) {
 	_, wm := livesExpedition(t, 5)
-	ms := wm.shipLevel
-	s := settlement.Settlements[wm.shipSettlementName()]
+	ms := soleShip(wm).ms
+	s := settlement.Settlements[soleShip(wm).name()]
 	cx, cy, cz := ship.HullCenter()
 	stove, err := factory.Create("stove", cx-2, cy+2, cz)
 	if err != nil {
@@ -259,7 +259,7 @@ func TestFarmJobsOpen(t *testing.T) {
 	_, wm := livesExpedition(t, 5)
 	open := func() map[string]bool {
 		m := map[string]bool{}
-		for _, j := range workerai.OpenJobs(wm.shipLevel.level) {
+		for _, j := range workerai.OpenJobs(soleShip(wm).level()) {
 			m[j.ID] = true
 		}
 		return m
@@ -272,7 +272,7 @@ func TestFarmJobsOpen(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	wm.shipLevel.level.AddEntity(dig)
+	soleShip(wm).level().AddEntity(dig)
 	if !open()["refiner"] {
 		t.Error("a digester did not open the Refiner's job")
 	}
@@ -301,34 +301,34 @@ func TestFarmFoodLineSurvivesSaveAndLoad(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	wm.shipLevel.level.AddEntity(vat)
+	soleShip(wm).level().AddEntity(vat)
 	day := lives.Now() / lives.TicksPerDay
-	shipFood, siteFood := &wm.shipLevel.level.Food, &wm.Current().level.Food
+	shipFood, siteFood := &soleShip(wm).level().Food, &wm.Current().level.Food
 	shipFood.NoteGrown(day-1, 2.5)
 	shipFood.NoteEaten(day-1, 120)
 	shipFood.NoteGrown(day, 1.25) // yesterday rolls into Prev
 	shipFood.NoteEaten(day, 40)
 	siteFood.NoteEaten(day, 80) // the first day: today so far
 	wantShip, wantSite := *shipFood, *siteFood
-	wantLines := [2]string{foodLine("Ship", wm.shipLevel.level), foodLine("Site", wm.Current().level)}
+	wantLines := [2]string{foodLine("Ship", soleShip(wm).level()), foodLine("Site", wm.Current().level)}
 	if !strings.Contains(wantLines[0], "yesterday") || !strings.Contains(wantLines[1], "today so far") || wantSite.HasPrev {
 		t.Fatalf("set-up lines %q", wantLines)
 	}
 
 	loaded := reloadCampaign(t, wm)
-	if got := loaded.shipLevel.level.Food; got != wantShip {
+	if got := soleShip(loaded).level().Food; got != wantShip {
 		t.Errorf("ship ledger %+v after load, want %+v", got, wantShip)
 	}
 	if got := loaded.Current().level.Food; got != wantSite {
 		t.Errorf("site ledger %+v after load, want %+v", got, wantSite)
 	}
-	gotLines := [2]string{foodLine("Ship", loaded.shipLevel.level), foodLine("Site", loaded.Current().level)}
+	gotLines := [2]string{foodLine("Ship", soleShip(loaded).level()), foodLine("Site", loaded.Current().level)}
 	if gotLines != wantLines {
 		t.Errorf("lines after load %q, want %q", gotLines, wantLines)
 	}
 	// Still today: counting on adds to the saved day, no early roll.
-	loaded.shipLevel.level.Food.NoteEaten(day, 40)
-	if f := loaded.shipLevel.level.Food; f.Eaten != 80 || f.PrevEaten != 120 || f.Day != day {
+	soleShip(loaded).level().Food.NoteEaten(day, 40)
+	if f := soleShip(loaded).level().Food; f.Eaten != 80 || f.PrevEaten != 120 || f.Day != day {
 		t.Errorf("after counting on the same day: %+v", f)
 	}
 }
@@ -352,7 +352,7 @@ func TestFarmFarmerByChoiceKeepsVatTended(t *testing.T) {
 		if lives.VatTended(v, lives.Now()) || lives.VatRipe(v) {
 			tended++
 		}
-		if farmersOn(wm.shipLevel.level) > 0 {
+		if farmersOn(soleShip(wm).level()) > 0 {
 			farmed++
 		}
 	}

@@ -68,7 +68,7 @@ const siteTicksPerDay = 750
 func travelUnstepped(t *testing.T, wm *WorldManager, id string) {
 	t.Helper()
 	c := wm.Campaign
-	c.FactionDay = c.StarDate + history.StarDate(c.TravelDays(id))
+	c.FactionDay = c.StarDate + history.StarDate(c.TravelDays(runShip(c), id))
 	if err := wm.Travel(id); err != nil {
 		t.Fatal(err)
 	}

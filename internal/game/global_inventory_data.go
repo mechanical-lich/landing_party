@@ -1,6 +1,7 @@
 package game
 
 import (
+	"github.com/mechanical-lich/landing_party/internal/campaign"
 	"sort"
 
 	"github.com/mechanical-lich/landing_party/internal/storage"
@@ -33,10 +34,7 @@ func (g *globalInventoryData) aggregateAllSummaries() map[string]int {
 	if g.wm.Campaign == nil {
 		return out
 	}
-	for bp, qty := range storage.Summarize(
-		storage.ShipProvider{Level: g.wm.ShipLevel()},
-		[]string{g.wm.shipSettlementName()},
-	) {
+	for bp, qty := range g.siteSummary("ship") {
 		out[bp] += qty
 	}
 	for id := range g.wm.Campaign.Locations {
@@ -73,8 +71,8 @@ func (g *globalInventoryData) collectSites() []giSiteEntry {
 	for _, id := range ids {
 		loc := g.wm.Campaign.Locations[id]
 		label := loc.Name
-		if id == g.wm.Campaign.CurrentLocationID {
-			if g.wm.Campaign.IsAdrift() {
+		if g.wm.Campaign.ShipAt(campaign.OwnerPlayer, id) {
+			if loc.Kind == campaign.AdriftKind || loc.Kind == campaign.GateKind { // adrift there
 				label += "  (ship here, adrift)"
 			} else {
 				label += "  (in orbit)"
@@ -91,10 +89,15 @@ func (g *globalInventoryData) siteSummary(key string) map[string]int {
 		return nil
 	}
 	if key == "ship" {
-		return storage.Summarize(
-			storage.ShipProvider{Level: g.wm.ShipLevel()},
-			[]string{g.wm.shipSettlementName()},
-		)
+		// Every ship's hold together: the Ship Hold row (one ship today;
+		// stage 2 may give each ship its row).
+		out := map[string]int{}
+		for _, sh := range g.wm.ships {
+			for bp, qty := range storage.Summarize(storage.ShipProvider{Level: sh.level()}, []string{sh.name()}) {
+				out[bp] += qty
+			}
+		}
+		return out
 	}
 	loc := g.wm.Campaign.Locations[key]
 	if loc == nil {

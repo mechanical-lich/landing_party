@@ -13,6 +13,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/gui"
 	"github.com/mechanical-lich/landing_party/internal/history"
 	"github.com/mechanical-lich/landing_party/internal/lives"
+	"github.com/mechanical-lich/landing_party/internal/ship"
 	"github.com/mechanical-lich/landing_party/internal/workerai"
 	"github.com/mechanical-lich/landing_party/internal/world"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
@@ -63,7 +64,7 @@ func livesRNG(c *campaign.Campaign) *rand.Rand {
 // expedition_sleepers are the ship's own crew (of this expedition), the rest
 // roll their origin. A human run begins with nobody awake (after play,
 // 2026-11-28); crew given here (none now) would get lives first.
-func seedShipLives(c *campaign.Campaign, lvl *world.Level, crew []*ecs.Entity) {
+func seedShipLives(c *campaign.Campaign, h *ship.Hull, lvl *world.Level, crew []*ecs.Entity) {
 	if !livesRun(c) || lvl == nil {
 		return
 	}
@@ -74,7 +75,6 @@ func seedShipLives(c *campaign.Campaign, lvl *world.Level, crew []*ecs.Entity) {
 		}
 		lives.Apply(e, lives.Roll(rng, lives.OriginExpedition))
 	}
-	h := hullOf(c)
 	for _, at := range h.BunkSpots() {
 		if bed, err := factory.Create("bed", at[0], at[1], at[2]); err == nil {
 			lvl.AddEntity(bed)
@@ -128,13 +128,14 @@ func setPodSprite(pod *ecs.Entity) {
 	}
 }
 
-// shipPods is the ship's stasis pods, in level order.
-func (wm *WorldManager) shipPods() []*ecs.Entity {
-	if wm.shipLevel == nil || wm.shipLevel.level == nil {
+// pods is the ship's stasis pods, in level order.
+func (sh *playerShip) pods() []*ecs.Entity {
+	lvl := sh.level()
+	if lvl == nil {
 		return nil
 	}
 	var out []*ecs.Entity
-	for _, e := range wm.shipLevel.level.StaticEntities {
+	for _, e := range lvl.StaticEntities {
 		if components.StasisPodOf(e) != nil {
 			out = append(out, e)
 		}
@@ -142,20 +143,31 @@ func (wm *WorldManager) shipPods() []*ecs.Entity {
 	return out
 }
 
-// isShipPod reports whether pod stands on the ship level.
-func (wm *WorldManager) isShipPod(pod *ecs.Entity) bool {
-	for _, p := range wm.shipPods() {
-		if p == pod {
-			return true
+// shipOfPod is the ship pod stands aboard, nil when it is on none.
+func (wm *WorldManager) shipOfPod(pod *ecs.Entity) *playerShip {
+	if wm == nil || pod == nil {
+		return nil
+	}
+	for _, sh := range wm.ships {
+		for _, p := range sh.pods() {
+			if p == pod {
+				return sh
+			}
 		}
 	}
-	return false
+	return nil
 }
 
-// SleepersLeft is how many pods still hold someone.
-func (wm *WorldManager) SleepersLeft() int {
+// isShipPod reports whether pod stands aboard one of the player's ships.
+func (wm *WorldManager) isShipPod(pod *ecs.Entity) bool { return wm.shipOfPod(pod) != nil }
+
+// SleepersLeft is how many pods aboard the ship in view still hold someone.
+func (wm *WorldManager) SleepersLeft() int { return wm.viewedShip().sleepersLeft() }
+
+// sleepersLeft is how many of the ship's pods still hold someone.
+func (sh *playerShip) sleepersLeft() int {
 	n := 0
-	for _, p := range wm.shipPods() {
+	for _, p := range sh.pods() {
 		if components.StasisPodOf(p).Sleeper != nil {
 			n++
 		}
@@ -175,7 +187,7 @@ func (wm *WorldManager) wakeReason(pod *ecs.Entity) string {
 		return "the pod is not aboard the ship" // DRAFT
 	case wm.Campaign != nil && wm.Campaign.Observer:
 		return "an observer run commands no one" // DRAFT
-	case sp.Unpowered && !wm.emergencyRelease():
+	case sp.Unpowered && !wm.emergencyRelease(wm.shipOfPod(pod)):
 		return noPowerPod // DRAFT
 	}
 	if wm.isFoundPod(pod) {
@@ -186,8 +198,9 @@ func (wm *WorldManager) wakeReason(pod *ecs.Entity) string {
 		}
 		return ""
 	}
-	if s := wm.Campaign.Ship; s != nil && s.RosterCap > 0 && len(wm.ShipColonists()) >= s.RosterCap {
-		return fmt.Sprintf("the ship holds %d awake; beam someone down first", s.RosterCap) // DRAFT
+	// The awake limit is the pod's ship's.
+	if sh := wm.shipOfPod(pod); sh.rec.RosterCap > 0 && len(sh.colonists()) >= sh.rec.RosterCap {
+		return fmt.Sprintf("the ship holds %d awake; beam someone down first", sh.rec.RosterCap) // DRAFT
 	}
 	return ""
 }
@@ -214,13 +227,15 @@ func (wm *WorldManager) wakeSleeperForced(pod *ecs.Entity) (*ecs.Entity, error) 
 	return wm.wakePod(pod)
 }
 
-// wakePod wakes the pod's sleeper (checked by the caller).
+// wakePod wakes the pod's sleeper (checked by the caller) aboard the pod's
+// ship.
 func (wm *WorldManager) wakePod(pod *ecs.Entity) (*ecs.Entity, error) {
 	sp := components.StasisPodOf(pod)
-	lvl := wm.shipLevel.level
+	sh := wm.shipOfPod(pod)
+	lvl := sh.level()
 	// They step out into the start room, where the hold and the bunks are
 	// (their pod's room may be sealed by rubble until someone digs).
-	cx, cy, cz := wm.hull().Center()
+	cx, cy, cz := sh.hull().Center()
 	x, y, z := freeLandingTile(lvl, cx, cy, cz)
 	var e *ecs.Entity
 	if len(sp.Body) > 0 {
@@ -234,13 +249,13 @@ func (wm *WorldManager) wakePod(pod *ecs.Entity) (*ecs.Entity, error) {
 		} else {
 			e.AddComponent(&rlcomponents.PositionComponent{X: x, Y: y, Z: z})
 		}
-		tagColonistSettlement(e, wm.shipSettlementName())
+		tagColonistSettlement(e, sh.name())
 	} else {
 		var err error
 		if e, err = factory.Create(personBlueprint, x, y, z); err != nil {
 			return nil, err
 		}
-		tagColonistSettlement(e, wm.shipSettlementName())
+		tagColonistSettlement(e, sh.name())
 		lives.Apply(e, *sp.Sleeper)
 	}
 	if sp.Unpowered {
@@ -627,7 +642,7 @@ func setDrafted(e *ecs.Entity, on bool) {
 // Stage 2: grief and moments.
 
 // grieve gives everyone who held the dead person as a friend or better
-// their grief (by closeness, loyal doubling it), on the ship and every
+// their grief (by closeness, loyal doubling it), on every ship and every
 // loaded world, and drops their tie to the dead; a message names each
 // mourner.
 func (wm *WorldManager) grieve(dead *ecs.Entity) {
@@ -637,7 +652,10 @@ func (wm *WorldManager) grieve(dead *ecs.Entity) {
 	id := components.EnsureStableID(dead)
 	name := colonistName(dead)
 	now := lives.Now()
-	levels := []*MainState{wm.shipLevel}
+	var levels []*MainState
+	for _, sh := range wm.ships {
+		levels = append(levels, sh.ms)
+	}
 	for _, ms := range wm.loaded {
 		levels = append(levels, ms)
 	}

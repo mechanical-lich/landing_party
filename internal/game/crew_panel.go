@@ -62,12 +62,14 @@ func (p *crewPanel) refresh() {
 		p.setRows(labels)
 		return
 	}
-	for _, e := range p.wm.ShipColonists() {
+	// The crew list is the ship in view's and the world it orbits.
+	sh := p.wm.viewedShip()
+	for _, e := range sh.colonists() {
 		p.crew = append(p.crew, crewMember{ent: e, onShip: true})
 		labels = append(labels, entityDisplayName(e)+woundTag(e)+crewLifeTag(e)+"  · Ship")
 	}
 	siteName := "Planetside"
-	if loc := p.campaign.CurrentLocation(); loc != nil && p.wm.Current() != nil {
+	if loc := p.campaign.ShipLocation(sh.record()); loc != nil && p.wm.Current() != nil {
 		siteName = loc.Name
 	}
 	for _, e := range p.wm.PlanetColonists() {
@@ -75,7 +77,7 @@ func (p *crewPanel) refresh() {
 		labels = append(labels, entityDisplayName(e)+woundTag(e)+crewLifeTag(e)+"  · "+siteName)
 	}
 	// The young (colonist lives, stage 4): not workers, still crew.
-	for i, ms := range []*MainState{p.wm.shipLevel, p.wm.Current()} {
+	for i, ms := range []*MainState{sh.state(), p.wm.Current()} {
 		if ms == nil || ms.level == nil {
 			continue
 		}
@@ -158,7 +160,7 @@ func (p *crewPanel) Draw(screen *ebiten.Image) {
 		}
 	} else if !cm.onShip {
 		loc = "Planetside"
-		if l := p.campaign.CurrentLocation(); l != nil && p.wm.Current() != nil {
+		if l := p.campaign.ShipLocation(p.wm.viewedShip().record()); l != nil && p.wm.Current() != nil {
 			loc = "On " + l.Name
 		}
 	}
@@ -401,7 +403,7 @@ func (p *crewPanel) woundSummary() string {
 		}
 	}
 	var levels []*world.Level
-	for _, ms := range []*MainState{p.wm.shipLevel, p.wm.Current()} {
+	for _, ms := range []*MainState{p.wm.viewedShip().state(), p.wm.Current()} {
 		if ms != nil && ms.level != nil && (len(levels) == 0 || levels[0] != ms.level) {
 			levels = append(levels, ms.level)
 		}

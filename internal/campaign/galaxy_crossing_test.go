@@ -132,7 +132,7 @@ func TestPlayerRouteToTheGate(t *testing.T) {
 		}
 		gate, ctl := firstGate(c)
 		gh := math.Hypot(gate.X-ctl.X, gate.Y-ctl.Y)
-		first := float64(c.FuelCost(c.StartID))
+		first := float64(c.FuelCost(soleShip(c), c.StartID))
 		fuel := first + dist[goal] + gh
 		fmt.Fprintf(&b, "%-5d %-14s %8d %9.0f %10.0f %10.0f\n", seed, c.Galaxy.Shape, hops[goal]+1, dist[goal], gh, fuel)
 	}

@@ -48,7 +48,7 @@ func loreEntityName(e *ecs.Entity) string {
 // location is the campaign location this level belongs to, or nil (the ship,
 // a level outside a campaign).
 func (s *MainState) location() *campaign.Location {
-	if s.wm == nil || s.campaign == nil || s == s.wm.shipLevel {
+	if s.wm == nil || s.campaign == nil || s.aboardShip() {
 		return nil
 	}
 	for id, ms := range s.wm.loaded {
@@ -61,8 +61,8 @@ func (s *MainState) location() *campaign.Location {
 
 // livingColonyName is the settlement this level's colonists belong to.
 func (s *MainState) livingColonyName() string {
-	if s.wm != nil && s == s.wm.shipLevel {
-		return s.wm.shipSettlementName()
+	if sh := s.wm.shipOfState(s); sh != nil {
+		return sh.name()
 	}
 	return s.colonyName()
 }
@@ -84,7 +84,7 @@ func (r *loreRecorder) recordDeath(e *ecs.Entity) {
 	}
 	loc := s.location()
 	vars := map[string]string{"cause": cause}
-	if loc == nil && s.wm != nil && s == s.wm.shipLevel {
+	if loc == nil && s.aboardShip() {
 		vars["place"] = "the ship"
 	}
 	colony := s.livingColonyName()

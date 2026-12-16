@@ -39,7 +39,7 @@ func greyLanded(t *testing.T, seed int64, pop, tier int, techs []string, days in
 	})
 	c.FactionDay = c.StarDate
 	travelUnstepped(t, wm, loc.ID)
-	if err := wm.BeamDown(wm.ShipColonists()[0]); err != nil {
+	if err := wm.BeamDown(soleShip(wm).colonists()[0]); err != nil {
 		t.Fatal(err)
 	}
 	ms, err := wm.EnterCurrent()
@@ -244,7 +244,7 @@ func TestGreyBoardedWarship(t *testing.T) {
 			}
 		}
 	}
-	b := c.Locations[c.CurrentLocationID].Boarding
+	b := c.Locations[runShip(c).LocationID].Boarding
 	if len(crew) != b.Crew || types["grey_soldier"] == 0 || rifles != types["grey_soldier"] {
 		t.Errorf("aboard: %d crew (want %d), types %v, %d rifles", len(crew), b.Crew, types, rifles)
 	}

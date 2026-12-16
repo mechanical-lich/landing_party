@@ -41,7 +41,7 @@ func TestShipLandsAndLiftsOffLive(t *testing.T) {
 	if err := wm.Travel(loc.ID); err != nil {
 		t.Fatal(err)
 	}
-	if err := wm.BeamDown(wm.ShipColonists()[0]); err != nil {
+	if err := wm.BeamDown(soleShip(wm).colonists()[0]); err != nil {
 		t.Fatal(err)
 	}
 	ms, err := wm.EnterCurrent()
@@ -125,7 +125,7 @@ func TestShipCrewWipedLive(t *testing.T) {
 	if err := wm.Travel(loc.ID); err != nil {
 		t.Fatal(err)
 	}
-	if err := wm.BeamDown(wm.ShipColonists()[0]); err != nil {
+	if err := wm.BeamDown(soleShip(wm).colonists()[0]); err != nil {
 		t.Fatal(err)
 	}
 	ms, err := wm.EnterCurrent()
@@ -183,7 +183,7 @@ func TestStuckShipStaysLive(t *testing.T) {
 	if err := wm.Travel(loc.ID); err != nil {
 		t.Fatal(err)
 	}
-	if err := wm.BeamDown(wm.ShipColonists()[0]); err != nil {
+	if err := wm.BeamDown(soleShip(wm).colonists()[0]); err != nil {
 		t.Fatal(err)
 	}
 	ms, err := wm.EnterCurrent()

@@ -33,11 +33,11 @@ func interceptTrip(t *testing.T, seed int64, tier int) (*campaign.Campaign, *Wor
 	from := c.Locations[c.StartID]
 	var to *campaign.Location
 	for _, l := range c.Locations {
-		if l.ID != from.ID && c.FactionSiteOK(l, false) && c.FuelCost(l.ID) >= 6 && (to == nil || l.ID < to.ID) {
+		if l.ID != from.ID && c.FactionSiteOK(l, false) && c.FuelCost(runShip(c), l.ID) >= 6 && (to == nil || l.ID < to.ID) {
 			to = l
 		}
 	}
-	days := campaign.JumpDays(c.FuelCost(to.ID))
+	days := campaign.JumpDays(c.FuelCost(runShip(c), to.ID))
 	mx, my := (from.X+to.X)/2, (from.Y+to.Y)/2
 	// Perpendicular to the jump through its midpoint.
 	dx, dy := to.X-from.X, to.Y-from.Y
@@ -71,8 +71,8 @@ func TestInterceptionOnTravelAndEvade(t *testing.T) {
 	if !wm.ClockStopped() || !wm.PopupUp() {
 		t.Error("the clock runs under the encounter")
 	}
-	hold := storage.ShipProvider{Level: wm.ShipLevel()}
-	owners := []string{wm.shipSettlementName()}
+	hold := storage.ShipProvider{Level: soleShip(wm).level()}
+	owners := []string{soleShip(wm).name()}
 	before := storage.CountResource(hold, owners, "fuel")
 	if _, err := wm.AnswerEncounter(campaign.AnswerEvade); err != nil {
 		t.Fatal(err)
@@ -100,7 +100,7 @@ func TestInterceptionBoardingLevel(t *testing.T) {
 	if err != nil || ms == nil {
 		t.Fatalf("board: %v", err)
 	}
-	loc := c.Locations[c.CurrentLocationID]
+	loc := c.Locations[runShip(c).LocationID]
 	if loc.Kind != campaign.EncounterKind || loc.Boarding == nil || !loc.Boarding.Built {
 		t.Fatalf("not aboard an encounter: %+v", loc)
 	}
@@ -137,7 +137,7 @@ func TestInterceptionBoardingLevel(t *testing.T) {
 	if hull < 30 {
 		t.Errorf("%d hull wall tiles: no ship stamped", hull)
 	}
-	party := wm.ShipColonists()[0]
+	party := soleShip(wm).colonists()[0]
 	if err := wm.BeamDown(party); err != nil {
 		t.Fatal(err)
 	}
@@ -186,7 +186,7 @@ func TestBoardedMirrorCrewFightBack(t *testing.T) {
 			t.Errorf("boarder hostility %v", h)
 		}
 	}
-	party := wm.ShipColonists()[0]
+	party := soleShip(wm).colonists()[0]
 	if err := wm.BeamDown(party); err != nil {
 		t.Fatal(err)
 	}
@@ -229,7 +229,7 @@ func TestReleasedBoardingDeckGoes(t *testing.T) {
 	if _, err := wm.AnswerEncounter(campaign.AnswerBoard); err != nil {
 		t.Fatalf("board: %v", err)
 	}
-	enc := c.CurrentLocationID
+	enc := runShip(c).LocationID
 	if loc := c.Locations[enc]; loc == nil || loc.Kind != campaign.EncounterKind {
 		t.Fatalf("not aboard an encounter: %q", enc)
 	}

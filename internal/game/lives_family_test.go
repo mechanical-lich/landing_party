@@ -76,10 +76,10 @@ func TestLivesAdultsNeverRollYoungBuilds(t *testing.T) {
 func TestLivesFamily(t *testing.T) {
 	c, wm := livesExpedition(t, 5)
 	c.History = history.New(1)
-	ms := wm.shipLevel
+	ms := soleShip(wm).ms
 	setHour(wm, 9)
 	shipTicks(wm, 30)
-	crew := wm.ShipColonists()
+	crew := soleShip(wm).colonists()
 	a, b := crew[0], crew[1]
 	partnerUp(t, ms, a, b)
 	if len(loreLive(c.History, "partnered")) != 1 {

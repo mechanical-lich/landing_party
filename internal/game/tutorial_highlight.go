@@ -99,7 +99,7 @@ func (b *tutorialBridge) highlightTargets() []highlight {
 // or the one being viewed (a race run's world, an observer's planet).
 func (b *tutorialBridge) liveSite() *MainState {
 	if b.lastSite != nil && b.lastCtx == tutorial.ContextSite &&
-		(b.lastSite == b.wm.Current() || b.wm.viewedID != "" && b.lastSite.locationID == b.wm.viewedID) {
+		(b.lastSite == b.wm.Current() || b.wm.view.world != "" && b.lastSite.locationID == b.wm.view.world) {
 		return b.lastSite
 	}
 	return nil
@@ -107,7 +107,7 @@ func (b *tutorialBridge) liveSite() *MainState {
 
 func (b *tutorialBridge) hudHighlight(id string) (highlight, bool) {
 	s := b.liveSite()
-	if s == nil && b.lastSite != nil && b.lastSite == b.wm.shipLevel && b.lastCtx == tutorial.ContextShip {
+	if s == nil && b.lastSite != nil && b.lastSite == b.ship().state() && b.lastCtx == tutorial.ContextShip {
 		s = b.lastSite // aboard: the ship's own sidebar (the patch step's orders)
 	}
 	if s == nil || s.guiManager == nil {
@@ -292,7 +292,7 @@ func (b *tutorialBridge) regionHighlight(tag string) (highlight, bool) {
 // its inspector is closed.
 func (b *tutorialBridge) shipHoldHighlight() (highlight, bool) {
 	s := b.lastSite
-	if s == nil || s != b.wm.shipLevel || b.openInspector() != nil {
+	if s == nil || s != b.ship().state() || b.openInspector() != nil {
 		return highlight{}, false
 	}
 	hold := b.wm.ShipHoldEntity()
@@ -421,10 +421,10 @@ func (b *tutorialBridge) drawHighlight(screen *ebiten.Image) {
 // (colonist lives: the wake step), while no inspector is open.
 func (b *tutorialBridge) shipPodHighlight() (highlight, bool) {
 	s := b.lastSite
-	if s == nil || s != b.wm.shipLevel || b.openInspector() != nil || s.inspectorUp() {
+	if s == nil || s != b.ship().state() || b.openInspector() != nil || s.inspectorUp() {
 		return highlight{}, false
 	}
-	for _, p := range b.wm.shipPods() {
+	for _, p := range b.ship().pods() {
 		if sp := components.StasisPodOf(p); sp.Sleeper == nil || sp.Unpowered {
 			continue // empty, or dark: no power to open it (the damaged opening)
 		}
@@ -440,7 +440,7 @@ func (b *tutorialBridge) shipPodHighlight() (highlight, bool) {
 // no inspector is open (farming: the vat step).
 func (b *tutorialBridge) shipVatHighlight() (highlight, bool) {
 	s := b.lastSite
-	if s == nil || s != b.wm.shipLevel || s.level == nil || b.openInspector() != nil || s.inspectorUp() {
+	if s == nil || s != b.ship().state() || s.level == nil || b.openInspector() != nil || s.inspectorUp() {
 		return highlight{}, false
 	}
 	for _, v := range workerai.Vats(s.level) {
@@ -492,10 +492,10 @@ func (b *tutorialBridge) jobHighlight(job string) (highlight, bool) {
 // opening), while no inspector is open.
 func (b *tutorialBridge) shipDriveHighlight() (highlight, bool) {
 	s := b.lastSite
-	if s == nil || s != b.wm.shipLevel || b.openInspector() != nil || s.inspectorUp() {
+	if s == nil || s != b.ship().state() || b.openInspector() != nil || s.inspectorUp() {
 		return highlight{}, false
 	}
-	d := b.wm.shipDrive()
+	d := b.ship().drive()
 	if d == nil {
 		return highlight{}, false
 	}
@@ -510,10 +510,10 @@ func (b *tutorialBridge) shipDriveHighlight() (highlight, bool) {
 // Patch ordered (hull_breach_plan.md, stage 1), while no inspector is open.
 func (b *tutorialBridge) shipBreachHighlight() (highlight, bool) {
 	s := b.lastSite
-	if s == nil || s != b.wm.shipLevel || b.openInspector() != nil || s.inspectorUp() {
+	if s == nil || s != b.ship().state() || b.openInspector() != nil || s.inspectorUp() {
 		return highlight{}, false
 	}
-	for _, at := range b.wm.shipBreaches() {
+	for _, at := range b.ship().breaches() {
 		if s.camera.Contains(at[0], at[1], at[2]) && !patchOrderedAt(s.MainSettlement, at[0], at[1], at[2]) {
 			return b.tileHighlight(s, at[0], at[1], at[2], 0)
 		}

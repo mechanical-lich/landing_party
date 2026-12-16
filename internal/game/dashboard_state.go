@@ -175,10 +175,12 @@ func (d *DashboardState) save() {
 	}
 }
 
+// fuelAvailable is the fuel in the hold of the ship in view.
 func (d *DashboardState) fuelAvailable() int {
+	sh := d.wm.viewedShip()
 	return storage.CountResource(
-		storage.ShipProvider{Level: d.wm.ShipLevel()},
-		[]string{d.wm.shipSettlementName()},
+		storage.ShipProvider{Level: sh.level()},
+		[]string{sh.name()},
 		"fuel",
 	)
 }
@@ -255,21 +257,23 @@ func (d *DashboardState) Draw(screen *ebiten.Image) {
 	}
 	d.saveBtn.Draw(screen)
 
+	// The header is the ship in view's: where it is, its fuel and shield.
+	sh := d.wm.viewedShip()
 	site := "in transit"
-	if d.campaign.InTransit() {
+	if sh.record().InTransit() {
 		site = d.wm.transitLine()
-	} else if loc := d.campaign.CurrentLocation(); loc != nil && d.wm.Current() != nil {
+	} else if loc := d.campaign.ShipLocation(sh.record()); loc != nil && d.wm.Current() != nil {
 		site = "in orbit: " + loc.Name
-	} else if d.campaign.IsAdrift() {
+	} else if d.campaign.ShipAdrift(sh.record()) {
 		site = "ADRIFT: " + loc.Name + " — choose a destination"
 	}
 	info := fmt.Sprintf("Fuel: %d      Star Date: %d      %s", d.fuelAvailable(), d.campaign.Day(), site)
-	if d.wm.hasShieldRun() {
+	if sh.hasShieldRun() {
 		// The transit shield beside fuel (FTL plan, stage 4).
-		info = fmt.Sprintf("Fuel: %d      Shield: %d (%s)      Star Date: %d      %s", d.fuelAvailable(), d.wm.ShieldCondition(), d.wm.ShieldBand(), d.campaign.Day(), site) // DRAFT
-		if dl := driveLine(d.campaign); dl != "" {
+		info = fmt.Sprintf("Fuel: %d      Shield: %d (%s)      Star Date: %d      %s", d.fuelAvailable(), sh.shieldCondition(), sh.shieldBand(), d.campaign.Day(), site) // DRAFT
+		if dl := driveLine(sh.record()); dl != "" {
 			// The damaged opening (opening.go).
-			info = fmt.Sprintf("Fuel: %d      %s      Shield: %d (%s)      Star Date: %d      %s", d.fuelAvailable(), dl, d.wm.ShieldCondition(), d.wm.ShieldBand(), d.campaign.Day(), site) // DRAFT
+			info = fmt.Sprintf("Fuel: %d      %s      Shield: %d (%s)      Star Date: %d      %s", d.fuelAvailable(), dl, sh.shieldCondition(), sh.shieldBand(), d.campaign.Day(), site) // DRAFT
 		}
 	}
 	if observerRun() {

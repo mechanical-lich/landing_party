@@ -35,7 +35,7 @@ func greyOnStart(t *testing.T, seed int64, pop int) (*WorldManager, *MainState, 
 			Stockpile: map[string]int{"metal_ore": 12, "crystal": 6, "grey_alloy": 2}, Seed: seed*17 + 3, LastShotDay: campaign.NeverFired},
 	})
 	travelUnstepped(t, wm, loc.ID)
-	if err := wm.BeamDown(wm.ShipColonists()[0]); err != nil {
+	if err := wm.BeamDown(soleShip(wm).colonists()[0]); err != nil {
 		t.Fatal(err)
 	}
 	ms, err := wm.EnterCurrent()

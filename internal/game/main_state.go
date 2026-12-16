@@ -2256,9 +2256,9 @@ func (s *MainState) queueBuild(kind string, x, y, z int) bool {
 	return orderBuild(s.MainSettlement, s.level, kind, x, y, z)
 }
 
-// aboardShip reports whether this state is the ship's level.
+// aboardShip reports whether this state is one of the player's ships.
 func (s *MainState) aboardShip() bool {
-	return s.wm != nil && s.wm.shipLevel == s
+	return s.wm.isShipState(s)
 }
 
 // addRepairTask orders a broken machine repaired: a build of its Repairable

@@ -102,9 +102,13 @@ func (wm *WorldManager) answerEncounter(answer string) (bool, error) {
 	if err != nil {
 		return false, err
 	}
+	// The ship that met it answers. The encounter does not record which ship
+	// met it: with one ship that is the ship in view, which also boards
+	// (Travel) below (multiple_ships_plan.md, stage 3 names the ship).
+	sh := wm.viewedShip()
 	if e.FuelCost > 0 {
-		hold := storage.ShipProvider{Level: wm.ShipLevel()}
-		owners := []string{wm.shipSettlementName()}
+		hold := storage.ShipProvider{Level: sh.level()}
+		owners := []string{sh.name()}
 		have := storage.CountResource(hold, owners, "fuel")
 		storage.Deduct(hold, owners, map[string]int{"fuel": min(have, e.FuelCost)})
 	}
@@ -121,7 +125,7 @@ func (wm *WorldManager) answerEncounter(answer string) (bool, error) {
 	if e.BoardingID == "" {
 		return false, nil
 	}
-	if err := wm.Travel(e.BoardingID); err != nil {
+	if err := wm.travel(sh, e.BoardingID); err != nil {
 		return false, err
 	}
 	return true, nil
@@ -300,7 +304,7 @@ func (wm *WorldManager) stepBoardings() {
 		if loc == nil || loc.Boarding == nil {
 			continue
 		}
-		if reconcileBoarding(wm.Campaign, loc, wm.loaded[id]) && id == wm.currentID {
+		if reconcileBoarding(wm.Campaign, loc, wm.loaded[id]) && wm.inOrbit(id) {
 			message.PostMessage("Alert", fmt.Sprintf("The %s is taken: its crew is dead and its hold is yours.", loc.Name))
 		}
 	}

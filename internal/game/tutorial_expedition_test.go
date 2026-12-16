@@ -9,7 +9,7 @@ import (
 
 // holdCount reads one resource from the ship hold the way the Star Map does.
 func holdCount(wm *WorldManager, bp string) int {
-	return storage.CountResource(storage.ShipProvider{Level: wm.ShipLevel()}, []string{wm.shipSettlementName()}, bp)
+	return storage.CountResource(storage.ShipProvider{Level: soleShip(wm).level()}, []string{soleShip(wm).name()}, bp)
 }
 
 // With the toggle off a new expedition is exactly today's game: no tutorial
@@ -30,8 +30,8 @@ func TestNewExpeditionTutorialToggle(t *testing.T) {
 	if got := holdCount(wm, "metal"); got != startingResourceQty {
 		t.Errorf("hold metal with the tutorial off = %d, want %d", got, startingResourceQty)
 	}
-	if c.CurrentLocationID != campaign.AdriftLocationID || wm.Current() != nil {
-		t.Errorf("a plain expedition starts at %s with level %v, want adrift with none", c.CurrentLocationID, wm.Current())
+	if runShip(c).LocationID != campaign.AdriftLocationID || wm.Current() != nil {
+		t.Errorf("a plain expedition starts at %s with level %v, want adrift with none", runShip(c).LocationID, wm.Current())
 	}
 
 	c, wm, err = newExpedition("On", 31, true)
@@ -41,14 +41,14 @@ func TestNewExpeditionTutorialToggle(t *testing.T) {
 	if c.Tutorial == nil || c.Locations[campaign.TutorialLocationID] == nil {
 		t.Fatal("toggle on did not add the tutorial")
 	}
-	if c.CurrentLocationID != campaign.AdriftLocationID || wm.Current() != nil {
-		t.Errorf("tutorial expedition starts at %s with level %v, want adrift with none", c.CurrentLocationID, wm.Current())
+	if runShip(c).LocationID != campaign.AdriftLocationID || wm.Current() != nil {
+		t.Errorf("tutorial expedition starts at %s with level %v, want adrift with none", runShip(c).LocationID, wm.Current())
 	}
 	if c.Tutorial.NextLocationID != c.StartID {
 		t.Errorf("second destination = %s, want the generated start", c.Tutorial.NextLocationID)
 	}
-	if c.FuelCost(campaign.TutorialLocationID) >= c.FuelCost(c.StartID) {
-		t.Errorf("Training Ground (fuel %d) is not nearer than the start (fuel %d)", c.FuelCost(campaign.TutorialLocationID), c.FuelCost(c.StartID))
+	if c.FuelCost(runShip(c), campaign.TutorialLocationID) >= c.FuelCost(runShip(c), c.StartID) {
+		t.Errorf("Training Ground (fuel %d) is not nearer than the start (fuel %d)", c.FuelCost(runShip(c), campaign.TutorialLocationID), c.FuelCost(runShip(c), c.StartID))
 	}
 	if got := holdCount(wm, "metal_ore"); got != 0 {
 		t.Errorf("hold metal ore with the tutorial on = %d, want none", got)
@@ -64,7 +64,7 @@ func TestNewExpeditionTutorialToggle(t *testing.T) {
 	if got := holdCount(wm, "fuel"); got != campaign.GenerationConfig().StartFuel {
 		t.Errorf("hold fuel = %d, want %d", got, campaign.GenerationConfig().StartFuel)
 	}
-	if got := len(wm.ShipColonists()); got != campaign.GenerationConfig().StartColonists {
+	if got := len(soleShip(wm).colonists()); got != campaign.GenerationConfig().StartColonists {
 		t.Errorf("%d crew aboard, want %d", got, campaign.GenerationConfig().StartColonists)
 	}
 }

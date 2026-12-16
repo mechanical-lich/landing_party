@@ -64,12 +64,11 @@ type WorldManager struct {
 	broodLosses map[string]int
 	// contactTick paces raceContacts.
 	contactTick int
-	// loaded holds every location kept in memory, by location ID: the one in orbit
-	// plus staffed ones left behind. All are "parked" (level intact, global event
-	// listeners detached) until Resume re-attaches the one being entered.
+	// loaded holds every location kept in memory, by location ID: the ones in
+	// orbit plus staffed ones left behind. All are "parked" (level intact,
+	// global event listeners detached) until Resume re-attaches the one being
+	// entered.
 	loaded map[string]*MainState
-	// currentID is the loaded location in orbit, "" if none. See Current.
-	currentID string
 	// lastVisit orders loaded locations for eviction: higher is more recent.
 	lastVisit map[string]int
 	visits    int
@@ -93,17 +92,18 @@ type WorldManager struct {
 	// pauseReason is who set paused, for the HUD marker: "star map", "incident".
 	pauseReason string
 
-	// shipLevel is The Ship — the always-loaded home base (a parked MainState).
-	// Unlike locations it is never frozen to disk while the campaign is active,
-	// and it ticks in the background. See docs/developer/the_ship.md.
-	shipLevel *MainState
+	// ships are the player's ships, in the campaign's order (player_ship.go):
+	// each one's level, always loaded and parked, never frozen to disk while
+	// the campaign is active, ticking in the background, and the location it
+	// is in orbit of. See docs/developer/the_ship.md.
+	ships []*playerShip
 
 	// observerIgnored counts incidents observer mode answered Ignore.
 	observerIgnored int
-	// viewedID is the planet the viewer is on ("" on the ship or the
-	// dashboard): kept loaded while viewed (view.go). viewVisited holds a
-	// viewed-only planet's Visited from before it was viewed.
-	viewedID    string
+	// view is what the player is looking at: the ship in view and the world
+	// viewed (player_ship.go). viewVisited holds a viewed-only planet's
+	// Visited from before it was viewed.
+	view        shipView
 	viewVisited map[string]bool
 	// paused stops all background ticking (the Star-Map pause toggle).
 	paused bool
@@ -176,16 +176,29 @@ func freeLandingTile(level *world.Level, cx, cy, cz int) (int, int, int) {
 	return cx, cy, cz
 }
 
-// Current returns the MainState of the location in orbit, or nil if none is loaded.
-func (wm *WorldManager) Current() *MainState { return wm.loaded[wm.currentID] }
+// Current returns the MainState of the location the ship in view is in orbit
+// of, or nil if none is loaded.
+func (wm *WorldManager) Current() *MainState {
+	sh := wm.viewedShip()
+	if sh == nil || sh.orbitID == "" {
+		return nil
+	}
+	return wm.loaded[sh.orbitID]
+}
+
+// inOrbit reports whether any of the player's ships is in orbit of the
+// loaded location id.
+func (wm *WorldManager) inOrbit(id string) bool { return wm.shipOrbiting(id) != nil }
 
 // NoSiteReason is the one-line reason the dashboard gives when there is no
-// level to act on: adrift at the Wreck Site, or otherwise not in orbit.
+// level to act on: the ship in view adrift at the Wreck Site, in transit,
+// or otherwise not in orbit.
 func (wm *WorldManager) NoSiteReason() string {
-	if wm.Campaign.InTransit() {
+	rec := wm.viewedShip().record() // nil in a run with no ship
+	if rec.InTransit() {
 		return "In transit: nothing reaches the ship until it arrives." // DRAFT
 	}
-	if wm.Campaign != nil && wm.Campaign.IsAdrift() {
+	if wm.Campaign != nil && wm.Campaign.ShipAdrift(rec) {
 		return "Adrift at the Wreck Site: nothing to land on. Travel to a world first."
 	}
 	return "Not in orbit — travel to a site from the Star Map first."
@@ -199,10 +212,10 @@ func (wm *WorldManager) addLoaded(id string, ms *MainState) {
 	wm.lastVisit[id] = wm.visits
 }
 
-// setCurrent records ms as the loaded location id and puts it in orbit.
-func (wm *WorldManager) setCurrent(id string, ms *MainState) {
+// setOrbit records ms as the loaded location id and puts sh in orbit of it.
+func (wm *WorldManager) setOrbit(sh *playerShip, id string, ms *MainState) {
 	wm.addLoaded(id, ms)
-	wm.currentID = id
+	sh.orbitID = id
 }
 
 // orbit makes ms's scenario the orbited one. Only entering orbit moves the global;
@@ -235,12 +248,12 @@ func maxLoadedPlanets() int {
 }
 
 // enforceLoadedCap freezes the least recently visited planets until the count is
-// within the cap. The one in orbit is never evicted.
+// within the cap. One in a ship's orbit, or viewed, is never evicted.
 func (wm *WorldManager) enforceLoadedCap() error {
 	for len(wm.loaded) > maxLoadedPlanets() {
 		victim := ""
 		for id := range wm.loaded {
-			if id != wm.currentID && id != wm.viewedID && (victim == "" || wm.lastVisit[id] < wm.lastVisit[victim]) {
+			if !wm.inOrbit(id) && id != wm.view.world && (victim == "" || wm.lastVisit[id] < wm.lastVisit[victim]) {
 				victim = id
 			}
 		}
@@ -255,9 +268,12 @@ func (wm *WorldManager) enforceLoadedCap() error {
 }
 
 // TotalColonists counts colony workers everywhere: live on loaded planets, from the
-// recorded tally on frozen ones, and aboard the ship.
+// recorded tally on frozen ones, and aboard every ship.
 func (wm *WorldManager) TotalColonists() int {
-	n := len(wm.ShipColonists())
+	n := 0
+	for _, sh := range wm.ships {
+		n += len(sh.colonists())
+	}
 	for id, loc := range wm.Campaign.Locations {
 		if ms := wm.loaded[id]; ms != nil {
 			n += countLevelColonists(ms.level, ms.colonyName())
@@ -294,18 +310,32 @@ func NewWorldManager(c *campaign.Campaign) *WorldManager {
 	setFactionRelation(c)
 	syncFactionHostility(c)
 	setFactionDoctrines(c)
-	if err := wm.buildShip(); err != nil {
-		log.Printf("buildShip: %v", err)
+	ensureShips(c)
+	for _, rec := range c.ShipsOf(campaign.OwnerPlayer) {
+		if !rec.Deck {
+			continue // a record with no level of its own
+		}
+		sh := &playerShip{rec: rec, wm: wm}
+		wm.ships = append(wm.ships, sh)
+		if err := wm.buildShip(sh); err != nil {
+			log.Printf("buildShip %s: %v", rec.ID, err)
+		}
+	}
+	if len(wm.ships) > 0 {
+		// A run opens on the player's first ship with a deck; nothing
+		// switches the view yet (multiple_ships_plan.md, stage 2).
+		wm.view.ship = wm.ships[0].rec.ID
 	}
 	return wm
 }
 
-// buildShip constructs The Ship's always-loaded MainState from the fixed
-// template and parks it. The ship has no scenario (so gm.Update spawns no
-// hostiles) and is never frozen while the campaign is active.
-func (wm *WorldManager) buildShip() error {
+// buildShip constructs sh's always-loaded MainState, resuming its saved
+// level or building a fresh hull, and parks it. The ship has no scenario
+// (so gm.Update spawns no hostiles) and is never frozen while the campaign
+// is active.
+func (wm *WorldManager) buildShip(sh *playerShip) error {
 	c := wm.Campaign
-	shipName := wm.shipSettlementName()
+	shipName := sh.name()
 	cfg := SettlementConfig{
 		Name:         shipName,
 		ColonyName:   shipName,
@@ -313,15 +343,20 @@ func (wm *WorldManager) buildShip() error {
 		// The ship is an enclosed, powered hull — it lights itself, independent
 		// of whatever location the campaign is orbiting.
 		LightingMode:    "fixed",
-		LightingAmbient: shipAmbient(c), // auxiliary while the drive is down (opening.go)
+		LightingAmbient: shipAmbient(sh.rec), // auxiliary while its drive is down (opening.go)
 	}
 	// Resume the saved ship if this campaign has one, else build a fresh hull.
 	// The ship is its OWN settlement (distinct from the colony) so its build/task
 	// queue doesn't collide with planet settlements in the global name-keyed
 	// lookup; its storage is owned by that settlement. See the_ship.md.
-	level, err := loadLocationLevel(wm.shipSaveFile())
+	level, err := loadLocationLevel(wm.shipSaveFile(sh))
 	if err != nil || level == nil {
-		level = buildShipLevelFor(c, shipName)
+		// A fresh hull: the run's vessel's make (the colony's for another
+		// race), recorded as the ship's.
+		if v := setupVessel(c); v != nil {
+			sh.rec.Make = v.Hull
+		}
+		level = buildShipLevelFor(c, sh.hull(), shipName)
 	}
 	ms, err := newMainStateFromLevel(level, cfg)
 	if err != nil {
@@ -330,7 +365,7 @@ func (wm *WorldManager) buildShip() error {
 	ms.campaign = c
 	ms.wm = wm
 	ms.applyDoctrine()
-	ms.MainSettlement = wm.ensureShipSettlement(shipName)
+	ms.MainSettlement = wm.ensureShipSettlement(sh)
 	ms.gm.suppressSpawns = true // the ship is a safe haven; no hostile waves
 	if livesRun(c) {
 		// The crew know their own ship: its sealed rooms, where the
@@ -339,7 +374,7 @@ func (wm *WorldManager) buildShip() error {
 		level.RevealAll = true
 	}
 	// Frame the camera on the starting hull — the level is mostly empty void.
-	hx, hy, hz := hullOf(c).Center()
+	hx, hy, hz := sh.hull().Center()
 	ms.camera.CenterOn(hx, hy, hz)
 	ms.refreshResourceScanner()
 	ms.storageInspector = newStorageInspectorModal(wm)
@@ -347,25 +382,21 @@ func (wm *WorldManager) buildShip() error {
 		ms.BeginRelocate(source, blueprint, maxAvail)
 	}
 	ms.teardown() // parked until visited
-	wm.shipLevel = ms
+	sh.ms = ms
 	ms.applyDoctrine() // aboard now: the ship stations' categories (ship stations stage 1)
 	return nil
 }
 
-// shipSettlementName is the ship's own settlement — distinct from the colony so
-// its task queue and storage don't collide with planet settlements in the
-// global, name-keyed settlement lookup.
-func (wm *WorldManager) shipSettlementName() string {
-	return campaignColonyName(wm.Campaign) + " Ship"
-}
-
-// ensureShipSettlement returns the ship's settlement, reusing the one restored
+// ensureShipSettlement returns sh's settlement (its own, distinct from the
+// colony's so its task queue and storage don't collide with planet
+// settlements in the global, name-keyed lookup), reusing the one restored
 // from a save if present, else creating it centered on the hull.
-func (wm *WorldManager) ensureShipSettlement(name string) *settlement.Settlement {
+func (wm *WorldManager) ensureShipSettlement(sh *playerShip) *settlement.Settlement {
+	name := sh.name()
 	if existing, ok := settlement.Settlements[name]; ok {
 		return existing
 	}
-	hx, hy, hz := wm.hull().Center()
+	hx, hy, hz := sh.hull().Center()
 	s := settlement.NewSettlement(hx, hy, hz)
 	delete(settlement.Settlements, s.Name) // drop the auto-generated name key
 	s.Name = name
@@ -374,7 +405,7 @@ func (wm *WorldManager) ensureShipSettlement(name string) *settlement.Settlement
 }
 
 // TickBackground runs one frame of background simulation, skipping whichever level
-// is live (it ticks itself via stepWorld) and honoring the pause flag. The ship, which
+// is live (it ticks itself via stepWorld) and honoring the pause flag. Each ship, which
 // is cheap and always aboard, steps every frame. Staffed away planets each accrue one
 // owed tick and share a per-frame budget round-robin, so a few run at real time and
 // many degrade evenly. Owed ticks past the cap are dropped, not fast-forwarded later.
@@ -385,7 +416,9 @@ func (wm *WorldManager) TickBackground(live *MainState) {
 	}
 	// One world frame is one tick of the campaign clock, wherever the player is.
 	wm.Campaign.TickStarDate()
-	wm.stepTransit() // a journey under way moves on with the clock (journey.go)
+	for _, sh := range wm.ships {
+		wm.stepTransit(sh) // a journey under way moves on with the clock (journey.go)
+	}
 	// A race run meets the rival colony on its worlds (checked every 30
 	// ticks: a worker passing a camp is there for moments).
 	if wm.contactTick++; wm.contactTick%30 == 0 {
@@ -414,12 +447,16 @@ func (wm *WorldManager) TickBackground(live *MainState) {
 		wm.hauntDaily() // a thing a hop left aboard weighs on the crew (strange.go)
 	}
 	wm.checkGate()
-	wm.checkDrive() // the damaged opening: the drive repaired (opening.go)
-	if wm.shipLevel != nil && wm.shipLevel != live {
-		// The live level's Update reset the per-frame pathfinding budget for
-		// itself; each background tick needs its own.
-		fspath.ResetFrameCounter()
-		wm.shipLevel.stepBackground()
+	for _, sh := range wm.ships {
+		wm.checkDrive(sh) // the damaged opening: the drive repaired (opening.go)
+	}
+	for _, sh := range wm.ships {
+		if sh.ms != nil && sh.ms != live {
+			// The live level's Update reset the per-frame pathfinding budget for
+			// itself; each background tick needs its own.
+			fspath.ResetFrameCounter()
+			sh.ms.stepBackground()
+		}
 	}
 	cfg := config.Global()
 	maxOwed := positiveOr(cfg.BackgroundOwedCap, 60)
@@ -433,7 +470,7 @@ func (wm *WorldManager) TickBackground(live *MainState) {
 			// Crew lost while away: nothing keeps this planet simulated (decision
 			// #4). The one in orbit stays in memory, ready for a beam-down.
 			wm.owed[id] = 0
-			if id != wm.currentID && id != wm.viewedID {
+			if !wm.inOrbit(id) && id != wm.view.world {
 				if err := wm.Freeze(wm.Campaign.Locations[id], ms); err != nil {
 					log.Printf("freeze unstaffed %s: %v", id, err)
 				}
@@ -521,43 +558,46 @@ func (wm *WorldManager) SetPaused(p bool) {
 }
 func (wm *WorldManager) Paused() bool { return wm.paused }
 
-// EnterShip re-attaches The Ship's parked MainState and returns it for the state
-// machine — the ship-equivalent of EnterCurrent. The ship is never frozen, so it
-// is always available.
+// EnterShip re-attaches the parked MainState of the ship in view and returns it
+// for the state machine — the ship-equivalent of EnterCurrent. A ship is never
+// frozen, so it is always available.
 func (wm *WorldManager) EnterShip() (*MainState, error) {
-	if wm.shipLevel == nil {
+	sh := wm.viewedShip()
+	if sh == nil || sh.ms == nil {
 		return nil, fmt.Errorf("the ship is not available")
 	}
 	wm.EndView()
 	// Clear the transition flags set when the ship last opened the Star Map,
 	// else it would bounce straight back.
-	wm.shipLevel.done = false
-	wm.shipLevel.next = nil
-	wm.shipLevel.reattach()
+	sh.ms.done = false
+	sh.ms.next = nil
+	sh.ms.reattach()
 	installCampaignStorageHook(wm.Campaign)
-	return wm.shipLevel, nil
+	return sh.ms, nil
 }
 
-// ShipLevel returns The Ship's level, or nil if it hasn't been built.
-func (wm *WorldManager) ShipLevel() *world.Level {
-	if wm.shipLevel == nil {
-		return nil
-	}
-	return wm.shipLevel.level
-}
-
-// shipSaveFile is the on-disk path for the ship level (always loaded, so unlike
+// shipSaveFile is the on-disk path for sh's level (always loaded, so unlike
 // locations it is written on every campaign save).
-func (wm *WorldManager) shipSaveFile() string {
-	return filepath.Join(campaignRoot(wm.Campaign.Name), "ship.json.gz")
+func (wm *WorldManager) shipSaveFile(sh *playerShip) string {
+	return filepath.Join(campaignRoot(wm.Campaign.Name), "ship_"+sh.rec.ID+".json.gz")
 }
 
-// freezeShip writes the ship level to disk so its hold and (later) crew persist.
-func (wm *WorldManager) freezeShip() error {
-	if wm.shipLevel == nil || wm.shipLevel.level == nil {
+// freezeShips writes every ship's level to disk so its hold and crew persist.
+func (wm *WorldManager) freezeShips() error {
+	for _, sh := range wm.ships {
+		if err := wm.freezeShip(sh); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// freezeShip writes sh's level to disk.
+func (wm *WorldManager) freezeShip(sh *playerShip) error {
+	lvl := sh.level()
+	if lvl == nil {
 		return nil
 	}
-	lvl := wm.shipLevel.level
 	sf := saveFile{
 		Meta: SaveMeta{
 			Name:     "ship",
@@ -566,7 +606,7 @@ func (wm *WorldManager) freezeShip() error {
 			MapSizeH: lvl.GetHeight(),
 			MapSizeZ: lvl.GetDepth(),
 		},
-		WorldData: world.SaveLevel(lvl, wm.shipSettlementName()),
+		WorldData: world.SaveLevel(lvl, sh.name()),
 	}
 	blob, err := marshalSaveFile(sf)
 	if err != nil {
@@ -576,7 +616,7 @@ func (wm *WorldManager) freezeShip() error {
 	if err := os.MkdirAll(root, 0755); err != nil {
 		return err
 	}
-	return os.WriteFile(wm.shipSaveFile(), blob, 0644)
+	return os.WriteFile(wm.shipSaveFile(sh), blob, 0644)
 }
 
 // startingResources lists every resource blueprint placed in the ship hold at
@@ -659,15 +699,16 @@ func SeedNewCampaign(c *campaign.Campaign) {
 	}
 }
 
-// shipBeamHoldEntity returns the storage container on the ship that should
+// beamHoldEntity returns the storage container on the ship that should
 // receive beamed/seeded cargo — the "teleporter" pad if one exists (so it acts
 // as a staging area to sort from), otherwise the first storage container.
-func (wm *WorldManager) shipBeamHoldEntity() *ecs.Entity {
-	if wm.shipLevel == nil || wm.shipLevel.level == nil {
+func (sh *playerShip) beamHoldEntity() *ecs.Entity {
+	lvl := sh.level()
+	if lvl == nil {
 		return nil
 	}
 	var first *ecs.Entity
-	for _, e := range wm.shipLevel.level.Entities {
+	for _, e := range lvl.Entities {
 		if e == nil || !e.HasComponent(components.Storage) {
 			continue
 		}
@@ -681,32 +722,22 @@ func (wm *WorldManager) shipBeamHoldEntity() *ecs.Entity {
 	return first
 }
 
-// shipLocker returns the storage component of the ship's beam-hold container.
-func (wm *WorldManager) shipLocker() *components.StorageComponent {
-	e := wm.shipBeamHoldEntity()
+// locker returns the storage component of the ship's beam-hold container.
+func (sh *playerShip) locker() *components.StorageComponent {
+	e := sh.beamHoldEntity()
 	if e == nil {
 		return nil
 	}
 	return e.GetComponent(components.Storage).(*components.StorageComponent)
 }
 
-// IsShipEntity reports whether e currently lives on the ship level.
-func (wm *WorldManager) IsShipEntity(e *ecs.Entity) bool {
-	if wm.shipLevel == nil || wm.shipLevel.level == nil || e == nil {
-		return false
-	}
-	for _, se := range wm.shipLevel.level.Entities {
-		if se == e {
-			return true
-		}
-	}
-	return false
-}
+// IsShipEntity reports whether e currently lives on one of the player's ships.
+func (wm *WorldManager) IsShipEntity(e *ecs.Entity) bool { return wm.shipOfEntity(e) != nil }
 
-// addToShipHold drops qty of a resource blueprint into the ship's storage and
+// addToHold drops qty of a resource blueprint into the ship's storage and
 // returns how many units actually landed.
-func (wm *WorldManager) addToShipHold(blueprint string, qty int) int {
-	return addToStorage(wm.shipLocker(), blueprint, qty)
+func (sh *playerShip) addToHold(blueprint string, qty int) int {
+	return addToStorage(sh.locker(), blueprint, qty)
 }
 
 // addToStorage puts qty of blueprint into sc: a stackable material as one
@@ -748,24 +779,25 @@ func addToStorage(sc *components.StorageComponent, blueprint string, qty int) in
 // background — see docs/developer/the_ship.md).
 const startingRations = 20
 
-// StockShipLocker fills the ship's storage with a starting fuel reserve, the
-// given stock of each resource (nil means the normal defaultHoldStock), and a
-// supply of rations. Call once after the ship is built.
+// StockShipLocker fills the storage of the ship in view (a new run's ship,
+// which the run opens on) with a starting fuel reserve, the given stock of
+// each resource (nil means the normal defaultHoldStock), and a supply of
+// rations. Call once after the ship is built.
 func (wm *WorldManager) StockShipLocker(fuel int, stock map[string]int) {
-	wm.stockShipLockerRations(fuel, stock, startingRations)
+	wm.stockShipLockerRations(wm.viewedShip(), fuel, stock, startingRations)
 }
 
-// stockShipLockerRations is StockShipLocker with the rations given (a
-// vessel's hold: expedition plan, stage 1).
-func (wm *WorldManager) stockShipLockerRations(fuel int, stock map[string]int, rations int) {
-	wm.addToShipHold("fuel", fuel)
+// stockShipLockerRations is StockShipLocker for sh with the rations given
+// (a vessel's hold: expedition plan, stage 1).
+func (wm *WorldManager) stockShipLockerRations(sh *playerShip, fuel int, stock map[string]int, rations int) {
+	sh.addToHold("fuel", fuel)
 	if stock == nil {
 		stock = defaultHoldStock()
 	}
 	// Fixed order so the hold's stacks always line up the same way.
 	for _, bp := range startingResources {
 		if qty, ok := stock[bp]; ok {
-			wm.addToShipHold(bp, qty)
+			sh.addToHold(bp, qty)
 		}
 	}
 	// Then anything else a race's hold names (the greys' alloy), by key.
@@ -777,14 +809,14 @@ func (wm *WorldManager) stockShipLockerRations(fuel int, stock map[string]int, r
 	}
 	sort.Strings(rest)
 	for _, bp := range rest {
-		wm.addToShipHold(bp, stock[bp])
+		sh.addToHold(bp, stock[bp])
 	}
 	// Rations are Food items (one per slot), so add them individually. A
 	// crew without needs (the greys) carries none.
 	if st := playerSettlementOf(wm.Campaign); st != nil && !st.Needs {
 		return
 	}
-	if sc := wm.shipLocker(); sc != nil {
+	if sc := sh.locker(); sc != nil {
 		for i := 0; i < rations; i++ {
 			if e, err := factory.Create("ration_pack", 0, 0, 0); err == nil {
 				sc.AddItem(e)
@@ -793,16 +825,19 @@ func (wm *WorldManager) stockShipLockerRations(fuel int, stock map[string]int, r
 	}
 }
 
-// applyQuestReward grants a completed quest's reward: fuel/resources into the
-// ship hold, and star charts (SpawnSystems): that many systems made known.
+// applyQuestReward grants a completed quest's reward to the ship in view (a
+// quest is the expedition's; its reward comes aboard the ship the player
+// has in hand): fuel/resources into its hold, and star charts
+// (SpawnSystems): that many systems near it made known.
 func (wm *WorldManager) applyQuestReward(q *campaign.Quest) {
 	c := wm.Campaign
-	wm.addToShipHold("fuel", q.Reward.Fuel)
+	sh := wm.viewedShip()
+	sh.addToHold("fuel", q.Reward.Fuel)
 	for bp, n := range q.Reward.Resources {
-		wm.addToShipHold(bp, n)
+		sh.addToHold(bp, n)
 	}
-	if q.Reward.SpawnSystems > 0 {
-		for _, loc := range c.RevealCharts(q.Reward.SpawnSystems) {
+	if x, y, ok := c.ShipXY(sh.record()); ok && q.Reward.SpawnSystems > 0 {
+		for _, loc := range c.RevealCharts(x, y, q.Reward.SpawnSystems) {
 			message.PostMessage("Mission", "Star chart: "+loc.Name) // DRAFT
 		}
 	}
@@ -929,10 +964,10 @@ func addToSite(level *world.Level, colonyName, blueprint string, qty int) (int, 
 	return deposited, nil
 }
 
-// ShipHoldEntity returns the ship's primary beam-hold storage container, or nil
-// if none exists.
+// ShipHoldEntity returns the primary beam-hold storage container of the ship
+// in view, or nil if none exists.
 func (wm *WorldManager) ShipHoldEntity() *ecs.Entity {
-	return wm.shipBeamHoldEntity()
+	return wm.viewedShip().beamHoldEntity()
 }
 
 // SiteHoldEntity returns the first colony-owned storage container on the loaded
@@ -969,8 +1004,9 @@ func (wm *WorldManager) BeamResourceDown(blueprint string, qty int) error {
 	}
 	colony := wm.currentColonyName()
 	wm.relinkPlayerPockets()
-	p := storage.ShipProvider{Level: wm.ShipLevel()}
-	owners := []string{wm.shipSettlementName()}
+	sh := wm.viewedShip() // the ship over the world in view (shipAwayReason)
+	p := storage.ShipProvider{Level: sh.level()}
+	owners := []string{sh.name()}
 	if have := storage.CountResource(p, owners, blueprint); have < qty {
 		return fmt.Errorf("only %d %s in ship hold", have, blueprint)
 	}
@@ -1010,8 +1046,9 @@ func (wm *WorldManager) BeamResourceUpFrom(container *ecs.Entity, blueprint stri
 	if have < qty {
 		return fmt.Errorf("only %d %s here", have, blueprint)
 	}
-	// Debit only what landed, so a full hold never loses cargo.
-	landed := wm.addToShipHold(blueprint, qty)
+	// Debit only what landed, so a full hold never loses cargo. The hold is
+	// the ship in view's, over the world in view (shipAwayReason).
+	landed := wm.viewedShip().addToHold(blueprint, qty)
 	sc.DeductResource(blueprint, landed)
 	if landed < qty {
 		return fmt.Errorf("beamed %d of %d %s; ship hold is full or refused it", landed, qty, blueprint)
@@ -1070,8 +1107,10 @@ func (wm *WorldManager) Freeze(loc *campaign.Location, s *MainState) error {
 	delete(wm.loaded, loc.ID)
 	delete(wm.lastVisit, loc.ID)
 	delete(wm.owed, loc.ID)
-	if wm.currentID == loc.ID {
-		wm.currentID = ""
+	for _, sh := range wm.ships {
+		if sh.orbitID == loc.ID {
+			sh.orbitID = ""
+		}
 	}
 	return nil
 }
@@ -1417,9 +1456,10 @@ func fixtureHash(id string, i int) int {
 	return h
 }
 
-// Travel makes locID the current location, resuming or loading/generating it
-// (parked). The location left behind stays in memory if staffed, else it is frozen
-// to disk. Fuel/roster are handled by the caller. The Star Map stays open afterward.
+// Travel takes the ship in view to locID, resuming or loading/generating its
+// level (parked) for the ship to orbit. The location left behind stays in memory
+// if staffed, else it is frozen to disk. Fuel/roster are handled by the caller.
+// The Star Map stays open afterward.
 //
 // The jump is instant: its days are added to the star date in one step and
 // the levels left behind do not see them. A journey the player makes from
@@ -1427,12 +1467,20 @@ func fixtureHash(id string, i int) int {
 // the debug console, boarding a ship met in space, a resumed orbit and the
 // tests.
 func (wm *WorldManager) Travel(locID string) error {
+	return wm.travel(wm.viewedShip(), locID)
+}
+
+// travel is Travel for sh.
+func (wm *WorldManager) travel(sh *playerShip, locID string) error {
+	if sh == nil {
+		return errNoShip
+	}
 	c := wm.Campaign
 	if c.Locations[locID] == nil {
 		return fmt.Errorf("travel: unknown location %q", locID)
 	}
-	jumpDays := c.TravelDays(locID)
-	met, here, err := wm.leave(locID, jumpDays)
+	jumpDays := c.TravelDays(sh.rec, locID)
+	met, here, err := wm.leave(sh, locID, jumpDays)
 	if err != nil || here {
 		return err
 	}
@@ -1441,36 +1489,36 @@ func (wm *WorldManager) Travel(locID string) error {
 	// The factions live through the jump's days (the level left behind is
 	// still loaded if staffed, and skipped).
 	c.StepFactions(wm.IsLoaded)
-	return wm.arrive(locID, met)
+	return wm.arrive(sh, locID, met)
 }
 
-// leave is the first half of a jump to locID taking days: the faction ship
+// leave is the first half of sh's jump to locID taking days: the faction ship
 // it will meet (found where the fleets are as it starts; a gate jump meets
-// none), the level in orbit frozen unless staffed or viewed, the route
+// none), the level it orbits frozen unless staffed or viewed, the route
 // recorded. here is true when locID is already the loaded orbit (nothing
 // done).
-func (wm *WorldManager) leave(locID string, days int) (met *campaign.Encounter, here bool, err error) {
+func (wm *WorldManager) leave(sh *playerShip, locID string, days int) (met *campaign.Encounter, here bool, err error) {
 	c := wm.Campaign
 	dest := c.Locations[locID]
-	from := c.CurrentLocationID // origin of this jump, for the travel-route log
+	from := sh.rec.LocationID // origin of this jump, for the travel-route log
 	// A jump between two lit gates takes the gates' jump_days (none) and
 	// spends no time in flight, so nothing can meet it.
-	if dest.Kind != campaign.EncounterKind && !c.GateJump(locID) {
+	if dest.Kind != campaign.EncounterKind && !c.GateJump(sh.rec, locID) {
 		met = c.DetectInterception(from, locID, c.StarDate, days)
 	}
-	if cur := wm.Current(); cur != nil {
-		if c.CurrentLocationID == locID {
+	if cur := wm.loaded[sh.orbitID]; sh.orbitID != "" && cur != nil {
+		if sh.rec.LocationID == locID {
 			return nil, true, nil // already loaded
 		}
-		if isStaffed(cur) || wm.currentID == wm.viewedID {
+		if isStaffed(cur) || sh.orbitID == wm.view.world {
 			// Staffed, or the viewer is on it: it stays loaded (a viewed
 			// one is frozen when the viewer leaves, view.go).
-			wm.currentID = ""
-		} else if err := wm.Freeze(c.Locations[wm.currentID], cur); err != nil {
+			sh.orbitID = ""
+		} else if err := wm.Freeze(c.Locations[sh.orbitID], cur); err != nil {
 			return nil, false, err
 		}
 	}
-	wm.currentID = ""
+	sh.orbitID = ""
 	wm.landSet = false
 	// Log the traversed route (both real, distinct locations) so the Star Map
 	// can draw trade lines that darken with repeated use.
@@ -1478,10 +1526,10 @@ func (wm *WorldManager) leave(locID string, days int) (met *campaign.Encounter, 
 	return met, false, nil
 }
 
-// arrive is the second half of a jump: the ship at locID, in orbit of its
+// arrive is the second half of sh's jump: the ship at locID, in orbit of its
 // level (loaded or built) unless it is empty space, what it sees and learns
 // there, the faction ship met on the way, and the travel roll.
-func (wm *WorldManager) arrive(locID string, met *campaign.Encounter) error {
+func (wm *WorldManager) arrive(sh *playerShip, locID string, met *campaign.Encounter) error {
 	c := wm.Campaign
 	dest := c.Locations[locID]
 	// The Wreck Site and the gates are empty space: the ship sits there with
@@ -1492,12 +1540,12 @@ func (wm *WorldManager) arrive(locID string, met *campaign.Encounter) error {
 	if dest.Kind == campaign.AdriftKind || dest.Kind == campaign.GateKind {
 		c.Identify(dest)
 		c.SeeAround(dest)
-		c.CurrentLocationID = locID
-		wm.currentID = ""
+		sh.rec.LocationID = locID
+		sh.orbitID = ""
 		wm.landSet = false
 		return nil
 	}
-	c.CurrentLocationID = locID
+	sh.rec.LocationID = locID
 	c.Identify(dest)  // a blind jump learns what it jumped to on arrival
 	c.SeeAround(dest) // and sees what lies within sight of it
 	wm.landSet = false
@@ -1514,7 +1562,7 @@ func (wm *WorldManager) arrive(locID string, met *campaign.Encounter) error {
 			return err
 		}
 	}
-	wm.setCurrent(locID, ms)
+	wm.setOrbit(sh, locID, ms)
 	orbit(ms)
 	wm.noteInterception(met)
 	// From orbit the crew can see what holds the planet.
@@ -1529,40 +1577,46 @@ func (wm *WorldManager) arrive(locID string, met *campaign.Encounter) error {
 	}
 	// Travelling stirs up new contracts: 1-in-6 chance of 1d4 fresh quests on
 	// existing systems so the run keeps flowing.
-	if added := c.MaybeTravelQuests(); added > 0 {
+	if added := c.MaybeTravelQuests(sh.rec); added > 0 {
 		message.PostMessage("Mission", fmt.Sprintf("New contracts received (%d).", added))
 	}
 	return nil
 }
 
-// EnterStartingOrbit parks the campaign's current location so a session begins
-// already in orbit of it — no fuel cost, no travel-quest roll — rather than "in
-// transit". No-op if a location is already loaded or the ship is in empty space.
+// EnterStartingOrbit parks the location the ship in view is at so a session
+// begins already in orbit of it — no fuel cost, no travel-quest roll — rather
+// than "in transit". No-op if it is already in orbit or the ship is in empty
+// space; away planets that were loaded come back either way.
 func (wm *WorldManager) EnterStartingOrbit() error {
 	c := wm.Campaign
-	if wm.Current() != nil || c == nil || c.CurrentLocationID == "" {
+	sh := wm.viewedShip()
+	if c == nil || sh == nil || sh.orbitID != "" {
 		return nil
 	}
-	if c.InTransit() {
-		// Between locations: nothing in orbit. Away planets still come back.
+	if sh.rec.InTransit() {
+		// Between locations, at neither: nothing in orbit. Away planets
+		// still come back.
 		wm.restoreLoaded()
 		return nil
 	}
-	loc := c.Locations[c.CurrentLocationID]
-	if !loc.HasSite() {
+	if sh.rec.LocationID == "" {
+		return nil
+	}
+	locID := sh.rec.LocationID
+	if !c.Locations[locID].HasSite() {
 		// Adrift at the Wreck Site or the gate: no level to park. Away planets
 		// that were loaded still come back.
 		wm.restoreLoaded()
 		return nil
 	}
-	ms := wm.loaded[c.CurrentLocationID]
+	ms := wm.loaded[locID]
 	if ms == nil {
 		var err error
-		if ms, err = wm.buildParked(c.CurrentLocationID); err != nil {
+		if ms, err = wm.buildParked(locID); err != nil {
 			return err
 		}
 	}
-	wm.setCurrent(c.CurrentLocationID, ms)
+	wm.setOrbit(sh, locID, ms)
 	orbit(ms)
 	wm.landSet = false
 	wm.restoreLoaded()
@@ -1589,20 +1643,21 @@ func (wm *WorldManager) restoreLoaded() {
 	}
 }
 
-// EnterCurrent re-attaches the parked current location and returns it for the
-// state machine to switch to (this is what Resume does).
+// EnterCurrent re-attaches the parked location the ship in view is in orbit of
+// and returns it for the state machine to switch to (this is what Resume does).
 func (wm *WorldManager) EnterCurrent() (*MainState, error) {
 	if wm.Current() == nil {
-		if wm.Campaign.CurrentLocationID == "" {
-			return nil, fmt.Errorf("no location loaded — Travel first")
-		}
-		if wm.Campaign.IsAdrift() {
-			return nil, fmt.Errorf("adrift at the Wreck Site: nothing to land on — Travel to a world first")
-		}
-		if wm.Campaign.InTransit() {
+		sh := wm.viewedShip()
+		if sh != nil && sh.rec.InTransit() {
 			return nil, fmt.Errorf("in transit: nothing to land on until the ship arrives") // DRAFT
 		}
-		if err := wm.Travel(wm.Campaign.CurrentLocationID); err != nil {
+		if sh == nil || sh.rec.LocationID == "" {
+			return nil, fmt.Errorf("no location loaded — Travel first")
+		}
+		if wm.Campaign.ShipAdrift(sh.rec) {
+			return nil, fmt.Errorf("adrift at the Wreck Site: nothing to land on — Travel to a world first")
+		}
+		if err := wm.travel(sh, sh.rec.LocationID); err != nil {
 			return nil, err
 		}
 	}
@@ -1611,7 +1666,7 @@ func (wm *WorldManager) EnterCurrent() (*MainState, error) {
 	wm.Current().done = false
 	wm.Current().next = nil
 	wm.Current().reattach()
-	wm.viewedID = wm.currentID
+	wm.view.world = wm.viewedShip().orbitID
 	installCampaignStorageHook(wm.Campaign)
 	return wm.Current(), nil
 }
@@ -1621,7 +1676,7 @@ func (wm *WorldManager) EnterCurrent() (*MainState, error) {
 func (wm *WorldManager) PlanetColonists() []*ecs.Entity {
 	ms := wm.Current()
 	if spreadRun() {
-		ms = wm.loaded[wm.viewedID]
+		ms = wm.loaded[wm.view.world]
 	}
 	if ms == nil || ms.level == nil {
 		return nil
@@ -1636,21 +1691,10 @@ func (wm *WorldManager) PlanetColonists() []*ecs.Entity {
 	return out
 }
 
-// BeamDown moves one ship-roster colonist (by index) onto the loaded level near
-// the landing plaza.
-// ShipColonists returns the live worker entities aboard the ship — the roster.
-func (wm *WorldManager) ShipColonists() []*ecs.Entity {
-	if wm.shipLevel == nil || wm.shipLevel.level == nil {
-		return nil
-	}
-	colony := wm.shipSettlementName()
-	var out []*ecs.Entity
-	for _, e := range wm.shipLevel.level.Entities {
-		if components.IsColonyWorker(e, colony) {
-			out = append(out, e)
-		}
-	}
-	return out
+// ViewedShipColonists returns the live worker entities aboard the ship in view —
+// its roster, as the crew lists show it.
+func (wm *WorldManager) ViewedShipColonists() []*ecs.Entity {
+	return wm.viewedShip().colonists()
 }
 
 // tagColonistSettlement makes an entity a working colony member: cleared task,
@@ -1668,14 +1712,20 @@ func tagColonistSettlement(colonist *ecs.Entity, colony string) {
 	}
 }
 
-// SeedShipCrew spawns n starting colonists as entities inside the ship's hull.
+// SeedShipCrew spawns n starting colonists as entities inside the hull of the
+// ship in view (a new run's ship, which the run opens on).
 func (wm *WorldManager) SeedShipCrew(n int) {
-	if wm.shipLevel == nil || wm.shipLevel.level == nil {
+	wm.seedShipCrew(wm.viewedShip(), n)
+}
+
+// seedShipCrew is SeedShipCrew for sh.
+func (wm *WorldManager) seedShipCrew(sh *playerShip, n int) {
+	lvl := sh.level()
+	if lvl == nil {
 		return
 	}
-	lvl := wm.shipLevel.level
-	shipName := wm.shipSettlementName()
-	cx, cy, cz := wm.hull().Center()
+	shipName := sh.name()
+	cx, cy, cz := sh.hull().Center()
 	if st := campaign.PlayerDoctrine(wm.Campaign).ShipStart(); st != nil {
 		wm.seedRaceCrew(lvl, st, shipName, cx, cy, cz)
 		return
@@ -1683,9 +1733,9 @@ func (wm *WorldManager) SeedShipCrew(n int) {
 	if livesRun(wm.Campaign) {
 		// Humans (colonist lives, after play): nobody starts awake; the crew
 		// sleep in the pods with everyone else and the player wakes them.
-		seedShipLives(wm.Campaign, lvl, nil)
+		seedShipLives(wm.Campaign, sh.hull(), lvl, nil)
 		if testWakeOnSeed {
-			for _, p := range wm.shipPods() {
+			for _, p := range sh.pods() {
 				if n <= 0 {
 					break
 				}
@@ -1699,7 +1749,7 @@ func (wm *WorldManager) SeedShipCrew(n int) {
 	// The crew's composition is the player doctrine's (SeedShipCrew's n split
 	// by share): n colonists for the colony.
 	var crew []*ecs.Entity
-	defer func() { seedShipLives(wm.Campaign, lvl, crew) }() // their lives, and the sleepers' pods
+	defer func() { seedShipLives(wm.Campaign, sh.hull(), lvl, crew) }() // their lives, and the sleepers' pods
 	for _, bp := range crewBlueprints(wm.Campaign, n) {
 		ce, err := factory.Create(bp, 0, 0, 0)
 		if err != nil {
@@ -1715,9 +1765,10 @@ func (wm *WorldManager) SeedShipCrew(n int) {
 	}
 }
 
-// BeamDown transfers a specific ship colonist to the orbited planet's level.
-// Takes the entity (not a roster index) so a background tick that reorders or
-// removes crew between selection and beam can't send down the wrong colonist.
+// BeamDown transfers a specific colonist aboard the ship in view to the level
+// it orbits. Takes the entity (not a roster index) so a background tick that
+// reorders or removes crew between selection and beam can't send down the wrong
+// colonist.
 func (wm *WorldManager) BeamDown(colonist *ecs.Entity) error {
 	if wm.Current() == nil || wm.Current().level == nil {
 		return fmt.Errorf("no location loaded — Travel first")
@@ -1725,13 +1776,14 @@ func (wm *WorldManager) BeamDown(colonist *ecs.Entity) error {
 	if r := wm.shipAwayReason(); r != "" {
 		return fmt.Errorf("%s", r)
 	}
-	if colonist == nil || !wm.IsShipEntity(colonist) {
+	sh := wm.viewedShip()
+	if colonist == nil || !sh.has(colonist) {
 		return fmt.Errorf("no colonist selected")
 	}
 	// Remove from the ship BEFORE repositioning: RemoveEntity clears the spatial
 	// index at the entity's current position, so moving it first would leave a
 	// stale occupant on the old ship tile.
-	wm.shipLevel.level.RemoveEntity(colonist)
+	sh.level().RemoveEntity(colonist)
 	level := wm.Current().level
 	bx, by, bz := wm.landingZone()
 	x, y, z := freeLandingTile(level, bx, by, bz)
@@ -1740,14 +1792,15 @@ func (wm *WorldManager) BeamDown(colonist *ecs.Entity) error {
 	}
 	tagColonistSettlement(colonist, wm.currentColonyName())
 	level.AddEntity(colonist)
-	wm.contactFactions(wm.Campaign.CurrentLocation())
+	here := wm.Campaign.ShipLocation(sh.rec) // the world the ship is over
+	wm.contactFactions(here)
 	if countLevelColonists(level, wm.currentColonyName()) == 1 {
-		wm.Campaign.RecordLive("colony_founded", wm.Campaign.CurrentLocation(), map[string]string{"colony": wm.Campaign.ColonyDisplayName()})
+		wm.Campaign.RecordLive("colony_founded", here, map[string]string{"colony": wm.Campaign.ColonyDisplayName()})
 	}
 	return nil
 }
 
-// BeamUp moves one colonist from the loaded level back to the ship roster.
+// BeamUp moves one colonist from the level the ship in view orbits back aboard.
 func (wm *WorldManager) BeamUp(e *ecs.Entity) error {
 	if wm.Current() == nil || wm.Current().level == nil {
 		return fmt.Errorf("no location loaded")
@@ -1755,14 +1808,15 @@ func (wm *WorldManager) BeamUp(e *ecs.Entity) error {
 	if r := wm.shipAwayReason(); r != "" {
 		return fmt.Errorf("%s", r) // the colonist is on a world the ship is not over
 	}
-	if wm.shipLevel == nil || wm.shipLevel.level == nil {
+	sh := wm.viewedShip()
+	if sh.level() == nil {
 		return fmt.Errorf("the ship is not available")
 	}
 	if e == nil {
 		return fmt.Errorf("beam up: no colonist")
 	}
-	if s := wm.Campaign.Ship; s != nil && s.RosterCap > 0 && len(wm.ShipColonists()) >= s.RosterCap {
-		return fmt.Errorf("ship roster is full (%d/%d)", len(wm.ShipColonists()), s.RosterCap)
+	if s := sh.rec; s.RosterCap > 0 && len(sh.colonists()) >= s.RosterCap {
+		return fmt.Errorf("ship roster is full (%d/%d)", len(sh.colonists()), s.RosterCap)
 	}
 	// No beaming through ground.
 	if e.HasComponent(rlcomponents.Position) {
@@ -1780,16 +1834,16 @@ func (wm *WorldManager) BeamUp(e *ecs.Entity) error {
 	}
 	// Transfer the entity from the planet level to a free tile in the ship hull.
 	wm.Current().level.RemoveEntity(e)
-	shipLvl := wm.shipLevel.level
-	cx, cy, cz := wm.hull().Center()
+	shipLvl := sh.level()
+	cx, cy, cz := sh.hull().Center()
 	x, y, z := freeLandingTile(shipLvl, cx, cy, cz)
 	if e.HasComponent(rlcomponents.Position) {
 		e.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent).SetPosition(x, y, z)
 	}
-	tagColonistSettlement(e, wm.shipSettlementName()) // now a ship-settlement member
+	tagColonistSettlement(e, sh.name()) // now a ship-settlement member
 	shipLvl.AddEntity(e)
 	if countLevelColonists(wm.Current().level, wm.currentColonyName()) == 0 {
-		wm.Campaign.RecordLive("colony_left", wm.Campaign.CurrentLocation(), map[string]string{"colony": wm.Campaign.ColonyDisplayName()})
+		wm.Campaign.RecordLive("colony_left", wm.Campaign.ShipLocation(sh.rec), map[string]string{"colony": wm.Campaign.ColonyDisplayName()})
 	}
 	return nil
 }
@@ -1811,9 +1865,10 @@ func locationColonyName(c *campaign.Campaign, loc *campaign.Location) string {
 	return loc.SettlementName
 }
 
-// currentColonyName is the colony settlement of the location in orbit.
+// currentColonyName is the colony settlement of the place the ship in view is
+// at (the location it orbits).
 func (wm *WorldManager) currentColonyName() string {
-	loc := wm.Campaign.CurrentLocation()
+	loc := wm.Campaign.ShipLocation(wm.viewedShip().record())
 	if loc == nil {
 		return ""
 	}
@@ -1837,7 +1892,7 @@ func (wm *WorldManager) SaveCampaign(s *MainState) error {
 			}
 		}
 	}
-	if err := wm.freezeShip(); err != nil {
+	if err := wm.freezeShips(); err != nil {
 		return err
 	}
 	root := campaignRoot(c.Name)

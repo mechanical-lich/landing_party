@@ -167,9 +167,9 @@ func TestPenAccount(t *testing.T) {
 // doorway, a trough inside. It returns the trough and the gate's tile.
 func shipPen(t *testing.T, wm *WorldManager) (*ecs.Entity, [2]int) {
 	t.Helper()
-	h := wm.hull()
+	h := soleShip(wm).hull()
 	room := h.EngineRoom()
-	lvl := wm.shipLevel.level
+	lvl := soleShip(wm).level()
 	var gate [2]int
 	for _, dw := range h.Doorways() {
 		if dw.Joins(room) && dw.Open {
@@ -207,7 +207,7 @@ func shipPen(t *testing.T, wm *WorldManager) (*ecs.Entity, [2]int) {
 // farmerNearest makes the person aboard nearest (x, y) the Farmer.
 func farmerNearest(wm *WorldManager, x, y int) *ecs.Entity {
 	var farmer *ecs.Entity
-	for _, e := range wm.ShipColonists() {
+	for _, e := range soleShip(wm).colonists() {
 		ex, ey, _, _ := posOf(e)
 		if fx, fy, _, _ := posOf(farmer); farmer == nil || abs(ex-x)+abs(ey-y) < abs(fx-x)+abs(fy-y) {
 			farmer = e
@@ -249,15 +249,15 @@ func runUntil(t *testing.T, wm *WorldManager, done func() bool) bool {
 // into a meal; the kept mood for the people of a level with animals.
 func TestPenAboard(t *testing.T) {
 	_, wm := livesExpedition(t, 5)
-	ms := wm.shipLevel
+	ms := soleShip(wm).ms
 	lvl := ms.level
-	s := settlement.Settlements[wm.shipSettlementName()]
+	s := settlement.Settlements[soleShip(wm).name()]
 	trough, gate := shipPen(t, wm)
 	tr := components.TroughOf(trough)
 	farmer := farmerNearest(wm, gate[0], gate[1])
 	setHour(wm, 9)
 	// A critter in the start room, outside the pen.
-	sr := wm.hull().StartRoom()
+	sr := soleShip(wm).hull().StartRoom()
 	var critter *ecs.Entity
 	for y := sr.Y; y < sr.Y+sr.H && critter == nil; y++ {
 		for x := sr.X; x < sr.X+sr.W; x++ {
@@ -363,7 +363,7 @@ func animalGone(lvl *world.Level, e *ecs.Entity) bool {
 // counts the produce and says when a pen is hungry.
 func TestPenBreedsAndStarves(t *testing.T) {
 	_, wm := livesExpedition(t, 5)
-	lvl := wm.shipLevel.level
+	lvl := soleShip(wm).level()
 	trough, _ := shipPen(t, wm)
 	tr := components.TroughOf(trough)
 	p := penOf(t, lvl, trough)
@@ -379,9 +379,9 @@ func TestPenBreedsAndStarves(t *testing.T) {
 	tr.Feed = 50
 	now := 18000 * 3
 	wm.Campaign.StarTick = now
-	wm.shipLevel.stepPensAt(now)
+	soleShip(wm).ms.stepPensAt(now)
 	wm.Campaign.StarTick = now + sp.BreedTicks() + 10
-	wm.shipLevel.stepPensAt(now + sp.BreedTicks() + 10)
+	soleShip(wm).ms.stepPensAt(now + sp.BreedTicks() + 10)
 	var young *ecs.Entity
 	for _, e := range keptAnimals(lvl) {
 		if components.KeptOf(e).Young {
@@ -403,7 +403,7 @@ func TestPenBreedsAndStarves(t *testing.T) {
 	}
 	later := now + sp.BreedTicks() + 10 + sp.GrowTicks() + 10
 	wm.Campaign.StarTick = later
-	wm.shipLevel.stepPensAt(later)
+	soleShip(wm).ms.stepPensAt(later)
 	if components.KeptOf(young).Young || ac.Resource == sp.YoungSheet {
 		t.Errorf("the young did not grow up: %+v, %s", *components.KeptOf(young), ac.Resource)
 	}
@@ -412,13 +412,13 @@ func TestPenBreedsAndStarves(t *testing.T) {
 	tr.Feed = 0
 	tr.UnfedSince = 0
 	wm.Campaign.StarTick = later + 100
-	wm.shipLevel.stepPensAt(later + 100)
+	soleShip(wm).ms.stepPensAt(later + 100)
 	if why := penTrouble(lvl); !strings.Contains(why, "pen") {
 		t.Errorf("pen trouble %q", why)
 	}
 	end := later + 100 + 3*sp.StarveTicks() + 10
 	wm.Campaign.StarTick = end
-	wm.shipLevel.stepPensAt(end)
+	soleShip(wm).ms.stepPensAt(end)
 	if got := len(keptAnimals(lvl)); got != n-3 {
 		t.Errorf("%d kept after three starve periods, want %d", got, n-3)
 	}
@@ -463,7 +463,7 @@ func TestPenSurvivesSaveAndLoad(t *testing.T) {
 		t.Fatalf("thaw planet: %v", err)
 	}
 	cx, cy, cz := ship.HullCenter()
-	lvl := wm.shipLevel.level
+	lvl := soleShip(wm).level()
 	trough, _ := factory.Create("trough", cx+2, cy, cz)
 	lvl.AddEntity(trough)
 	tr := components.TroughOf(trough)
@@ -481,10 +481,10 @@ func TestPenSurvivesSaveAndLoad(t *testing.T) {
 	lvl.AddEntity(young)
 	wild, _ := factory.Create("critter", cx-3, cy, cz)
 	lvl.AddEntity(wild)
-	wm.shipLevel.MainSettlement.Tasks.AddTask(&task.Task{Action: task_requests.CatchAction, X: cx - 3, Y: cy, Z: cz,
+	soleShip(wm).ms.MainSettlement.Tasks.AddTask(&task.Task{Action: task_requests.CatchAction, X: cx - 3, Y: cy, Z: cz,
 		Data: &task_requests.AnimalRequest{Animal: wild, Progress: 3, Required: 8}})
 	loaded := reloadCampaign(t, wm)
-	ll := loaded.shipLevel.level
+	ll := soleShip(loaded).level()
 	troughs := workerai.Troughs(ll)
 	if len(troughs) != 1 {
 		t.Fatalf("%d troughs after load", len(troughs))
@@ -512,7 +512,7 @@ func TestPenSurvivesSaveAndLoad(t *testing.T) {
 		t.Errorf("kept after load: %d adults, %d young", adults, youngs)
 	}
 	var catch *task.Task
-	for _, tk := range loaded.shipLevel.MainSettlement.Tasks.GetTasks() {
+	for _, tk := range soleShip(loaded).ms.MainSettlement.Tasks.GetTasks() {
 		if tk.Action == task_requests.CatchAction {
 			catch = tk
 		}
@@ -575,19 +575,19 @@ func TestPenCatchCursor(t *testing.T) {
 // is set down, and a carry back to the pen is queued for it.
 func TestPenCarryCalledOff(t *testing.T) {
 	_, wm := livesExpedition(t, 5)
-	lvl := wm.shipLevel.level
+	lvl := soleShip(wm).level()
 	shipPen(t, wm)
-	sr := wm.hull().StartRoom()
+	sr := soleShip(wm).hull().StartRoom()
 	e, _ := factory.Create("critter", sr.X+1, sr.Y+1, ship.HullDeck)
 	k := workerai.KeepAnimal(e, lives.Get().Farm.AnimalByID("critter"), "")
 	k.Led = true
 	lvl.AddEntity(e)
-	wm.shipLevel.stepPensAt(18000 * 2)
-	wm.shipLevel.stepPensAt(18000*2 + 10)
+	soleShip(wm).ms.stepPensAt(18000 * 2)
+	soleShip(wm).ms.stepPensAt(18000*2 + 10)
 	if k.Led {
 		t.Error("an animal with no carry queued is still carried")
 	}
-	if animalTask(wm.shipLevel.MainSettlement, task_requests.CatchAction, e) == nil {
+	if animalTask(soleShip(wm).ms.MainSettlement, task_requests.CatchAction, e) == nil {
 		t.Error("no carry back to the pen was queued")
 	}
 }

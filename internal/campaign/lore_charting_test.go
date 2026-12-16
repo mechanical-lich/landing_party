@@ -13,7 +13,7 @@ func loreCampaign(t *testing.T, seed int64) *Campaign {
 	t.Helper()
 	c := genCampaign(t, seed)
 	for i := 0; i < 12; i++ {
-		c.MaybeTravelQuests()
+		c.MaybeTravelQuests(soleShip(c))
 	}
 	return c
 }
@@ -70,8 +70,8 @@ func TestLoreSameSeedSameSitesAcrossSaveLoad(t *testing.T) {
 	}
 	loaded.BindQuests()
 	for i := 0; i < 6; i++ {
-		a.MaybeTravelQuests()
-		loaded.MaybeTravelQuests()
+		a.MaybeTravelQuests(soleShip(a))
+		loaded.MaybeTravelQuests(soleShip(&loaded))
 	}
 	ja, _ = json.Marshal(a)
 	jl, _ := json.Marshal(&loaded)

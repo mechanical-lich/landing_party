@@ -189,7 +189,7 @@ func TestForageIsTheLabourers(t *testing.T) {
 // before raw algae.
 func TestForageFruitEatenBeforeAlgae(t *testing.T) {
 	_, wm := livesExpedition(t, 5)
-	lvl := wm.shipLevel.level
+	lvl := soleShip(wm).level()
 	strip := func(items []*ecs.Entity) []*ecs.Entity {
 		var keep []*ecs.Entity
 		for _, it := range items {
@@ -215,7 +215,7 @@ func TestForageFruitEatenBeforeAlgae(t *testing.T) {
 	if before == 0 {
 		t.Fatal("no fruit in the hold")
 	}
-	e := wm.ShipColonists()[0]
+	e := soleShip(wm).colonists()[0]
 	nc := e.GetComponent(components.Needs).(*components.NeedsComponent)
 	nc.Hunger = nc.MaxHunger - 5
 	setHour(wm, 9)

@@ -450,10 +450,10 @@ func (c *Campaign) Mothership(faction string) *Fleet {
 	return nil
 }
 
-// MakeFleetKnown marks f seen when loc is where the ship is in orbit (a
-// landing or lift-off the crew watched).
+// MakeFleetKnown marks f seen when loc is where one of the player's ships
+// is (a landing or lift-off the crew watched).
 func (c *Campaign) MakeFleetKnown(f *Fleet, loc *Location) {
-	if loc != nil && c.CurrentLocationID == loc.ID {
+	if loc != nil && c.ShipAt(OwnerPlayer, loc.ID) {
 		f.Known = true
 	}
 }

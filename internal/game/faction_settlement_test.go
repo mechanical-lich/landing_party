@@ -36,7 +36,7 @@ func mirrorOnStart(t *testing.T, seed int64, pop int) (*WorldManager, *MainState
 		LastShotDay: campaign.NeverFired,
 	})
 	travelUnstepped(t, wm, c.StartID)
-	crew := wm.ShipColonists()
+	crew := soleShip(wm).colonists()
 	if err := wm.BeamDown(crew[0]); err != nil {
 		t.Fatal(err)
 	}
@@ -191,7 +191,7 @@ func TestMirrorShipLandsAndTurnsHostileOnContact(t *testing.T) {
 	if !workers[0].GetComponent(components.Worker).(*components.WorkerComponent).SelfDefend {
 		t.Error("a mirror worker does not defend itself")
 	}
-	crew := wm.ShipColonists()
+	crew := soleShip(wm).colonists()
 	if err := wm.BeamDown(crew[0]); err != nil {
 		t.Fatal(err)
 	}

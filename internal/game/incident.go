@@ -118,15 +118,20 @@ func (wm *WorldManager) TravelToIncident() (*MainState, error) {
 	if inc.LocationID == "" {
 		ms, err = wm.EnterShip()
 	} else {
-		if !instantJourneys && inc.LocationID != wm.Campaign.CurrentLocationID {
+		// The ship in view answers: it goes to the incident's world.
+		sh := wm.viewedShip()
+		if sh == nil {
+			return nil, errNoShip
+		}
+		if sh.rec.InTransit() {
+			return nil, fmt.Errorf("in transit: the ship cannot turn back") // DRAFT
+		}
+		if !instantJourneys && inc.LocationID != sh.rec.LocationID {
 			// Journeys take days (FTL plan, stage 2): the ship cannot be
 			// there now. View commands the colony from afar.
 			return nil, fmt.Errorf("the ship would take days to get there; View it instead") // DRAFT
 		}
-		if wm.InTransit() {
-			return nil, fmt.Errorf("in transit: the ship cannot turn back") // DRAFT
-		}
-		if err = wm.TravelPaying(inc.LocationID); err != nil {
+		if err = wm.travelPaying(sh, inc.LocationID); err != nil {
 			return nil, err
 		}
 		ms, err = wm.EnterCurrent()
@@ -138,17 +143,24 @@ func (wm *WorldManager) TravelToIncident() (*MainState, error) {
 	return ms, nil
 }
 
-// TravelPaying travels to id and deducts the fuel, refusing if the ship is short.
-func (wm *WorldManager) TravelPaying(id string) error {
+// TravelPaying takes the ship in view to id and deducts the fuel from its
+// hold, refusing if it is short.
+func (wm *WorldManager) TravelPaying(id string) error { return wm.travelPaying(wm.viewedShip(), id) }
+
+// travelPaying is TravelPaying for sh.
+func (wm *WorldManager) travelPaying(sh *playerShip, id string) error {
+	if sh == nil {
+		return errNoShip
+	}
 	c := wm.Campaign
-	moving := id != c.CurrentLocationID
-	cost := c.FuelCost(id)
-	hold := storage.ShipProvider{Level: wm.ShipLevel()}
-	owners := []string{wm.shipSettlementName()}
+	moving := id != sh.rec.LocationID
+	cost := c.FuelCost(sh.rec, id)
+	hold := storage.ShipProvider{Level: sh.level()}
+	owners := []string{sh.name()}
 	if have := storage.CountResource(hold, owners, "fuel"); moving && have < cost {
 		return fmt.Errorf("not enough fuel: have %d, need %d", have, cost)
 	}
-	if err := wm.Travel(id); err != nil {
+	if err := wm.travel(sh, id); err != nil {
 		return err
 	}
 	if moving && cost > 0 {

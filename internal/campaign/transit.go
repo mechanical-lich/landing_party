@@ -106,7 +106,8 @@ func defaultTravelConfig() TravelConfig {
 // TravelCfg is the travel tuning in use.
 func TravelCfg() TravelConfig { return genConfig().Travel }
 
-// Transit is the ship between two locations. Saved with the campaign.
+// Transit is a ship between two locations (Ship.Transit). Saved with the
+// campaign.
 type Transit struct {
 	From string `json:"from"`
 	To   string `json:"to"`
@@ -136,9 +137,6 @@ type TransitEvent struct {
 	Arg  string `json:"arg,omitempty"`
 	Done bool   `json:"done,omitempty"`
 }
-
-// InTransit reports a ship between locations.
-func (c *Campaign) InTransit() bool { return c != nil && c.Transit != nil }
 
 // Left is the journey's ticks still to go.
 func (t *Transit) Left() int {
@@ -174,11 +172,11 @@ func (p TravelPlan) MaxDays() int {
 	return (p.MaxTicks + history.TicksPerDay - 1) / history.TicksPerDay
 }
 
-// Plan is what the journey from the ship's location to toID costs in mode.
-// A gate jump is always ModeGate, whatever mode asks.
-func (c *Campaign) Plan(toID, mode string) TravelPlan {
-	fuel := c.FuelCost(toID)
-	if c.GateJump(toID) {
+// Plan is what s's journey from its place to toID costs in mode. A gate
+// jump is always ModeGate, whatever mode asks.
+func (c *Campaign) Plan(s *Ship, toID, mode string) TravelPlan {
+	fuel := c.FuelCost(s, toID)
+	if c.GateJump(s, toID) {
 		d := max(GateCfg().JumpDays, 0)
 		return TravelPlan{Mode: ModeGate, Fuel: fuel, Days: d, MinTicks: d * history.TicksPerDay, MaxTicks: d * history.TicksPerDay}
 	}
@@ -197,18 +195,18 @@ func (c *Campaign) Plan(toID, mode string) TravelPlan {
 	}
 }
 
-// JourneyTicks is how long the journey to toID in mode takes, rolled once
+// JourneyTicks is how long s's journey to toID in mode takes, rolled once
 // from the campaign seed and the hop (its number and ends): regular speed
 // takes its days exactly, an FTL hop its days give or take FTLSpread, and
 // one in FTLLongOneIn noticeably longer. The galaxy's random source is not
 // touched.
-func (c *Campaign) JourneyTicks(toID, mode string) int {
-	p := c.Plan(toID, mode)
+func (c *Campaign) JourneyTicks(s *Ship, toID, mode string) int {
+	p := c.Plan(s, toID, mode)
 	if p.Mode != ModeFTL || p.Days == 0 {
 		return p.MinTicks
 	}
 	cfg := TravelCfg()
-	rng := c.journeyRNG(c.CurrentLocationID, toID)
+	rng := c.journeyRNG(s.LocationID, toID)
 	r := (rng.Float64()*2 - 1) * cfg.FTLSpread
 	if cfg.FTLLongOneIn > 0 && rng.Intn(cfg.FTLLongOneIn) == 0 {
 		r += cfg.FTLLongMin + rng.Float64()*max(0, cfg.FTLLongMax-cfg.FTLLongMin)
@@ -226,10 +224,9 @@ func (c *Campaign) journeyRNG(from, to string) *rand.Rand {
 	return rand.New(rand.NewSource(c.Seed*1_000_003 + int64(c.TravelSeq)*7919 + int64(h.Sum64()&0x7fffffff)))
 }
 
-// JourneyRNG is the source for the rolls of the journey under way (its
+// JourneyRNG is the source for the rolls of t, a journey under way (its
 // moments: who is exposed, what they meet), from its own number and ends.
-func (c *Campaign) JourneyRNG(salt int64) *rand.Rand {
-	t := c.Transit
+func (c *Campaign) JourneyRNG(t *Transit, salt int64) *rand.Rand {
 	if t == nil {
 		return rand.New(rand.NewSource(c.Seed + salt))
 	}

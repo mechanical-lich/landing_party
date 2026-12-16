@@ -44,15 +44,15 @@ func scheduleExposure(t *campaign.Transit) {
 
 // exposureChance is the chance a person awake rolls an outcome at one
 // moment (scaled by the shield from stage 4).
-func (wm *WorldManager) exposureChance() float64 {
-	return campaign.TravelCfg().ExposureChance * wm.shieldExposure()
+func (sh *playerShip) exposureChance() float64 {
+	return campaign.TravelCfg().ExposureChance * sh.shieldExposure()
 }
 
 // exposedPeople is everyone with a life awake aboard, by name, then stable
 // id (the order the moment's rolls are drawn in; a stable id is random, a
 // name comes from the seed).
-func (wm *WorldManager) exposedPeople() []*ecs.Entity {
-	people := wm.shipPeople()
+func (sh *playerShip) exposedPeople() []*ecs.Entity {
+	people := sh.people()
 	sort.SliceStable(people, func(i, j int) bool {
 		ni, nj := colonistName(people[i]), colonistName(people[j])
 		if ni != nj {
@@ -63,19 +63,20 @@ func (wm *WorldManager) exposedPeople() []*ecs.Entity {
 	return people
 }
 
-// exposure plays one exposure moment: each person awake aboard rolls.
-func (wm *WorldManager) exposure(ev campaign.TransitEvent) {
+// exposure plays one exposure moment of sh's journey: each person awake
+// aboard rolls.
+func (wm *WorldManager) exposure(sh *playerShip, ev campaign.TransitEvent) {
 	k, _ := strconv.Atoi(ev.Arg)
-	rng := wm.Campaign.JourneyRNG(int64(k) * 7_919)
-	chance := wm.exposureChance()
-	for _, e := range wm.exposedPeople() {
+	rng := wm.Campaign.JourneyRNG(sh.rec.Transit, int64(k)*7_919)
+	chance := sh.exposureChance()
+	for _, e := range sh.exposedPeople() {
 		if rng.Float64() >= chance {
 			continue
 		}
-		wm.exposeOutcome(e, rollOutcome(rng), rng)
+		wm.exposeOutcome(sh, e, rollOutcome(rng), rng)
 	}
-	wm.exposeRobots(rng, chance) // stage 5: their own table
-	wm.shipRoll(rng)             // stage 5: the ship's own roll
+	wm.exposeRobots(sh, rng, chance) // stage 5: their own table
+	wm.shipRoll(sh, rng)             // stage 5: the ship's own roll
 }
 
 // rollOutcome draws an outcome id by the tuning's weights.
@@ -100,7 +101,7 @@ func rollOutcome(rng *rand.Rand) string {
 // exposeOutcome gives e the outcome id. A mark they all have, or none left
 // to give, is shaken instead. Outcomes from later stages fall back to
 // shaken until they are built.
-func (wm *WorldManager) exposeOutcome(e *ecs.Entity, id string, rng *rand.Rand) {
+func (wm *WorldManager) exposeOutcome(sh *playerShip, e *ecs.Entity, id string, rng *rand.Rand) {
 	l := components.LifeOf(e)
 	if l == nil {
 		return
@@ -119,14 +120,14 @@ func (wm *WorldManager) exposeOutcome(e *ecs.Entity, id string, rng *rand.Rand) 
 				lives.RecomputeMood(l, stasisNow())
 				message.PostMessage("Ship", fmt.Sprintf("%s is not the same since the hop: %s.", name, lowerFirst(t.Name))) // DRAFT
 				if wm.Campaign != nil {
-					wm.Campaign.RecordLive("marked_by_hop", wm.Campaign.CurrentLocation(),
+					wm.Campaign.RecordLive("marked_by_hop", wm.Campaign.ShipLocation(sh.rec),
 						map[string]string{"colonist": name, "mark": lowerFirst(t.Name)})
 				}
 				return
 			}
 		}
 	}
-	if extra := wm.laterOutcome(e, id, rng); extra {
+	if extra := wm.laterOutcome(sh, e, id, rng); extra {
 		return
 	}
 	lives.AddMood(l, lives.MoodFTLShaken, stasisNow())

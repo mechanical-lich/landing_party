@@ -40,8 +40,8 @@ type podEntry struct {
 }
 
 // podAt is the ship's pod standing at (x, y, z), or nil.
-func (wm *WorldManager) podAt(x, y, z int) *ecs.Entity {
-	for _, p := range wm.shipPods() {
+func (sh *playerShip) podAt(x, y, z int) *ecs.Entity {
+	for _, p := range sh.pods() {
 		if pc, ok := entityPos(p); ok && pc.GetX() == x && pc.GetY() == y && pc.GetZ() == z {
 			return p
 		}
@@ -49,19 +49,19 @@ func (wm *WorldManager) podAt(x, y, z int) *ecs.Entity {
 	return nil
 }
 
-// podClaimed reports whether someone aboard is walking to pod, or waits by
-// it to be taken in.
-func (wm *WorldManager) podClaimed(pod *ecs.Entity, except *ecs.Entity) bool {
-	for _, q := range wm.podQueue {
+// podClaimed reports whether someone aboard is walking to pod, one of the
+// ship's, or waits by it to be taken in.
+func (sh *playerShip) podClaimed(pod *ecs.Entity, except *ecs.Entity) bool {
+	for _, q := range sh.wm.podQueue {
 		if q.pod == pod && q.e != except {
 			return true
 		}
 	}
 	pc, ok := entityPos(pod)
-	if !ok || wm.shipLevel == nil || wm.shipLevel.level == nil {
+	if !ok || sh.level() == nil {
 		return false
 	}
-	for _, e := range wm.shipLevel.level.Entities {
+	for _, e := range sh.level().Entities {
 		if e == except {
 			continue
 		}
@@ -76,12 +76,15 @@ func (wm *WorldManager) podClaimed(pod *ecs.Entity, except *ecs.Entity) bool {
 	return false
 }
 
-// FreePods is how many of the ship's pods are empty and nobody is bound
-// for.
-func (wm *WorldManager) FreePods() int {
+// FreePods is how many pods aboard the ship in view are empty and nobody is
+// bound for.
+func (wm *WorldManager) FreePods() int { return wm.viewedShip().freePods() }
+
+// freePods is how many of the ship's pods are empty and nobody is bound for.
+func (sh *playerShip) freePods() int {
 	n := 0
-	for _, p := range wm.shipPods() {
-		if sp := components.StasisPodOf(p); sp.Sleeper == nil && !sp.Unpowered && !wm.podClaimed(p, nil) {
+	for _, p := range sh.pods() {
+		if sp := components.StasisPodOf(p); sp.Sleeper == nil && !sp.Unpowered && !sh.podClaimed(p, nil) {
 			n++
 		}
 	}
@@ -123,24 +126,26 @@ func reachTiles(level *world.Level, x, y, z int) map[[2]int]int {
 	return dist
 }
 
-// podFor is the nearest free pod e can walk to (by steps), or nil.
+// podFor is the nearest free pod aboard e's ship e can walk to (by steps),
+// or nil.
 func (wm *WorldManager) podFor(e *ecs.Entity) *ecs.Entity {
-	p, _, _ := wm.podApproach(e, nil)
+	p, _, _ := wm.shipOfEntity(e).podApproach(e, nil)
 	return p
 }
 
-// podApproach is the nearest free pod e can walk to (only want, when it is
-// given) and the reachable open tile beside it nearest to e.
-func (wm *WorldManager) podApproach(e, want *ecs.Entity) (*ecs.Entity, int, int) {
+// podApproach is the nearest free pod aboard the ship e can walk to (only
+// want, when it is given) and the reachable open tile beside it nearest to
+// e.
+func (sh *playerShip) podApproach(e, want *ecs.Entity) (*ecs.Entity, int, int) {
 	pc, ok := entityPos(e)
-	if !ok || wm.shipLevel == nil {
+	if !ok || sh.level() == nil {
 		return nil, 0, 0
 	}
-	reach := reachTiles(wm.shipLevel.level, pc.GetX(), pc.GetY(), pc.GetZ())
+	reach := reachTiles(sh.level(), pc.GetX(), pc.GetY(), pc.GetZ())
 	var best *ecs.Entity
 	bestD, ax, ay := -1, 0, 0
-	for _, p := range wm.shipPods() {
-		if (want != nil && p != want) || components.StasisPodOf(p).Sleeper != nil || components.StasisPodOf(p).Unpowered || wm.podClaimed(p, e) {
+	for _, p := range sh.pods() {
+		if (want != nil && p != want) || components.StasisPodOf(p).Sleeper != nil || components.StasisPodOf(p).Unpowered || sh.podClaimed(p, e) {
 			continue
 		}
 		ppc, _ := entityPos(p)
@@ -161,10 +166,10 @@ func (wm *WorldManager) podApproach(e, want *ecs.Entity) (*ecs.Entity, int, int)
 }
 
 // canSleep reports whether e is someone a pod takes: a living person with a
-// life aboard the ship.
+// life aboard a ship.
 func (wm *WorldManager) canSleep(e *ecs.Entity) bool {
 	return e != nil && components.LifeOf(e) != nil && !e.HasComponent(rlcomponents.Dead) && !wm.dreadsPods(e) &&
-		wm.shipLevel != nil && wm.IsShipEntity(e) && (wm.Campaign == nil || !wm.Campaign.Observer)
+		wm.IsShipEntity(e) && (wm.Campaign == nil || !wm.Campaign.Observer)
 }
 
 // stasisReason is why e cannot go to a pod now ("" when they can).
@@ -177,7 +182,7 @@ func (wm *WorldManager) stasisReason(e *ecs.Entity) string {
 	case wm.goingToPod(e):
 		return "already on their way to a pod" // DRAFT
 	case wm.podFor(e) == nil:
-		if wm.FreePods() == 0 {
+		if wm.shipOfEntity(e).freePods() == 0 {
 			return "every pod is taken" // DRAFT
 		}
 		return "no free pod they can reach" // DRAFT
@@ -207,17 +212,18 @@ func (wm *WorldManager) SendToStasis(e *ecs.Entity) error {
 }
 
 // SendToPod sends e to walk to pod and go in (one who cannot walk goes in
-// at once).
+// at once). The pod must be aboard e's own ship.
 func (wm *WorldManager) SendToPod(e, pod *ecs.Entity) error {
 	sp := components.StasisPodOf(pod)
+	sh := wm.shipOfEntity(e)
 	switch {
 	case !wm.canSleep(e):
 		return fmt.Errorf("only someone aboard the ship can go into stasis") // DRAFT
 	case wm.goingToPod(e):
 		return fmt.Errorf("already on their way to a pod") // DRAFT
-	case sp == nil || !wm.isShipPod(pod):
+	case sp == nil || wm.shipOfPod(pod) != sh:
 		return fmt.Errorf("not a pod aboard the ship") // DRAFT
-	case sp.Sleeper != nil || wm.podClaimed(pod, e):
+	case sp.Sleeper != nil || sh.podClaimed(pod, e):
 		return fmt.Errorf("the pod is taken") // DRAFT
 	case sp.Unpowered:
 		return fmt.Errorf("%s", noPowerPod) // DRAFT
@@ -229,7 +235,7 @@ func (wm *WorldManager) SendToPod(e, pod *ecs.Entity) error {
 	if t := wc.CurrentTask; t != nil && !t.Completed {
 		switch t.Action {
 		case task_requests.SleepAction, task_requests.PassoutAction:
-			workerai.WakeFromRest(wm.shipLevel.level, e, wc)
+			workerai.WakeFromRest(sh.level(), e, wc)
 		default:
 			if t.Interruptible {
 				t.ReQueue()
@@ -242,8 +248,8 @@ func (wm *WorldManager) SendToPod(e, pod *ecs.Entity) error {
 		setDrafted(e, false)
 	}
 	ppc, _ := entityPos(pod)
-	_, ax, ay := wm.podApproach(e, pod)
-	if p, _, _ := wm.podApproach(e, pod); p == nil {
+	_, ax, ay := sh.podApproach(e, pod)
+	if p, _, _ := sh.podApproach(e, pod); p == nil {
 		return fmt.Errorf("they cannot reach that pod") // DRAFT
 	}
 	wc.CurrentTask = &task.Task{
@@ -257,13 +263,13 @@ func (wm *WorldManager) SendToPod(e, pod *ecs.Entity) error {
 	return nil
 }
 
-// AllToPods sends everyone aboard who can go to a free pod. It returns how
-// many went and the names of those left over (no pod free, or none they can
-// reach).
+// AllToPods sends everyone aboard the ship in view who can go to a free pod.
+// It returns how many went and the names of those left over (no pod free, or
+// none they can reach).
 func (wm *WorldManager) AllToPods() (int, []string) {
 	var people []*ecs.Entity
-	if wm.shipLevel != nil && wm.shipLevel.level != nil {
-		for _, e := range wm.shipLevel.level.Entities {
+	if lvl := wm.viewedShip().level(); lvl != nil {
+		for _, e := range lvl.Entities {
 			// One who dreads the pods is listed too, to be named left over.
 			if (wm.canSleep(e) || wm.dreadsPods(e) && components.LifeOf(e) != nil && !e.HasComponent(rlcomponents.Dead)) && !wm.goingToPod(e) {
 				people = append(people, e)
@@ -291,12 +297,13 @@ func (wm *WorldManager) AllToPods() (int, []string) {
 }
 
 // enterPodHook is workerai.EnterPod: a person beside the pod at (x, y, z) on
-// the ship is queued to go in at the end of the step.
+// a ship's level is queued to go in at the end of the step.
 func (wm *WorldManager) enterPodHook(level *world.Level, e *ecs.Entity, x, y, z int) bool {
-	if wm.shipLevel == nil || level != wm.shipLevel.level {
+	sh := wm.shipOfLevel(level)
+	if sh == nil {
 		return false
 	}
-	pod := wm.podAt(x, y, z)
+	pod := sh.podAt(x, y, z)
 	if pod == nil || components.StasisPodOf(pod).Sleeper != nil || wm.podClaimedByQueue(pod, e) {
 		return false
 	}
@@ -340,13 +347,14 @@ func (wm *WorldManager) settlePods() {
 }
 
 // PutInPod puts e into the empty pod at once: e leaves the ship's level and
-// the pod holds all of them.
+// the pod holds all of them. The pod must be aboard e's own ship.
 func (wm *WorldManager) PutInPod(e *ecs.Entity, pod *ecs.Entity) error {
 	sp := components.StasisPodOf(pod)
+	sh := wm.shipOfEntity(e)
 	switch {
 	case !wm.canSleep(e):
 		return fmt.Errorf("only someone aboard the ship can go into stasis") // DRAFT
-	case sp == nil || !wm.isShipPod(pod):
+	case sp == nil || wm.shipOfPod(pod) != sh:
 		return fmt.Errorf("not a pod aboard the ship") // DRAFT
 	case sp.Sleeper != nil:
 		return fmt.Errorf("the pod is taken") // DRAFT
@@ -373,7 +381,7 @@ func (wm *WorldManager) PutInPod(e *ecs.Entity, pod *ecs.Entity) error {
 	p := lives.PersonOf(e)
 	sp.Sleeper, sp.Body, sp.Since = &p, body, stasisNow()
 	setPodSprite(pod)
-	wm.shipLevel.level.RemoveEntity(e)
+	sh.level().RemoveEntity(e)
 	message.PostMessage("Ship", fmt.Sprintf("%s goes into stasis.", colonistName(e))) // DRAFT
 	return nil
 }
@@ -401,7 +409,11 @@ func wakeBody(sp *components.StasisPodComponent) *ecs.Entity {
 // their way to one, by name.
 func (s *MainState) podCandidates(pod *ecs.Entity) []*ecs.Entity {
 	wm := s.wm
-	if wm == nil || !s.ordersHere() || !wm.isShipPod(pod) || wm.podClaimed(pod, nil) {
+	if wm == nil || !s.ordersHere() {
+		return nil
+	}
+	sh := wm.shipOfPod(pod)
+	if sh == nil || sh.podClaimed(pod, nil) {
 		return nil
 	}
 	ppc, ok := entityPos(pod)
@@ -409,13 +421,13 @@ func (s *MainState) podCandidates(pod *ecs.Entity) []*ecs.Entity {
 		return nil
 	}
 	var out []*ecs.Entity
-	for _, e := range wm.shipLevel.level.Entities {
+	for _, e := range sh.level().Entities {
 		if !wm.canSleep(e) || wm.goingToPod(e) {
 			continue
 		}
 		if e.HasComponent(components.Worker) {
 			pc, _ := entityPos(e)
-			reach := reachTiles(wm.shipLevel.level, pc.GetX(), pc.GetY(), pc.GetZ())
+			reach := reachTiles(sh.level(), pc.GetX(), pc.GetY(), pc.GetZ())
 			near := false
 			for dy := -1; dy <= 1 && !near; dy++ {
 				for dx := -1; dx <= 1 && !near; dx++ {
@@ -449,7 +461,7 @@ func (s *MainState) sleepFromInspector(pod, person *ecs.Entity) {
 }
 
 // hasPods reports a ship with stasis pods (a human run's).
-func (wm *WorldManager) hasPods() bool { return len(wm.shipPods()) > 0 }
+func (sh *playerShip) hasPods() bool { return len(sh.pods()) > 0 }
 
 // dreadsPods reports a person marked by a hop so they will not go into a
 // pod (ftl_travel_plan.md, stage 3).
@@ -457,13 +469,13 @@ func (wm *WorldManager) dreadsPods(e *ecs.Entity) bool {
 	return lives.Behaves(components.LifeOf(e), lives.BehaviourNoPods)
 }
 
-// couldSleep is how many awake aboard could still go into a pod: people
+// couldSleep is how many awake aboard sh could still go into a pod: people
 // walking to one, or with a free pod they can reach. Those who will not
 // (dreadsPods), with no pod to reach, or robots do not count (the
 // tutorial's All to pods step waits only for these).
-func (wm *WorldManager) couldSleep() int {
+func (wm *WorldManager) couldSleep(sh *playerShip) int {
 	n := 0
-	for _, e := range wm.ShipColonists() {
+	for _, e := range sh.colonists() {
 		if wm.canSleep(e) && (wm.goingToPod(e) || wm.podFor(e) != nil) {
 			n++
 		}

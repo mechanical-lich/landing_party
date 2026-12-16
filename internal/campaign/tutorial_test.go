@@ -18,10 +18,10 @@ func TestTutorialLocationLeavesGenerationAlone(t *testing.T) {
 		if loc == nil || loc.ID != TutorialLocationID || !loc.Tutorial {
 			t.Fatalf("seed %d: AddTutorialLocation returned %+v", seed, loc)
 		}
-		if withTut.CurrentLocationID != plain.CurrentLocationID {
-			t.Errorf("seed %d: current location moved to %s", seed, withTut.CurrentLocationID)
+		if shipPlace(withTut) != shipPlace(plain) {
+			t.Errorf("seed %d: current location moved to %s", seed, shipPlace(withTut))
 		}
-		if withTut.CurrentLocationID == TutorialLocationID {
+		if shipPlace(withTut) == TutorialLocationID {
 			t.Errorf("seed %d: the ship starts at the tutorial planet", seed)
 		}
 		if len(withTut.Locations) != len(plain.Locations)+1 {
@@ -62,7 +62,7 @@ func TestTutorialLocationPlacement(t *testing.T) {
 		if !loc.Identified {
 			t.Fatalf("seed %d: tutorial planet hidden", seed)
 		}
-		cost := c.FuelCost(loc.ID)
+		cost := c.FuelCost(soleShip(c), loc.ID)
 		if cost < 5 || cost > 7 {
 			t.Errorf("seed %d: fuel to the tutorial planet is %d, want 5-7", seed, cost)
 		}
@@ -73,20 +73,20 @@ func TestTutorialLocationPlacement(t *testing.T) {
 			if d := math.Hypot(other.X-loc.X, other.Y-loc.Y); d < minSep {
 				t.Errorf("seed %d: tutorial planet %.1f from %s, min separation %.1f", seed, d, id, minSep)
 			}
-			if id != c.CurrentLocationID && other.Identified && c.FuelCost(id) <= cost {
-				t.Errorf("seed %d: %s (fuel %d) is as near as the tutorial planet (fuel %d)", seed, id, c.FuelCost(id), cost)
+			if id != shipPlace(c) && other.Identified && c.FuelCost(soleShip(c), id) <= cost {
+				t.Errorf("seed %d: %s (fuel %d) is as near as the tutorial planet (fuel %d)", seed, id, c.FuelCost(soleShip(c), id), cost)
 			}
 		}
 		// Beyond the rim: the bearing to the Training Ground is within 60
 		// degrees of straight out from the galaxy's centre.
-		start := c.CurrentLocation()
+		start := c.ShipLocation(soleShip(c))
 		out := math.Atan2(start.Y-c.Galaxy.CY, start.X-c.Galaxy.CX)
 		toTut := math.Atan2(loc.Y-start.Y, loc.X-start.X)
 		off := math.Abs(math.Mod(toTut-out+3*math.Pi, 2*math.Pi) - math.Pi)
 		if off > math.Pi/3+1e-9 {
 			t.Errorf("seed %d: tutorial planet is %.0f degrees off the outward bearing", seed, off*180/math.Pi)
 		}
-		if c.Tutorial == nil || c.Tutorial.NextLocationID != c.StartID || !c.Tutorial.IsUnlocked(TutorialLocationID) || c.Tutorial.IsUnlocked(c.CurrentLocationID) {
+		if c.Tutorial == nil || c.Tutorial.NextLocationID != c.StartID || !c.Tutorial.IsUnlocked(TutorialLocationID) || c.Tutorial.IsUnlocked(shipPlace(c)) {
 			t.Errorf("seed %d: progress = %+v", seed, c.Tutorial)
 		}
 	}
@@ -99,7 +99,7 @@ func TestTravelQuestsSkipTutorialLocation(t *testing.T) {
 		c := genCampaign(t, seed)
 		AddTutorialLocation(c)
 		for i := 0; i < 60; i++ {
-			c.MaybeTravelQuests()
+			c.MaybeTravelQuests(soleShip(c))
 		}
 		for _, q := range c.QuestDefs {
 			if q.Location == TutorialLocationID {
@@ -115,10 +115,11 @@ func TestTravelQuestsSkipTutorialLocation(t *testing.T) {
 // Progress round-trips through the campaign JSON, including the lock's allow
 // list and the baselines.
 func TestTutorialProgressRoundTrip(t *testing.T) {
-	c := &Campaign{Name: "RT", CurrentLocationID: "start", Locations: map[string]*Location{
+	c := &Campaign{Name: "RT", Locations: map[string]*Location{
 		"start":    {ID: "start"},
 		"tutorial": {ID: "tutorial", Tutorial: true},
 	}}
+	placeShip(c, "start")
 	c.Tutorial = &TutorialProgress{
 		StepID: "pack_cargo", NextLocationID: "start",
 		Unlocked:  []string{"tutorial", "start"},

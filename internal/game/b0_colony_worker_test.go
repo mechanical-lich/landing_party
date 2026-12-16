@@ -61,7 +61,7 @@ func TestHostileWorkerIsExcludedFromColonyLists(t *testing.T) {
 	c := b0Campaign(t, "a")
 	wm := NewWorldManager(c)
 	ms := b0Planet(t, locationColonyName(c, c.Locations["a"]))
-	wm.setCurrent("a", ms)
+	wm.setOrbit(soleShip(wm), "a", ms)
 
 	colonist := b0Worker(t, ms, 1, 1)
 	robot := b0Add(t, ms, "hauler_robot", ms.colonyName(), 2, 1)
@@ -104,10 +104,10 @@ func TestHostileWorkerIsExcludedFromColonyLists(t *testing.T) {
 	}
 
 	// The same holds aboard the ship.
-	crewBefore := len(wm.ShipColonists())
-	b0Add(t, wm.shipLevel, "mutant_grunt", "raiders:ship", 2, 2)
-	b0Add(t, wm.shipLevel, "hauler_robot", wm.shipSettlementName(), 3, 2)
-	if got := len(wm.ShipColonists()); got != crewBefore+1 {
+	crewBefore := len(soleShip(wm).colonists())
+	b0Add(t, soleShip(wm).ms, "mutant_grunt", "raiders:ship", 2, 2)
+	b0Add(t, soleShip(wm).ms, "hauler_robot", soleShip(wm).name(), 3, 2)
+	if got := len(soleShip(wm).colonists()); got != crewBefore+1 {
 		t.Errorf("ship roster = %d, want the robot added to %d", got, crewBefore)
 	}
 }

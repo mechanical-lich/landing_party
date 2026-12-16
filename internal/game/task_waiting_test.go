@@ -48,7 +48,7 @@ func holdWorkHour(t *testing.T, e *ecs.Entity) {
 func TestTaskWaitingReasons(t *testing.T) {
 	_, wm, ms, e := breachRun(t, "colony", 1)
 	orderAllPatches(t, wm, ms)
-	at := wm.shipBreaches()[0]
+	at := soleShip(wm).breaches()[0]
 	why := func() string { return ms.taskWaitingAt(at[0], at[1], at[2]) }
 
 	holdWorkHour(t, e)
@@ -99,7 +99,7 @@ func TestTaskWaitingReasons(t *testing.T) {
 // hold (other than metal and the made parts, which keep their own words).
 func TestTaskWaitingNobodyAndMaterial(t *testing.T) {
 	_, wm, ms, _ := breachRun(t, "colony", 1)
-	lvl, owner := wm.shipLevel.level, wm.shipSettlementName()
+	lvl, owner := soleShip(wm).level(), soleShip(wm).name()
 	tk := &task.Task{Action: task_requests.BuildAction, X: 1, Y: 1, Z: 0,
 		Data: task_requests.BuildRequest{X: 1, Y: 1, Z: 0, Type: patchBuild, Required: 1}}
 	if w := taskWaiting(lvl, "nobody's colony", "here", tk); w != "nobody here to do it" {

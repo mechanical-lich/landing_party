@@ -24,7 +24,7 @@ func TestGateJumpInPlay(t *testing.T) {
 	if err := wm.TravelPaying(home); err != nil {
 		t.Fatal(err)
 	}
-	for _, e := range wm.ShipColonists()[:3] {
+	for _, e := range soleShip(wm).colonists()[:3] {
 		if err := wm.BeamDown(e); err != nil {
 			t.Fatal(err)
 		}
@@ -35,9 +35,9 @@ func TestGateJumpInPlay(t *testing.T) {
 		t.Fatal(err)
 	}
 	fuel := func() int {
-		return storage.CountResource(storage.ShipProvider{Level: wm.ShipLevel()}, []string{wm.shipSettlementName()}, "fuel")
+		return storage.CountResource(storage.ShipProvider{Level: soleShip(wm).level()}, []string{soleShip(wm).name()}, "fuel")
 	}
-	wm.addToShipHold("fuel", 500)
+	soleShip(wm).addToHold("fuel", 500)
 	d := NewDashboardState(c, wm)
 	p := d.starMapPanel()
 	p.refreshLocations()
@@ -57,8 +57,8 @@ func TestGateJumpInPlay(t *testing.T) {
 	before, day := fuel(), c.StarDate
 	p.travel()
 	cfg := campaign.GateCfg()
-	if c.CurrentLocationID != b.ID || before-fuel() != cfg.JumpFuel || int(c.StarDate-day) != cfg.JumpDays {
-		t.Errorf("after the jump: at %s (want %s), fuel %d -> %d, days %d", c.CurrentLocationID, b.ID, before, fuel(), c.StarDate-day)
+	if runShip(c).LocationID != b.ID || before-fuel() != cfg.JumpFuel || int(c.StarDate-day) != cfg.JumpDays {
+		t.Errorf("after the jump: at %s (want %s), fuel %d -> %d, days %d", runShip(c).LocationID, b.ID, before, fuel(), c.StarDate-day)
 	}
 	if !wm.IsLoaded(home) {
 		t.Error("the staffed world was unloaded by the jump")
@@ -66,7 +66,7 @@ func TestGateJumpInPlay(t *testing.T) {
 	t.Logf("status %q", p.status)
 	// From the far gate to its own controls world: ordinary travel.
 	ctl := c.ControlsOf(gs[1])
-	want := c.FuelCost(ctl.ID)
+	want := c.FuelCost(runShip(c), ctl.ID)
 	before, day = fuel(), c.StarDate
 	if err := wm.TravelPaying(ctl.ID); err != nil {
 		t.Fatal(err)
