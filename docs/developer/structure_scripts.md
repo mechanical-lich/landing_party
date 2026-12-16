@@ -122,7 +122,13 @@ weighted by the param `class`) or `station`. The params `make`, `decay` and
 `corruption` set them; the rest are rolled from the stamp's seed and the
 rect, never from the script's draws. `looks: "none"` leaves the plain hull.
 Restyles only `hull_wall` and `hull_floor`; its growths are placed once the
-level is built. `crashed_ship` calls it last.
+level is built. `crashed_ship` calls it last. For a ship it also queues the
+wreck's decay in play (stage 2: dead lights, holes in its hull, thinner
+loot, fewer sleepers, defences on a site that is not quiet), laid once the
+level is built (`lore.md`, "Derelict decay"); `looks: "none"` leaves that
+out too. The param `place_seed` (a whole number), when given, is the place's
+seed instead of the stamp's seed and rect: a history stamp and a fixture
+give one, so the Star Map can read the condition before landing.
 
 ### `ruin_pass` (helper script)
 

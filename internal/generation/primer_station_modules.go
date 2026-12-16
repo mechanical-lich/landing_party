@@ -258,10 +258,10 @@ func (StationPrimer) Prime(level *world.Level, params map[string]any, seed int64
 	level.SpaceZ = decks
 
 	mods := allocateModules(plan, decks, dockDeck, rng)
-	frame := plan.Frame
-	if frame == "" {
-		frame = FrameSpine
-	}
+	// Its condition (stage 2) and the frame it is laid on, each from a
+	// source of its own: the plan's frame or another (RollFrame).
+	look := StationLook(params, plan, seed)
+	frame := RollFrame(plan.Frame, seed)
 	layRng := rand.New(rand.NewSource(rng.Int63()))
 	cx, cy := w/2, h/2
 	// The station's body: inside the margin, less the dock and its arm on
@@ -287,6 +287,10 @@ func (StationPrimer) Prime(level *world.Level, params map[string]any, seed int64
 		switch frame {
 		case FrameRing:
 			layouts, columns = ringFrame(mods, decks, dockDeck, bodyX0, x1, y0, y1, cx, cy, wr, lr)
+		case FrameTwin:
+			layouts, columns = twinFrame(mods, decks, dockDeck, bodyX0, x1, y0, y1, cx, cy, wr, lr)
+		case FrameComb:
+			layouts, columns = combFrame(mods, decks, dockDeck, bodyX0, x1, y0, y1, cx, cy, wr, lr)
 		default:
 			layouts, columns = spineFrame(mods, decks, dockDeck, frame == FrameCross, bodyX0, x1, y0, y1, cx, cy, wr, lr)
 		}
@@ -382,6 +386,11 @@ func (StationPrimer) Prime(level *world.Level, params map[string]any, seed int64
 	}
 	decayRng := rand.New(rand.NewSource(seed ^ 0x446b79)) // "Dky"
 	keyModule, logModule := keyAndLogModules(plan, mods)
+	// Decay (stage 2): the modules blown open to space, and below each
+	// doorway's door, from the station's own source.
+	rules := derelict.Rules()
+	decRng := rand.New(rand.NewSource(seed ^ derelict.DecaySalt))
+	breached := breachedModules(mods, look, keyModule, logModule, decRng)
 	// Modules: each script into its slot, then its door.
 	runner := structureRunner
 	for i := range mods {
@@ -396,17 +405,29 @@ func (StationPrimer) Prime(level *world.Level, params map[string]any, seed int64
 			}
 		}
 		p := moduleParams(m)
+		script := ModuleKinds[m.kind].Script
+		if breached[i] {
+			// Decay blew it open to space: the breach in its place, its
+			// stores on the deck plate left at its heart.
+			script = "hull_breach"
+		}
 		if runner != nil {
-			if err := runner(level, ModuleKinds[m.kind].Script, s.x, s.y, s.w, s.h, p, rng.Int63()); err != nil {
-				log.Printf("station: module %s (%s): %v", m.id, ModuleKinds[m.kind].Script, err)
+			if err := runner(level, script, s.x, s.y, s.w, s.h, p, rng.Int63()); err != nil {
+				log.Printf("station: module %s (%s): %v", m.id, script, err)
 			}
 		}
-		decayModule(level, m, runner, decayRng)
+		if !breached[i] {
+			decayModule(level, m, runner, decayRng)
+		}
 		openDoor(level, s, m.z)
 		ownFrameDoors(level, s, m.z)
 		sealed := ""
 		if m.plan != nil {
 			sealed = m.plan.Sealed
+		}
+		doorway := derelict.DoorOpen
+		if m.kind != "dock" && m.kind != "bridge" && sealed == "" && !breached[i] {
+			doorway = rules.RollDoorway(decRng, look.Decay)
 		}
 		switch {
 		case sealed != "":
@@ -420,7 +441,13 @@ func (StationPrimer) Prime(level *world.Level, params map[string]any, seed int64
 			if d := spawnDoor(level, "airlock", s.doorX, s.doorY, m.z, true); d != nil {
 				d.GetComponent(rlcomponents.Door).(*rlcomponents.DoorComponent).Locked = true
 				d.AddComponent(&components.PoweredComponent{Grid: "main", Unlock: true})
+				if decRng.Intn(100) < derelict.At(rules.BridgeDoorDead, look.Decay) {
+					// Its circuit died with the station: forced, not powered, open.
+					derelict.KillDoor(d)
+				}
 			}
+		default:
+			doorwayDoor(level, s, m.z, doorway)
 		}
 		if m.id == keyModule {
 			spawnItem(level, StationKeycard, s.x+s.w/2, s.y+s.h/2-1, m.z)
@@ -453,6 +480,8 @@ func (StationPrimer) Prime(level *world.Level, params map[string]any, seed int64
 			}
 		}
 	}
+	// The rest of its decay: lights and power, loot, sleepers.
+	decayStationRest(level, mods, look, StationGridLive(plan, look, seed), decRng)
 	if wr != nil && wr.ok {
 		buildWreck(level, plan.Wreck, wr, runner, rng)
 	} else if wr != nil {
@@ -496,6 +525,7 @@ func (StationPrimer) Prime(level *world.Level, params map[string]any, seed int64
 	if big != nil {
 		level.TagRegion("station_room_large", big.X+big.W/2, big.Y+big.H/2, 0)
 	}
+	level.Flags["station_decay"] = float64(look.Decay)
 	log.Printf("StationPrimer: %s %s station, %d decks, %d modules (%d unplaced)", plan.Purpose, frame, decks, len(level.Modules), unplacedCount(mods))
 	return nil
 }
@@ -1198,12 +1228,14 @@ func DressStation(level *world.Level, params map[string]any, seed int64) derelic
 	if plan == nil {
 		plan = DefaultStationPlan(seed, min(level.GetDepth(), 5))
 	}
-	look := derelict.Override(derelict.RollStation(plan.Purpose, plan.StationDamage, seed), params)
+	look := StationLook(params, plan, seed)
 	zs := make([]int, level.GetDepth())
 	for z := range zs {
 		zs[z] = z
 	}
 	derelict.Dress(level, look, 0, 0, level.GetWidth(), level.GetHeight(), zs, seed)
-	log.Printf("StationPrimer: dressed as %s", look)
+	// Its defences wake now the site's flags are known (stage 2).
+	n := StationDefences(level, look, seed)
+	log.Printf("StationPrimer: dressed as %s, %d defences", look, n)
 	return look
 }

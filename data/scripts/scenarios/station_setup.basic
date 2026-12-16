@@ -19,7 +19,10 @@ function on_setup()
     sname = get_flag("settlement_name")
     faction = get_flag("colonist_faction")
 
-    if get_region_count("module:generator") > 0 then
+    if get_flag_or("power:main", 0) = 1 then
+        # A clean station (derelicts stage 2): its grid never went down. DRAFT.
+        add_message("Day 1. The station's lights are still on. Someone kept it running, or left only lately.")
+    elseif get_region_count("module:generator") > 0 then
         gz = get_region_z("module:generator", 0)
         add_message("Day 1. The station is dark and cold. The main generator is " + deck_word(gz - sz) + ". Bring machine parts and fuel.")
     else

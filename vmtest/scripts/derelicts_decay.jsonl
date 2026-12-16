@@ -1,0 +1,209 @@
+{"name":"derelicts_decay","seed":114,"config":{"debugDisableLighting":true,"rivalsByCount":true}}
+# Derelicts and corruption, stage 2 (docs/brainstorm/derelicts_corruption_plan.md,
+# 'As built (stage 2)'): what decay does in play. Part 1: a landed freighter
+# (no crash breaches) stamped on seed 114's landfall world at each decay,
+# its defences woken: lights dying, holes torn in its hull, turrets fewer
+# and none at derelict. Part 2: seed 114's four abandoned stations, each
+# built at a forced decay: clean (sys_33, a threat site: power on from the
+# start, working doors, turrets live), stained (sys_48), failing (sys_73:
+# dead doors, a breached section; a dead door's hover, wrapped to the panel,
+# forced by a Labourer) and derelict (sys_11). The Star Map's line on a
+# station once known, from orbit (clean and lit; failing). Lighting is off so whole modules show; decay's dead lights read
+# in the inspector and on hover, not on screen.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"VM Decay"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"114"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"debug","cmd":"wake 6"}
+{"op":"debug","cmd":"fuel 600"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"row:locList:start"}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"wait","ticks":5}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":5}
+{"op":"click","target":"dash:returnSiteBtn"}
+{"op":"wait_until","path":"state","eq":"site","max_ticks":60}
+{"op":"wait","ticks":5}
+# Part 1: a landed freighter, decay 0 to 3, its defences woken.
+{"op":"debug","cmd":"derelict ship standard 0 0 freighter woken"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"derelict.last","eq":"ship standard decay 0 corruption 0"}
+{"op":"assert","path":"derelict.turrets","gte":1}
+{"op":"screenshot","name":"wreck_clean"}
+{"op":"debug","cmd":"derelict ship standard 1 0 freighter woken"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"derelict.last","eq":"ship standard decay 1 corruption 0"}
+{"op":"screenshot","name":"wreck_stained"}
+{"op":"debug","cmd":"derelict ship standard 2 0 freighter woken"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"derelict.last","eq":"ship standard decay 2 corruption 0"}
+{"op":"assert","path":"derelict.dead_lights","gte":1}
+{"op":"screenshot","name":"wreck_failing"}
+{"op":"debug","cmd":"derelict ship standard 3 0 freighter woken"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"derelict.last","eq":"ship standard decay 3 corruption 0"}
+{"op":"screenshot","name":"wreck_derelict"}
+# A colony ship failing with doors in its keel doorways (as some wrecks
+# have): its make's doors, working, dead or open by its decay.
+{"op":"debug","cmd":"derelict ship standard 2 0 colony doors"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"derelict.last","eq":"ship standard decay 2 corruption 0"}
+{"op":"assert","path":"in_view.airlock","gte":1}
+{"op":"screenshot","name":"wreck_doors"}
+# Part 2a: a clean station (sys_33) whose grid is still live: its generator
+# runs, its lights are on, its rooms have working doors.
+{"op":"debug","cmd":"derelict force 0"}
+{"op":"debug","cmd":"derelict grid on"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"debug","cmd":"see sys_33"}
+{"op":"click","target":"row:locList:sys_33"}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"campaign.location_id","eq":"sys_33"}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":5}
+{"op":"click","target":"dash:returnSiteBtn"}
+{"op":"wait_until","path":"state","eq":"site","max_ticks":60}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"derelict.decay","eq":0}
+{"op":"assert","path":"derelict.power","eq":1}
+{"op":"assert","path":"derelict.dead_doors","eq":0}
+{"op":"assert","path":"derelict.breached","eq":0}
+{"op":"assert","path":"site_structures.airlock","gte":4}
+{"op":"screenshot","name":"station_clean_landing"}
+{"op":"debug","cmd":"module walk generator"}
+{"op":"wait","ticks":20}
+{"op":"assert","path":"in_view.station_generator","eq":1}
+{"op":"screenshot","name":"station_clean_generator"}
+{"op":"debug","cmd":"deck 0"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"station_clean_deck0"}
+{"op":"debug","cmd":"deck 1"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"station_clean_deck1"}
+{"op":"debug","cmd":"deck 2"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"station_clean_deck2"}
+# The Star Map says it from orbit, now the station is known.
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"row:locList:sys_33"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"selected_location.condition","contains":"lights are still on"}
+{"op":"screenshot","name":"starmap_condition_clean"}
+{"op":"debug","cmd":"derelict grid rolled"}
+# Part 2b: a stained station (sys_48): some lights dead, some dead doors.
+{"op":"debug","cmd":"derelict force 1"}
+{"op":"debug","cmd":"see sys_48"}
+{"op":"click","target":"row:locList:sys_48"}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"campaign.location_id","eq":"sys_48"}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":5}
+{"op":"click","target":"dash:returnSiteBtn"}
+{"op":"wait_until","path":"state","eq":"site","max_ticks":60}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"derelict.decay","eq":1}
+{"op":"assert","path":"derelict.dead_doors","gte":1}
+{"op":"screenshot","name":"station_stained_landing"}
+{"op":"debug","cmd":"deck 0"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"station_stained_deck0"}
+{"op":"debug","cmd":"deck 1"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"station_stained_deck1"}
+{"op":"debug","cmd":"deck 2"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"station_stained_deck2"}
+# Part 2c: a failing station (sys_73, quiet): dead doors and a breached
+# section; a dead door's hover, then forced open by a Labourer.
+{"op":"debug","cmd":"derelict force 2"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"debug","cmd":"see sys_73"}
+{"op":"click","target":"row:locList:sys_73"}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"campaign.location_id","eq":"sys_73"}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"row:shipList:1"}
+{"op":"click","target":"row:shipList:2"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":5}
+{"op":"click","target":"dash:returnSiteBtn"}
+{"op":"wait_until","path":"state","eq":"site","max_ticks":60}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"derelict.decay","eq":2}
+{"op":"assert","path":"derelict.dead_doors","gte":1}
+{"op":"assert","path":"derelict.breached","gte":1}
+{"op":"assert","path":"derelict.turrets","eq":0}
+{"op":"screenshot","name":"station_failing_landing"}
+{"op":"debug","cmd":"deck 0"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"station_failing_deck0"}
+{"op":"debug","cmd":"deck 1"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"station_failing_deck1"}
+{"op":"debug","cmd":"deck 2"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"station_failing_deck2"}
+{"op":"debug","cmd":"focus dead_door"}
+{"op":"wait","ticks":2}
+{"op":"move","target":"focused"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"hover_pen","contains":"force it open"}
+{"op":"screenshot","name":"dead_door_hover"}
+{"op":"click","target":"focused"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"hover_task","eq":"Force door"}
+{"op":"screenshot","name":"dead_door_ordered"}
+{"op":"debug","cmd":"setjob @all labourer"}
+{"op":"wait_until","path":"derelict.forced_doors","gte":1,"max_ticks":9000}
+{"op":"debug","cmd":"focus dead_door"}
+{"op":"screenshot","name":"dead_door_forced"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"row:locList:sys_73"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"selected_location.condition","contains":"holed in places"}
+{"op":"screenshot","name":"starmap_condition_failing"}
+# Part 2d: a derelict station (sys_11): more breached, most lights dead,
+# no turrets.
+{"op":"debug","cmd":"derelict force 3"}
+{"op":"debug","cmd":"see sys_11"}
+{"op":"click","target":"row:locList:sys_11"}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"campaign.location_id","eq":"sys_11"}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":5}
+{"op":"click","target":"dash:returnSiteBtn"}
+{"op":"wait_until","path":"state","eq":"site","max_ticks":60}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"derelict.decay","eq":3}
+{"op":"assert","path":"derelict.breached","gte":2}
+{"op":"assert","path":"derelict.turrets","eq":0}
+{"op":"screenshot","name":"station_derelict_landing"}
+{"op":"debug","cmd":"deck 0"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"station_derelict_deck0"}
+{"op":"debug","cmd":"deck 1"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"station_derelict_deck1"}
+{"op":"debug","cmd":"deck 2"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"station_derelict_deck2"}
+{"op":"debug","cmd":"derelict force off"}

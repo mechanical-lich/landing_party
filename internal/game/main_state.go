@@ -2277,11 +2277,22 @@ func (s *MainState) addRepairTask(ent *ecs.Entity) {
 		}
 	}
 	b := construction.GetBuildable(rc.Into)
+	required := b.BuildTime
+	if b.Force {
+		// A dead door (derelicts stage 2): its work is the data's.
+		if w := derelict.Rules().ForceWork; w > 0 {
+			required = w
+		}
+	}
 	s.MainSettlement.Tasks.AddTask(&task.Task{
 		Action: task_requests.BuildAction,
-		Data:   task_requests.BuildRequest{X: x, Y: y, Z: z, Type: rc.Into, Required: b.BuildTime, Replace: true},
+		Data:   task_requests.BuildRequest{X: x, Y: y, Z: z, Type: rc.Into, Required: required, Replace: true},
 		X:      x, Y: y, Z: z,
 	})
+	if b.Force {
+		message.PostMessage("Orders", fmt.Sprintf("Ordered forced open: %s.", rlentity.GetName(ent))) // DRAFT
+		return
+	}
 	if len(b.Cost) == 0 {
 		message.PostMessage("Orders", fmt.Sprintf("Repair ordered: %s.", rlentity.GetName(ent)))
 		return
@@ -2451,7 +2462,13 @@ func (s *MainState) updateHovered() {
 		}
 		return
 	}
-	gui.EntityHoverLines = func(e *ecs.Entity) []string { return penHover(s.level, e) }
+	gui.EntityHoverLines = func(e *ecs.Entity) []string {
+		if derelict.IsDeadDoor(e) {
+			// Derelicts stage 2: a dead door, and what opens it. DRAFT.
+			return []string{"Dead: no power, jammed shut.", "Click to have a Labourer force it open."}
+		}
+		return penHover(s.level, e)
+	}
 	tX, tY := s.camera.ScreenToWorld(cX, cY)
 	s.hoverTileX = tX
 	s.hoverTileY = tY
@@ -2922,6 +2939,13 @@ func (s *MainState) evaluateQuests() {
 	ctx.KilledTargets = s.campaign.KilledTargets
 
 	for _, q := range s.campaign.EvaluateQuests(ctx) {
+		if foundSet(s.level, q) {
+			// Derelicts stage 2 (draft): a station found with its power still
+			// on meets its Power Restored goal on arrival; nothing was done,
+			// so nothing is paid.
+			message.PostMessage("Mission", "Quest met: "+q.Name+". It was already so when you came: no reward.") // DRAFT
+			continue
+		}
 		if s.wm != nil {
 			s.wm.applyQuestReward(q)
 		}
@@ -3297,4 +3321,15 @@ func (s *MainState) observerContext(tX, tY int) {
 	default:
 		s.SetContextEntity("Inspect: "+entityDisplayLabel(e), "Click to see its stats and inventory.", e)
 	}
+}
+
+// foundSet reports whether q waits on a level flag the place already had
+// set when it was found (generation.FoundSuffix: a station's grid still
+// live), not one the player's people set.
+func foundSet(level *world.Level, q *campaign.Quest) bool {
+	if level == nil || q == nil || q.Objective.Trigger != objective.TriggerFlagSet || q.Objective.Flag == "" {
+		return false
+	}
+	v, ok := level.Flags[q.Objective.Flag+generation.FoundSuffix]
+	return ok && v != nil && v != 0.0 && v != false && v != ""
 }

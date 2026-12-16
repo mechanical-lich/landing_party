@@ -1061,7 +1061,9 @@ func registerSetupFuncs(interp *basic.MechBasic, ctx *setupContext) {
 	// "station" (a station module stamped alone). The params make, decay and
 	// corruption set them; what is not set is rolled from the stamp's seed,
 	// never from the script's draws. The param looks = "none" leaves it
-	// plain. Returns 1 when dressed.
+	// plain. A wreck's decay (stage 2: its lights, holes, loot, sleepers and
+	// defences) is queued for the end of the site's build
+	// (derelict.LayPending). Returns 1 when dressed.
 	reg("dress_place", func(args ...any) (any, error) {
 		if len(args) < 6 {
 			return float64(0), nil
@@ -1074,6 +1076,12 @@ func registerSetupFuncs(interp *basic.MechBasic, ctx *setupContext) {
 		x, y, z := int(toSetupFloat(args[1])), int(toSetupFloat(args[2])), int(toSetupFloat(args[3]))
 		w, h := int(toSetupFloat(args[4])), int(toSetupFloat(args[5]))
 		seed := placeSeed(ctx.seed, x, y, w, h)
+		// A place whose seed was given before it was built (a history stamp's,
+		// a fixture's: place_seed) rolls from that, so the Star Map can read
+		// its condition before landing (stage 2).
+		if v, ok := paramInt64(p, "place_seed"); ok {
+			seed = v
+		}
 		var look derelict.Look
 		if kind == derelict.Station {
 			purpose, _ := p["purpose"].(string)
@@ -1084,6 +1092,12 @@ func registerSetupFuncs(interp *basic.MechBasic, ctx *setupContext) {
 		}
 		look = derelict.Override(look, p)
 		derelict.Dress(level, look, x, y, w, h, []int{z}, seed)
+		// A wreck's decay in play (stage 2) waits for the site to be built.
+		if kind == derelict.Ship {
+			frame, _ := p["frame"].(string)
+			derelict.Queue(level, world.PendingPlace{Kind: look.Kind, Make: look.Make, Decay: look.Decay, Corruption: look.Corruption,
+				X: x, Y: y, Z: z, W: w, H: h, Seed: seed, Docked: frame == "station"})
+		}
 		return float64(1), nil
 	})
 
@@ -1105,6 +1119,19 @@ func registerSetupFuncs(interp *basic.MechBasic, ctx *setupContext) {
 		}
 		return float64(1), nil
 	})
+}
+
+// paramInt64 reads a whole-number param (a JSON number or an int).
+func paramInt64(p map[string]any, key string) (int64, bool) {
+	switch v := p[key].(type) {
+	case float64:
+		return int64(v), true
+	case int64:
+		return v, true
+	case int:
+		return int64(v), true
+	}
+	return 0, false
 }
 
 // placeSeed is a place's own seed: its stamp's seed and its rect.

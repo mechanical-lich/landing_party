@@ -460,8 +460,8 @@ Derelicts and corruption, stage 1 ([derelicts_corruption_plan.md](../brainstorm/
 "As built (stage 1)"). Every wreck and the abandoned station has a **make**
 (a ship's hull style or a station's shell), a **decay** (0 clean, 1 stained,
 2 failing, 3 derelict) and a **corruption** (0 none, 1 creeping, 2
-spreading, 3 consuming). They are looks only: nothing here changes a
-place's layout, loot, inhabitants or walkability, and nothing acts in play.
+spreading, 3 consuming). This section is the looks; what decay does in
+play (stage 2) is "Derelict decay" below. Corruption still does nothing.
 Package `internal/derelict`, data `data/derelicts.json` (all DRAFT).
 
 - **The roll** (`RollShip(class, seed)`, `RollStation(purpose, floor,
@@ -516,12 +516,111 @@ Package `internal/derelict`, data `data/derelicts.json` (all DRAFT).
   once the setup script has run.
 - **Saves**: the look is its tiles (saved by name) and its entities'
   sheets (saved with them); the level save's shape is unchanged.
-- **Tests**: `TestDerelictLayoutUnchanged` (every wreck class, six station
-  sites and four worlds with a wreck, against a golden written on dev
-  c8b7b7a, as rolled, at the worst and clean), `TestDerelictSheetCells`,
-  `TestDerelictRoll`, `TestDerelictWrecksBuildEveryLook`,
-  `TestDerelictStationBuildsEveryLook`, `TestDerelictTilesCountAsTheirBase`,
-  `TestDerelictSaveLoad`. vmtest script `derelicts`.
+- **Tests**: `TestDerelictSheetCells`, `TestDerelictRoll`,
+  `TestDerelictWrecksBuildEveryLook`, `TestDerelictStationBuildsEveryLook`,
+  `TestDerelictTilesCountAsTheirBase`, `TestDerelictSaveLoad`; the layout
+  goldens are under "Derelict decay". vmtest script `derelicts`.
+
+## Derelict decay
+
+Derelicts and corruption, stage 2 ([derelicts_corruption_plan.md](../brainstorm/derelicts_corruption_plan.md),
+"As built (stage 2)"). A place's decay (its look's `Decay`) now acts in
+play: power, doors, breaches, defences, loot and sleepers. Rules in
+`internal/derelict/decay.go`, the station's in
+`internal/generation/station_decay.go`, numbers in `data/derelicts.json`
+`decay` (lists by level: clean, stained, failing, derelict; all DRAFT).
+
+- **Its own source.** Every new roll draws from `rand.New(seed ^
+  derelict.DecaySalt)` (the place's seed, "Rust"), apart from the look's and
+  the growth's; a station's defences from that xor "Def". Nothing else at
+  the site moves.
+- **A wreck's decay waits for the site** (`derelict.Queue`, a
+  `world.PendingPlace` on `level.PendingPlaces`, queued by `dress_place`
+  for a ship): `derelict.LayPending` runs it (`DecayShip`) before the
+  growths, once the site is built, and records it on `level.DecayedPlaces`
+  (generation only, not saved). In order: its work lights (dead ones lose
+  their light and read "(dead)"), holes in its outer hull (`hull_holes`:
+  the wall cleared to open ground on a world; a `hull_breach` tile on a hull
+  docked at a station, `frame=station`), its loot, its sleepers, its
+  defences.
+- **A station's decay is laid by its primer** (`StationLook(params, plan,
+  seed)` is the same look `DressStation` dresses it in): breached modules
+  (`breached_modules`; the module's script is `hull_breach` instead of its
+  own, its stores on the deck plate in vacuum), a door in each module
+  doorway (`doorway_*` weights: open as before, a working `airlock` owned
+  by the colony, or a dead one), the bridge's powered door dead
+  (`bridge_door_dead_percent`), then its lights (`lights_powered_percent`),
+  loot and sleepers module by module, and a live grid when
+  `StationGridLive` (only at clean, by `grid_live_percent` for its purpose,
+  at most `grid_live_abandoned_percent` when its plan's `StationKind` is
+  abandoned and `grid_live_trouble_percent` when a module is Hazard, rolled
+  from the seed xor "Grid"; `derelict.ForceGrid` sets it): the broken
+  generator replaced by a running one, `power:main` set and marked found
+  (`power:main:found`, `generation.FoundSuffix`), the setup's first message
+  saying the lights are on. A quest goal met by a flag the place had when
+  found completes with no reward (`foundSet`, `evaluateQuests`). The level
+  flag `station_decay` is the decay. Its defences wake in `DressStation` (`StationDefences`), once
+  the site's flags are known.
+- **Never breached**: the dock, the generator, the bridge, the keycard's
+  and the log's module, a module with an event, a chapter's (`Hazard`), a
+  sealed or occupied one, the relay core and a hangar; a breached module
+  is a room off a corridor, so no corridor, stair or other room is cut
+  off. Never a dead door: the dock's doorway, a sealed (keycard) door.
+- **Dead doors** (`derelict.KillDoor`): shut, locked, nobody's, off any
+  grid, named "<name> (dead)", with a `Repairable` whose `Into` is
+  `force_door`. The default click on a Repairable already orders its
+  repair (`addRepairTask`); for `force_door` (build.json, hidden, `force`)
+  it orders a build of `force_work` work, no cost, a Labourer's. **Wreck
+  doors**: `wreck_doors_percent` of wrecks put a door in each keel doorway
+  (`keelDoorways`: a one- or two-tile gap in a column of hull wall near the
+  hull's middle row), rolled as a station's doorway, an `airlock` restyled
+  to the make's door at the tile's state. When done
+  (`handleBuildTask`) `derelict.ForceDoor` leaves the door open for good,
+  unlocked, not solid, "(forced)", instead of replacing it. Task look
+  `force` (task_looks.json). Hover lines and the inspector say what opens
+  it.
+- **Defences**: the existing `sentry_turret`, `defences` by kind and level,
+  at `defence_health_percent`, each on a free deck tile that splits no
+  walkable region of its rect (`PlaceDefences`), a station's in a module
+  other than the dock. None on a quiet site (`derelict.QuietSite`: tier
+  `quiet` or unset), so a start with no chapter stays quiet.
+- **Loot** (`DecayLoot`): each stack survives at `loot_keep_percent`; a
+  container may hold one `old_finds` entry at `old_find_percent`. Never a
+  container someone owns, nor the dock's lockers (the opening's spares).
+- **Sleepers** (`DecaySleepers`): a "Cryo Sleeper" lives at
+  `sleepers_alive_percent`; a mission's survivors (pods outside the hull)
+  and quest targets are not touched.
+- **Frames**: `RollFrame(planned, seed)` lays a station on `station_frames`
+  weights by its plan's frame, from its own source: spine, ring, cross, and
+  two new frames from the same pieces, `twin` (two spines joined at both
+  ends) and `comb` (a spine with an arm north and one south)
+  (`station_frames.go`). `generation.ForceFrame` sets it (tests).
+- **A place's seed known in advance**: a history wreck stamp carries
+  `place_seed` (`history.PlaceSeed(site seed, event ID)`), a fixture wreck
+  gets one when placed (`fixturePlaceSeed`); `dress_place` rolls the look and
+  queues the decay from it instead of from the stamp's seed and rect. The
+  Star Map's condition line (`siteConditionOf`, `site_condition.go`) reads
+  the same rolls before landing: a mission's or lost rival's wreck, else the
+  station, else the first history wreck; shown with the summary, above it.
+  Not for a wreck a scenario's own features stamp (no seed in advance).
+- **Saves**: dead doors are doors with a Repairable (both saved); a force
+  order is a BuildRequest with its progress (saved with the settlement);
+  breaches are tiles. The save's shape is unchanged.
+- **Tests**: `TestDerelictLayoutUnchanged` (at clean, on its plan's frame,
+  with the live grid and defences off, every case builds dev c8b7b7a's
+  golden; at every decay, a site outside its wrecks is the clean build's;
+  each decay mode pinned by `testdata/derelict_decay_golden.json`, written
+  with `LP_WRITE_DERELICT_GOLDEN=1`), `TestDerelictReachable` (every kind of
+  place, every decay, 50 seeds: nothing a run needs out of reach without a
+  suit; `-v` logs the effect by level), `TestDerelictStationRulesByLevel`,
+  `TestDerelictWreckRulesByLevel`, `TestDerelictDockedHullBreaches`,
+  `TestDerelictLootByLevel`, `TestDerelictSleepersByLevel`,
+  `TestDerelictQuietSiteHasNoDefences`, `TestDerelictSameSeedSamePlace`,
+  `TestDerelictStationFrames`, `TestDerelictForceDoor`,
+  `TestDerelictDecaySaveLoad`, `TestDerelictWreckDoors`,
+  `TestDerelictStarMapConditionMatchesTheSite`,
+  `TestDerelictFoundPowerPaysNothing`. vmtest scripts `derelicts_decay`,
+  `derelicts_power`.
 
 ## Determinism
 

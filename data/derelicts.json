@@ -38,5 +38,51 @@
   "fixture_looks": {"colony_structures": ["derelict", "corrupt"], "ship_stations": ["derelict", "corrupt"]},
   "derelict_from_decay": 2,
   "_door_from": "Doors restyled to the make's door: these blueprints, kept as they are but drawn from the style's sheet.",
-  "door_from": ["airlock", "blast_door"]
+  "door_from": ["airlock", "blast_door"],
+  "_decay": "Stage 2 (docs/brainstorm/derelicts_corruption_plan.md, 'As built (stage 2)'): what decay does in play, all DRAFT. Each list is by decay level: clean, stained, failing, derelict. Ranges are [least, most]. Every roll draws from the place's own source.",
+  "decay": {
+    "_grid_live": "Only a clean station's grid can still be live (its main generator running from the start, power on); else it is dead until repaired, as before. Whether a clean one is live is rolled from its own source, at a chance by what it is and what happened to it: by purpose (an uncrewed relay was kept on standby; a refinery or a shipyard was shut down when its crew left), less when its history left it abandoned (shut down on leaving) or a chapter's trouble is aboard (the power cut when it went wrong). The owner (2026-12-15): sometimes off, sometimes on.",
+    "grid_live_percent": {"default": 50, "relay": 85, "research": 45, "habitat": 55, "garrison": 60, "refinery": 35, "shipyard": 35},
+    "grid_live_abandoned_percent": 15,
+    "grid_live_trouble_percent": 20,
+    "_lights_powered_percent": "The share of a station's lights still wired to its grid (the rest stay dark for good, 'dead'); on a wreck, the share of its work lights still burning.",
+    "lights_powered_percent": [100, 70, 35, 10],
+    "_bridge_door_dead_percent": "The chance a station's powered bridge door has died with its circuit: it stays shut when the power comes back and must be forced.",
+    "bridge_door_dead_percent": [0, 25, 60, 100],
+    "_doorways": "Each module doorway of a station (not the dock's, the bridge's or a sealed one), and each keel doorway of a wreck with doors, is a working door (opens for the crew), a dead door (shut; must be forced) or open (no door: at clean propped open, at derelict gone). Weights. A clean station's rooms mostly have working doors (the owner, 2026-12-15).",
+    "doorway_works": [80, 35, 20, 0],
+    "doorway_dead": [0, 15, 40, 35],
+    "doorway_open": [20, 50, 40, 65],
+    "_wreck_doors_percent": "The chance a wreck has doors in its keel doorways (the doorways between its sections), each rolled as a station's doorway is, in its make's door; the rest stay open doorways. The owner (2026-12-15): sometimes.",
+    "wreck_doors_percent": 40,
+    "_force_work": "The work to force a dead door open (a build's work points; a Labourer at Str 10 does about one a turn).",
+    "force_work": 40,
+    "_breached_modules": "How many of a station's modules are blown open to space (hull_breach), never one a run needs.",
+    "breached_modules": [[0, 0], [0, 0], [1, 2], [2, 4]],
+    "_hull_holes": "Holes torn in a wreck's outer hull: open ground on a world, a hull breach on a hull docked at a station.",
+    "hull_holes": [[0, 0], [0, 1], [2, 4], [4, 8]],
+    "_defences": "Sentry turrets (the existing sentry_turret) woken in a place, by kind; none on a quiet site.",
+    "defence_blueprint": "sentry_turret",
+    "defences": {"station": [[2, 3], [1, 2], [0, 1], [0, 0]], "ship": [[1, 2], [0, 1], [0, 1], [0, 0]]},
+    "_defence_health_percent": "A woken turret's health, of its full.",
+    "defence_health_percent": [100, 70, 40, 0],
+    "_loot_keep_percent": "The chance each stack in a place's containers survived (the dock's lockers, which the opening needs, are never touched).",
+    "loot_keep_percent": [100, 70, 40, 15],
+    "_old_find_percent": "The chance a container holds one old find (old_finds): what survives an old place is older and rarer.",
+    "old_find_percent": [0, 10, 30, 55],
+    "old_finds": [
+      {"blueprint": "alien_alloy", "min": 1, "max": 3, "weight": 40},
+      {"blueprint": "tech_fragment", "min": 1, "max": 1, "weight": 35},
+      {"blueprint": "fission_core", "min": 1, "max": 1, "weight": 15},
+      {"blueprint": "old_steel_blade", "min": 1, "max": 1, "weight": 10}
+    ],
+    "_sleepers_alive_percent": "The chance each sleeper in a cryo berth is still alive (a mission's survivors are never touched: they wait outside the hull).",
+    "sleepers_alive_percent": [100, 80, 40, 10]
+  },
+  "_station_frames": "More station layouts (stage 2): the frame a station is laid on, weighted by the frame its plan names. Rolled from the station's own source.",
+  "station_frames": {
+    "spine": {"spine": 50, "twin": 25, "comb": 25},
+    "ring":  {"ring": 60, "twin": 20, "comb": 20},
+    "cross": {"cross": 60, "twin": 20, "comb": 20}
+  }
 }

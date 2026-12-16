@@ -47,6 +47,7 @@
     "passout": {"family": "personal", "name": "Passed out"},
 
     "patch": {"family": "making", "name": "Patch", "icon": [128, 80]},
+    "force": {"family": "making", "name": "Force door"},
     "craft": {"family": "making", "name": "Craft", "icon": [144, 64]},
     "research": {"family": "making", "name": "Research", "icon": [64, 0]},
     "reforge": {"family": "making", "name": "Reforge"}

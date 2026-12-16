@@ -1389,6 +1389,10 @@ func spawnLocationFixtures(c *campaign.Campaign, loc *campaign.Location, level *
 			for k, v := range f.Params { // a derelict's class, crew, occupants (FTL plan, stage 6)
 				p[k] = v
 			}
+			if _, set := p["place_seed"]; !set && f.Structure == "crashed_ship" {
+				// Its own seed, known before it is built (derelicts stage 2).
+				p["place_seed"] = fixturePlaceSeed(loc, f, i)
+			}
 			if f.Kind == campaign.GateControlsKind {
 				for k, v := range gateVaultParams(c, loc) {
 					p[k] = v
@@ -1978,4 +1982,12 @@ func readGz(path string, v any) error {
 		return err
 	}
 	return json.Unmarshal(data, v)
+}
+
+// fixturePlaceSeed is a wreck fixture's own seed (derelicts stage 2): its
+// site's seed and its fixture hash, 52 bits so it keeps exact as a JSON
+// number. Its look and decay roll from it, so the Star Map reads them
+// before the wreck is built.
+func fixturePlaceSeed(loc *campaign.Location, f *campaign.QuestFixture, i int) float64 {
+	return float64(uint64(loc.Seed+int64(fixtureHash(f.QuestID+f.EventID, i))) & (1<<52 - 1))
 }

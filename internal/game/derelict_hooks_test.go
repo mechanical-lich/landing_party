@@ -51,3 +51,52 @@ func forceDerelictLooks(t *testing.T, mode string) {
 		derelict.Force = nil
 	}
 }
+
+// forceDerelictDecay forces every rolled look's decay, until the test ends.
+func forceDerelictDecay(t *testing.T, decay int) {
+	t.Helper()
+	saved := derelict.Force
+	t.Cleanup(func() { derelict.Force = saved })
+	derelict.Force = func(l derelict.Look) derelict.Look {
+		l.Decay = decay
+		return l
+	}
+}
+
+// forceDerelictMode forces the looks of a stage 2 mode: as rolled, a decay
+// by name (stained, failing, derelict), or the worst look.
+func forceDerelictMode(t *testing.T, mode string) {
+	t.Helper()
+	switch mode {
+	case "stained":
+		forceDerelictDecay(t, derelict.Stained)
+	case "failing":
+		forceDerelictDecay(t, derelict.Failing)
+	case "derelict":
+		forceDerelictDecay(t, derelict.Derelict)
+	default:
+		forceDerelictLooks(t, mode)
+	}
+}
+
+// cleanAsDev lays a clean place as dev did, until the test ends: every
+// station on the frame its plan names, with no live grid, no woken
+// defences, no doors in its doorways and no doors in a wreck's (what a
+// clean place gains in stage 2, checked apart).
+func cleanAsDev(t *testing.T) {
+	t.Helper()
+	savedFrame := generation.ForceFrame
+	r := derelict.Rules()
+	savedGrid, savedDef, savedDoors := r.GridLivePct, r.Defences, r.WreckDoors
+	savedWorks, savedOpen := r.DoorwayWorks, r.DoorwayOpen
+	t.Cleanup(func() {
+		generation.ForceFrame = savedFrame
+		r.GridLivePct, r.Defences, r.WreckDoors = savedGrid, savedDef, savedDoors
+		r.DoorwayWorks, r.DoorwayOpen = savedWorks, savedOpen
+	})
+	generation.ForceFrame = func(planned string) string { return planned }
+	r.GridLivePct, r.Defences, r.WreckDoors = nil, nil, 0
+	// A clean station's doorways open, as dev built them.
+	r.DoorwayWorks = append([]int{0}, savedWorks[1:]...)
+	r.DoorwayOpen = append([]int{100}, savedOpen[1:]...)
+}

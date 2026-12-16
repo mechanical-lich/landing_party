@@ -9,6 +9,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/campaign"
 	"github.com/mechanical-lich/landing_party/internal/components"
 	"github.com/mechanical-lich/landing_party/internal/config"
+	"github.com/mechanical-lich/landing_party/internal/derelict"
 	"github.com/mechanical-lich/landing_party/internal/lives"
 	"github.com/mechanical-lich/landing_party/internal/research"
 	"github.com/mechanical-lich/landing_party/internal/settlement"
@@ -590,7 +591,9 @@ func inspectStructure(e *ecs.Entity, add func(string, ...any), section func(stri
 	if e.HasComponent(components.Powered) {
 		add("Unpowered (grid %s)", e.GetComponent(components.Powered).(*components.PoweredComponent).Grid)
 	}
-	if e.HasComponent(components.Repairable) {
+	if derelict.IsDeadDoor(e) {
+		add("Dead door: click to have it forced open") // DRAFT
+	} else if e.HasComponent(components.Repairable) {
 		add("Broken: repairs into %s", e.GetComponent(components.Repairable).(*components.RepairableComponent).Into)
 	}
 	if e.HasComponent(components.Material) {

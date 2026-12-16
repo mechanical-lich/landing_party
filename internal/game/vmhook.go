@@ -143,6 +143,10 @@ func vmState(cur state.StateInterface) map[string]any {
 					"summary": loc.Summary, "history_summary": vmHistorySummary(s.campaign, loc), "tier": s.campaign.LocationTier(loc),
 					"known_factions": len(loc.KnownPresences()), "gate_jump": s.campaign.GateJump(s.wm.viewedShip().record(), loc.ID),
 					"travel_days": s.campaign.TravelDays(s.wm.viewedShip().record(), loc.ID), "map_id": loc.MapID}
+				if loc.Summary != "" {
+					// The condition line the info pane shows (derelicts stage 2).
+					out["selected_location"].(map[string]any)["condition"] = p.conditionLine(loc)
+				}
 				if y, ok := yieldFor(loc.MapID); ok && loc.Identified {
 					// The Star Map's resource hint, in its words (starmap_yield.go).
 					out["selected_location"].(map[string]any)["yield"] = map[string]any{
@@ -180,7 +184,7 @@ func vmState(cur state.StateInterface) map[string]any {
 		_, out["cursor_label"], _ = s.cursorLook()
 		out["hover_task"] = ""
 		out["hover_waiting"] = "" // the hovered order's "Waiting:" reason (task_waiting.go)
-		out["hover_pen"] = ""     // the hover panel's pen lines on a trough or kept animal (farming stage 3)
+		out["hover_pen"] = ""     // the hover panel's extra lines: a pen's on a trough or kept animal (farming stage 3), a dead door's (derelicts stage 2)
 		if s.hoverActive {
 			out["hover_task"] = s.taskNamesAt(s.hoverTileX, s.hoverTileY, s.camera.Z)
 			out["hover_waiting"] = s.taskWaitingAt(s.hoverTileX, s.hoverTileY, s.camera.Z)
@@ -188,7 +192,11 @@ func vmState(cur state.StateInterface) map[string]any {
 				var buf []*ecs.Entity
 				s.level.GetEntitiesAt(s.hoverTileX, s.hoverTileY, s.camera.Z, &buf)
 				for _, e := range buf {
-					if lines := penHover(s.level, e); len(lines) > 0 {
+					hl := penHover
+					if gui.EntityHoverLines != nil {
+						hl = func(_ *world.Level, e *ecs.Entity) []string { return gui.EntityHoverLines(e) }
+					}
+					if lines := hl(s.level, e); len(lines) > 0 {
 						out["hover_pen"] = strings.Join(lines, "\n")
 						break
 					}
@@ -237,7 +245,38 @@ func vmState(cur state.StateInterface) map[string]any {
 					growths++
 				}
 			}
-			out["derelict"] = map[string]any{"last": vmDerelictLast, "growths": growths}
+			dd := map[string]any{"last": vmDerelictLast, "growths": growths}
+			// Stage 2: what decay left on the level.
+			deadDoors, forced, turrets, deadLights, breached := 0, 0, 0, 0, 0
+			for _, list := range [][]*ecs.Entity{s.level.Entities, s.level.StaticEntities} {
+				for _, e := range list {
+					if e == nil {
+						continue
+					}
+					name := ""
+					if e.HasComponent(rlcomponents.Description) {
+						name = e.GetComponent(rlcomponents.Description).(*rlcomponents.DescriptionComponent).Name
+					}
+					switch {
+					case derelict.IsDeadDoor(e):
+						deadDoors++
+					case e.HasComponent(rlcomponents.Door) && strings.HasSuffix(name, derelict.ForcedSuffix):
+						forced++
+					case e.Blueprint == "sentry_turret":
+						turrets++
+					case derelict.IsLight(e) && strings.HasSuffix(name, derelict.DeadSuffix):
+						deadLights++
+					}
+				}
+			}
+			for _, r := range s.level.Rooms {
+				if r.Name == "Breached Section" {
+					breached++
+				}
+			}
+			dd["dead_doors"], dd["forced_doors"], dd["turrets"], dd["dead_lights"], dd["breached"] = deadDoors, forced, turrets, deadLights, breached
+			dd["decay"], dd["power"] = s.level.Flags["station_decay"], s.level.Flags["power:main"]
+			out["derelict"] = dd
 			if m := s.level.ModuleAt(cx, cy, s.camera.Z); m != nil {
 				out["view_module"] = m.ID
 			} else {
@@ -1978,9 +2017,53 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 		// (station_lab, 13x9), the eight growths in a row ("derelict
 		// pool": the photosynthesis pool clean, derelict and corrupt) at the camera's
 		// centre, on cleared ground, in that look, its growths laid
-		// (derelicts_corruption_plan.md, stage 1), and centre on it.
-		s, ok := cur.(*MainState)
+		// (derelicts_corruption_plan.md, stage 1), and centre on it. A
+		// wreck's decay (stage 2) is laid with it; "woken" wakes its
+		// defences as on a site that is not quiet. "derelict force
+		// <0-3|off>" forces the decay of every place built after it (a
+		// station a script then travels to).
 		f := strings.Fields(rest)
+		if len(f) == 2 && f[0] == "grid" {
+			// "derelict grid <on|off|rolled>": a clean station built after it
+			// has its grid live, dead, or as rolled.
+			switch f[1] {
+			case "on", "off":
+				on := f[1] == "on"
+				derelict.ForceGrid = func(bool) bool { return on }
+			default:
+				derelict.ForceGrid = nil
+			}
+			return "grid " + f[1], nil
+		}
+		if len(f) == 2 && f[0] == "force" {
+			if f[1] == "off" {
+				derelict.Force = nil
+				return "decay as rolled", nil
+			}
+			d, err := strconv.Atoi(f[1])
+			if err != nil || d < derelict.Clean || d > derelict.Derelict {
+				return "", fmt.Errorf("usage: derelict force <0-3|off>")
+			}
+			derelict.Force = func(l derelict.Look) derelict.Look {
+				l.Decay = d
+				return l
+			}
+			return fmt.Sprintf("decay forced to %d", d), nil
+		}
+		woken, doors := false, false
+		for n := len(f); n > 0 && (f[n-1] == "woken" || f[n-1] == "doors"); n = len(f) {
+			woken = woken || f[n-1] == "woken"
+			doors = doors || f[n-1] == "doors"
+			f = f[:n-1]
+		}
+		if doors {
+			// This wreck has doors in its keel doorways (as some do).
+			r := derelict.Rules()
+			saved := r.WreckDoors
+			r.WreckDoors = 100
+			defer func() { r.WreckDoors = saved }()
+		}
+		s, ok := cur.(*MainState)
 		if !ok || s.level == nil || len(f) < 1 {
 			return "", fmt.Errorf("usage: derelict ship|station <make> <decay> <corruption> [class] [docked] | derelict growths (on a level)")
 		}
@@ -2081,6 +2164,20 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 		if f[0] == "station" {
 			look = derelict.Override(derelict.Look{Kind: derelict.Station}, params)
 			derelict.Dress(s.level, look, x, y, w, h, []int{z}, 1)
+		}
+		if woken {
+			for i := range s.level.PendingPlaces {
+				s.level.PendingPlaces[i].Quiet = false
+			}
+			tier, had := s.level.Flags["tier"]
+			s.level.Flags["tier"] = "threat"
+			defer func() {
+				if had {
+					s.level.Flags["tier"] = tier
+				} else {
+					delete(s.level.Flags, "tier")
+				}
+			}()
 		}
 		n := derelict.LayPending(s.level)
 		s.camera.CenterOn(cx, cy, z)
@@ -2230,8 +2327,8 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 			if l == nil {
 				continue
 			}
-			// "@<job>": everyone holding that job.
-			if colonistName(e) == f[0] || strings.HasPrefix(f[0], "@") && l.Job == f[0][1:] {
+			// "@<job>": everyone holding that job; "@all": everyone.
+			if colonistName(e) == f[0] || f[0] == "@all" || strings.HasPrefix(f[0], "@") && l.Job == f[0][1:] {
 				workerai.SetJob(e, job)
 				n++
 			}
@@ -3300,6 +3397,8 @@ func vmFind(level *world.Level, spec string) *ecs.Entity {
 			return k != nil && k.Type == strings.TrimPrefix(spec, "kin:")
 		case spec == "datapad":
 			return e.HasComponent(components.Datapad)
+		case spec == "dead_door": // a door decay left dead, to force (derelicts stage 2)
+			return derelict.IsDeadDoor(e)
 		case spec == "storage":
 			return e.HasComponent(components.Storage)
 		case spec == "structure":

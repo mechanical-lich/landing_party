@@ -1805,7 +1805,7 @@ func (h *HUDScreen) refreshHoverPanel() {
 func (h *HUDScreen) appendTileDetails(info *HoveredTileInfo) {
 	labelID := 0
 	add := func(text string) {
-		h.detailsVBox.AddChild(minui.NewLabel(fmt.Sprintf("tile_%d", labelID), text))
+		h.detailsVBox.AddChild(minui.NewLabel(fmt.Sprintf("tile_%d", labelID), wrapDetail(text)))
 		labelID++
 	}
 
@@ -2081,7 +2081,7 @@ func (h *HUDScreen) appendEntityDetails() {
 	entity := h.selectedEntity
 	labelID := 0
 	add := func(text string) {
-		h.detailsVBox.AddChild(minui.NewLabel(fmt.Sprintf("detail_%d", labelID), text))
+		h.detailsVBox.AddChild(minui.NewLabel(fmt.Sprintf("detail_%d", labelID), wrapDetail(text)))
 		labelID++
 	}
 	if EntityHoverLines != nil {

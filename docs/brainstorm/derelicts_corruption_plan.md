@@ -1,7 +1,7 @@
 # Derelicts and corruption plan
 
-Status: plan, first decisions settled (see Decisions); stage 1 built (see
-"As built (stage 1)"). Written
+Status: plan, first decisions settled (see Decisions); stages 1 and 2
+built (see "As built (stage 1)" and "As built (stage 2)"). Written
 2026-12-02 against dev at 45ea2d4. It uses the art recorded in
 `content_variety_plan.md` ("More variety, drawn ahead") and
 `ship_stations_art.md`, and builds what `ftl_travel_plan.md` left out of
@@ -194,6 +194,23 @@ setting's rule that the minority stays rare.
 8. **Corruption is a minority:** roughly one derelict in five has any, and
    consuming is rare.
 
+## Decisions on stage 2 (owner, 2026-12-15)
+
+Answers to the stage 2 questions, in the owner's words (put to the owner by
+the coordinating session):
+
+1. A clean station's power: "This is a good content option. Sometimes it
+   starts off and sometimes it's on. Could be something that's dependent on
+   the scenario."
+2. Sentry turrets as the defence: "Yes"
+3. Doors on wrecks on worlds: "Sometimes"
+4. The Star Map hinting at a site's condition: "Yes"
+5. "Should a clean station's rooms have working doors? They're open
+   doorways today." "Yes"
+6. Salvaging fixtures and parts: the owner asked what was meant. Not
+   decided; left open (see "Open for the build").
+7. The draft numbers: "Yes for now"
+
 ## Open for the build
 
 - What claiming a station gives: room to build, its working fixtures, a
@@ -208,6 +225,12 @@ setting's rule that the minority stays rare.
 - What starts corruption aboard the player's ship, and how the player is
   warned.
 - How docking with a ship or station in space works on the Star Map.
+- Salvage of a derelict's fixtures and parts (the plan's "more from a
+  cleaner place"): nothing in play takes a fixture or a part apart today,
+  so stage 2 applies the curve to what containers hold. Whether the crew
+  should break down a derelict's fixtures for materials and parts, and
+  get more from a cleaner place, is the owner's to decide (asked
+  2026-12-15).
 
 ## Out of scope
 
@@ -436,3 +459,299 @@ are final at 7f289ea; later commits change docs only.
 - `TestDerelictLayoutUnchanged`: the golden was written twice on dev with
   the same result.
 
+
+## As built (stage 2)
+
+Built 2026-12-15 on `claude/derelicts-2-9f80ac` from dev 67af038, then
+revised the same day by the owner's answers ("Decisions on stage 2").
+Developer docs: `lore.md` "Derelict decay", `structure_scripts.md`
+(`dress_place`, `crashed_ship`), `vmtest.md`; player docs:
+`dangers_and_ruins.md` "Makes and condition". Every number, name and line of
+text is DRAFT (the owner: "Yes for now").
+
+### What was built
+
+Decay now acts in play, from each place's own source (the place's seed xor
+"Rust"; the grid's xor "Grid"), on every wreck and the abandoned station
+that stage 1 dresses (not the saucer, not a boarded rival's living ship:
+`looks: "none"`).
+
+- **Power.** Only a clean station's grid can still be live, and only
+  sometimes (the owner: "Sometimes it starts off and sometimes it's on").
+  Whether it is is rolled from the station's own source at a chance by what
+  it is and what happened to it: by its purpose (an uncrewed relay kept on
+  standby 85%, a garrison 60%, a habitat 55%, a research station 45%, a
+  refinery or shipyard shut down when its crew left 35%, else 50%), at most
+  15% when its history left it abandoned (shut down on leaving), at most 20%
+  when a chapter's trouble is aboard (a module of the plan marked Hazard:
+  the power cut when it went wrong). Over 50 history stations at clean, 28%
+  are found with their power on. A live grid has its generator running from
+  the start, its lights on, its bridge door open, and the opening's first
+  line says so; a dark one opens as before ("The station is dark and
+  cold..."). From stained on the grid is dead until the generator is
+  repaired, and only part of its lights come back (70%, 35%, 10%); the rest
+  stay dark for good, "(dead)". The bridge's powered door may have died with
+  its circuit and must be forced. **A wreck's power** is its work lights:
+  the same shares still burn. A wreck has no grid.
+- **The Power Restored goal of a station found running** (draft, the
+  coordinator's suggestion): the live grid sets `power:main` and marks it
+  found (`power:main:found`); a goal met by a flag the place already had is
+  met with a message and no reward. Everything else that reads `power:main`
+  (the power system, the setup script, the objective, the repair's `:by`)
+  works as before.
+- **Doors.** Every module doorway of a station (not the dock's, the
+  bridge's or a sealed keycard door) rolls by decay: a working airlock
+  (opens for the crew), a dead one, or open (propped open at clean, gone at
+  derelict). A clean station's rooms mostly have working doors (80%; the
+  owner: "Yes"). **Some wrecks have doors** (40% of wrecks; the owner:
+  "Sometimes"): each keel doorway (between its sections) rolls the same way,
+  its doors in its make's door art; the others stay open doorways. A
+  mothership's debris has no keel doorways. A **dead door** is shut,
+  locked, nobody's, reads "(dead)" with two hover lines and an inspector
+  line; a click orders it forced (the existing repair click: it carries a
+  `Repairable` whose build is `force_door`); a Labourer works it open, no
+  cost, and it stays open for good, "(forced)". Task look `force`.
+- **Breaches.** A failing or derelict station has rooms blown open to space
+  (the `hull_breach` script in their place); only rooms off a corridor that
+  a run never needs. A wreck's hull is torn open in places from stained on:
+  open ground on a world, a `hull_breach` tile on a hull docked at a
+  station (the Patch order closes it).
+- **Defences.** The existing `sentry_turret` (the owner: "Yes"), woken
+  inside a clean place, fewer and weaker with age, none on a derelict one,
+  none on a quiet site (a quiet tier, or none given). Each stands where it
+  splits no walkable part of its place.
+- **Loot.** Stacks survive at the level's share; a container may hold one
+  old find (alien alloy, tech fragment, fission core, old steel blade),
+  likelier the older the place. The dock's lockers and owned containers are
+  never touched.
+- **Sleepers.** Each "Cryo Sleeper" lived at the level's odds. A mission's
+  survivors (in pods outside the hull), quest targets and a wreck's living
+  crew are never touched.
+- **More station layouts.** Two new frames from the existing pieces:
+  **twin** (two parallel spines joined at both ends) and **comb** (a spine
+  with an arm north and one south). There were **3** frames (spine, ring,
+  cross; most purposes allowed one); there are **5**, each planned frame
+  drawing from three.
+- **The Star Map** (the owner: "Yes"): a site with a wreck or a station has
+  one line, shown where and when its summary is (identified), above it: what
+  a crew sees from orbit, never a level name and never the growth. Station:
+  "the station's lights are still on" (live), "dark, its hull whole and
+  bright" (clean), "dark and weathered, but whole", "dark, its hull holed in
+  places", "long dead, open to space". Wreck: "a wreck, lately down, its
+  lights still burning", "some years down", "decades down, its hull torn",
+  "long dead, half fallen in". It is read from the same rolls the place is
+  built with: a station's from its site's seed and plan; a wreck's from a
+  seed it is given before it is built (`place_seed`: a history stamp's,
+  from its site's seed and event, `history.PlaceSeed`; a fixture's, from its
+  site's seed and fixture hash). A site's main place is a mission's or a
+  lost rival's wreck first, else its station, else the first wreck its
+  history left. **Not known before landing, so no line**: a wreck a
+  scenario's own features stamp (its seed comes from where it lands), the
+  saucer and a rival's living ship (no decay); a station's docked wreck is
+  not described (the line is the station's).
+- **The hover panel wraps** every line to its width (`wrapDetail`, 33
+  characters, indent kept), so a dead door's lines and the longest tile
+  names ("Research station floor, corroded", "Main Generator (dead)") fit.
+- **Hooks**: `derelict.Queue` / `level.PendingPlaces`, `level.DecayedPlaces`,
+  the level flags `station_decay` and `power:main:found`,
+  `generation.ForceFrame`, `derelict.ForceGrid`.
+
+### The numbers (draft, `data/derelicts.json` `decay`)
+
+| | clean | stained | failing | derelict |
+|---|---|---|---|---|
+| Station grid live from the start (percent, by purpose; abandoned 15, trouble 20) | relay 85, garrison 60, habitat 55, research 45, refinery and shipyard 35, else 50 | 0 | 0 | 0 |
+| Lights still wired / burning (percent) | 100 | 70 | 35 | 10 |
+| Bridge door dead (percent) | 0 | 25 | 60 | 100 |
+| Doorway: open / works / dead (weights) | 20 / 80 / 0 | 50 / 35 / 15 | 40 / 20 / 40 | 65 / 0 / 35 |
+| Wrecks with doors (percent) | 40 | 40 | 40 | 40 |
+| Work to force a door | 40 | 40 | 40 | 40 |
+| Station modules breached | 0 | 0 | 1-2 | 2-4 |
+| Wreck hull holes | 0 | 0-1 | 2-4 | 4-8 |
+| Turrets: station / wreck | 2-3 / 1-2 | 1-2 / 0-1 | 0-1 / 0-1 | 0 / 0 |
+| Turret health (percent) | 100 | 70 | 40 | - |
+| Loot stacks kept (percent) | 100 | 70 | 40 | 15 |
+| Containers with an old find (percent) | 0 | 10 | 30 | 55 |
+| Sleepers alive (percent) | 100 | 80 | 40 | 10 |
+
+Station frames by the plan's frame (weights): spine {spine 50, twin 25,
+comb 25}, ring {ring 60, twin 20, comb 20}, cross {cross 60, twin 20, comb
+20}.
+
+### The effect in play, by level
+
+From `TestDerelictReachable` (`go test ./internal/game -run
+TestDerelictReachable -v`): 50 history stations and 50 of each wreck per
+level, on a site that is not quiet. Loot is units in containers (a
+station's not counting its dock or a docked wreck). Rooms are a station's
+named rooms (modules and bays) or a wreck's sections; "open" is reached
+without forcing a door, "reachable" with it. "Power on" is the stations
+found with their grid live; "with doors" the wrecks with any door.
+
+| Place | Level | Loot | Turrets | Power on | Lights lit | With doors | Dead doors | Rooms | Breached | Open | Reachable |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| station | clean | 168.6 | 3.38 | 28% | 100% | - | 0.0 | 51.6 | 0.3 | 99% | 99% |
+| station | stained | 130.3 | 1.76 | 0% | 71% | - | 7.8 | 51.6 | 0.3 | 90% | 99% |
+| station | failing | 102.5 | 0.80 | 0% | 35% | - | 19.7 | 51.6 | 1.9 | 71% | 96% |
+| station | derelict | 85.0 | 0.00 | 0% | 9% | - | 17.4 | 51.6 | 3.3 | 70% | 94% |
+| freighter wreck | clean | 234.2 | 1.48 | - | 100% | 24% | 0.0 | 5.4 | - | 98% | 98% |
+| freighter wreck | stained | 156.4 | 0.52 | - | 68% | 22% | 0.3 | 5.4 | - | 98% | 98% |
+| freighter wreck | failing | 94.9 | 0.52 | - | 36% | 24% | 0.6 | 5.4 | - | 100% | 100% |
+| freighter wreck | derelict | 38.2 | 0.00 | - | 6% | 22% | 0.6 | 5.4 | - | 100% | 100% |
+| colony wreck | clean | 90.3 | 1.50 | - | 100% | 28% | 0.0 | 6.0 | - | 98% | 98% |
+| colony wreck | stained | 66.9 | 0.66 | - | 84% | 22% | 0.2 | 6.0 | - | 100% | 100% |
+| colony wreck | failing | 41.7 | 0.66 | - | 38% | 24% | 0.7 | 6.0 | - | 100% | 100% |
+| colony wreck | derelict | 18.9 | 0.00 | - | 10% | 20% | 0.6 | 6.0 | - | 100% | 100% |
+| warship wreck | clean | 35.8 | 1.52 | - | 100% | 28% | 0.0 | 7.0 | - | 100% | 100% |
+| warship wreck | stained | 27.2 | 0.44 | - | 71% | 34% | 0.2 | 7.0 | - | 100% | 100% |
+| warship wreck | failing | 18.8 | 0.44 | - | 33% | 36% | 1.1 | 7.0 | - | 100% | 100% |
+| warship wreck | derelict | 12.3 | 0.00 | - | 13% | 32% | 1.0 | 7.0 | - | 100% | 100% |
+| scout wreck | clean | 1.2 | 1.54 | - | 100% | 22% | 0.0 | 3.0 | - | 90% | 90% |
+| scout wreck | derelict | 0.7 | 0.00 | - | 17% | 20% | 0.2 | 3.0 | - | 100% | 100% |
+| mothership field | clean | 35.1 | 1.58 | - | 100% | 0% | 0.0 | 3.9 | - | 100% | 100% |
+| mothership field | derelict | 11.3 | 0.00 | - | 8% | 0% | 0.0 | 3.9 | - | 100% | 100% |
+| bad hop's wreck (cryo) | clean | 176.3 | 1.40 | - | 100% | 30% | 0.0 | 5.4 | - | 100% | 100% |
+| bad hop's wreck (cryo) | derelict | 37.5 | 0.00 | - | 8% | 34% | 1.0 | 5.4 | - | 100% | 100% |
+| mission's derelict | clean | 94.0 | 1.52 | - | 100% | 18% | 0.0 | 6.0 | - | 100% | 100% |
+| mission's derelict | derelict | 17.9 | 0.00 | - | 6% | 26% | 0.8 | 6.0 | - | 100% | 100% |
+
+(The test's log has every kind at every level.) A wreck's share with doors
+is below 40% because a wreck that rolls doors may roll every doorway open.
+A clean place holds the most and is guarded; a derelict one holds about a
+sixth (a wreck) to a half (a station, whose history's own stamps are not
+thinned) of it, unguarded, with an old find in more than half its
+containers. A landed hull (damage 0) has no way in on dev or here at clean
+(the scout's 90%); holes open it from stained on.
+
+### Reachability
+
+`TestDerelictReachable`: every wreck class, a bad hop's wreck with
+sleepers, a mission's derelict, and 50 history stations (every frame among
+them), at every decay, on 50 seeds, wreck doors among them: **no
+failures**. Checked from the way in (a station's dock; a wreck's open
+ground) by a colonist with no suit: every stair tile, the generator, the
+keycard, the station log, quest targets, sleepers, and every module that is
+not breached. A dead door counts as passable (an ordinary colonist forces
+it), a keycard door once the keycard is reached, the bridge's powered door
+once the generator is; a breach, space and a shut door nobody owns do not;
+a creature in the way is not a wall. `TestDerelictStationFrames` builds each
+of the five frames forced, six stations each, at failing, with the same
+check.
+
+### Choices on open points (drafts for the owner)
+
+1. **What decides a clean station's power** is its purpose and its history
+   (abandoned, or a chapter's trouble aboard), with a roll; the numbers
+   above. The primer does not know the site's scenario, so the plan's marks
+   of it stand in (a Hazard module is a chapter's trouble).
+2. **A station found running pays nothing for Power Restored** (the
+   coordinator's suggestion): the goal is met on arrival with a message and
+   no reward, so it leaves the quest list rather than waiting forever.
+3. **A clean station's rooms mostly have working doors**: 80% of doorways a
+   working door, 20% propped open.
+4. **Doors on 40% of wrecks**, every keel doorway rolled; a 2-tile doorway
+   gets a door in both tiles, one outcome.
+5. **The Star Map line** stands above the summary (the info pane is short),
+   in the summary's rule (shown once a site is identified).
+6. **A dead door is the repair order's**; **a wreck on a world has holes,
+   not breaches**; **defences are the sentry turret**, never on a quiet site.
+7. **Sleepers** in a cryo berth live at the level's odds.
+8. **Old finds** are relics already in the game.
+9. **A station's frame** is rolled from its plan's.
+
+### What differs from the plan, and why
+
+- **A wreck's decay waits for its site** (as stage 1's growths do).
+- **"Open to space" on a derelict station is its breached rooms**, never a
+  corridor.
+- **A wreck's look and decay now roll from its `place_seed`** where it has
+  one (every history wreck, every fixture wreck), not from where it lands:
+  that is what lets the Star Map know it. Its make and corruption roll from
+  it too, so a history wreck may look different from stage 1's for the same
+  site; its layout at clean is unchanged (the goldens).
+
+### What the layout goldens check now
+
+`TestDerelictLayoutUnchanged`: (1) at clean decay, on the frame its plan
+names, with what a clean place gains on purpose switched off (a live grid,
+woken turrets, working doors in its doorways, doors in a wreck's), every
+wreck case, six station sites and four worlds with a wreck build exactly
+stage 1's golden from dev c8b7b7a, whatever make and corruption they roll;
+(2) as rolled, at stained, failing, derelict and the worst look, everything
+on a world outside its wrecks (other features, wildlife, deposits) is
+exactly the clean build's, so dev's; (3) every case in those five modes is
+pinned by `testdata/derelict_decay_golden.json`, rewritten for this
+revision and matched by a second run. What a clean place gains is checked
+apart: `TestDerelictStationRulesByLevel` (a live grid only at clean, some
+live and some dark, its flag marked found), `TestDerelictWreckDoors`,
+`TestDerelictStarMapConditionMatchesTheSite`.
+
+### Not built
+
+Stages 3 to 7. Salvage of fixtures and parts (open, see "Open for the
+build"). Corruption still does nothing. Hull breaches stage 2.
+
+**Left for hull breaches stage 2**: every breached station module holds a
+locker and a lore datapad slot on a single deck plate in vacuum; a docked
+wreck's hull holes are patchable breach tiles.
+
+### Known problems
+
+- **Turrets shoot**: a colonist working near a clean wreck on a threat or
+  hazard site can be shot (seen in vmtest).
+- **A landed scout (damage 0) has no way in** until decay opens it, as on
+  dev.
+- **The Star Map pane is short**: the condition line can push the summary
+  out of view on a site whose yield graph and tags fill it.
+- **A forced door stays "(forced)"** and open; nothing replaces it yet.
+
+### Art
+
+Nothing new. Used: the stage 1 looks (a wreck's doors now drawn from
+`ship_doors` in play, not only docked), `sentry_turret`, the `hull_breach`
+tile and script. Nothing missing.
+
+### Checks
+
+Code and data are final at ecc6d72 (the revision after the owner's
+answers); the commit after it changes docs only. Logs under
+`.claude/checks/ecc6d72/` in the main checkout. (The first build of stage
+2, 35cf21c and bbcade3, has its own logs there too.)
+
+- `make test`: passes in full (1m44s, `make-test.log`). The first run
+  (`make-test-run1.log`) failed `TestContentMirroredScriptsBuild` on its
+  100 ms budget (`circle_ruined_tower` seed 4 in 108 ms, ten processes
+  running), a script this stage does not touch; alone the test takes 0.04 s
+  on this branch and on dev 67af038 (three runs each). The two build tests
+  named in the brief take the same alone on the branch and on dev (presets
+  about 1.45 s, ships about 1.19 s): building is not measurably slower.
+- `make vmtest-all`: 80 of 80 pass (2m59s), new script `derelicts_power`.
+  `make vmtest-check`: ok. Against dev 67af038's run (made the same way),
+  what moved is listed under the first build's checks below and still
+  holds; against the first build's run, this revision moved: every script
+  that selects a site (the new, mostly empty, state key
+  `selected_location.condition`); `expedition_mission`, `lore_autonz`,
+  `lore_hazard`, `lore_xenos`, `lore_ship`, `wild_hunters`, `tutorial` (their
+  history or mission wrecks now roll from `place_seed`: another decay, doors
+  in some, other turrets, dead lights and growths; the Star Map line on
+  their site); `derelicts` and `derelicts_decay` (doors in the stamped wrecks
+  move where turrets stand, so who gets burned). Noise as before:
+  `ftl_exposure`, `ftl_journey`, `ship_alerts`, `lives_family`, `lives_ties`,
+  `expedition_opening`.
+- `make soak`: every soak passes; all 90 data rows are identical to
+  ed33d1d's `soak.log`.
+- `make history-dump`: not run; nothing in `internal/campaign` changed
+  (`internal/history` gained one stamp param, `place_seed`, which no
+  faction step reads).
+- `TestDerelictLayoutUnchanged`: the stage 2 golden rewritten for this
+  revision and matched by a second run.
+
+First build (35cf21c, logs under `35cf21c` and `bbcade3`): `make test`
+passed; `make vmtest-all` 79 of 79; `make vmtest-check` ok; `make soak` all
+90 rows identical to ed33d1d's. Against dev, what moved from the stage:
+`derelicts` (a turret at clean wrecks burns a colonist), `lore_station`
+(its station rolled derelict), `lore_hazard`, `lore_xenos`, `wild_hunters`
+(a wreck's turret), `lore_ship`, `lore_autonz`, `expedition_mission`,
+`tutorial` (dead work lights); dev's own noise: `ftl_exposure`,
+`ftl_journey`, `ship_alerts`, `lives_family`, `lives_ties`,
+`expedition_opening`, `tutorial` from s18.

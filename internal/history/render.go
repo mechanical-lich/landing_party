@@ -580,6 +580,10 @@ func (h *History) stampFor(lib *Library, site *SiteHistory, ev *Event, fb mapdef
 				params["stamps"] = float64(sc.Stamps)
 			}
 		}
+		// The wreck's own seed, known before it is built (derelicts stage 2):
+		// its look and decay roll from it, so the Star Map can say from orbit
+		// what is found on landing.
+		params["place_seed"] = PlaceSeed(site.Seed, ev.ID)
 	}
 	if level != "" {
 		params["tech"] = level
@@ -704,4 +708,13 @@ func budgetLogf(format string, args ...any) {
 	if os.Getenv("LP_LORE_LOG") != "" {
 		log.Printf(format, args...)
 	}
+}
+
+// PlaceSeed is a wreck stamp's own seed from its site's seed and the event
+// that left it (derelicts stage 2): 52 bits, so it keeps exact as a JSON
+// number.
+func PlaceSeed(siteSeed int64, eventID string) float64 {
+	h := fnv.New64a()
+	fmt.Fprintf(h, "%d/%s", siteSeed, eventID)
+	return float64(h.Sum64() & (1<<52 - 1))
 }

@@ -93,6 +93,10 @@ type Data struct {
 	FixtureLooks       map[string][]string       `json:"fixture_looks"`
 	DerelictFromDecay  int                       `json:"derelict_from_decay"`
 	DoorFrom           []string                  `json:"door_from"`
+	// Decay is what decay does in play (stage 2; decay.go).
+	Decay *DecayRules `json:"decay"`
+	// StationFrames weights the frame a station is laid on by its plan's.
+	StationFrames map[string]map[string]int `json:"station_frames"`
 }
 
 var (
@@ -552,7 +556,8 @@ func (d *Data) layGrowths(level *world.Level, look Look, floors, sources []cell,
 	}
 }
 
-// LayPending places the level's pending entities, each on its tile when it
+// LayPending decays the level's pending places (stage 2: DecayShip), then
+// places the level's pending entities, each on its tile when it
 // is still free: nothing stands there and nothing is in its middle (stairs,
 // a breach, a wall built since). Called once the level is built: the end of
 // a site's build (its fixtures and factions placed), of a stamp from a
@@ -561,6 +566,8 @@ func LayPending(level *world.Level) int {
 	if level == nil {
 		return 0
 	}
+	// The places' decay first, so a growth finds its tile as decay left it.
+	layPlaces(level)
 	n := 0
 	for _, p := range level.Pending {
 		t := level.GetTilePtr(p.X, p.Y, p.Z)

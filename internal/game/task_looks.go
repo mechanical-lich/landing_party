@@ -26,10 +26,21 @@ func taskLookID(t *task.Task) string {
 	switch {
 	case isPatchTask(t):
 		return "patch"
+	case isForceTask(t):
+		return "force"
 	case t.Action == task_requests.MoveHereAction:
 		return "move_here"
 	}
 	return string(t.Action)
+}
+
+// isForceTask reports whether t forces a dead door (derelicts stage 2).
+func isForceTask(t *task.Task) bool {
+	if t == nil || t.Action != task_requests.BuildAction {
+		return false
+	}
+	br, ok := t.Data.(task_requests.BuildRequest)
+	return ok && construction.GetBuildable(br.Type).Force
 }
 
 // taskLook is how t's square is drawn.
@@ -41,7 +52,7 @@ func taskLook(t *task.Task) tasklook.Look {
 // builds ("Build: Bed").
 func taskLabel(t *task.Task) string {
 	l := taskLook(t)
-	if t.Action == task_requests.BuildAction && !isPatchTask(t) {
+	if t.Action == task_requests.BuildAction && !isPatchTask(t) && !isForceTask(t) {
 		if br, ok := t.Data.(task_requests.BuildRequest); ok {
 			if name := buildableName(br.Type); name != "" {
 				return l.Name + ": " + name

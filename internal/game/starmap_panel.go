@@ -31,6 +31,8 @@ import (
 // list-selecting) a location shows its fuel cost and enables Travel; once in
 // orbit the crew lists let you beam colonists between ship and surface.
 type starMapPanel struct {
+	// conditions caches each site's condition line (site_condition.go).
+	conditions map[string]string
 	campaign *campaign.Campaign
 	wm       *WorldManager
 
@@ -1168,6 +1170,11 @@ func (p *starMapPanel) Draw(screen *ebiten.Image) {
 			// What it can grow in a farm plot (farming stage 2).
 			if line := cropsHint(sel.MapID); line != "" {
 				y = drawWrappedClip(screen, line, 12, infoX, y, infoW, 16, infoMaxY, color.RGBA{150, 205, 120, 255}) + 4
+			}
+			// A wreck's or a station's condition from orbit, known with the
+			// summary (derelicts stage 2); above it, as the pane is short.
+			if line := p.conditionLine(sel); line != "" {
+				y = drawWrappedClip(screen, line, 12, infoX, y, infoW, 16, infoMaxY, color.RGBA{190, 175, 150, 255}) + 4
 			}
 			y = drawWrappedClip(screen, sel.Summary, 12, infoX, y, infoW, 16, infoMaxY, color.RGBA{150, 170, 195, 255}) + 6
 		}

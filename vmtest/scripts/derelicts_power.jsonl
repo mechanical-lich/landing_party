@@ -1,0 +1,48 @@
+{"name":"derelicts_power","seed":114,"config":{"debugDisableLighting":true,"rivalsByCount":true}}
+# Derelicts stage 2, the owner's answer of 2026-12-15: a clean station's
+# power is sometimes on, sometimes off. Seed 114's sys_11 built clean with
+# its grid dead (as a refinery or an abandoned station often is): its rooms'
+# doors work, but its generator waits to be repaired and the opening says
+# so; the Star Map says from orbit that it is dark but whole.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"VM Power"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"114"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"debug","cmd":"wake 6"}
+{"op":"debug","cmd":"fuel 600"}
+{"op":"debug","cmd":"derelict force 0"}
+{"op":"debug","cmd":"derelict grid off"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"debug","cmd":"see sys_11"}
+{"op":"click","target":"row:locList:sys_11"}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"campaign.location_id","eq":"sys_11"}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":5}
+{"op":"click","target":"dash:returnSiteBtn"}
+{"op":"wait_until","path":"state","eq":"site","max_ticks":60}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"derelict.decay","eq":0}
+{"op":"assert","path":"derelict.dead_doors","eq":0}
+{"op":"assert","path":"site_structures.airlock","gte":4}
+{"op":"screenshot","name":"clean_dark_landing"}
+{"op":"debug","cmd":"module walk generator"}
+{"op":"wait","ticks":20}
+{"op":"assert","path":"in_view.station_generator_broken","eq":1}
+{"op":"screenshot","name":"clean_dark_generator"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"row:locList:sys_11"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"selected_location.condition","contains":"dark, its hull whole"}
+{"op":"screenshot","name":"starmap_condition_clean_dark"}
+{"op":"debug","cmd":"derelict grid rolled"}
+{"op":"debug","cmd":"derelict force off"}

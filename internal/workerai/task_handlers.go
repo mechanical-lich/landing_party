@@ -11,6 +11,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/components"
 	"github.com/mechanical-lich/landing_party/internal/construction"
 	"github.com/mechanical-lich/landing_party/internal/crafting"
+	"github.com/mechanical-lich/landing_party/internal/derelict"
 	"github.com/mechanical-lich/landing_party/internal/emotes"
 	"github.com/mechanical-lich/landing_party/internal/eventsystem"
 	"github.com/mechanical-lich/landing_party/internal/factory"
@@ -1082,10 +1083,12 @@ func handleBuildTask(level *world.Level, entity *ecs.Entity, wc *components.Work
 		wc.CurrentTask.Data = buildRequest
 		if buildRequest.Progress >= buildRequest.Required {
 			sc := entity.GetComponent(components.Settlement).(*components.SettlementComponent)
-			if buildRequest.Replace {
+			if buildRequest.Replace && !buildable.Force {
 				replaceRepairable(level, buildRequest.X, buildRequest.Y, buildRequest.Z, sc.Name)
 			}
-			if buildable.Patch {
+			if buildable.Force {
+				derelict.ForceDoor(level, buildRequest.X, buildRequest.Y, buildRequest.Z, entity.GetComponent(rlcomponents.Description).(*rlcomponents.DescriptionComponent).Faction)
+			} else if buildable.Patch {
 				PatchBreach(level, buildRequest.X, buildRequest.Y, buildRequest.Z)
 			} else if buildable.IsEntity {
 				newEntity, err := factory.Create(buildRequest.Type, buildRequest.X, buildRequest.Y, buildRequest.Z)
@@ -1202,7 +1205,11 @@ func handleBuildTask(level *world.Level, entity *ecs.Entity, wc *components.Work
 				X: buildRequest.X, Y: buildRequest.Y, Z: buildRequest.Z,
 			})
 			progression.AwardXP(entity, "Str", progression.XPPerTask)
-			CompleteTaskWithMessage(entity, wc.CurrentTask, "Built "+buildRequest.Type)
+			done := "Built " + buildRequest.Type
+			if buildable.Force {
+				done = "Forced a dead door open" // DRAFT
+			}
+			CompleteTaskWithMessage(entity, wc.CurrentTask, done)
 			aiMemory.State = "idle"
 		}
 	} else {

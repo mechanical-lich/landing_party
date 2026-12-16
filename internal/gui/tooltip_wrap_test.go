@@ -56,3 +56,27 @@ func TestPatchTooltipFits(t *testing.T) {
 		t.Errorf("wrapped Patch tooltip %dpx wide (unwrapped %d)", w, before)
 	}
 }
+
+// Every hover panel line fits the panel: the longest a derelict place can
+// show (a dead door's lines, a decayed station's floor name) wraps, indent
+// kept.
+func TestWrapDetail(t *testing.T) {
+	for _, s := range []string{
+		"Click to have a Labourer force it open.",
+		"Tile: Research station floor, corroded",
+		"Name: Main Generator (dead)",
+		"  - Station Keycard x1 and a long tail of words",
+	} {
+		for _, l := range strings.Split(wrapDetail(s), "\n") {
+			if len(l) > detailWrapChars {
+				t.Errorf("%q: line %q is %d characters, the panel fits %d", s, l, len(l), detailWrapChars)
+			}
+		}
+	}
+	if got := wrapDetail("  - Station Keycard x1 and a long tail of words"); !strings.HasPrefix(got, "  - ") {
+		t.Errorf("indent lost: %q", got)
+	}
+	if wrapDetail("Door: closed") != "Door: closed" {
+		t.Error("a short line changed")
+	}
+}

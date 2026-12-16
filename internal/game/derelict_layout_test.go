@@ -5,12 +5,12 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
-	"path/filepath"
 	"sort"
 	"strings"
 	"testing"
 
 	"github.com/mechanical-lich/landing_party/internal/components"
+	"github.com/mechanical-lich/landing_party/internal/derelict"
 	"github.com/mechanical-lich/landing_party/internal/generation"
 	"github.com/mechanical-lich/landing_party/internal/history"
 	"github.com/mechanical-lich/landing_party/internal/mapdef"
@@ -19,12 +19,11 @@ import (
 	"github.com/mechanical-lich/mlge/ecs"
 )
 
-// Derelicts stage 1 changes looks only (derelicts_corruption_plan.md, "As
-// built (stage 1)"): every wreck class and the abandoned station build the
-// layout, solidity, loot and inhabitants they built on dev c8b7b7a, whatever
-// look they roll. The golden (testdata/derelict_layout_golden.json) was
-// written on dev by this file with LP_WRITE_DERELICT_GOLDEN=1 and the hooks
-// of derelict_hooks_test.go made no-ops (dev has no looks).
+// The stage 1 golden (testdata/derelict_layout_golden.json) was written on
+// dev c8b7b7a by this file's stage 1 version with LP_WRITE_DERELICT_GOLDEN=1
+// and the hooks of derelict_hooks_test.go made no-ops (dev has no looks):
+// the layout, solidity, loot and inhabitants every case built there. It is
+// no longer written; see TestDerelictLayoutUnchanged for what it checks now.
 
 const derelictGolden = "internal/game/testdata/derelict_layout_golden.json"
 
@@ -33,6 +32,26 @@ const derelictGolden = "internal/game/testdata/derelict_layout_golden.json"
 // its solidity, the rooms and modules, and every entity but the growths by
 // blueprint, place, name, contents and door state. Looks are left out.
 func derelictLayout(level *world.Level) string {
+	return derelictDigest(level, nil)
+}
+
+// derelictOutside is the digest of everything outside the level's decayed
+// places (stage 2): what a wreck's decay must leave as it was.
+func derelictOutside(level *world.Level) string {
+	places := level.DecayedPlaces
+	return derelictDigest(level, func(x, y, z int) bool {
+		for _, p := range places {
+			if z == p.Z && x >= p.X && y >= p.Y && x < p.X+p.W && y < p.Y+p.H {
+				return false
+			}
+		}
+		return true
+	})
+}
+
+// derelictDigest digests the tiles and entities keep takes (nil: all), and
+// the rooms and modules when it takes all.
+func derelictDigest(level *world.Level, keep func(x, y, z int) bool) string {
 	h := sha256.New()
 	name := func(slot int, empty bool) string {
 		if empty {
@@ -43,13 +62,18 @@ func derelictLayout(level *world.Level) string {
 	for z := 0; z < level.GetDepth(); z++ {
 		for y := 0; y < level.GetHeight(); y++ {
 			for x := 0; x < level.GetWidth(); x++ {
+				if keep != nil && !keep(x, y, z) {
+					continue
+				}
 				t := level.GetTilePtr(x, y, z)
 				fmt.Fprintf(h, "%s/%s/%v;", name(t.Floor.Type, t.Floor.IsEmpty()), name(t.Middle.Type, t.Middle.IsEmpty()), t.IsSolid())
 			}
 		}
 	}
-	rooms := append([]string(nil), fmt.Sprint(level.Rooms))
-	fmt.Fprint(h, rooms, level.Modules)
+	if keep == nil {
+		rooms := append([]string(nil), fmt.Sprint(level.Rooms))
+		fmt.Fprint(h, rooms, level.Modules)
+	}
 	var ents []string
 	for _, list := range [][]*ecs.Entity{level.Entities, level.StaticEntities} {
 		for _, e := range list {
@@ -59,6 +83,9 @@ func derelictLayout(level *world.Level) string {
 			var b strings.Builder
 			b.WriteString(e.Blueprint)
 			if pc, ok := entityPos(e); ok {
+				if keep != nil && !keep(pc.GetX(), pc.GetY(), pc.GetZ()) {
+					continue
+				}
 				fmt.Fprint(&b, " ", pc.GetX(), ",", pc.GetY(), ",", pc.GetZ())
 			}
 			if e.HasComponent(rlcomponents.Description) {
@@ -124,9 +151,17 @@ func derelictWreckCases() []struct {
 // worlds with a wreck stamped by their history (built with their features,
 // so what is placed after a wreck is checked too).
 func derelictLayouts(t *testing.T) map[string]string {
+	full, _ := derelictLayoutsBoth(t)
+	return full
+}
+
+// derelictLayoutsBoth is every case's digest and the digest of what lies
+// outside its decayed places.
+func derelictLayoutsBoth(t *testing.T) (map[string]string, map[string]string) {
 	t.Helper()
 	loreLoadData(t)
 	out := map[string]string{}
+	outside := map[string]string{}
 	for _, c := range derelictWreckCases() {
 		// A crew's names come from the global source.
 		seedGlobalRand(t, c.seed)
@@ -136,6 +171,7 @@ func derelictLayouts(t *testing.T) map[string]string {
 		}
 		layPendingForTest(level)
 		out[c.key] = derelictLayout(level)
+		outside[c.key] = derelictOutside(level)
 	}
 	lib, err := history.DefaultLibrary()
 	if err != nil {
@@ -156,6 +192,7 @@ func derelictLayouts(t *testing.T) map[string]string {
 		dressStationForTest(level, tp, site.Seed)
 		layPendingForTest(level)
 		out[fmt.Sprintf("station/s%d", seed)] = derelictLayout(level)
+		outside[fmt.Sprintf("station/s%d", seed)] = derelictOutside(level)
 	}
 	// Worlds whose history stamped a wreck: the first four found.
 	found := 0
@@ -183,34 +220,35 @@ func derelictLayouts(t *testing.T) map[string]string {
 			level := contentBuildTerrain(t, lib, h, site)
 			layPendingForTest(level)
 			out[fmt.Sprintf("site/%s/s%d", mapID, seed)] = derelictLayout(level)
+			outside[fmt.Sprintf("site/%s/s%d", mapID, seed)] = derelictOutside(level)
 			found++
 		}
 	}
 	if found < 4 {
 		t.Errorf("found %d history sites with a wreck, want 4", found)
 	}
-	return out
+	return out, outside
 }
 
-// Every wreck class, the abandoned station and worlds with a wreck build
-// what dev built for the same seed, with the looks they roll and with every
-// look forced to the worst (derelict and consuming, so the growths are
-// laid), and to a clean standard hull.
+// Derelicts stage 2 gives decay rules (derelicts_corruption_plan.md, "As
+// built (stage 2)"), so a place's layout, doors, loot and inhabitants now
+// change with its decay, on purpose. What still holds, checked here:
+//
+//   - At clean decay, on the frame its plan names, with the two things only
+//     a clean place gains switched off (a live grid and woken defences,
+//     checked apart in derelict_decay_test.go), every wreck class, the
+//     abandoned station and worlds with a wreck build exactly what dev
+//     built for the same seed (the stage 1 golden, written on dev c8b7b7a),
+//     whatever make and corruption they roll.
+//   - At every decay and as rolled, everything on a site outside its
+//     wrecks (other features, wildlife, deposits) is exactly what the clean
+//     build has, so exactly dev's.
+//   - The same seed builds the same place at every decay: the stage 2
+//     golden (testdata/derelict_decay_golden.json), written on this branch
+//     with LP_WRITE_DERELICT_GOLDEN=1, pins each.
 func TestDerelictLayoutUnchanged(t *testing.T) {
 	if testing.Short() {
 		t.Skip("builds stations and sites")
-	}
-	if os.Getenv("LP_WRITE_DERELICT_GOLDEN") != "" {
-		got := derelictLayouts(t)
-		b, _ := json.MarshalIndent(got, "", " ")
-		if err := os.MkdirAll(filepath.Dir(derelictGolden), 0o755); err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(derelictGolden, append(b, '\n'), 0o644); err != nil {
-			t.Fatal(err)
-		}
-		t.Logf("wrote %d cases", len(got))
-		return
 	}
 	b, err := os.ReadFile(derelictGolden)
 	if err != nil {
@@ -220,23 +258,72 @@ func TestDerelictLayoutUnchanged(t *testing.T) {
 	if err := json.Unmarshal(b, &want); err != nil {
 		t.Fatal(err)
 	}
-	for _, mode := range derelictForceModes {
+	var devOutside map[string]string
+	t.Run("clean_is_dev", func(t *testing.T) {
+		forceDerelictDecay(t, derelict.Clean)
+		cleanAsDev(t)
+		got, outside := derelictLayoutsBoth(t)
+		devOutside = outside
+		derelictCompare(t, got, want, "the layout differs from dev's")
+	})
+	if devOutside == nil {
+		t.Fatal("no clean build")
+	}
+	modes := []string{"rolled", "stained", "failing", "derelict", "worst"}
+	decayGot := map[string]string{}
+	for _, mode := range modes {
 		t.Run(mode, func(t *testing.T) {
-			forceDerelictLooks(t, mode)
-			got := derelictLayouts(t)
-			if len(got) != len(want) {
-				t.Errorf("%d cases, the golden has %d", len(got), len(want))
+			forceDerelictMode(t, mode)
+			full, outside := derelictLayoutsBoth(t)
+			for k, v := range full {
+				decayGot[mode+"/"+k] = v
 			}
-			var keys []string
-			for k := range want {
-				keys = append(keys, k)
-			}
-			sort.Strings(keys)
-			for _, k := range keys {
-				if got[k] != want[k] {
-					t.Errorf("%s: the layout differs from dev's", k)
+			// Stations are the whole site: only wreck cases have an outside.
+			for k, v := range devOutside {
+				if strings.HasPrefix(k, "station/") {
+					continue
+				}
+				if outside[k] != v {
+					t.Errorf("%s: outside its wrecks, the site differs from the clean build", k)
 				}
 			}
 		})
+	}
+	if os.Getenv("LP_WRITE_DERELICT_GOLDEN") != "" {
+		b, _ := json.MarshalIndent(decayGot, "", " ")
+		if err := os.WriteFile(derelictDecayGolden, append(b, '\n'), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		t.Logf("wrote %d cases", len(decayGot))
+		return
+	}
+	b, err = os.ReadFile(derelictDecayGolden)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var wantDecay map[string]string
+	if err := json.Unmarshal(b, &wantDecay); err != nil {
+		t.Fatal(err)
+	}
+	derelictCompare(t, decayGot, wantDecay, "the place differs from the stage 2 golden for its seed")
+}
+
+// derelictDecayGolden pins every case at every decay mode (stage 2).
+const derelictDecayGolden = "internal/game/testdata/derelict_decay_golden.json"
+
+func derelictCompare(t *testing.T, got, want map[string]string, msg string) {
+	t.Helper()
+	if len(got) != len(want) {
+		t.Errorf("%d cases, the golden has %d", len(got), len(want))
+	}
+	var keys []string
+	for k := range want {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	for _, k := range keys {
+		if got[k] != want[k] {
+			t.Errorf("%s: %s", k, msg)
+		}
 	}
 }

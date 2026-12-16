@@ -288,6 +288,14 @@
         "patch": true,
         "cost": { "metal": 2 }
     },
+    "force_door": {
+        "name": "Force Door",
+        "description": "DRAFT. Forces a dead door open: prised out of its frame by a Labourer, it stands open for good (derelicts_corruption_plan.md, stage 2). Ordered with a click on the dead door; its work is derelicts.json decay.force_work.",
+        "build_time": 40,
+        "hidden": true,
+        "force": true,
+        "cost": {}
+    },
     "suit_rack": {
         "name": "Suit Rack",
         "description": "DRAFT. Holds space suits, and nothing else. Anyone sent to work in vacuum suits up from it by themselves and puts the suit back after.",

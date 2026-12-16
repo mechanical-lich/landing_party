@@ -69,6 +69,28 @@ Hover over a wall or floor to read its make.
 Some are older than others. A station shows its age in stains, rust and
 failing panels; a ship's age shows in its fittings, left grey and broken.
 
+Age matters once you are inside. (Draft: every number here may change.)
+
+| Condition | What you find |
+|---|---|
+| **Clean** | Recently left. Its rooms have working doors. A station's power may still be on: its lights burn and its generator runs, so it needs no repair (and earns nothing for restoring it); others were shut down when their crew left. Its turrets may still be live. Its stores are full. |
+| **Stained** | Left for years. Some lights are dead, some doors are dead shut, and turrets are fewer and worn. Most stores remain. |
+| **Failing** | Left for decades. Little power comes back when the generator is repaired, many doors are dead, and a station has a section or two open to space. A wreck's hull is torn open in places. Less is left, but what is left is older and rarer. |
+| **Derelict** | Left for centuries. Almost no light, sections open to space, nothing defends it. Little is left, but an old place is where alien alloy, tech fragments and old cores turn up. |
+
+Once a site is identified, the Star Map says what the crew can see of its
+wreck or station from orbit: lights still on, dark but whole, holed, or
+long dead.
+
+Some wrecks have doors between their sections; others are open doorways.
+A **dead door** reads "(dead)" on hover. Click it: a Labourer forces it open,
+and it stays open for good. A section open to space holds its stores on the
+one deck plate left at its heart: only someone in full enviro gear or a
+space suit can cross to them. Sleepers in an old wreck's cryo berths are less likely to have lived.
+Nothing you need is ever lost to age: the way in, the stairs, the generator,
+a station's keycard and log, and a mission's survivors can always be reached
+on foot, if sometimes through a door that has to be forced.
+
 A few are overgrown with a violet growth: veined, swelling in places, and in
 the worst of them something like eyes on stalks. Nobody aboard knows what it
 is. For now it only marks where it is: it does not spread or harm anyone.

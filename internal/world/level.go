@@ -49,6 +49,22 @@ type PendingEntity struct {
 	X, Y, Z   int
 }
 
+// PendingPlace is a derelict place whose decay (derelicts_corruption_plan.md,
+// stage 2) waits for the level to be built (Level.PendingPlaces): a wreck
+// stamped in the middle of a site's build changes nothing a later feature
+// of the same site finds. Generation-only; not persisted.
+type PendingPlace struct {
+	Kind, Make        string
+	Decay, Corruption int
+	X, Y, Z, W, H     int
+	Seed              int64
+	// Docked: a hull docked at a station (its holes open to space).
+	Docked bool
+	// Quiet: no defences are woken (also when the site's tier is quiet or
+	// unset, read when the place is laid).
+	Quiet bool
+}
+
 // Level embeds rllayered.Level and adds rendering state and z-band metadata.
 type Level struct {
 	*rllayered.Level
@@ -106,6 +122,12 @@ type Level struct {
 	// after it in the same build finds a tile taken that was free before.
 	// Generation-only; not persisted.
 	Pending []PendingEntity
+	// PendingPlaces are the derelict places to decay once the level is built
+	// (derelict.LayPending runs them before the growths). Generation-only.
+	PendingPlaces []PendingPlace
+	// DecayedPlaces are the places decayed on this level, as they were laid
+	// (tests and the debug tools read them). Generation-only.
+	DecayedPlaces []PendingPlace
 
 	// Terrain skeleton produced by a TerrainPrimer. Indexed by (z*H + y)*W + x.
 	// Empty until a primer fills it.

@@ -51,6 +51,10 @@ type Buildable struct {
 	// wall where the breach was the hull's edge). Ordered with the Patch
 	// order, on a breach tile only.
 	Patch bool `json:"patch,omitempty"`
+	// Force: the build forces open the dead door at its tile instead of
+	// placing its type (derelicts_corruption_plan.md, stage 2). Ordered by a
+	// click on a dead door; its work is derelicts.json decay.force_work.
+	Force bool `json:"force,omitempty"`
 }
 
 // FloorList is a required floor: one tile name or a list of them.
