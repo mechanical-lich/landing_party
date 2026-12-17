@@ -1,8 +1,10 @@
 package game
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
+	"log"
 	"math/rand"
 	"os"
 	"sort"
@@ -1012,4 +1014,28 @@ func livingSettlement(t *testing.T, lvl *world.Level, name string) {
 			delete(settlement.Settlements, name)
 		}
 	})
+}
+
+// Hovering what build.json does not place (a sealed door, a generator, a
+// creature) is no mistake: the order says why not and logs nothing. It is
+// asked every frame the cursor rests there.
+func TestTakeApartHoverLogsNothing(t *testing.T) {
+	useRealCosts(t)
+	c := newE2EColony(t)
+	lvl := c.ms.level
+	var out bytes.Buffer
+	log.SetOutput(&out)
+	t.Cleanup(func() { log.SetOutput(os.Stderr) })
+	tool := c.ms.cursorTools[gui.CursorModeTakeApart].(*takeApartTool)
+	for i, bp := range []string{"sealed_door", "aux_generator", "ship_debris", "critter"} {
+		if _, ok := construction.FindBuildable(bp); ok {
+			t.Fatalf("%s has a build entry: the test wants one without", bp)
+		}
+		x := 3 + 2*i
+		placeFixture(t, lvl, bp, x, 1, 0, "")
+		tool.Hover(x, 1, 0)
+	}
+	if strings.Contains(out.String(), "Buildable not found") {
+		t.Errorf("hovering logged:\n%s", out.String())
+	}
 }

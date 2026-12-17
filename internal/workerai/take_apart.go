@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/mechanical-lich/landing_party/internal/components"
+	"github.com/mechanical-lich/landing_party/internal/construction"
 	"github.com/mechanical-lich/landing_party/internal/progression"
 	"github.com/mechanical-lich/landing_party/internal/settlement"
 	"github.com/mechanical-lich/landing_party/internal/takeapart"
@@ -189,7 +190,10 @@ func OwnShare(owner string) float64 {
 // time its work is half of: its build cost, else its costless entry
 // (data/take_apart.json). ok false: nothing to take it apart into.
 func TakeApartCost(bp string) (map[string]int, int, bool) {
-	b := getBuildable(bp)
+	var b construction.Buildable
+	if _, ok := construction.FindBuildable(bp); ok { // none for much that is found: no mistake, so not logged
+		b = getBuildable(bp)
+	}
 	return takeapart.Get().CostOf(bp, b.Cost, b.BuildTime)
 }
 

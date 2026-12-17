@@ -72,7 +72,7 @@ func isFixture(e *ecs.Entity) bool {
 		components.KeptOf(e) != nil || !e.HasComponent(rlcomponents.Position) {
 		return false
 	}
-	if construction.GetBuildable(e.Blueprint).IsEntity {
+	if b, ok := construction.FindBuildable(e.Blueprint); ok && b.IsEntity {
 		return true // anything build.json places (a lamp and a drive act, and are fixtures)
 	}
 	if _, ok := takeapart.Get().Costless[e.Blueprint]; ok {
@@ -409,7 +409,7 @@ func (s *MainState) takeApartWhy(e *ecs.Entity) string {
 	if owner := s.otherOwner(e); owner != "" {
 		return "it belongs to " + owner // DRAFT
 	}
-	b := construction.GetBuildable(e.Blueprint)
+	b, _ := construction.FindBuildable(e.Blueprint)
 	if b.Patch || b.DeployOnly {
 		return "it was never built, so there is nothing to take it apart into" // DRAFT
 	}

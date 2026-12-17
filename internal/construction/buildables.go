@@ -129,6 +129,16 @@ func Load(path string) error {
 	return json.Unmarshal(data, &buildables)
 }
 
+// FindBuildable is key's entry and whether there is one. Use it to ask about
+// something that may well have none (whatever is under the cursor); a missing
+// entry is no mistake there, so nothing is logged.
+func FindBuildable(key string) (Buildable, bool) {
+	b, ok := buildables[key]
+	return b, ok
+}
+
+// GetBuildable is the entry for a key that should have one: a missing one is
+// logged.
 func GetBuildable(key string) Buildable {
 	if b, ok := buildables[key]; ok {
 		return b
