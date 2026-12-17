@@ -183,8 +183,9 @@ func vmState(cur state.StateInterface) map[string]any {
 		// mode) and the tasks the hovered tile's panel names.
 		_, out["cursor_label"], _ = s.cursorLook()
 		out["hover_task"] = ""
-		out["hover_waiting"] = "" // the hovered order's "Waiting:" reason (task_waiting.go)
-		out["hover_pen"] = ""     // the hover panel's extra lines: a pen's on a trough or kept animal (farming stage 3), a dead door's (derelicts stage 2)
+		out["hover_waiting"] = ""                               // the hovered order's "Waiting:" reason (task_waiting.go)
+		out["take_apart_tasks"] = vmCountTasks(s, "take_apart") // open take-apart orders (dismantling stage 1)
+		out["hover_pen"] = ""                                   // the hover panel's extra lines: a pen's on a trough or kept animal (farming stage 3), a dead door's (derelicts stage 2)
 		if s.hoverActive {
 			out["hover_task"] = s.taskNamesAt(s.hoverTileX, s.hoverTileY, s.camera.Z)
 			out["hover_waiting"] = s.taskWaitingAt(s.hoverTileX, s.hoverTileY, s.camera.Z)
@@ -433,7 +434,7 @@ func vmWorldState(out map[string]any, wm *WorldManager) {
 	}
 	out["opening"] = vmOpeningState(wm) // the damaged opening (expedition plan, stage 0)
 	out["breach"] = vmBreachState(wm)   // hull breaches and suits (hull breach plan, stage 1)
-	out["setup"] = nil // the vessel, mission and crew size (expedition plan, stages 1 and 2)
+	out["setup"] = nil                  // the vessel, mission and crew size (expedition plan, stages 1 and 2)
 	if st := c.Setup; st != nil {
 		out["setup"] = map[string]any{"vessel": st.Vessel, "mission": st.Mission, "crew": st.Crew, "sleepers": st.Sleepers,
 			"asleep": wm.SleepersLeft(), "pods": len(wm.viewedShip().pods()), "hull": wm.viewedShip().hull().ID}
@@ -2191,7 +2192,27 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 		if !ok || s.level == nil || rest == "" {
 			return "", fmt.Errorf("usage: focus <blueprint|kin:<type>|datapad|storage|structure> (needs a level on screen)")
 		}
-		e := vmFind(s.level, rest)
+		var e *ecs.Entity
+		if bp, ok := strings.CutPrefix(rest, "near:"); ok {
+			// "focus near:<blueprint>": the one nearest the view's centre
+			// (a wreck's locker, not a ruin's; take apart stage 2).
+			cx, cy := s.camera.X+s.camera.ViewW()/2, s.camera.Y+s.camera.ViewH()/2
+			best := -1
+			for _, list := range [][]*ecs.Entity{s.level.Entities, s.level.StaticEntities} {
+				for _, o := range list {
+					if o == nil || o.Blueprint != bp {
+						continue
+					}
+					if x, y, z, ok := entityXYZ(o); ok && z == s.camera.Z {
+						if d := abs(x-cx) + abs(y-cy); best < 0 || d < best {
+							e, best = o, d
+						}
+					}
+				}
+			}
+		} else {
+			e = vmFind(s.level, rest)
+		}
 		pc, found := entityPos(e)
 		if !found {
 			return "", fmt.Errorf("nothing matches %q", rest)
@@ -2462,6 +2483,9 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 		if p := components.PhotoPoolOf(e); p != nil {
 			p.Owner = st.Name // as a build gives it
 		}
+		if construction.GetBuildable(f[0]).IsEntity {
+			components.MarkBuilt(e, st.Name) // as a build gives it (take apart: the player's own)
+		}
 		s.level.AddEntity(e)
 		return fmt.Sprintf("%s at %d,%d,%d", f[0], st.CenterX+dx, st.CenterY+dy, st.CenterZ), nil
 	case "placeby":
@@ -2493,6 +2517,9 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 		e, err := factory.Create(f[0], x, y, z)
 		if err != nil {
 			return "", err
+		}
+		if construction.GetBuildable(f[0]).IsEntity {
+			components.MarkBuilt(e, s.MainSettlement.Name) // as a build gives it (take apart: the player's own)
 		}
 		s.level.AddEntity(e)
 		vmFocused = e // focused: a click on "focused" is a click on it

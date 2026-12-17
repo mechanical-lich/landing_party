@@ -1,0 +1,79 @@
+{"name":"take_apart","seed":777,"config":{"rivalsByCount":true}}
+# Taking things apart, stage 1 (docs/developer/take_apart.md). Aboard the
+# ship, where every fixture is the player's: the order's cursor and its
+# hover on a locker (what it would give); a locker ordered by a click; the
+# transit shield refused with its reason; a drag box over three more
+# fixtures, its task squares; one cancelled (all while paused); the crew take the rest apart
+# and what came back lies on the ground.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"VM Take Apart"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"777"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"wait","ticks":20}
+{"op":"debug","cmd":"wake 6"}
+{"op":"debug","cmd":"hour 9"}
+{"op":"wait","ticks":20}
+# The order's cursor and hover: what the locker would give.
+{"op":"key","key":"Space"}
+{"op":"assert","path":"paused","eq":true}
+{"op":"debug","cmd":"place storage_locker 4 1"}
+{"op":"debug","cmd":"focus storage_locker"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"hud:cat_orders"}
+{"op":"click","target":"hud:order_take_apart"}
+{"op":"move","target":"focused"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"cursor_mode","eq":"take_apart"}
+{"op":"assert","path":"cursor_label","eq":"Take apart"}
+{"op":"assert","path":"context.title","contains":"Take apart: Storage Locker, up to 2 metal"}
+{"op":"screenshot","name":"cursor_hover"}
+{"op":"click","target":"focused"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"take_apart_tasks","eq":1}
+{"op":"assert","path":"hover_task","eq":"Take apart"}
+{"op":"screenshot","name":"locker_ordered"}
+# A refused fixture, with its reason.
+{"op":"debug","cmd":"focus transit_shield"}
+{"op":"move","target":"focused"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"context.title","contains":"Cannot take apart"}
+{"op":"assert","path":"context.body","contains":"shields the pods"}
+{"op":"screenshot","name":"refused_shield"}
+{"op":"click","target":"focused"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"take_apart_tasks","eq":1}
+# A drag box over three fixtures in a row: each gets its square.
+{"op":"debug","cmd":"place bench 4 -3"}
+{"op":"debug","cmd":"place dining_table 5 -3"}
+{"op":"debug","cmd":"place work_light 4 -2"}
+{"op":"debug","cmd":"focus bench"}
+{"op":"wait","ticks":3}
+{"op":"press","target":"settle:4,-3"}
+{"op":"move","target":"settle:5,-1"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"drag_box"}
+{"op":"release"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"take_apart_tasks","eq":4}
+{"op":"screenshot","name":"task_squares"}
+# Cancel takes one back.
+{"op":"click","target":"hud:order_cancel"}
+{"op":"click","target":"settle:4,-3"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"take_apart_tasks","eq":3}
+{"op":"click","target":"hud:order_default"}
+{"op":"click","target":"hud:sub_back"}
+{"op":"move","at":[110,600]}
+{"op":"key","key":"Space"}
+{"op":"assert","path":"paused","eq":false}
+# The crew take the rest apart; what came back lies on the ground.
+{"op":"wait_until","path":"take_apart_tasks","eq":0,"max_ticks":6000}
+{"op":"debug","cmd":"focus bench"}
+{"op":"move","target":"settle:5,-3"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"taken_apart"}

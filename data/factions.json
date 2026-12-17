@@ -781,7 +781,7 @@
                          { "id": "fruit", "source": "storage" }, { "id": "food", "source": "food" } ],
           "unit_label": "Colonist", "units_label": "Colonists",
           "research_label": "Research",
-          "orders": [ { "id": "default" }, { "id": "dig" }, { "id": "mine" }, { "id": "forage" }, { "id": "catch" }, { "id": "patch" }, { "id": "store" }, { "id": "drop" },
+          "orders": [ { "id": "default" }, { "id": "dig" }, { "id": "mine" }, { "id": "forage" }, { "id": "catch" }, { "id": "patch" }, { "id": "take_apart" }, { "id": "store" }, { "id": "drop" },
                       { "id": "cancel" }, { "id": "attack" }, { "id": "sleep" } ],
           "unit_modal": [ "identity", "life", "job", "stats", "needs", "equipment", "task_filters", "inventory" ]
         },
@@ -831,7 +831,8 @@
           "robotics", "excavator_robotics", "security_robotics", "construction_robotics",
           "ship_scanner_1", "ship_scanner_2", "ship_scanner_3",
           "scan_efficiency_1", "scan_efficiency_2",
-          "agronomy", "husbandry"
+          "agronomy", "husbandry",
+          "careful_dismantling", "full_recovery"
         ],
         "_units": "Crafting recipes that make a unit (the Robot Workbench's robots; humans are not printed: colonist lives, stage 0, the sleepers replace the bio-printer). Units and recipes together are everything the crafting modals offer.",
         "units": [

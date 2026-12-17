@@ -595,6 +595,7 @@ func (b *tutorialBridge) placePadIfBare(at string) {
 		return
 	}
 	pad.GetComponent(components.Storage).(*components.StorageComponent).OwnedBy = b.wm.currentColonyName()
+	components.MarkBuilt(pad, b.wm.currentColonyName()) // the player's own camp (take_apart.go)
 	cur.level.AddEntity(pad)
 	t.PadPlaced = true
 	message.PostMessage("Tutorial", "A supply pad was set down for you: this site had no storage.")

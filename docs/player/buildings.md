@@ -155,3 +155,41 @@ When you place a structure:
 When materials are delivered, a colonist claims the construction task and works until the structure is complete. Progress is shared — multiple colonists speed up completion.
 
 Most structures require **metal** (smelted from metal ore at a smelter, or salvaged ferrite) and some require **crystal**; heavy walls, floors and containers take **stone**; benches, robots and the ship's machinery take **made parts** (machine parts, circuits, seals: see [Materials](materials.md)). Check the build menu tooltip to see the cost before placing. An order short of metal with none in store says why when you hover over it.
+
+---
+
+## Taking apart
+
+*DRAFT.* Choose **Orders, then Take apart**, and click one of your fixtures,
+or drag a box over several. Hovering one says what it would give ("Take
+apart: Storage Locker, up to 2 metal"), or why it cannot be taken apart. A
+Labourer takes it apart in half the time it took to build. Each unit of what
+it cost comes back by chance, made parts whole, and lands on its tile, from
+where it is hauled to storage like anything loose. To start with each unit
+comes back half the time (so a fixture that took one circuit may give none);
+the research **Careful Dismantling** raises it to three times in four, and
+**Full Recovery** gives back everything. It never gives back more than it
+cost.
+
+- **A store** sets down everything in it on its tile first.
+- **Something in use** (a bed someone sleeps in, a pod with someone in it, a
+  bench being worked at, a store being hauled to) waits until it is free;
+  hovering its tile says why.
+- **Something growing or penned** (a vat or plot with a crop, a pen's trough
+  or gate with animals in the pen) warns you first, on hover and in the
+  messages: click it a second time to take it apart, and the crop is lost or the animals get loose. A drag box skips
+  these.
+- **Found things** in wrecks, stations and ruins can be taken apart too, for
+  less: the hover says how worn the place is and what comes back. A clean
+  wreck gives as much as your own; a station's fittings give less; a
+  derelict one very little, though sometimes a metal ore. Research helps
+  here too.
+- **Not someone else's.** Anything of a living settlement's cannot be taken
+  apart. A sentry turret must be beaten first (it leaves Fallen Plating you
+  can take apart or mine), and a dead door forced open. Some things will
+  not come away at all.
+- **Never:** the FTL drive, the transit shield, the ship's hold (the
+  teleporter), its fuel tanks or a store holding its fuel, a gate's controls, a station's generator, a quest's or mission's
+  things, and the tutorial's while it runs.
+- Any door of yours can go, even one holding the air in: that is your call.
+- Walls and floors are not taken apart: Dig clears walls.

@@ -197,6 +197,7 @@ func pickAffordableTask(level *world.Level, entity *ecs.Entity, tasks *task.Task
 		// without a life passes it by, so it waits for a Farmer.
 		if (takes == nil && !task_requests.IsFarmAction(t.Action) || takes != nil && takes(t)) &&
 			(Unpowered == nil || !Unpowered(level, t)) &&
+			!takeApartWaits(level, t) && // its fixture in use (take_apart.go)
 			canTakeVacuum(level, entity, t, settlementName) && // suited, or a suit free (hull_breach_plan.md)
 			canAffordTask(level, entity, t, settlementName, checked) {
 			t.Start()
@@ -255,6 +256,8 @@ func HandleTaskState(level *world.Level, entity *ecs.Entity) {
 	switch wc.CurrentTask.Action {
 	case task_requests.BuildAction:
 		handleBuildTask(level, entity, wc, aiMemory)
+	case task_requests.TakeApartAction:
+		handleTakeApartTask(level, entity, wc, aiMemory)
 	case task_requests.DigAction:
 		handleDigTask(level, entity, wc, aiMemory)
 	case task_requests.ConvertAction:

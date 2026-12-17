@@ -463,6 +463,8 @@ var buildOrderItems = []hudBuildOrderItem{
 	{id: "catch", label: "Catch", description: "Click an animal to catch it alive: a Farmer carries it to a pen with room for it. Needs Husbandry and a pen.", mode: CursorModeCatch},
 	// DRAFT: the Patch order (hull_breach_plan.md, stage 1).
 	{id: "patch", label: "Patch", description: "Click or drag over hull breaches to patch them. A Labourer does it, in enviro gear or in a space suit taken from a suit rack. 2 metal ore a tile.", mode: CursorModePatch},
+	// DRAFT: the Take apart order (dismantling_plan.md, stage 1).
+	{id: "take_apart", label: "Take apart", description: "Click one of your fixtures, or drag over several, to take it apart: a Labourer does it, in half the time it took to build, and some of what it cost comes back on the ground.", mode: CursorModeTakeApart},
 	{id: "store", label: "Store", description: "Pick an item, then choose a storage container to put it in.", mode: CursorModeStore},
 	{id: "drop", label: "Drop", description: "Open a colonist, pick something from their bag, then click a destination (ground or storage).", mode: CursorModeDrop},
 	{id: "cancel", label: "Cancel Task", description: "Cancel a pending construction or mining order.", mode: CursorModeCancel},
@@ -2506,3 +2508,27 @@ func (gm *GUIManager) SetResearchHull(lines []string) { gm.hud.SetResearchHull(l
 
 // ResearchHull is the Hull section's lines (vmtest).
 func (gm *GUIManager) ResearchHull() []string { return gm.hud.researchHull }
+
+// ForgetStations closes the crafting and research modals when gone
+// reports their station gone (a fixture taken apart: dismantling_plan.md,
+// stage 1), so a pick in them orders nothing at an empty tile.
+func (h *HUDScreen) ForgetStations(gone func(*ecs.Entity) bool) {
+	if gone(h.craftingStationEnt) {
+		h.craftingStationEnt = nil
+		if h.craftingModal != nil {
+			h.craftingModal.SetVisible(false)
+		}
+	}
+	if gone(h.researchStationEnt) {
+		h.researchStationEnt = nil
+		if h.researchModal != nil {
+			h.researchModal.SetVisible(false)
+		}
+	}
+	if gone(h.selectedEntity) {
+		h.selectedEntity = nil
+	}
+	if gone(h.hoveredEntity) {
+		h.hoveredEntity = nil
+	}
+}

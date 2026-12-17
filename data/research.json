@@ -110,6 +110,23 @@
         "required_int": 8,
         "requires_tech": "agronomy"
     },
+    "careful_dismantling": {
+        "name": "Careful Dismantling",
+        "description": "_draft Taking fixtures apart with less waste: three quarters of what one cost comes back, on average, instead of half.",
+        "duration": 100,
+        "cost": { "metal": 3 },
+        "required_building": "research_lab",
+        "required_int": 8
+    },
+    "full_recovery": {
+        "name": "Full Recovery",
+        "description": "_draft Taking fixtures apart with nothing wasted: all of what one cost comes back, made parts included.",
+        "duration": 160,
+        "cost": { "metal": 6, "crystal": 2 },
+        "required_building": "research_lab",
+        "required_int": 10,
+        "requires_tech": "careful_dismantling"
+    },
     "global_inv_current": {
         "name": "Inventory Survey",
         "description": "Networked locker telemetry for a single site. Adds the Current Site tab to the Global Inventory.",

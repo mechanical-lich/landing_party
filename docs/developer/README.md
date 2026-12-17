@@ -14,6 +14,7 @@ Architecture notes, system references, and guides for extending the game.
 - [Colonist Layers](colonist_layers.md) — the 32x48 layered colonist sheets, the manifest, drawing order and the doll viewer
 - [AI Systems](ai.md) — worker AI states and faction hostile behavior
 - [Buildings](buildings.md) — adding buildable structures
+- [Taking things apart](take_apart.md) — the Take apart order: the work, what comes back (`data/take_apart.json`), what is refused, what counts as the player's own (dismantling plan, stage 1)
 - [Crafting](crafting.md) — workbenches, recipes, and items
 - [Research](research.md) — adding technologies to the tech tree
 - [Scenarios](scenarios.md) — scenario configuration, biome maps, spawn rules, and setup scripts

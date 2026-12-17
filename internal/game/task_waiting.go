@@ -71,6 +71,9 @@ func taskWaiting(level *world.Level, owner, where string, t *task.Task) string {
 	if level == nil || t == nil || t.Completed {
 		return ""
 	}
+	if why := workerai.TakeApartWaiting(level, t); why != "" {
+		return why // its fixture in use (take_apart.go)
+	}
 	var takers []*ecs.Entity
 	if !t.InProgress {
 		takers = takersOf(level, owner, t)

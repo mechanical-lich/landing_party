@@ -110,6 +110,12 @@ and hang back after.
 Hover over a waiting Patch to see why it waits (no suit free, no rack,
 nobody to do it). See [Colonists → Space suits](colonists.md#space-suits).
 
+<!-- DRAFT: dismantling plan, stage 1. -->
+Orders → **Take apart** takes one of your fixtures apart: click it, or drag
+over several (walls and floors are never picked). Hover first to see what it
+would give, or why it cannot be taken apart. A Labourer does it, and some of
+what it cost lands on its tile. See [Buildings → Taking apart](buildings.md#taking-apart).
+
 ### Store order
 
 Orders → **Store** is a two-click order for placing a specific loose item into a specific container:

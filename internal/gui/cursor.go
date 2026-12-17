@@ -10,6 +10,7 @@ const (
 	CursorModeForage                CursorModeType = "forage"
 	CursorModeCatch                 CursorModeType = "catch"
 	CursorModePatch                 CursorModeType = "patch"
+	CursorModeTakeApart             CursorModeType = "take_apart"
 	CursorModeAttack                CursorModeType = "attack"
 	CursorModeSleep                 CursorModeType = "sleep"
 	CursorModeCancel                CursorModeType = "cancel"

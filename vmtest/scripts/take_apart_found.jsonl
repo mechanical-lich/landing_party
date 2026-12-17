@@ -1,0 +1,111 @@
+{"name":"take_apart_found","seed":114,"config":{"debugDisableLighting":true,"rivalsByCount":true}}
+# Taking things apart, stage 2 (docs/developer/take_apart.md, "Found
+# fixtures"): a ruin's locker (no recorded decay); a landed freighter on seed 114's landfall world. Its locker's
+# hover at clean and at derelict (the share by condition, the least); a live
+# sentry turret refused, then beaten (its Fallen Plating); the growths
+# refused; a failing wreck with no defences, a drag box
+# over it, and the crew stripping it: what came back on the ground.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"VM Strip"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"114"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"debug","cmd":"wake 6"}
+{"op":"debug","cmd":"hour 9"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"row:locList:start"}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"wait","ticks":5}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":5}
+{"op":"click","target":"dash:returnSiteBtn"}
+{"op":"wait_until","path":"state","eq":"site","max_ticks":60}
+{"op":"debug","cmd":"hour 9"}
+{"op":"wait","ticks":5}
+{"op":"key","key":"Space"}
+# A clean freighter, its defences woken: its locker's hover, a turret refused.
+{"op":"click","target":"hud:cat_orders"}
+{"op":"click","target":"hud:order_take_apart"}
+# A ruin's locker first (the world's Elder's House): no recorded decay, so
+# it counts as found_unknown (stained).
+{"op":"debug","cmd":"focus storage_locker"}
+{"op":"move","target":"focused"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"context.body","contains":"Found, stained."}
+{"op":"screenshot","name":"found_ruin"}
+{"op":"debug","cmd":"derelict ship standard 0 0 freighter woken"}
+{"op":"wait","ticks":3}
+{"op":"debug","cmd":"focus near:storage_locker"}
+{"op":"move","target":"focused"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"context.title","contains":"Take apart: Storage Locker, up to 2 metal"}
+{"op":"assert","path":"context.body","contains":"Found, clean."}
+{"op":"assert","path":"context.body","contains":"50% of the time"}
+{"op":"screenshot","name":"found_clean"}
+{"op":"debug","cmd":"focus near:sentry_turret"}
+{"op":"move","target":"focused"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"context.title","contains":"Cannot take apart: Sentry Turret"}
+{"op":"assert","path":"context.body","contains":"beat it first"}
+{"op":"screenshot","name":"refused_turret"}
+# The turret beaten: it leaves Fallen Plating (the opening's debris), which
+# can be taken apart (decision 13).
+{"op":"key","key":"Space"}
+{"op":"debug","cmd":"kill sentry_turret"}
+{"op":"wait","ticks":3}
+{"op":"key","key":"Space"}
+{"op":"debug","cmd":"focus near:ship_debris"}
+{"op":"move","target":"focused"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"context.title","contains":"Take apart: Fallen Plating, up to 2 metal"}
+{"op":"screenshot","name":"beaten_turret"}
+# The same freighter, derelict: less comes back, and if nothing does, a
+# one-in-four chance of a metal ore (decision 14).
+{"op":"debug","cmd":"derelict ship standard 3 0 freighter"}
+{"op":"wait","ticks":3}
+{"op":"debug","cmd":"focus near:storage_locker"}
+{"op":"move","target":"focused"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"context.body","contains":"Found, derelict."}
+{"op":"assert","path":"context.body","contains":"8% of the time"}
+{"op":"assert","path":"context.body","contains":"a 25% chance of 1 metal ore"}
+{"op":"screenshot","name":"found_derelict"}
+# The growths: refused with what a crew would see (decision 11).
+{"op":"debug","cmd":"derelict growths"}
+{"op":"wait","ticks":3}
+{"op":"debug","cmd":"focus near:growth_tendril"}
+{"op":"move","target":"focused"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"context.title","contains":"Cannot take apart"}
+{"op":"assert","path":"context.body","contains":"It will not come away"}
+{"op":"screenshot","name":"refused_growth"}
+# A failing freighter (holes in its hull to get in by; a stained one is
+# sealed), no defences: a drag box over it, and the crew strip it.
+{"op":"debug","cmd":"derelict ship standard 2 0 freighter"}
+{"op":"wait","ticks":3}
+{"op":"press","at":[236,96]}
+{"op":"move","at":[1130,700]}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"strip_box"}
+{"op":"release"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"take_apart_tasks","gte":8}
+{"op":"screenshot","name":"strip_ordered"}
+{"op":"click","target":"hud:order_default"}
+{"op":"click","target":"hud:sub_back"}
+{"op":"move","at":[110,600]}
+{"op":"key","key":"Space"}
+{"op":"wait_until","path":"take_apart_tasks","eq":0,"max_ticks":20000}
+{"op":"screenshot","name":"stripped"}

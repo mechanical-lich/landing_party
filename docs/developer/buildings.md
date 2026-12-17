@@ -79,6 +79,10 @@ Rare, but: open `internal/gui/hud_screen.go`, find the `categories := []buildCat
 4. (Optional) Set `required_tech` to gate behind research.
 5. (Optional) Add `cost` once balancing is settled.
 6. Restart the game. The entry appears under its category automatically.
+7. It can be taken apart for its cost at the own share
+   ([Taking things apart](take_apart.md)): `TestTakeApartEveryBuildable`
+   walks it. If it is something a run needs, refuse it in `takeApartWhy`
+   with a reason.
 
 > All costs are currently zeroed for testing. Set realistic costs before shipping.
 
@@ -89,4 +93,5 @@ Rare, but: open `internal/gui/hud_screen.go`, find the `categories := []buildCat
 - `internal/construction/buildables.go` loads `build.json` once at package init into `map[string]Buildable`.
 - `GetBuildable(key)` returns one entry by build ID (used by the place-tile-on-click handler).
 - `BuildableTypesInCategory(category)` returns sorted build IDs for one category. The HUD calls this when opening a submenu — so re-opening a menu after a code edit to `build.json` requires a restart, but switching submenus within a session always re-fetches.
+- When a fixture is placed, the build handler marks it `Built{By: settlement}` (`components.MarkBuilt`): on a site that is what makes it the player's own to take apart ([Taking things apart](take_apart.md)).
 - `ListBuildablesForTechs(knownTechs)` returns all non-hidden buildables that pass tech gating. Used by the research-aware UI surfaces.

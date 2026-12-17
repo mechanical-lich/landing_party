@@ -145,3 +145,7 @@ func (gm *GUIManager) OpenResearchModal(station *ecs.Entity, available, locked, 
 func (gm *GUIManager) RefreshResearchModal(available, locked, completed, inProgress []research.Tech, queue []ResearchQueueEntry) {
 	gm.hud.RefreshResearchModal(available, locked, completed, inProgress, queue)
 }
+
+// ForgetStations drops gone stations from the HUD's modals
+// (HUDScreen.ForgetStations).
+func (g *GUIManager) ForgetStations(gone func(*ecs.Entity) bool) { g.hud.ForgetStations(gone) }

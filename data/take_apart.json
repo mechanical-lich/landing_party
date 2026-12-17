@@ -1,0 +1,56 @@
+{
+  "_comment": "Taking things apart (docs/brainstorm/dismantling_plan.md; docs/developer/take_apart.md). ALL DRAFT: the owner's numbers. own_share is the chance each unit of a fixture's build cost (data/build.json, made parts included) comes back when one of your own is taken apart, before any research (decision 3: half to start). own_share_by_tech raises it: the highest share of the techs the settlement knows (research.json). work_share is the share of the fixture's build_time the work takes.",
+  "own_share": 0.5,
+  "own_share_by_tech": [
+    {
+      "tech": "careful_dismantling",
+      "share": 0.75
+    },
+    {
+      "tech": "full_recovery",
+      "share": 1.0
+    }
+  ],
+  "work_share": 0.5,
+  "_found": "Stage 2: a found fixture (a wreck's, a station's, a ruin's) gives the own share, with its research, times a factor for its place's condition (derelict decay: clean, stained, failing, derelict), so found never beats built: found_factor for wrecks and ruins, station_found_factor for stations (decision 9: gentler, since a station holds hundreds of fixtures). found_unknown is the condition of a place with no recorded decay (a ruin: decision 12). found_least is what a derelict fixture may give when its roll gives nothing (as rubble gives; decision 10), at found_least_chance (decision 14: one in four). costless gives a fixture with no build.json cost its own cost and build time; a found fixture not in build.json or here gives nothing and is refused. ship_debris is the Fallen Plating a beaten sentry turret leaves (decision 13); a Mine order clears it as before.",
+  "found_factor": {
+    "clean": 1.0,
+    "stained": 0.7,
+    "failing": 0.4,
+    "derelict": 0.15
+  },
+  "station_found_factor": {
+    "clean": 0.4,
+    "stained": 0.25,
+    "failing": 0.12,
+    "derelict": 0.05
+  },
+  "found_unknown": "stained",
+  "found_least": {
+    "metal_ore": 1
+  },
+  "found_least_at": "derelict",
+  "found_least_chance": 0.25,
+  "costless": {
+    "station_console": {
+      "cost": {
+        "metal": 2,
+        "crystal": 1
+      },
+      "build_time": 10
+    },
+    "station_light": {
+      "cost": {
+        "metal": 1,
+        "crystal": 1
+      },
+      "build_time": 3
+    },
+    "ship_debris": {
+      "cost": {
+        "metal": 2
+      },
+      "build_time": 4
+    }
+  }
+}

@@ -465,6 +465,7 @@
       "description": "Hauls and builds. Anyone without a job is a labourer.",
       "actions": [
         "build",
+        "take_apart",
         "pickup",
         "retrieve",
         "relocate",

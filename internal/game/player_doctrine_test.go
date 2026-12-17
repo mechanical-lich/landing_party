@@ -97,8 +97,10 @@ var (
 	}
 	// agronomy is farming stage 2's (farm plots and grow trays), husbandry
 	// stage 3's (pens).
-	oldResearch = []string{"advanced_metallurgy", "advanced_radiation_shielding", "agronomy", "basic_metallurgy", "combat_armor",
-		"construction_robotics", "encyclopedia", "excavator_robotics", "fuel_refining", "global_inv_all",
+	// careful_dismantling and full_recovery joined with taking things apart
+	// (dismantling_plan.md, decision 3).
+	oldResearch = []string{"advanced_metallurgy", "advanced_radiation_shielding", "agronomy", "basic_metallurgy", "careful_dismantling", "combat_armor",
+		"construction_robotics", "encyclopedia", "excavator_robotics", "fuel_refining", "full_recovery", "global_inv_all",
 		"global_inv_current", "global_inv_detailed", "husbandry", "powered_exoskeleton", "radiation_shielding",
 		"reinforced_plating", "resource_scanner", "robotics", "scan_efficiency_1", "scan_efficiency_2",
 		"security_robotics", "ship_scanner_1", "ship_scanner_2", "ship_scanner_3", "stealth_module",

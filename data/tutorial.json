@@ -641,7 +641,7 @@
     {
       "id": "orders",
       "title": "Orders",
-      "body": "Build > Orders holds the cursor modes. Dig clears solid rock and mines or forages anything with a yield inside the box; Mine takes ore and crystal, and Forage gathers plants (wood, fruit), which is a Labourer's work. Drag a box to mark many tiles, or click to mark one. Store carries a chosen item to a chosen container, Cancel Task removes a pending order, and Attack sends colonists at a target."
+      "body": "Build > Orders holds the cursor modes. Dig clears solid rock and mines or forages anything with a yield inside the box; Mine takes ore and crystal, and Forage gathers plants (wood, fruit), which is a Labourer's work. Drag a box to mark many tiles, or click to mark one. Take apart has a Labourer take one of your fixtures apart for some of what it cost, set down on its tile (DRAFT). Store carries a chosen item to a chosen container, Cancel Task removes a pending order, and Attack sends colonists at a target."
     },
     {
       "id": "building",

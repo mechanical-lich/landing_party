@@ -1176,6 +1176,7 @@ func handleBuildTask(level *world.Level, entity *ecs.Entity, wc *components.Work
 							}
 							door.OwnedBy = faction
 						}
+						components.MarkBuilt(newEntity, sc.Name) // its builder's own (take_apart.go)
 						level.AddEntity(newEntity)
 					}
 				}

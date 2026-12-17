@@ -221,6 +221,8 @@ type MainState struct {
 	// panelStructure is the structure whose panel is open (structure_panel.go);
 	// panelWorld, that the open panel is the world's (interface.world_panel).
 	panelStructure *ecs.Entity
+	// takenApartSeen is workerai.TakenApart when last looked (noticeTakenApart).
+	takenApartSeen int
 	panelWorld     bool
 	dashboardBtn   *minui.Button
 	// ffBtn is a journey's fast forward (FTL plan, stage 2), left of the
@@ -394,6 +396,7 @@ func newMainStateBase(cfg SettlementConfig) (*MainState, error) {
 			}
 			plantWallFell(level, entity) // a hive's plant wall leaves its stump
 			leaveGathered(level, entity) // a foraged plant leaves its stump or picked look
+			turretFell(level, entity)    // a derelict's turret leaves Fallen Plating (cursor_tool_take_apart.go)
 			if entity.HasComponent(components.Storage) {
 				pocketDoorLost(level, entity) // a grey locker: its slice to the others, or the spill
 			}
@@ -999,6 +1002,7 @@ func (s *MainState) Update() state.StateInterface {
 			s.inspector.Refresh(s.campaign, s.level)
 		}
 	}
+	s.noticeTakenApart() // panels holding a fixture taken apart (cursor_tool_take_apart.go)
 	s.updateHovered()
 
 	fps := ebiten.ActualFPS()
@@ -2108,7 +2112,7 @@ func (s *MainState) handleMouseClick(e input.MouseClickEvent) {
 				s.startMarquee(tX, tY)
 			case gui.CursorModeMine:
 				s.startMarquee(tX, tY)
-			case gui.CursorModeForage, gui.CursorModePatch:
+			case gui.CursorModeForage, gui.CursorModePatch, gui.CursorModeTakeApart:
 				s.startMarquee(tX, tY)
 			case gui.CursorModeMature:
 				s.matureAt(tX, tY, s.camera.Z)
@@ -2391,6 +2395,10 @@ func (s *MainState) commitMarquee() {
 	}
 	minX, maxX := minMax(s.marqueeStartX, s.marqueeEndX)
 	minY, maxY := minMax(s.marqueeStartY, s.marqueeEndY)
+	if s.CursorMode == gui.CursorModeTakeApart {
+		s.commitTakeApart(minX, maxX, minY, maxY) // fixtures only (cursor_tool_take_apart.go)
+		return
+	}
 	for y := minY; y <= maxY; y++ {
 		for x := minX; x <= maxX; x++ {
 			switch s.CursorMode {
