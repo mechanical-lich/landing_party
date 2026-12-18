@@ -529,7 +529,10 @@ derelict, or a metal ore only for a fixture whose cost had metal.
 
 ### Art missing
 
-None new. The order's icon is still missing (stage 1).
+None new. The order's icon is drawn (2026-12-17) and not wired: (176, 0)
+on `assets/interface/icons.png`, 16x16, a plate parted from its fixings
+with a pry bar. To wire it, set `tasks.take_apart.icon` to `[176, 0]` in
+`data/task_looks.json`.
 
 ### Checks
 

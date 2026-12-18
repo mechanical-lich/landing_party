@@ -1085,8 +1085,10 @@ part in research; the greys' chains (stage 5).
 
 **Art.** Used: machine parts (48,64) on `items.png`; stand-ins: circuits
 use `tech_fragment`'s (144,64) tinted green (120,220,140), seals leather's
-(48,112) tinted grey (120,120,140). Still needed: a 16x16 **circuits**
-sprite and a 16x16 **seals** sprite on `items.png`.
+(48,112) tinted grey (120,120,140). Both are drawn (2026-12-17) and not
+wired: **circuits** at (16,144) and **seals** at (32,144) on `items.png`,
+16x16, colour baked in. To wire them, point each blueprint in
+`data/blueprints/items/resources.json` at its cell with a white tint.
 
 **Checks** (on the final code; base commit a1cb649):
 

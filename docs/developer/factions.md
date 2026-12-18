@@ -382,7 +382,9 @@ tiles of the chapter's origin first. The pick is saved as the origin flag.
 **Husks** are stamped once: the doctrine's `husk` (`dead_growth`, since
 2026-11-27: a disc of grey regolith where the lichen died, DRAFT "Dry
 Stems" (`dry_stems`: the flora sheet's stems tinted grey) and DRAFT "Dead
-Pod"s (`dead_pod`: the split pod tinted grey), a room "Dead Growth" and a
+Pod"s (`dead_pod`: the split pod tinted grey; sprites of their own are
+drawn and not wired, dry stems at (192, 64) on `flora` and the dead pod at
+(32, 64) on `hive_eggs`, to be used with a white tint), a room "Dead Growth" and a
 datapad) at the dead presence's centre, its remaining bodies removed. A
 world the history's `hive_world` arc consumed (`hive_consumption`) has the
 same stamp at its origin.
