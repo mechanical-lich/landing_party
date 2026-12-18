@@ -279,6 +279,14 @@ func (wm *WorldManager) FastForwarding() bool {
 // (true) or play on (false).
 func (wm *WorldManager) SetFastForward(on bool) { wm.fastForward = on && wm.AnyInTransit() }
 
+// fastForwardWallBudget stops a frame's fast forward once the tuning's
+// frame_budget_ms of wall-clock time has passed, so the game keeps its frame
+// rate on a slow machine. The VM test guest turns it off (vmhook.go): there
+// a frame runs the tuning's whole ticks a frame, as on a machine fast enough
+// never to reach the budget, so a script replays the same way however busy
+// the host is.
+var fastForwardWallBudget = true
+
 // fastForwardFrame runs the extra ticks of a fast-forwarded journey this
 // frame (the frame's own ticks already ran: ran of them, the speed keys'
 // factor): up to the tuning's ticks a frame, within its time budget, stopping at arrival, a stopped clock or
@@ -311,7 +319,7 @@ func (wm *WorldManager) fastForwardFrame(live *MainState, ran int) {
 			wm.fastForward = false
 			return
 		}
-		if i%4 == 0 && time.Now().After(deadline) {
+		if fastForwardWallBudget && i%4 == 0 && time.Now().After(deadline) {
 			return
 		}
 	}

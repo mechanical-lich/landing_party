@@ -56,7 +56,21 @@ multi-resource costs in map order, so those rows can swap between runs.
 A script runs many times faster than real time, so nothing in the
 simulation may read the wall clock: mlge's stopped-task delay runs on game
 time (`task.SetClock`, set in `NewGame`), and the same script plays the same
-way every run.
+way every run. Two things the game does by the wall clock or at random are
+pinned in the guest (`vmHook` in `internal/game/vmhook.go`):
+
+- A fast-forwarded journey runs its ticks a frame by count
+  (`fastForwardWallBudget` off), not until the frame's wall-clock budget is
+  spent. With the budget, how many ticks a frame ran depended on how busy
+  the host was, so a journey arrived on a different tick each run and every
+  later step shifted (the tutorial's drive down, `ftl_journey`).
+- Entities' stable IDs come from a seeded sequence
+  (`components.SeedStableIDs`), not the global random source. IDs decide
+  who a pairing names first and key a grief mood, so they showed up in
+  state (`lives_family`, `lives_ties`).
+
+To check a script for a leak, run it twice the same way and diff the runs:
+any state difference is one.
 
 ## Configuration
 

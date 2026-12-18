@@ -57,6 +57,12 @@ func init() {
 		// And the colony ship with a standard crew for rows left on Random
 		// (expedition plan, stage 1); `debug expedition random` rolls them.
 		randomIsColony = true
+		// A fast-forwarded journey runs its ticks a frame by count, not by
+		// the wall clock, so it arrives on the same tick every run.
+		fastForwardWallBudget = false
+		// Entities' stable IDs repeat run to run (who a pairing names
+		// first, a grief mood's key).
+		components.SeedStableIDs(1)
 		return &lpHook{g: g}
 	}
 }
