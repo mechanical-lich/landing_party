@@ -27,7 +27,7 @@ import (
 // campaign there is no news, only the emote.
 func setWoundNews(c *campaign.Campaign) {
 	wounds.OnWound = func(e *ecs.Entity, w components.Wound) {
-		emotes.Set(e, emotes.Cross, 10, 3)
+		emotes.Set(e, emotes.Hurt, 10, 3)
 		if c == nil || components.LifeOf(e) == nil {
 			return
 		}
@@ -37,6 +37,9 @@ func setWoundNews(c *campaign.Campaign) {
 		}
 	}
 	workerai.OnWoundChange = func(e *ecs.Entity, res wounds.StepResult) {
+		if len(res.Infected) > 0 {
+			emotes.Set(e, emotes.Infected, 10, 3)
+		}
 		if c == nil || components.LifeOf(e) == nil {
 			return
 		}

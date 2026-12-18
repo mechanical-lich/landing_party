@@ -302,7 +302,11 @@ func lieDown(level *world.Level, entity *ecs.Entity, wc *components.WoundsCompon
 		worker.CurrentTask = nil
 	}
 	if wc.List[0].Age%15 == 0 {
-		emotes.Set(entity, emotes.Cross, 8, 2)
+		if wounds.Infected(wc) {
+			emotes.Set(entity, emotes.Infected, 8, 2)
+		} else {
+			emotes.Set(entity, emotes.Hurt, 8, 2)
+		}
 	}
 	if hasNeeds && nc.Exhaustion > 0 {
 		nc.Exhaustion-- // lying still rests them, slowly

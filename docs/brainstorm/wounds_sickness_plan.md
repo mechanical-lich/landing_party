@@ -663,12 +663,13 @@ downed, a carry in progress not saved). An icon or emote for an old wound
 
 ### Art
 
-None new. Drawn 2026-12-17 and not wired, on `assets/emotes/emotes.png`
+None new. Drawn and wired 2026-12-17, on `assets/emotes/emotes.png`
 (16x16 cells): **hurt**, a red drop, at (32, 32), which was a blank bubble
 no emote used; **infected**, a green germ, at (80, 0). The sheet grew from
 80x96 to 96x96 for the second, and is now saved as RGBA (it was
-paletted). To wire them, add the two keys to `sprites` in
-`internal/emotes/emotes.go`. Still needed: a lying look for a downed
+paletted). They are `emotes.Hurt` (a new wound, and over the downed) and
+`emotes.Infected` (a wound turning, and over the downed while one is
+infected); the red cross is no longer used for wounds. Still needed: a lying look for a downed
 person (a person is drawn from layers, so this is a turn of the whole
 figure in the drawing code and not a sprite), and wiring the Medic's job
 icon.

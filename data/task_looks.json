@@ -14,7 +14,7 @@
   "fallback": {"name": "Task", "color": [128, 128, 128]},
   "tasks": {
     "build": {"family": "construction", "name": "Build", "icon": [32, 0]},
-    "take_apart": {"family": "construction", "name": "Take apart"},
+    "take_apart": {"family": "construction", "name": "Take apart", "icon": [176, 0]},
     "convert": {"family": "construction", "name": "Convert"},
     "deploy": {"family": "construction", "name": "Deploy"},
 

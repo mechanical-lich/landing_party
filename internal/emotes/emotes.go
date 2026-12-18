@@ -27,9 +27,11 @@ const (
 	FaceHappy    = "faceHappy"
 	FaceSad      = "faceSad"
 	Heart        = "heart"
+	Hurt         = "hurt"
 	HeartBroken  = "heartBroken"
 	Hearts       = "hearts"
 	Idea         = "idea"
+	Infected     = "infected"
 	Laugh        = "laugh"
 	Music        = "music"
 	Question     = "question"
@@ -79,6 +81,8 @@ var sprites = map[string]image.Point{
 	Anger:        {64, 48},
 	Alert:        {64, 64},
 	FaceAngry:    {64, 80},
+	Hurt:         {32, 32}, // a red drop: wounded (wounds_sickness_plan.md)
+	Infected:     {80, 0},  // a green germ: a wound turned
 }
 
 // Set queues an emote on entity. Higher priority replaces a pending lower-priority

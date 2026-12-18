@@ -982,12 +982,12 @@
     },
     "dry_stems": {
         "Appearance": {
-            "R": 150,
-            "G": 150,
-            "B": 145,
+            "R": 255,
+            "G": 255,
+            "B": 255,
             "Resource": "flora",
-            "SpriteX": 32,
-            "SpriteY": 32
+            "SpriteX": 192,
+            "SpriteY": 64
         },
         "Description": {
             "Name": "Dry Stems",
@@ -1000,12 +1000,12 @@
     },
     "dead_pod": {
         "Appearance": {
-            "R": 140,
-            "G": 140,
-            "B": 132,
+            "R": 255,
+            "G": 255,
+            "B": 255,
             "Resource": "hive_eggs",
-            "SpriteX": 64,
-            "SpriteY": 0
+            "SpriteX": 32,
+            "SpriteY": 64
         },
         "Description": {
             "Name": "Dead Pod",

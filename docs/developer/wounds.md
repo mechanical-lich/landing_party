@@ -239,7 +239,9 @@ are any (`medkit`), the rest without (`plain`). The patient takes the
   name and description) in the Who tab and the inspector, "Old wounds:
   Limp" in the crew list's detail, the row tag `[old wound]`; and among
   their traits.
-- Emotes: the red cross (`emotes.Cross`) for hurt, the heart when treated.
+- Emotes: the red drop (`emotes.Hurt`) for hurt, the green germ
+  (`emotes.Infected`) when a wound turns and over the downed while one is
+  infected, the heart when treated.
 - Mood: `hurt` (the wounds' value while held), `treated` (+5 for a day).
 
 ## vmtest
