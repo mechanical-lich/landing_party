@@ -134,8 +134,26 @@ func (b *tutorialBridge) dashWidget(name string) minui.Element {
 	case "saveBtn":
 		return d.saveBtn
 	}
+	if sp, ok := d.tabs[d.active].panel.(*shipsPanel); ok && b.lastCtx == "dash:ships" {
+		switch name { // the Ships tab (multiple ships stage 3)
+		case "shipName":
+			return sp.nameInput
+		case "renameBtn":
+			return sp.renameBtn
+		case "xferSendPerson": // the transfer section (stage 4)
+			return sp.xfer.sendPerBtn
+		case "xferAmount":
+			return sp.xfer.amount
+		case "xferSendCargo":
+			return sp.xfer.sendCarBtn
+		case "xferOther":
+			return sp.xfer.otherBtn
+		}
+	}
 	if p := d.starMapPanel(); p != nil && b.lastCtx == "dash:starmap" {
 		switch name {
+		case "nextShipBtn":
+			return p.nextShipBtn
 		case "locList":
 			return p.locList
 		case "locateBtn":

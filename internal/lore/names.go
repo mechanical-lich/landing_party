@@ -175,3 +175,11 @@ func RandomSuffixEpithet() string {
 }
 
 func RandomSettlementName() string { return RandomName("settlement") }
+
+// RandomShipName rolls a ship's own name ("Patient Heron") from rng: the
+// "ship" name type in names.json (multiple_ships_plan.md, stage 2; DRAFT
+// lists). Seeded by the caller, so naming a ship never moves the global
+// source.
+func RandomShipName(rng *rand.Rand) string {
+	return RandomNameSeeded(rng, "ship")
+}

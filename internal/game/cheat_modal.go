@@ -56,7 +56,7 @@ func (cm *CheatModal) rebuildModal() {
 	cm.modal.SetPosition(mx, my)
 	cm.modal.Closeable = false
 
-	cm.input = minui.NewTextInput("cheat_input", "find <name>  |  mv <x> <y> <z>  |  tp <name> <x> <y> <z>  |  give <resource> <amount>  |  research <tech_id>  |  observer on|off  |  stamp <script> [w h] [k=v ...]")
+	cm.input = minui.NewTextInput("cheat_input", "find <name>  |  mv <x> <y> <z>  |  tp <name> <x> <y> <z>  |  give <resource> <amount>  |  ship [make]  |  research <tech_id>  |  observer on|off  |  stamp <script> [w h] [k=v ...]")
 	cm.input.SetPosition(10, 20)
 	cm.input.SetSize(cheatModalW-20, 30)
 	cm.modal.AddChild(cm.input)
@@ -338,6 +338,11 @@ func (cm *CheatModal) runCommand(raw string) {
 		derelict.LayPending(cm.ms.level) // a derelict's growths
 		message.PostMessage("cheat", fmt.Sprintf("stamped %s %dx%d at %d,%d", parts[1], w, h, x, y))
 
+	case "ship":
+		// "ship [make]": a second ship of the player's at the place of the
+		// ship in view (multiple_ships_plan.md, stage 2; nothing in play
+		// makes one yet). Tab or the Colonies tab switches to it.
+		cm.addShip(parts[1:])
 	case "research":
 		if len(parts) < 2 {
 			message.PostMessage("cheat", "usage: research <tech_id>")

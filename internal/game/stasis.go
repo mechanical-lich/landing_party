@@ -341,7 +341,7 @@ func (wm *WorldManager) settlePods() {
 			continue
 		}
 		if err := wm.PutInPod(p.e, p.pod); err != nil {
-			message.PostMessage("Ship", fmt.Sprintf("%s cannot go into stasis: %v", colonistName(p.e), err)) // DRAFT
+			message.PostMessage(wm.shipWord(wm.shipOfEntity(p.e)), fmt.Sprintf("%s cannot go into stasis: %v", colonistName(p.e), err)) // DRAFT
 		}
 	}
 }
@@ -382,7 +382,7 @@ func (wm *WorldManager) PutInPod(e *ecs.Entity, pod *ecs.Entity) error {
 	sp.Sleeper, sp.Body, sp.Since = &p, body, stasisNow()
 	setPodSprite(pod)
 	sh.level().RemoveEntity(e)
-	message.PostMessage("Ship", fmt.Sprintf("%s goes into stasis.", colonistName(e))) // DRAFT
+	message.PostMessage(wm.shipWord(sh), fmt.Sprintf("%s goes into stasis.", colonistName(e))) // DRAFT
 	return nil
 }
 

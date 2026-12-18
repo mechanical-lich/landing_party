@@ -368,6 +368,10 @@ at least one of your colonists on it can be opened from anywhere, for free:
   below). Click a row to open that world.
 - **Tab** on a planet or aboard the ship cycles: the ship first, then each
   colony in the Colonies tab's order, then back to the ship.
+- **Ships tab:** the dashboard's last tab lists your ship by its name, with
+  its make, where it is, its fuel and shield, and how many are awake (out of
+  how many may be) and asleep. Click it to go aboard. Type a new name in the field beside the list and click
+  **Rename** to rename it.
 - **Incidents:** when colonists come under attack on another world, the
   popup offers **View** beside Pause, Travel and Ignore. View opens that world
   without moving the ship or spending fuel.

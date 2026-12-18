@@ -172,7 +172,7 @@ func (wm *WorldManager) journeyMoment(sh *playerShip, ev campaign.TransitEvent) 
 			}
 		}
 		if n > 0 {
-			message.PostMessage("Ship", fmt.Sprintf("The hop drags on. %d awake aboard feel it.", n)) // DRAFT
+			message.PostMessage(wm.shipWord(sh), fmt.Sprintf("The hop drags on. %d awake aboard feel it.", n)) // DRAFT
 		}
 	default:
 		wm.exposureMoment(sh, ev) // stages 3 to 5
@@ -232,8 +232,13 @@ func (wm *WorldManager) finishJourney(sh *playerShip) {
 		return
 	}
 	audio.PlayGlobal("notify")
-	message.PostMessage("Star Map", fmt.Sprintf("Arrived at %s.", c.KnownName(c.Locations[t.To]))) // DRAFT
+	who := "Arrived" // DRAFT
+	if wm.manyShips() {
+		who = sh.title() + " arrived" // which ship (stage 2) DRAFT
+	}
+	message.PostMessage("Star Map", fmt.Sprintf("%s at %s.", who, c.KnownName(c.Locations[t.To]))) // DRAFT
 	wm.arrived = true
+	wm.arrivedShip = sh.rec.ID // which ship (stage 3: several journeys at once)
 }
 
 // TakeArrived reports (once) that a journey ended since it was last asked:
@@ -335,11 +340,29 @@ func (wm *WorldManager) transitLine() string {
 	if wm == nil || wm.Campaign == nil {
 		return ""
 	}
-	t := wm.viewedShip().transit()
+	sh := wm.viewedShip()
+	t := sh.transit()
+	if t == nil && wm.manyShips() {
+		// Another ship under way (stage 3): the first, by name.
+		for _, o := range wm.ships {
+			if o.transit() != nil {
+				sh, t = o, o.transit()
+				break
+			}
+		}
+	}
 	if t == nil {
 		return ""
 	}
 	line := fmt.Sprintf("In transit to %s: %s, %s to go", wm.Campaign.KnownName(wm.Campaign.Locations[t.To]), modeName(t.Mode), daysText(t.DaysLeft())) // DRAFT
+	if wm.manyShips() {
+		if sh != wm.viewedShip() {
+			line = sh.title() + ": " + line // another ship's journey, by name (stage 3) DRAFT
+		}
+		if n := wm.underWay(); n > 1 {
+			line += fmt.Sprintf(" (%d under way)", n) // DRAFT
+		}
+	}
 	switch {
 	case wm.AutoForward():
 		line += " (fast forward: nobody awake)" // DRAFT
@@ -362,4 +385,15 @@ func (s *MainState) syncFFBtn() {
 	} else {
 		s.ffBtn.Text = "Fast forward" // DRAFT
 	}
+}
+
+// shortTransitLine is the ship in view's journey in brief, for the
+// dashboard's header: "to X, 20.0 days" (else another ship's, by name).
+func (wm *WorldManager) shortTransitLine() string {
+	sh := wm.viewedShip()
+	t := sh.transit()
+	if t == nil {
+		return wm.transitLine()
+	}
+	return fmt.Sprintf("to %s, %s", wm.Campaign.KnownName(wm.Campaign.Locations[t.To]), daysText(t.DaysLeft())) // DRAFT
 }

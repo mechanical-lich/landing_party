@@ -1,6 +1,6 @@
 {"name":"save_load","seed":4242,"config":{"rivalsByCount":true}}
-# Land, play, save from the dashboard, relaunch the game, load the expedition,
-# check it came back the same, then quit from the title (Q) with exit status 0.
+# Land, play, save from the dashboard, relaunch the game, load the expedition
+# (it opens on the site, the last place played), check it came back the same, then quit from the title (Q) with exit status 0.
 {"op":"wait","ticks":10}
 {"op":"click","target":"title:new"}
 {"op":"click","target":"title:name"}
@@ -39,7 +39,8 @@
 {"op":"screenshot","name":"load_screen"}
 {"op":"click","target":"title:save:vm_save"}
 {"op":"click","target":"title:load_confirm"}
-{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":120}
+# A load opens on the last place played: the site (multiple ships stage 2).
+{"op":"wait_until","path":"state","eq":"site","max_ticks":120}
 {"op":"screenshot","name":"loaded"}
 {"op":"assert","path":"campaign.name","eq_saved":"saved"}
 {"op":"assert","path":"campaign.day","eq_saved":"saved"}
@@ -50,8 +51,6 @@
 {"op":"assert","path":"site_storage","eq_saved":"saved"}
 {"op":"assert","path":"crew_at","eq_saved":"saved"}
 {"op":"assert","path":"crew.#","eq_saved":"saved"}
-{"op":"click","target":"dash:returnSiteBtn"}
-{"op":"wait_until","path":"state","eq":"site","max_ticks":60}
 {"op":"assert","path":"crew_on_site","eq":1}
 {"op":"screenshot","name":"site_after_load"}
 # Back to the title through the HUD main menu, then quit with Q.

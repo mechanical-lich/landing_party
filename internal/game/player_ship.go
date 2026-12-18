@@ -237,6 +237,9 @@ func ensureShips(c *campaign.Campaign) {
 		if s.Name == "" {
 			s.Name = shipNameFor(c, i)
 		}
+		if s.Title == "" {
+			s.Title = shipTitleFor(c, i) // its own name (stage 2)
+		}
 	}
 }
 

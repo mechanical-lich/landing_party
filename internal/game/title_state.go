@@ -198,6 +198,9 @@ func (ts *TitleState) confirmLoad() {
 	}
 	startTutorial(c, wm)
 	ts.next = NewDashboardState(c, wm)
+	if ms := wm.ResumeView(); ms != nil {
+		ts.next = ms // the last ship or world it was saved on (decision 11)
+	}
 	ts.done = true
 }
 

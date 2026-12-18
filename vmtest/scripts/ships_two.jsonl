@@ -1,0 +1,96 @@
+{"name":"ships_two","seed":4343,"config":{"rivalsByCount":true}}
+# Multiple ships, stage 2 (docs/brainstorm/multiple_ships_plan.md): a second
+# ship made by the debug command at the first one's orbit, its own crew and
+# hold; Tab switches between the two ships and the colony; the Ships tab
+# lists both ships and goes aboard one; the run is saved last aboard the
+# second ship, relaunched and loaded, and opens aboard it.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"VM Ships"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"4343"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"debug","cmd":"wake 6"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"row:locList:start"}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"campaign.in_orbit","eq":true}
+# One person down: a colony to switch to.
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"crew_on_site","eq":1}
+{"op":"click","target":"dash:returnShipBtn"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":60}
+# The second ship: a science vessel, in orbit where the first is.
+{"op":"debug","cmd":"cheat ship science"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"player_ships.#","eq":2}
+{"op":"assert","path":"player_ships.1.make","eq":"science"}
+{"op":"assert","path":"player_ships.1.awake","eq":2}
+{"op":"assert","path":"player_ships.1.asleep","eq":4}
+{"op":"assert","path":"player_ships.1.fuel","eq":20}
+{"op":"assert","path":"player_ships.0.in_view","eq":true}
+{"op":"save_as","name":"made"}
+{"op":"screenshot","name":"made_aboard_first"}
+# Tab: the second ship, then the colony, then the first ship again.
+{"op":"key","key":"Tab"}
+{"op":"wait_until","path":"player_ships.1.in_view","eq":true,"max_ticks":60}
+{"op":"assert","path":"state","eq":"ship"}
+{"op":"wait","ticks":30}
+{"op":"screenshot","name":"aboard_second"}
+{"op":"key","key":"Tab"}
+{"op":"wait_until","path":"state","eq":"site","max_ticks":60}
+{"op":"wait","ticks":30}
+{"op":"screenshot","name":"colony_second_in_view"}
+{"op":"key","key":"Tab"}
+{"op":"wait_until","path":"player_ships.0.in_view","eq":true,"max_ticks":60}
+{"op":"assert","path":"state","eq":"ship"}
+# The dashboard: the header names the ship in view; the Colonies tab lists
+# the colony; the Ships tab lists both ships, and a ship's row goes aboard it.
+{"op":"key","key":"O"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"screenshot","name":"dashboard_first"}
+{"op":"click","target":"tab:colonies"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"colonies"}
+{"op":"click","target":"tab:ships"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"ships_tab"}
+{"op":"click","target":"row:ships:ship2"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":60}
+{"op":"assert","path":"player_ships.1.in_view","eq":true}
+{"op":"key","key":"O"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"tab:inventory"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"inventory_holds"}
+# Saved from the dashboard, last aboard the second ship; relaunched and
+# loaded, it opens aboard the second ship.
+{"op":"click","target":"dash:saveBtn"}
+{"op":"assert","path":"status","eq":"Expedition saved."}
+{"op":"save_as","name":"saved"}
+{"op":"screenshot","name":"saved"}
+{"op":"relaunch"}
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:load"}
+{"op":"click","target":"title:save:vm_ships"}
+{"op":"click","target":"title:load_confirm"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"assert","path":"player_ships.#","eq":2}
+{"op":"assert","path":"player_ships.1.in_view","eq":true}
+{"op":"assert","path":"player_ships.0.location_id","eq_saved":"saved"}
+{"op":"assert","path":"player_ships.1.location_id","eq_saved":"saved"}
+{"op":"assert","path":"player_ships.1.orbit","eq_saved":"saved"}
+{"op":"assert","path":"player_ships.0.fuel","eq_saved":"saved"}
+{"op":"assert","path":"player_ships.1.fuel","eq_saved":"saved"}
+{"op":"assert","path":"player_ships.1.awake","eq_saved":"saved"}
+{"op":"assert","path":"player_ships.1.asleep","eq_saved":"saved"}
+{"op":"assert","path":"fuel","eq_saved":"saved"}
+{"op":"wait","ticks":30}
+{"op":"screenshot","name":"loaded_aboard_second"}

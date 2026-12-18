@@ -478,6 +478,10 @@ their own rules in `canView`.
   `WorldManager.colonies`, by name), Tab on a level (`cycleColony`: the
   ship, then the colonies in that order) and the incident popup's View
   (`ViewIncident`: no Travel, no fuel) all open a stop with `openColony`.
+  With more than one ship (multiple ships stage 2, the_ship.md) each ship
+  is a stop of its own for Tab ("ship:<id>", before the colonies): it
+  comes into view and the player goes aboard. Ships are listed on their
+  own tab (Ships), not the Colonies tab.
 - **Not changed.** The simulation: which worlds are loaded and how they
   tick is decided by the same rules, so the off-screen history and the
   soaks are untouched.

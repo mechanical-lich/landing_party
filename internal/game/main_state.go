@@ -1872,7 +1872,7 @@ func (s *MainState) beamUpSelected() {
 	if s.selectedEntity == e {
 		s.selectedEntity = nil
 	}
-	message.PostMessage("Ship", "Colonist beamed up to the ship.")
+	message.PostMessage("Ship", "Colonist beamed up to "+s.wm.theShip(s.wm.viewedShip())+".")
 }
 
 // openDashboard parks the live location (keeps it in memory, detaches its event
@@ -2955,7 +2955,7 @@ func (s *MainState) evaluateQuests() {
 			continue
 		}
 		if s.wm != nil {
-			s.wm.applyQuestReward(q)
+			s.wm.applyQuestReward(q, s)
 		}
 		msg := "Quest complete: " + q.Name
 		if r := questRewardText(q); r != "" {

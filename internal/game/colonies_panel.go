@@ -72,26 +72,33 @@ func (wm *WorldManager) openColony(id string) (*MainState, error) {
 	if id == "" {
 		return wm.EnterShip()
 	}
+	if shipID, ok := shipOfStop(id); ok {
+		return wm.enterShipByID(shipID) // a ship's stop (stage 2): it comes into view
+	}
 	return wm.ViewLocation(id)
 }
 
-// nextColony is the cycle key's next stop after the level s: the ship in view first,
-// then each colony in colonies order, wrapping round. A level not in the
-// cycle (the orbited site with nobody on it) goes to the ship. ok is false
+// nextColony is the cycle key's next stop after the level s: the ship in view first
+// (with more than one ship, each ship in the list's order: shipStops), then
+// each colony in colonies order, wrapping round. A level not in the cycle
+// (the orbited site with nobody on it) goes to the ship in view. ok is false
 // when there is nowhere else to go.
 func (wm *WorldManager) nextColony(s *MainState) (id string, ok bool) {
-	stops := []string{""}
+	stops := wm.shipStops()
 	for _, r := range wm.colonies() {
 		stops = append(stops, r.ID)
 	}
 	at := -1
+	shipAt, onShip := wm.shipStopOf(s)
 	for i, st := range stops {
-		onShip := wm.isShipState(s)
-		if (st == "" && onShip && wm.shipOfState(s) == wm.viewedShip()) || (st != "" && !onShip && st == s.locationID) {
+		if (onShip && st == shipAt) || (!wm.isShipState(s) && st == s.locationID && st != "") {
 			at = i
 		}
 	}
 	next := stops[(at+1)%len(stops)]
+	if at < 0 && wm.manyShips() {
+		next = shipStop(wm.view.ship) // off the cycle: back to the ship in view
+	}
 	if at >= 0 && stops[at] == next {
 		return "", false
 	}
@@ -179,8 +186,12 @@ func (p *coloniesPanel) Draw(screen *ebiten.Image) {
 	mlge_text.Draw(screen, "Colonies", 18, 20, dashContentTop+10, dashTitleColor) // DRAFT
 	p.list.Draw(screen)
 	x, w, maxY := 600, config.Global().ScreenWidth-620, config.Global().ScreenHeight-90
-	y := drawWrappedClip(screen, "Click a colony to open it. The ship stays where it is: beaming and the ship's hold stay with the ship. On a level, Tab cycles the ship and your colonies.", 13, x, dashContentTop+40, w, 18, maxY, dashBodyColor) + 10 // DRAFT
-	y = drawWrappedClip(screen, fmt.Sprintf("At most %d worlds stay loaded. A frozen colony stands still until you open it, and opening it freezes the one left longest.", maxLoadedPlanets()), 13, x, y, w, 18, maxY, dashBodyColor) + 10               // DRAFT
+	help := "Click a colony to open it. The ship stays where it is: beaming and the ship's hold stay with the ship. On a level, Tab cycles the ship and your colonies." // DRAFT
+	if p.wm.manyShips() {
+		help = "Click a colony to open it. Ships stay where they are: beaming and each ship's hold stay with that ship, over the world it is over. On a level, Tab cycles your ships and your colonies." // DRAFT
+	}
+	y := drawWrappedClip(screen, help, 13, x, dashContentTop+40, w, 18, maxY, dashBodyColor) + 10
+	y = drawWrappedClip(screen, fmt.Sprintf("At most %d worlds stay loaded. A frozen colony stands still until you open it, and opening it freezes the one left longest.", maxLoadedPlanets()), 13, x, y, w, 18, maxY, dashBodyColor) + 10 // DRAFT
 	if p.status != "" {
 		drawWrappedClip(screen, p.status, 13, x, y, w, 18, maxY, dashLockedColor)
 	}

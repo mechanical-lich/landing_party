@@ -65,14 +65,14 @@ func setPlayerPocket(c *campaign.Campaign) {
 // colony base, the ship, a planet's "<base> @ <world>") in a pocket run.
 func playerPocketOwner(name string) bool {
 	b := playerPocketBase
-	return b != "" && (name == b || name == b+" Ship" || strings.HasPrefix(name, b+" @ "))
+	return b != "" && (name == b || isShipName(b, name) || strings.HasPrefix(name, b+" @ "))
 }
 
 // isPlayerSettlementName is the same test in any run: the player's own
 // settlement names (the base, the ship, a planet's).
 func isPlayerSettlementName(c *campaign.Campaign, name string) bool {
 	b := campaignColonyName(c)
-	return name == b || name == b+" Ship" || strings.HasPrefix(name, b+" @ ")
+	return name == b || isShipName(b, name) || strings.HasPrefix(name, b+" @ ")
 }
 
 // linkPlayerPockets relinks the player's pocket doors on a level they play

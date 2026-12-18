@@ -3,6 +3,7 @@ package game
 import (
 	"fmt"
 	"log"
+	"strings"
 
 	"github.com/mechanical-lich/landing_party/internal/campaign"
 	"github.com/mechanical-lich/landing_party/internal/generation"
@@ -66,6 +67,7 @@ func (wm *WorldManager) ViewLocation(id string) (*MainState, error) {
 	ms.next = nil
 	ms.reattach()
 	installCampaignStorageHook(c)
+	wm.lastPlace = id
 	return ms, nil
 }
 
@@ -128,10 +130,14 @@ func (wm *WorldManager) shipAwayReason() string {
 	if shiplessRun() || !wm.ViewedElsewhere() {
 		return ""
 	}
-	if cur := wm.Campaign.ShipLocation(wm.viewedShip().record()); cur != nil {
-		return "The ship is at " + cur.Name + "." // DRAFT
+	who := "The ship"
+	if wm.manyShips() {
+		who = wm.viewedShip().title() // which ship is in view (stage 2)
 	}
-	return "The ship is in transit." // DRAFT
+	if cur := wm.Campaign.ShipLocation(wm.viewedShip().record()); cur != nil {
+		return who + " is at " + cur.Name + "." // DRAFT
+	}
+	return who + " is in transit." // DRAFT
 }
 
 // EndView is the viewer leaving the planet it was on: a planet no ship is
@@ -180,6 +186,9 @@ func (s *MainState) syncObserverReveal() {
 // viewLabel is the HUD's view line on a planet the ship is not over:
 // "VIEWING <planet> · SHIP AT <site>" ("" otherwise).
 func (wm *WorldManager) viewLabel(s *MainState) string {
+	if sh := wm.shipOfState(s); sh != nil && wm.manyShips() {
+		return "ABOARD " + strings.ToUpper(sh.title()) // which ship's deck (stage 2) DRAFT
+	}
 	if wm == nil || s == nil || wm.isShipState(s) || s.locationID == "" {
 		return ""
 	}
@@ -197,6 +206,10 @@ func (wm *WorldManager) viewLabel(s *MainState) string {
 	where := "IN TRANSIT"
 	if cur := wm.Campaign.ShipLocation(sh.record()); cur != nil {
 		where = "SHIP AT " + cur.Name
+	}
+	if wm.manyShips() {
+		// The ship in view by name (stage 2). DRAFT
+		where = strings.ToUpper(sh.title()) + " " + strings.TrimPrefix(where, "SHIP ")
 	}
 	name := s.locationID
 	if loc := wm.Campaign.Locations[s.locationID]; loc != nil {

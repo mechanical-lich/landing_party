@@ -423,7 +423,7 @@ func (s *MainState) stepHull() {
 		s.level.Flags[flagHullDecks] = float64(j.Z + 1)
 	}
 	delete(s.level.Flags, flagHullJob)
-	postHullMessage(fmt.Sprintf("Deck %d's hull is complete: radius %d.", j.Z+1, j.To)) // DRAFT
+	postHullMessage(s.hullWho() + fmt.Sprintf("Deck %d's hull is complete: radius %d.", j.Z+1, j.To)) // DRAFT
 }
 
 // hullLines is the Hull section's lines (the research modal; DRAFT text):
@@ -480,5 +480,5 @@ func (s *MainState) hullOrder(err error, ok string, args ...any) {
 		postHullMessage(err.Error())
 		return
 	}
-	postHullMessage(fmt.Sprintf(ok, args...))
+	postHullMessage(s.hullWho() + fmt.Sprintf(ok, args...))
 }

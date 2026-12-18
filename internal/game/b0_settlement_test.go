@@ -80,7 +80,7 @@ func TestBeamTagsColonistForDestinationPlanet(t *testing.T) {
 	for _, id := range []string{"a", "b"} {
 		placeShip(c, id)
 		wm.setOrbit(soleShip(wm), id, b0Planet(t, locationColonyName(c, c.Locations[id])))
-		wm.landSet = false
+		wm.land = nil
 		if err := wm.BeamDown(colonist); err != nil {
 			t.Fatalf("beam down to %s: %v", id, err)
 		}

@@ -1,0 +1,142 @@
+{"name":"ships_travel","seed":4343,"config":{"rivalsByCount":true}}
+# Multiple ships stages 3 and 4 (docs/brainstorm/multiple_ships_plan.md):
+# three ships made in one orbit, their names stacked clear of each other and
+# of the world's; the first, renamed to the 32-letter limit, sets off, then
+# the second, at regular speed, for two worlds; the dashboard's header fits
+# left of To Site with the long name and two under way; Next ship selects
+# each; each arrives where it was bound (debug arrive, the ship in view); the
+# Ships tab renames the ship in view.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"VM Fleet"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"4343"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"debug","cmd":"wake 6"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"row:locList:start"}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"campaign.in_orbit","eq":true}
+{"op":"debug","cmd":"journeys played"}
+{"op":"click","target":"dash:returnShipBtn"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":60}
+{"op":"debug","cmd":"cheat ship science"}
+{"op":"debug","cmd":"cheat ship military"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"player_ships.#","eq":3}
+{"op":"key","key":"O"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+# The first ship renamed to the limit, for the header at its longest.
+{"op":"click","target":"tab:ships"}
+{"op":"wait","ticks":2}
+{"op":"click","target":"dash:shipName"}
+{"op":"key","key":"End"}
+{"op":"key","key":"Backspace"}
+{"op":"key","key":"Backspace"}
+{"op":"key","key":"Backspace"}
+{"op":"key","key":"Backspace"}
+{"op":"key","key":"Backspace"}
+{"op":"key","key":"Backspace"}
+{"op":"key","key":"Backspace"}
+{"op":"key","key":"Backspace"}
+{"op":"key","key":"Backspace"}
+{"op":"key","key":"Backspace"}
+{"op":"key","key":"Backspace"}
+{"op":"key","key":"Backspace"}
+{"op":"key","key":"Backspace"}
+{"op":"key","key":"Backspace"}
+{"op":"key","key":"Backspace"}
+{"op":"key","key":"Backspace"}
+{"op":"key","key":"Backspace"}
+{"op":"key","key":"Backspace"}
+{"op":"key","key":"Backspace"}
+{"op":"key","key":"Backspace"}
+{"op":"key","key":"Backspace"}
+{"op":"key","key":"Backspace"}
+{"op":"key","key":"Backspace"}
+{"op":"key","key":"Backspace"}
+{"op":"type","text":"Wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"}
+{"op":"click","target":"dash:renameBtn"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"player_ships.0.name","eq":"Wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"}
+{"op":"click","target":"tab:starmap"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"three_at_one_world"}
+# The first sets off for the nearest unidentified system.
+{"op":"click","target":"row:locList:unidentified:0"}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"click","target":"dash:tmRegular"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"player_ships.0.in_transit","eq":true}
+{"op":"screenshot","name":"one_leaving"}
+# Next ship: the second, still in orbit, sets off for another.
+{"op":"click","target":"dash:nextShipBtn"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"player_ships.1.in_view","eq":true}
+{"op":"click","target":"row:locList:unidentified:1"}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"click","target":"dash:tmRegular"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"player_ships.1.in_transit","eq":true}
+{"op":"assert","path":"player_ships.0.in_transit","eq":true}
+{"op":"assert","path":"player_ships.2.in_transit","eq":false}
+{"op":"screenshot","name":"two_journeys"}
+# Next ship twice: back to the first, long name and two under way.
+{"op":"click","target":"dash:nextShipBtn"}
+{"op":"click","target":"dash:nextShipBtn"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"player_ships.0.in_view","eq":true}
+{"op":"screenshot","name":"header_longest"}
+# Each arrives where it was bound.
+{"op":"debug","cmd":"arrive"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"player_ships.0.in_transit","eq":false}
+{"op":"assert","path":"player_ships.1.in_transit","eq":true}
+{"op":"click","target":"dash:nextShipBtn"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"player_ships.1.in_view","eq":true}
+{"op":"debug","cmd":"arrive"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"player_ships.1.in_transit","eq":false}
+{"op":"assert","path":"player_ships.0.location_id","ne":""}
+{"op":"assert","path":"player_ships.1.location_id","ne":""}
+{"op":"screenshot","name":"both_arrived"}
+# The Ships tab renames the ship in view.
+{"op":"click","target":"tab:ships"}
+{"op":"wait","ticks":2}
+{"op":"click","target":"dash:shipName"}
+{"op":"key","key":"End"}
+{"op":"key","key":"Backspace"}
+{"op":"key","key":"Backspace"}
+{"op":"key","key":"Backspace"}
+{"op":"key","key":"Backspace"}
+{"op":"key","key":"Backspace"}
+{"op":"key","key":"Backspace"}
+{"op":"key","key":"Backspace"}
+{"op":"key","key":"Backspace"}
+{"op":"key","key":"Backspace"}
+{"op":"key","key":"Backspace"}
+{"op":"key","key":"Backspace"}
+{"op":"key","key":"Backspace"}
+{"op":"key","key":"Backspace"}
+{"op":"key","key":"Backspace"}
+{"op":"key","key":"Backspace"}
+{"op":"key","key":"Backspace"}
+{"op":"key","key":"Backspace"}
+{"op":"key","key":"Backspace"}
+{"op":"key","key":"Backspace"}
+{"op":"key","key":"Backspace"}
+{"op":"key","key":"Backspace"}
+{"op":"key","key":"Backspace"}
+{"op":"key","key":"Backspace"}
+{"op":"key","key":"Backspace"}
+{"op":"type","text":"Long Errand"}
+{"op":"click","target":"dash:renameBtn"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"player_ships.1.name","eq":"Long Errand"}
+{"op":"screenshot","name":"renamed"}

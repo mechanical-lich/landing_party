@@ -527,6 +527,9 @@ func vmWorldState(out map[string]any, wm *WorldManager) {
 			"crew": f.Presence.Population, "fuel": f.Presence.Fuel, "last_move": f.LastMove}
 	}
 	out["viewing"] = wm.view.world
+	if ships := vmPlayerShips(wm); ships != nil {
+		out["player_ships"] = ships // two or more ships (multiple ships, stage 2)
+	}
 	var loadedIDs []string
 	for id := range wm.loaded {
 		loadedIDs = append(loadedIDs, id)
@@ -1103,6 +1106,36 @@ func vmDashRow(d *DashboardState, rest string) (guest.Rect, bool) {
 		}
 		if nerr == nil && n >= 0 && n < len(cp.rows) {
 			return minuitarget.ListRow(cp.list, n)
+		}
+		return guest.Rect{}, false
+	}
+	if sp, ok := d.tabs[d.active].panel.(*shipsPanel); ok && (list == "xferPeople" || list == "xferCargo") {
+		// row:xferPeople:<n> and row:xferCargo:<n|blueprint>: the Ships
+		// tab's transfer lists (stage 4).
+		lb, rows := sp.xfer.people, len(sp.xfer.awake)+len(sp.xfer.pods)
+		if list == "xferCargo" {
+			lb, rows = sp.xfer.cargo, len(sp.xfer.stocks)
+			for i, bp := range sp.xfer.stocks {
+				if bp == key {
+					n, nerr = i, nil
+				}
+			}
+		}
+		if nerr == nil && n >= 0 && n < rows {
+			return minuitarget.ListRow(lb, n)
+		}
+		return guest.Rect{}, false
+	}
+	if sp, ok := d.tabs[d.active].panel.(*shipsPanel); ok && list == "ships" {
+		// row:ships:<n> is the Ships tab's nth row; row:ships:<ship id>
+		// that ship's (multiple ships stage 2).
+		for i, id := range sp.ids {
+			if id == key {
+				n, nerr = i, nil
+			}
+		}
+		if nerr == nil && n >= 0 && n < len(sp.ids) {
+			return minuitarget.ListRow(sp.list, n)
 		}
 		return guest.Rect{}, false
 	}

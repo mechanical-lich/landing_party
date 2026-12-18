@@ -105,6 +105,10 @@ type WorldManager struct {
 	// Visited from before it was viewed.
 	view        shipView
 	viewVisited map[string]bool
+	// lastPlace is the last level the player was on: a ship's stop
+	// (shipStop) or a world's ID, "" none yet. A save records it and a
+	// load opens on it (owner, 2026-12-16; ships_stage2.go).
+	lastPlace string
 	// paused stops all background ticking (the Star-Map pause toggle).
 	paused bool
 	// speed is the world's ticks a frame, set by the speed keys (speed.go):
@@ -118,11 +122,17 @@ type WorldManager struct {
 	// arrived is set when a journey ends (journey.go).
 	fastForward bool
 	arrived     bool
+	// arrivedShip is the ship whose journey ended last (stage 3).
+	arrivedShip string
+	// encQueue is the encounters met while another awaited its answer
+	// (stage 3: several journeys at once); shown in turn. Not saved.
+	encQueue []*campaign.Encounter
 
-	// Cached landing zone for the loaded location so every beam-down arrives
-	// at the same plaza (recomputed on Travel).
-	landSet             bool
-	landX, landY, landZ int
+	// land is the cached landing zone of each orbit, by location ID, so
+	// every beam-down to a world arrives at the same plaza (forgotten when a
+	// ship leaves or reaches it; multiple_ships_plan.md, stage 2: one per
+	// orbit, as two ships may be over different worlds).
+	land map[string][3]int
 }
 
 func absI(v int) int {
@@ -135,21 +145,35 @@ func absI(v int) int {
 // landingZone returns the stable beam-down anchor for the loaded level: the
 // colony settlement centre if known, else a one-time plaza search (cached).
 func (wm *WorldManager) landingZone() (int, int, int) {
-	if wm.landSet {
-		return wm.landX, wm.landY, wm.landZ
+	key := wm.viewedShip().orbit() // the world the ship in view is over
+	if p, ok := wm.land[key]; ok {
+		return p[0], p[1], p[2]
 	}
+	var p [3]int
 	ms := wm.Current()
 	if ms != nil && ms.MainSettlement != nil {
-		wm.landX, wm.landY, wm.landZ = ms.MainSettlement.CenterX, ms.MainSettlement.CenterY, ms.MainSettlement.CenterZ
+		p = [3]int{ms.MainSettlement.CenterX, ms.MainSettlement.CenterY, ms.MainSettlement.CenterZ}
 	} else if ms != nil && ms.level != nil {
 		x, y, z := findStartingPlaza(ms.level, ms.level.SurfaceZ, 5)
 		if x == -1 {
 			x, y, z = ms.camera.X, ms.camera.Y, ms.camera.Z
 		}
-		wm.landX, wm.landY, wm.landZ = x, y, z
+		p = [3]int{x, y, z}
 	}
-	wm.landSet = true
-	return wm.landX, wm.landY, wm.landZ
+	if wm.land == nil {
+		wm.land = map[string][3]int{}
+	}
+	wm.land[key] = p
+	return p[0], p[1], p[2]
+}
+
+// forgetLanding drops the cached landing zones of the orbits ids (and of
+// no orbit): a ship left or reached them.
+func (wm *WorldManager) forgetLanding(ids ...string) {
+	delete(wm.land, "")
+	for _, id := range ids {
+		delete(wm.land, id)
+	}
 }
 
 // freeLandingTile spirals out from the landing anchor to the first standable,
@@ -307,6 +331,7 @@ func NewWorldManager(c *campaign.Campaign) *WorldManager {
 	workerai.EnterPod = wm.enterPodHook   // reusable pods (stasis.go)
 	workerai.Unpowered = wm.unpoweredWork // the damaged opening (opening.go)
 	wm.installStrangeHooks()              // a hop's rare outcomes (strange.go)
+	wm.installShipWordHook()              // a ship's name in a line from its level (ships_stage4.go)
 	setFactionRelation(c)
 	syncFactionHostility(c)
 	setFactionDoctrines(c)
@@ -322,9 +347,11 @@ func NewWorldManager(c *campaign.Campaign) *WorldManager {
 		}
 	}
 	if len(wm.ships) > 0 {
-		// A run opens on the player's first ship with a deck; nothing
-		// switches the view yet (multiple_ships_plan.md, stage 2).
+		// A run opens on the player's first ship with a deck, or a loaded
+		// run on the ship it was saved with in view (multiple_ships_plan.md,
+		// decision 11).
 		wm.view.ship = wm.ships[0].rec.ID
+		wm.restoreViewShip()
 	}
 	return wm
 }
@@ -353,8 +380,8 @@ func (wm *WorldManager) buildShip(sh *playerShip) error {
 	if err != nil || level == nil {
 		// A fresh hull: the run's vessel's make (the colony's for another
 		// race), recorded as the ship's.
-		if v := setupVessel(c); v != nil {
-			sh.rec.Make = v.Hull
+		if v := setupVessel(c); v != nil && sh.rec.Make == "" {
+			sh.rec.Make = v.Hull // a ship made in play has its make already
 		}
 		level = buildShipLevelFor(c, sh.hull(), shipName)
 	}
@@ -526,6 +553,7 @@ func (wm *WorldManager) updatePopup() state.StateInterface {
 	if wm.encPopup == nil {
 		wm.encPopup = newEncounterPopup(wm)
 	}
+	wm.nextQueuedEncounter() // another ship's, once the last is answered (stage 3)
 	if t := wm.encPopup.update(); t != nil || wm.Campaign.Encounter.Pending() {
 		return t // the encounter has the input
 	}
@@ -573,6 +601,7 @@ func (wm *WorldManager) EnterShip() (*MainState, error) {
 	sh.ms.next = nil
 	sh.ms.reattach()
 	installCampaignStorageHook(wm.Campaign)
+	wm.lastPlace = shipStop(sh.rec.ID)
 	return sh.ms, nil
 }
 
@@ -825,13 +854,14 @@ func (wm *WorldManager) stockShipLockerRations(sh *playerShip, fuel int, stock m
 	}
 }
 
-// applyQuestReward grants a completed quest's reward to the ship in view (a
-// quest is the expedition's; its reward comes aboard the ship the player
-// has in hand): fuel/resources into its hold, and star charts
-// (SpawnSystems): that many systems near it made known.
-func (wm *WorldManager) applyQuestReward(q *campaign.Quest) {
+// applyQuestReward grants a completed quest's reward, met on the level s
+// (nil: not known), to a ship of the player's at the quest's world, else
+// the ship in view (rewardShip; owner, 2026-12-16): fuel/resources into
+// its hold, and star charts (SpawnSystems): that many systems near it
+// made known.
+func (wm *WorldManager) applyQuestReward(q *campaign.Quest, s *MainState) {
 	c := wm.Campaign
-	sh := wm.viewedShip()
+	sh := wm.rewardShip(q, s)
 	sh.addToHold("fuel", q.Reward.Fuel)
 	for bp, n := range q.Reward.Resources {
 		sh.addToHold(bp, n)
@@ -1034,6 +1064,11 @@ func (wm *WorldManager) BeamResourceUpFrom(container *ecs.Entity, blueprint stri
 	}
 	if container == nil || !container.HasComponent(components.Storage) {
 		return fmt.Errorf("not a storage container")
+	}
+	if wm.IsShipEntity(container) {
+		// A ship's own storage never beams into a ship's hold: goods move
+		// between ships only by stage 4 of multiple_ships_plan.md.
+		return fmt.Errorf("that is a ship's storage, not a world's") // DRAFT
 	}
 	sc := container.GetComponent(components.Storage).(*components.StorageComponent)
 	wm.relinkPlayerPockets()
@@ -1509,21 +1544,26 @@ func (wm *WorldManager) leave(sh *playerShip, locID string, days int) (met *camp
 	// spends no time in flight, so nothing can meet it.
 	if dest.Kind != campaign.EncounterKind && !c.GateJump(sh.rec, locID) {
 		met = c.DetectInterception(from, locID, c.StarDate, days)
+		if met != nil {
+			met.ShipID = sh.rec.ID // the ship that met it (stage 2)
+		}
 	}
+	left := sh.orbitID
 	if cur := wm.loaded[sh.orbitID]; sh.orbitID != "" && cur != nil {
 		if sh.rec.LocationID == locID {
 			return nil, true, nil // already loaded
 		}
-		if isStaffed(cur) || sh.orbitID == wm.view.world {
-			// Staffed, or the viewer is on it: it stays loaded (a viewed
-			// one is frozen when the viewer leaves, view.go).
+		if isStaffed(cur) || sh.orbitID == wm.view.world || wm.otherShipOrbiting(sh, sh.orbitID) {
+			// Staffed, the viewer is on it, or another ship of the
+			// player's is over it: it stays loaded (a viewed one is frozen
+			// when the viewer leaves, view.go).
 			sh.orbitID = ""
 		} else if err := wm.Freeze(c.Locations[sh.orbitID], cur); err != nil {
 			return nil, false, err
 		}
 	}
 	sh.orbitID = ""
-	wm.landSet = false
+	wm.forgetLanding(left)
 	// Log the traversed route (both real, distinct locations) so the Star Map
 	// can draw trade lines that darken with repeated use.
 	c.RecordTravel(from, locID)
@@ -1546,13 +1586,13 @@ func (wm *WorldManager) arrive(sh *playerShip, locID string, met *campaign.Encou
 		c.SeeAround(dest)
 		sh.rec.LocationID = locID
 		sh.orbitID = ""
-		wm.landSet = false
+		wm.forgetLanding()
 		return nil
 	}
 	sh.rec.LocationID = locID
 	c.Identify(dest)  // a blind jump learns what it jumped to on arrival
 	c.SeeAround(dest) // and sees what lies within sight of it
-	wm.landSet = false
+	wm.forgetLanding(locID)
 	delete(wm.viewVisited, locID) // in orbit: visited for real
 	ms := wm.loaded[locID]
 	if ms != nil {
@@ -1600,16 +1640,22 @@ func (wm *WorldManager) EnterStartingOrbit() error {
 	if sh.rec.InTransit() {
 		// Between locations, at neither: nothing in orbit. Away planets
 		// still come back.
+		if err := wm.orbitOthers(); err != nil {
+			return err
+		}
 		wm.restoreLoaded()
 		return nil
 	}
 	if sh.rec.LocationID == "" {
-		return nil
+		return wm.orbitOthers()
 	}
 	locID := sh.rec.LocationID
 	if !c.Locations[locID].HasSite() {
 		// Adrift at the Wreck Site or the gate: no level to park. Away planets
 		// that were loaded still come back.
+		if err := wm.orbitOthers(); err != nil {
+			return err
+		}
 		wm.restoreLoaded()
 		return nil
 	}
@@ -1622,7 +1668,10 @@ func (wm *WorldManager) EnterStartingOrbit() error {
 	}
 	wm.setOrbit(sh, locID, ms)
 	orbit(ms)
-	wm.landSet = false
+	wm.forgetLanding(locID)
+	if err := wm.orbitOthers(); err != nil { // the other ships' orbits (stage 2)
+		return err
+	}
 	wm.restoreLoaded()
 	return nil
 }
@@ -1672,6 +1721,7 @@ func (wm *WorldManager) EnterCurrent() (*MainState, error) {
 	wm.Current().reattach()
 	wm.view.world = wm.viewedShip().orbitID
 	installCampaignStorageHook(wm.Campaign)
+	wm.lastPlace = wm.view.world
 	return wm.Current(), nil
 }
 
@@ -1899,6 +1949,7 @@ func (wm *WorldManager) SaveCampaign(s *MainState) error {
 	if err := wm.freezeShips(); err != nil {
 		return err
 	}
+	wm.saveView() // what the player is looking at (decision 11)
 	root := campaignRoot(c.Name)
 	if err := os.MkdirAll(root, 0755); err != nil {
 		return err

@@ -588,7 +588,7 @@ func (s *StorageInspectorModal) performAction() {
 	bp := s.selectedBP
 	var err error
 	if s.actionIsDown {
-		err = s.wm.BeamResourceDown(bp, q)
+		err = s.wm.beamDownFrom(s.source, bp, q)
 	} else {
 		err = s.wm.BeamResourceUpFrom(s.source, bp, q)
 	}

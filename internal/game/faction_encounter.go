@@ -31,7 +31,13 @@ import (
 // and announces it. Observer mode answers Evade at once.
 func (wm *WorldManager) noteInterception(e *campaign.Encounter) {
 	c := wm.Campaign
-	if e == nil || c.Encounter.Pending() {
+	if e == nil {
+		return
+	}
+	if c.Encounter.Pending() {
+		if wm.manyShips() {
+			wm.encQueue = append(wm.encQueue, e) // another ship's, in turn (stage 3)
+		}
 		return
 	}
 	c.Encounter = e
@@ -40,7 +46,7 @@ func (wm *WorldManager) noteInterception(e *campaign.Encounter) {
 		c.Encounter = nil
 		return
 	}
-	message.PostMessage("Alert", encounterText(c, e))
+	message.PostMessage("Alert", wm.encounterLine(e))
 	log.Printf("[faction] interception: %s (%s) near %s", e.FleetID, e.At, e.LocationID)
 	if shiplessRun() {
 		// An observer run has no player ship to meet one (only Travel
@@ -102,10 +108,10 @@ func (wm *WorldManager) answerEncounter(answer string) (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	// The ship that met it answers. The encounter does not record which ship
-	// met it: with one ship that is the ship in view, which also boards
-	// (Travel) below (multiple_ships_plan.md, stage 3 names the ship).
-	sh := wm.viewedShip()
+	// The ship that met it answers, pays and is boarded (Travel, below):
+	// the one the encounter names (multiple_ships_plan.md, stage 2), else
+	// the ship in view.
+	sh := wm.encounterShip(e)
 	if e.FuelCost > 0 {
 		hold := storage.ShipProvider{Level: sh.level()}
 		owners := []string{sh.name()}
@@ -124,6 +130,9 @@ func (wm *WorldManager) answerEncounter(answer string) (bool, error) {
 	}
 	if e.BoardingID == "" {
 		return false, nil
+	}
+	if sh != nil && sh != wm.viewedShip() {
+		wm.view.ship = sh.rec.ID // the boarded ship comes into view
 	}
 	if err := wm.travel(sh, e.BoardingID); err != nil {
 		return false, err
@@ -377,7 +386,7 @@ func (p *encounterPopup) update() state.StateInterface {
 		return t
 	}
 	p.modal.SetVisible(true)
-	p.label.Text = encounterText(c, e)
+	p.label.Text = p.wm.encounterLine(e)
 	p.evade.Text = fmt.Sprintf("Evade (%d fuel)", e.EvadeFuel())
 	if c.CanParley(e) {
 		p.parley.SetVisible(true)

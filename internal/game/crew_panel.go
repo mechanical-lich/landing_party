@@ -66,7 +66,7 @@ func (p *crewPanel) refresh() {
 	sh := p.wm.viewedShip()
 	for _, e := range sh.colonists() {
 		p.crew = append(p.crew, crewMember{ent: e, onShip: true})
-		labels = append(labels, entityDisplayName(e)+woundTag(e)+crewLifeTag(e)+"  · Ship")
+		labels = append(labels, entityDisplayName(e)+woundTag(e)+crewLifeTag(e)+"  · "+p.wm.shipWord(sh))
 	}
 	siteName := "Planetside"
 	if loc := p.campaign.ShipLocation(sh.record()); loc != nil && p.wm.Current() != nil {
@@ -81,7 +81,7 @@ func (p *crewPanel) refresh() {
 		if ms == nil || ms.level == nil {
 			continue
 		}
-		where := "Ship"
+		where := p.wm.shipWord(sh)
 		if i == 1 {
 			where = siteName
 		}
@@ -153,6 +153,9 @@ func (p *crewPanel) Draw(screen *ebiten.Image) {
 	y += 34
 
 	loc := "Aboard the Ship"
+	if p.wm.manyShips() {
+		loc = "Aboard " + p.wm.viewedShip().title() // DRAFT
+	}
 	if cm.site != "" {
 		loc = "On " + cm.site
 		if line := unitTypeLine(p.campaign, e); line != "" {

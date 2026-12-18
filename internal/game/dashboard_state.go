@@ -87,6 +87,14 @@ func NewDashboardState(c *campaign.Campaign, wm *WorldManager) *DashboardState {
 			panel     dashboardPanel
 		}{"colonies", "Colonies", newColoniesPanel(c, wm)}) // DRAFT
 	}
+	if len(wm.ships) > 0 {
+		// The player's ships (multiple ships stage 2): every run with a
+		// ship, after the others.
+		panels = append(panels, struct {
+			id, label string
+			panel     dashboardPanel
+		}{"ships", "Ships", newShipsPanel(c, wm)}) // DRAFT
+	}
 
 	cfg := config.Global()
 	sw := cfg.ScreenWidth
@@ -257,30 +265,7 @@ func (d *DashboardState) Draw(screen *ebiten.Image) {
 	}
 	d.saveBtn.Draw(screen)
 
-	// The header is the ship in view's: where it is, its fuel and shield.
-	sh := d.wm.viewedShip()
-	site := "in transit"
-	if sh.record().InTransit() {
-		site = d.wm.transitLine()
-	} else if loc := d.campaign.ShipLocation(sh.record()); loc != nil && d.wm.Current() != nil {
-		site = "in orbit: " + loc.Name
-	} else if d.campaign.ShipAdrift(sh.record()) {
-		site = "ADRIFT: " + loc.Name + " — choose a destination"
-	}
-	info := fmt.Sprintf("Fuel: %d      Star Date: %d      %s", d.fuelAvailable(), d.campaign.Day(), site)
-	if sh.hasShieldRun() {
-		// The transit shield beside fuel (FTL plan, stage 4).
-		info = fmt.Sprintf("Fuel: %d      Shield: %d (%s)      Star Date: %d      %s", d.fuelAvailable(), sh.shieldCondition(), sh.shieldBand(), d.campaign.Day(), site) // DRAFT
-		if dl := driveLine(sh.record()); dl != "" {
-			// The damaged opening (opening.go).
-			info = fmt.Sprintf("Fuel: %d      %s      Shield: %d (%s)      Star Date: %d      %s", d.fuelAvailable(), dl, sh.shieldCondition(), sh.shieldBand(), d.campaign.Day(), site) // DRAFT
-		}
-	}
-	if observerRun() {
-		info = fmt.Sprintf("OBSERVER      Star Date: %d      %s", d.campaign.Day(), expeditionLine(d.campaign))
-	} else if spreadRun() {
-		info = fmt.Sprintf("Star Date: %d      %s", d.campaign.Day(), raceLine(d.campaign)) // DRAFT
-	}
+	info := d.headerLine()
 	mlge_text.Draw(screen, info, 14, 20, 56, color.RGBA{160, 185, 215, 255})
 
 	if d.active >= 0 && d.active < len(d.tabs) {
@@ -342,4 +327,63 @@ func expeditionLine(c *campaign.Campaign) string {
 		return fmt.Sprintf("expedition on %s, fuel %d", name(f.LandedID), f.Presence.Fuel)
 	}
 	return fmt.Sprintf("expedition bound for %s, fuel %d", name(f.ToID), f.Presence.Fuel)
+}
+
+// headerText is the dashboard's header line: the ship in view's name (with
+// more than one), fuel, shield, the date and where it is; short gives its
+// journey's short form.
+func (d *DashboardState) headerText(short bool) string {
+	sh := d.wm.viewedShip()
+	site := "in transit"
+	if sh.record().InTransit() {
+		site = d.wm.transitLine()
+		if short {
+			site = d.wm.shortTransitLine() // the header's room (stage 4's fix)
+		}
+	} else if loc := d.campaign.ShipLocation(sh.record()); loc != nil && d.wm.Current() != nil {
+		site = "in orbit: " + loc.Name
+	} else if d.campaign.ShipAdrift(sh.record()) {
+		site = "ADRIFT: " + loc.Name + " — choose a destination"
+	}
+	info := fmt.Sprintf("Fuel: %d      Star Date: %d      %s", d.fuelAvailable(), d.campaign.Day(), site)
+	if sh.hasShieldRun() {
+		// The transit shield beside fuel (FTL plan, stage 4).
+		info = fmt.Sprintf("Fuel: %d      Shield: %d (%s)      Star Date: %d      %s", d.fuelAvailable(), sh.shieldCondition(), sh.shieldBand(), d.campaign.Day(), site) // DRAFT
+		if dl := driveLine(sh.record()); dl != "" {
+			// The damaged opening (opening.go).
+			info = fmt.Sprintf("Fuel: %d      %s      Shield: %d (%s)      Star Date: %d      %s", d.fuelAvailable(), dl, sh.shieldCondition(), sh.shieldBand(), d.campaign.Day(), site) // DRAFT
+		}
+	}
+	if d.wm.manyShips() {
+		info = sh.title() + "      " + info // which ship the header is (stage 2) DRAFT
+	}
+	if observerRun() {
+		info = fmt.Sprintf("OBSERVER      Star Date: %d      %s", d.campaign.Day(), expeditionLine(d.campaign))
+	} else if spreadRun() {
+		info = fmt.Sprintf("Star Date: %d      %s", d.campaign.Day(), raceLine(d.campaign)) // DRAFT
+	}
+	return info
+}
+
+// headerLine is headerText fitted to the room left of To Site and To Ship
+// (or of Save, in a run with no ship): the full line if it fits, else the
+// journey's short form, else that cut short with an ellipsis. The full
+// journey line stays on the Star Map's foot and its In transit panel.
+func (d *DashboardState) headerLine() string {
+	room := d.headerRoom()
+	info := d.headerText(false)
+	if w, _ := mlge_text.Measure(info, 14); int(w) <= room {
+		return info
+	}
+	return mlge_text.Truncate(d.headerText(true), 14, room)
+}
+
+// headerRoom is the header's width: from its left edge to a gap before To
+// Site (Save in a run with no ship, where To Site is not drawn).
+func (d *DashboardState) headerRoom() int {
+	right, _ := d.saveBtn.GetAbsolutePosition()
+	if !shiplessRun() {
+		right, _ = d.returnSiteBtn.GetAbsolutePosition()
+	}
+	return right - 20 - 12
 }

@@ -6,7 +6,8 @@ every colonist who isn't currently beamed down physically lives, and it's the
 first concrete consumer of the background-simulation architecture
 (see [background_simulation.md](background_simulation.md)).
 
-Status: **built**, and held by ship since multiple ships stage 1 (below).
+Status: **built**, held by ship since multiple ships stage 1, and more than
+one ship since stage 2 (below).
 
 ## Ships by ship (multiple ships, stage 1)
 
@@ -37,7 +38,85 @@ docs/brainstorm/multiple_ships_plan.md, "As built (stage 1)".
 - **The view** (`WorldManager.view`) is what the player looks at, apart
   from where any ship is: the ship in view and the world viewed
   (`Viewing`, remote command). `Current()` is the level the ship in view
-  orbits. Not saved: a run opens on its first ship and no world.
+  orbits. Since stage 2 a save records the last ship or world the player
+  was on (`WorldManager.lastPlace`, set by `EnterShip`, `EnterCurrent`,
+  `ViewLocation`; written as `Campaign.ViewShip` and `ViewWorld`, "" for
+  aboard), wherever it is saved from, and a load opens on it
+  (`ResumeView`): that world, else aboard that ship, else (no ship) the
+  dashboard. A run that has been nowhere opens aboard its first ship.
+
+## More than one ship (multiple ships, stage 2)
+
+`internal/game/ships_stage2.go`; docs/brainstorm/multiple_ships_plan.md,
+"As built (stage 2)".
+
+- **Making one.** Only the developer console makes a second ship:
+  `ship [make]` (`AddPlayerShip`) at the place of the ship in view, in
+  orbit where it is, of the hull named (the ship in view's when none). It
+  gets its own level, hold (20 fuel, the default stock, 10 rations),
+  shield, drive, vat, suit rack, bunks, an awake limit of its bunks, and
+  six people in pods, two woken. A ship race (the greys) gets its start
+  crew in a saucer of its own instead. Refused under way and in a run
+  with no ship.
+- **Names.** A ship's own name (`Ship.Title`, "Patient Heron") comes from
+  lore's ship names (`lore.RandomShipName`, the "ship" type in
+  `data/names.json`), from a source seeded by the campaign and the ship
+  (`shipTitleFor`; never the global source), and is what the player sees
+  (`playerShip.title`). Its settlement is apart: "<colony> Ship", then
+  "<colony> Ship 2", ... (`shipNameFor`), the key of its task queue and
+  hold; `isShipName` reads them for the storage pocket and
+  `isPlayerSettlementName`.
+- **Quest rewards** come aboard a ship of the player's at the quest's
+  world (its `Location`, else where it was met; met aboard a ship, that
+  ship), else the ship in view (`rewardShip`).
+- **Kept apart.** Everything a ship carries is on its own level, so it is
+  its own: fuel, hold, shield, pods, crew, power, orders, food, beds, jobs,
+  alerts, its settlement. What reaches "the ship" without a level names
+  it: the ship in view (`viewedShip`) for the player's orders, the ship of
+  a level, person or pod for the simulation, the encounter's ship
+  (`Encounter.ShipID`), the incident's (`Incident.ShipID`). A container
+  aboard another ship never beams through the ship in view's hold
+  (`beamDownFrom`, and `BeamResourceUpFrom` refuses a ship's container).
+- **Names on screen,** only with more than one ship (`manyShips`): the
+  dashboard header, the Global Inventory's
+  hold per ship, the crew list, the food line, the Star Map's crew list,
+  the view label (`ABOARD <NAME>` on a deck, `<NAME> AT <world>` on a
+  world), the away reason, incidents, notifications, the encounter, an
+  arrival, and the ship messages of the simulation (`shipWord`,
+  `theShip`). With one ship every line reads as before.
+- **The Ships tab** (`ships_panel.go`): the dashboard's last tab, in every
+  run with a ship: a row per ship (`shipLine`: name, make, place, fuel,
+  shield, awake against the limit, asleep; the ship in view marked ">"),
+  a click going aboard (`enterShipByID`).
+- **Switching.** The cycle key has a stop per ship (`shipStop`,
+  "ship:<id>") with more than one ship ("" the ship in view with one); a
+  ship's stop puts it in view and goes aboard. To Ship goes to the ship
+  in view.
+- **Several orbits.** Each ship has its orbit; a world two ships are over
+  stays loaded when one leaves (`otherShipOrbiting`); a load puts every
+  ship back in orbit (`orbitOthers`); the landing zone is kept per orbit
+  (`WorldManager.land`).
+- **Travel** (stage 3, `ships_stage3.go`). Every ship travels on its own,
+  several at once, each with its own journey, fuel, shield wear and FTL
+  moments (`stepTransit(sh)`). The Star Map plans for the ship in view; it
+  draws every ship (a marker by its world, or along its journey) and
+  selects one by a click on its marker or **Next ship** (`selectShip`,
+  `ViewShip`). An arrival is news (named, `arrivedShip`) and ends the
+  player's fast forward; the header's journey line is the ship in view's,
+  else another's by name, with how many are under way. Encounters met
+  while one is pending wait their turn (`encQueue`, not saved).
+- **Renaming** (stage 3): the Ships tab's name field renames the ship in
+  view (`RenameShip`: trimmed, at most 32 letters, none another ship has;
+  `Title` only).
+- **Between ships** (stage 4, `ships_stage4.go`): at the same place (both
+  at it, neither under way: `together`), a person awake
+  (`TransferPerson`, against the other's awake limit), a sleeper
+  (`TransferSleeper`, into a free powered pod) and cargo
+  (`TransferCargo`) move across, from the Ships tab's transfer section
+  (`ships_stage4_panel.go`). Ship names come from "<doctrine>_ship" in
+  `data/names.json` when there is one (`shipNameType`: the greys'), else
+  "ship"; a line from a ship's level names it with more than one
+  (`shipWordOfLevel`, `hullWho`).
 
 ## Concept
 

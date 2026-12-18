@@ -1,0 +1,52 @@
+{"name":"ships_transfer","seed":4343,"config":{"rivalsByCount":true}}
+# Multiple ships stage 4 (docs/brainstorm/multiple_ships_plan.md): a second
+# ship made in orbit of the start world; on the Ships tab a person awake, a
+# sleeper and 10 fuel move across from the first ship to the second.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"VM Across"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"4343"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"debug","cmd":"wake 6"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"row:locList:start"}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"campaign.in_orbit","eq":true}
+{"op":"click","target":"dash:returnShipBtn"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":60}
+{"op":"debug","cmd":"cheat ship science"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"player_ships.0.awake","eq":6}
+{"op":"assert","path":"player_ships.1.awake","eq":2}
+{"op":"assert","path":"player_ships.1.asleep","eq":4}
+{"op":"assert","path":"player_ships.1.fuel","eq":20}
+{"op":"key","key":"O"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"tab:ships"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"ships_tab"}
+# A person awake across.
+{"op":"click","target":"row:xferPeople:0"}
+{"op":"click","target":"dash:xferSendPerson"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"player_ships.0.awake","eq":5}
+{"op":"assert","path":"player_ships.1.awake","eq":3}
+# A sleeper across (the first pod row follows the five awake).
+{"op":"click","target":"row:xferPeople:5"}
+{"op":"click","target":"dash:xferSendPerson"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"player_ships.1.asleep","eq":5}
+# 10 fuel across.
+{"op":"click","target":"row:xferCargo:fuel"}
+{"op":"click","target":"dash:xferAmount"}
+{"op":"type","text":"10"}
+{"op":"click","target":"dash:xferSendCargo"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"player_ships.1.fuel","eq":30}
+{"op":"screenshot","name":"moved_across"}

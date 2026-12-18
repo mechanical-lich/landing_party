@@ -181,6 +181,13 @@ alone and need a play-test or a judgment call.
 
 ## Done
 
+- The greys and multiple ships (owner, 2026-12-16), built with multiple
+  ships stage 4: a saucer's hull lines and "Transit shield repaired" name
+  their ship; the player's ships take "<doctrine>_ship" names (the greys'
+  "greyish_ship"). Open: whether rival grey ships are named the same way.
+- Renaming a ship (owner, 2026-12-16), built with multiple ships stage 3
+  on `claude/ships-2-f7a4d1`: the Ships tab's name field renames the ship
+  in view (`RenameShip`: its `Title` only, never its settlement's `Name`).
 - Observer mode / self-play, 2026-11-08, on `claude/factions-a-a379f7` (not
   yet merged; phase C1 of the factions plan): the director runs the
   player's settlement under config `observerMode`, settlement stats in the

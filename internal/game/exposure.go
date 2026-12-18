@@ -118,7 +118,7 @@ func (wm *WorldManager) exposeOutcome(sh *playerShip, e *ecs.Entity, id string, 
 			t := free[rng.Intn(len(free))]
 			if lives.Mark(e, t.ID) {
 				lives.RecomputeMood(l, stasisNow())
-				message.PostMessage("Ship", fmt.Sprintf("%s is not the same since the hop: %s.", name, lowerFirst(t.Name))) // DRAFT
+				message.PostMessage(wm.shipWord(sh), fmt.Sprintf("%s is not the same since the hop: %s.", name, lowerFirst(t.Name))) // DRAFT
 				if wm.Campaign != nil {
 					wm.Campaign.RecordLive("marked_by_hop", wm.Campaign.ShipLocation(sh.rec),
 						map[string]string{"colonist": name, "mark": lowerFirst(t.Name)})
@@ -131,5 +131,5 @@ func (wm *WorldManager) exposeOutcome(sh *playerShip, e *ecs.Entity, id string, 
 		return
 	}
 	lives.AddMood(l, lives.MoodFTLShaken, stasisNow())
-	message.PostMessage("Ship", fmt.Sprintf("%s says they slept badly since the hop.", name)) // DRAFT
+	message.PostMessage(wm.shipWord(sh), fmt.Sprintf("%s says they slept badly since the hop.", name)) // DRAFT
 }

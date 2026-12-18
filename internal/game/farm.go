@@ -238,7 +238,7 @@ func (wm *WorldManager) dashFoodLine() string {
 	var parts []string
 	sh := wm.viewedShip()
 	if lvl := sh.level(); lvl != nil {
-		if l := foodLine("Ship", lvl); l != "" {
+		if l := foodLine(wm.shipWord(sh), lvl); l != "" {
 			parts = append(parts, l)
 		}
 	}

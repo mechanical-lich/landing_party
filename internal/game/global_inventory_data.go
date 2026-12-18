@@ -58,6 +58,13 @@ func (g *globalInventoryData) collectSites() []giSiteEntry {
 	if g.wm.Campaign == nil {
 		return out
 	}
+	if g.wm.manyShips() {
+		// Each ship's hold its own row (stage 2); the first row is all of them.
+		out[0].label = "Ships' Holds" // DRAFT
+		for _, sh := range g.wm.ships {
+			out = append(out, giSiteEntry{key: shipStop(sh.rec.ID), label: sh.name() + " Hold"}) // DRAFT
+		}
+	}
 	var ids []string
 	for id, loc := range g.wm.Campaign.Locations {
 		if loc.SaveFile == "" && !g.wm.IsLoaded(id) {
@@ -88,9 +95,14 @@ func (g *globalInventoryData) siteSummary(key string) map[string]int {
 	if g.wm.Campaign == nil {
 		return nil
 	}
+	if id, ok := shipOfStop(key); ok {
+		// One ship's hold, with more than one ship (stage 2).
+		sh := g.wm.shipByID(id)
+		return storage.Summarize(storage.ShipProvider{Level: sh.level()}, []string{sh.name()})
+	}
 	if key == "ship" {
-		// Every ship's hold together: the Ship Hold row (one ship today;
-		// stage 2 may give each ship its row).
+		// Every ship's hold together: the Ship Hold row (with more than one
+		// ship, the totals' row; each ship has its own below it).
 		out := map[string]int{}
 		for _, sh := range g.wm.ships {
 			for bp, qty := range storage.Summarize(storage.ShipProvider{Level: sh.level()}, []string{sh.name()}) {

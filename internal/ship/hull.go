@@ -164,6 +164,18 @@ func HullFor(id string) *Hull {
 	return colony
 }
 
+// HullIDs is every hull's id, in no particular order.
+func HullIDs() []string {
+	hullsMu.Lock()
+	defer hullsMu.Unlock()
+	loadHullsLocked()
+	ids := make([]string, 0, len(hullsByID))
+	for id := range hullsByID {
+		ids = append(ids, id)
+	}
+	return ids
+}
+
 func loadHullsLocked() {
 	if hullsByID != nil {
 		return

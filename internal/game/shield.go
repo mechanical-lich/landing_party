@@ -137,7 +137,7 @@ func (sh *playerShip) wearShield(fuel int) {
 	hc.Health = max(0, hc.Health-shieldWear(fuel)*max(hc.MaxHealth, 1)/100)
 	setShieldSprite(e)
 	if after := sh.shieldBand(); after != before {
-		message.PostMessage("Ship", fmt.Sprintf("The transit shield is %s (%d).", after, sh.shieldCondition())) // DRAFT
+		message.PostMessage(sh.wm.shipWord(sh), fmt.Sprintf("The transit shield is %s (%d).", after, sh.shieldCondition())) // DRAFT
 	}
 }
 
@@ -164,21 +164,22 @@ func (sh *playerShip) shieldExposure() float64 {
 // hive's pods (hive_pods.go).
 func onStationFed(level *world.Level, station *ecs.Entity, recipe crafting.Recipe) {
 	if station != nil && station.Blueprint == shieldBlueprint {
-		repairShield(station)
+		repairShield(level, station)
 		return
 	}
 	onPodFed(level, station, recipe)
 }
 
-// repairShield restores repair_amount of condition.
-func repairShield(e *ecs.Entity) {
+// repairShield restores repair_amount of condition to the shield e on
+// level (its ship's, named with more than one: shipWordOfLevel).
+func repairShield(level *world.Level, e *ecs.Entity) {
 	if !e.HasComponent(rlcomponents.Health) {
 		return
 	}
 	hc := e.GetComponent(rlcomponents.Health).(*rlcomponents.HealthComponent)
 	hc.Health = min(hc.MaxHealth, hc.Health+campaign.TravelCfg().Shield.RepairAmount*max(hc.MaxHealth, 1)/100)
 	setShieldSprite(e)
-	message.PostMessage("Ship", fmt.Sprintf("Transit shield repaired: %d.", shieldPercent(hc))) // DRAFT
+	message.PostMessage(shipWordOfLevel(level), fmt.Sprintf("Transit shield repaired: %d.", shieldPercent(hc))) // DRAFT
 }
 
 // schedulePodOpenings adds an FTL hop's pod failures aboard sh to t, its

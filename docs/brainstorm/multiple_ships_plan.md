@@ -1,7 +1,7 @@
 # Multiple ships plan
 
-Status: plan, decisions settled (see Decisions); stage 1 built (see "As
-built (stage 1)"). Written 2026-12-02 against dev at 45ea2d4. The figures in "What exists today" come
+Status: plan, decisions settled (see Decisions); stages 1 to 4 built (see
+"As built (stage 1)" to "(stage 4)"). Written 2026-12-02 against dev at 45ea2d4. The figures in "What exists today" come
 from searching the code, not from trying the change.
 
 ## Goal
@@ -655,3 +655,550 @@ dev's tree (b7c62ba = 04eaf21) and its logs in `.claude/checks/b7c62ba/`.
   line (8 headers, 90 rows) and every PASS line.
 - **History dump** (`make history-dump HFACTIONS=0,1,2,3 HFSEEDS=1-5
   HFDAYS=100`, `history-dump.log`): identical to b7c62ba's.
+
+## As built (stage 2)
+
+Built 2026-12-16 on `claude/ships-2-f7a4d1` from dev a48e4b0. Commits:
+52f0384 (the second ship, each ship its own, switching, the dashboard's
+rows, the view saved), 0e7999e (Tab off the cycle goes to the ship in
+view; developer docs), then this section. Code: `internal/game/ships_stage2.go`
+and its tests `ships_stage2_test.go`; small changes where each reader is.
+
+### What was built
+
+- **A second ship, by debug command only.** The developer console's
+  `ship [make]` (`AddPlayerShip`; in vmtest `debug cheat ship <make>`)
+  adds a ship of the player's to the campaign's list at the place of the
+  ship in view, in orbit where it is, of the hull named (the ship in
+  view's make when none; an unknown make is refused with the list). Its
+  level is built as the first ship's (`buildShip`; a made ship keeps its
+  make), and it gets as its hull gives them: bunks, the shield, the drive
+  and auxiliary, the vat, the suit rack, six people in pods of whom two
+  are woken (`seedSecondCrew`), an awake limit of its bunk count, and a
+  hold of 20 fuel, the default stock and 10 rations. A grey run's second
+  ship is a saucer of the greys' own with their start crew. Refused
+  while the ship in view is under way, and in a run with no ship.
+  Nothing in normal play makes one.
+- **Both ships live at once.** Every ship's level steps every frame in
+  `TickBackground` (as stage 1 built); the ship not on screen keeps its
+  people's day, its vat and its pods. Trouble aboard it is reported with
+  its name: an incident (`Incident.ShipID`, "Where" its name), a line from
+  its level (`Notification.ShipID`), the hop's and the pods' messages.
+- **Switching.** With two or more ships, Tab on a level and the Colonies
+  tab have a stop per ship (`shipStop`, "ship:<id>"), in the list's order
+  before the colonies; a ship's stop puts it in view and goes aboard
+  (`enterShipByID`, `ViewShip`). From a level off the cycle (an orbited
+  site nobody is on) Tab goes to the ship in view. The incident popup's
+  Travel and View go to the incident's ship. To Ship goes to the ship in
+  view, which the dashboard's header names.
+- **The ships on the dashboard: a Ships tab** (`ships_panel.go`; the
+  owner's choice of 2026-12-16, over the first build's ship rows atop the
+  Colonies tab: ships and colonies apart, and the Ships tab is where stage
+  3 can select a ship). It is the last tab, shown in every run with a
+  ship, one ship included. A row per ship: "> name (make) · place · fuel
+  · shield · awake/limit awake, m asleep", the ship in view marked ">", a
+  click going aboard. The Colonies tab lists colonies only again. With
+  two or more ships the header line starts with the ship in view's name; the Global
+  Inventory's first row is "Ships' Holds" (all of them) and each ship has
+  its own row below it.
+- **Saving.** Any number of ships (stage 1's list) and where the player
+  last was (decision 11, as the owner settled it on 2026-12-16): the last
+  ship or world they were on (`WorldManager.lastPlace`), wherever they save
+  from, the dashboard included, written as `Campaign.ViewShip` and
+  `ViewWorld` ("" aboard). A load restores the ship in view
+  (`restoreViewShip`), puts every ship back in orbit (`orbitOthers` from
+  `EnterStartingOrbit`), and opens on that world, else aboard that ship
+  (`ResumeView`, the title's Load); a run that has been nowhere opens
+  aboard its first ship, a run with no ship on the dashboard. **Save
+  version 3.**
+- **Ship names** (owner, 2026-12-16): each ship of the player's has a name
+  of its own (`Ship.Title`, "Patient Heron"), from lore's ship names
+  (`lore.RandomShipName`, a "ship" type in `data/names.json`, DRAFT
+  lists), from a source seeded by the campaign and the ship's place in
+  the list (`shipTitleFor`), so naming one never moves the global source.
+  It is what the player sees wherever ships are told apart; the
+  settlement name stays the key of the ship's task queue and hold.
+- **The seams stage 1 named:** the landing cache is one per orbit
+  (`WorldManager.land`, forgotten for the worlds a ship leaves and
+  reaches); the encounter names its ship (`Encounter.ShipID`, set when
+  the jump meets it: that ship answers, pays the evasion's fuel and is
+  boarded, and comes into view if it was not; the alert and popup name
+  it with two or more ships).
+
+### What each reader of "the ship" now means
+
+Everything a ship carries is an entity on its own level, so the readers
+that go through a level (`shipOfLevel`, `shipOfState`, `shipOfEntity`,
+`shipOfPod`) were already per ship; the test below holds them. The rest:
+
+- **The ship in view** (the player's orders, as stage 1): travel,
+  beaming people and cargo, the hold, the crew list, the Star Map's crew
+  list and travel, the dashboard header and food line, the away reason
+  and view label (both name it with two or more), `landingZone` (its
+  orbit's).
+- **The ship at a quest's world** (owner, 2026-12-16): its reward (fuel,
+  cargo, and star charts around it) comes aboard a ship of the player's
+  at the quest's `Location`, else at the world it was met on (met aboard
+  a ship: that ship), the ship in view first if it is there; with none
+  there, the ship in view (`rewardShip`).
+- **The ship of a level or person:** the ship alerts on a deck, the
+  pods, waking (`wakePod` steps out on the pod's own ship), going into a
+  pod (`PutInPod` refuses a pod of another ship), the incident and
+  notification keys and labels (`levelKey`, `levelLabel`), the hop's and
+  haunt's messages, the shield worn and the drive restored, the robot
+  outcomes.
+- **The encounter's ship:** answering it.
+- **Any ship's orbit:** freezing (`inOrbit`, as stage 1); leaving an
+  orbit keeps the world loaded while another ship of the player's is
+  over it (`otherShipOrbiting`).
+- **Every ship:** stepping, saving, `TotalColonists`, the clock, the
+  Global Inventory's totals.
+- **Settlement names:** "<colony> Ship", "<colony> Ship 2", ...
+  (`shipNameFor`); `isShipName` reads them, so a second grey saucer's
+  lockers are pocket doors of its own (`playerPocketOwner`) and the
+  player's own (`isPlayerSettlementName`).
+- **Moving goods by accident:** the storage inspector beams down only
+  from the ship in view's hold, and refuses a container aboard another
+  ship rather than draining the ship in view's (`beamDownFrom`);
+  `BeamResourceUpFrom` refuses any ship's container. Beam up lands on
+  the ship in view, over the world it is over. The teleporter pad is a
+  ship's hold, on its own level. No code looks for "a store" or "a pod"
+  across levels.
+- **Messages naming the ship:** `shipWord` ("Ship", or the name) and
+  `theShip` ("the ship", or the name), only with two or more ships.
+
+### Choices on open points (drafts for the owner)
+
+- The debug command: `ship [make]` in the console; the second ship's crew
+  six (two awake, four asleep), its hold 20 fuel, the default stock and
+  10 rations, its awake limit its bunk count (hulls carry no awake limit
+  of their own; the first ship's comes from the setup).
+- **Travel until stage 3:** (owner, 2026-12-16: keep this until stage 3,
+  which must let every ship travel at the same time) the ship in view
+  travels under today's rules;
+  a journey is refused while another of the player's ships is under way
+  ("another of your ships is under way"), so there is one journey at a
+  time. The other ship stays where it is, in orbit; nothing breaks when
+  they are over different worlds (tests). Beaming, landing and scanning
+  work from the ship in view on the world it is over. A debug `travel`
+  (instant) is not refused.
+- **A load** opens on the last ship or world the player was on (owner's
+  answer, 2026-12-16; above).
+- **The Ships tab** shows in the tutorial too (the Colonies tab does not).
+- Ship names are two words from draft lists ("Kindly Tide"); with one
+  ship the name shows on the Ships tab only.
+- `JobCaps` stay the expedition's (a cap per colony, applied to each
+  ship's level as to each world's).
+
+### What differs from the plan, and why
+
+- The plan's "Remote command reaches aboard" (section 5) is met by going
+  aboard: a ship not in view is a stop to switch to, not a level viewed
+  while another ship is in view.
+- One journey at a time (above): two at once is stage 3's.
+- **With one ship, what changed:** a load opens where the player last
+  was, aboard or on a world (decision 11; before, always the dashboard);
+  the save carries `view_ship`, `view_world`, the ship's `title` and the
+  encounter's `ship_id` (version 3); the console's hint lists `ship
+  [make]`. Nothing else: every name on
+  screen and in a message is the one-ship text unless there are two or
+  more ships, the cycle's ship stop is still "", and nothing new draws
+  from a shared random source (a made ship's people come from a source of
+  their own seeded by the campaign and the ship's number; building its
+  level draws from the global source, which only the debug command does).
+
+### What a second ship costs
+
+Measured on the test machine (a throwaway test: `newRemoteWorld` seed 42,
+the heap after two GCs, 3000 `TickBackground` ticks from the dashboard):
+
+- **Memory:** 3.3 MB of heap a ship (a 100x100x4 level; science and
+  colony hulls the same), against 90 to 290 MB a planet.
+- **Step time:** one ship level's `stepBackground` about 21 µs a tick
+  with two awake; `TickBackground` went from 84 µs a tick (one ship, a
+  colony and an orbited world loaded) to 137 µs with three ships: about
+  27 µs a tick per added ship. At 60 frames a second and speed 1 that is
+  about 0.16% of a frame per ship.
+
+Freezing a ship nobody is awake on (Open for the build) is not needed for
+memory at this size; a ship with many people awake would cost more step
+time, as a staffed world does.
+
+### What stage 3 and 4 need, and their seams
+
+- **Stage 3 (the Star Map):** `starMapPanel.ship()` is still the one
+  place it means the ship in view; drawing every ship and selecting one
+  starts there. The owner wants every ship free to travel at the same
+  time: `otherUnderWay` in `journeyReason` is the one guard to lift; `arrived` and `fastForward` are still one
+  flag each; `transitLine` is the ship in view's. `stepTransit` and
+  `finishJourney` are per ship already, and an arrival names its ship.
+  The encounter names its ship already.
+- **Stage 4 (between ships):** `beamDownFrom` and `BeamResourceUpFrom`'s
+  ship check are where a move between ships at one place would be
+  allowed; `BeamUp`/`BeamDown` take the ship in view and the world it
+  is over (`Current()`); two ships at one place both have it as their
+  orbit.
+- **Losing a ship** (decision 4): nothing removes a ship yet. A removal
+  must drop it from `wm.ships` and `Campaign.Ships`, move the view to
+  another ship (`setViewShip`) or to none, and stop its incidents.
+
+### Known problems
+
+- **The Star Map shows the ship in view only** (its "here" ring, its crew
+  list, its travel): the other ship is not drawn. Stage 3.
+- `repairShield` (a worker mending a shield) posts "Transit shield
+  repaired" without the ship's name; `postHullMessage` (a grey saucer's
+  hull job) neither.
+- The view label on a world both ships are over is empty, as with one
+  ship: it does not say which ship is in view (the header and Tab do).
+- A ship made while the ship in view sits at the Wreck Site or a gate is
+  made there, with no orbit, as the first.
+- Losing the ship in view is not built: no code path removes a ship, so
+  nothing can crash on it today; see the seam above.
+
+### Missing art
+
+None. The ship rows are text; a second ship's level uses the hull tiles.
+
+### Tests
+
+`ships_stage2_test.go`:
+
+- `TestTwoShipsKeptApart`: a quest reward, cargo and a person beamed down
+  and up, a sleeper woken and one put in a pod, the shield worn, a breach
+  and its Patch order, an incident aboard: done aboard the first ship,
+  the second is unchanged in its record, hold, fuel, shield, sleepers,
+  free pods, awake, tasks, breaches, entities, light, orbit, beds,
+  settlement tags and incidents; then the same aboard the second, the
+  first unchanged; both stepped 600 ticks, nobody crosses. (Checked to
+  fail when `BeamUp` takes the wrong ship.)
+- `TestTwoShipsReportsAndHolds`: an incident and a line from the second
+  ship name it and Travel goes aboard it; each ship's hold row; no beam
+  through another ship's container; two ships over different worlds keep
+  their own landing zones and the world left stays loaded.
+- `TestTwoShipsStepTogether`: both step from the dashboard and with
+  either live.
+- `TestTwoShipsSwitching`: Tab's stops, the view label and away reason,
+  the Ships tab's rows and the Colonies tab without ships, a row going
+  aboard, To Ship.
+- `TestTwoShipsSave`: over the same world and apart, the view on each
+  ship and on a world: both ships whole, in orbit where they were, the
+  ship in view, the world viewed opened.
+- `TestTwoShipsOneJourneyAtATime`, `TestGreyTwoSaucers` (two saucers,
+  their pockets apart, saved and loaded), `TestShiplessRunsMakeNoShip`
+  (hive, autonz, observer), `TestOneShipUnchanged`.
+- Changed on purpose: `TestShipsSaveRemoteCommand` (the view is saved
+  now: it checks the saved world and that `ResumeView` opens it);
+  `b0_settlement_test` clears the landing cache by its new name.
+- vmtest `ships_two` (seed 4343): frames
+  `vmtest/out/ships_two/<commit>/`: aboard each ship, the colony with the
+  second ship in view, the dashboard, the Colonies and Ships tabs, the
+  holds, the
+  load.
+
+### Checks
+
+Final, on 9b2c8c8: the branch with dev 40380c0 merged in (Take apart,
+both stages, and its hover fix), the owner's answers of 2026-12-16 and
+the Ships tab. Logs in the main checkout's `.claude/checks/9b2c8c8/`.
+
+- **`make test`** (`make-test.log`): every package passes (615 tests in
+  the game package, 161 in the campaign package).
+- **`make vmtest-all`** (`vmtest-all.log`): 83 of 83 pass, `ships_two`
+  among them. Dev 40380c0 was run the same way from a worktree
+  (`dev-40380c0-vmtest-all.log`, 82 of 82). 74 of the 82 shared scripts'
+  states are byte for byte identical: the Ships tab adds a tab to every
+  dashboard but no state field, and a one-ship run names its ship only on
+  that tab. Eight differ:
+  - `save_load`, on purpose: a load now opens on the last place played,
+    the site, not the dashboard (the owner's answer), so its loaded states
+    are a site's.
+  - `ftl_exposure`, `ftl_journey`, `ship_alerts` (the tick at capture,
+    `star_tick`, the journey's `done` and `days_left`, the HUD's stocks),
+    `lives_ties` (grief keys from random stable ids), `lives_family` (one
+    partnership's two names in the other order), `expedition_opening` and
+    `tutorial` (ticks, moods, phases): the wall-clock noise stage 1 traced,
+    in no field this stage writes.
+- **`make vmtest-check`** (`vmtest-check.log`, `vmhook.go` merged): ok.
+- **`make soak`** and the **history dump** on d1c733a
+  (`.claude/checks/d1c733a/`), the last commit before the merge and the
+  Ships tab: every soak table line (8 headers, 90 rows) and PASS line
+  identical to ecc6d72's; the dump identical to ed33d1d's. Not rerun: what
+  came after changes screens only, and dev's Take apart matched its own
+  soak baseline (`.claude/checks/b51bada/`).
+- Earlier checks, kept for the record: 0e7999e (`.claude/checks/0e7999e/`)
+  and d1c733a, as above; `TestContentGroundStructuresBuild` once over its
+  100 ms budget under load on 0e7999e, passing three runs of three alone.
+
+### Take apart with two ships (dev's, merged)
+
+Take apart counts a fixture as the player's own and protects the drive,
+shield, hold and fuel stores by the level the fixture is on
+(`takeApartAboard`, through `shipOfLevel`), so it holds aboard any ship of
+the player's, in view or not; an order goes on that ship's own
+settlement. `TestTwoShipsTakeApartAboardOther` holds it. Its two techs in
+`data/research.json` are the expedition's, so both ships have them.
+
+## As built (stage 3)
+
+Built 2026-12-17 on `claude/ships-2-f7a4d1`, on stage 2 (not yet merged
+to dev), with renaming a ship (the owner's todo of 2026-12-16) folded in.
+Code: `internal/game/ships_stage3.go`, tests `ships_stage3_test.go`, small
+changes in `journey.go`, `faction_encounter.go`, `starmap_panel.go`,
+`ships_panel.go`, `tutorial_highlight.go`.
+
+### What was built
+
+- **Every ship on the Star Map.** With two or more ships each is drawn: a
+  small square beside the world it is at (offset by its place in the
+  list, so two at one world are two markers) or along its journey, with
+  its journey's dashed line and its name; the selected ship (the ship in
+  view) brighter and ringed. With one ship the map draws as before.
+- **Selecting a ship** puts it in view (`selectShip`, `ViewShip`): a click
+  on its marker, or **Next ship** (top right of the map, with two or
+  more). The Star Map's travel, scan, crew lists and fuel, and the
+  dashboard's header, are then its: "selecting a ship shows its fuel,
+  shield, who is awake, and its travel choices from where it is"
+  (section 2) through the panels that already did so for the ship in view.
+- **Several journeys at once** (the owner's wish of 2026-12-16): stage 2's
+  guard is gone. Each ship's journey is its own (`Ship.Transit`), steps on
+  with the clock (`stepTransit(sh)`), pays its own fuel, wears its own
+  shield and has its own FTL moments (exposure, pod openings, the awake
+  mood, the strange outcomes: all were per ship from stage 1).
+- **The time rules** (section 4): one clock; fast forward is automatic
+  only with nobody awake on any ship and no colony staffed (as built in
+  stage 1); an incident anywhere stops a fast forward and names its ship or
+  world (stage 2); **an arrival is news**: named ("Patient Morning arrived
+  at ..."), it ends the player's fast forward (as one ship's did), and the
+  Star Map refreshes, keeping its selection unless the ship that arrived
+  is the one in view. The journey line in the header and the HUD is the
+  ship in view's, else another's by name, with "(n under way)" when more
+  than one is.
+- **Encounters in turn:** a ship arriving with an encounter while another
+  awaits its answer waits its turn (`encQueue`), then comes up naming its
+  ship.
+- **Renaming a ship:** the Ships tab has a name field and **Rename** for
+  the ship in view (`RenameShip`): trimmed, 1 to 32 letters, not a name
+  another of the player's ships has (case aside). It changes the ship's
+  own name (`Title`) only, never its settlement's (`Name`). Saved with the
+  ship.
+
+### Choices (drafts for the owner)
+
+- The selected ship is the ship in view: one selection, not a second one
+  on the Star Map, so the dashboard header, the crew list and the map
+  never disagree about which ship they show.
+- The ship marker: a square and the name, 10 px text; the name can sit
+  over a world's name at a crowded spot.
+- An arrival ends the player's fast forward even while another ship is
+  under way; they set it again.
+- The rename rules (length, no two alike).
+
+### What differs from the plan, and why
+
+- Selecting a ship is the same as putting it in view, as above.
+- The queued encounters are not saved: a save with one waiting loses it
+  (known problem). One pending encounter is saved as before.
+
+### With one ship
+
+Nothing changes on the Star Map (no marker, no Next ship; the journey drawn
+as before), in the journey line, the arrival message or the encounter. The
+Ships tab gains the name field and Rename.
+
+### What stage 4 needs, and its seams
+
+- **Moving people and goods between ships at one place:** two ships at a
+  place share its orbit (`orbitID`) and the Star Map draws both markers
+  there; the guards stage 2 put in (`beamDownFrom`, `BeamResourceUpFrom`'s
+  ship check) are where a move between ships would be allowed; the Ships
+  tab is a natural place for it.
+
+### Known problems
+
+- Queued encounters are not saved (above).
+- Ship markers and names can crowd a world's name on the map.
+- The header line can still run under To Site / To Ship with a long
+  journey line (as with one ship before).
+
+### Missing art
+
+None: the markers are drawn shapes.
+
+### Tests
+
+`ships_stage3_test.go`: two journeys at once (regular and FTL: own fuel,
+own shield, own moments, each arriving where it was bound; the journey
+line), an arrival ending the fast forward, encounters in turn, the Star
+Map selecting a ship (Next ship, a click on a marker), one ship
+unchanged on the map, renaming (the rules, the Ships tab, saved). Stage
+2's `TestTwoShipsOneJourneyAtATime` is gone with its guard. vmtest
+`ships_travel` (seed 4343): two ships set off at once and arrive at their
+own worlds, the Star Map's Next ship, the rename; frames
+`vmtest/out/ships_travel/<commit>/`.
+
+
+### Checks
+
+On 931c42c, logs in the main checkout's `.claude/checks/931c42c/`.
+
+- **`make test`** (`make-test.log`): every package passes (620 tests in
+  the game package).
+- **`make vmtest-all`** (`vmtest-all.log`): 84 of 84 pass, `ships_travel`
+  among them. Against stage 2's final run (9b2c8c8, the same machine and
+  way), 76 of the 83 shared scripts' states are byte for byte identical,
+  `ships_two` included; the other seven (`expedition_opening`,
+  `ftl_exposure`, `ftl_journey`, `lives_family`, `lives_ties`,
+  `ship_alerts`, `tutorial`) differ only in the wall-clock fields traced
+  before (capture ticks, a journey's progress, grief keys, a
+  partnership's order).
+- **`make soak`** (`soak.log`): every table line (90 rows) and PASS line
+  identical to ecc6d72's.
+- **History dump** (`history-dump.log`): identical to ed33d1d's.
+- `vmhook.go` is unchanged since 9b2c8c8, so its `vmtest-check` stands.
+
+## As built (stage 4)
+
+Built 2026-12-17 on `claude/ships-2-f7a4d1`, on stage 3 (not yet merged to
+dev), with the owner's two grey todos of 2026-12-16 folded in. Code:
+`internal/game/ships_stage4.go`, `ships_stage4_panel.go`, tests
+`ships_stage4_test.go`.
+
+### What was built
+
+- **People, sleepers and cargo move between two of the player's ships at
+  the same place** (section 3), by the beam:
+  - **A person awake** (a worker or one of the young: `TransferPerson`)
+    leaves one level for the other ship's start room; their task is
+    dropped (and any walk to a pod), and a worker becomes the other ship's
+    settlement's. A worker counts against the other ship's awake limit.
+  - **A sleeper** (`TransferSleeper`) goes into a free powered pod of the
+    other ship, asleep, with their body and their time asleep.
+  - **Cargo** (`TransferCargo`): any stock of the hold, fuel included;
+    what the other hold takes leaves, no more (a grey ship's pocket is
+    linked first, as on a beam).
+- **Nothing moves between ships apart:** both must be at a place, the same
+  one; a ship under way is at no place, so it is with no other ship
+  (`together`, `transferReason`).
+- **The Ships tab's transfer section**, with two or more ships: "Move
+  across to <ship>" (the first other ship at the place of the ship in
+  view; **Other ship** cycles when there are more), a list of the ship in
+  view's people (the awake, then "(asleep)" for each pod) with **Send
+  across**, its hold's stocks with an amount (empty: all of it) and **Send
+  cargo**. With no other ship at the place it says so. With one ship it is
+  not there.
+- **The greys** (the owner's todos): a saucer's hull lines and "Transit
+  shield repaired" name their ship with more than one (`hullWho`,
+  `shipWordOfLevel`); the player's ships are named from
+  "<doctrine>_ship" in `data/names.json` when there is one
+  (`shipNameType`): the greys' "greyish_ship" ("Glorp Disc"; DRAFT lists),
+  everyone else lore's "ship" as before.
+
+### Choices (drafts for the owner)
+
+- A transfer is instant and costs nothing (as a beam between a ship and
+  its world).
+- People move one at a time; cargo one stock at a time.
+- The young move too, keeping no worker's part.
+- Rival grey ships' names: left open (they are fleets, not yet in the
+  ship list; the follow-up decides).
+
+### What differs from the plan
+
+Nothing.
+
+### Seams for what comes next
+
+- **The follow-up ("every ship in the one list")** and **stage 5**
+  (getting a ship): a claimed derelict or a ship that joins becomes a
+  `playerShip` like the debug command's (`AddPlayerShip` builds and seeds
+  one); once it is at a place with another of the player's ships, crew,
+  sleepers and fuel move across by this stage, which is how a new ship
+  gets its crew and fuel (section 6).
+- **Stage 6** (orders out of sight): nothing here needs the ship in view
+  but the Ships tab, which works from it.
+
+### Known problems
+
+- Names repeat: a ship's sleepers and another's can share a first name
+  ("Oren" awake and "Oren (asleep)"), as names already repeat within a
+  ship (lore's colonist names are 40).
+- A bed claimed by someone who moved stays theirs on the old ship until
+  the claim lapses, as with a beam down.
+
+### Missing art
+
+None.
+
+### Tests
+
+`ships_stage4_test.go`: a person across (the other ship's, the task
+dropped, the awake limit), a sleeper across, cargo across (what lands
+leaves; all of it back; an empty hold and the same ship refused),
+nothing across under way or apart, the Ships tab's section (a person and
+cargo, hidden with one ship), the greys (grey names, hull and shield
+lines, cargo between saucers). vmtest `ships_transfer` (seed 4343): a
+person awake, a sleeper and 10 fuel across on the Ships tab; frames
+`vmtest/out/ships_transfer/<commit>/`.
+
+
+### Display fixes (before the merge; the owner's request)
+
+- **The dashboard header fits** the room left of To Site and To Ship
+  (`headerLine`, `headerRoom`): the full line when it fits; else the
+  journey's short form ("to <world>, 20.0 days", no "(n under way)",
+  `shortTransitLine`); else that cut with an ellipsis. The full journey
+  line stays at the Star Map's foot and in its In transit panel. It holds
+  at the longest: a name at the 32-letter limit, a 48-letter destination,
+  three ships under way (`TestDashboardHeaderFits`). It applies with one
+  ship too, where a long journey line used to run under the buttons.
+- **Ship names on the map are legible:** the markers of the ships at one
+  world sit in a row above it, off its name; each ship's name is centred
+  above its marker and moved up a line at a time while it would cover
+  another ship's name or a world's (`labelSpot`), a faint line joining a
+  name moved up to its marker. Chosen over one label listing them, so
+  each name stays by its own marker when one leaves. Held with three
+  ships at one world and one of them leaving (`TestStarMapShipLabelsApart`).
+- **The Star Map's crew title** ("On <ship> · n awake · m asleep") is cut
+  to its column, so a long name no longer runs into the planetside title.
+- `ships_travel` now makes three ships, renames the first to the limit and
+  adds frames: three at one world, one leaving, two journeys, the header
+  at its longest.
+
+### Checks
+
+On 1dea918, logs in the main checkout's `.claude/checks/1dea918/`.
+
+- **`make test`** (`make-test.log`): every package passes (626 tests in
+  the game package).
+- **`make vmtest-all`** (`vmtest-all.log`): 85 of 85 pass,
+  `ships_transfer` among them. Against stage 3's run (931c42c), 78 of the
+  84 shared scripts' states are byte for byte identical (`ships_two`,
+  `ships_travel` and the grey scripts among them); six (`expedition_opening`,
+  `ftl_exposure`, `ftl_journey`, `lives_family`, `lives_ties`, `tutorial`)
+  differ only in the wall-clock fields traced before.
+- **`make vmtest-check`** (`vmtest-check.log`, `vmhook.go` changed): ok.
+- **Soaks and the history dump** not rerun: this stage changes no
+  simulation (who is aboard which ship, and two lines' wording; a grey
+  ship's name comes from its own seeded source). Stage 3's (931c42c) stand.
+
+### Final checks (the branch before its merge)
+
+On 52e0a75 (stages 2 to 4, the display fixes, dev 40380c0 merged), logs
+in the main checkout's `.claude/checks/52e0a75/`.
+
+- **`make test`** (`make-test.log`): every package passes (628 tests in
+  the game package).
+- **`make vmtest-all`** (`vmtest-all.log`): 85 of 85 pass. Against
+  1dea918's run, 77 of the 85 scripts' states are byte for byte identical;
+  `ships_travel` moved on purpose (three ships, the rename to the limit,
+  six frames); six (`expedition_opening`, `ftl_exposure`, `ftl_journey`,
+  `lives_family`, `lives_ties`, `ship_alerts`) differ only in the
+  wall-clock fields traced before, and `tutorial` varies run to run on dev
+  itself (stage 1's checks).
+- **`make vmtest-check`**: `vmhook.go` unchanged since 1dea918, ok there.
+- **`make soak`** (`soak.log`): every table line (8 headers, 90 rows) and
+  every PASS line identical to dev's latest baseline
+  (`.claude/checks/b51bada/soak.log`).
+- **History dump** (`history-dump.log`): identical to ed33d1d's.
+

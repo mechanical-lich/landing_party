@@ -388,7 +388,7 @@ func (wm *WorldManager) restoreDrive(sh *playerShip) {
 	if loc := c.Locations[sh.rec.Opening.PartAt]; loc != nil {
 		from = loc.Name
 	}
-	message.PostMessage("Ship", "The drive is running. The ship's power is back: FTL, the long scanner, every pod room and the workstations.") // DRAFT
+	message.PostMessage(wm.shipWord(sh), "The drive is running. The ship's power is back: FTL, the long scanner, every pod room and the workstations.") // DRAFT
 	c.RecordLive("drive_restored", nil, map[string]string{"part_from": from})
 }
 

@@ -15,15 +15,19 @@ import (
 
 // Incident is colonist damage on a level the player isn't on, waiting for an answer.
 type Incident struct {
-	LocationID string // "" for The Ship
-	Where      string
-	Victim     string
+	LocationID string // "" for a ship
+	// ShipID is the ship it is on, with more than one ship ("" with one:
+	// the ship in view, as before; multiple_ships_plan.md, stage 2).
+	ShipID string
+	Where  string
+	Victim string
 }
 
 // Notification is presentation from a background level that would otherwise go to
 // the live message log. Count is how many identical lines it stands for.
 type Notification struct {
 	LocationID string
+	ShipID     string // as Incident.ShipID
 	Where      string
 	Text       string
 	Count      int
@@ -63,11 +67,11 @@ func (wm *WorldManager) noteAwayDamage(s *MainState, ev eventsystem.EntityDamage
 		ev.Victim.GetComponent(components.Settlement).(*components.SettlementComponent).Name != s.colonyName() {
 		return
 	}
-	if !wm.startsIncident(s.locationID, s.tick) {
+	if !wm.startsIncident(wm.levelKey(s), s.tick) {
 		return
 	}
 	victim := entityDisplayName(ev.Victim)
-	where := wm.locationLabel(s.locationID)
+	where := wm.levelLabel(s)
 	if shiplessRun() {
 		// An observer run has no colonists of the player's to raise this
 		// (the expedition's are a faction's); kept as a guard: nothing is
@@ -77,7 +81,7 @@ func (wm *WorldManager) noteAwayDamage(s *MainState, ev eventsystem.EntityDamage
 		message.PostMessage("Observer", fmt.Sprintf("Incident on %s (%s under attack): ignored.", where, victim))
 		return
 	}
-	wm.incidents = append(wm.incidents, Incident{LocationID: s.locationID, Where: where, Victim: victim})
+	wm.incidents = append(wm.incidents, Incident{LocationID: s.locationID, ShipID: wm.levelShipID(s), Where: where, Victim: victim})
 	wm.notify(s, fmt.Sprintf("%s came under attack", victim))
 }
 
@@ -116,7 +120,7 @@ func (wm *WorldManager) TravelToIncident() (*MainState, error) {
 	var ms *MainState
 	var err error
 	if inc.LocationID == "" {
-		ms, err = wm.EnterShip()
+		ms, err = wm.enterShipByID(inc.ShipID) // the ship it is on comes into view
 	} else {
 		// The ship in view answers: it goes to the incident's world.
 		sh := wm.viewedShip()
@@ -174,14 +178,14 @@ func (wm *WorldManager) travelPaying(sh *playerShip, id string) error {
 func (wm *WorldManager) notify(s *MainState, text string) {
 	if n := len(wm.notifications); n > 0 {
 		last := &wm.notifications[n-1]
-		if last.LocationID == s.locationID && last.Text == text && s.tick-last.tick < notificationMerge() {
+		if last.LocationID == s.locationID && last.ShipID == wm.levelShipID(s) && last.Text == text && s.tick-last.tick < notificationMerge() {
 			last.Count++
 			last.tick = s.tick
 			return
 		}
 	}
 	wm.notifications = append(wm.notifications, Notification{
-		LocationID: s.locationID, Where: wm.locationLabel(s.locationID), Text: text, Count: 1, tick: s.tick,
+		LocationID: s.locationID, ShipID: wm.levelShipID(s), Where: wm.levelLabel(s), Text: text, Count: 1, tick: s.tick,
 	})
 	if over := len(wm.notifications) - maxNotifications; over > 0 {
 		wm.notifications = wm.notifications[over:]
@@ -269,7 +273,11 @@ func (wm *WorldManager) ViewIncident() (*MainState, error) {
 	if !wm.remoteCommand() {
 		return nil, fmt.Errorf("not during the tutorial") // DRAFT
 	}
-	ms, err := wm.openColony(inc.LocationID)
+	stop := inc.LocationID
+	if stop == "" && inc.ShipID != "" {
+		stop = shipStop(inc.ShipID) // the ship it is on
+	}
+	ms, err := wm.openColony(stop)
 	if err != nil {
 		return nil, err
 	}

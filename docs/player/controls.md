@@ -164,7 +164,7 @@ Press **Escape** when no modal is open to bring up the pause menu.
 | Option | What it does |
 |--------|-------------|
 | Save | Save the whole expedition (freezes the current location, then writes the campaign) |
-| Load | Load a saved expedition |
+| Load | Load a saved expedition: it opens where you last were when you saved, aboard the ship or on a planet |
 | New Game | Return to the title screen |
 | Quit | Exit the application |
 

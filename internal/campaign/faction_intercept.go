@@ -60,6 +60,10 @@ type Encounter struct {
 	FuelCost int `json:"fuel_cost,omitempty"`
 	// BoardingID is the encounter location the boarding party lands on.
 	BoardingID string `json:"boarding_id,omitempty"`
+	// ShipID is the player's ship that met it (multiple_ships_plan.md,
+	// stage 2): the ship that answers, pays an evasion's fuel and is
+	// boarded. "" for none recorded (the ship in view answers).
+	ShipID string `json:"ship_id,omitempty"`
 }
 
 // Pending reports an encounter awaiting an answer.

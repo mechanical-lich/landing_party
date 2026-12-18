@@ -16,7 +16,7 @@ import (
 // generation. Bump it when a save's shape changes in a way an older save
 // can't be read as; a campaign of any other version is refused on load
 // (CheckLoadedCampaign, game.LoadCampaign).
-const CampaignVersion = 2
+const CampaignVersion = 3
 
 type Campaign struct {
 	// Version is the save-schema version (see CampaignVersion).
@@ -38,6 +38,12 @@ type Campaign struct {
 	// ShipSeq numbers them.
 	Ships   []*Ship `json:"ships"`
 	ShipSeq int     `json:"ship_seq,omitempty"`
+	// ViewShip and ViewWorld are what the player was looking at when the
+	// run was saved (multiple_ships_plan.md, decision 11): the ship in view
+	// and the world viewed ("" none). The game writes them on save and
+	// opens on them on load; nothing else reads them.
+	ViewShip  string `json:"view_ship,omitempty"`
+	ViewWorld string `json:"view_world,omitempty"`
 	// StarDate is the single campaign clock, in days since the campaign began.
 	// It counts world ticks (TickStarDate, TicksPerDay a day) wherever the
 	// player is, stops when the world clock stops, and jumps forward by each

@@ -259,14 +259,14 @@ func (wm *WorldManager) wakePod(pod *ecs.Entity) (*ecs.Entity, error) {
 		lives.Apply(e, *sp.Sleeper)
 	}
 	if sp.Unpowered {
-		message.PostMessage("Ship", "With no one else awake, the pod is opened by its manual release.") // DRAFT
+		message.PostMessage(wm.shipWord(sh), "With no one else awake, the pod is opened by its manual release.") // DRAFT
 	}
 	sp.Sleeper, sp.Body, sp.Since = nil, nil, 0
 	setPodSprite(pod)
 	lvl.AddEntity(e)
 	// The mission's place found while they slept (stage 3).
 	missionOnWake(wm.Campaign, e)
-	message.PostMessage("Ship", fmt.Sprintf("%s wakes from stasis.", colonistName(e))) // DRAFT
+	message.PostMessage(wm.shipWord(sh), fmt.Sprintf("%s wakes from stasis.", colonistName(e))) // DRAFT
 	return e, nil
 }
 

@@ -192,9 +192,10 @@ func TestShipsSaveOpeningUnrepaired(t *testing.T) {
 }
 
 // People on a world by remote command, the ship elsewhere: the colony comes
-// back loaded and staffed, the ship where it was. The view is not saved:
-// the run opens on its ship with no world in view, and the world can be
-// viewed again.
+// back loaded and staffed, the ship where it was. The view is saved (stage
+// 2, decision 11): until the title's ResumeView opens it the run is on its
+// ship with no world in view; ResumeView opens the world viewed, and it can
+// be viewed again.
 func TestShipsSaveRemoteCommand(t *testing.T) {
 	w := newRemoteWorld(t, 42)
 	if _, err := w.wm.ViewLocation(w.a); err != nil {
@@ -209,6 +210,12 @@ func TestShipsSaveRemoteCommand(t *testing.T) {
 	}
 	if loaded.Viewing() != "" || loaded.viewedShip() != soleShip(loaded) {
 		t.Errorf("view after load: world %q, ship %v", loaded.Viewing(), loaded.viewedShip())
+	}
+	if loaded.Campaign.ViewWorld != w.a {
+		t.Errorf("saved world viewed %q, want a", loaded.Campaign.ViewWorld)
+	}
+	if ms := loaded.ResumeView(); ms == nil || ms != loaded.loaded[w.a] || loaded.Viewing() != w.a {
+		t.Errorf("the run did not open on a: viewing %q", loaded.Viewing())
 	}
 	if _, err := loaded.ViewLocation(w.a); err != nil || !loaded.ViewedElsewhere() {
 		t.Errorf("view a again: %v, elsewhere %v", err, loaded.ViewedElsewhere())

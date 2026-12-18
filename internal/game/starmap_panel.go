@@ -73,6 +73,9 @@ type starMapPanel struct {
 	// podsBtn is All to pods (FTL plan, stage 1): everyone aboard to a free
 	// stasis pod. Shown on a run with pods.
 	podsBtn *minui.Button
+	// nextShipBtn selects the next of the player's ships, with more than
+	// one (multiple ships stage 3, ships_stage3.go).
+	nextShipBtn *minui.Button
 
 	// The travel modal (FTL plan, stage 2): both modes for the selected
 	// destination, each with its fuel, days and warning. travelTo is the
@@ -185,6 +188,7 @@ func newStarMapPanel(c *campaign.Campaign, wm *WorldManager) *starMapPanel {
 	p.pauseBtn.OnClick = p.togglePause
 	p.syncPauseBtn()
 
+	p.buildShipControls()
 	p.buildTravelModal(sw, sh)
 
 	p.scanModal = minui.NewModal("sm_scan_result", "Scan Report", 480, 170)
@@ -703,7 +707,7 @@ func (p *starMapPanel) beamUp() {
 		p.status = err.Error()
 		return
 	}
-	p.status = "Colonist beamed up to the ship."
+	p.status = "Colonist beamed up to " + p.wm.theShip(p.ship()) + "."
 	p.refreshCrew()
 }
 
@@ -738,10 +742,13 @@ func (p *starMapPanel) Enter() {
 
 func (p *starMapPanel) Update() {
 	if p.wm.TakeArrived() {
-		// A journey ended: the ship is somewhere new.
+		// A journey ended: the ship is somewhere new (another ship's: the
+		// lists refresh, the selection stays; stage 3).
 		p.refreshLocations()
 		p.refreshCrew()
-		p.selectByID(p.shipPlace())
+		if !p.wm.manyShips() || p.wm.arrivedShip == p.ship().rec.ID {
+			p.selectByID(p.shipPlace())
+		}
 		p.status = ""
 	}
 	// The scan-report modal takes input priority while open.
@@ -773,6 +780,7 @@ func (p *starMapPanel) Update() {
 		p.pauseBtn.Update()
 		return
 	}
+	p.updateShipControls()
 	p.refreshTravelLock()
 	p.travelBtn.Update()
 
@@ -951,7 +959,7 @@ func (p *starMapPanel) handleCanvasInput() {
 			}
 		} else {
 			p.dragging = false
-			if !p.dragMoved {
+			if !p.dragMoved && !p.hitShip(mx, my) {
 				p.hitSelect(mx, my)
 			}
 		}
@@ -1065,11 +1073,15 @@ func (p *starMapPanel) Draw(screen *ebiten.Image) {
 		drawFactionBadges(canvas, p.campaign, loc, sx, sy, r)
 	}
 	p.drawFleets(canvas)
-	p.drawTransit(canvas)
+	p.drawShips(canvas) // every ship of the player's (stage 3; the one ship's journey as before)
 	// The galaxy's header: its shape and how much of it is found and identified.
 	if name := p.campaign.ShapeName(); name != "" {
 		known, total := p.campaign.IdentifiedCount()
 		mlge_text.Draw(canvas, fmt.Sprintf("%s  ·  %d systems  ·  %d found  ·  %d identified", name, total, p.campaign.SeenCount(), known), 13, p.canvasX+14, p.canvasY+10, color.RGBA{150, 175, 210, 255}) // DRAFT
+	}
+
+	if p.wm.manyShips() && !shiplessRun() {
+		p.nextShipBtn.Draw(screen)
 	}
 
 	// Bottom control strip.
@@ -1088,12 +1100,13 @@ func (p *starMapPanel) Draw(screen *ebiten.Image) {
 	} else if observerRun() {
 		p.drawExpedition(screen, 340, lblY)
 	} else {
-		shipTitle := "On Ship"
+		shipTitle := "On " + p.wm.shipWord(p.ship()) // the ship in view, by name with more than one (stage 2)
 		if p.ship().hasPods() {
 			// Awake and asleep, for the hop (FTL plan, stage 1).
-			shipTitle = fmt.Sprintf("On Ship · %d awake · %d asleep", len(p.ship().colonists()), p.wm.SleepersLeft()) // DRAFT
+			shipTitle = fmt.Sprintf("%s · %d awake · %d asleep", shipTitle, len(p.ship().colonists()), p.wm.SleepersLeft()) // DRAFT
 			p.podsBtn.Draw(screen)
 		}
+		shipTitle = mlge_text.Truncate(shipTitle, 12, 260) // its column, clear of the planetside title (a long ship name)
 		mlge_text.Draw(screen, shipTitle, 12, 340, lblY, lbl)
 		planTitle := "Planetside"
 		if p.ship().record().InTransit() {

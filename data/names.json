@@ -12,6 +12,30 @@
       "Gate", "Crossing", "Rest", "End", "Reach", "Mark", "Hold"
     ]
   },
+  "ship": {
+    "kind": "combined",
+    "prefixes": [
+      "Long", "Quiet", "Patient", "Distant", "Second", "Last", "Steady",
+      "Far", "Bright", "Slow", "Faithful", "Restless", "Silver", "Late",
+      "Open", "Lantern", "Northern", "Hollow", "Wandering", "Kindly"
+    ],
+    "suffixes": [
+      "Harbor", "Promise", "Errand", "Lantern", "Reach", "Passage", "Voyager",
+      "Heron", "Covenant", "Answer", "Ember", "Meridian", "Shepherd",
+      "Tide", "Venture", "Wake", "Courier", "Vigil", "Return", "Morning"
+    ]
+  },
+  "greyish_ship": {
+    "kind": "combined",
+    "prefixes": [
+      "Glorp", "Zorp", "Blip", "Wobble", "Mibble", "Gribble", "Zibble",
+      "Fribble", "Sprocket", "Humble", "Round", "Shiny", "Pale", "Quiet"
+    ],
+    "suffixes": [
+      "Disc", "Saucer", "Hum", "Orb", "Lens", "Dish", "Ring", "Glow",
+      "Spinner", "Hover", "Wheel", "Beam"
+    ]
+  },
   "colonist": {
     "kind": "flat",
     "names": [

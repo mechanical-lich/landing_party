@@ -44,6 +44,11 @@ type Ship struct {
 	// own settlement aboard (its task queue and the owner of its hold); the
 	// game names a ship that has none when it first builds its level.
 	Name string `json:"name,omitempty"`
+	// Title is the ship's own name for the player ("Patient Heron"), apart
+	// from Name, its settlement's (multiple_ships_plan.md, stage 2). The
+	// game gives a ship of the player's one from lore's ship names, seeded
+	// by the campaign and the ship.
+	Title string `json:"title,omitempty"`
 	// LocationID is where the ship is; "" while it is under way (Transit,
 	// whose From is the place it left): a ship travelling is at neither end
 	// (owner, 2026-12-13). ShipXY is where it is along the way.
