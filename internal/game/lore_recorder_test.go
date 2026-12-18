@@ -7,20 +7,10 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/campaign"
 	"github.com/mechanical-lich/landing_party/internal/eventsystem"
 	"github.com/mechanical-lich/landing_party/internal/history"
+	"github.com/mechanical-lich/landing_party/internal/sitescript/sitescripttest"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
 	"github.com/mechanical-lich/mlge/ecs"
 )
-
-// loreLive returns the live events of a type, oldest first.
-func loreLive(h *history.History, typ string) []history.Event {
-	var out []history.Event
-	for _, e := range h.Events {
-		if e.Type == typ {
-			out = append(out, e)
-		}
-	}
-	return out
-}
 
 // A colonist killed by a zombie is recorded with the killer, dated in the
 // star date and known at once; as the site's last colonist, the colony's wipe
@@ -97,7 +87,7 @@ func TestLoreRecorderColonyFoundedAndLeft(t *testing.T) {
 
 // A colonist standing by an event's origin finds it: the event becomes known.
 func TestLoreReachingAnOriginRevealsIt(t *testing.T) {
-	loreLoadData(t)
+	sitescripttest.LoadData(t)
 	seed, locID := loreZombieSite(t)
 	c, wm, err := newExpedition("Lore", seed, false)
 	if err != nil {

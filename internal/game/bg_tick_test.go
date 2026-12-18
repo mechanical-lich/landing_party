@@ -29,11 +29,11 @@ func bgSystemNames(m *ecs.SystemManager) map[string]bool {
 // rendering system is registered.
 func TestStepBackgroundAdvancesParkedLevel(t *testing.T) {
 	useRealCosts(t)
-	c := b0Campaign(t, "a")
+	c := multiCampaign(t, "a")
 	installCampaignStorageHook(c)
-	ms := b0Planet(t, locationColonyName(c, c.Locations["a"]))
+	ms := multiPlanet(t, locationColonyName(c, c.Locations["a"]))
 	ms.teardown() // parked
-	ms.scenario = b0SpawnScenario("a", "mutant_grunt")
+	ms.scenario = multiSpawnScenario("a", "mutant_grunt")
 
 	names := bgSystemNames(ms.bgSystemManager)
 	// FOVSystem stays on the background stack on purpose: findBed reads level.Visible.
@@ -47,10 +47,10 @@ func TestStepBackgroundAdvancesParkedLevel(t *testing.T) {
 		}
 	}
 
-	worker := b0Worker(t, ms, 1, 1)
-	b0Stock(t, ms, 2, 2)
+	worker := multiWorker(t, ms, 1, 1)
+	multiStock(t, ms, 2, 2)
 	needs := worker.GetComponent(components.Needs).(*components.NeedsComponent)
-	build := b0QueueBuild(ms, 8, 4)
+	build := multiQueueBuild(ms, 8, 4)
 
 	tookTask := false
 	startTick := ms.tick
@@ -58,7 +58,7 @@ func TestStepBackgroundAdvancesParkedLevel(t *testing.T) {
 	for i := 0; i < ticks; i++ {
 		fspath.ResetFrameCounter()
 		ms.stepBackground()
-		tookTask = tookTask || b0CurrentTask(worker) == build
+		tookTask = tookTask || multiCurrentTask(worker) == build
 	}
 	if ms.tick != startTick+ticks || ms.level.Tick != uint64(ms.tick) {
 		t.Errorf("tick = %d, level tick = %d, want %d", ms.tick, ms.level.Tick, startTick+ticks)
@@ -69,7 +69,7 @@ func TestStepBackgroundAdvancesParkedLevel(t *testing.T) {
 	if !tookTask {
 		t.Error("worker never took its task")
 	}
-	if b0Spawned(ms)["mutant_grunt"] == 0 {
+	if multiSpawned(ms)["mutant_grunt"] == 0 {
 		t.Error("no hostile spawned from the level's scenario")
 	}
 }

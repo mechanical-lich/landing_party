@@ -44,8 +44,8 @@ import (
 
 	"github.com/mechanical-lich/landing_party/internal/config"
 	"github.com/mechanical-lich/landing_party/internal/factory"
-	"github.com/mechanical-lich/landing_party/internal/game"
 	"github.com/mechanical-lich/landing_party/internal/history"
+	"github.com/mechanical-lich/landing_party/internal/sitescript"
 	"github.com/mechanical-lich/landing_party/internal/view"
 	"github.com/mechanical-lich/landing_party/internal/world"
 	"github.com/mechanical-lich/mlge/resource"
@@ -351,7 +351,7 @@ func (v *Viewer) Update() error {
 
 	// Reset
 	if inpututil.IsKeyJustPressed(ebiten.KeyR) {
-		game.ClearStructureScriptCache()
+		sitescript.ClearCache()
 		v.resetWorld()
 	}
 
@@ -436,7 +436,7 @@ func (v *Viewer) handleSidebarClicks(mx, my int) bool {
 	case v.btnDamagePlus.contains(mx, my):
 		v.setDamage(v.damage() + 1)
 	case v.btnReset.contains(mx, my):
-		game.ClearStructureScriptCache()
+		sitescript.ClearCache()
 		v.resetWorld()
 	default:
 		// Click landed outside any control — commit any pending number edit
@@ -682,7 +682,7 @@ func (v *Viewer) applyPreset(i int) {
 	v.setDamage(d)
 	if need := max(p.W, p.H) + 8; need > v.worldW || need > v.worldH {
 		v.worldW, v.worldH = max(v.worldW, need), max(v.worldH, need)
-		game.ClearStructureScriptCache()
+		sitescript.ClearCache()
 		v.resetWorld()
 	}
 	v.status = "preset " + p.Name
@@ -749,11 +749,11 @@ func (v *Viewer) clampCam() {
 func (v *Viewer) stamp(tx, ty int) {
 	name := v.scripts[v.scriptIdx]
 	// Clear cache so an edited script picks up its new source on next stamp.
-	game.ClearStructureScriptCache()
+	sitescript.ClearCache()
 	// Seed from the stamp position so previews are reproducible yet vary as you
 	// move the cursor around the canvas.
 	seed := int64(tx)*2654435761 + int64(ty)*40503
-	if err := game.RunStructureScriptWithParams(v.level, name, tx, ty, v.stampW, v.stampH, v.buildParams(), seed); err != nil {
+	if err := sitescript.RunStructure(v.level, name, tx, ty, v.stampW, v.stampH, v.buildParams(), seed); err != nil {
 		v.status = fmt.Sprintf("error: %v", err)
 		log.Printf("stamp %s @ (%d,%d) %dx%d: %v", name, tx, ty, v.stampW, v.stampH, err)
 		return

@@ -6,28 +6,6 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/history"
 )
 
-// interceptCampaign: the player at "p1" (0,0) bound for "p2" (40,0), a jump
-// of 8 days; a greyish ship of tier flying across the line, from (20,-20)
-// to (20,20) over the same 8 days, so they meet at (20,0) on day 4.
-func interceptCampaign(t *testing.T, seed int64, tier int) (*Campaign, *Fleet) {
-	t.Helper()
-	c := factionTestCampaign(t, map[string]string{"p1": "earth_like", "p2": "earth_like", "n": "earth_like", "s": "earth_like"})
-	c.Seed = seed
-	set := func(id string, x, y float64) { c.Locations[id].X, c.Locations[id].Y = x, y }
-	set("p1", 0, 0)
-	set("p2", 40, 0)
-	set("n", 20, -20)
-	set("s", 20, 20)
-	placeShip(c, "p1")
-	d := greyDoctrine(t)
-	f := c.newShip("greyish", d, c.Locations["n"], 3, false)
-	f.Presence.Seed = seed*977 + 13
-	f.ShipTier = tier
-	c.liftOff(d, f, c.Locations["s"], 0)
-	f.ArriveDay = 8
-	return c, &c.Fleets[len(c.Fleets)-1]
-}
-
 func TestInterceptionCrossingAndOrbit(t *testing.T) {
 	c, f := interceptCampaign(t, 1, 0)
 	e := c.DetectInterception("p1", "p2", 0, 8)

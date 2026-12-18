@@ -2,7 +2,6 @@ package game
 
 import (
 	"testing"
-	"time"
 
 	"github.com/mechanical-lich/landing_party/internal/campaign"
 	"github.com/mechanical-lich/landing_party/internal/components"
@@ -19,42 +18,6 @@ import (
 )
 
 // The damaged opening (expedition_setup_plan.md, stage 0).
-
-// openingOn: a new human run in this test opens damaged, as the game's do
-// (the package's TestMain gives the older tests a sound ship).
-func openingOn(t *testing.T) {
-	t.Helper()
-	prev := soundOpening
-	soundOpening = false
-	t.Cleanup(func() { soundOpening = prev })
-}
-
-// tickClock gives the task clock game time, as the game does (Game sets
-// task.SetClock), so a stopped order waits its delay in ticks rather than
-// in wall seconds a headless loop never spends. The returned func advances
-// it a tick.
-func tickClock(t *testing.T) func() {
-	t.Helper()
-	base, ticks := time.Now(), 0
-	task.SetClock(func() time.Time { return base.Add(time.Duration(ticks) * time.Second / 60) })
-	t.Cleanup(func() { task.SetClock(nil) })
-	return func() { ticks++ }
-}
-
-// newOpeningRun is a new human run with the damaged opening and nobody
-// awake.
-func newOpeningRun(t *testing.T, seed int64) (*campaign.Campaign, *WorldManager) {
-	t.Helper()
-	openingOn(t)
-	noWakeOnSeed(t)
-	loadTutorialData(t) // the maps and scenarios, for a level built
-	isolateSettlements(t)
-	c, wm, err := newExpedition("Opening", seed, false)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return c, wm
-}
 
 // shipCount counts the ship level's entities of blueprint bp.
 func shipCount(wm *WorldManager, bp string) int {

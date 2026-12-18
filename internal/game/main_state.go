@@ -2,7 +2,6 @@ package game
 
 import (
 	"fmt"
-	"github.com/mechanical-lich/landing_party/internal/director"
 	"log"
 	"math/rand"
 	"os"
@@ -10,6 +9,9 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/mechanical-lich/landing_party/internal/director"
+	"github.com/mechanical-lich/landing_party/internal/sitescript"
 
 	"image"
 	"image/color"
@@ -834,7 +836,7 @@ func (s *MainState) generate(md *mapdef.MapDef, activeScenario *scenario.Scenari
 				s.level.Flags["settlement_name"] = name
 			}
 			s.level.Flags["colonist_faction"] = playerPeopleFaction(s.campaign)
-			RunSetupScripts(sc.SetupScripts, s.level, seed)
+			sitescript.RunSetup(sc.SetupScripts, s.level, seed)
 		}
 		if x != -1 {
 			placeWildPatch(s.level, activeScenario, x, y, startingZ, seed)

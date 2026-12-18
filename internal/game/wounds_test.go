@@ -70,10 +70,6 @@ func giveMedkits(t *testing.T, to func(*ecs.Entity), n int) {
 	}
 }
 
-func bagOf(e *ecs.Entity) *rlcomponents.InventoryComponent {
-	return e.GetComponent(rlcomponents.Inventory).(*rlcomponents.InventoryComponent)
-}
-
 func countKits(items []*ecs.Entity) int {
 	n := 0
 	for _, it := range items {

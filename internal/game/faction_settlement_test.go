@@ -12,51 +12,6 @@ import (
 	"github.com/mechanical-lich/mlge/ecs"
 )
 
-// mirrorOnStart puts a planet-carried mirror presence of pop on the start
-// system of a fresh expedition, enters it with the party and returns the
-// level, the location and the presence.
-func mirrorOnStart(t *testing.T, seed int64, pop int) (*WorldManager, *MainState, *campaign.Location) {
-	t.Helper()
-	useContentTables(t)
-	useRealCosts(t)
-	loadTutorialData(t)
-	isolateSettlements(t)
-	c, wm, err := newExpedition("Mirror", seed, false)
-	if err != nil {
-		t.Fatal(err)
-	}
-	loc := c.Locations[c.StartID]
-	d := campaign.LoadFactionData().Doctrine("mirror")
-	if d == nil || d.Settlement == nil {
-		t.Fatal("no mirror doctrine with a settlement")
-	}
-	loc.Factions = append(loc.Factions, campaign.FactionPresence{
-		ID: "fpm", Faction: "mirror", Doctrine: campaign.RivalColonyDoctrine, Population: pop,
-		Stockpile: map[string]int{"metal": 30, "crystal": 15, "wood": 12}, Seed: seed*31 + 7,
-		LastShotDay: campaign.NeverFired,
-	})
-	travelUnstepped(t, wm, c.StartID)
-	crew := soleShip(wm).colonists()
-	if err := wm.BeamDown(crew[0]); err != nil {
-		t.Fatal(err)
-	}
-	ms, err := wm.EnterCurrent()
-	if err != nil {
-		t.Fatal(err)
-	}
-	return wm, ms, loc
-}
-
-// neutralMirror undoes the contact a beam-down onto the mirror's site made,
-// for tests of its building rather than its fighting (phase D: a hostile
-// mirror raids).
-func neutralMirror(t *testing.T, ms *MainState, loc *campaign.Location) {
-	t.Helper()
-	ms.campaign.SetStance("mirror", campaign.StanceNeutral, loc)
-	components.SetFactionHostile("mirror", false)
-	t.Cleanup(components.ResetFactionHostility)
-}
-
 // A planet-carried presence with a settlement block becomes a settlement on
 // its level: a camp, a record keyed "<faction>:<loc>", workers that are not
 // the player's, the stockpile in its own locker, and a director that builds

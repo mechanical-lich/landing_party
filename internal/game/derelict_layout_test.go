@@ -14,6 +14,8 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/generation"
 	"github.com/mechanical-lich/landing_party/internal/history"
 	"github.com/mechanical-lich/landing_party/internal/mapdef"
+	"github.com/mechanical-lich/landing_party/internal/sitescript"
+	"github.com/mechanical-lich/landing_party/internal/sitescript/sitescripttest"
 	"github.com/mechanical-lich/landing_party/internal/world"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
 	"github.com/mechanical-lich/mlge/ecs"
@@ -21,7 +23,7 @@ import (
 
 // The stage 1 golden (testdata/derelict_layout_golden.json) was written on
 // dev c8b7b7a by this file's stage 1 version with LP_WRITE_DERELICT_GOLDEN=1
-// and the hooks of derelict_hooks_test.go made no-ops (dev has no looks):
+// and the hooks of helpers_derelict_test.go made no-ops (dev has no looks):
 // the layout, solidity, loot and inhabitants every case built there. It is
 // no longer written; see TestDerelictLayoutUnchanged for what it checks now.
 
@@ -159,14 +161,14 @@ func derelictLayouts(t *testing.T) map[string]string {
 // outside its decayed places.
 func derelictLayoutsBoth(t *testing.T) (map[string]string, map[string]string) {
 	t.Helper()
-	loreLoadData(t)
+	sitescripttest.LoadData(t)
 	out := map[string]string{}
 	outside := map[string]string{}
 	for _, c := range derelictWreckCases() {
 		// A crew's names come from the global source.
 		seedGlobalRand(t, c.seed)
-		level := loreFlatLevel(t, c.w+10, c.h+10)
-		if err := RunStructureScriptWithParams(level, "crashed_ship", 5, 5, c.w, c.h, c.params, c.seed); err != nil {
+		level := sitescripttest.FlatLevel(t, c.w+10, c.h+10)
+		if err := sitescript.RunStructure(level, "crashed_ship", 5, 5, c.w, c.h, c.params, c.seed); err != nil {
 			t.Fatal(err)
 		}
 		layPendingForTest(level)
@@ -184,7 +186,7 @@ func derelictLayoutsBoth(t *testing.T) (map[string]string, map[string]string) {
 			t.Fatal(err)
 		}
 		seedGlobalRand(t, seed)
-		level := contentBuildTerrain(t, lib, h, site)
+		level := sitescripttest.BuildTerrain(t, lib, h, site)
 		tp := map[string]any{}
 		if ev := h.Evidence(lib, site); ev.Station != nil {
 			tp[generation.StationPlanParam] = ev.Station.ToParam()
@@ -217,7 +219,7 @@ func derelictLayoutsBoth(t *testing.T) (map[string]string, map[string]string) {
 				continue
 			}
 			seedGlobalRand(t, seed)
-			level := contentBuildTerrain(t, lib, h, site)
+			level := sitescripttest.BuildTerrain(t, lib, h, site)
 			layPendingForTest(level)
 			out[fmt.Sprintf("site/%s/s%d", mapID, seed)] = derelictLayout(level)
 			outside[fmt.Sprintf("site/%s/s%d", mapID, seed)] = derelictOutside(level)

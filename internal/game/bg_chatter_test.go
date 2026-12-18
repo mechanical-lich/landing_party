@@ -46,8 +46,8 @@ func logHas(text string) bool {
 // Worker chatter from a background step must not reach the live message log,
 // while the same chatter on the live step still does.
 func TestBackgroundStepKeepsWorkerChatterOutOfTheLog(t *testing.T) {
-	ms := b0Planet(t, "Chatter Colony")
-	w := b0Worker(t, ms, 1, 1)
+	ms := multiPlanet(t, "Chatter Colony")
+	w := multiWorker(t, ms, 1, 1)
 
 	// The needs system only acts on the worker's turn, so step enough ticks for
 	// several turns, re-arming the hunger interrupt each tick.

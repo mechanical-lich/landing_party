@@ -7,6 +7,7 @@ import (
 
 	"github.com/mechanical-lich/landing_party/internal/generation"
 	"github.com/mechanical-lich/landing_party/internal/history"
+	"github.com/mechanical-lich/landing_party/internal/sitescript/sitescripttest"
 	"github.com/mechanical-lich/landing_party/internal/world"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
 	"github.com/mechanical-lich/mlge/ecs"
@@ -49,7 +50,7 @@ func TestLoreStationScenarios(t *testing.T) {
 	if testing.Short() {
 		t.Skip("builds 80 stations")
 	}
-	loreLoadData(t)
+	sitescripttest.LoadData(t)
 	b := generation.Budget()
 	for _, c := range []struct {
 		chapter string

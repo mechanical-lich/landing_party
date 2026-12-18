@@ -17,6 +17,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/factory"
 	"github.com/mechanical-lich/landing_party/internal/generation"
 	"github.com/mechanical-lich/landing_party/internal/scenario"
+	"github.com/mechanical-lich/landing_party/internal/sitescript/sitescripttest"
 	"github.com/mechanical-lich/landing_party/internal/world"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
 	"github.com/mechanical-lich/mlge/ecs"
@@ -292,7 +293,7 @@ func derelictEntities(level *world.Level, x, y, w, h int) (growths int, sheets m
 // and corrupt where the growth is, growths only when corrupted, and the
 // worst state drawn the place's level.
 func TestDerelictWrecksBuildEveryLook(t *testing.T) {
-	loreLoadData(t)
+	sitescripttest.LoadData(t)
 	d := derelict.Get()
 	const w, h = 29, 15
 	for _, mk := range d.ShipMakes {
@@ -302,7 +303,7 @@ func TestDerelictWrecksBuildEveryLook(t *testing.T) {
 				// Docked (frame station): only then has a wreck doors, its
 				// hangar's blast doors.
 				p := map[string]any{"class": "warship", "damage": 0.0, "crew": "dead", "frame": "station", "make": mk, "decay": float64(decay), "corruption": float64(c)}
-				level, z := contentBuild(t, "crashed_ship", w, h, p, 7, "*")
+				level, z := sitescripttest.Build(t, "crashed_ship", w, h, p, 7, "*")
 				derelict.LayPending(level)
 				const m = 4
 				worst := 0
@@ -337,7 +338,7 @@ func TestDerelictWrecksBuildEveryLook(t *testing.T) {
 	}
 	// looks "none" (a rival's living ship) and the saucer keep the plain hull.
 	for _, p := range []map[string]any{{"class": "freighter", "looks": "none", "corruption": 3.0}, {"class": "saucer", "corruption": 3.0}} {
-		level, z := contentBuild(t, "crashed_ship", 29, 17, p, 3, "*")
+		level, z := sitescripttest.Build(t, "crashed_ship", 29, 17, p, 3, "*")
 		for name := range derelictTiles(level, 4, 4, 29, 17, z) {
 			if name != derelict.HullWall && name != derelict.HullFloor {
 				t.Errorf("%v: tile %s", p, name)
@@ -353,7 +354,7 @@ func TestDerelictStationBuildsEveryLook(t *testing.T) {
 	if testing.Short() {
 		t.Skip("builds stations")
 	}
-	loreLoadData(t)
+	sitescripttest.LoadData(t)
 	plan := generation.DefaultStationPlan(5, 3)
 	plan.Wreck = &generation.PlanWreck{W: 25, H: 13, Params: map[string]any{"class": "freighter", "damage": 1.0, "make": "scrap"}}
 	for _, shell := range derelict.Get().StationShells {
@@ -425,7 +426,7 @@ func TestDerelictTilesCountAsTheirBase(t *testing.T) {
 // and fixtures' sheets, its growths (the look is its tiles and sheets), a
 // made, decayed and corrupted place and a plain one alike.
 func TestDerelictSaveLoad(t *testing.T) {
-	loreLoadData(t)
+	sitescripttest.LoadData(t)
 	snap := func(level *world.Level) string {
 		var b strings.Builder
 		for z := 0; z < level.GetDepth(); z++ {
@@ -458,7 +459,7 @@ func TestDerelictSaveLoad(t *testing.T) {
 		{"class": "warship", "damage": 1.0, "make": "liner", "decay": 3.0, "corruption": 3.0},
 		{"class": "warship", "damage": 1.0, "looks": "none"}, // no looks
 	} {
-		level, _ := contentBuild(t, "crashed_ship", 29, 15, p, 11, "*")
+		level, _ := sitescripttest.Build(t, "crashed_ship", 29, 15, p, 11, "*")
 		derelict.LayPending(level)
 		before := snap(level)
 		file := filepath.Join(dir, fmt.Sprintf("place%d.json", i))

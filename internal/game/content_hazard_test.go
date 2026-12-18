@@ -5,6 +5,7 @@ import (
 
 	"github.com/mechanical-lich/landing_party/internal/history"
 	"github.com/mechanical-lich/landing_party/internal/mapdef"
+	"github.com/mechanical-lich/landing_party/internal/sitescript/sitescripttest"
 )
 
 // contentHazardEvidence is a hazard's evidence as a site build gets it: its
@@ -31,7 +32,7 @@ func contentHazardEvidence(t *testing.T, id string) ([]mapdef.FeatureBlock, *his
 // Each spawning hazard puts its creatures next to its origin on the calm base,
 // within its count, and nowhere else.
 func TestContentHazardSpawnsAtOrigin(t *testing.T) {
-	loreLoadData(t)
+	sitescripttest.LoadData(t)
 	for _, c := range []struct {
 		hazard, mapID string
 		blueprints    []string
@@ -63,7 +64,7 @@ func TestContentHazardSpawnsAtOrigin(t *testing.T) {
 // A relic block (what History.Evidence leaves by a people's structure) puts
 // the relic item on the ground at the structure's origin.
 func TestContentRelicLiesAtOrigin(t *testing.T) {
-	loreLoadData(t)
+	sitescripttest.LoadData(t)
 	for _, relic := range []string{"carved_idol", "old_steel_blade", "machine_parts", "fission_core", "tech_fragment", "alien_alloy"} {
 		feats := []mapdef.FeatureBlock{{Kind: "scatter_entity", Count: 1, At: "origin", Params: map[string]any{"blueprint": relic, "kind": "surface"}}}
 		ms, ox, oy, _ := loreBuild(t, loreSite{Map: "earth_like", Scenario: "earth_like", Seed: 89, Chapter: "civ_collapses", Features: feats, RolledX: 0.6, RolledY: 0.6})

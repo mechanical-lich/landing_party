@@ -28,6 +28,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/lives"
 	"github.com/mechanical-lich/landing_party/internal/settlement"
 	"github.com/mechanical-lich/landing_party/internal/ship"
+	"github.com/mechanical-lich/landing_party/internal/sitescript"
 	"github.com/mechanical-lich/landing_party/internal/storage"
 	"github.com/mechanical-lich/landing_party/internal/task_requests"
 	"github.com/mechanical-lich/landing_party/internal/tutorial"
@@ -2191,7 +2192,7 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 		z := s.level.GetSurfaceZ(cx, cy)
 		params["z"] = float64(z)
 		generation.ClearFootprint(s.level, x, y, w, h)
-		if err := RunStructureScriptWithParams(s.level, script, x, y, w, h, params, 1); err != nil {
+		if err := sitescript.RunStructure(s.level, script, x, y, w, h, params, 1); err != nil {
 			return "", err
 		}
 		look := derelict.Override(derelict.Look{Kind: derelict.Ship}, params)

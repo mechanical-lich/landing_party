@@ -19,24 +19,6 @@ import (
 	"github.com/mechanical-lich/mlge/ecs"
 )
 
-// livesExpedition is a human (colony) New Expedition, its crew and pods
-// aboard.
-func livesExpedition(t *testing.T, seed int64) (*campaign.Campaign, *WorldManager) {
-	t.Helper()
-	noWakeOnSeed(t)
-	useContentTables(t)
-	isolateSettlements(t)
-	c, wm, err := newExpedition("Lives", seed, false)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(soleShip(wm).colonists()) != 0 {
-		t.Fatalf("%d awake at the start, want none", len(soleShip(wm).colonists()))
-	}
-	wakeCrew(t, wm, lives.Get().ExpeditionSleepers) // the ship's crew, as the lives tests were written
-	return c, wm
-}
-
 // shipPeople is the ship's colonists' Persons and its pods' sleepers, in
 // level order.
 func shipPeople(wm *WorldManager) (crew, sleepers []components.Person) {
@@ -336,47 +318,6 @@ func TestLivesSaveRoundTrip(t *testing.T) {
 	if !reflect.DeepEqual(before, after) {
 		t.Errorf("save lost something:\nbefore %+v\nafter  %+v", before, after)
 	}
-}
-
-// wakeCrew wakes the first n sleepers aboard (colonist lives, after play: a
-// human run starts with nobody awake), for tests written when six started
-// awake.
-func wakeCrew(t *testing.T, wm *WorldManager, n int) {
-	t.Helper()
-	for _, p := range soleShip(wm).pods() {
-		if n == 0 {
-			return
-		}
-		if components.StasisPodOf(p).Sleeper == nil {
-			continue
-		}
-		if _, err := wm.WakeSleeper(p); err != nil {
-			t.Fatalf("wake: %v", err)
-		}
-		n--
-	}
-	if n > 0 {
-		t.Fatalf("%d short of sleepers to wake", n)
-	}
-}
-
-// noWakeOnSeed: a new expedition in this test starts as the game does, with
-// everyone asleep.
-func noWakeOnSeed(t *testing.T) {
-	testWakeOnSeed = false
-	t.Cleanup(func() { testWakeOnSeed = true })
-}
-
-// firstSleeperPod is the first pod aboard with someone in it.
-func firstSleeperPod(t *testing.T, wm *WorldManager) *ecs.Entity {
-	t.Helper()
-	for _, p := range soleShip(wm).pods() {
-		if components.StasisPodOf(p).Sleeper != nil {
-			return p
-		}
-	}
-	t.Fatal("no sleeper aboard")
-	return nil
 }
 
 // TestTutorialHeldHourInEveryDayShift: the hour the tutorial holds the day

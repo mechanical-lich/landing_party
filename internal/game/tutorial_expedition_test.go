@@ -4,13 +4,7 @@ import (
 	"testing"
 
 	"github.com/mechanical-lich/landing_party/internal/campaign"
-	"github.com/mechanical-lich/landing_party/internal/storage"
 )
-
-// holdCount reads one resource from the ship hold the way the Star Map does.
-func holdCount(wm *WorldManager, bp string) int {
-	return storage.CountResource(storage.ShipProvider{Level: soleShip(wm).level()}, []string{soleShip(wm).name()}, bp)
-}
 
 // With the toggle off a new expedition is exactly today's game: no tutorial
 // progress, no Training Ground, the full hold. With it on, the planet is on the

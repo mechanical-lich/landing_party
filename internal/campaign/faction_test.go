@@ -10,31 +10,6 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/history"
 )
 
-// factionTestCampaign is a hand-built map: the Wreck Site at the origin and
-// one site per scenario at x (all far beyond the first-jump radius).
-func factionTestCampaign(t *testing.T, sites map[string]string) *Campaign {
-	t.Helper()
-	useRepoData(t)
-	c := &Campaign{Version: CampaignVersion, Seed: 5, Locations: map[string]*Location{}, History: history.New(5), FactionCount: 1}
-	c.Locations[AdriftLocationID] = &Location{ID: AdriftLocationID, Kind: AdriftKind, Identified: true, Visited: true}
-	placeShip(c, AdriftLocationID)
-	x := 100.0
-	for id, sc := range sites {
-		c.Locations[id] = &Location{ID: id, Name: id, Kind: "planet", ScenarioID: sc, Tags: []string{"biomass", "ore"}, X: x, Y: 1000, Identified: true}
-		x += 1000 // out of each other's launcher range
-	}
-	return c
-}
-
-func hiveDoctrine(t *testing.T) *Doctrine {
-	t.Helper()
-	d := LoadFactionData().Doctrine("hive")
-	if d == nil {
-		t.Fatal("no hive doctrine in data/factions.json")
-	}
-	return d
-}
-
 func TestFactionDataLoads(t *testing.T) {
 	useRepoData(t)
 	fd := LoadFactionData()
@@ -103,15 +78,6 @@ func TestFactionHazardFactor(t *testing.T) {
 	if !hasEvent(c, "faction_exhausted", "blight") {
 		t.Error("no faction_exhausted event for the blight world")
 	}
-}
-
-func hasEvent(c *Campaign, typ, place string) bool {
-	for _, ev := range c.History.Events {
-		if ev.Type == typ && ev.Vars["place"] == place {
-			return true
-		}
-	}
-	return false
 }
 
 // A grown hive's first shot waits only on growth; the cooldown then holds the

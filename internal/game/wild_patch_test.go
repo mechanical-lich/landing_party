@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	fspath "github.com/mechanical-lich/landing_party/internal/path"
+	"github.com/mechanical-lich/landing_party/internal/sitescript/sitescripttest"
 
 	"github.com/mechanical-lich/landing_party/internal/generation"
 	"github.com/mechanical-lich/landing_party/internal/scenario"
@@ -133,7 +134,7 @@ func TestWildPatchLive(t *testing.T) {
 		seed int64
 		roam bool
 	}{{"exterminate_xenos", 41, true}, {"troid_outbreak", 53, false}} {
-		loreLoadData(t)
+		sitescripttest.LoadData(t)
 		prev := plazaIntn
 		plazaIntn = rand.New(rand.NewSource(c.seed)).Intn
 		ms, err := NewMainState(SettlementConfig{Name: "Lore Colony", ColonyName: "Lore Colony", MapID: "moon", ScenarioID: c.sc, Seed: c.seed})

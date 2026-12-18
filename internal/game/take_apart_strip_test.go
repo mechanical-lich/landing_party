@@ -13,6 +13,8 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/generation"
 	"github.com/mechanical-lich/landing_party/internal/history"
 	fspath "github.com/mechanical-lich/landing_party/internal/path"
+	"github.com/mechanical-lich/landing_party/internal/sitescript"
+	"github.com/mechanical-lich/landing_party/internal/sitescript/sitescripttest"
 	"github.com/mechanical-lich/landing_party/internal/takeapart"
 	"github.com/mechanical-lich/landing_party/internal/workerai"
 	"github.com/mechanical-lich/landing_party/internal/world"
@@ -206,7 +208,7 @@ func TestTakeApartStripKeepsWhatARunNeeds(t *testing.T) {
 		t.Skip("builds 200 stations and 1400 wrecks")
 	}
 	useRealCosts(t)
-	loreLoadData(t)
+	sitescripttest.LoadData(t)
 	lib, err := history.DefaultLibrary()
 	if err != nil {
 		t.Fatal(err)
@@ -230,9 +232,9 @@ func TestTakeApartStripKeepsWhatARunNeeds(t *testing.T) {
 					p["crew"] = []string{"dead", "alive"}[seed%2]
 				}
 				seedGlobalRand(t, seed)
-				level := loreFlatLevel(t, k.w+10, k.h+10)
+				level := sitescripttest.FlatLevel(t, k.w+10, k.h+10)
 				level.Flags["tier"] = "threat"
-				if err := RunStructureScriptWithParams(level, "crashed_ship", 5, 5, k.w, k.h, p, seed); err != nil {
+				if err := sitescript.RunStructure(level, "crashed_ship", 5, 5, k.w, k.h, p, seed); err != nil {
 					t.Fatal(err)
 				}
 				layPendingForTest(level)
@@ -261,7 +263,7 @@ func TestTakeApartStripKeepsWhatARunNeeds(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			level, err := contentBuildTerrainErr(lib, h, site)
+			level, err := sitescripttest.BuildTerrainErr(lib, h, site)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -333,12 +335,12 @@ func TestTakeApartMeasureMinerDay(t *testing.T) {
 // returns the level and its place.
 func stripWreck(t *testing.T, decay int) (*world.Level, world.PendingPlace) {
 	t.Helper()
-	loreLoadData(t)
+	sitescripttest.LoadData(t)
 	forceDerelictDecay(t, decay)
 	seedGlobalRand(t, 3)
-	level := loreFlatLevel(t, 39, 25)
+	level := sitescripttest.FlatLevel(t, 39, 25)
 	p := map[string]any{"purpose": "cargo", "holds": "ship_cargo", "class": "freighter", "damage": "1", "crew": "dead"}
-	if err := RunStructureScriptWithParams(level, "crashed_ship", 5, 5, 29, 15, p, 3); err != nil {
+	if err := sitescript.RunStructure(level, "crashed_ship", 5, 5, 29, 15, p, 3); err != nil {
 		t.Fatal(err)
 	}
 	layPendingForTest(level)
@@ -445,7 +447,7 @@ func TestTakeApartFoundByCondition(t *testing.T) {
 		}
 	}
 	// A station's fixtures follow the station's gentler factors (decision 9).
-	lvl := loreFlatLevel(t, 12, 12)
+	lvl := sitescripttest.FlatLevel(t, 12, 12)
 	lvl.Flags["station_decay"] = float64(derelict.Clean)
 	st := stripState(lvl)
 	console := placeFixture(t, lvl, "station_console", 5, 5, 0, "")

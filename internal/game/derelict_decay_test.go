@@ -18,6 +18,8 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/objective"
 	"github.com/mechanical-lich/landing_party/internal/settlement"
 	"github.com/mechanical-lich/landing_party/internal/ship"
+	"github.com/mechanical-lich/landing_party/internal/sitescript"
+	"github.com/mechanical-lich/landing_party/internal/sitescript/sitescripttest"
 	"github.com/mechanical-lich/landing_party/internal/task_requests"
 	"github.com/mechanical-lich/landing_party/internal/world"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
@@ -32,7 +34,7 @@ import (
 // its defences, as the game does (built, dressed, its pending laid).
 func decayStation(t *testing.T, seed int64, decay int) *world.Level {
 	t.Helper()
-	loreLoadData(t)
+	sitescripttest.LoadData(t)
 	lib, err := history.DefaultLibrary()
 	if err != nil {
 		t.Fatal(err)
@@ -43,7 +45,7 @@ func decayStation(t *testing.T, seed int64, decay int) *world.Level {
 	if err != nil {
 		t.Fatal(err)
 	}
-	level := contentBuildTerrain(t, lib, h, site)
+	level := sitescripttest.BuildTerrain(t, lib, h, site)
 	level.Flags["tier"] = "threat"
 	tp := map[string]any{}
 	if ev := h.Evidence(lib, site); ev.Station != nil {
@@ -58,16 +60,16 @@ func decayStation(t *testing.T, seed int64, decay int) *world.Level {
 // wakes its defences), its decay laid.
 func decayWreck(t *testing.T, class string, w, h int, params map[string]any, seed int64, decay int) (*world.Level, world.PendingPlace) {
 	t.Helper()
-	loreLoadData(t)
+	sitescripttest.LoadData(t)
 	forceDerelictDecay(t, decay)
 	p := map[string]any{"class": class, "damage": "1", "crew": "dead", "purpose": "cargo", "holds": "ship_cargo"}
 	for k, v := range params {
 		p[k] = v
 	}
 	seedGlobalRand(t, seed)
-	level := loreFlatLevel(t, w+10, h+10)
+	level := sitescripttest.FlatLevel(t, w+10, h+10)
 	level.Flags["tier"] = "threat"
-	if err := RunStructureScriptWithParams(level, "crashed_ship", 5, 5, w, h, p, seed); err != nil {
+	if err := sitescript.RunStructure(level, "crashed_ship", 5, 5, w, h, p, seed); err != nil {
 		t.Fatal(err)
 	}
 	derelict.LayPending(level)
@@ -198,11 +200,11 @@ func TestDerelictStationRulesByLevel(t *testing.T) {
 
 // A quiet site wakes no defences, at any decay.
 func TestDerelictQuietSiteHasNoDefences(t *testing.T) {
-	loreLoadData(t)
+	sitescripttest.LoadData(t)
 	forceDerelictDecay(t, derelict.Clean)
-	level := loreFlatLevel(t, 39, 25)
+	level := sitescripttest.FlatLevel(t, 39, 25)
 	level.Flags["tier"] = "quiet"
-	if err := RunStructureScriptWithParams(level, "crashed_ship", 5, 5, 29, 15, map[string]any{"class": "warship", "crew": "dead"}, 3); err != nil {
+	if err := sitescript.RunStructure(level, "crashed_ship", 5, 5, 29, 15, map[string]any{"class": "warship", "crew": "dead"}, 3); err != nil {
 		t.Fatal(err)
 	}
 	derelict.LayPending(level)
@@ -277,10 +279,10 @@ func holesOf(level *world.Level, p world.PendingPlace) [][2]int {
 // A hull docked at a station has its holes open to space: hull breaches,
 // patchable, where a wreck on a world has open ground.
 func TestDerelictDockedHullBreaches(t *testing.T) {
-	loreLoadData(t)
-	level := loreFlatLevel(t, 39, 25)
+	sitescripttest.LoadData(t)
+	level := sitescripttest.FlatLevel(t, 39, 25)
 	p := world.PendingPlace{Kind: derelict.Ship, Make: "standard", Decay: derelict.Derelict, X: 5, Y: 5, Z: 0, W: 29, H: 15, Seed: 7, Docked: true, Quiet: true}
-	if err := RunStructureScriptWithParams(level, "crashed_ship", 5, 5, 29, 15, map[string]any{"class": "freighter", "crew": "dead", "looks": "none"}, 7); err != nil {
+	if err := sitescript.RunStructure(level, "crashed_ship", 5, 5, 29, 15, map[string]any{"class": "freighter", "crew": "dead", "looks": "none"}, 7); err != nil {
 		t.Fatal(err)
 	}
 	p.Z = level.SurfaceZ
@@ -307,7 +309,7 @@ func TestDerelictDockedHullBreaches(t *testing.T) {
 // containers of ten stacks each, the kept share and the old finds' share
 // are near the data's.
 func TestDerelictLootByLevel(t *testing.T) {
-	loreLoadData(t)
+	sitescripttest.LoadData(t)
 	r := derelict.Rules()
 	finds := map[string]bool{}
 	for _, f := range r.OldFinds {
@@ -364,7 +366,7 @@ func TestDerelictLootByLevel(t *testing.T) {
 // Sleepers live by level; a mission's survivors (their pods) and a quest
 // target are never touched.
 func TestDerelictSleepersByLevel(t *testing.T) {
-	loreLoadData(t)
+	sitescripttest.LoadData(t)
 	r := derelict.Rules()
 	for decay := derelict.Clean; decay <= derelict.Derelict; decay++ {
 		level := world.NewLevel(60, 60, 1)
@@ -632,7 +634,7 @@ func TestDerelictStarMapConditionMatchesTheSite(t *testing.T) {
 		t.Skip("builds sites")
 	}
 	loadTutorialData(t)
-	loreLoadData(t)
+	sitescripttest.LoadData(t)
 	isolateSettlements(t)
 	c, wm := newSetupRun(t, 114, expedition.Picks{Vessel: expedition.Get().Vessels[0].ID, Crew: "standard"})
 	var ids []string

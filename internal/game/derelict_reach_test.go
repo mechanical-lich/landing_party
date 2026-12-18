@@ -11,6 +11,8 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/derelict"
 	"github.com/mechanical-lich/landing_party/internal/generation"
 	"github.com/mechanical-lich/landing_party/internal/history"
+	"github.com/mechanical-lich/landing_party/internal/sitescript"
+	"github.com/mechanical-lich/landing_party/internal/sitescript/sitescripttest"
 	"github.com/mechanical-lich/landing_party/internal/world"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
 	"github.com/mechanical-lich/mlge/ecs"
@@ -453,7 +455,7 @@ func TestDerelictReachable(t *testing.T) {
 	if testing.Short() {
 		t.Skip("builds 200 stations and 1400 wrecks")
 	}
-	loreLoadData(t)
+	sitescripttest.LoadData(t)
 	lib, err := history.DefaultLibrary()
 	if err != nil {
 		t.Fatal(err)
@@ -478,9 +480,9 @@ func TestDerelictReachable(t *testing.T) {
 					p["crew"] = []string{"dead", "alive"}[seed%2]
 				}
 				seedGlobalRand(t, seed)
-				level := loreFlatLevel(t, k.w+10, k.h+10)
+				level := sitescripttest.FlatLevel(t, k.w+10, k.h+10)
 				level.Flags["tier"] = "threat"
-				if err := RunStructureScriptWithParams(level, "crashed_ship", 5, 5, k.w, k.h, p, seed); err != nil {
+				if err := sitescript.RunStructure(level, "crashed_ship", 5, 5, k.w, k.h, p, seed); err != nil {
 					t.Fatal(err)
 				}
 				layPendingForTest(level)
@@ -504,7 +506,7 @@ func TestDerelictReachable(t *testing.T) {
 					errs = append(errs, err.Error())
 					return
 				}
-				level, err := contentBuildTerrainErr(lib, h, site)
+				level, err := sitescripttest.BuildTerrainErr(lib, h, site)
 				if err != nil {
 					errs = append(errs, err.Error())
 					return

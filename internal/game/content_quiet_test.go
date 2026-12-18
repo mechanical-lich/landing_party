@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/mechanical-lich/landing_party/internal/mapdef"
+	"github.com/mechanical-lich/landing_party/internal/sitescript/sitescripttest"
 )
 
 // contentHostileBlueprints lists the blueprints that act on their own and are
@@ -46,7 +47,7 @@ func contentHostileBlueprints(t *testing.T) map[string]bool {
 // A quiet site is quiet: every history map's base scenario, built with no
 // history, starts with no hostile creature anywhere on the map.
 func TestContentQuietBasesSpawnNothingHostile(t *testing.T) {
-	loreLoadData(t)
+	sitescripttest.LoadData(t)
 	hostile := contentHostileBlueprints(t)
 	for _, m := range contentHistoryMaps() {
 		md := mapdef.ByID(m)

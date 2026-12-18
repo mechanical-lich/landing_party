@@ -165,7 +165,7 @@ ripe|empty|tend|untend` (every vat on the level on screen), `setjob <name|@job>
 
 ## Tests
 
-`internal/game/farm_test.go`: the starting vat, growth by the clock, the
+`internal/game/farm_vat_test.go`: the starting vat, growth by the clock, the
 Farmer tends and harvests, no robot takes the work, eating raw algae, the
 cook's choice, the jobs that open, the food line across a save and load.
 
@@ -304,7 +304,7 @@ both food lines. State `farm.<ship|site>`: `plots` (`kind`, `crop`,
 
 ### Tests
 
-`internal/game/farm2_test.go`: each crop's needs against trays and biomes
+`internal/game/farm_crops_test.go`: each crop's needs against trays and biomes
 (and the Star Map's lists), the wild plants' drops and the hive's,
 autonz' and greys' conversion of them, Agronomy and the site-only and
 ship-only builds, a tray aboard picked, sown from the hold, harvested
@@ -495,7 +495,7 @@ fill|breed|grow`; focus specs `kept` (an adult alone on its tile) and
 
 ### Tests
 
-`internal/game/farm3_test.go`: a pen recognised (room, the gate, a gap in
+`internal/game/farm_pens_test.go`: a pen recognised (room, the gate, a gap in
 the fence, open ground for a yeti), the pen's account (feed eaten, produce,
 breeding up to the room, starving), a pen aboard end to end (a critter
 caught and carried into the engine room, a yeti refused aboard, the kept

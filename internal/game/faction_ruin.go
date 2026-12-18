@@ -2,12 +2,12 @@ package game
 
 import (
 	"log"
-	"math/rand"
 
 	"github.com/mechanical-lich/landing_party/internal/campaign"
 	"github.com/mechanical-lich/landing_party/internal/components"
 	"github.com/mechanical-lich/landing_party/internal/factory"
 	"github.com/mechanical-lich/landing_party/internal/generation"
+	"github.com/mechanical-lich/landing_party/internal/sitescript"
 	"github.com/mechanical-lich/landing_party/internal/world"
 	"github.com/mechanical-lich/mlge/ecs"
 )
@@ -79,10 +79,11 @@ func stampRuin(c *campaign.Campaign, level *world.Level, loc *campaign.Location,
 		wall, floor = "hull_wall", "hull_floor"
 	}
 	x0, y0 := cx-w/2, cy-h/2
-	ctx := &setupContext{Level: level, rng: rand.New(rand.NewSource(r.Seed*7 + int64(r.Day)))}
-	top := ctx.topParams()
-	top["damage"], top["wall"], top["floor"] = float64(ruinDamage), wall, floor
-	if err := runGenStructure(ctx, "ruin_pass", x0, y0, w, h); err != nil {
+	o := sitescript.Options{
+		Params:  map[string]any{"damage": float64(ruinDamage), "wall": wall, "floor": floor},
+		RNGSeed: r.Seed*7 + int64(r.Day),
+	}
+	if err := sitescript.RunStructureWith(level, "ruin_pass", x0, y0, w, h, o); err != nil {
 		log.Printf("[faction] ruin_pass for %s: %v", r.Presence, err)
 	}
 	finishRuin(level, r, cx, cy, cz, w, h)

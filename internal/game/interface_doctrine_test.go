@@ -179,8 +179,6 @@ func TestRaceRunSharedTechs(t *testing.T) {
 	}
 }
 
-func contains(list []string, s string) bool { return containsStr(list, s) }
-
 // The Brood Heart's panel lists the rung groups; taking every one over
 // leaves the brood's director ordering nothing of them, while a world left
 // alone keeps ordering.

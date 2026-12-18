@@ -10,40 +10,6 @@ import (
 	"github.com/mechanical-lich/mlge/task"
 )
 
-// bgWorld is a campaign whose locations are all frozen on disk, so Travel thaws
-// hand-built levels instead of generating maps. Each ID in staffed gets a worker.
-func bgWorld(t *testing.T, staffed []string, unstaffed ...string) *WorldManager {
-	t.Helper()
-	c := b0Campaign(t, append(append([]string{}, staffed...), unstaffed...)...)
-	wm := NewWorldManager(c)
-	freeze := func(id string, worker bool) {
-		ms := b0Planet(t, locationColonyName(c, c.Locations[id]))
-		if worker {
-			b0Worker(t, ms, 1, 1)
-		}
-		if err := wm.Freeze(c.Locations[id], ms); err != nil {
-			t.Fatalf("freeze %s: %v", id, err)
-		}
-	}
-	for _, id := range staffed {
-		freeze(id, true)
-	}
-	for _, id := range unstaffed {
-		freeze(id, false)
-	}
-	placeShip(c, "")
-	return wm
-}
-
-func bgTravel(t *testing.T, wm *WorldManager, ids ...string) {
-	t.Helper()
-	for _, id := range ids {
-		if err := wm.Travel(id); err != nil {
-			t.Fatalf("travel %s: %v", id, err)
-		}
-	}
-}
-
 func assertShipAlive(t *testing.T, wm *WorldManager) {
 	t.Helper()
 	if settlement.Settlements[soleShip(wm).name()] != soleShip(wm).ms.MainSettlement {
@@ -94,12 +60,12 @@ func TestUnstaffedPlanetFreezesOnDeparture(t *testing.T) {
 func TestStaffedCountsRobotsNotHostiles(t *testing.T) {
 	wm := bgWorld(t, []string{"z"}, "hostile", "robot")
 	bgTravel(t, wm, "hostile")
-	b0Add(t, wm.Current(), "mutant_grunt", "raiders:hostile", 3, 3)
+	multiAdd(t, wm.Current(), "mutant_grunt", "raiders:hostile", 3, 3)
 	bgTravel(t, wm, "robot")
 	if wm.IsLoaded("hostile") {
 		t.Error("a hostile worker kept the planet loaded")
 	}
-	b0Add(t, wm.Current(), "hauler_robot", wm.Current().colonyName(), 3, 3)
+	multiAdd(t, wm.Current(), "hauler_robot", wm.Current().colonyName(), 3, 3)
 	bgTravel(t, wm, "z")
 	if !wm.IsLoaded("robot") {
 		t.Error("a robot-only planet froze")
@@ -135,7 +101,7 @@ func TestSaveAndLoadRestoresAllLoadedPlanets(t *testing.T) {
 	}
 	orders := map[string]*task.Task{}
 	for _, id := range []string{"a", "b"} {
-		orders[id] = b0QueueBuild(wm.loaded[id], 5, 5)
+		orders[id] = multiQueueBuild(wm.loaded[id], 5, 5)
 	}
 	queueShipBuildOrder(soleShip(wm).ms.MainSettlement)
 	if err := wm.SaveCampaign(wm.Current()); err != nil {

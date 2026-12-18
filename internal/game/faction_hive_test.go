@@ -8,32 +8,10 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/construction"
 	"github.com/mechanical-lich/landing_party/internal/factory"
 	"github.com/mechanical-lich/landing_party/internal/research"
-	"github.com/mechanical-lich/landing_party/internal/settlement"
-	"github.com/mechanical-lich/landing_party/internal/world"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlsystems"
 	"github.com/mechanical-lich/mlge/ecs"
 )
-
-// hiveTestLevel is a small level of resin (x < 8) and bare ground, with a
-// hive settlement "hive:site" registered for the test.
-func hiveTestLevel(t *testing.T) (*world.Level, *settlement.Settlement) {
-	t.Helper()
-	lvl := world.NewLevel(16, 12, 3)
-	for x := 0; x < 16; x++ {
-		for y := 0; y < 12; y++ {
-			floor := "hive_resin"
-			if x >= 8 {
-				floor = "alien_ground"
-			}
-			lvl.SetFloor(x, y, 1, floor, 0)
-		}
-	}
-	st := &settlement.Settlement{Name: "hive:site", CenterX: 4, CenterY: 6, CenterZ: 1}
-	settlement.Settlements[st.Name] = st
-	t.Cleanup(func() { delete(settlement.Settlements, st.Name) })
-	return lvl, st
-}
 
 // A hive structure is ordered only on resin, through the build order path
 // the player's cursor and every director share.
@@ -140,20 +118,6 @@ func TestHiveKillDropsBiomass(t *testing.T) {
 	if n != d.Settlement.KillDrops["biomass"] {
 		t.Errorf("killer carries %d biomass, want %d", n, d.Settlement.KillDrops["biomass"])
 	}
-}
-
-// spawnHiveAdult is a crew body of typ of presence fp1 in settlement
-// hive:site.
-func spawnHiveAdult(t *testing.T, lvl *world.Level, bp, typ string, x int) *ecs.Entity {
-	t.Helper()
-	e, err := factory.Create(bp, x, 2, 1)
-	if err != nil {
-		t.Fatal(err)
-	}
-	enrolHiveWorker(e, "hive:site")
-	factory.ApplyType(e, typ, "fp1")
-	lvl.AddEntity(e)
-	return e
 }
 
 // Known upgrades reach new spawns and, when researched, the living: a

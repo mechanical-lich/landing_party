@@ -27,46 +27,13 @@ var contentTables = []struct {
 	{crafting.Load, "data/crafting_recipes.json"},
 }
 
-// loadContentTables loads the real content tables (TestMain, and after a
-// test that swapped one).
-func loadContentTables() error {
-	for _, ct := range contentTables {
-		if err := ct.fn(ct.path); err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
-// useContentTables makes sure a test runs on the real content tables and
-// puts them back after it (a test may swap one for a fixture).
-func useContentTables(t *testing.T) {
-	t.Helper()
-	if err := loadContentTables(); err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { _ = loadContentTables() })
-}
-
-func colonySettlement(t *testing.T) *campaign.DoctrineSettlement {
-	t.Helper()
-	d := campaign.PlayerDoctrine(nil)
-	if d == nil || d.Settlement == nil || !d.Playable || d.Seedable {
-		t.Fatalf("colony doctrine %+v", d)
-	}
-	if d.CampaignMode() != "ship" {
-		t.Errorf("colony campaign mode %q", d.CampaignMode())
-	}
-	return d.Settlement
-}
-
 // Snapshots of what the game offered before doctrines (phase C0): the build
 // menu's hard-coded categories filled from build.json, every research.json
 // tech, every crafting recipe, and colonists for the crew.
 var (
 	oldBuildMenu = []gui.BuildMenuCategory{
 		{ID: "orders", Label: "Orders"},
-		{ID: "walls", Label: "Walls", Types: []string{"hull_wall", "bunker_wall", "advanced_wall", "pen_fence"}}, // the pen fence: farming stage 3
+		{ID: "walls", Label: "Walls", Types: []string{"hull_wall", "bunker_wall", "advanced_wall", "pen_fence"}},        // the pen fence: farming stage 3
 		{ID: "floors", Label: "Floors", Types: []string{"hull_floor", "bunker_floor", "advanced_floor", "straw_floor"}}, // the straw floor: farming stage 3
 		{ID: "stairs", Label: "Stairs", Types: []string{"stairs_up", "stairs_down"}},
 		{ID: "structures", Label: "Structures", Types: []string{"storage_locker", "mineral_bin", "fuel_tank", "teleporter",

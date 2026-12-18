@@ -169,7 +169,10 @@ needs drain, AI acts, hostiles spawn — without any rendering system running).
 
 Four process-global assumptions that a second loaded planet, or an enemy faction
 with `Worker` entities, would have broken. Nothing here changes gameplay, apart
-from the save bug noted under item 3. Tests are in `internal/game/b0_*_test.go`.
+from the save bug noted under item 3. Tests are in `internal/game`:
+`helpers_background_test.go`, `colony_worker_test.go`,
+`level_scenario_test.go`, `settlement_freeze_test.go` and
+`settlement_planet_test.go`.
 
 **1. Per-level scenario.** `MainState.scenario` is set at generation or load, and
 `GameMaster.Update(sc)` and `applyScenarioLighting` read it. It lives on

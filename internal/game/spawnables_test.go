@@ -220,3 +220,19 @@ func TestSpawnablesOnAGeneratedSite(t *testing.T) {
 	}
 	t.Logf("biomes %v: %d natural tiles, %d things before, %d after three days", levelBiomes(ms.level), natural, before, after)
 }
+
+// The yeti turns up, rarely, on the tundra.
+func TestYetiRareOnTundra(t *testing.T) {
+	useContentTables(t)
+	loadFarmWorlds(t)
+	b := generation.GetBiome("tundra")
+	for _, sp := range b.Spawnables {
+		if sp.Blueprint == "yeti" {
+			if sp.Max != 1 || sp.PerDay <= 0 || sp.PerDay > 0.5 {
+				t.Errorf("tundra yeti %+v: want at most one, rarely", sp)
+			}
+			return
+		}
+	}
+	t.Error("no yeti among the tundra's spawnables")
+}

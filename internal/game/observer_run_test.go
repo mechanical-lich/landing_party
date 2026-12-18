@@ -13,37 +13,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/config"
 	"github.com/mechanical-lich/landing_party/internal/generation"
 	"github.com/mechanical-lich/landing_party/internal/history"
-	fspath "github.com/mechanical-lich/landing_party/internal/path"
 )
-
-// observerRunWorld is a New Expedition started in observer mode: no player
-// ship, the expedition a colony-doctrine fleet adrift at the Wreck Site.
-func observerRunWorld(t *testing.T, seed int64, factions int) (*campaign.Campaign, *WorldManager) {
-	t.Helper()
-	useContentTables(t)
-	useRealCosts(t)
-	loadTutorialData(t)
-	isolateSettlements(t)
-	t.Cleanup(func() { observerRunActive = false })
-	c, wm, err := newExpeditionOpts(fmt.Sprintf("Observer %d", seed), seed, false,
-		campaign.GenOptions{Factions: factions, Observer: true})
-	if err != nil {
-		t.Fatal(err)
-	}
-	return c, wm
-}
-
-// flyDashboard steps the world as the dashboard does (TickBackground with
-// no live level) for ticks, calling each after every tick.
-func flyDashboard(wm *WorldManager, ticks int, each func(tick int)) {
-	for tick := 1; tick <= ticks; tick++ {
-		fspath.ResetFrameCounter()
-		wm.TickBackground(nil)
-		if each != nil {
-			each(tick)
-		}
-	}
-}
 
 // flyDays flies n star-date days on the dashboard the cheap way (as
 // stepDays does a site): the clock put at the last tick of its day, then
@@ -188,22 +158,6 @@ func pickUnloadedSite(t *testing.T, c *campaign.Campaign, wm *WorldManager, want
 	}
 	sort.Strings(ids)
 	return c.Locations[ids[0]]
-}
-
-// expeditionWorld is a normal New Expedition (a player ship) with the
-// title screen's default rivals.
-func expeditionWorld(t *testing.T, seed int64) (*campaign.Campaign, *WorldManager) {
-	t.Helper()
-	useContentTables(t)
-	useRealCosts(t)
-	loadTutorialData(t)
-	isolateSettlements(t)
-	def, _ := campaign.FactionCountRange()
-	c, wm, err := newExpeditionOpts(fmt.Sprintf("Expedition %d", seed), seed, false, campaign.GenOptions{Factions: def})
-	if err != nil {
-		t.Fatal(err)
-	}
-	return c, wm
 }
 
 // View under the observer lock on a normal campaign: a planet the ship is

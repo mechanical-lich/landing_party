@@ -6,33 +6,6 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/history"
 )
 
-func greyDoctrine(t *testing.T) *Doctrine {
-	t.Helper()
-	d := LoadFactionData().Doctrine("greyish")
-	if d == nil || d.Settlement == nil || d.Ships == nil || d.Ships.Mothership == nil {
-		t.Fatal("no greyish doctrine with a settlement, ships and a mothership")
-	}
-	return d
-}
-
-// greyTestCampaign: a greyish scout landed on "ore" (an ore site), its
-// mothership in orbit of "mother", free sites "a" and "b" in range.
-func greyTestCampaign(t *testing.T) (*Campaign, *Doctrine, *Fleet, *Fleet) {
-	t.Helper()
-	c := factionTestCampaign(t, map[string]string{"ore": "earth_like", "mother": "earth_like", "a": "earth_like", "b": "earth_like"})
-	d := greyDoctrine(t)
-	base := c.Locations["ore"]
-	for i, id := range []string{"mother", "a", "b"} {
-		c.Locations[id].X, c.Locations[id].Y = base.X+float64(10*(i+1)), base.Y
-	}
-	ms := c.newShip("greyish", d, c.Locations["mother"], d.Ships.Mothership.Crew, false)
-	ms.LandedID, ms.Mothership, ms.ShipTier = "", true, len(d.ShipTiers())-1
-	ms.Presence.Stockpile = map[string]int{}
-	f := c.newShip("greyish", d, base, 3, true)
-	f.Presence.Stockpile = nil
-	return c, d, &c.Fleets[1], &c.Fleets[0]
-}
-
 // Seeding three rival factions puts a greyish scout on a site and its
 // mothership in orbit of its landfall system, at the top tier, never landed.
 func TestGreyishSeededWithAMothership(t *testing.T) {
@@ -224,15 +197,6 @@ func TestDestroyingTheMothershipFreezesTiersAndScatters(t *testing.T) {
 	_ = history.StarDate(0)
 }
 
-func hasEventType(c *Campaign, typ string) bool {
-	for _, ev := range c.History.Events {
-		if ev.Type == typ {
-			return true
-		}
-	}
-	return false
-}
-
 // A scan sweep reveals the ships within its range, landed, flying or in
 // orbit, and no farther.
 func TestScanRevealsShipsInRange(t *testing.T) {
@@ -250,15 +214,4 @@ func TestScanRevealsShipsInRange(t *testing.T) {
 	if !c.Mothership("greyish").Known {
 		t.Error("the mothership within a 15-unit sweep was not revealed")
 	}
-}
-
-// parkMothership parks key's mothership over the first site (by ID) a
-// faction may be on that is not taken, for tests on hand-built maps.
-func parkMothership(c *Campaign, key string, d *Doctrine, taken map[string]bool) *Fleet {
-	for _, l := range c.sortedLocations() {
-		if !taken[l.ID] && c.FactionSiteOK(l, true) {
-			return c.newMothership(key, d, l)
-		}
-	}
-	return nil
 }

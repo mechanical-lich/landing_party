@@ -144,4 +144,4 @@ Adding a `combined` type is the same shape — declare `kind: "combined"`, `pref
 | Loader, public API | `internal/lore/names.go` |
 | Blueprint placeholder resolution | `internal/factory/entityFactory.go` (`lore.ResolveName` in the description-component callback) |
 | Seeded campaign use | `internal/campaign/generate.go` (`genName` → `lore.RandomNameSeeded(rng, "location")`) |
-| Boss epithet script function | `internal/game/setup_script.go` (`add_epithet` builtin → `lore.NameWithEpithet`) |
+| Boss epithet script function | `internal/sitescript/script.go` (`add_epithet` builtin → `lore.NameWithEpithet`) |

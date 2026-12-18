@@ -57,6 +57,32 @@ depend on what ran before it in its process:
 `go test -test.shuffle=on` (or `make test-game TESTFLAGS=-test.shuffle=on`)
 flushes out an order dependence.
 
+Name a Go file, test file or test for its subject, not for the plan
+stage, part or fix that added it: `ships_transfer.go`,
+`ships_transfer_test.go` and `TestPartsRule`, not `ships_stage4.go`,
+`materials4_test.go`, `fix_stack_counts_test.go` or `TestStage4PartsRule`.
+A later stage's work on the same subject goes in that subject's files.
+`TestFilesNamedBySubject` (game package) enforces it.
+
+The game package's `TestMain` is in `main_test.go`. Helpers that tests of
+more than one subject use live in `helpers_<subject>_test.go`: setup
+(content tables, real costs, isolated settlements, seeded rand), ship,
+crew, e2e (the hand-built colony), background (several planets live),
+lore, hazard, derelict, hive, faction, runs (race and observer runs) and
+soak. Look there before writing a new fixture; a helper only one file uses
+stays in that file. The game tests stay in `package game`: they reach
+into unexported state too much for an external `game_test` package or a
+helper package to pay (one cluster needed some fifty private names).
+
+The structure and setup scripts' bindings are their own package,
+`internal/sitescript`, and the tests of what a script lays down (the
+content tests) are there, in `package sitescript_test` with their own
+`TestMain`. The helpers both they and the game's tests build structures
+with (open ground, the data a stamp needs, a checked build, a charted
+site's terrain, wall posts) are in `internal/sitescript/sitescripttest`.
+A test that needs a `MainState` (a site built through a scenario, a
+hazard hurting a colonist) stays in the game package.
+
 ---
 
 ## Architecture Overview

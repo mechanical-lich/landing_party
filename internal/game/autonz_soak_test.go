@@ -119,37 +119,6 @@ func TestAutonzSoakJoin(t *testing.T) {
 	autonzSoakCheck(t, rows, envInt("LP_SOAK_AUTONZ_TICKS", 30000))
 }
 
-type soakRun struct {
-	seed  int64
-	start string
-}
-
-// soakRuns is the node seeds then the hub seeds (hub 0: half the node
-// count, at least one; -1: none, a soak with one start), or the one
-// LP_SOAK_ONLY names ("hub:3", "hive:3").
-func soakRuns(nodes, hubs, first int) []soakRun {
-	if only := os.Getenv("LP_SOAK_ONLY"); only != "" {
-		var start string
-		var seed int64
-		if _, err := fmt.Sscanf(strings.Replace(only, ":", " ", 1), "%s %d", &start, &seed); err == nil {
-			return []soakRun{{seed, start}}
-		}
-	}
-	if hubs < 0 {
-		hubs = 0 // a soak with one start (the hive's)
-	} else if hubs == 0 {
-		hubs = max(1, nodes/2)
-	}
-	var out []soakRun
-	for i := 0; i < nodes; i++ {
-		out = append(out, soakRun{int64(first + i), "node"})
-	}
-	for i := 0; i < hubs; i++ {
-		out = append(out, soakRun{int64(first + i), "hub"})
-	}
-	return out
-}
-
 func autonzSoakCheck(t *testing.T, rows []autonzRow, ticks int) {
 	t.Helper()
 	t.Log("\n" + autonzSoakTable(rows, ticks))
@@ -190,7 +159,7 @@ func autonzSoakOne(t *testing.T, seed int64, start string, ticks int) autonzRow 
 	loc := c.Locations[c.StartID]
 	fp := campaign.FactionPresence{
 		ID: "fpz", Faction: "autonz", Doctrine: "autonz", Population: autonzSoakPop,
-		Seed: seed*131 + 9, // no stockpile: it lands with the doctrine's start_stock
+		Seed:        seed*131 + 9, // no stockpile: it lands with the doctrine's start_stock
 		LastShotDay: campaign.NeverFired,
 	}
 	if start == "hub" {
@@ -393,28 +362,6 @@ func autonzSoakOne(t *testing.T, seed int64, start string, ticks int) autonzRow 
 	return r
 }
 
-func countLine(m map[string]int) string {
-	keys := make([]string, 0, len(m))
-	for k := range m {
-		keys = append(keys, k)
-	}
-	sort.Strings(keys)
-	var parts []string
-	for _, k := range keys {
-		if m[k] > 0 {
-			parts = append(parts, fmt.Sprintf("%s %d", k, m[k]))
-		}
-	}
-	return strings.Join(parts, ", ")
-}
-
-func tickOr(t int) string {
-	if t < 0 {
-		return "-"
-	}
-	return fmt.Sprint(t)
-}
-
 func autonzSoakTable(rows []autonzRow, ticks int) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "| Seed | Start | Share 0 / 10k / 20k / %d | Converts | Ore mines | Biomass mines | Prints by type | Prints by material | Units at the end | Crew start / end (cap) | Died | Wiped | Stage | Cogitator tick | Techs (first tick) | Core / pylons / foundry / converters / defence | Pylon / foundry tick | Ferrite refined | Signals | Cancelled |\n", ticks)
@@ -432,32 +379,4 @@ func autonzSoakTable(rows []autonzRow, ticks int) string {
 			tickOr(r.DeployTick), tickOr(r.FoundryTick), r.Ferrite, r.Signals, r.Cancelled)
 	}
 	return b.String()
-}
-
-// soakDied counts the bodies in alive that are gone from now and died (a
-// Dead component or no health left: killed, not walked into a core), and
-// makes alive now.
-func soakDied(alive map[*ecs.Entity]bool, now []*ecs.Entity) int {
-	cur := map[*ecs.Entity]bool{}
-	for _, e := range now {
-		cur[e] = true
-	}
-	n := 0
-	for e := range alive {
-		if cur[e] {
-			continue
-		}
-		dead := e.HasComponent(rlcomponents.Dead)
-		if e.HasComponent(rlcomponents.Health) && e.GetComponent(rlcomponents.Health).(*rlcomponents.HealthComponent).Health <= 0 {
-			dead = true
-		}
-		if dead {
-			n++
-		}
-		delete(alive, e)
-	}
-	for e := range cur {
-		alive[e] = true
-	}
-	return n
 }

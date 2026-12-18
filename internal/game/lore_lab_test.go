@@ -8,6 +8,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/generation"
 	"github.com/mechanical-lich/landing_party/internal/mapdef"
 	"github.com/mechanical-lich/landing_party/internal/scenario"
+	"github.com/mechanical-lich/landing_party/internal/sitescript/sitescripttest"
 	"github.com/mechanical-lich/landing_party/internal/world"
 )
 
@@ -37,7 +38,7 @@ func loreLevelFacts(lvl *world.Level, events []string) (map[string][3]int, map[s
 // The planet generator's lab builds a charted site the way the game does: the
 // same resolved origins and the same lore datapads.
 func TestLoreLabBuildsWhatTheGameBuilds(t *testing.T) {
-	loreLoadData(t)
+	sitescripttest.LoadData(t)
 	seed, locID := loreZombieSite(t)
 	c, wm, err := newExpedition("Lore", seed, false)
 	if err != nil {

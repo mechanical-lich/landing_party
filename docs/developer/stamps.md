@@ -68,7 +68,7 @@ Then create `data/scripts/structures/crashed_ship.basic` using the standard stru
 
 ## Relationship to Quest Fixtures
 
-Quest fixtures and stamps both call the same script dispatcher (`RunStructureScript`). The difference is:
+Quest fixtures and stamps both call the same script dispatcher (`internal/sitescript`: `RunStructure`, `RunStructureWith`). The difference is:
 
 | | Quest fixture | Stamp |
 |---|---|---|

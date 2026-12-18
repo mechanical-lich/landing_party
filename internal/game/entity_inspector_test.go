@@ -8,6 +8,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/campaign"
 	"github.com/mechanical-lich/landing_party/internal/components"
 	"github.com/mechanical-lich/landing_party/internal/factory"
+	"github.com/mechanical-lich/landing_party/internal/sitescript/sitescripttest"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
 	"github.com/mechanical-lich/mlge/ecs"
 	"github.com/mechanical-lich/mlge/event"
@@ -18,7 +19,7 @@ import (
 // picking it up posts, and reading it changes nothing; picking it up then
 // keeps those words for the Legends tab's "Datapads read", across a save.
 func TestInspectDatapadReadsWhatPickingItUpPosts(t *testing.T) {
-	loreLoadData(t)
+	sitescripttest.LoadData(t)
 	c, wm, err := newExpedition("Pads", 1512, false)
 	if err != nil {
 		t.Fatal(err)
@@ -85,7 +86,7 @@ func TestInspectDatapadReadsWhatPickingItUpPosts(t *testing.T) {
 
 // A container lists its contents by count, a creature its stats and needs.
 func TestInspectStorageAndCreature(t *testing.T) {
-	loreLoadData(t)
+	sitescripttest.LoadData(t)
 	locker, err := factory.Create("storage_locker", 3, 4, 0)
 	if err != nil {
 		t.Fatal(err)

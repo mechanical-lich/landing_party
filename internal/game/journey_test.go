@@ -8,47 +8,12 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/components"
 	"github.com/mechanical-lich/landing_party/internal/history"
 	"github.com/mechanical-lich/landing_party/internal/lives"
-	"github.com/mechanical-lich/landing_party/internal/mapdef"
-	"github.com/mechanical-lich/landing_party/internal/scenario"
 	"github.com/mechanical-lich/landing_party/internal/storage"
 )
-
-// withSites loads the maps and scenarios a level is built from (an arrival
-// builds the destination's), restored to none after.
-func withSites(t *testing.T) {
-	t.Helper()
-	if err := mapdef.Load("data/maps"); err != nil {
-		t.Fatalf("load maps: %v", err)
-	}
-	if err := scenario.Load("data/scenarios"); err != nil {
-		t.Fatalf("load scenarios: %v", err)
-	}
-	empty := t.TempDir()
-	t.Cleanup(func() {
-		_ = mapdef.Load(empty)
-		_ = scenario.Load(empty)
-	})
-}
 
 // shipFuel is the fuel in the ship's hold.
 func shipFuel(wm *WorldManager) int {
 	return storage.CountResource(storage.ShipProvider{Level: soleShip(wm).level()}, []string{soleShip(wm).name()}, "fuel")
-}
-
-// playedJourneys makes this test's Star Map journeys played (the default
-// outside the vmtest guest), restored after.
-func playedJourneys(t *testing.T) {
-	prev := instantJourneys
-	instantJourneys = false
-	t.Cleanup(func() { instantJourneys = prev })
-}
-
-// instantTravel makes this test's Star Map Travel the old instant jump
-// (tests of what a jump does, written before journeys), restored after.
-func instantTravel(t *testing.T) {
-	prev := instantJourneys
-	instantJourneys = true
-	t.Cleanup(func() { instantJourneys = prev })
 }
 
 // Regular speed costs half the fuel (rounded up) and four times the days;

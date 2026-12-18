@@ -92,10 +92,3 @@ func TestRivalShortHopsMostlyLand(t *testing.T) {
 		t.Errorf("%d of 200 short hops went wrong", wrong)
 	}
 }
-
-// noRivalHops switches hop risk off for a test that pins an off-screen
-// history and is not about it (stage 6 would lose a ship in its run).
-func noRivalHops(t *testing.T) {
-	rivalHopRisk = false
-	t.Cleanup(func() { rivalHopRisk = true })
-}

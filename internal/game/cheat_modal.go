@@ -13,6 +13,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/factory"
 	"github.com/mechanical-lich/landing_party/internal/generation"
 	"github.com/mechanical-lich/landing_party/internal/research"
+	"github.com/mechanical-lich/landing_party/internal/sitescript"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
 	"github.com/mechanical-lich/mlge/ecs"
 	"github.com/mechanical-lich/mlge/message"
@@ -331,7 +332,7 @@ func (cm *CheatModal) runCommand(raw string) {
 		cx, cy, _ := cm.cameraCenter()
 		x, y := cx-w/2, cy-h/2
 		generation.ClearFootprint(cm.ms.level, x, y, w, h)
-		if err := RunStructureScriptWithParams(cm.ms.level, parts[1], x, y, w, h, params, rand.Int63()); err != nil {
+		if err := sitescript.RunStructure(cm.ms.level, parts[1], x, y, w, h, params, rand.Int63()); err != nil {
 			message.PostMessage("cheat", fmt.Sprintf("stamp: %v", err))
 			return
 		}

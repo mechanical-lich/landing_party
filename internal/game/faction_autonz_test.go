@@ -31,15 +31,6 @@ func autonzTestSite(t *testing.T, scenarioID, chapter string, seed int64, p camp
 	return ms, loc, factionTestCampaign(loc)
 }
 
-func autonzDoc(t *testing.T) *campaign.Doctrine {
-	t.Helper()
-	d := campaign.LoadFactionData().Doctrine("autonz")
-	if d == nil {
-		t.Fatal("no autonz doctrine")
-	}
-	return d
-}
-
 // Materialise lays the node stamp, the settlement's locker and fabricator,
 // crew by the stage's mix, and the conversion share as blue wire around the
 // centre; reconcile reads the share back, and wire laid on the level raises

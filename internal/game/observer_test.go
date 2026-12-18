@@ -11,15 +11,6 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/task_requests"
 )
 
-func useObserver(t *testing.T) {
-	t.Helper()
-	cfg := config.Global()
-	prev := cfg.ObserverMode
-	cfg.ObserverMode = true
-	observerLock = nil
-	t.Cleanup(func() { cfg.ObserverMode, observerLock = prev, nil })
-}
-
 // The observer lock on a normal campaign: the director takes the
 // settlement over from the world step, the player's order paths from the
 // HUD and the marquee give nothing, and the HUD shows the marker. The ship

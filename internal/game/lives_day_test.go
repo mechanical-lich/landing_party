@@ -19,19 +19,6 @@ import (
 	"github.com/mechanical-lich/mlge/task"
 )
 
-// shipTicks runs the world n frames with the ship in the background, the
-// campaign clock with it.
-func shipTicks(wm *WorldManager, n int) {
-	for i := 0; i < n; i++ {
-		wm.TickBackground(nil)
-	}
-}
-
-// setHour puts the campaign clock at hour h of today.
-func setHour(wm *WorldManager, h int) {
-	wm.Campaign.StarTick = lives.TickOfHour(h) + 1
-}
-
 // Every person aboard holds a job of the data, chosen by themselves, and has
 // a mood; the starting crew are not all one job.
 func TestLivesJobsChosen(t *testing.T) {
@@ -289,21 +276,6 @@ func TestLivesDraft(t *testing.T) {
 }
 
 func worldTileName(typ int) string { return world.TileDefinitions[typ].Name }
-
-func shipHullCenter() (int, int, int) { return ship.HullCenter() }
-
-// placeEntity puts a blueprint's entity on the level at a free tile near
-// (x, y, z).
-func placeEntity(t *testing.T, ms *MainState, bp string, x, y, z int) *ecs.Entity {
-	t.Helper()
-	x, y, z = freeLandingTile(ms.level, x, y, z)
-	e, err := factory.Create(bp, x, y, z)
-	if err != nil {
-		t.Fatal(err)
-	}
-	ms.level.AddEntity(e)
-	return e
-}
 
 func combatDraftedAim(e *ecs.Entity) func() { return combat.DraftedAim(e) }
 

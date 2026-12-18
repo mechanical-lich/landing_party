@@ -20,6 +20,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/lore"
 	"github.com/mechanical-lich/landing_party/internal/mapdef"
 	"github.com/mechanical-lich/landing_party/internal/scenario"
+	"github.com/mechanical-lich/landing_party/internal/sitescript"
 	"github.com/mechanical-lich/landing_party/internal/world"
 	"github.com/mechanical-lich/mlge/message"
 	"github.com/mechanical-lich/mlge/state"
@@ -103,7 +104,7 @@ type TitleState struct {
 func NewTitleState() *TitleState {
 	ts := &TitleState{screen: screenMain}
 	generation.SetStructureRunner(func(level *world.Level, name string, x, y, w, h int, params map[string]any, seed int64) error {
-		return RunStructureScriptWithParams(level, name, x, y, w, h, params, seed)
+		return sitescript.RunStructure(level, name, x, y, w, h, params, seed)
 	})
 	_ = scenario.Load("data/scenarios")
 	_ = mapdef.Load("data/maps")

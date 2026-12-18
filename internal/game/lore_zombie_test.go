@@ -7,6 +7,8 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/campaign"
 	"github.com/mechanical-lich/landing_party/internal/components"
 	"github.com/mechanical-lich/landing_party/internal/generation"
+	"github.com/mechanical-lich/landing_party/internal/sitescript"
+	"github.com/mechanical-lich/landing_party/internal/sitescript/sitescripttest"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
 	"github.com/mechanical-lich/mlge/event"
 	"github.com/mechanical-lich/mlge/message"
@@ -43,7 +45,7 @@ func loreZombieSite(t *testing.T) (int64, string) {
 // dead rise within reach of the resolved origin tile, and the lore datapad
 // lying there reveals the chapter.
 func TestLoreZombiePlagueRisesAtItsOrigin(t *testing.T) {
-	loreLoadData(t)
+	sitescripttest.LoadData(t)
 	seed, locID := loreZombieSite(t)
 	c, wm, err := newExpedition("Lore", seed, false)
 	if err != nil {
@@ -79,7 +81,7 @@ func TestLoreZombiePlagueRisesAtItsOrigin(t *testing.T) {
 			far++
 		}
 	}
-	spawned := toSetupFloat(lvl.Flags["zombie_origin_spawned"])
+	spawned := sitescript.Float(lvl.Flags["zombie_origin_spawned"])
 	if near == 0 || float64(near) < spawned {
 		t.Errorf("%d zombies within %d tiles of the origin (%d,%d), script spawned %v, %d elsewhere", near, reach, ox, oy, spawned, far)
 	}

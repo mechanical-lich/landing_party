@@ -7,6 +7,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/components"
 	"github.com/mechanical-lich/landing_party/internal/factory"
 	"github.com/mechanical-lich/landing_party/internal/objective"
+	"github.com/mechanical-lich/landing_party/internal/sitescript/sitescripttest"
 	"github.com/mechanical-lich/landing_party/internal/task_requests"
 	"github.com/mechanical-lich/landing_party/internal/world"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
@@ -81,7 +82,7 @@ func TestStationGeneratorRepair(t *testing.T) {
 // A sealed door's lock and a powered door's hold survive a save and load,
 // and so does the grid's flag.
 func TestStationLocksSurviveSave(t *testing.T) {
-	loreLoadData(t)
+	sitescripttest.LoadData(t)
 	lvl := world.NewLevel(10, 10, 1)
 	sealed, _ := factory.Create("blast_door", 2, 2, 0)
 	sd := sealed.GetComponent(rlcomponents.Door).(*rlcomponents.DoorComponent)

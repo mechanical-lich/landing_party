@@ -16,11 +16,6 @@ import (
 // The mission's place (expedition_setup_plan.md, stage 3): a story, never
 // an objective.
 
-// hasMood reports whether l carries the mood reason id.
-func hasMood(l *components.LifeComponent, id string) bool {
-	return l != nil && slices.ContainsFunc(l.Moods, func(m components.MoodReason) bool { return m.ID == id })
-}
-
 // Every mission is placed, the same for a seed, its new world in the band
 // inward of the arrival (a gate mission at the nearest controls world),
 // the old charts round it; the guided first landing has none.

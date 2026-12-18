@@ -17,17 +17,6 @@ import (
 	"github.com/mechanical-lich/mlge/task"
 )
 
-// podsTestLevel is hiveTestLevel with the content tables loaded and the
-// presence fp1 known to be settlement hive:site's.
-func podsTestLevel(t *testing.T) *world.Level {
-	t.Helper()
-	useContentTables(t)
-	lvl, st := hiveTestLevel(t)
-	presenceSettlement["fp1"] = st.Name
-	t.Cleanup(func() { delete(presenceSettlement, "fp1") })
-	return lvl
-}
-
 // runTask steps worker's task until it completes (at most n turns).
 func runTask(t *testing.T, lvl *world.Level, e *ecs.Entity, tk *task.Task, n int) {
 	t.Helper()

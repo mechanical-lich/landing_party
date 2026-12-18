@@ -8,6 +8,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/generation"
 	"github.com/mechanical-lich/landing_party/internal/history"
 	"github.com/mechanical-lich/landing_party/internal/mapdef"
+	"github.com/mechanical-lich/landing_party/internal/sitescript"
 )
 
 // A site's condition from orbit (derelicts stage 2; the owner, 2026-12-15:
@@ -84,7 +85,7 @@ func siteConditionOf(c *campaign.Campaign, loc *campaign.Location) (siteConditio
 		if s, _ := fb.Params["script"].(string); s != "crashed_ship" {
 			continue
 		}
-		seed, ok := paramInt64(fb.Params, "place_seed")
+		seed, ok := sitescript.ParamInt64(fb.Params, "place_seed")
 		if !ok {
 			continue
 		}

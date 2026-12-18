@@ -7,15 +7,6 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/history"
 )
 
-func autonzDoctrine(t *testing.T) *Doctrine {
-	t.Helper()
-	d := LoadFactionData().Doctrine("autonz")
-	if d == nil {
-		t.Fatal("no autonz doctrine in data/factions.json")
-	}
-	return d
-}
-
 // The doctrine: planet-carried, signal mobility, convert economy, a node
 // then a signalling hub, the stages' stamps, hostile by default and seeded
 // only from the fourth rival faction.

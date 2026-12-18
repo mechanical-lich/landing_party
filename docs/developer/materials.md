@@ -234,7 +234,7 @@ count (the autonz' and the greys' entries too). Stone: `bunker_wall`,
 `bunker_floor` 2 stone (was 2 ore); `advanced_wall`, `advanced_floor` 1
 metal, 1 crystal, 2 stone (was 2 ore, 1 crystal); `mineral_bin` 1 metal, 3
 stone (was 3 ore); `hazmat_vault` 2 metal, 2 crystal, 4 stone (was 4 ore, 2
-crystal). Only `smelt_metal` takes ore in (`TestStage3NoOreInCosts`).
+crystal). Only `smelt_metal` takes ore in (`TestMetalNoOreInCosts`).
 
 **Ferrite stands in for metal.** The colony's `converts` is `{ferrite:
 metal}`: salvaged ferrite reaching its stores (or carried by its workers)
@@ -326,7 +326,7 @@ about one unit of its main material and half of the other, so re-pricing
 swapped materials for parts at about that rate (cost-neutral, the owner's
 choice).
 
-**The rule** (`TestStage4PartsRule`): a cost asks for parts only behind a
+**The rule** (`TestPartsRule`): a cost asks for parts only behind a
 research tech (a build's `required_tech`, a recipe's `requires_tech`, or a
 robot at the robot workbench), or as a basic bench (`gun_bench`,
 `basic_armor_bench`) or the ship's and stations' machinery (`ftl_drive`,
@@ -351,7 +351,7 @@ parts, 5 fuel.
 
 **Holds and kits.** Each vessel's hold (`expeditions.json`) carries
 machine parts, circuits and seals: colony 12, 6, 6; science, military and
-exploration 8, 4, 4; transport 16, 8, 8 (`TestStage4HoldsCarryParts`: the
+exploration 8, 4, 4; transport 16, 8, 8 (`TestHoldsCarryParts`: the
 drive and shield repairs and the two basic benches). `startingResources`
 adds the three at `startingResourceQtyOf` (8, 4, 4), so the default and
 tutorial holds carry them (the tutorial's drive repair takes 2). The rival
@@ -413,15 +413,15 @@ ore for the smelter, stage 4's leather for the seals).
 the picked fruit tree's regrowth, the cursor and the Dig sweep, the stores' conversion, the Labourer's order, fruit before
 algae), `internal/director/forage_test.go` (the hive forages fruit as
 biomass, the colony forages wood), `internal/workerai/gathered_test.go`
-(building over a stump clears it), `internal/game/materials2_test.go`
+(building over a stump clears it), `internal/game/materials_refining_test.go`
 (stage 2: alien flora gives fibre and a bloom resin, the three machines
 open the Refiner's job and are the Refiner's alone, the re-priced and digester
 recipes, the hive's, autonz' and greys' conversion of fibre, resin and
-hide), `internal/game/materials3_test.go` (stage 3: no ore in any cost, the
+hide), `internal/game/materials_metal_test.go` (stage 3: no ore in any cost, the
 smelter's cost and recipe and the Refiner's alone, a smelter opens the job,
 a Refiner smelts, the autonz' and greys' ore and the colony's ferrite taken
 in as metal, the holds and kits carry metal, the hover warning, the
-reactor's recipe and its running look), `internal/game/materials4_test.go`
+reactor's recipe and its running look), `internal/game/materials_parts_test.go`
 (stage 4: the re-pricing rule, the part recipes the Crafter's at the
 workbench, salvaged parts the made item, the holds carry parts, the
 autonz' and greys' parts taken in as metal, the director makes the parts

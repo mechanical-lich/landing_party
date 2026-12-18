@@ -8,20 +8,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/lives"
 	"github.com/mechanical-lich/landing_party/internal/ship"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
-	"github.com/mechanical-lich/mlge/ecs"
 )
-
-// freePod is the first empty pod aboard.
-func freePod(t *testing.T, wm *WorldManager) *ecs.Entity {
-	t.Helper()
-	for _, p := range soleShip(wm).pods() {
-		if components.StasisPodOf(p).Sleeper == nil {
-			return p
-		}
-	}
-	t.Fatal("no free pod")
-	return nil
-}
 
 // A person put back into a pod leaves the level and comes back the same:
 // name, stable id, job, ties, kin, stats and gear kept, and their clocks

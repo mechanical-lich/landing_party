@@ -11,6 +11,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/factory"
 	"github.com/mechanical-lich/landing_party/internal/generation"
 	"github.com/mechanical-lich/landing_party/internal/scenario"
+	"github.com/mechanical-lich/landing_party/internal/sitescript"
 	"github.com/mechanical-lich/landing_party/internal/world"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
 	"github.com/mechanical-lich/mlge/ecs"
@@ -163,13 +164,8 @@ func stampAt(level *world.Level, script string, cx, cy, w, h int, params map[str
 	}
 	x0 := min(max(cx-w/2, 0), max(level.GetWidth()-w, 0))
 	y0 := min(max(cy-h/2, 0), max(level.GetHeight()-h, 0))
-	ctx := &setupContext{Level: level, rng: rand.New(rand.NewSource(seed)), seed: seed}
-	top := ctx.topParams()
-	for k, v := range params {
-		top[k] = v
-	}
 	generation.ClearFootprint(level, x0, y0, w, h)
-	if err := runGenStructure(ctx, script, x0, y0, w, h); err != nil {
+	if err := sitescript.RunStructure(level, script, x0, y0, w, h, params, seed); err != nil {
 		log.Printf("[faction] stamp %s: %v", script, err)
 		return
 	}

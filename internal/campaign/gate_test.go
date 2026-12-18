@@ -11,12 +11,6 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/history"
 )
 
-// firstGate is the galaxy's first gate and its controls world.
-func firstGate(c *Campaign) (gate, ctl *Location) {
-	g := c.Gates()[0]
-	return c.GateLocationOf(g), c.ControlsOf(g)
-}
-
 // A human expedition alone in a small and a medium galaxy does not seek the
 // gate (its objective went with the exit ending): over 300 days the gate
 // stays dark, the ship never leaves the galaxy, and every move it makes is

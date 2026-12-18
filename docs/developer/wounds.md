@@ -262,7 +262,7 @@ bed kept for the hurt, a brawl's wounds, getting up). Each sets up its own
 ship and people. Stage 2: `internal/wounds/wounds_test.go` (turning
 infected, treatment curing, the odds' multiplier, a mark's chance and
 pick, `TestNoMedicResolves`: an untreated grave wound always ends, healed
-or dead, with the odds in its log) and `internal/game/wounds2_test.go`
+or dead, with the odds in its log) and `internal/game/wounds_infection_test.go`
 (infected with its news and page, treatment stopping it, an infection
 killing with the Legends, grave and grief, a mark and its effects, the
 worry, the pod's pause, the save).

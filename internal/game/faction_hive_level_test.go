@@ -128,15 +128,6 @@ func campaignShare(level *world.Level, d *campaign.Doctrine, p *campaign.Faction
 	return q.Conversion
 }
 
-func hasEntity(level *world.Level, e *ecs.Entity) bool {
-	for _, x := range level.Entities {
-		if x == e {
-			return true
-		}
-	}
-	return false
-}
-
 // Reconcile writes the level back: units, population, larvae, stock, resin
 // and techs round-trip; a dead warrior and a used larva come back as fewer.
 func TestHiveReconcileRoundTrips(t *testing.T) {

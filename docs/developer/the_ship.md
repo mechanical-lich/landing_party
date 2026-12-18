@@ -47,7 +47,7 @@ docs/brainstorm/multiple_ships_plan.md, "As built (stage 1)".
 
 ## More than one ship (multiple ships, stage 2)
 
-`internal/game/ships_stage2.go`; docs/brainstorm/multiple_ships_plan.md,
+`internal/game/ships_multiple.go`; docs/brainstorm/multiple_ships_plan.md,
 "As built (stage 2)".
 
 - **Making one.** Only the developer console makes a second ship:
@@ -96,7 +96,7 @@ docs/brainstorm/multiple_ships_plan.md, "As built (stage 1)".
   stays loaded when one leaves (`otherShipOrbiting`); a load puts every
   ship back in orbit (`orbitOthers`); the landing zone is kept per orbit
   (`WorldManager.land`).
-- **Travel** (stage 3, `ships_stage3.go`). Every ship travels on its own,
+- **Travel** (stage 3, `ships_travel.go`, `starmap_ships.go`). Every ship travels on its own,
   several at once, each with its own journey, fuel, shield wear and FTL
   moments (`stepTransit(sh)`). The Star Map plans for the ship in view; it
   draws every ship (a marker by its world, or along its journey) and
@@ -108,12 +108,12 @@ docs/brainstorm/multiple_ships_plan.md, "As built (stage 1)".
 - **Renaming** (stage 3): the Ships tab's name field renames the ship in
   view (`RenameShip`: trimmed, at most 32 letters, none another ship has;
   `Title` only).
-- **Between ships** (stage 4, `ships_stage4.go`): at the same place (both
+- **Between ships** (stage 4, `ships_transfer.go`): at the same place (both
   at it, neither under way: `together`), a person awake
   (`TransferPerson`, against the other's awake limit), a sleeper
   (`TransferSleeper`, into a free powered pod) and cargo
   (`TransferCargo`) move across, from the Ships tab's transfer section
-  (`ships_stage4_panel.go`). Ship names come from "<doctrine>_ship" in
+  (`ships_transfer_panel.go`). Ship names come from "<doctrine>_ship" in
   `data/names.json` when there is one (`shipNameType`: the greys'), else
   "ship"; a line from a ship's level names it with more than one
   (`shipWordOfLevel`, `hullWho`).

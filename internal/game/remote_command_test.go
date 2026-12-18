@@ -1,98 +1,16 @@
 package game
 
 import (
-	"sort"
 	"strings"
 	"testing"
 
-	"github.com/mechanical-lich/landing_party/internal/campaign"
 	"github.com/mechanical-lich/landing_party/internal/components"
 	"github.com/mechanical-lich/landing_party/internal/config"
 	"github.com/mechanical-lich/landing_party/internal/factory"
 	fspath "github.com/mechanical-lich/landing_party/internal/path"
-	"github.com/mechanical-lich/landing_party/internal/storage"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
 	"github.com/mechanical-lich/mlge/ecs"
 )
-
-// remoteWorld is a human campaign with a colony founded on a and the ship
-// moved on to b; empty is a third site nobody is on.
-type remoteWorld struct {
-	c            *campaign.Campaign
-	wm           *WorldManager
-	a, b, empty  string
-	colony       []*ecs.Entity
-	visitedSince map[string]bool
-}
-
-func newRemoteWorld(t *testing.T, seed int64) *remoteWorld {
-	t.Helper()
-	useContentTables(t)
-	useRealCosts(t)
-	loadTutorialData(t)
-	isolateSettlements(t)
-	c, wm, err := newExpedition("Remote", seed, false)
-	if err != nil {
-		t.Fatal(err)
-	}
-	// The nearest three sites, charted (a fresh galaxy has identified few).
-	var sites []string
-	for id, loc := range c.Locations {
-		if loc.HasSite() && loc.Kind != campaign.EncounterKind && id != runShip(c).LocationID {
-			sites = append(sites, id)
-		}
-	}
-	sort.Slice(sites, func(i, j int) bool {
-		fi, fj := c.FuelCost(runShip(c), sites[i]), c.FuelCost(runShip(c), sites[j])
-		if fi != fj {
-			return fi < fj
-		}
-		return sites[i] < sites[j]
-	})
-	if len(sites) < 3 {
-		t.Skip("fewer than three sites")
-	}
-	sites = sites[:3]
-	sort.Strings(sites)
-	for _, id := range sites {
-		c.Locations[id].Identified = true
-	}
-	w := &remoteWorld{c: c, wm: wm, a: sites[0], b: sites[1], empty: sites[2]}
-	if err := wm.Travel(w.a); err != nil {
-		t.Fatal(err)
-	}
-	w.colony = append(w.colony, soleShip(wm).colonists()[:2]...)
-	for _, e := range w.colony {
-		if err := wm.BeamDown(e); err != nil {
-			t.Fatal(err)
-		}
-	}
-	if err := wm.Travel(w.b); err != nil {
-		t.Fatal(err)
-	}
-	if !wm.IsLoaded(w.a) || soleShip(wm).orbitID != w.b {
-		t.Fatalf("setup: a loaded %v, current %q", wm.IsLoaded(w.a), soleShip(wm).orbitID)
-	}
-	w.visitedSince = map[string]bool{}
-	for id, loc := range c.Locations {
-		w.visitedSince[id] = loc.Visited
-	}
-	return w
-}
-
-// checkVisited fails if a location is Visited now that was not at setup.
-func (w *remoteWorld) checkVisited(t *testing.T) {
-	t.Helper()
-	for id, loc := range w.c.Locations {
-		if loc.Visited && !w.visitedSince[id] {
-			t.Errorf("%s (%s) was marked visited by viewing", loc.Name, id)
-		}
-	}
-}
-
-func (w *remoteWorld) fuel() int {
-	return storage.CountResource(storage.ShipProvider{Level: soleShip(w.wm).level()}, []string{soleShip(w.wm).name()}, "fuel")
-}
 
 // The whole remote-command loop: a colony left staffed is opened from the
 // Star Map wherever the ship is, takes a build order and carries it out,

@@ -5,9 +5,9 @@ import (
 	"testing"
 
 	"github.com/mechanical-lich/landing_party/internal/campaign"
-	"github.com/mechanical-lich/landing_party/internal/research"
 	"github.com/mechanical-lich/landing_party/internal/components"
 	"github.com/mechanical-lich/landing_party/internal/factory"
+	"github.com/mechanical-lich/landing_party/internal/research"
 	shippkg "github.com/mechanical-lich/landing_party/internal/ship"
 	"github.com/mechanical-lich/landing_party/internal/systems"
 	"github.com/mechanical-lich/landing_party/internal/world"
@@ -15,26 +15,6 @@ import (
 	"github.com/mechanical-lich/mlge/ecs"
 	"github.com/mechanical-lich/mlge/task"
 )
-
-// greyRun starts a grey run (phase F step 6) as the title screen does: a
-// ship run with the greys' crew aboard.
-func greyRun(t *testing.T, seed int64, factions int) (*campaign.Campaign, *WorldManager) {
-	t.Helper()
-	useContentTables(t)
-	useRealCosts(t)
-	loadTutorialData(t)
-	isolateSettlements(t)
-	t.Cleanup(func() {
-		setFactionDoctrines(nil)
-		systems.PlayerFaction = campaign.DefaultPlayerDoctrine
-		playerPocketBase = ""
-	})
-	c, wm, err := newExpeditionOpts("Saucer", seed, false, campaign.GenOptions{Factions: factions, Doctrine: "greyish"})
-	if err != nil {
-		t.Fatal(err)
-	}
-	return c, wm
-}
 
 func faction(e *ecs.Entity) string {
 	if !e.HasComponent(rlcomponents.Description) {
@@ -269,12 +249,6 @@ func TestGreyShipIsASaucer(t *testing.T) {
 	if n < 6 {
 		t.Errorf("%d things aboard, want the crew, the hold, the vat and the console", n)
 	}
-}
-
-// greyStock tops the ship's hold up for hull work.
-func greyStock(wm *WorldManager, metal, alloy int) {
-	soleShip(wm).addToHold("metal", metal)
-	soleShip(wm).addToHold("grey_alloy", alloy)
 }
 
 // The saucer grows by work (phase F step 6d): Expand Hull on deck 1 queues

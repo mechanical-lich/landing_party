@@ -8,27 +8,6 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/history"
 )
 
-func mirrorDoctrine(t *testing.T) *Doctrine {
-	t.Helper()
-	d := LoadFactionData().Doctrine("mirror")
-	if d == nil || d.Settlement == nil {
-		t.Fatal("no mirror doctrine with the colony's settlement")
-	}
-	return d
-}
-
-// shipTestCampaign is a mirror ship landed on "home" with a free site
-// "near" 20 units away (5 days at speed 4) and one "far" out of range.
-func shipTestCampaign(t *testing.T) (*Campaign, *Doctrine, *Fleet) {
-	t.Helper()
-	c := factionTestCampaign(t, map[string]string{"home": "earth_like", "near": "earth_like", "far": "earth_like"})
-	home := c.Locations["home"]
-	c.Locations["near"].X, c.Locations["near"].Y = home.X+20, home.Y
-	d := mirrorDoctrine(t)
-	f := c.newShip("mirror", d, home, 4, true)
-	return c, d, f
-}
-
 // Rival factions 1 is still one hive; from 2 the mirror joins the bag, as a
 // ship landed on its site with the doctrine's kit, never a planet presence.
 func TestSeedingMirrorFromTwoFactions(t *testing.T) {

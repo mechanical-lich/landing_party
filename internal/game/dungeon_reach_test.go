@@ -1,11 +1,11 @@
 package game
 
 import (
-	"math/rand"
 	"testing"
 
 	"github.com/mechanical-lich/landing_party/internal/generation"
 	fspath "github.com/mechanical-lich/landing_party/internal/path"
+	"github.com/mechanical-lich/landing_party/internal/sitescript"
 	"github.com/mechanical-lich/landing_party/internal/world"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
 )
@@ -32,11 +32,9 @@ func TestUndergroundDungeonWalkable(t *testing.T) {
 	for i := 0; i < 8; i++ {
 		// A fresh spot for each lair, away from the landing and the last.
 		x0, y0 := ax-60+(i%4)*30, ay+30+(i/4)*30
-		ctx := &setupContext{Level: lvl, rng: rand.New(rand.NewSource(int64(1000 + i)))}
-		p := ctx.topParams()
-		p["depth"] = float64(1 + i%3)
+		o := sitescript.Options{Params: map[string]any{"depth": float64(1 + i%3)}, RNGSeed: int64(1000 + i)}
 		generation.ClearFootprint(lvl, x0, y0, w, h)
-		if err := runGenStructure(ctx, "underground_dungeon", x0, y0, w, h); err != nil {
+		if err := sitescript.RunStructureWith(lvl, "underground_dungeon", x0, y0, w, h, o); err != nil {
 			t.Fatal(err)
 		}
 		// The boss: the brute inside the footprint, at the bottom.

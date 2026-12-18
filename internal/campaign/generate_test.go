@@ -4,32 +4,8 @@ import (
 	"math"
 	"testing"
 
-	"github.com/mechanical-lich/landing_party/internal/history"
-	"github.com/mechanical-lich/landing_party/internal/lore"
 	"github.com/mechanical-lich/landing_party/internal/objective"
 )
-
-// useRepoData points the data-driven loaders at the real templates/config in
-// the repo's data/ directory (tests run from the package dir).
-func useRepoData(t *testing.T) {
-	t.Helper()
-	LocationTemplatePath = "../../data/location_templates.json"
-	QuestTemplatePath = "../../data/quest_templates.json"
-	GenerationConfigPath = "../../data/generation.json"
-	lore.NamesPath = "../../data/names.json"
-	history.DataDir = "../../data/history"
-	history.MapsDir = "../../data/maps"
-	FactionsPath = "../../data/factions.json"
-}
-
-func genCampaign(t *testing.T, seed int64) *Campaign {
-	t.Helper()
-	c, err := GenerateCampaign("Test", seed)
-	if err != nil {
-		t.Fatalf("GenerateCampaign: %v", err)
-	}
-	return c
-}
 
 func TestGenerateCampaignShape(t *testing.T) {
 	useRepoData(t)

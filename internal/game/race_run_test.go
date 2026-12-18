@@ -6,56 +6,15 @@ import (
 	"testing"
 
 	"github.com/mechanical-lich/landing_party/internal/campaign"
-	"github.com/mechanical-lich/landing_party/internal/history"
 	"github.com/mechanical-lich/landing_party/internal/components"
 	"github.com/mechanical-lich/landing_party/internal/factory"
 	"github.com/mechanical-lich/landing_party/internal/gui"
-	fspath "github.com/mechanical-lich/landing_party/internal/path"
+	"github.com/mechanical-lich/landing_party/internal/history"
 	"github.com/mechanical-lich/landing_party/internal/settlement"
 	"github.com/mechanical-lich/landing_party/internal/task_requests"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
 	"github.com/mechanical-lich/mlge/ecs"
 )
-
-// hiveRun starts a hive run (phase F) on seed with factions rivals and views
-// its first world, as the title screen does.
-func hiveRun(t *testing.T, seed int64, factions int) (*campaign.Campaign, *WorldManager, *MainState) {
-	t.Helper()
-	return raceRun(t, "hive", seed, factions)
-}
-
-// raceRun starts a run of race (phase F) as the title screen does and views
-// its first world.
-func raceRun(t *testing.T, race string, seed int64, factions int) (*campaign.Campaign, *WorldManager, *MainState) {
-	t.Helper()
-	useContentTables(t)
-	useRealCosts(t)
-	loadTutorialData(t)
-	isolateSettlements(t)
-	t.Cleanup(func() { spreadRunActive = false; setFactionDoctrines(nil) })
-	c, wm, err := newExpeditionOpts("Brood", seed, false, campaign.GenOptions{Factions: factions, Doctrine: race})
-	if err != nil {
-		t.Fatal(err)
-	}
-	ms, err := wm.ViewLocation(c.StartID)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return c, wm, ms
-}
-
-// stepRun steps a viewed planet n ticks the way the game does.
-func stepRun(wm *WorldManager, ms *MainState, n int) {
-	for i := 0; i < n; i++ {
-		fspath.ResetFrameCounter()
-		ms.stepWorld()
-		wm.TickBackground(ms)
-		if ms.tick%30 == 0 {
-			ms.purgeCompletedTasks()
-		}
-		ms.advanceClock()
-	}
-}
 
 // A hive run has no ship crew or hold, a presence of the player's faction
 // on the start system at the race's start, and opens viewing it with the

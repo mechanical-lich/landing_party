@@ -1,6 +1,10 @@
 package game
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/mechanical-lich/landing_party/internal/sitescript"
+)
 
 var loreWirePlacers = []string{"wire_placer"}
 
@@ -11,7 +15,7 @@ func TestLoreAutonzGrowsFromTheOrigin(t *testing.T) {
 		ms, ox, oy, _ := loreBuild(t, loreSite{Map: "moon", Scenario: "autonz_incursion", Seed: 43, Chapter: ch,
 			Flags: map[string]any{"origin_civ": "Vael", "has_wreck": 1.0}})
 		near, far := loreNear(ms.level, loreWirePlacers, ox, oy, 13)
-		spawned := toSetupFloat(ms.level.Flags["autonz_origin_placers"])
+		spawned := sitescript.Float(ms.level.Flags["autonz_origin_placers"])
 		if near < 4 || float64(near) != spawned || far != 0 {
 			t.Errorf("%s: %d placers within 13 tiles of the origin, %d elsewhere, script says %v", ch, near, far, spawned)
 		}

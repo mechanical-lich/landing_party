@@ -1,17 +1,21 @@
 package game
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/mechanical-lich/landing_party/internal/sitescript"
+)
 
 // The blight's crystal epicenters and mutated critters radiate from its origin.
 func TestLoreBlightRadiatesFromTheOrigin(t *testing.T) {
 	ms, ox, oy, _ := loreBuild(t, loreSite{Map: "alien", Scenario: "crystalline_blight", Seed: 61, Chapter: "blight_spread"})
-	n := int(toSetupFloat(ms.level.Flags["blight_origin_crystals"]))
+	n := int(sitescript.Float(ms.level.Flags["blight_origin_crystals"]))
 	crystals, _ := loreNear(ms.level, []string{"alien_crystal"}, ox, oy, 20)
 	critters, crittersFar := loreNear(ms.level, []string{"critter"}, ox, oy, 21)
 	if n < 4 || crystals < 3*n {
 		t.Errorf("%d crystal clusters by the script, %d crystals within 20 tiles of the origin", n, crystals)
 	}
-	if critters == 0 || float64(critters) != toSetupFloat(ms.level.Flags["blight_origin_critters"]) || crittersFar != 0 {
+	if critters == 0 || float64(critters) != sitescript.Float(ms.level.Flags["blight_origin_critters"]) || crittersFar != 0 {
 		t.Errorf("%d critters at the origin, %d elsewhere", critters, crittersFar)
 	}
 }
@@ -29,7 +33,7 @@ func TestLoreMutantsGrowFromTheOrigin(t *testing.T) {
 	} {
 		ms, ox, oy, _ := loreBuild(t, c)
 		near, far := loreNear(ms.level, []string{"mutant_grunt"}, ox, oy, 16)
-		if near == 0 || float64(near) != toSetupFloat(ms.level.Flags["mutant_origin_spawned"]) || far != 0 {
+		if near == 0 || float64(near) != sitescript.Float(ms.level.Flags["mutant_origin_spawned"]) || far != 0 {
 			t.Errorf("%s: %d grunts at the origin, %d elsewhere, script says %v", c.Scenario, near, far, ms.level.Flags["mutant_origin_spawned"])
 		}
 	}

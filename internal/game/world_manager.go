@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"io"
 	"log"
-	"math/rand"
 	"os"
 	"path/filepath"
 	"slices"
@@ -28,6 +27,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/research"
 	"github.com/mechanical-lich/landing_party/internal/scenario"
 	"github.com/mechanical-lich/landing_party/internal/settlement"
+	"github.com/mechanical-lich/landing_party/internal/sitescript"
 	"github.com/mechanical-lich/landing_party/internal/storage"
 	"github.com/mechanical-lich/landing_party/internal/systems"
 	"github.com/mechanical-lich/landing_party/internal/workerai"
@@ -107,7 +107,7 @@ type WorldManager struct {
 	viewVisited map[string]bool
 	// lastPlace is the last level the player was on: a ship's stop
 	// (shipStop) or a world's ID, "" none yet. A save records it and a
-	// load opens on it (owner, 2026-12-16; ships_stage2.go).
+	// load opens on it (owner, 2026-12-16; ships_multiple.go).
 	lastPlace string
 	// paused stops all background ticking (the Star-Map pause toggle).
 	paused bool
@@ -331,7 +331,7 @@ func NewWorldManager(c *campaign.Campaign) *WorldManager {
 	workerai.EnterPod = wm.enterPodHook   // reusable pods (stasis.go)
 	workerai.Unpowered = wm.unpoweredWork // the damaged opening (opening.go)
 	wm.installStrangeHooks()              // a hop's rare outcomes (strange.go)
-	wm.installShipWordHook()              // a ship's name in a line from its level (ships_stage4.go)
+	wm.installShipWordHook()              // a ship's name in a line from its level (ships_transfer.go)
 	setFactionRelation(c)
 	syncFactionHostility(c)
 	setFactionDoctrines(c)
@@ -1413,14 +1413,7 @@ func spawnLocationFixtures(c *campaign.Campaign, loc *campaign.Location, level *
 			if sh <= 0 {
 				sh = 7
 			}
-			ctx := &setupContext{
-				Level:      level,
-				rng:        rand.New(rand.NewSource(loc.Seed + int64(h))),
-				seed:       loc.Seed + int64(h),
-				bindTarget: func(qid, npc string) { c.BindQuestTargetName(qid, npc) },
-			}
-			p := ctx.topParams()
-			p["quest_id"] = f.QuestID
+			p := map[string]any{"quest_id": f.QuestID}
 			for k, v := range f.Params { // a derelict's class, crew, occupants (FTL plan, stage 6)
 				p[k] = v
 			}
@@ -1435,7 +1428,13 @@ func spawnLocationFixtures(c *campaign.Campaign, loc *campaign.Location, level *
 			}
 			missionFirst := f.Kind == campaign.MissionKind && mission.n == 1
 			generation.ClearFootprint(level, x-sw/2, y-sh/2, sw, sh)
-			if err := runGenStructure(ctx, f.Structure, x-sw/2, y-sh/2, sw, sh); err != nil {
+			o := sitescript.Options{
+				Params:     p,
+				RNGSeed:    loc.Seed + int64(h),
+				Seed:       loc.Seed + int64(h),
+				BindTarget: func(qid, npc string) { c.BindQuestTargetName(qid, npc) },
+			}
+			if err := sitescript.RunStructureWith(level, f.Structure, x-sw/2, y-sh/2, sw, sh, o); err != nil {
 				log.Printf("[fixture] structure %q for quest %s: %v", f.Structure, f.QuestID, err)
 			}
 			if missionFirst {

@@ -15,6 +15,7 @@ import (
 	fspath "github.com/mechanical-lich/landing_party/internal/path"
 	"github.com/mechanical-lich/landing_party/internal/scenario"
 	"github.com/mechanical-lich/landing_party/internal/settlement"
+	"github.com/mechanical-lich/landing_party/internal/sitescript"
 	"github.com/mechanical-lich/landing_party/internal/view"
 	"github.com/mechanical-lich/landing_party/internal/world"
 	"github.com/mechanical-lich/mlge/ecs"
@@ -31,7 +32,7 @@ const labSettleTicks = 2
 // LoadPlanetLabData loads the generation data the title screen loads in the game.
 func LoadPlanetLabData() error {
 	generation.SetStructureRunner(func(level *world.Level, name string, x, y, w, h int, params map[string]any, seed int64) error {
-		return RunStructureScriptWithParams(level, name, x, y, w, h, params, seed)
+		return sitescript.RunStructure(level, name, x, y, w, h, params, seed)
 	})
 	if err := scenario.Load("data/scenarios"); err != nil {
 		return err

@@ -31,6 +31,8 @@ The script is called by `gen_structure(name, x, y, w, h)` (see below). The dispa
 
 Scripts are source-cached; the file is read once per process lifetime and the parsed program is reused across all invocations.
 
+The Go side is `internal/sitescript`: the builtins (`script.go`), the mirror (`mirror.go`) and the loot tables containers fill from (`loot.go`). Callers build through `sitescript.RunStructure` (params and one seed) or `sitescript.RunStructureWith` (the random source and the stamp's own seed apart, and a quest to bind the target to); scenarios' setup scripts run through `sitescript.RunSetup`. The tests of what scripts lay down are in that package (`content_*_test.go`, `station_content_test.go`).
+
 ---
 
 ## History stamps and the structure library

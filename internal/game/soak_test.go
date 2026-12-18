@@ -35,8 +35,6 @@ const (
 	soakBedBy      = 5000  // a bed the director ordered, built
 	soakLockerBy   = 8000  // a storage container it ordered, built
 	soakResearchBy = 15000 // a research order given
-	// More than soakMaxMisses seeds missing any milestone fails the soak.
-	soakMaxMisses = 2
 	// Survival: fewer than soakMinAlive of the party alive at the end, in
 	// more than soakMaxMisses seeds, fails.
 	soakMinAlive = 3
@@ -106,26 +104,6 @@ func TestObserverSoakJoin(t *testing.T) {
 	}
 	sort.Slice(rows, func(i, j int) bool { return rows[i].Seed < rows[j].Seed })
 	observerSoakCheck(t, rows, envInt("LP_SOAK_TICKS", 20000))
-}
-
-// soakFull reports the full soak set (make soak-full: LP_SOAK_FULL=1), whose
-// runs cover the days a check needs (a landing, a launch, a stay ending,
-// nobody starving over days; day length plan, decision 9).
-func soakFull() bool { return os.Getenv("LP_SOAK_FULL") != "" }
-
-// soakSeeds is the seeds first.. of a soak, or the one LP_SOAK_ONLY names
-// for it ("observer:3", "expedition:3").
-func soakSeeds(kind string, n, first int) []int64 {
-	if only, ok := strings.CutPrefix(os.Getenv("LP_SOAK_ONLY"), kind+":"); ok {
-		if seed, err := strconv.ParseInt(only, 10, 64); err == nil {
-			return []int64{seed}
-		}
-	}
-	var out []int64
-	for i := 0; i < n; i++ {
-		out = append(out, int64(first+i))
-	}
-	return out
 }
 
 // observerSoakCheck prints the observer soak's table and applies its
@@ -442,11 +420,4 @@ func soakTable(rows []soakRow, ticks int) string {
 			strings.Join(built, ", "), r.Cancelled)
 	}
 	return b.String()
-}
-
-func envInt(k string, def int) int {
-	if v, err := strconv.Atoi(os.Getenv(k)); err == nil && v > 0 {
-		return v
-	}
-	return def
 }

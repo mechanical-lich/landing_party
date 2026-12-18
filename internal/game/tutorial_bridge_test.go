@@ -14,7 +14,6 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/task_requests"
 	"github.com/mechanical-lich/landing_party/internal/tutorial"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
-	"github.com/mechanical-lich/mlge/ecs"
 	"github.com/mechanical-lich/mlge/task"
 )
 
@@ -345,17 +344,6 @@ func TestTutorialSkip(t *testing.T) {
 	if activeTutorial != nil {
 		t.Error("Close left the tutorial active")
 	}
-}
-
-// colonyWorkers lists the live colony workers on a level.
-func colonyWorkers(ms *MainState) []*ecs.Entity {
-	var out []*ecs.Entity
-	for _, e := range ms.level.Entities {
-		if components.IsColonyWorker(e, ms.colonyName()) {
-			out = append(out, e)
-		}
-	}
-	return out
 }
 
 // TestTutorialPlacesOneLocker: on build_locker one click leaves build mode,

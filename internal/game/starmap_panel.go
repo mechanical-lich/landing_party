@@ -74,7 +74,7 @@ type starMapPanel struct {
 	// stasis pod. Shown on a run with pods.
 	podsBtn *minui.Button
 	// nextShipBtn selects the next of the player's ships, with more than
-	// one (multiple ships stage 3, ships_stage3.go).
+	// one (multiple ships stage 3, starmap_ships.go).
 	nextShipBtn *minui.Button
 
 	// The travel modal (FTL plan, stage 2): both modes for the selected

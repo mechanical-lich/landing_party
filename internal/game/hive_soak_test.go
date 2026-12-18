@@ -342,13 +342,6 @@ func hiveSoakOne(t *testing.T, seed int64, ticks int) hiveRow {
 	return r
 }
 
-func tickCol(t int) string {
-	if t < 0 {
-		return "-"
-	}
-	return fmt.Sprint(t)
-}
-
 func hiveSoakTable(rows []hiveRow, ticks int) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "| Seed | Lichen 0 / 10k / 20k / %d | Pop start / end (cap; Tier 1) | Stage | Units at the end | Pods opened | Crawlers spawned | Peak pods | Nodes / walls | Biomass | Chops / hunts / hauls | First graft | Grafts | Great nest / spire / launch-ready / first launch tick | Launches | Starved | Cancelled |\n", ticks)

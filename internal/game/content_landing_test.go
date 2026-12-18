@@ -1,7 +1,6 @@
 package game
 
 import (
-	"fmt"
 	"runtime"
 	"sync"
 	"sync/atomic"
@@ -10,7 +9,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/generation"
 	"github.com/mechanical-lich/landing_party/internal/history"
 	"github.com/mechanical-lich/landing_party/internal/mapdef"
-	"github.com/mechanical-lich/landing_party/internal/scenario"
+	"github.com/mechanical-lich/landing_party/internal/sitescript/sitescripttest"
 	"github.com/mechanical-lich/landing_party/internal/world"
 )
 
@@ -25,61 +24,6 @@ func contentHistoryMaps() []string {
 	return out
 }
 
-// contentBuildTerrain builds a charted site's level the way MainState.generate
-// does (the map's, the scenario's and the history's features, origins and
-// keep-outs) but without setup scripts, structure scripts or a MainState: the
-// stamps' footprints are recorded, nothing is painted.
-func contentBuildTerrain(t *testing.T, lib *history.Library, h *history.History, site *history.SiteHistory) *world.Level {
-	t.Helper()
-	level, err := contentBuildTerrainErr(lib, h, site)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return level
-}
-
-// contentBuildTerrainErr is contentBuildTerrain without the test, for a
-// goroutine (which may not call t.Fatal).
-func contentBuildTerrainErr(lib *history.Library, h *history.History, site *history.SiteHistory) (*world.Level, error) {
-	md := mapdef.ByID(site.Map)
-	w, hh, z := md.Size.Roll(site.Seed)
-	ev := h.Evidence(lib, site)
-	opts := generation.BuildWorldOptions{
-		Width: w, Height: hh, Depth: z, Seed: site.Seed,
-		Terrain: md.Terrain, TerrainParams: md.TerrainParams,
-		BiomeMapType: md.BiomeMap.Type, BiomeMapScale: md.BiomeMap.Scale,
-		BiomeLatitudeWeight: md.BiomeMap.LatitudeWeight, BiomeIDs: md.BiomeMap.Biomes,
-		BiomeSingle: md.BiomeMap.Single, ReferenceArea: md.Size.MidArea(),
-		SkipBiomeFeatures: md.SkipBiomeFeatures,
-		Origins:           ev.Origins, ChapterEvent: ev.Chapter, OriginKeepOut: ev.KeepOut,
-		Flags: h.LoreFlags(lib, site), OriginModules: ev.OriginModules,
-	}
-	if ev.Station != nil {
-		tp := map[string]any{generation.StationPlanParam: ev.Station.ToParam()}
-		for k, v := range md.TerrainParams {
-			tp[k] = v
-		}
-		opts.TerrainParams = tp
-	}
-	blocks := append([]mapdef.FeatureBlock(nil), md.Features...)
-	if sc := scenario.ByID(site.Scenario); sc != nil {
-		blocks = append(blocks, sc.Features...)
-	}
-	blocks = append(blocks, ev.Features...)
-	for _, fb := range blocks {
-		opts.Features = append(opts.Features, generation.FeatureSpec{
-			Kind: fb.Kind, Count: fb.Count, CountMax: fb.CountMax, Biome: fb.Biome,
-			InRegion: fb.InRegion, Jitter: fb.Jitter, MinZ: fb.MinZ, MaxZ: fb.MaxZ,
-			Params: fb.Params, At: fb.At,
-		})
-	}
-	level, err := generation.BuildWorld(opts)
-	if err != nil {
-		return nil, fmt.Errorf("%s seed %d: %w", site.Map, site.Seed, err)
-	}
-	return level, nil
-}
-
 // No history stamp overlaps the landing reserve or stands within the stamp
 // spacing of another, across 25 charted sites per map (seeds 1-25: 47 of
 // the 51 map and scenario pairings 50 seeds reach, at half the builds; seed
@@ -89,7 +33,7 @@ func TestContentStampsKeepClear(t *testing.T) {
 	if testing.Short() {
 		t.Skip("builds 200 sites")
 	}
-	loreLoadData(t)
+	sitescripttest.LoadData(t)
 	// A stub that paints one tile, so the stamp counts as built (a stamp that
 	// builds nothing is not recorded).
 	generation.SetStructureRunner(func(l *world.Level, _ string, x, y, w, h int, _ map[string]any, _ int64) error {
@@ -138,7 +82,7 @@ func contentStampsSeed(t *testing.T, lib *history.Library, b generation.LoreBudg
 			t.Error(err)
 			return
 		}
-		level, err := contentBuildTerrainErr(lib, h, site)
+		level, err := sitescripttest.BuildTerrainErr(lib, h, site)
 		if err != nil {
 			t.Error(err)
 			return
@@ -184,7 +128,7 @@ func contentStampsSeed(t *testing.T, lib *history.Library, b generation.LoreBudg
 // The colony lands in the landing reserve, a real build per map: generation
 // picked it before any feature, and the plaza search finds it.
 func TestContentLandingInReserve(t *testing.T) {
-	loreLoadData(t)
+	sitescripttest.LoadData(t)
 	half := generation.Budget().LandingHalf
 	for _, m := range contentHistoryMaps() {
 		md := mapdef.ByID(m)

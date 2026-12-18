@@ -6,6 +6,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/campaign"
 	"github.com/mechanical-lich/landing_party/internal/components"
 	"github.com/mechanical-lich/landing_party/internal/factory"
+	"github.com/mechanical-lich/landing_party/internal/sitescript/sitescripttest"
 	"github.com/mechanical-lich/landing_party/internal/storage"
 	"github.com/mechanical-lich/landing_party/internal/workerai"
 	"github.com/mechanical-lich/landing_party/internal/world"
@@ -128,7 +129,7 @@ func TestPocketOwnersNeverMeet(t *testing.T) {
 // tile (a stack keeps its quantity), and stored gear rolls its GearDrop:
 // a certain fail breaks, a certain pass lands intact.
 func TestPocketDoorDestroyedAndSpill(t *testing.T) {
-	level := loreFlatLevel(t, 30, 30)
+	level := sitescripttest.FlatLevel(t, 30, 30)
 	z := level.GetSurfaceZ(15, 15)
 	place := func(x, y int) (*ecs.Entity, *components.StorageComponent) {
 		e, sc := pocketLocker(t, level, pocketOwnerA, x, y)

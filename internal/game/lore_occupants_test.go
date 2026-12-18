@@ -7,6 +7,7 @@ import (
 
 	"github.com/mechanical-lich/landing_party/internal/generation"
 	"github.com/mechanical-lich/landing_party/internal/mapdef"
+	"github.com/mechanical-lich/landing_party/internal/sitescript/sitescripttest"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlentity"
 )
 
@@ -21,7 +22,7 @@ var loreStructureScripts = []string{"abandoned_reactor", "bunker", "castle", "ci
 // how many stamps were placed (a small map cannot space them all).
 func loreStampAll(t *testing.T, mapID, occupants string) (brutes, guards, lockers, placed int) {
 	t.Helper()
-	loreLoadData(t)
+	sitescripttest.LoadData(t)
 	md := mapdef.ByID(mapID)
 	w, h, _ := md.Size.Roll(91)
 	origins := map[string][2]int{}
@@ -62,7 +63,7 @@ func loreStampAll(t *testing.T, mapID, occupants string) (brutes, guards, locker
 // occupants: "none", has no structure guards: no brute, no named guard; the
 // structures themselves are there (their lockers).
 func TestLoreQuietSiteStructuresAreEmpty(t *testing.T) {
-	loreLoadData(t)
+	sitescripttest.LoadData(t)
 	var maps []string
 	for _, m := range mapdef.All() {
 		if m.Present != nil {
@@ -101,7 +102,7 @@ func TestLoreStructuresKeepGuardsByDefault(t *testing.T) {
 // An anchored feature's count is absolute: two caves' worth of spawns at an
 // origin on a large map is two, not two scaled by the map's area.
 func TestLoreAnchoredCountIsAbsolute(t *testing.T) {
-	loreLoadData(t)
+	sitescripttest.LoadData(t)
 	md := mapdef.ByID("earth_like")
 	seed := int64(1)
 	for ; seed < 500; seed++ {

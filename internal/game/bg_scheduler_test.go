@@ -10,15 +10,6 @@ import (
 	"github.com/mechanical-lich/mlge/event"
 )
 
-// bgAway puts the player in orbit of "live" with staffed planets away.
-func bgAway(t *testing.T, away ...string) (*WorldManager, *MainState) {
-	t.Helper()
-	wm := bgWorld(t, append([]string{"live"}, away...))
-	bgTravel(t, wm, away...)
-	bgTravel(t, wm, "live")
-	return wm, wm.Current()
-}
-
 func TestOwedTicksPaidAtBudgetPerFrame(t *testing.T) {
 	wm, live := bgAway(t, "a")
 	a := wm.loaded["a"]
@@ -126,7 +117,7 @@ func TestRobotOnlyPlanetKeepsRunning(t *testing.T) {
 	a := wm.loaded["a"]
 	bgRemoveCrew(a)
 	bgRemoveCrew(live)
-	b0Add(t, a, "hauler_robot", a.colonyName(), 3, 3)
+	multiAdd(t, a, "hauler_robot", a.colonyName(), 3, 3)
 	before := a.tick
 	wm.TickBackground(live)
 	if !wm.IsLoaded("a") || a.tick == before {
@@ -185,7 +176,7 @@ func TestLiveAndHostileDamageRaiseNothing(t *testing.T) {
 		t.Errorf("live damage raised %+v", wm.ActiveIncident())
 	}
 
-	b0Add(t, a, "mutant_grunt", "raiders:a", 5, 5)
+	multiAdd(t, a, "mutant_grunt", "raiders:a", 5, 5)
 	a.level.QueueEvent(bgDamage(a, "mutant_grunt"))
 	wm.TickBackground(live)
 	if wm.ActiveIncident() != nil {
@@ -275,7 +266,7 @@ func TestCombatHitFiresDamageEvent(t *testing.T) {
 	wm, _ := bgAway(t, "a")
 	a := wm.loaded["a"]
 	victim := bgDamage(a, "colonist").Victim
-	attacker := b0Add(t, a, "mutant_grunt", "raiders:a", 2, 1)
+	attacker := multiAdd(t, a, "mutant_grunt", "raiders:a", 2, 1)
 	var got []eventsystem.EntityDamagedEvent
 	a.level.Events.RegisterListener(listenFunc(func(ev eventsystem.EntityDamagedEvent) { got = append(got, ev) }), eventsystem.EntityDamaged)
 

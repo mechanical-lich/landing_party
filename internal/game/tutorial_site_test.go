@@ -5,11 +5,7 @@ import (
 
 	"github.com/mechanical-lich/landing_party/internal/components"
 	"github.com/mechanical-lich/landing_party/internal/factory"
-	"github.com/mechanical-lich/landing_party/internal/generation"
-	"github.com/mechanical-lich/landing_party/internal/mapdef"
 	fspath "github.com/mechanical-lich/landing_party/internal/path"
-	"github.com/mechanical-lich/landing_party/internal/scenario"
-	"github.com/mechanical-lich/landing_party/internal/settlement"
 	"github.com/mechanical-lich/landing_party/internal/storage"
 	"github.com/mechanical-lich/landing_party/internal/task_requests"
 	"github.com/mechanical-lich/landing_party/internal/world"
@@ -17,33 +13,6 @@ import (
 	"github.com/mechanical-lich/mlge/ecs"
 	"github.com/mechanical-lich/mlge/task"
 )
-
-// loadTutorialData loads the real maps, biomes and scenarios so newGame can
-// resolve the Training Ground. Scenarios are unloaded again afterwards, as the
-// other level tests do, so no test leaks an active scenario.
-func loadTutorialData(t *testing.T) {
-	t.Helper()
-	if err := mapdef.Load("data/maps"); err != nil {
-		t.Fatalf("load maps: %v", err)
-	}
-	if err := generation.LoadBiomes("data/biomes"); err != nil {
-		t.Fatalf("load biomes: %v", err)
-	}
-	if err := scenario.Load("data/scenarios"); err != nil {
-		t.Fatalf("load scenarios: %v", err)
-	}
-	empty := t.TempDir()
-	t.Cleanup(func() { _ = scenario.Load(empty) })
-}
-
-// isolateSettlements gives the test its own settlement map without leaving the
-// repo root (the setup script is read by relative path).
-func isolateSettlements(t *testing.T) {
-	t.Helper()
-	prev := settlement.Settlements
-	settlement.Settlements = make(map[string]*settlement.Settlement)
-	t.Cleanup(func() { settlement.Settlements = prev })
-}
 
 // tutorialSite generates the Training Ground the way buildParked does for an
 // unvisited location: through NewMainState with the map and scenario fixed.

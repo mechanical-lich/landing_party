@@ -31,7 +31,7 @@ func TestMeasureLoadedPlanet(t *testing.T) {
 	if err := scenario.Load("data/scenarios"); err != nil {
 		t.Fatal(err)
 	}
-	b0Campaign(t, "x")
+	multiCampaign(t, "x")
 	type run struct{ mapID, scenarioID string }
 	var kept []*MainState // all stay loaded, so each delta is one more planet's cost
 	for _, r := range []run{
@@ -48,7 +48,7 @@ func TestMeasureLoadedPlanet(t *testing.T) {
 		kept = append(kept, ms)
 		after := heapNow()
 		for i := 0; i < 5; i++ {
-			b0Worker(t, ms, ms.MainSettlement.CenterX+i, ms.MainSettlement.CenterY)
+			multiWorker(t, ms, ms.MainSettlement.CenterX+i, ms.MainSettlement.CenterY)
 		}
 		for i := 0; i < 300; i++ { // hostiles spawn and settle in
 			fspath.ResetFrameCounter()

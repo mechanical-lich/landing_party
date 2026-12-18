@@ -29,19 +29,6 @@ func rollRows(t *testing.T) {
 	t.Cleanup(func() { randomIsColony = prev })
 }
 
-// newSetupRun is a new human run with the picks, nobody awake.
-func newSetupRun(t *testing.T, seed int64, p expedition.Picks) (*campaign.Campaign, *WorldManager) {
-	t.Helper()
-	rollRows(t)
-	noWakeOnSeed(t)
-	isolateSettlements(t)
-	c, wm, err := newExpeditionOpts("Setup", seed, false, campaign.GenOptions{Expedition: p})
-	if err != nil {
-		t.Fatal(err)
-	}
-	return c, wm
-}
-
 // shipSleepers is the people asleep in the ship's pods.
 func shipSleepers(wm *WorldManager) []components.Person {
 	var out []components.Person

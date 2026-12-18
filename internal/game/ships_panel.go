@@ -24,7 +24,7 @@ type shipsPanel struct {
 	// nameInput and renameBtn rename the ship in view (stage 3).
 	nameInput *minui.TextInput
 	renameBtn *minui.Button
-	// xfer is the transfer section (stage 4, ships_stage4_panel.go), with
+	// xfer is the transfer section (stage 4, ships_transfer_panel.go), with
 	// two or more ships.
 	xfer    *transferSection
 	status  string
