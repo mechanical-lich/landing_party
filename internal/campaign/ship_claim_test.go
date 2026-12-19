@@ -22,7 +22,8 @@ func TestClaimingAHeldShip(t *testing.T) {
 	if _, err := c.ClaimShip(s, "Patient Heron"); err != nil {
 		t.Fatal(err)
 	}
-	if s.ID != e.FleetID || s.Owner != OwnerPlayer || s.Fleet != nil || !s.Deck || s.Make != mk || s.Title != "Patient Heron" || s.LocationID != "p2" {
+	// A rival's hull flew under its own drive: no drive to build (decision 22).
+	if s.ID != e.FleetID || s.Owner != OwnerPlayer || s.Fleet != nil || !s.Deck || s.Make != mk || s.Title != "Patient Heron" || s.LocationID != "p2" || s.NeedsDrive {
 		t.Errorf("the claimed ship: %+v", s)
 	}
 	if c.FleetByID(s.ID) != nil || len(c.FactionShips()) != before-1 || c.FleetByPresence(f.Presence.ID) != nil {
@@ -66,7 +67,9 @@ func TestClaimingATakenShip(t *testing.T) {
 	if _, err := c.ClaimShip(s, "Low Lantern"); err != nil {
 		t.Fatal(err)
 	}
-	if s.Owner != OwnerPlayer || s.LocationID != "p2" || c.Locations[b.ID] != nil {
+	// Taken from a rival and left, it is a rival's hull: it flew under its
+	// own drive (decision 22).
+	if s.Owner != OwnerPlayer || s.LocationID != "p2" || c.Locations[b.ID] != nil || s.NeedsDrive {
 		t.Errorf("the claimed taken ship: %+v", s)
 	}
 }

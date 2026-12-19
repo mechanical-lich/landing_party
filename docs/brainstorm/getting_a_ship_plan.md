@@ -1,7 +1,8 @@
 # Getting a ship: claiming, derelicts adrift, the shipyard
 
-Status: stages 1 and 3 built (2026-12-19; "As built (stage 1)" and
-"As built (stage 3)" at the end), stages 2 and 4 planned. The owner's decisions of 2026-12-18 are below
+Status: stages 1, 3 and 4 built (2026-12-19; "As built (stage 1)",
+"As built (stage 3)" and "As built (stage 4)" at the end), stage 2
+planned. The owner's decisions of 2026-12-18 are below
 (two rounds), and three rounds of 2026-12-19; the design follows them. What is left open is for
 the build. This plan is stage 5 of `multiple_ships_plan.md` ("getting
 a ship in play") written out, together with the part of
@@ -314,7 +315,22 @@ decisions by approving picks, not their own wording.
 20. **Unclaimable hulls** stay as built: a scrap hull and one at the worst
     decay have no helm, and the player can build one.
 
-### Enlarging a claimed ship's deck (not built)
+## Decision, sixth round (owner, 2026-12-19)
+
+21. **The FTL drive for a built ship.** Asked how a new ship gets a drive
+    (stage 4's question 4: the drive's only build was the repair, which
+    needs a quest's drive part), the owner: "Let's make the FTL something
+    we can research how to build, which then unlocks it as something we can
+    build for new ships." Built as "The FTL drive (decision 21)" under
+    "As built (stage 4)".
+22. **A claimed hull's drive.** The build's question 6, relayed by the
+    coordinating session as "treating a rival hull's drive as working,
+    since their ships already hop, but a derelict's as dead until you
+    build one"; the owner: "Go with the recommendation". The owner's
+    approval of the build's recommendation, not their own wording. Built
+    under "The FTL drive (decision 21)".
+
+### Enlarging a claimed ship's deck (built in stage 4)
 
 Stage 1 turns the boarded deck's own level into the player's ship with
 no new level, so a claimed ship is 64 by 48, 3 deep. To give it the same
@@ -867,3 +883,318 @@ box stands; how close a failed hop's derelict sits; how many hulls have no
 helm) were answered on 2026-12-19: decisions 17 to 20. Applied in the
 commit after cc1460c: fled peoples count, measured in days since they
 left; the box on a row of its own; the other two as built.
+
+## As built (stage 4)
+
+Built 2026-12-19 on `claude/shipyard-aae946` from dev 9106aeb. Developer
+docs: `the_ship.md` "Shipyards", `vmtest.md` (the `yard` debug command, the
+`yard:` targets, the `shipyard` state, the `shipyard` script).
+
+### How building and launching a ship plays
+
+1. On a site, Build > **Shipyard** (a category on sites only) offers Small
+   Shipyard (14 x 10), Medium (24 x 16), Large (36 x 24), the Shipyard
+   Console, the Welding Arm and the Helm. A yard size's ghost is its whole
+   rectangle, red where it cannot go; a click lays the yard out with its
+   top-left there, on clear, level ground with nothing built on it and no
+   other yard. The yard is recorded at once and its plates are ordered,
+   one build per tile (`shipyard_floor`); a colonist lays each as any floor,
+   and each plate takes its look from its place: the hazard band along the
+   outer rows facing out, on two sides at the corners, the keel mark along
+   the middle row, plain plates between.
+2. The console is built beside the yard (it serves the first yard within 3
+   tiles of it); welding arms beside it make hull work on the yard within 6
+   tiles of an arm go twice as fast.
+3. The hull is built on the yard from the pieces any building uses: hull
+   wall, hull floor, the airlock and blast door, the new **Hull Window**
+   (Walls), and the **Helm**, which the Shipyard category lists and which
+   may now be built on a yard tile (still also aboard, and on a deck not the
+   player's, as stage 1 left it).
+4. A click on the console opens its readout in the inspector: the yard, the
+   hull's tiles, its floors inside and its helms, and what keeps it from
+   being a ship, one line each: the yard not finished (plates to lay), no
+   hull, the hull open (how many tiles, the first four by place), no helm,
+   too small (its floors inside against the least size). With none: "Ready
+   to launch". **Launch** under the readout launches, or says why not.
+5. Launched: an alert ("The Lantern Vigil is launched from the shipyard at
+   Gleaming Cradle: 1 aboard."), the ship the player's, in orbit of the
+   site, named from the lore, in the Ships tab ("Yard-built hull"), on the
+   dashboard, the Star Map and the cycle of ships; the yard bare for the
+   next hull. The player stays on the site; the Ships tab's row or Tab goes
+   aboard.
+
+### The criteria (decision 10)
+
+What is on a yard tile is the hull's (`hullPieceAt`) when the tile has
+anything in its middle (a wall, a window), a floor laid over the plate
+(hull, bunker, advanced or straw floor: a build.json floor), or a door.
+Its floors closed in are its walked-on tiles that are no wall and no door.
+**Closed**: no such floor touches a tile that is not the hull (a bare
+plate, ground) or the yard's edge, by the four sides people walk across.
+Doors and airlocks count as closed, a window as a wall. **A helm**
+standing on the hull. **Least size**: 20 floors inside. And the yard
+finished (no plate left to lay; a tile built over counts as laid). Power,
+a drive, a shield and fuel are not checked.
+
+### What the launch carries and leaves
+
+- **Carries** (`moveYard`, one offset): every hull tile (floor and middle,
+  its light and radiation) and everything standing on one: fixtures, doors,
+  containers with what they hold, items lying there, the colony's people
+  (awake, asleep, downed: anyone of the colony's settlement) and its kept
+  animals; a room whose every tile moves. A floor under a moved wall or
+  door that is not a laid floor becomes hull floor. The colony's people
+  moved are the ship's crew (their settlement the ship's); what the colony
+  built and the containers there are the ship's (`takeOver`, as a claim);
+  their tasks drop back to the queue.
+- **The deck**: a ship level of the standard size (100 x 100 x 4), the
+  hull's box centred as `Hull.Build` centres a hull, on the bottom deck;
+  its middle (the crew's gathering tile and the camera's) the floor inside
+  nearest the box's middle (`ship_middle` region).
+- **Leaves**: the yard's tiles bare plates (its middle cleared, every
+  plate its own look); a body not of the colony's on the hull (a wild
+  creature, a rival's worker) stays where it stood, now on a plate; the
+  colony's people and things on bare plates stay; the colony's orders on
+  the hull are dropped (its plates still to lay stay). Nothing off the
+  yard changes.
+- **The record**: an entry of the player's at the site, make `yard_built`
+  (a hull with no map, as a claimed ship's), its awake limit the larger of
+  its beds and the people aboard, a title from the lore. No Legends line.
+  With no ship of the player's left it is the ship in view (decision 7 of
+  the ships plan); **nothing in play leaves a run with no ship today**, so
+  this is reached only by a test that drops the ship
+  (`TestShipyardLaunchWithNoShipLeft`).
+
+### A claimed ship's deck (decision 16)
+
+At a claim the boarding or derelict deck (64 x 48 x 3) is moved whole into
+a ship level of the standard size by the same move (`enlargedDeck`):
+tiles, entities, rooms, regions, stamps, modules, flags and the clock, its
+floors' box centred, each deck kept (z unchanged), the orders of its
+settlement moved with it; the ship gets a state of its own on the new
+level, and if the claim was made under the player the game goes on aboard
+it. **Ships claimed before this** are in version 5 saves, which the bump
+to version 6 refuses: there is nothing to enlarge on load, so no load path
+was built.
+
+### Draft numbers (all in data)
+
+- Yard sizes (`data/build.json`): small 14 x 10, medium 24 x 16, large
+  36 x 24. A plate (`shipyard_floor`): 1 stone, build time 2.
+- Console: metal 8, machine parts 2, circuits 4, build time 40. Welding
+  arm: metal 6, machine parts 3, build time 30. Hull window: metal 2,
+  crystal 2, build time 2. The helm keeps its cost (metal 3, crystal 1,
+  circuits 1).
+- `data/hulls.json` `shipyard`: least size 20 floors inside, a console's
+  reach 3 tiles, a welding arm's reach 6 tiles and speed x2 (arms do not
+  add up).
+- The parts rule (materials stage 4): the console and arm cost parts with
+  no research; the test now reads a shipyard's stations as ship machinery
+  (a draft reading, for the owner).
+
+### Choices made in the build (drafts for the owner)
+
+- A yard's tiles are its own floor (laid by colonists), not a structure
+  entity; the yard's outline is a record on the level.
+- The launch carries the hull only, not bare plates or what stands on them
+  (a person on a bare plate outside the hull is not aboard).
+- The FTL drive: first built as not buildable new (question 4); the
+  owner's answer, decision 21, is built below.
+- The reactor was already buildable on a site (the Refiner's machine,
+  behind Radiation Shielding); nothing aboard reads it as the ship's power.
+- The hull window blocks sight as a wall does (tiles have no see-through
+  flag).
+- The console and arm keep their ship-station Department line and "Dark on
+  auxiliary power" in the inspector (it means nothing on a site).
+- Words, all DRAFT: the menu's names and descriptions, the readout's and
+  refusals' lines, "Launch", the alert, "Yard-built hull".
+
+### Save
+
+`CampaignVersion` is **6**: a level saves its yards (`Yards`). A version 5
+save is refused, as the code already does. Round trips:
+`TestShipyardSaveRoundTrip` (half laid with its plates ordered; a hull on
+it), `TestShipyardLaunchMovesTheHull` (after a launch),
+`TestShipyardLaunchWithNoShipLeft`, `TestClaimedDeckIsTheStandardSize`.
+
+### Tests
+
+- World `shipyard_test.go`: a plate's look by its place; `In`, `Near`,
+  `Overlaps`, ids.
+- Game `shipyard_test.go`: the closed-hull check (closed, open, doored,
+  windowed, walls on the yard's edge, a floor on the edge, a bare plate
+  inside); each criterion failing alone; the launch (tiles, window, door,
+  helm, a locker and what it holds, an item, a room, a person inside move;
+  a person on a bare plate, a creature on the hull and a locker off the
+  yard stay; the yard bare with each plate's look; no tile off the yard
+  changes; the hull's order dropped; the hull centred, its middle a floor),
+  the launched ship the player's for every reader `TestRivalShipsAreNotThePlayers`
+  covers (the game's ships, `vmPlayerShips`, the Ships tab, `ShipAt`, the
+  Colonies tab, the inventory's rows, the Star Map's crew) before and after
+  a load; a colonist laying plates by their place, the welding arm's
+  speed and reach; the console's yard and readout and Launch; a yard only
+  on clear ground; the save round trips; no ship left.
+- Game `ship_claim_test.go`: `TestClaimedDeckIsTheStandardSize` (every
+  tile and entity where it was against the helm, rooms and the middle
+  moved, the crew's order moved, the helm reached from the crew, the game
+  going on aboard, after a load).
+- Changed: `TestClaimedShipIsThePlayers` (the claimed ship has a state of
+  its own on a standard level, not the deck's; its lab and armory were
+  placed by the player's own hull's middle, off the 64 x 48 deck, and are
+  placed by the helm now); `TestColonyDoctrineBuildMenuMatchesOldGame` (the
+  window in Walls, the Shipyard category); `TestShipStationsBuildable`
+  (the shipyard's stations are built on sites, in the Shipyard category);
+  `TestPartsRule` (above).
+- vmtest `shipyard` (new); `ship_claim` asserts the deck's size.
+- Fixed in passing: `TestDerelictAdriftSaveRoundTrip` (campaign) named
+  version 5 by number; it reads `CampaignVersion` now.
+
+### Checks
+
+Logs in the main checkout's `.claude/checks/`. Baseline: `e0a4ec5/` (the
+same code as dev 9106aeb), and dev's `vmtest-all` run here from a scratch
+worktree of 9106aeb for the states.
+
+- **4f84123** (final; the claim's HUD refresh since 64ee0a4): `make test`
+  (2 min 38 s) passes; `make vmtest-all` (3 min 43 s) 89 of 89 pass.
+- **64ee0a4**: `make test` (2 min 57 s) passes; `make vmtest-all` (4 min
+  1 s) 89 of 89; `make vmtest-check` ok; history dump (2 s) identical to
+  the baseline's line for line; `make soak` (8 min 37 s) every table row
+  and PASS line identical to the baseline's, 16 PASS, no FAIL. The change
+  since (the HUD after a claim) touches no soak or campaign step.
+- **8be7db2** (first build): `make test` failed only
+  `TestDerelictAdriftSaveRoundTrip` (above); vmtest-all 89 of 89; soak and
+  history identical. Its vmtest states put every script one tick behind
+  dev's: a frame's steps stopped on the state's done flag, which ordinary
+  play leaves set (checked with `lives` alone on each tree); taken out in
+  64ee0a4.
+- **vmtest states against dev's** (4f84123): 86 of 88 byte for byte the
+  same. `ship_claim` and `derelict_adrift` move from their claimed frame on
+  by the enlarged deck: the crew's, camera's and settlement's places
+  (offset into the standard level), what is in view, `player_ships[].deck`,
+  the new ship state's own `tick` and settlement stats, and the hover's
+  context and room; `ship_claim`'s HUD reads the ship's hold at once (dev
+  showed the deck's last count). `shipyard` is new.
+- **The game's log** across all 89 scripts: the one new line is
+  `[shipyard] yard 1 at sys_55 launched as …`, once, in `shipyard`. No new
+  repeating line.
+- **Frames:** `vmtest/out/shipyard/4f84123/`: `0001_yard_hull`,
+  `0002_criteria_failing`, `0003_shipyard_menu`, `0004_hull_closed`,
+  `0005_criteria_met`, `0006_launched`, `0007_yard_bare`, `0008_ships_tab`,
+  `0009_aboard_launched`; `vmtest/out/ship_claim/4f84123/0003_claimed_aboard.png`
+  and `vmtest/out/derelict_adrift/4f84123/0007_claimed_aboard.png` (the
+  enlarged decks).
+
+### Missing art
+
+None needed: `tiles_shipyard` (the plates and the hull window) is wired.
+The Launch and Shipyard icons (160, 48) and (208, 48) on `icons.png` are not
+used: the Launch order is a button in the inspector and the build menu's
+categories have no icons.
+
+### Questions for the owner
+
+1. **A hull taller than one level.** Built: one level, the yard's own deck.
+   What stands above the yard (a second deck built over it, a roof) stays
+   on the site. Recommendation: keep one level for now; later, carry the
+   yard's column up to the standard depth (4 decks) at a launch, so a
+   multi-deck hull built with stairs on the yard goes whole.
+2. **A space station.** Today's station sites are derelict stations; their
+   largest modules (hangar, cargo XL) are 21 by 13, so only a small yard
+   (14 x 10) fits, on clear floor, and a medium or large one never. The
+   launch from a station runs the same code (the ship at the station's
+   place, "beside" it), but it was not tried in play. Recommendation: allow
+   a station's yard over open space beside its hull (a gantry), or a yard
+   size for stations; for the owner.
+3. **What the launch takes.** Built: the hull only. A person or thing on a
+   bare plate outside the hull stays; the colony's people on the hull go,
+   asleep, downed or awake; a creature or rival not the colony's stays on
+   the site; a room or region partly over the hull stays; a fixture of two
+   tiles goes with the hull if its anchor tile is the hull's. Is that what
+   "everything on those tiles" should mean?
+4. **The FTL drive.** Answered: decision 21 (built, below).
+5. **The parts rule.** The console and welding arm cost parts with no
+   research; the test now counts a shipyard's stations as machinery. Keep,
+   or price them in plain materials, or put them behind a tech?
+
+### The FTL drive (decision 21)
+
+Built after the checks above, on the same branch.
+
+- **The research:** FTL Drive Construction (`ftl_drive_construction`,
+  `data/research.json`), last in the colony's tree, after Advanced
+  Radiation Shielding; at a research lab, Int 14, 600 work, 40 metal, 20
+  crystal, 10 radioactive material (no parts: the materials rule). It is
+  `manual_only`: no director ever researches it (`director.research` passes
+  it over), so the player's colony under a director, the mirrors and every
+  soak research exactly what they did.
+- **The drive:** `ftl_drive_build` (`data/build.json`), "FTL Drive", built
+  once the research is known, of the run's own drive (`type` `ftl_drive`:
+  an entity build now places its entry's `type` when it has one; every
+  other entity entry's type is its own key, so nothing else changes). 300
+  work; 40 metal, 20 crystal, 12 machine parts, 10 circuits, 6 seals, 10
+  radioactive material. Ship-only and a yard piece: built aboard (the
+  ship's Engineering category) or on a yard (the Shipyard category). The
+  build menu shows it locked until the research; a click on a locked entry
+  orders nothing now (`techLocked`, on the player's click and the ghost;
+  the director's path is untouched). The hidden repair entry (`ftl_drive`,
+  a drive part) is unchanged.
+- **The FTL hop:** a ship launched from a shipyard cannot jump by FTL
+  until a running FTL drive stands aboard (`ftlRefuses`, beside the
+  damaged opening's refusal: the journey, the travel modal, the list's
+  fuel): "FTL: no drive", "There is no FTL drive aboard. Regular speed only
+  until one is built." (DRAFT). A broken drive does not count. Regular
+  speed is as before (fuel only). A drive built on the yard goes with the
+  hull at the launch. The run's own ship keeps its drive and is unchanged.
+- **A claimed ship** (decision 22): a claimed derelict is held to the
+  same rule as a launched ship, a claimed rival's hull is not. The ship's
+  record carries it: `needs_drive` (`Ship.NeedsDrive`, saved), set at a
+  launch and when `ClaimShip` claims a ship with a `Derelict` part (before
+  dropping that part), so it is told apart after the claim and after a
+  load. A derelict left by a rival's failed hop has a `Derelict` part
+  (its drive is what failed): held to it. A ship the player took (its crew
+  killed) and left with no owner has no `Derelict` part, and is claimed as
+  a rival's hull that flew under its own drive: not held. Regular speed is
+  unchanged for both. The travel window says why ("FTL: no drive", as for a
+  launched ship). Decided first as "not held" (question 6); changed after
+  the owner's decision 22.
+- **Fixed in passing:** a launched ship's state was made before it was one
+  of the game's ships, so it had a site's build menu (the Shipyard
+  category, none of the ship's); it is one of them first now
+  (`TestShipyardLaunchedShipHasAShipsMenu`).
+- **Tests:** `TestShipyardFTLDriveNeedsResearch` (the entries; locked and
+  no order before the research, an order on the yard after, none off it),
+  `TestShipyardShipNeedsADriveToHop` (the run's own ship unchanged; a
+  launched ship refused FTL and not regular speed, by the journey too; a
+  broken drive refused; a running one lets it; before and after a load; a
+  claimed hull not held), `TestShipyardLaunchedShipHasAShipsMenu`; the
+  snapshots `TestColonyDoctrineResearchMatchesOldGame` and
+  `TestColonyDoctrineBuildMenuMatchesOldGame` gain the tech and the drive.
+- **vmtest `shipyard`** goes on aboard the launched ship: the drive locked
+  in Engineering (`drive_locked`), the travel modal with no drive
+  (`no_drive_travel`), after `unlock` the drive open (`drive_unlocked`),
+  and with a drive placed aboard FTL offered (`drive_aboard_travel`). A
+  fuel tank and fuel are put aboard by the script.
+- **Question 6 (a claimed hull's drive)** was answered: decision 22.
+- **Tests for decision 22:** campaign `TestClaimingAHeldShip` and
+  `TestClaimingATakenShip` (a rival's, and a taken ship's: no
+  `needs_drive`), `TestDerelictAdriftClaimed` (campaign: `needs_drive`);
+  game `TestDerelictAdriftBoardedAndClaimed` (refused FTL and not regular
+  speed, before and after a load; a drive aboard lets it, after a load
+  too), `TestClaimedShipIsThePlayers` (the claimed mothership jumps).
+- **Fixed in passing:** `TestTakeApartEveryBuildable` walks entity entries
+  by their key as a blueprint; an entry placing another's blueprint (the
+  new drive) is walked under that one.
+- **Checks for decisions 21 and 22,** on **f7e3a14** (final code): `make
+  test` (2 min 19 s) passes; `make vmtest-all` (3 min 42 s) 89 of 89;
+  history dump (1 s) identical to the `e0a4ec5` baseline line for line;
+  `make soak` (8 min 14 s) every table row and PASS line identical to the
+  baseline's, 16 PASS, no FAIL. `vmtest-check` not run: `vmhook.go` is
+  unchanged since 4f84123. vmtest states against 4f84123's run: 88 of 89
+  byte for byte the same; `shipyard` the same in its first nine frames and
+  four more (the drive). The game's log: no new line. A first run on
+  65071d8 (stopped when decision 22 came) failed `TestTakeApartEveryBuildable`
+  on the new drive entry (fixed in f7e3a14). Frames:
+  `vmtest/out/shipyard/f7e3a14/0010_drive_locked.png`,
+  `0011_no_drive_travel.png`, `0012_drive_unlocked.png`,
+  `0013_drive_aboard_travel.png`.

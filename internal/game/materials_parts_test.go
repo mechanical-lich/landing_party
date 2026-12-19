@@ -39,10 +39,16 @@ var stage4PartsAllowed = map[string]bool{
 }
 
 // shipMachinery reports a ship station built aboard: the ship's machinery,
-// which may cost parts (the owner, 2026-12-12, ship stations stage 1).
+// which may cost parts (the owner, 2026-12-12, ship stations stage 1); and
+// a shipyard's, built on a site (its console and welding arm, getting a
+// ship stage 4: a draft reading of the rule, for the owner).
 func shipMachinery(key string) bool {
 	e, err := factory.Create(key, 0, 0, 0)
-	return err == nil && components.ShipStationOf(e) != nil && construction.GetBuildable(key).ShipOnly
+	if err != nil || components.ShipStationOf(e) == nil {
+		return false
+	}
+	b := construction.GetBuildable(key)
+	return b.ShipOnly || b.Category == "shipyard" && components.ShipStationOf(e).Department == "Shipyard"
 }
 
 // The re-pricing rule (materials stage 4, the owner's choices of

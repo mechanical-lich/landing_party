@@ -2065,7 +2065,8 @@ func (s *MainState) handleMouseClick(e input.MouseClickEvent) {
 						s.storageInspector.Open(ent)
 					} else if components.StasisPodOf(ent) != nil || components.GraveOf(ent) != nil || components.LifeOf(ent) != nil ||
 						components.VatOf(ent) != nil || // an algae vat: how it grows (farming)
-						components.TroughOf(ent) != nil || components.KeptOf(ent) != nil { // a pen, a kept animal (farming stage 3)
+						components.TroughOf(ent) != nil || components.KeptOf(ent) != nil || // a pen, a kept animal (farming stage 3)
+						ent.Blueprint == yardConsoleBlueprint { // a shipyard's console: its readout and Launch
 						// Who sleeps in a pod (and Wake), who lies under a
 						// marker (colonist lives, stage 0), a baby or child
 						// (stage 4: not a worker).
@@ -2215,6 +2216,21 @@ func (s *MainState) addBuildTask(x, y int) {
 	// corner. entityFootprint centers on the stored position using startX = x - w/2,
 	// startY = y - h/2, so adding w/2 and h/2 back makes the click tile the origin.
 	buildable := construction.GetBuildable(s.buildMode)
+	if s.techLocked(s.buildMode) {
+		message.PostMessage("Build", buildable.Name+" needs research first.") // DRAFT
+		return
+	}
+	if _, _, ok := buildable.YardSize(); ok {
+		// A shipyard: its yard laid out with its top-left at the click.
+		if why := s.layYard(s.buildMode, x, y); why != "" {
+			message.PostMessage("Build", "No shipyard here: "+why+".") // DRAFT
+		} else {
+			message.PostMessage("Build", buildable.Name+" laid out: its plates are ordered.") // DRAFT
+		}
+		s.CursorMode = gui.CursorModeDefault
+		s.mouseDragging = false
+		return
+	}
 	if buildable.IsEntity {
 		if sc := factory.GetSize(s.buildMode); sc != nil {
 			x += sc.Width / 2
@@ -2247,8 +2263,13 @@ func (s *MainState) queueRetrieve(item *ecs.Entity, x, y, z int) {
 // (a sized entity's centre), unless one is already ordered there. The build
 // cursor and the director both order through it.
 func (s *MainState) queueBuild(kind string, x, y, z int) bool {
-	if construction.GetBuildable(kind).ShipOnly && !s.shipOnlyHere(kind) {
-		message.PostMessage("Build", construction.GetBuildable(kind).Name+" can only be built aboard the ship.") // DRAFT
+	b := construction.GetBuildable(kind)
+	if b.YardPiece && !b.ShipOnly && !s.onYard(x, y, z) {
+		message.PostMessage("Build", b.Name+" can only be built on a shipyard's yard.") // DRAFT
+		return false
+	}
+	if b.ShipOnly && !s.shipOnlyHere(kind) && !(b.YardPiece && s.onYard(x, y, z)) {
+		message.PostMessage("Build", b.Name+" can only be built aboard the ship.") // DRAFT
 		return false
 	}
 	if construction.GetBuildable(kind).SiteOnly && s.aboardShip() {
@@ -2256,6 +2277,19 @@ func (s *MainState) queueBuild(kind string, x, y, z int) bool {
 		return false
 	}
 	return orderBuild(s.MainSettlement, s.level, kind, x, y, z)
+}
+
+// techLocked reports whether kind needs a tech the player has not
+// researched (the build menu shows it locked; a click orders nothing).
+func (s *MainState) techLocked(kind string) bool {
+	t := construction.GetBuildable(kind).RequiredTech
+	return t != "" && !s.hasTech(t)
+}
+
+// onYard reports whether (x, y, z) is a tile of a shipyard's yard on this
+// site (a ship's pieces may be built there).
+func (s *MainState) onYard(x, y, z int) bool {
+	return s.level != nil && !s.aboardShip() && s.level.YardAt(x, y, z) != nil
 }
 
 // aboardShip reports whether this state is one of the player's ships.
@@ -3295,9 +3329,13 @@ func (s *MainState) openInspector(e *ecs.Entity) {
 	s.inspector.onSleep = s.sleepFromInspector
 	s.inspector.onSow = nil
 	s.inspector.onSlaughter = nil
+	s.inspector.onLaunch = nil
 	if s.MainSettlement != nil && s.campaign != nil {
 		s.inspector.onSow = s.sowFromInspector
 		s.inspector.onSlaughter = s.slaughterFromInspector
+		if s.ordersHere() && !s.aboardShip() {
+			s.inspector.onLaunch = s.launchFromConsole
+		}
 	}
 	previewLevel = s.level // a sleeper's job lean is weighed here
 	s.inspector.Open(s.campaign, s.level, e)

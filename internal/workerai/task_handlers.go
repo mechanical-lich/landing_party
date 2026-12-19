@@ -1079,7 +1079,7 @@ func handleBuildTask(level *world.Level, entity *ecs.Entity, wc *components.Work
 
 	if rlai.WithinRange(pc.GetX(), pc.GetY(), pc.GetZ(), wc.CurrentTask.X, wc.CurrentTask.Y, wc.CurrentTask.Z, 1, 1, 0) {
 		// Progress lives in the request data so multiple workers share the same counter
-		buildRequest.Progress += workStep(wc, entity, "Str")
+		buildRequest.Progress += multStep(wc, entity, buildSpeedAt(level, buildRequest.X, buildRequest.Y, buildRequest.Z))
 		wc.CurrentTask.Data = buildRequest
 		if buildRequest.Progress >= buildRequest.Required {
 			sc := entity.GetComponent(components.Settlement).(*components.SettlementComponent)
@@ -1091,7 +1091,11 @@ func handleBuildTask(level *world.Level, entity *ecs.Entity, wc *components.Work
 			} else if buildable.Patch {
 				PatchBreach(level, buildRequest.X, buildRequest.Y, buildRequest.Z)
 			} else if buildable.IsEntity {
-				newEntity, err := factory.Create(buildRequest.Type, buildRequest.X, buildRequest.Y, buildRequest.Z)
+				bp := buildRequest.Type
+				if buildable.Type != "" {
+					bp = buildable.Type // an entry that places another's blueprint (a new FTL drive)
+				}
+				newEntity, err := factory.Create(bp, buildRequest.X, buildRequest.Y, buildRequest.Z)
 				if err == nil {
 					canPlace := true
 					if newEntity.HasComponent(rlcomponents.Size) {
@@ -1186,6 +1190,9 @@ func handleBuildTask(level *world.Level, entity *ecs.Entity, wc *components.Work
 				variant := 0
 				if tileDef.AutoTile == 0 {
 					variant = utility.GetRandom(0, len(tileDef.Variants))
+				}
+				if yd := level.YardAt(buildRequest.X, buildRequest.Y, buildRequest.Z); yd != nil && buildRequest.Type == world.YardFloor {
+					variant = yd.FloorVariant(buildRequest.X, buildRequest.Y) // by its place in the yard
 				}
 				// PaintTile dispatches into the slot declared by the tile def.
 				level.PaintTile(buildRequest.X, buildRequest.Y, buildRequest.Z, buildRequest.Type, variant)

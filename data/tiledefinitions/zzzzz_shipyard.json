@@ -1,0 +1,160 @@
+[
+ {
+  "name": "shipyard_floor",
+  "label": "Shipyard floor",
+  "layer": "floor",
+  "material": "metal",
+  "description": "DRAFT. A shipyard's yard plate (getting_a_ship_plan.md, stage 4). Variants by place in the yard: 0-1 plain, 2 keel mark, 3-6 band N E S W, 7-10 band NW NE SE SW.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 0
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 0
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 0
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 0
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 0
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 0
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 0
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 0
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 0
+   },
+   {
+    "variant": 9,
+    "spriteX": 288,
+    "spriteY": 0
+   },
+   {
+    "variant": 10,
+    "spriteX": 320,
+    "spriteY": 0
+   }
+  ],
+  "resource": "tiles_shipyard"
+ },
+ {
+  "name": "hull_window",
+  "label": "Hull window",
+  "base": "hull_wall",
+  "solid": true,
+  "autoTile": 2,
+  "mixId": 2,
+  "material": "metal",
+  "description": "DRAFT. A hull wall with glass let in (getting_a_ship_plan.md, stage 4): a hull wall for every rule; tiles_shipyard row y = 32, the sixteen hull_wall pieces in their order.",
+  "variants": [
+   {
+    "variant": 0,
+    "spriteX": 0,
+    "spriteY": 32
+   },
+   {
+    "variant": 1,
+    "spriteX": 32,
+    "spriteY": 32
+   },
+   {
+    "variant": 2,
+    "spriteX": 64,
+    "spriteY": 32
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 32
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 32
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 32
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 32
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 32
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 32
+   },
+   {
+    "variant": 9,
+    "spriteX": 288,
+    "spriteY": 32
+   },
+   {
+    "variant": 10,
+    "spriteX": 320,
+    "spriteY": 32
+   },
+   {
+    "variant": 11,
+    "spriteX": 352,
+    "spriteY": 32
+   },
+   {
+    "variant": 12,
+    "spriteX": 384,
+    "spriteY": 32
+   },
+   {
+    "variant": 13,
+    "spriteX": 416,
+    "spriteY": 32
+   },
+   {
+    "variant": 14,
+    "spriteX": 448,
+    "spriteY": 32
+   },
+   {
+    "variant": 15,
+    "spriteX": 480,
+    "spriteY": 32
+   }
+  ],
+  "resource": "tiles_shipyard"
+ }
+]

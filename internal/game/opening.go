@@ -401,6 +401,39 @@ func openingRefuses(s *campaign.Ship, mode string) string {
 	return ""
 }
 
+// ftlRefuses is why sh may not make a journey in mode ("" when it may):
+// its drive down (the damaged opening), or, for a ship launched from a
+// shipyard or a derelict claimed, no FTL drive aboard (getting a ship,
+// decisions 21 and 22 of 2026-12-19).
+// Regular speed is never refused here.
+func ftlRefuses(sh *playerShip, mode string) string {
+	if sh == nil {
+		return ""
+	}
+	if r := openingRefuses(sh.rec, mode); r != "" {
+		return r
+	}
+	if mode == campaign.ModeFTL && noDriveAboard(sh) {
+		return noDriveReason
+	}
+	return ""
+}
+
+// noDriveReason is the refusal of an FTL hop by a ship with no drive (DRAFT).
+const noDriveReason = "there is no FTL drive aboard: regular speed only until one is built"
+
+// noDriveAboard reports a ship that needs a drive built to jump
+// (Ship.NeedsDrive: launched from a shipyard, a derelict claimed) with no
+// running FTL drive aboard. The run's own ship keeps its drive; a claimed
+// rival's hull flies under its own (decision 22).
+func noDriveAboard(sh *playerShip) bool {
+	if sh == nil || sh.rec == nil || !sh.rec.NeedsDrive {
+		return false
+	}
+	d := sh.drive()
+	return d == nil || d.Blueprint != driveBlueprint
+}
+
 // scanRefuses is why s's long scanner cannot sweep ("" when it can).
 func scanRefuses(s *campaign.Ship) string {
 	if s.DriveDown() {

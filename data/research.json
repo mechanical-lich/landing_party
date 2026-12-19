@@ -912,5 +912,15 @@
         "required_int": 12,
         "requires_tech": "grey_hull_lattice",
         "develop": { "hull": "_draft Ring 18, the fourth deck" }
+    },
+    "ftl_drive_construction": {
+        "name": "FTL Drive Construction",
+        "description": "DRAFT. How to build an FTL drive from nothing: the field coils, the core and its shielding. Unlocks the FTL Drive for new ships, built on a shipyard's yard or aboard.",
+        "duration": 600,
+        "cost": { "metal": 40, "crystal": 20, "radioactive_material": 10 },
+        "required_building": "research_lab",
+        "required_int": 14,
+        "requires_tech": "advanced_radiation_shielding",
+        "manual_only": true
     }
 }

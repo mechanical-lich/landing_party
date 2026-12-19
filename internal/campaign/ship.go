@@ -86,6 +86,13 @@ type Ship struct {
 	// its deck is built from. Only a ship with no owner and no fleet has
 	// one; claimed, it goes.
 	Derelict *Derelict `json:"derelict,omitempty"`
+
+	// NeedsDrive: the ship jumps by FTL only with a running FTL drive
+	// aboard (getting a ship, decisions 21 and 22): a hull launched from a
+	// shipyard, and a derelict claimed (its own drive is dead; a failed
+	// hop's derelict's is what failed). A claimed rival's hull flew under
+	// its own drive and has none of this.
+	NeedsDrive bool `json:"needs_drive,omitempty"`
 }
 
 // AddShip adds a ship of owner's at locID to the list and returns it.

@@ -2,8 +2,10 @@ package game
 
 import (
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
+	"sort"
 	"testing"
 
 	"github.com/mechanical-lich/landing_party/internal/campaign"
@@ -13,6 +15,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/ship"
 	"github.com/mechanical-lich/landing_party/internal/storage"
 	"github.com/mechanical-lich/landing_party/internal/task_requests"
+	"github.com/mechanical-lich/landing_party/internal/world"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
 	"github.com/mechanical-lich/mlge/ecs"
 	"github.com/mechanical-lich/mlge/task"
@@ -181,8 +184,9 @@ func TestClaimedShipIsThePlayers(t *testing.T) {
 	crew[1].AddComponent(&rlcomponents.DeadComponent{})
 	downed(crew[2])
 	// Fixtures aboard: one of a kind the crew use, one particular to the
-	// greys.
-	cx, cy, cz := soleShip(wm).hullOn(ms.level).Center()
+	// greys, by the helm (on the deck: the player's own hull's middle is off
+	// a boarding level's 64 by 48).
+	cx, cy, cz, _ := entityXYZ(helm)
 	lab := placeEntity(t, ms, "research_lab", cx-2, cy-2, cz)
 	armory := placeEntity(t, ms, "grey_armory", cx+2, cy-2, cz)
 	before := len(c.FactionShips())
@@ -219,7 +223,9 @@ func TestClaimedShipIsThePlayers(t *testing.T) {
 	}
 	s := c.ShipByID(id)
 	sh := wm.shipByID(id)
-	if s == nil || sh == nil || s.Owner != campaign.OwnerPlayer || s.Fleet != nil || s.LocationID != to || sh.ms != ms || sh.title() == "" {
+	// Its deck enlarged (decision 16): a state of its own, on a level of the
+	// standard size.
+	if s == nil || sh == nil || s.Owner != campaign.OwnerPlayer || s.Fleet != nil || s.LocationID != to || sh.ms == ms || sh.level().GetWidth() != ship.LevelWidth || sh.title() == "" {
 		t.Fatalf("the claimed ship: %+v", s)
 	}
 	if c.Locations[id] != nil || wm.loaded[id] != nil || len(c.FactionShips()) != before-1 || c.FleetByPresence("fp777") != nil {
@@ -274,6 +280,10 @@ func TestClaimedShipIsThePlayers(t *testing.T) {
 		hx, hy, hz := claimed.hull().Center()
 		if p := claimed.level().Regions["boarding_ship"]; len(p) == 0 || p[0] != [3]int{hx, hy, hz} {
 			t.Errorf("%s: its middle at %d,%d,%d", when, hx, hy, hz)
+		}
+		// A rival's hull flies under its own drive (decision 22).
+		if claimed.rec.NeedsDrive || ftlRefuses(claimed, campaign.ModeFTL) != "" {
+			t.Errorf("%s: the claimed rival is refused FTL: %q", when, ftlRefuses(claimed, campaign.ModeFTL))
 		}
 	}
 	check(wm, "in play")
@@ -372,5 +382,96 @@ func TestBoardedKeelHullHasAHelmOnItsBridge(t *testing.T) {
 	x, y, z, _ := entityXYZ(helms[0])
 	if r := ms.level.RoomAt(x, y, z); r != "Bridge" {
 		t.Errorf("the %s's helm stands in %q", c.ShipByID(f.ID).Make, r)
+	}
+}
+
+// A claimed ship's deck is the standard size (decision 16): the boarding
+// level's contents moved by one offset, every tile and entity where it was
+// against the rest, its rooms and its middle with them, its helm reachable
+// from its crew, and its crew's orders moved with them.
+func TestClaimedDeckIsTheStandardSize(t *testing.T) {
+	c, wm, loc, ms, party, helm := claimDeckScene(t, 2)
+	for _, e := range presenceBodies(ms.level, "fp777") {
+		e.AddComponent(&rlcomponents.DeadComponent{})
+	}
+	old := ms.level
+	hx, hy, hz, _ := entityXYZ(helm)
+	type spot struct {
+		bp      string
+		x, y, z int
+	}
+	snap := func(lv *world.Level, ox, oy, oz int) (map[string]int, []spot) {
+		tiles := map[string]int{}
+		for z := 0; z < lv.GetDepth(); z++ {
+			for y := 0; y < lv.GetHeight(); y++ {
+				for x := 0; x < lv.GetWidth(); x++ {
+					if p := lv.GetTilePtr(x, y, z); !p.Floor.IsEmpty() || !p.Middle.IsEmpty() {
+						tiles[tileKey(p)]++
+					}
+				}
+			}
+		}
+		var at []spot
+		for _, list := range [][]*ecs.Entity{lv.Entities, lv.StaticEntities} {
+			for _, e := range list {
+				if x, y, z, ok := entityXYZ(e); ok && x >= 0 && y >= 0 && x < lv.GetWidth() && y < lv.GetHeight() {
+					at = append(at, spot{e.Blueprint, x - ox, y - oy, z - oz})
+				}
+			}
+		}
+		sort.Slice(at, func(i, j int) bool { return fmt.Sprint(at[i]) < fmt.Sprint(at[j]) })
+		return tiles, at
+	}
+	tilesBefore, atBefore := snap(old, hx, hy, hz)
+	rooms, mid := len(old.Rooms), old.Regions["boarding_ship"][0]
+	st := ms.MainSettlement
+	order := &task.Task{Action: task_requests.BuildAction, X: hx + 1, Y: hy, Z: hz,
+		Data: task_requests.BuildRequest{Type: "work_light", X: hx + 1, Y: hy, Z: hz, Required: 5}}
+	st.Tasks.AddTask(order)
+	wm.claims = []string{loc.ID}
+	wm.settleClaims(ms)
+	sh := wm.shipByID(loc.ID)
+	if sh == nil || c.ShipByID(loc.ID).Owner != campaign.OwnerPlayer {
+		t.Fatal("not claimed")
+	}
+	lv := sh.level()
+	if lv == old || lv.GetWidth() != ship.LevelWidth || lv.GetHeight() != ship.LevelHeight || lv.GetDepth() != ship.LevelDepth {
+		t.Fatalf("the deck is %dx%dx%d", lv.GetWidth(), lv.GetHeight(), lv.GetDepth())
+	}
+	if ms.next != sh.ms || !ms.done {
+		t.Error("claimed under the player, the game does not go on aboard the enlarged deck")
+	}
+	nx, ny, nz, _ := entityXYZ(helm)
+	dx, dy := nx-hx, ny-hy
+	tilesAfter, atAfter := snap(lv, nx, ny, nz)
+	if fmt.Sprint(tilesBefore) != fmt.Sprint(tilesAfter) {
+		t.Errorf("the tiles moved unlike:\n before %v\n after  %v", tilesBefore, tilesAfter)
+	}
+	if fmt.Sprint(atBefore) != fmt.Sprint(atAfter) {
+		t.Errorf("the entities moved unlike:\n before %v\n after  %v", atBefore, atAfter)
+	}
+	if len(lv.Rooms) != rooms || lv.Regions["boarding_ship"][0] != [3]int{mid[0] + dx, mid[1] + dy, mid[2]} {
+		t.Errorf("rooms %d (want %d), middle %v", len(lv.Rooms), rooms, lv.Regions["boarding_ship"])
+	}
+	if br := order.Data.(task_requests.BuildRequest); order.X != hx+1+dx || br.X != hx+1+dx || br.Y != hy+dy {
+		t.Errorf("the order did not move with the deck: %d,%d", br.X, br.Y)
+	}
+	var starts []reachCell
+	for _, e := range party {
+		if x, y, z, ok := entityXYZ(e); ok {
+			starts = append(starts, reachCell{x, y, z})
+		}
+	}
+	reach := derelictReach(lv, starts, true, true)
+	ok := false
+	for _, d := range [4][2]int{{1, 0}, {-1, 0}, {0, 1}, {0, -1}} {
+		ok = ok || reach[reachCell{nx + d[0], ny + d[1], nz}]
+	}
+	if !ok {
+		t.Error("the helm is out of the crew's reach on the enlarged deck")
+	}
+	loaded := reloadCampaign(t, wm)
+	if got := loaded.shipByID(loc.ID).level(); got.GetWidth() != ship.LevelWidth || len(helmsOn(got)) != 1 {
+		t.Errorf("after a load the deck is %dx%d", got.GetWidth(), got.GetHeight())
 	}
 }

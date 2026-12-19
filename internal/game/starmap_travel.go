@@ -126,7 +126,14 @@ func (p *starMapPanel) fillTravelModal() {
 		p.tmFTLBtn.Text = fmt.Sprintf("FTL (%d awake)", len(awake))                           // DRAFT
 	}
 	p.tmFTLBtn.SetEnabled(fuel >= ftl.Fuel)
-	if r := openingRefuses(p.ship().record(), campaign.ModeFTL); r != "" {
+	if r := ftlRefuses(p.ship(), campaign.ModeFTL); r == noDriveReason {
+		// A ship launched from a shipyard with no drive built aboard.
+		p.tmFTL.Text = "FTL: no drive" // DRAFT
+		p.tmShield.Text = ""
+		p.tmAwake.Text = "There is no FTL drive aboard. Regular speed only until one is built." // DRAFT
+		p.tmFTLBtn.Text = "No drive"                                                            // DRAFT
+		p.tmFTLBtn.SetEnabled(false)
+	} else if r != "" {
 		// The damaged opening: no FTL on auxiliary power (opening.go).
 		p.tmFTL.Text = "FTL: drive down" // DRAFT
 		p.tmShield.Text = ""

@@ -1,0 +1,155 @@
+{"name":"shipyard","seed":777,"config":{"rivalsByCount":true}}
+# Getting a ship, stage 4 (docs/brainstorm/getting_a_ship_plan.md,
+# "Building a ship"): on the start system's world three people beam down;
+# a small shipyard is laid out by the colony (its plates laid at once, its
+# console and a welding arm beside it) and a hull stamped on it a wall tile
+# short, with no helm. The console's readout says the hull is open and has
+# no helm. A colonist builds the missing hull wall from the Build menu, and
+# the helm from the Shipyard category; the readout says the ship is ready.
+# Launch: the hull and the person aboard it become the player's second
+# ship, its deck the standard size, the yard bare; the Ships tab lists it
+# and a row goes aboard it. Then the FTL drive (below).
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"VM Yard"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"777"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"wait","ticks":20}
+{"op":"debug","cmd":"wake 6"}
+{"op":"debug","cmd":"hour 9"}
+{"op":"wait","ticks":20}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"row:locList:start"}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"campaign.in_orbit","eq":true}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":5}
+{"op":"click","target":"dash:returnSiteBtn"}
+{"op":"wait_until","path":"state","eq":"site","max_ticks":120}
+{"op":"debug","cmd":"hour 9"}
+{"op":"debug","cmd":"place storage_locker -2 -2"}
+{"op":"debug","cmd":"stock metal 30"}
+{"op":"debug","cmd":"stock crystal 10"}
+{"op":"debug","cmd":"stock circuits 5"}
+# The yard, laid out with its plates, its console and a welding arm.
+{"op":"debug","cmd":"yard small 4 -18"}
+{"op":"debug","cmd":"reveal map"}
+{"op":"debug","cmd":"yard hull 1"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"shipyard.yards.0.unlaid","eq":0}
+{"op":"assert","path":"shipyard.yards.0.open","eq":1}
+{"op":"assert","path":"shipyard.yards.0.helms","eq":0}
+{"op":"screenshot","name":"yard_hull"}
+# The console's readout: the hull is open, and has no helm.
+{"op":"debug","cmd":"focus shipyard_console"}
+{"op":"click","target":"focused"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"entity_inspector.blueprint","eq":"shipyard_console"}
+{"op":"assert","path":"entity_inspector.launch","eq":true}
+{"op":"assert","path":"entity_inspector.text","contains":"The hull is open at 1 tiles"}
+{"op":"assert","path":"entity_inspector.text","contains":"The hull has no helm."}
+{"op":"screenshot","name":"criteria_failing"}
+{"op":"click","target":"inspect:launch"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"entity_inspector.text","contains":"Cannot launch: The hull is open"}
+{"op":"assert","path":"player_ships","eq":null}
+{"op":"click","target":"inspect:close"}
+{"op":"wait","ticks":2}
+# A colonist closes the hull and builds the helm.
+{"op":"click","target":"hud:cat_walls"}
+{"op":"click","target":"hud:build_hull_wall"}
+{"op":"click","target":"yard:gap"}
+{"op":"wait","ticks":2}
+{"op":"click","target":"hud:sub_back"}
+{"op":"click","target":"hud:cat_shipyard"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"shipyard_menu"}
+{"op":"click","target":"hud:build_helm"}
+{"op":"click","target":"yard:helm"}
+{"op":"wait","ticks":2}
+{"op":"click","target":"yard:helm","button":"right"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"cursor_mode","eq":"default"}
+{"op":"wait_until","path":"shipyard.yards.0.problems.#","eq":0,"max_ticks":6000}
+{"op":"assert","path":"shipyard.yards.0.helms","eq":1}
+{"op":"assert","path":"shipyard.yards.0.open","eq":0}
+{"op":"screenshot","name":"hull_closed"}
+{"op":"debug","cmd":"focus shipyard_console"}
+{"op":"click","target":"focused"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"entity_inspector.text","contains":"Ready to launch"}
+{"op":"screenshot","name":"criteria_met"}
+# Launch: the second ship, its deck the standard size, the yard bare.
+{"op":"click","target":"inspect:launch"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"player_ships.#","eq":2}
+{"op":"assert","path":"player_ships.1.make","eq":"yard_built"}
+{"op":"assert","path":"player_ships.1.deck","eq":"100x100x4"}
+{"op":"assert","path":"player_ships.1.location_id","eq":"sys_55"}
+{"op":"assert","path":"shipyard.yards.0.pieces","eq":0}
+{"op":"assert","path":"entity_inspector.text","contains":"Launched."}
+{"op":"screenshot","name":"launched"}
+{"op":"click","target":"inspect:close"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"yard_bare"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"tab:ships"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"ships_tab"}
+{"op":"click","target":"row:ships:ship2"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":60}
+{"op":"assert","path":"player_ships.1.in_view","eq":true}
+{"op":"wait","ticks":20}
+{"op":"screenshot","name":"aboard_launched"}
+# The FTL drive (the owner, 2026-12-19: researched, then built for new
+# ships): locked in Engineering until FTL Drive Construction is known; with
+# no drive aboard the launched ship's travel modal offers regular speed
+# only; with one aboard, FTL.
+{"op":"debug","cmd":"journeys played"}
+{"op":"debug","cmd":"place fuel_tank 0 2"}
+{"op":"debug","cmd":"stock fuel 60"}
+{"op":"click","target":"hud:cat_ship_engineering"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"drive_locked"}
+{"op":"click","target":"hud:sub_back"}
+{"op":"key","key":"O"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"row:locList:unidentified:0"}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"travel_modal.ftl","eq":"FTL: no drive"}
+{"op":"assert","path":"travel_modal.ftl_button","eq":"No drive"}
+{"op":"screenshot","name":"no_drive_travel"}
+{"op":"click","target":"dash:tmCancel"}
+{"op":"wait","ticks":2}
+{"op":"debug","cmd":"unlock ftl_drive_construction"}
+{"op":"click","target":"dash:returnShipBtn"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":60}
+{"op":"click","target":"hud:cat_ship_engineering"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"drive_unlocked"}
+{"op":"click","target":"hud:sub_back"}
+{"op":"debug","cmd":"placeby ftl_drive 2 0"}
+{"op":"wait","ticks":3}
+{"op":"key","key":"O"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"row:locList:unidentified:0"}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"travel_modal.ftl_button","contains":"FTL"}
+{"op":"screenshot","name":"drive_aboard_travel"}
+{"op":"click","target":"dash:tmCancel"}

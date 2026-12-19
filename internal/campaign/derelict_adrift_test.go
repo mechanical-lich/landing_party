@@ -354,7 +354,8 @@ func TestDerelictAdriftClaimed(t *testing.T) {
 	if _, err := c.ClaimShip(s, "Patient Heron"); err != nil {
 		t.Fatal(err)
 	}
-	if s.Owner != OwnerPlayer || s.Derelict != nil || s.LocationID != place || c.Locations[s.ID] != nil || s.Title != "Patient Heron" {
+	// Its drive is dead: no FTL until one is built aboard (decision 22).
+	if s.Owner != OwnerPlayer || s.Derelict != nil || s.LocationID != place || c.Locations[s.ID] != nil || s.Title != "Patient Heron" || !s.NeedsDrive {
 		t.Errorf("claimed: %+v", s)
 	}
 	if c.DerelictAt(place) != nil || len(c.ShipsOf(OwnerPlayer)) != 2 || len(c.History.Events) != events {
@@ -392,7 +393,7 @@ func TestDerelictAdriftSaveRoundTrip(t *testing.T) {
 	if err := CheckLoadedCampaign(&back); err != nil {
 		t.Fatal(err)
 	}
-	if back.Version != 5 {
+	if back.Version != CampaignVersion {
 		t.Errorf("version %d", back.Version)
 	}
 	got := back.Derelicts()

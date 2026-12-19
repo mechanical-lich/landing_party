@@ -2666,7 +2666,7 @@
         "Description": {
             "Name": "Shipyard Console",
             "Faction": "",
-            "LongDescription": "DRAFT. Part of a shipyard. Nothing is built at it yet."
+            "LongDescription": "DRAFT. A shipyard's console: it reads whether the hull on its yard is a ship, and orders the launch."
         },
         "Inanimate": {},
         "ShipStation": {
@@ -2688,7 +2688,7 @@
         "Description": {
             "Name": "Welding Arm",
             "Faction": "",
-            "LongDescription": "DRAFT. Part of a shipyard. Nothing is built at it yet."
+            "LongDescription": "DRAFT. A shipyard's welding arm: hull work on the yard near it goes faster."
         },
         "Inanimate": {},
         "ShipStation": {

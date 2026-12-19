@@ -269,9 +269,25 @@ func TestDerelictAdriftBoardedAndClaimed(t *testing.T) {
 		if sp, ok := d.tabs[d.active].panel.(*shipsPanel); !ok || len(sp.ids) != 2 || sp.ids[1] != id {
 			t.Errorf("%s: the Ships tab lists %v", when, sp.ids)
 		}
+		// Its drive is dead (decision 22): no FTL until one is built
+		// aboard, regular speed as before.
+		sh := wm.shipByID(id)
+		if !got.NeedsDrive || ftlRefuses(sh, campaign.ModeFTL) != noDriveReason || ftlRefuses(sh, campaign.ModeRegular) != "" {
+			t.Errorf("%s: the claimed derelict's FTL: %q, regular %q", when, ftlRefuses(sh, campaign.ModeFTL), ftlRefuses(sh, campaign.ModeRegular))
+		}
 	}
 	check(wm, "in play")
 	check(reloadCampaign(t, wm), "after a load")
+	// A drive built aboard: it jumps, before and after a load.
+	sh := wm.shipByID(id)
+	hx, hy, hz := sh.hull().Center()
+	standAt(t, sh.level(), driveBlueprint, hx+1, hy, hz, sh.name())
+	if r := ftlRefuses(sh, campaign.ModeFTL); r != "" {
+		t.Errorf("with a drive aboard: %q", r)
+	}
+	if r := ftlRefuses(reloadCampaign(t, wm).shipByID(id), campaign.ModeFTL); r != "" {
+		t.Errorf("with a drive aboard, after a load: %q", r)
+	}
 	_ = c
 }
 

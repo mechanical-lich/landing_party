@@ -107,6 +107,7 @@
     "tiles_bunker": "assets/tilesets/tiles_bunker.png",
     "tiles_dungeons": "assets/tilesets/tiles_dungeons.png",
     "tiles_hull": "assets/tilesets/tiles_hull.png",
+    "tiles_shipyard": "assets/tilesets/tiles_shipyard.png",
     "tiles_resources": "assets/tilesets/tiles_resources.png",
     "tiles_rubble": "assets/tilesets/tiles_rubble.png",
     "tiles_system": "assets/tilesets/tiles_system.png",

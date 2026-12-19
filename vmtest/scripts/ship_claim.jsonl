@@ -6,7 +6,8 @@
 # order's hover over the helm says they are outnumbered by its ten greys.
 # Kill the crew: the hover says the ship is theirs when someone reaches the
 # helm. Click it: one of the party walks there, takes it, and the mothership
-# is the player's second ship, listed in the Ships tab and on the Star Map.
+# is the player's second ship, listed in the Ships tab and on the Star Map,
+# its deck the standard size (getting a ship, stage 4).
 {"op":"wait","ticks":10}
 {"op":"click","target":"title:new"}
 {"op":"click","target":"title:name"}
@@ -71,6 +72,8 @@
 {"op":"assert","path":"player_ships.1.make","eq":"mothership"}
 {"op":"assert","path":"player_ships.1.awake","eq":3}
 {"op":"assert","path":"player_ships.1.in_view","eq":true}
+# Its deck enlarged to the standard size (stage 4, decision 16).
+{"op":"assert","path":"player_ships.1.deck","eq":"100x100x4"}
 {"op":"assert","path":"campaign.ship_fleets.fl2","eq":null}
 {"op":"wait","ticks":5}
 {"op":"screenshot","name":"claimed_aboard"}

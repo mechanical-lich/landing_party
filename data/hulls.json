@@ -8,6 +8,8 @@
     "bed", "storage_locker", "mineral_bin", "hazmat_vault", "fuel_tank", "cargo_stack",
     "research_lab", "work_light", "airlock", "blast_door", "armoury_rack", "teleporter", "helm"
   ],
+  "_shipyard": "Getting a ship, stage 4 (getting_a_ship_plan.md, section 5): least_size is the floor tiles a hull on a yard must close in to be a ship; a console belongs to the yard within console_reach tiles of it; build work on a yard tile within arm_reach tiles of a welding arm goes arm_speed times as fast (arms do not add up). The yards' sizes and every piece's cost are data/build.json's. DRAFT: every number.",
+  "shipyard": { "least_size": 20, "console_reach": 3, "arm_reach": 6, "arm_speed": 2.0 },
   "fixtures": {
     "L": "research_lab",
     "R": "armoury_rack",

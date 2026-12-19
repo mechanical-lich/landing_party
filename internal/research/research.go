@@ -28,6 +28,10 @@ type Tech struct {
 	// Develop is a greyish entry's effect (greyish_plan.md, "The tree"):
 	// live-only or Tier 3-only, never a number Tier 1 reads.
 	Develop *Develop `json:"develop,omitempty"`
+	// ManualOnly: only the player orders it; no director researches it
+	// (FTL Drive Construction, getting a ship stage 4: the owner's
+	// decision of 2026-12-19).
+	ManualOnly bool `json:"manual_only,omitempty"`
 }
 
 // Develop is a develop entry's effect. Unlock names the type the entry

@@ -506,6 +506,12 @@ type DoctrineMenuCategory struct {
 	// its category (the ship stations by department, ship_stations_plan.md
 	// stage 1), whether or not Buildables lists it.
 	Aboard bool `json:"aboard,omitempty"`
+	// Site: shown only on a site, never aboard (the shipyard's category).
+	Site bool `json:"site,omitempty"`
+	// Types are build.json entries listed in this category besides its own
+	// (the shipyard's: the ship pieces built on a yard, whose own category
+	// is the ship's), whether or not Buildables lists them.
+	Types []string `json:"types,omitempty"`
 }
 
 // PlayerDoctrine is the doctrine the player's settlement runs: the campaign's

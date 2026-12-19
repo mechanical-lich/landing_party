@@ -363,7 +363,7 @@ func (p *starMapPanel) selectByID(id string) {
 // the FTL cost, or the regular-speed cost while FTL is refused (the drive is
 // down), since that is the only trip the travel modal then offers.
 func (p *starMapPanel) shownFuel(id string) int {
-	if openingRefuses(p.ship().record(), campaign.ModeFTL) != "" {
+	if ftlRefuses(p.ship(), campaign.ModeFTL) != "" {
 		return p.campaign.Plan(p.ship().record(), id, campaign.ModeRegular).Fuel
 	}
 	return p.campaign.FuelCost(p.ship().record(), id)

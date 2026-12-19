@@ -33,7 +33,8 @@ var contentTables = []struct {
 var (
 	oldBuildMenu = []gui.BuildMenuCategory{
 		{ID: "orders", Label: "Orders"},
-		{ID: "walls", Label: "Walls", Types: []string{"hull_wall", "bunker_wall", "advanced_wall", "pen_fence"}},        // the pen fence: farming stage 3
+		// The pen fence: farming stage 3; the hull window: getting a ship, stage 4.
+		{ID: "walls", Label: "Walls", Types: []string{"hull_wall", "bunker_wall", "advanced_wall", "hull_window", "pen_fence"}},
 		{ID: "floors", Label: "Floors", Types: []string{"hull_floor", "bunker_floor", "advanced_floor", "straw_floor"}}, // the straw floor: farming stage 3
 		{ID: "stairs", Label: "Stairs", Types: []string{"stairs_up", "stairs_down"}},
 		{ID: "structures", Label: "Structures", Types: []string{"storage_locker", "mineral_bin", "fuel_tank", "teleporter",
@@ -61,13 +62,20 @@ var (
 		// humans' printing (colonist lives, stage 0).
 		// Farming stage 3: the pen gate.
 		{ID: "doors", Label: "Doors", Types: []string{"airlock", "blast_door", "pen_gate"}},
+		// Getting a ship, stage 4: the shipyard's category, on a site only:
+		// its sizes, console and welding arm, then the ship pieces built on a
+		// yard whose own category is the ship's (shipyardPieces).
+		{ID: "shipyard", Label: "Shipyard", Types: []string{"shipyard_small", "shipyard_medium", "shipyard_large", "shipyard_console", "welding_arm", "helm", "ftl_drive_build"}},
 	}
+	// shipyardPieces are the shipyard category's entries of another category.
+	shipyardPieces = 2
 	// agronomy is farming stage 2's (farm plots and grow trays), husbandry
 	// stage 3's (pens).
 	// careful_dismantling and full_recovery joined with taking things apart
-	// (dismantling_plan.md, decision 3).
+	// (dismantling_plan.md, decision 3); ftl_drive_construction with
+	// building a ship (getting a ship, stage 4: the owner, 2026-12-19).
 	oldResearch = []string{"advanced_metallurgy", "advanced_radiation_shielding", "agronomy", "basic_metallurgy", "careful_dismantling", "combat_armor",
-		"construction_robotics", "encyclopedia", "excavator_robotics", "fuel_refining", "full_recovery", "global_inv_all",
+		"construction_robotics", "encyclopedia", "excavator_robotics", "ftl_drive_construction", "fuel_refining", "full_recovery", "global_inv_all",
 		"global_inv_current", "global_inv_detailed", "husbandry", "powered_exoskeleton", "radiation_shielding",
 		"reinforced_plating", "resource_scanner", "robotics", "scan_efficiency_1", "scan_efficiency_2",
 		"security_robotics", "ship_scanner_1", "ship_scanner_2", "ship_scanner_3", "stealth_module",
@@ -104,8 +112,12 @@ func TestColonyDoctrineBuildMenuMatchesOldGame(t *testing.T) {
 	}
 	// And the old menu was every non-hidden entry of each category.
 	for _, c := range oldBuildMenu {
-		if all := construction.BuildableTypesInCategory(c.ID); !reflect.DeepEqual(all, c.Types) && !(len(all) == 0 && c.Types == nil) {
-			t.Errorf("%s: build.json lists %v, snapshot %v", c.ID, all, c.Types)
+		want := c.Types
+		if c.ID == "shipyard" {
+			want = want[:len(want)-shipyardPieces]
+		}
+		if all := construction.BuildableTypesInCategory(c.ID); !reflect.DeepEqual(all, want) && !(len(all) == 0 && want == nil) {
+			t.Errorf("%s: build.json lists %v, snapshot %v", c.ID, all, want)
 		}
 	}
 }

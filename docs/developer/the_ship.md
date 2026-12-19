@@ -671,3 +671,57 @@ Labourers; an enviro wearer needs no suit; the worn suit's numbers, look, save
 and death), `hulls_test.go` (the rack in the start or engine room, off any
 doorway, reached without digging; the engine room's corners reached and
 cutting nothing off), the tutorial walkthroughs. vmtest `hull_breach`.
+
+## Shipyards (getting a ship, stage 4)
+
+`internal/game/shipyard.go`, `deck_move.go`, `internal/world/shipyard.go`;
+docs/brainstorm/getting_a_ship_plan.md, "As built (stage 4)".
+
+- **A yard** is a rectangle on one deck of a site's level
+  (`world.Yard`, kept in `Level.Yards`, saved with the level). The build
+  menu's Shipyard category (a site's only: `site` in the doctrine's
+  `build_menu`) offers three sizes (`data/build.json`'s `shipyard_*`, each
+  with its `yard` size); a click lays the yard out with its top-left there
+  if every tile is clear ground (`yardClearWhy`) and orders its plates
+  (`shipyard_floor`, a floor build) tile by tile. A plate laid takes its
+  variant from its place in the yard (`Yard.FloorVariant`: the hazard band
+  on the outer rows, the keel mark on the middle row), not from the random
+  source. The category also lists the ship pieces built on a yard whose
+  own category is the ship's (`types`: the helm), which build.json marks
+  `yard_piece`.
+- **The hull** is anything on the yard but a bare plate (`hullPieceAt`): a
+  middle (a wall, a window), a floor laid over the plate, a door. Its
+  floors closed in (`insideTile`) are open where one touches a tile that is
+  not the hull or the yard's edge (4-connected, as people walk). The
+  criteria (`checkYard`, `yardReport.problems`): the yard finished, a hull,
+  closed, a helm on it, at least `least_size` floors inside
+  (`data/hulls.json`'s `shipyard`).
+- **The console** (`shipyard_console`) serves the yard within
+  `console_reach` of it; a click opens the entity inspector with its
+  readout and Launch (`launchFromConsole`). **A welding arm** multiplies
+  build work on a yard tile within `arm_reach` of it by `arm_speed`
+  (`workerai.BuildSpeed`, read only on a level with a yard).
+- **The launch** (`launchYard`): a new entry of the player's at the site,
+  make `yard_built` (a hull of no map, as a claimed ship's: `claimedShip`,
+  named "Yard-built hull"), a name from the lore; `moveYard` moves the
+  hull's tiles and what stands on them into a ship level of the standard
+  size, its box centred as `Hull.Build` centres a hull, its middle marked
+  (`ship_middle`); a floor under a wall or door that is not a laid floor
+  becomes hull floor; a body not the colony's stays on the site. The
+  colony's people moved are the ship's crew, what they built and its
+  containers the ship's (`takeOver`). The yard's tiles are left bare plates;
+  the colony's orders on the hull are dropped. The ship is in orbit of the
+  site; with no ship of the player's left it is the ship in view.
+- **The move** (`deckMove`) is shared with a claim: `enlargedDeck` moves a
+  boarded or derelict deck whole into a standard level (tiles, entities,
+  rooms, regions, stamps, modules, flags, its settlements' orders), and the
+  claim makes the ship's state on it (`shipStateFor`); claimed under the
+  player, the game goes on aboard the new state.
+- **The FTL drive** (decision 21): FTL Drive Construction (research,
+  `manual_only`: no director takes it) unlocks `ftl_drive_build`, which
+  places the run's `ftl_drive` (an entity build places its entry's `type`).
+  A ship with `needs_drive` (launched from a yard, or a derelict claimed:
+  decision 22) and no running drive aboard is refused FTL (`ftlRefuses`,
+  beside the opening's `openingRefuses`); regular speed is not. A claimed
+  rival's hull, and a ship taken and left then claimed, fly under their
+  own drive.

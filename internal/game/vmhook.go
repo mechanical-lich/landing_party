@@ -307,6 +307,9 @@ func vmState(cur state.StateInterface) map[string]any {
 		if st := s.MainSettlement; st != nil {
 			out["settlement"] = map[string]any{"name": st.Name, "x": st.CenterX, "y": st.CenterY, "z": st.CenterZ}
 		}
+		if y := vmShipyards(s); y != nil {
+			out["shipyard"] = y
+		}
 		if f := vmFaction(s); f != nil {
 			out["faction"] = f
 		}
@@ -370,6 +373,9 @@ func vmState(cur state.StateInterface) map[string]any {
 			}
 			out["entity_inspector"] = map[string]any{"title": ei.Title, "blueprint": bp,
 				"lines": vmList(ei.Lines), "text": strings.Join(ei.Lines, "\n"), "wake": ei.Wake, "pick": ei.Pick, "crop": ei.Crop, "slaughter": ei.Slaughter}
+			if ei.Launch {
+				out["entity_inspector"].(map[string]any)["launch"] = true // a shipyard console (getting a ship, stage 4)
+			}
 		}
 		if s.guiManager != nil {
 			for _, m := range []string{"mainMenu", "saveModal", "loadModal", "craftingModal", "researchModal", "colonistModal", "structurePanel"} {
@@ -897,6 +903,8 @@ func vmTarget(cur state.StateInterface, name string) (guest.Rect, bool) {
 				return minuitarget.Element(s.inspector.modal.FindChildByID("ei_sow"))
 			case rest == "slaughter" && s.inspector.Slaughter:
 				return minuitarget.Element(s.inspector.modal.FindChildByID("ei_slaughter"))
+			case rest == "launch" && s.inspector.Launch:
+				return minuitarget.Element(s.inspector.modal.FindChildByID("ei_launch"))
 			}
 			return guest.Rect{}, false
 		})
@@ -910,6 +918,15 @@ func vmTarget(cur state.StateInterface, name string) (guest.Rect, bool) {
 				return guest.Rect{}, false
 			}
 			return guest.Rect{X: float64(rc.X), Y: float64(rc.Y), W: float64(rc.Width), H: float64(rc.Height)}, true
+		})
+		// yard:gap and yard:helm are the tiles the "yard hull" debug command
+		// left: the gap in its wall, a free floor inside it.
+		r.Handle("yard", func(rest string) (guest.Rect, bool) {
+			p, ok := vmYardTiles[rest]
+			if !ok {
+				return guest.Rect{}, false
+			}
+			return vmTileTarget(s, fmt.Sprintf("%d,%d,%d", p[0], p[1], p[2]))
 		})
 		// focused is the tile of the entity the last "focus" debug command
 		// centred the camera on, where it stands now.
@@ -1412,7 +1429,7 @@ func vmCandidates(cur state.StateInterface) []string {
 		"inspector:beam", "inspector:list", "inspector:amount", "inspector:all", "inspector:close",
 		"menu:save", "menu:load", "menu:newgame", "menu:quit",
 		"modal:colonistModal:close", "modal:craftingModal:close", "modal:researchModal:close",
-		"inspect:close", "inspect:wake", "inspect:sleep", "inspect:pick", "inspect:crop", "inspect:sow", "inspect:slaughter", "dash:podsBtn", "dash:tmFTL", "dash:tmRegular", "dash:tmCancel", "btn:ff", "unittab:who", "unittab:work", "unittab:status", "unittab:gear", "focused",
+		"inspect:close", "inspect:wake", "inspect:sleep", "inspect:pick", "inspect:crop", "inspect:sow", "inspect:slaughter", "inspect:launch", "yard:gap", "yard:helm", "dash:podsBtn", "dash:tmFTL", "dash:tmRegular", "dash:tmCancel", "btn:ff", "unittab:who", "unittab:work", "unittab:status", "unittab:gear", "focused",
 		"tutorial:skip", "tutorial:manual", "tutorial:close", "tutorial:collapse",
 		"popup:pause", "popup:travel", "popup:ignore", "popup:evade", "popup:board", "popup:parley",
 		"hud:cat_orders", "hud:cat_walls", "hud:cat_floors", "hud:cat_stairs", "hud:cat_structures", "hud:cat_doors",
@@ -3122,6 +3139,12 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 			}
 		}
 		return "seen " + id, nil
+	case "yard":
+		s, ok := cur.(*MainState)
+		if !ok {
+			return "", fmt.Errorf("usage: yard <small|medium|large> <dx> <dy> | hull <id> (needs a site with a settlement)")
+		}
+		return vmYard(s, strings.Fields(rest))
 	case "adrift":
 		// "adrift list": every derelict adrift (getting_a_ship_plan.md,
 		// stage 3), found or not, with its place and the fuel to it (for

@@ -270,6 +270,19 @@
         "hidden": true,
         "cost": { "drive_part": 1, "machine_parts": 2 }
     },
+    "ftl_drive_build": {
+        "name": "FTL Drive",
+        "type": "ftl_drive",
+        "description": "DRAFT. A new FTL drive, built for a ship: with one aboard, a ship launched from a shipyard can jump by FTL. Requires FTL Drive Construction research.",
+        "build_time": 300,
+        "is_entity": true,
+        "ship_only": true,
+        "yard_piece": true,
+        "required_tech": "ftl_drive_construction",
+        "cost": { "metal": 40, "crystal": 20, "machine_parts": 12, "circuits": 10, "seals": 6, "radioactive_material": 10 },
+        "category": "ship_engineering",
+        "order": 30
+    },
     "station_generator": {
         "name": "Main Generator (repair)",
         "type": "station_generator",
@@ -295,6 +308,73 @@
         "hidden": true,
         "force": true,
         "cost": {}
+    },
+    "hull_window": {
+        "name": "Hull Window",
+        "type": "hull_window",
+        "description": "DRAFT. A hull wall with glass let in. Closes a hull as a wall does.",
+        "build_time": 2,
+        "allow_multiple": true,
+        "cost": { "metal": 2, "crystal": 2 },
+        "category": "walls",
+        "order": 4
+    },
+    "shipyard_small": {
+        "name": "Small Shipyard (14 x 10)",
+        "description": "DRAFT. Lays out a shipyard's yard, 14 by 10 tiles, on clear ground: its plates are built as any floor is. A ship's hull is built on the yard and launched from its console.",
+        "site_only": true,
+        "yard": [14, 10],
+        "cost": {},
+        "category": "shipyard",
+        "order": 1
+    },
+    "shipyard_medium": {
+        "name": "Medium Shipyard (24 x 16)",
+        "description": "DRAFT. Lays out a shipyard's yard, 24 by 16 tiles, on clear ground: its plates are built as any floor is. A ship's hull is built on the yard and launched from its console.",
+        "site_only": true,
+        "yard": [24, 16],
+        "cost": {},
+        "category": "shipyard",
+        "order": 2
+    },
+    "shipyard_large": {
+        "name": "Large Shipyard (36 x 24)",
+        "description": "DRAFT. Lays out a shipyard's yard, 36 by 24 tiles, on clear ground: its plates are built as any floor is. A ship's hull is built on the yard and launched from its console.",
+        "site_only": true,
+        "yard": [36, 24],
+        "cost": {},
+        "category": "shipyard",
+        "order": 3
+    },
+    "shipyard_floor": {
+        "name": "Yard Floor",
+        "type": "shipyard_floor",
+        "description": "DRAFT. One plate of a shipyard's yard. Laid out with the yard, not built alone.",
+        "build_time": 2,
+        "hidden": true,
+        "site_only": true,
+        "cost": { "stone": 1 }
+    },
+    "shipyard_console": {
+        "name": "Shipyard Console",
+        "description": "DRAFT. A shipyard's console, built beside its yard: it reads whether the hull on the yard is a ship, and orders the launch.",
+        "build_time": 40,
+        "is_entity": true,
+        "site_only": true,
+        "cost": { "metal": 8, "machine_parts": 2, "circuits": 4 },
+        "category": "shipyard",
+        "order": 4
+    },
+    "welding_arm": {
+        "name": "Welding Arm",
+        "description": "DRAFT. A shipyard's welding arm: hull work on the yard within 6 tiles of it goes twice as fast.",
+        "build_time": 30,
+        "is_entity": true,
+        "allow_multiple": true,
+        "site_only": true,
+        "cost": { "metal": 6, "machine_parts": 3 },
+        "category": "shipyard",
+        "order": 5
     },
     "suit_rack": {
         "name": "Suit Rack",
@@ -785,6 +865,7 @@
         "is_entity": true,
         "allow_multiple": true,
         "ship_only": true,
+        "yard_piece": true,
         "cost": { "metal": 3, "crystal": 1, "circuits": 1 },
         "category": "ship_bridge",
         "order": 1

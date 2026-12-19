@@ -42,9 +42,11 @@ import (
 // helmBlueprint is the fixture a ship is claimed at.
 const helmBlueprint = "helm"
 
-// claimedShip reports a ship of the player's taken from another people: its
-// make is that people's class (a scout, a freighter, the grey saucer), not
-// a hull of data/hulls.json, and its deck is the hull its people built.
+// claimedShip reports a ship of the player's whose hull is none of
+// data/hulls.json's: one taken from another people (its make that people's
+// class: a scout, a freighter, the grey saucer; its deck the hull its
+// people built) or one launched from a shipyard (yardBuiltMake; its deck
+// the hull the player built).
 func claimedShip(rec *campaign.Ship) bool {
 	return rec != nil && rec.Owner == campaign.OwnerPlayer && rec.Make != "" && ship.HullFor(rec.Make).ID != rec.Make
 }
@@ -59,11 +61,18 @@ func (sh *playerShip) hullOn(level *world.Level) *ship.Hull {
 	x, y, z := 0, 0, 0
 	if level != nil {
 		x, y, z = level.GetWidth()/2, level.GetHeight()/2, level.SurfaceZ
-		if pts := level.Regions["boarding_ship"]; len(pts) > 0 {
-			x, y, z = pts[0][0], pts[0][1], pts[0][2]
+		for _, r := range []string{shipMiddleRegion, "boarding_ship"} {
+			if pts := level.Regions[r]; len(pts) > 0 {
+				x, y, z = pts[0][0], pts[0][1], pts[0][2]
+				break
+			}
 		}
 	}
-	return ship.Claimed(sh.rec.Make, upperFirst(sh.rec.Make), x, y, z)
+	name := upperFirst(sh.rec.Make)
+	if sh.rec.Make == yardBuiltMake {
+		name = yardDisplayName
+	}
+	return ship.Claimed(sh.rec.Make, name, x, y, z)
 }
 
 // deckState is the deck location whose loaded level is level, and its
@@ -198,6 +207,15 @@ func (wm *WorldManager) settleClaims(live *MainState) {
 		if ms == live {
 			wm.view.ship = sh.rec.ID
 			wm.lastPlace = shipStop(sh.rec.ID)
+			if sh.ms != ms {
+				// Its deck enlarged, the ship has a state of its own: the
+				// player goes on aboard it.
+				if nm, err := wm.EnterShip(); err == nil {
+					nm.refreshHUD() // its hold on the HUD at once, not 30 frames on
+					live.teardown()
+					live.next, live.done = nm, true
+				}
+			}
 		}
 		line := fmt.Sprintf("The %s is yours: your people hold its helm. She is the %s now.", was, sh.title()) // DRAFT
 		if theirs > 0 {
@@ -271,6 +289,14 @@ func (wm *WorldManager) claimDeck(loc *campaign.Location, ms *MainState) (*playe
 	sh.ms = ms
 	wm.ships = append(wm.ships, sh)
 	ms.applyDoctrine() // aboard now: a ship's build menu
+	// Its deck is the standard size from now on (decision 16): the
+	// boarding level's contents moved into a ship level as every ship of
+	// the player's has, its orders with them.
+	if big := enlargedDeck(ms.level, st); big != ms.level {
+		if err := wm.shipStateFor(sh, big); err != nil {
+			return sh, err
+		}
+	}
 
 	// The ships that were over the deck are over the place again, as the
 	// claimed ship is.

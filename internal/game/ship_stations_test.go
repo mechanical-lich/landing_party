@@ -123,7 +123,9 @@ func TestStationLooks(t *testing.T) {
 }
 
 // Every station but the guns and the shipyard is built aboard, in a
-// department's category of the Build menu, and only aboard.
+// department's category of the Build menu, and only aboard. The shipyard's
+// (its console and welding arm) are built on a site only, in the Shipyard
+// category (getting a ship, stage 4).
 func TestShipStationsBuildable(t *testing.T) {
 	st := colonySettlement(t)
 	aboard := map[string]string{}
@@ -138,9 +140,15 @@ func TestShipStationsBuildable(t *testing.T) {
 	for id, e := range stationBlueprints(t) {
 		b := construction.GetBuildable(id)
 		dept := components.ShipStationOf(e).Department
-		if dept == "Gunnery" || dept == "Shipyard" {
+		if dept == "Gunnery" {
 			if b.Name != "" && !b.Hidden {
 				t.Errorf("%s (%s) is in the Build menu", id, dept)
+			}
+			continue
+		}
+		if dept == "Shipyard" {
+			if b.Name == "" || b.ShipOnly || !b.SiteOnly || b.Category != "shipyard" || len(b.Cost) == 0 {
+				t.Errorf("%s (%s): %+v", id, dept, b)
 			}
 			continue
 		}

@@ -16,7 +16,7 @@ import (
 // generation. Bump it when a save's shape changes in a way an older save
 // can't be read as; a campaign of any other version is refused on load
 // (CheckLoadedCampaign, game.LoadCampaign).
-const CampaignVersion = 5
+const CampaignVersion = 6
 
 type Campaign struct {
 	// Version is the save-schema version (see CampaignVersion).

@@ -798,6 +798,7 @@
           { "id": "stairs", "label": "Stairs" },
           { "id": "structures", "label": "Structures" },
           { "id": "doors", "label": "Doors" },
+          { "id": "shipyard", "label": "Shipyard", "site": true, "types": [ "helm", "ftl_drive_build" ] },
           { "id": "ship_bridge", "label": "Bridge", "aboard": true },
           { "id": "ship_computing", "label": "Computing & Transport", "aboard": true },
           { "id": "ship_medical", "label": "Cryo & Sick Bay", "aboard": true },
@@ -818,7 +819,8 @@
           "storage_locker", "mineral_bin", "teleporter", "fuel_tank", "bio_silo", "hazmat_vault",
           "research_lab", "work_light", "bed", "basic_workbench", "gun_bench", "basic_armor_bench",
           "advanced_armor_bench", "fuel_refiner", "robot_workbench", "dining_table", "bench", "stove", "crib", "toy_chest", "stasis_pod", "transit_shield", "algae_vat", "digester", "loom", "resin_press", "tannery", "smelter", "reactor", "farm_plot", "grow_tray", "suit_rack", "treatment_bed", "trough", "pen_fence",
-          "airlock", "blast_door", "pen_gate"
+          "airlock", "blast_door", "pen_gate",
+          "hull_window", "shipyard_small", "shipyard_medium", "shipyard_large", "shipyard_console", "welding_arm"
         ],
         "_research": "research.json entries this settlement can research.",
         "research": [
@@ -832,7 +834,8 @@
           "ship_scanner_1", "ship_scanner_2", "ship_scanner_3",
           "scan_efficiency_1", "scan_efficiency_2",
           "agronomy", "husbandry",
-          "careful_dismantling", "full_recovery"
+          "careful_dismantling", "full_recovery",
+          "ftl_drive_construction"
         ],
         "_units": "Crafting recipes that make a unit (the Robot Workbench's robots; humans are not printed: colonist lives, stage 0, the sleepers replace the bio-printer). Units and recipes together are everything the crafting modals offer.",
         "units": [

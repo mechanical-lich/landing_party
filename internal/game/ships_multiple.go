@@ -342,14 +342,20 @@ func vmPlayerShips(wm *WorldManager) any {
 	}
 	var out []any
 	for _, sh := range wm.ships {
-		out = append(out, map[string]any{
+		row := map[string]any{
 			"id": sh.rec.ID, "name": sh.title(), "location_id": sh.rec.LocationID, "orbit": sh.orbitID,
 			"in_transit": sh.rec.InTransit(), "in_view": sh == wm.viewedShip(),
 			"fuel":   storage.CountResource(storage.ShipProvider{Level: sh.level()}, []string{sh.name()}, "fuel"),
 			"awake":  len(sh.colonists()),
 			"asleep": sh.sleepersLeft(),
 			"make":   sh.rec.Make,
-		})
+		}
+		if lvl := sh.level(); lvl != nil && claimedShip(sh.rec) {
+			// A claimed or launched ship's deck (getting a ship, stage 4:
+			// the standard size); a hull's ship is always that size.
+			row["deck"] = fmt.Sprintf("%dx%dx%d", lvl.GetWidth(), lvl.GetHeight(), lvl.GetDepth())
+		}
+		out = append(out, row)
 	}
 	return out
 }

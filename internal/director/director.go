@@ -730,6 +730,9 @@ func (d *Director) research(s *Site, snap *snapshot, tick int) bool {
 		if t.Develop != nil && t.Develop.Hull != "" {
 			continue // a grey player's saucer gate: no rival has a saucer to grow (phase F step 6d)
 		}
+		if t.ManualOnly {
+			continue // the player's own order (FTL Drive Construction)
+		}
 		if t.RequiredInt > snap.maxInt {
 			continue // no one here could work it
 		}

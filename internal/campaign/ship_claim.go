@@ -60,8 +60,10 @@ func (c *Campaign) ClaimShip(s *Ship, title string) (*Location, error) {
 	s.Owner, s.Title = OwnerPlayer, title
 	if s.Derelict != nil {
 		// A derelict claimed is a ship of the player's, no longer adrift;
-		// its place is empty space where she was found.
+		// its place is empty space where she was found. Its drive is dead:
+		// no FTL until one is built aboard (decision 22).
 		s.Derelict = nil
+		s.NeedsDrive = true
 		if place := c.Locations[s.LocationID]; place != nil && place.Kind == DriftKind {
 			place.Summary = "Empty space where the " + title + " was found adrift. Nothing to orbit, nothing to land on." // DRAFT
 		}

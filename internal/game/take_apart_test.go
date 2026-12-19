@@ -137,8 +137,8 @@ func buildEntities(t *testing.T) map[string]construction.Buildable {
 	}
 	out := map[string]construction.Buildable{}
 	for k, b := range all {
-		if b.IsEntity {
-			out[k] = b
+		if b.IsEntity && (b.Type == "" || b.Type == k) {
+			out[k] = b // an entry placing another's blueprint (the new FTL drive) is walked under that one
 		}
 	}
 	return out

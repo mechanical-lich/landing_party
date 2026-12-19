@@ -89,7 +89,22 @@ type HullsFile struct {
 	// ClaimedUsable is the fixture kinds the player's crew use aboard a
 	// ship taken from another people (getting_a_ship_plan.md, section 3).
 	ClaimedUsable []string `json:"claimed_usable"`
+	// Shipyard is the shipyard's rules (getting_a_ship_plan.md, stage 4).
+	Shipyard *ShipyardRules `json:"shipyard"`
 }
+
+// ShipyardRules are data/hulls.json's "shipyard" (DRAFT numbers): the least
+// size of a ship (floor tiles closed in by its hull), how far from its yard
+// a console belongs to it, and a welding arm's reach and speed.
+type ShipyardRules struct {
+	LeastSize    int     `json:"least_size"`
+	ConsoleReach int     `json:"console_reach"`
+	ArmReach     int     `json:"arm_reach"`
+	ArmSpeed     float64 `json:"arm_speed"`
+}
+
+// defaultShipyard is ShipyardRules when the file has none.
+var defaultShipyard = ShipyardRules{LeastSize: 20, ConsoleReach: 3, ArmReach: 6, ArmSpeed: 2}
 
 // Fixture is a structure placed with the hull (a lab, a rack, a stack).
 type Fixture struct {
@@ -150,7 +165,16 @@ var (
 	hullsByID map[string]*Hull
 	colony    *Hull
 	usable    map[string]bool // HullsFile.ClaimedUsable
+	yardRules ShipyardRules   // HullsFile.Shipyard
 )
+
+// Shipyard is the shipyard's rules.
+func Shipyard() ShipyardRules {
+	hullsMu.Lock()
+	defer hullsMu.Unlock()
+	loadHullsLocked()
+	return yardRules
+}
 
 // UsableAboardClaimed reports whether the player's crew use a fixture of
 // kind bp aboard a ship taken from another people.
@@ -214,6 +238,10 @@ func loadHullsLocked() {
 	}
 	for _, bp := range f.ClaimedUsable {
 		usable[bp] = true
+	}
+	yardRules = defaultShipyard
+	if f.Shipyard != nil {
+		yardRules = *f.Shipyard
 	}
 	if hullsByID[ColonyID] == nil {
 		h, err := ParseHull(HullDef{ID: ColonyID, Name: "Colony ship", Map: colonyMap, Core: colonyCore}, nil)

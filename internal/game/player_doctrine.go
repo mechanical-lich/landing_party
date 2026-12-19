@@ -6,6 +6,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/crafting"
 	"github.com/mechanical-lich/landing_party/internal/gui"
 	"github.com/mechanical-lich/landing_party/internal/research"
+	"slices"
 )
 
 // The player's settlement reads what it can build, research, craft and crew
@@ -51,12 +52,17 @@ func buildMenuOf(st *campaign.DoctrineSettlement, aboard bool) []gui.BuildMenuCa
 	}
 	out := make([]gui.BuildMenuCategory, 0, len(st.BuildMenu))
 	for _, c := range st.BuildMenu {
-		if c.Aboard && !aboard {
+		if c.Aboard && !aboard || c.Site && aboard {
 			continue
 		}
 		cat := gui.BuildMenuCategory{ID: c.ID, Label: c.Label}
 		for _, key := range construction.BuildableTypesInCategory(c.ID) {
 			if c.Aboard || st.CanBuild(key) {
+				cat.Types = append(cat.Types, key)
+			}
+		}
+		for _, key := range c.Types {
+			if _, ok := construction.FindBuildable(key); ok && !slices.Contains(cat.Types, key) {
 				cat.Types = append(cat.Types, key)
 			}
 		}

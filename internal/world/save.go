@@ -180,6 +180,8 @@ type SaveData struct {
 	Regions     map[string][][3]int `json:"Regions,omitempty"`
 	Rooms       []Room              `json:"Rooms,omitempty"`
 	Modules     []Module            `json:"Modules,omitempty"`
+	// Yards are the level's shipyards (Level.Yards).
+	Yards []Yard `json:"Yards,omitempty"`
 
 	// Flags holds script/quest state (start coords, settlement name, colonist
 	// faction, game flags read by the objective evaluator). Values are
@@ -462,6 +464,7 @@ func SaveLevel(level *Level, settlementNames ...string) SaveData {
 		Regions:         level.Regions,
 		Rooms:           level.Rooms,
 		Modules:         level.Modules,
+		Yards:           append([]Yard(nil), level.Yards...),
 		Flags:           level.Flags,
 		Food:            level.Food.saved(),
 	}
@@ -512,6 +515,7 @@ func LoadSaveData(data SaveData) *Level {
 	}
 	level.Rooms = data.Rooms
 	level.Modules = data.Modules
+	level.Yards = data.Yards
 	if data.Regions != nil {
 		level.Regions = data.Regions
 	}

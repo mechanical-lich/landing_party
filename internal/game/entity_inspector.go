@@ -81,6 +81,16 @@ type entityInspector struct {
 	onSlaughter  func(animal *ecs.Entity) string
 	slaughterWhy string
 	Slaughter    bool
+
+	// On a shipyard console (getting_a_ship_plan.md, stage 4): its yard's
+	// readout (yardReadout) and Launch, the player's order. onLaunch
+	// launches and returns why not ("" when launched); launchSaid is the
+	// last answer, shown until the inspector moves on. Launch is whether
+	// the button shows (the vmtest state's).
+	launchBtn  *minui.Button
+	onLaunch   func(console *ecs.Entity) string
+	launchSaid string
+	Launch     bool
 }
 
 const (
@@ -159,6 +169,21 @@ func newEntityInspector() *entityInspector {
 	}
 	ei.slaughterBtn.SetVisible(false)
 	ei.modal.AddChild(ei.slaughterBtn)
+	ei.launchBtn = minui.NewButton("ei_launch", "Launch") // DRAFT
+	ei.launchBtn.SetPosition((eiModalW-eiCloseW)/2-eiCloseW-36, 6+eiTextH+10)
+	ei.launchBtn.SetSize(eiCloseW+20, eiCloseH)
+	ei.launchBtn.OnClick = func() {
+		if ei.target != nil && ei.onLaunch != nil {
+			if why := ei.onLaunch(ei.target); why != "" {
+				ei.launchSaid = "Cannot launch: " + why + "." // DRAFT
+			} else {
+				ei.launchSaid = "Launched. The yard is bare for the next hull." // DRAFT
+			}
+			ei.Refresh(nil, nil)
+		}
+	}
+	ei.launchBtn.SetVisible(false)
+	ei.modal.AddChild(ei.launchBtn)
 	ei.cropBtn = minui.NewButton("ei_crop", "")
 	ei.cropBtn.SetPosition((eiModalW+eiCloseW)/2+16, 6+eiTextH+10)
 	ei.cropBtn.SetSize(eiModalW-(eiModalW+eiCloseW)/2-28, eiCloseH)
@@ -219,6 +244,7 @@ func (ei *entityInspector) Open(c *campaign.Campaign, level *world.Level, e *ecs
 		ei.pickIdx = 0
 		ei.sowWhy = ""
 		ei.slaughterWhy = ""
+		ei.launchSaid = ""
 		ei.cropIdx = 0
 		// Start the crop pick on the plot's own crop.
 		if v := components.VatOf(e); v != nil && v.Plot {
@@ -293,6 +319,15 @@ func (ei *entityInspector) fill(c *campaign.Campaign, level *world.Level, top bo
 		}
 	}
 	ei.slaughterBtn.SetVisible(ei.Slaughter)
+	ei.Launch = false
+	if ei.target != nil && ei.target.Blueprint == yardConsoleBlueprint && ei.level != nil {
+		ei.Lines = append(ei.Lines, yardReadout(ei.level, ei.target)...)
+		ei.Launch = ei.onLaunch != nil
+		if ei.launchSaid != "" {
+			ei.Lines = append(ei.Lines, "", ei.launchSaid)
+		}
+	}
+	ei.launchBtn.SetVisible(ei.Launch)
 	ei.pickBtn.Text = "Who: " + ei.Pick + " >" // DRAFT
 	ei.pickBtn.SetVisible(ei.Pick != "")
 	ei.sleepBtn.SetVisible(ei.Pick != "")

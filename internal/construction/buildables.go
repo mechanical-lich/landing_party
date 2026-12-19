@@ -55,6 +55,23 @@ type Buildable struct {
 	// placing its type (derelicts_corruption_plan.md, stage 2). Ordered by a
 	// click on a dead door; its work is derelicts.json decay.force_work.
 	Force bool `json:"force,omitempty"`
+	// Yard: the build lays out a shipyard of this many tiles (width,
+	// height) instead of placing its type (getting_a_ship_plan.md, stage
+	// 4): its yard floor is ordered tile by tile.
+	Yard []int `json:"yard,omitempty"`
+	// YardPiece: a piece of a ship the player may also build on a
+	// shipyard's yard at a site (the helm), whatever else limits where it
+	// is built.
+	YardPiece bool `json:"yard_piece,omitempty"`
+}
+
+// YardSize is the yard a shipyard build lays out; ok false for any other
+// build.
+func (b Buildable) YardSize() (w, h int, ok bool) {
+	if len(b.Yard) != 2 || b.Yard[0] <= 0 || b.Yard[1] <= 0 {
+		return 0, 0, false
+	}
+	return b.Yard[0], b.Yard[1], true
 }
 
 // FloorList is a required floor: one tile name or a list of them.

@@ -291,7 +291,9 @@ func (s *MainState) drawBuildGhost(screen *ebiten.Image, l tasklook.Look) {
 	kind := s.buildMode
 	fw, fh := 1, 1
 	b := construction.GetBuildable(kind)
-	if b.IsEntity {
+	if yw, yh, ok := b.YardSize(); ok {
+		fw, fh = yw, yh // a shipyard: its whole yard
+	} else if b.IsEntity {
 		if sc := factory.GetSize(kind); sc != nil && sc.Width > 0 && sc.Height > 0 {
 			fw, fh = sc.Width, sc.Height
 		}
@@ -341,13 +343,20 @@ func (s *MainState) canPlaceBuild(kind string, x, y int) bool {
 		return false
 	}
 	b := construction.GetBuildable(kind)
+	if s.techLocked(kind) {
+		return false
+	}
+	if w, h, ok := b.YardSize(); ok {
+		return !s.aboardShip() && yardClearWhy(s.level, x, y, s.camera.Z, w, h) == ""
+	}
 	if b.IsEntity {
 		if sc := factory.GetSize(kind); sc != nil {
 			x += sc.Width / 2
 			y += sc.Height / 2
 		}
 	}
-	if b.ShipOnly && !s.shipOnlyHere(kind) || b.SiteOnly && s.aboardShip() {
+	onYard := b.YardPiece && s.onYard(x, y, s.camera.Z)
+	if b.ShipOnly && !s.shipOnlyHere(kind) && !onYard || b.SiteOnly && s.aboardShip() || b.YardPiece && !b.ShipOnly && !onYard {
 		return false
 	}
 	return buildAllowed(s.MainSettlement, s.level, kind, x, y, s.camera.Z)

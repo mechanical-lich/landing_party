@@ -357,6 +357,7 @@ func NewWorldManager(c *campaign.Campaign) *WorldManager {
 	workerai.EnterPod = wm.enterPodHook   // reusable pods (stasis.go)
 	workerai.Unpowered = wm.unpoweredWork // the damaged opening (opening.go), a claimed ship's fixtures (ship_claim.go)
 	workerai.TakeHelm = wm.takeHelm       // claiming a ship (ship_claim.go)
+	workerai.BuildSpeed = weldingSpeed    // a shipyard's welding arms (shipyard.go)
 	wm.installStrangeHooks()              // a hop's rare outcomes (strange.go)
 	wm.installShipWordHook()              // a ship's name in a line from its level (ships_transfer.go)
 	setFactionRelation(c)
@@ -390,15 +391,6 @@ func NewWorldManager(c *campaign.Campaign) *WorldManager {
 func (wm *WorldManager) buildShip(sh *playerShip) error {
 	c := wm.Campaign
 	shipName := sh.name()
-	cfg := SettlementConfig{
-		Name:         shipName,
-		ColonyName:   shipName,
-		CampaignMode: true,
-		// The ship is an enclosed, powered hull — it lights itself, independent
-		// of whatever location the campaign is orbiting.
-		LightingMode:    "fixed",
-		LightingAmbient: shipAmbient(sh.rec), // auxiliary while its drive is down (opening.go)
-	}
 	// Resume the saved ship if this campaign has one, else build a fresh hull.
 	// The ship is its OWN settlement (distinct from the colony) so its build/task
 	// queue doesn't collide with planet settlements in the global name-keyed
@@ -411,6 +403,24 @@ func (wm *WorldManager) buildShip(sh *playerShip) error {
 			sh.rec.Make = v.Hull // a ship made in play has its make already
 		}
 		level = buildShipLevelFor(c, sh.hull(), shipName)
+	}
+	return wm.shipStateFor(sh, level)
+}
+
+// shipStateFor makes level the level of sh, one of the player's ships (a
+// saved or fresh hull, a ship launched from a shipyard, a claimed deck
+// enlarged): its state, its settlement, parked until visited.
+func (wm *WorldManager) shipStateFor(sh *playerShip, level *world.Level) error {
+	c := wm.Campaign
+	shipName := sh.name()
+	cfg := SettlementConfig{
+		Name:         shipName,
+		ColonyName:   shipName,
+		CampaignMode: true,
+		// The ship is an enclosed, powered hull — it lights itself, independent
+		// of whatever location the campaign is orbiting.
+		LightingMode:    "fixed",
+		LightingAmbient: shipAmbient(sh.rec), // auxiliary while its drive is down (opening.go)
 	}
 	ms, err := newMainStateFromLevel(level, cfg)
 	if err != nil {

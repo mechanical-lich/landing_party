@@ -48,6 +48,9 @@ func (gm *GUIManager) ActiveSidebarTab() string { return gm.hud.ActiveSidebarTab
 
 // SetBuildMenu sets the build menu's categories (the player's doctrine's).
 func (gm *GUIManager) SetBuildMenu(cats []BuildMenuCategory) { gm.hud.SetBuildMenu(cats) }
+
+// BuildMenuCategories is the build menu as last set (read-only; tests).
+func (gm *GUIManager) BuildMenuCategories() []BuildMenuCategory { return gm.hud.buildMenu }
 func (gm *GUIManager) RefreshPopulationTab(entries []PopulationEntry) {
 	gm.hud.RefreshPopulationTab(entries)
 }

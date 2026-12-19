@@ -208,3 +208,17 @@ func lifeMult(entity *ecs.Entity) float64 {
 	}
 	return 1
 }
+
+// BuildSpeed, when set, is the multiplier on build work at (x, y, z) of
+// level (the game's: a shipyard's welding arms near a yard tile; 0 or 1 for
+// none). Read only on a level with a shipyard.
+var BuildSpeed func(level *world.Level, x, y, z int) float64
+
+// buildSpeedAt is BuildSpeed's multiplier, 0 (none) on a level with no
+// shipyard or with no hook.
+func buildSpeedAt(level *world.Level, x, y, z int) float64 {
+	if BuildSpeed == nil || level == nil || len(level.Yards) == 0 {
+		return 0
+	}
+	return BuildSpeed(level, x, y, z)
+}

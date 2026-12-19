@@ -82,7 +82,7 @@ func (wm *WorldManager) beginJourney(sh *playerShip, toID, mode string) error {
 	}
 	plan := c.Plan(sh.rec, toID, mode)
 	if plan.Mode != campaign.ModeGate {
-		if r := openingRefuses(sh.rec, plan.Mode); r != "" {
+		if r := ftlRefuses(sh, plan.Mode); r != "" {
 			return fmt.Errorf("%s", r)
 		}
 	}
