@@ -178,6 +178,12 @@ to learn.
   people standing there. The yard tiles are left bare for the next
   hull. The ship is the player's, in orbit of that world (or beside that
   station), with a name from the lore.
+- **The new deck is the standard size** (decision 16): the same level
+  every ship of the player's has (100 by 100, 4 deep,
+  `ship.LevelWidth`/`LevelHeight`/`LevelDepth`), with the hull placed in
+  it and open space around. So the yard limits the hull at launch, not
+  the ship's final size: the player keeps building onto the ship in
+  space, as they can on any ship of theirs today.
 - The yard's fixed outline is what makes the launch buildable: the game
   moves a known rectangle from the site's level to a new one, not a hull
   of any shape found wherever it lies.
@@ -202,7 +208,9 @@ to learn.
    rival's failed hop; found like sites; the airlock door; claimed by
    stage 1's rule.
 4. **Building a ship:** shipyards and their yard tiles, hull pieces, the
-   criteria, the launch that turns the yard's contents into a deck.
+   criteria, the launch that turns the yard's contents into a deck of
+   the standard size; the same move enlarges a claimed ship's deck
+   (decision 16).
 
 Stage 1 needs the follow-up "every ship in the one list" merged. Stages
 3 and 4 are independent of each other and of stage 2, and could be built
@@ -270,6 +278,38 @@ Asked the five points the first round raised, in the owner's words:
     coordinating session kept the placed helm to boarding decks (wrecks
     on worlds unchanged) and what may be built aboard a ship that is not
     the player's to the helm alone.
+
+## Decision, fourth round (owner, 2026-12-19)
+
+16. **A ship can be built onto in space, and every ship of the player's
+    has the same room to grow.** The owner: "I want players to be able
+    to expand the size of their ship in space by continuing to keep
+    building onto it. This is supported currently already but I think
+    the main thing that limits it is the deck level's size." Checked:
+    every ship of the player's is built in a fixed level of 100 by 100,
+    4 deep, whatever its hull (the five starting hulls are between 25 by
+    21 and 36 by 15), but a boarded ship's deck is 64 by 48, 3 deep, and
+    a claimed ship keeps that level. Asked whether to record both of
+    these, the owner said "Yes, record both in the plan":
+    - a ship launched from a shipyard gets the standard deck size and
+      can be built onto in space (section 5);
+    - a claimed ship's deck is enlarged to the standard size when it is
+      claimed (below).
+
+### Enlarging a claimed ship's deck (not built)
+
+Stage 1 turns the boarded deck's own level into the player's ship with
+no new level, so a claimed ship is 64 by 48, 3 deep. To give it the same
+room as any other ship of the player's, the claim moves the deck's
+contents into a standard level: tiles, fixtures, items, people, rooms
+and the hold, by one offset, with the hull centred as `Hull.Build`
+centres one. This is the same move the shipyard's launch makes (a known
+rectangle from one level into a new one), so it is built once and used
+by both. A ship claimed before this is built keeps its smaller deck
+unless the load enlarges it; that is for the build to say.
+
+Nothing in the game resizes a level, and growing a ship past 100 by 100
+is out of this plan.
 
 ## Open for the build
 
