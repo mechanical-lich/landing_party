@@ -97,6 +97,8 @@ type Data struct {
 	Decay *DecayRules `json:"decay"`
 	// StationFrames weights the frame a station is laid on by its plan's.
 	StationFrames map[string]map[string]int `json:"station_frames"`
+	// Adrift is how derelicts adrift in space are rolled (adrift.go).
+	Adrift *AdriftRules `json:"adrift"`
 }
 
 var (

@@ -258,7 +258,9 @@ func TestNoLocationAddedAfterGeneration(t *testing.T) {
 		count := func() int {
 			n := 0
 			for _, l := range c.Locations {
-				if l.Kind != EncounterKind {
+				// A derelict left adrift by a rival's failed hop is play's
+				// own place (getting_a_ship_plan.md, stage 3).
+				if l.Kind != EncounterKind && !l.isDerelictPlace() {
 					n++
 				}
 			}

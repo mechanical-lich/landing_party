@@ -58,6 +58,14 @@ func (c *Campaign) ClaimShip(s *Ship, title string) (*Location, error) {
 		deck.Boarding.Taken = true
 	}
 	s.Owner, s.Title = OwnerPlayer, title
+	if s.Derelict != nil {
+		// A derelict claimed is a ship of the player's, no longer adrift;
+		// its place is empty space where she was found.
+		s.Derelict = nil
+		if place := c.Locations[s.LocationID]; place != nil && place.Kind == DriftKind {
+			place.Summary = "Empty space where the " + title + " was found adrift. Nothing to orbit, nothing to land on." // DRAFT
+		}
+	}
 	if d != nil {
 		c.recordFaction("faction_ship_claimed", deck, nil, d, map[string]string{"ship": title})
 	}

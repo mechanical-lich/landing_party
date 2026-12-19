@@ -1,0 +1,109 @@
+{"name":"derelict_adrift","seed":101,"config":{"rivalsByCount":true}}
+# Getting a ship, stage 3 (docs/brainstorm/getting_a_ship_plan.md): a
+# derelict adrift, found by a scan, travelled to, boarded and claimed. Seed
+# 101's derelict2, a clean warship hull of a people that fled the region
+# (civ5), floats 30 units from the start
+# system Ashen Reach (sys_7), unseen. From there a scan (the scanner
+# researched by debug) finds it; it is on the Star Map with the derelict
+# icon. Travel there: the ship goes into orbit of its deck, built then. The
+# party beams onto the gantry outside its airlock, sealed on a hull with no
+# breach; a click on the airlock orders it forced. Nobody is aboard, so one
+# of the party at its helm makes it the player's second ship: in the Ships
+# tab and on the Star Map.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"Adrift"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"101"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"debug","cmd":"wake 6"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"row:locList:start"}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"campaign.location_id","eq":"sys_7"}
+# Nothing adrift is known yet: sight on arrival does not find a hull.
+{"op":"assert","path":"campaign.derelicts","eq":null}
+{"op":"debug","cmd":"unlock ship_scanner_1"}
+{"op":"click","target":"dash:scanBtn"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"campaign.derelicts.derelict2.place","eq":"adrift_derelict2"}
+{"op":"assert","path":"campaign.derelicts.derelict2.class","eq":"warship"}
+{"op":"assert","path":"campaign.derelicts.derelict2.helm","eq":true}
+{"op":"assert","path":"campaign.derelicts.derelict2.civ","eq":"civ5"}
+{"op":"assert","path":"campaign.derelicts.derelict2.built","eq":false}
+{"op":"assert","path":"campaign.derelicts.derelict2.listed","eq":false}
+{"op":"screenshot","name":"scan_found"}
+{"op":"click","target":"dash:scanOk"}
+{"op":"assert","path":"modal","eq":[]}
+{"op":"click","target":"row:locList:adrift_derelict2"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"selected_location.id","eq":"adrift_derelict2"}
+{"op":"screenshot","name":"starmap_derelict"}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"campaign.location_id","eq":"adrift_derelict2"}
+{"op":"assert","path":"campaign.adrift","eq":true}
+{"op":"assert","path":"campaign.in_orbit","eq":true}
+{"op":"assert","path":"campaign.derelicts.derelict2.built","eq":true}
+{"op":"assert","path":"campaign.derelicts.derelict2.listed","eq":true}
+{"op":"screenshot","name":"in_orbit"}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"dash:returnSiteBtn"}
+{"op":"wait_until","path":"state","eq":"site","max_ticks":60}
+{"op":"key","key":"Space"}
+{"op":"assert","path":"paused","eq":true}
+{"op":"debug","cmd":"hour 9"}
+{"op":"assert","path":"crew_on_site","eq":3}
+{"op":"assert","path":"derelict.dead_doors","gte":1}
+{"op":"screenshot","name":"gantry"}
+# The sealed airlock: a click orders it forced, and a Labourer forces it.
+{"op":"debug","cmd":"setjob @all labourer"}
+{"op":"debug","cmd":"focus near:airlock"}
+{"op":"wait","ticks":2}
+{"op":"click","target":"focused"}
+{"op":"wait","ticks":2}
+{"op":"key","key":"Space"}
+{"op":"assert","path":"paused","eq":false}
+{"op":"wait_until","path":"derelict.forced_doors","gte":1,"max_ticks":6000}
+{"op":"screenshot","name":"airlock_forced"}
+# Take the helm: nobody is aboard, so the helm is enough.
+{"op":"key","key":"Space"}
+{"op":"debug","cmd":"focus helm"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"hud:cat_orders"}
+{"op":"click","target":"hud:order_helm"}
+{"op":"move","target":"focused"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"cursor_mode","eq":"helm"}
+{"op":"assert","path":"context.title","eq":"Take the helm"}
+{"op":"screenshot","name":"helm"}
+{"op":"click","target":"focused"}
+{"op":"wait","ticks":2}
+{"op":"key","key":"Space"}
+{"op":"wait_until","path":"player_ships.#","eq":2,"max_ticks":6000}
+{"op":"assert","path":"player_ships.1.id","eq":"derelict2"}
+{"op":"assert","path":"player_ships.1.make","eq":"warship"}
+{"op":"assert","path":"campaign.derelicts","eq":null}
+{"op":"wait","ticks":5}
+{"op":"screenshot","name":"claimed_aboard"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":60}
+{"op":"click","target":"tab:ships"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"ships_tab"}
+{"op":"click","target":"tab:starmap"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"starmap_claimed"}

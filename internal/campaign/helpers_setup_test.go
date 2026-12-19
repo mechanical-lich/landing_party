@@ -3,12 +3,18 @@ package campaign
 import (
 	"testing"
 
+	"github.com/mechanical-lich/landing_party/internal/derelict"
 	"github.com/mechanical-lich/landing_party/internal/history"
 	"github.com/mechanical-lich/landing_party/internal/lore"
 )
 
 // Setup every kind of campaign test uses: the repo's data, a generated
 // campaign, and looking for an event.
+
+// The derelict looks and the adrift rules (internal/derelict) are loaded
+// once per process: pointed at the repo's file before any test runs, so
+// no test's rolls depend on which test loaded them first.
+func init() { derelict.Path = "../../data/derelicts.json" }
 
 // useRepoData points the data-driven loaders at the real templates/config in
 // the repo's data/ directory (tests run from the package dir).

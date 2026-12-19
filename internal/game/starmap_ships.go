@@ -1,12 +1,14 @@
 package game
 
 import (
+	"image"
 	"image/color"
 	"math"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/vector"
 	"github.com/mechanical-lich/landing_party/internal/campaign"
+	"github.com/mechanical-lich/mlge/resource"
 	mlge_text "github.com/mechanical-lich/mlge/text"
 	"github.com/mechanical-lich/mlge/ui/minui"
 )
@@ -223,12 +225,16 @@ const heldDX, heldDY = 22, 16
 // deckPoint is where the ship whose deck loc is is drawn.
 func (p *starMapPanel) deckPoint(loc *campaign.Location) (float32, float32) {
 	x, y := loc.X, loc.Y
-	if s := p.campaign.DeckShip(loc); s != nil {
+	s := p.campaign.DeckShip(loc)
+	if s != nil {
 		if at := p.campaign.Locations[p.campaign.ShipPlace(s)]; at != nil {
 			x, y = at.X, at.Y
 		}
 	}
 	sx, sy := p.worldToScreen(x, y)
+	if s != nil && s.Derelict != nil {
+		return sx, sy // a derelict is drawn at its own place
+	}
 	return sx + heldDX, sy + heldDY
 }
 
@@ -237,6 +243,9 @@ func (p *starMapPanel) deckPoint(loc *campaign.Location) (float32, float32) {
 func (p *starMapPanel) drawOwnerless(canvas *ebiten.Image) {
 	col := color.RGBA{140, 140, 140, 220}
 	for _, s := range p.campaign.ShipsOf(campaign.OwnerNone) {
+		if s.Derelict != nil {
+			continue // a derelict adrift is its place's icon (drawDerelictIcon)
+		}
 		at := p.campaign.Locations[p.campaign.ShipPlace(s)]
 		if at == nil || !p.campaign.IsSeen(at) {
 			continue
@@ -251,4 +260,26 @@ func (p *starMapPanel) drawOwnerless(canvas *ebiten.Image) {
 			drawFleetShip(canvas, "", sx+heldDX, sy+heldDY, 1, 0, col)
 		}
 	}
+}
+
+// The derelict adrift icon on the interface sheet (getting_a_ship_plan.md,
+// "Art for stages 3 and 4"): 16x16 at (192, 48) on icons.png.
+const derelictIconX, derelictIconY = 192, 48
+
+// derelictIconSize is the icon's size on the map, in screen pixels.
+const derelictIconSize = 16
+
+// drawDerelictIcon draws a derelict adrift's icon centred on (sx, sy); with
+// no sheet loaded (a headless test), a grey dart.
+func drawDerelictIcon(canvas *ebiten.Image, sx, sy float32) {
+	tex := resource.Textures["icons"]
+	if tex == nil {
+		drawFleetShip(canvas, "", sx, sy, 1, 0, color.RGBA{150, 150, 150, 230})
+		return
+	}
+	icon := tex.SubImage(image.Rect(derelictIconX, derelictIconY, derelictIconX+16, derelictIconY+16)).(*ebiten.Image)
+	op := &ebiten.DrawImageOptions{}
+	op.GeoM.Scale(derelictIconSize/16.0, derelictIconSize/16.0)
+	op.GeoM.Translate(float64(sx)-derelictIconSize/2, float64(sy)-derelictIconSize/2)
+	canvas.DrawImage(icon, op)
 }

@@ -69,6 +69,14 @@ type TitleState struct {
 	size               int
 	sizePrev, sizeNext *minui.Button
 
+	// derelictsInput is the "Max derelicts" box beside Galaxy size
+	// (getting_a_ship_plan.md, decision 14): GenOptions.MaxDerelicts. It
+	// shows the size's default and follows the size until the player types
+	// a value of their own (derelictsTyped).
+	derelictsInput *minui.TextInput
+	derelictsAuto  string
+	derelictsTyped bool
+
 	// races is the playable doctrines (the colony first) and race the one
 	// chosen (phase F): GenOptions.Doctrine.
 	races    []string
@@ -268,16 +276,22 @@ func (ts *TitleState) buildNewSettlementScreen() {
 	ts.sizeNext.SetPosition(cx+132, 432)
 	ts.sizeNext.SetSize(28, 28)
 	ts.sizeNext.OnClick = func() { ts.stepSize(1) }
+	// Max derelicts: a row of its own under Galaxy size (the owner,
+	// 2026-12-19), its box where the row's choices are.
+	ts.derelictsInput = minui.NewTextInput("max_derelicts", "")
+	ts.derelictsInput.SetPosition(cx-20, titleDerelictsTop)
+	ts.derelictsInput.SetSize(60, 28)
+	ts.followDerelicts()
 
 	// Race: the playable doctrines, the colony first (phase F). An observer
 	// run is always the colony's expedition.
 	ts.races, ts.race = campaign.PlayableDoctrines(), 0
 	ts.racePrev = minui.NewButton("race_prev", "<")
-	ts.racePrev.SetPosition(cx-20, 472)
+	ts.racePrev.SetPosition(cx-20, titleRaceTop)
 	ts.racePrev.SetSize(28, 28)
 	ts.racePrev.OnClick = func() { ts.stepRace(-1) }
 	ts.raceNext = minui.NewButton("race_next", ">")
-	ts.raceNext.SetPosition(cx+132, 472)
+	ts.raceNext.SetPosition(cx+132, titleRaceTop)
 	ts.raceNext.SetSize(28, 28)
 	ts.raceNext.OnClick = func() { ts.stepRace(1) }
 
@@ -308,7 +322,12 @@ func (ts *TitleState) startNewSettlement() {
 		seed = rand.Int63()
 	}
 
-	ms, err := StartNewExpeditionSetup(name, seed, ts.tutorialToggle.IsOn() && !ts.raceIsNotColony(), ts.factions, ts.raceKey(), ts.rivalPicks(), ts.playerGroup, ts.sizeID(), ts.setupPicks())
+	most, err := ts.maxDerelicts()
+	if err != nil {
+		ts.errMsg = err.Error()
+		return
+	}
+	ms, err := StartNewExpeditionMax(name, seed, ts.tutorialToggle.IsOn() && !ts.raceIsNotColony(), ts.factions, ts.raceKey(), ts.rivalPicks(), ts.playerGroup, ts.sizeID(), ts.setupPicks(), most)
 	if err != nil {
 		ts.errMsg = "Generate failed: " + err.Error()
 		return
@@ -350,6 +369,12 @@ func StartNewExpeditionSized(name string, seed int64, tutorial bool, factions in
 // StartNewExpeditionSetup is StartNewExpeditionSized with a human run's
 // Vessel, Mission and Crew rows (expedition plan, stage 1; Random as "").
 func StartNewExpeditionSetup(name string, seed int64, tutorial bool, factions int, race string, rivals []campaign.RivalPick, playerGroup int, size string, picks expedition.Picks) (state.StateInterface, error) {
+	return StartNewExpeditionMax(name, seed, tutorial, factions, race, rivals, playerGroup, size, picks, nil)
+}
+
+// StartNewExpeditionMax is StartNewExpeditionSetup with the Max derelicts
+// box (getting_a_ship_plan.md, stage 3; nil: the galaxy size's default).
+func StartNewExpeditionMax(name string, seed int64, tutorial bool, factions int, race string, rivals []campaign.RivalPick, playerGroup int, size string, picks expedition.Picks, maxDerelicts *int) (state.StateInterface, error) {
 	// Observer mode at New Expedition makes the whole run an observer run:
 	// no player ship, the expedition a fleet (campaign/observer.go). An
 	// observer run is always the colony's.
@@ -359,7 +384,7 @@ func StartNewExpeditionSetup(name string, seed int64, tutorial bool, factions in
 		race = ""
 	}
 	c, wm, err := newExpeditionOpts(name, seed, tutorial, campaign.GenOptions{Factions: factions, Observer: observer, Doctrine: race,
-		Rivals: rivals, PlayerGroup: playerGroup, Size: size, Expedition: picks})
+		Rivals: rivals, PlayerGroup: playerGroup, Size: size, Expedition: picks, MaxDerelicts: maxDerelicts})
 	if err != nil {
 		return nil, err
 	}
@@ -516,6 +541,10 @@ func (ts *TitleState) Update() state.StateInterface {
 		ts.factionsPlus.Update()
 		ts.sizePrev.Update()
 		ts.sizeNext.Update()
+		ts.derelictsInput.Update()
+		if ts.derelictsInput.Text != ts.derelictsAuto {
+			ts.derelictsTyped = true // the player's own value: the size no longer moves it
+		}
 		ts.updateRivalRows()
 		ts.updateSetupRows()
 		if ts.raceChoice() {
@@ -582,6 +611,8 @@ func (ts *TitleState) Draw(screen *ebiten.Image) {
 		mlge_text.Draw(screen, "Galaxy size:", 14, lx, 438, lblCol) // DRAFT
 		ts.sizePrev.Draw(screen)
 		ts.sizeNext.Draw(screen)
+		mlge_text.Draw(screen, "Max derelicts:", 14, lx, titleDerelictsTop+6, lblCol) // DRAFT
+		ts.derelictsInput.Draw(screen)
 		if len(ts.sizes) > 0 {
 			sz := ts.sizes[ts.size]
 			name := fmt.Sprintf("%s (%d)", sz.NameDraft, sz.Systems)
@@ -589,14 +620,14 @@ func (ts *TitleState) Draw(screen *ebiten.Image) {
 			mlge_text.Draw(screen, name, 16, cfg.ScreenWidth/2+74-int(nw)/2, 436, color.RGBA{220, 230, 255, 255})
 		}
 		if ts.raceChoice() {
-			mlge_text.Draw(screen, "Race:", 14, lx, 478, lblCol) // DRAFT
+			mlge_text.Draw(screen, "Race:", 14, lx, titleRaceTop+6, lblCol) // DRAFT
 			ts.racePrev.Draw(screen)
 			ts.raceNext.Draw(screen)
 			name := ts.raceName()
 			nw, _ := mlge_text.Measure(name, 16)
-			mlge_text.Draw(screen, name, 16, cfg.ScreenWidth/2+74-int(nw)/2, 476, color.RGBA{220, 230, 255, 255})
+			mlge_text.Draw(screen, name, 16, cfg.ScreenWidth/2+74-int(nw)/2, titleRaceTop+4, color.RGBA{220, 230, 255, 255})
 			if b := ts.raceBlurb(); b != "" {
-				mlge_text.Draw(screen, b, 12, lx, 506, color.RGBA{150, 170, 195, 255})
+				mlge_text.Draw(screen, b, 12, lx, titleRaceTop+34, color.RGBA{150, 170, 195, 255})
 			}
 		}
 		ts.drawSetupRows(screen)
@@ -605,7 +636,12 @@ func (ts *TitleState) Draw(screen *ebiten.Image) {
 	}
 
 	if ts.errMsg != "" {
-		mlge_text.Draw(screen, ts.errMsg, 13, cfg.ScreenWidth/2-200, cfg.ScreenHeight-60, color.RGBA{220, 80, 80, 255})
+		x, y := cfg.ScreenWidth/2-200, cfg.ScreenHeight-60
+		if ts.screen == screenNewSettlement {
+			// Beside Launch: the form reaches the foot of the screen.
+			x, y = cfg.ScreenWidth/2+92, setupLaunchTop+12
+		}
+		mlge_text.Draw(screen, ts.errMsg, 13, x, y, color.RGBA{220, 80, 80, 255})
 	}
 
 	ver := buildinfo.Version
@@ -628,6 +664,43 @@ func (ts *TitleState) stepSize(d int) {
 	if n := len(ts.sizes); n > 0 {
 		ts.size = ((ts.size+d)%n + n) % n
 	}
+	ts.followDerelicts()
+}
+
+// followDerelicts puts the chosen size's default in the Max derelicts box,
+// until the player has typed a value of their own.
+func (ts *TitleState) followDerelicts() {
+	if ts.derelictsInput == nil || ts.derelictsTyped {
+		return
+	}
+	ts.derelictsAuto = strconv.Itoa(campaign.DerelictsDefault(ts.sizeID()))
+	ts.derelictsInput.Text = ts.derelictsAuto
+}
+
+// The New Expedition column's rows below Galaxy size (432): Max derelicts,
+// then Race (its line under it), then the Vessel, Mission and Crew rows
+// (setupRowTop, title_expedition.go).
+const (
+	titleDerelictsTop = 472
+	titleRaceTop      = 512
+)
+
+// maxDerelictsCap is the most the box takes.
+const maxDerelictsCap = 99
+
+// maxDerelicts is the box's value: nil while it shows the size's default
+// (or is empty), else the number typed, at most maxDerelictsCap.
+func (ts *TitleState) maxDerelicts() (*int, error) {
+	text := strings.TrimSpace(ts.derelictsInput.Text)
+	if !ts.derelictsTyped || text == "" {
+		return nil, nil
+	}
+	n, err := strconv.Atoi(text)
+	if err != nil || n < 0 {
+		return nil, fmt.Errorf("Max derelicts must be a whole number, 0 or more.") // DRAFT
+	}
+	n = min(n, maxDerelictsCap)
+	return &n, nil
 }
 
 // sizeID is the chosen Galaxy size's id ("" with none).

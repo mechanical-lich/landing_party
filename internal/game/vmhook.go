@@ -101,7 +101,7 @@ func vmState(cur state.StateInterface) map[string]any {
 	case *TitleState:
 		out["state"] = "title"
 		out["title_screen"] = titleScreenNames[s.screen]
-		out["title_fields"] = map[string]any{"name": s.nameInput.Text, "seed": s.seedInput.Text, "tutorial": s.tutorialToggle.IsOn(), "factions": s.factions, "size": s.sizeID()}
+		out["title_fields"] = map[string]any{"name": s.nameInput.Text, "seed": s.seedInput.Text, "tutorial": s.tutorialToggle.IsOn(), "factions": s.factions, "size": s.sizeID(), "max_derelicts": s.derelictsInput.Text}
 		if s.setupShown() {
 			tf := out["title_fields"].(map[string]any)
 			tf["setup"], tf["setup_locked"] = s.setupNames(), s.setupLocked()
@@ -428,6 +428,12 @@ func vmWorldState(out map[string]any, wm *WorldManager) {
 		"fleets": len(c.Flights()), "known_fleets": len(c.KnownFleets()),
 		"ships": vmShips(c), "diplomacy": vmDiplomacy(c), "ship_fleets": vmFleets(c),
 		"encounter": vmEncounter(c),
+	}
+	if vmAdriftCount != nil {
+		out["adrift_count"] = *vmAdriftCount // asked for by "adrift count"
+	}
+	if m := vmDerelicts(c); len(m) > 0 {
+		camp["derelicts"] = m // found derelicts adrift only: an unfound one is not the player's to see
 	}
 	// A journey under way (FTL plan, stage 2).
 	out["transit"] = nil
@@ -1031,6 +1037,8 @@ func vmTitleTarget(s *TitleState, name string) (guest.Rect, bool) {
 			el = s.sizePrev
 		case "size_next":
 			el = s.sizeNext
+		case "max_derelicts":
+			el = s.derelictsInput
 		case "race_prev":
 			el = s.racePrev
 		case "race_next":
@@ -1394,7 +1402,7 @@ func vmTileTarget(s *MainState, rest string) (guest.Rect, bool) {
 func vmCandidates(cur state.StateInterface) []string {
 	names := []string{
 		"title:new", "title:load", "title:settings", "title:quit", "title:name", "title:seed",
-		"title:tutorial", "title:factions_minus", "title:factions_plus", "title:launch",
+		"title:tutorial", "title:factions_minus", "title:factions_plus", "title:launch", "title:max_derelicts",
 		"title:vessel_prev", "title:vessel_next", "title:mission_prev", "title:mission_next", "title:crew_prev", "title:crew_next", "title:cancel", "title:load_confirm", "title:load_cancel",
 		"tab:starmap", "tab:crew", "tab:inventory", "tab:quests", "tab:encyclopedia",
 		"dash:returnSiteBtn", "dash:returnShipBtn", "dash:saveBtn", "dash:locList", "dash:locateBtn",
@@ -3114,6 +3122,44 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 			}
 		}
 		return "seen " + id, nil
+	case "adrift":
+		// "adrift list": every derelict adrift (getting_a_ship_plan.md,
+		// stage 3), found or not, with its place and the fuel to it (for
+		// writing a script); "adrift count": how many there are, found or
+		// not, in the state as adrift_count from then on; "adrift find
+		// <id>": found, as a scan would find it.
+		wm := vmWorld(cur)
+		f := strings.Fields(rest)
+		if wm == nil || len(f) == 0 {
+			return "", fmt.Errorf("usage: adrift list | find <id> (needs a campaign)")
+		}
+		c := wm.Campaign
+		switch f[0] {
+		case "count":
+			n := len(c.Derelicts())
+			vmAdriftCount = &n
+			return fmt.Sprintf("%d derelicts adrift", n), nil
+		case "list":
+			var lines []string
+			for _, s := range c.Derelicts() {
+				place := c.Locations[s.LocationID]
+				lines = append(lines, fmt.Sprintf("%s %s %s decay %d found %v at %.0f,%.0f fuel %d", s.ID, s.LocationID, s.Make, s.Derelict.Decay,
+					c.DerelictFound(s), place.X, place.Y, c.FuelCost(wm.viewedShip().record(), place.ID)))
+			}
+			return strings.Join(lines, "; "), nil
+		case "find":
+			if len(f) != 2 || c.ShipByID(f[1]) == nil || c.ShipByID(f[1]).Derelict == nil {
+				return "", fmt.Errorf("adrift find: no derelict adrift %q", strings.Join(f[1:], " "))
+			}
+			c.FindDerelict(c.ShipByID(f[1]))
+			if d, ok := cur.(*DashboardState); ok {
+				if p := d.starMapPanel(); p != nil {
+					p.refreshLocations()
+				}
+			}
+			return "found " + f[1], nil
+		}
+		return "", fmt.Errorf("usage: adrift count | list | find <id>")
 	case "unlock":
 		// "unlock <tech>": the player knows the tech (a script scanning
 		// without waiting on the research).
@@ -3361,6 +3407,30 @@ func vmShips(c *campaign.Campaign) map[string]any {
 	out := map[string]any{}
 	for _, f := range c.FactionShips() {
 		out[f.ID] = f.LandedID
+	}
+	return out
+}
+
+// vmAdriftCount is the derelicts adrift counted by the last "adrift count"
+// (nil until a script asks).
+var vmAdriftCount *int
+
+// vmDerelicts is every derelict adrift the player has found
+// (getting_a_ship_plan.md, stage 3): its place, class, make, decay, and
+// whether its deck is built and listed.
+func vmDerelicts(c *campaign.Campaign) map[string]any {
+	out := map[string]any{}
+	for _, s := range c.Derelicts() {
+		if !c.DerelictFound(s) {
+			continue
+		}
+		d := s.Derelict
+		m := map[string]any{"place": s.LocationID, "class": d.Class, "make": d.Make, "decay": d.Decay,
+			"helm": d.HasHelm(), "civ": d.Civ, "faction": d.Faction}
+		if deck := c.Locations[s.ID]; deck != nil && deck.Boarding != nil {
+			m["built"], m["listed"] = deck.Boarding.Built, c.DeckShown(deck)
+		}
+		out[s.ID] = m
 	}
 	return out
 }

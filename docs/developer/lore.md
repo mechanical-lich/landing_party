@@ -622,6 +622,53 @@ play: power, doors, breaches, defences, loot and sleepers. Rules in
   `TestDerelictFoundPowerPaysNothing`. vmtest scripts `derelicts_decay`,
   `derelicts_power`.
 
+## Derelicts adrift
+
+Getting a ship, stage 3 ([getting_a_ship_plan.md](../brainstorm/getting_a_ship_plan.md),
+"As built (stage 3)"). A derelict adrift is an entry of `Campaign.Ships`
+with no owner and no fleet, carrying a `Derelict` part (class, make,
+decay, corruption, seed, occupants; a gone people's `Civ` or a lost
+rival's `Faction`), at a location of its own, kind `drift`
+(`campaign.DriftKind`: no site, like the Wreck Site). Campaign side in
+`internal/campaign/derelict_adrift.go`, game side in
+`internal/game/derelict_adrift.go`, tuning in `data/derelicts.json`
+`adrift` and `data/generation.json` `galaxy.sizes[].derelicts_max`.
+
+- **Rolled** at the end of `GenerateCampaignOpts`, from a source of its
+  own (the campaign seed and `derelictSalt`): `rng.Intn(max+1)` of them,
+  `max` the New Expedition box (`GenOptions.MaxDerelicts`, nil the size's
+  default). Each at a point in the galaxy's disc at least `adrift.clear`
+  from every place, its look from its own seed (`derelict.RollShip`). A
+  galaxy whose history has a spacefaring civ that is gone, extinct or fled
+  (`goneStarAge`), gives its derelicts that people's makes (`civMakes`) and
+  the decay of how many days ago it left (`leftDate`: its last event on a
+  world it died out on or fled; `fellDecay`, `adrift.fell_decay_days`). Derelict places are left out of `tooClose`, so nothing
+  placed after them moves.
+- **Left by a failed hop** (`faction_hop.go`): `leaveAdrift` marks the
+  ship, `settleAdrift` drops its fleet after the day's walk, before the gone
+  fleets are removed, so the walk and its draws are as before. No wreck is
+  laid on the destination's world any more.
+- **Found** by `Scan`, the scanner's watch (`spotFleets`, which posts a
+  line to `Campaign.News`) and `RevealCharts`, never by sight.
+  `FindDerelict` marks its place seen and identified and makes its deck
+  location (kind encounter, ID the ship's, `Boarding.Derelict`), the shape
+  a boarded ship's deck has, so claiming (`ship_claim.go`), the deck's save
+  file (`ship_<id>.json.gz`) and the helm order work unchanged. The deck is
+  a Star Map row only while a ship of the player's is at the place.
+- **The deck** is built by `materialiseBoarding` → `materialiseDerelict` the
+  first time the ship arrives (arriving at the place goes into orbit of
+  it): `crashed_ship` docked (`frame` station, damage 0) with its make,
+  decay and corruption, the ports the docked frame cuts sealed
+  (`sealHull`), decay laid at once as on a site that is not quiet, then an
+  airlock in the outer wall facing space (aft first) with a 5 by 5 gantry
+  outside it the party beams onto. The airlock is sealed (a dead door)
+  when the hull has no breach, else rolled as a doorway of its decay. A
+  helm on the bridge unless `derelict.HasHelm` says the hull lost it
+  (scrap, or decay at `adrift.no_helm_decay`).
+- `TestDerelictAdriftReachable` checks the gantry reaches the helm (or the
+  bridge) at every class, make and decay.
+
+
 ## Determinism
 
 - History randomness never touches the campaign's rng: the civ pool draws from

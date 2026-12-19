@@ -266,6 +266,8 @@ func (p *starMapPanel) refreshLocations() {
 			tag = "  [in orbit]"
 		} else if s := p.campaign.DeckShip(loc); s != nil && s.Fleet != nil {
 			tag = "  [held beside you]" // DRAFT
+		} else if loc.Boarding != nil && loc.Boarding.Derelict {
+			tag = "  [derelict, no owner]" // DRAFT
 		} else if loc.Boarding != nil {
 			tag = "  [taken, no owner]" // DRAFT
 		} else if loc.ID == p.shipPlace() && p.wm.Current() != nil {
@@ -398,8 +400,14 @@ func kindLabel(loc *campaign.Location) string {
 	if loc.Kind == campaign.GateKind {
 		return "a gate" // DRAFT
 	}
+	if loc.Boarding != nil && loc.Boarding.Derelict {
+		return "its deck" // DRAFT: a derelict adrift's deck, beside its place
+	}
 	if loc.Boarding != nil {
 		return "a ship" // DRAFT: a ship's deck (decision 12)
+	}
+	if loc.Kind == campaign.DriftKind {
+		return "adrift" // DRAFT: a derelict's place (getting_a_ship_plan.md, stage 3)
 	}
 	for _, f := range loc.Fixtures {
 		if f.Kind == campaign.GateControlsKind {
@@ -648,7 +656,14 @@ func (p *starMapPanel) scan() {
 		[]string{p.ship().name()},
 		map[string]int{"fuel": cost},
 	)
-	if len(found) > 0 {
+	// A derelict adrift in range is found with the systems, listed after
+	// them (getting_a_ship_plan.md, stage 3).
+	var adrift []*campaign.Location
+	for len(found) > 0 && found[len(found)-1].Kind == campaign.DriftKind {
+		adrift = append([]*campaign.Location{found[len(found)-1]}, adrift...)
+		found = found[:len(found)-1]
+	}
+	if len(found) > 0 || len(adrift) > 0 {
 		audio.PlayGlobal("notify")                                 // a discovery chime, heard regardless of view
 		line1 := fmt.Sprintf("Identified %d systems.", len(found)) // DRAFT
 		if len(found) == 1 {
@@ -659,7 +674,21 @@ func (p *starMapPanel) scan() {
 				line1 += "  One of them is a gate." // DRAFT
 			}
 		}
-		p.showScanResult(line1, fmt.Sprintf("Nearest: %s, %d fuel away.   (−%d fuel)", found[0].Name, p.campaign.FuelCost(p.ship().record(), found[0].ID), cost)) // DRAFT
+		switch {
+		case len(adrift) == 1 && len(found) == 0:
+			line1 = "Found a ship adrift." // DRAFT
+		case len(adrift) == 1:
+			line1 += "  Found a ship adrift." // DRAFT
+		case len(adrift) > 1 && len(found) == 0:
+			line1 = fmt.Sprintf("Found %d ships adrift.", len(adrift)) // DRAFT
+		case len(adrift) > 1:
+			line1 += fmt.Sprintf("  Found %d ships adrift.", len(adrift)) // DRAFT
+		}
+		near := found
+		if len(near) == 0 {
+			near = adrift
+		}
+		p.showScanResult(line1, fmt.Sprintf("Nearest: %s, %d fuel away.   (−%d fuel)", near[0].Name, p.campaign.FuelCost(p.ship().record(), near[0].ID), cost)) // DRAFT
 	} else {
 		p.showScanResult("Nothing new in range.", fmt.Sprintf("Every system within %.0f is already identified.   (−%d fuel)", campaign.ScanRange(level), cost)) // DRAFT
 	}
@@ -1097,7 +1126,11 @@ func (p *starMapPanel) Draw(screen *ebiten.Image) {
 		}
 		sx, sy := p.worldToScreen(loc.X, loc.Y)
 		r := siteRadius(loc)
-		drawSiteIcon(canvas, loc, sx, sy, r)
+		if loc.Kind == campaign.DriftKind && p.campaign.DerelictAt(loc.ID) != nil {
+			drawDerelictIcon(canvas, sx, sy) // a derelict adrift (stage 3)
+		} else {
+			drawSiteIcon(canvas, loc, sx, sy, r)
+		}
 		if loc.Kind == campaign.GateKind && loc.Identified && p.campaign.GateLit(loc.ID) {
 			// A lit gate.
 			vector.DrawFilledCircle(canvas, sx, sy, r*0.55, color.RGBA{255, 230, 150, 220}, true)
@@ -1404,8 +1437,9 @@ func drawSiteIcon(canvas *ebiten.Image, loc *campaign.Location, sx, sy, r float3
 		vector.StrokeCircle(canvas, sx, sy, r*0.6, 1.5, color.RGBA{150, 130, 90, 255}, true)
 		return
 	}
-	// The Wreck Site: a dim cross in empty space, nothing to land on.
-	if loc.Kind == campaign.AdriftKind {
+	// The Wreck Site, or a derelict's place once it is claimed: a dim cross
+	// in empty space, nothing to land on.
+	if loc.Kind == campaign.AdriftKind || loc.Kind == campaign.DriftKind {
 		grey := color.RGBA{150, 160, 175, 255}
 		vector.StrokeCircle(canvas, sx, sy, r*0.7, 1.5, color.RGBA{90, 100, 120, 255}, true)
 		vector.StrokeLine(canvas, sx-r*0.6, sy-r*0.6, sx+r*0.6, sy+r*0.6, 2, grey, true)

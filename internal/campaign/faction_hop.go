@@ -12,11 +12,15 @@ import (
 // source of its own (the campaign seed, the presence, the launch day), so
 // no other roll of the off-screen history moves. A ship that came back
 // wrong is lost with its crew: the presence ends, a Legends line records
-// what anyone could see of it, and the ship lies at its destination as a
-// derelict for the player to find (a crashed_ship fixture: everyone dead,
-// or sleepers still in the cryo bay).
+// what anyone could see of it, and the ship is left adrift a little short
+// of its destination (getting_a_ship_plan.md, stage 3; derelict_adrift.go):
+// an entry with no owner, everyone dead, or sleepers still in the cryo bay,
+// for the player to find. Until stage 3 it lay on its destination's world
+// as a crashed_ship fixture.
 
-// DerelictKind is a derelict fixture: a rival ship that came back wrong.
+// DerelictKind is a derelict fixture: a crashed_ship stamped on a world
+// with its crew dead (a rival ship that came back wrong lay as one until
+// derelicts adrift; tests and debug stamps still lay one).
 const DerelictKind = "derelict"
 
 // rivalHopRisk is off only in tests that pin an off-screen history to the
@@ -40,9 +44,10 @@ func (c *Campaign) hopGoesWrong(f *Fleet) bool {
 	return c.hopRNG(f).Float64() < per*float64(days)
 }
 
-// loseShip ends f's presence in a hop gone wrong and leaves its derelict at
-// the destination: the ship of its class (a saucer for a doctrine that
-// flies one), crew dead, and for some the sleepers still in the cryo bay.
+// loseShip ends f's presence in a hop gone wrong and leaves its ship
+// adrift short of the destination (leaveAdrift): the ship of its class (a
+// saucer for a doctrine that flies one), crew dead, and for some the
+// sleepers still in the cryo bay.
 func (c *Campaign) loseShip(d *Doctrine, f *Fleet) {
 	to := c.Locations[f.ToID]
 	if to == nil {
@@ -50,20 +55,11 @@ func (c *Campaign) loseShip(d *Doctrine, f *Fleet) {
 	}
 	rng := c.hopRNG(f)
 	rng.Float64() // the roll that sent it wrong
-	ev := c.recordFaction("faction_ship_lost", to, &f.Presence, d, nil)
-	class, w, h := "freighter", 29, 15
-	if d.Ships != nil && d.Ships.Marker == "saucer" {
-		class, w, h = "saucer", 17, 17
-	}
+	c.recordFaction("faction_ship_lost", to, &f.Presence, d, nil)
 	occupants := "none" // the silent ship: everyone dead
 	if rng.Intn(100) < TravelCfg().RivalCryoPercent {
 		occupants = "cryo" // the cryo bay still full
 	}
-	if to.HasSite() {
-		to.AddFixture(QuestFixture{
-			Kind: DerelictKind, Structure: "crashed_ship", StructW: w, StructH: h, EventID: ev,
-			Params: map[string]string{"class": class, "crew": "dead", "occupants": occupants, "damage": "1", "event": ev},
-		})
-	}
+	c.leaveAdrift(d, f, occupants, rng.Int63()) // its hull's own seed, from the flight's source
 	f.Presence.Population = 0
 }

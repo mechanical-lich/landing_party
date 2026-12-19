@@ -207,6 +207,13 @@ func GenerateCampaignOpts(name string, seed int64, opts GenOptions) (*Campaign, 
 	}
 	c.Observer = opts.Observer
 	c.BindQuests()
+	// The derelicts adrift, last, from a stream of their own: nothing
+	// above moves for them (getting_a_ship_plan.md, stage 3).
+	most := DerelictsDefault(opts.Size)
+	if opts.MaxDerelicts != nil {
+		most = *opts.MaxDerelicts
+	}
+	c.rollDerelicts(most)
 	return c, nil
 }
 
@@ -243,10 +250,14 @@ func (c *Campaign) RevealCharts(cx, cy float64, n int) []*Location {
 	if len(cands) > n {
 		cands = cands[:n]
 	}
+	reach := 0.0
 	for _, l := range cands {
 		l.Identified, l.Seen = true, true
+		reach = max(reach, math.Hypot(l.X-cx, l.Y-cy))
 	}
-	return cands
+	// The charts show the derelicts adrift among the systems they chart
+	// (getting_a_ship_plan.md, stage 3), listed after them.
+	return append(cands, c.findDerelictsWithin(cx, cy, reach)...)
 }
 
 // MaybeTravelQuests is rolled on every jump to a system, by s, the ship
@@ -367,6 +378,9 @@ func (c *Campaign) Scan(s *Ship, level int) ([]*Location, bool) {
 	}
 	found := c.IdentifyWithin(x, y, tier.Range)
 	c.RevealPresencesWithin(x, y, tier.Range)
+	// A derelict adrift in range is found too (getting_a_ship_plan.md,
+	// stage 3), listed after the systems.
+	found = append(found, c.findDerelictsWithin(x, y, tier.Range)...)
 	return found, true
 }
 
@@ -404,6 +418,9 @@ func (c *Campaign) tooClose(x, y, minSep float64) bool {
 		return false
 	}
 	for _, loc := range c.Locations {
+		if loc.isDerelictPlace() {
+			continue // adrift, not in the galaxy's spacing: nothing placed later moves for one
+		}
 		if math.Hypot(loc.X-x, loc.Y-y) < minSep {
 			return true
 		}

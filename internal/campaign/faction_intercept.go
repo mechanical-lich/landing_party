@@ -213,6 +213,9 @@ type Boarding struct {
 	Crew     int    `json:"crew"`
 	Built    bool   `json:"built,omitempty"`
 	Taken    bool   `json:"taken,omitempty"` // every crew member dead
+	// Derelict marks a derelict adrift's deck (derelict_adrift.go): no
+	// crew, built from its ship's Derelict part.
+	Derelict bool `json:"derelict,omitempty"`
 }
 
 // newBoarding gives the boarded ship its deck (multiple_ships_plan.md,
@@ -287,6 +290,11 @@ func (c *Campaign) DeckShown(loc *Location) bool {
 	s := c.DeckShip(loc)
 	if s == nil || c.ShipPlace(s) == "" {
 		return false
+	}
+	if s.Derelict != nil {
+		// A derelict's deck is a row only while a ship of the player's is
+		// at its place; its place is what the map shows.
+		return c.DerelictFound(s) && c.ShipAt(OwnerPlayer, s.LocationID)
 	}
 	return s.Fleet == nil || s.Fleet.BoardedAt != ""
 }

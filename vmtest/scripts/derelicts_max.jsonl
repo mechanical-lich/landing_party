@@ -1,0 +1,37 @@
+{"name":"derelicts_max","seed":101,"config":{"rivalsByCount":true}}
+# Getting a ship, stage 3 (docs/brainstorm/getting_a_ship_plan.md, decision
+# 14): the New Expedition screen's Max derelicts box, beside Galaxy size. It
+# shows the size's default (5, 10, 15 for small, medium, large) and follows
+# the size until the player types a value; then the size moves it no more.
+# Launched with 0, the galaxy has no derelicts adrift.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"assert","path":"title_fields.size","eq":"medium"}
+{"op":"assert","path":"title_fields.max_derelicts","eq":"10"}
+{"op":"screenshot","name":"default_medium"}
+{"op":"click","target":"title:size_next"}
+{"op":"assert","path":"title_fields.size","eq":"large"}
+{"op":"assert","path":"title_fields.max_derelicts","eq":"15"}
+{"op":"click","target":"title:size_next"}
+{"op":"assert","path":"title_fields.size","eq":"small"}
+{"op":"assert","path":"title_fields.max_derelicts","eq":"5"}
+{"op":"screenshot","name":"follows_small"}
+{"op":"click","target":"title:max_derelicts"}
+{"op":"key","key":"End"}
+{"op":"key","key":"Backspace"}
+{"op":"type","text":"0"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"title_fields.max_derelicts","eq":"0"}
+{"op":"click","target":"title:size_next"}
+{"op":"assert","path":"title_fields.size","eq":"medium"}
+{"op":"assert","path":"title_fields.max_derelicts","eq":"0"}
+{"op":"screenshot","name":"typed_zero"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"No Derelicts"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"101"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"debug","cmd":"adrift count"}
+{"op":"assert","path":"adrift_count","eq":0}

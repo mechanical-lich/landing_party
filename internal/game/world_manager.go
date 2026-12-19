@@ -1670,12 +1670,21 @@ func (wm *WorldManager) arrive(sh *playerShip, locID string, met *campaign.Encou
 	// refuses the jump to the Wreck Site; this keeps the state consistent if
 	// anything else asks.) From a lit gate the ship can jump to another
 	// (GateJump).
-	if dest.Kind == campaign.AdriftKind || dest.Kind == campaign.GateKind {
+	if dest.Kind == campaign.AdriftKind || dest.Kind == campaign.GateKind || dest.Kind == campaign.DriftKind {
 		c.Identify(dest)
 		c.SeeAround(dest)
 		sh.rec.LocationID = locID
 		sh.orbitID = ""
 		wm.forgetLanding()
+		if s := c.DerelictAt(locID); s != nil {
+			// A derelict adrift (getting_a_ship_plan.md, stage 3): the ship
+			// goes into orbit of its deck, built the first time.
+			c.FindDerelict(s)
+			if err := wm.switchOrbit(sh, s.ID); err != nil {
+				return err
+			}
+			wm.noteInterception(met)
+		}
 		return nil
 	}
 	sh.rec.LocationID = locID

@@ -27,7 +27,8 @@ func TestNewExpeditionKnowsOnlyItsLandfall(t *testing.T) {
 }
 
 // A new expedition sees exactly what lies within sight of its landfall, plus
-// the system its opening contract names; nothing else is on the map.
+// the system its opening contract names; nothing else is on the map (a
+// derelict adrift is found only by a scan, the scanner's watch or charts).
 func TestNewExpeditionSeesOnlyItsSightRange(t *testing.T) {
 	useRepoData(t)
 	for _, size := range []string{"small", "medium", "large"} {
@@ -44,6 +45,12 @@ func TestNewExpeditionSeesOnlyItsSightRange(t *testing.T) {
 			}
 			r := c.SightRange()
 			for _, l := range c.Locations {
+				if l.Kind == DriftKind {
+					if c.IsSeen(l) { // a derelict adrift floats unseen until found
+						t.Errorf("%s seed %d: derelict %s seen at the start", size, seed, l.ID)
+					}
+					continue
+				}
 				if !l.GalaxyPoint() {
 					if !c.IsSeen(l) {
 						t.Errorf("%s seed %d: %s (not a system) unseen", size, seed, l.ID)

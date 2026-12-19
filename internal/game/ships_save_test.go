@@ -424,9 +424,19 @@ func TestSaveShapeShipsList(t *testing.T) {
 			t.Errorf("the save still has %q", gone)
 		}
 	}
-	var ships []map[string]any
-	if err := json.Unmarshal(shape["ships"], &ships); err != nil || len(ships) != 1 {
+	var all, ships []map[string]any
+	if err := json.Unmarshal(shape["ships"], &all); err != nil {
 		t.Fatalf("ships %s: %v", shape["ships"], err)
+	}
+	for _, s := range all {
+		if s["owner"] == campaign.OwnerPlayer {
+			ships = append(ships, s)
+		} else if s["derelict"] == nil {
+			t.Errorf("a ship in the list neither the player's nor a derelict adrift: %v", s)
+		}
+	}
+	if len(ships) != 1 {
+		t.Fatalf("the player's ships %v", ships)
 	}
 	if ships[0]["id"] != "ship1" || ships[0]["owner"] != campaign.OwnerPlayer || ships[0]["deck"] != true || ships[0]["location_id"] != campaign.AdriftLocationID || ships[0]["name"] == "" {
 		t.Errorf("ship saved as %v", ships[0])

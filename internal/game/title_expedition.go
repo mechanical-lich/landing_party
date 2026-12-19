@@ -27,7 +27,7 @@ type setupRow struct {
 
 // Row tops (the label sits 6 below, the line under it 31 below).
 const (
-	setupRowTop  = 530
+	setupRowTop  = 562 // below Race's line (titleRaceTop)
 	setupRowStep = 46
 )
 

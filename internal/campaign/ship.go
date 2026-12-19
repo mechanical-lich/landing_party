@@ -8,8 +8,9 @@ import "fmt"
 // player's saucer) and, since the follow-up "every ship in the one list",
 // every faction's ship (rival expeditions' ships, the greys' scouts,
 // warships and motherships, an observer run's expedition), each carrying
-// its faction part as Fleet (ship_fleet.go). Derelicts adrift will be
-// entries with no owner (derelicts_corruption_plan.md, stage 3).
+// its faction part as Fleet (ship_fleet.go), and the derelicts adrift,
+// entries with no owner carrying a Derelict part (derelict_adrift.go;
+// getting_a_ship_plan.md, stage 3).
 //
 // What is common to every ship is here: who owns it, what make it is,
 // where it is and its journey. A ship may have a deck of its own (Deck): a
@@ -80,6 +81,11 @@ type Ship struct {
 	// the owner's review). Such an order starts with its cost delivered,
 	// so it never takes the metal the player packs.
 	PatchKits int `json:"patch_kits,omitempty"`
+
+	// Derelict is a derelict adrift's own part (derelict_adrift.go): what
+	// its deck is built from. Only a ship with no owner and no fleet has
+	// one; claimed, it goes.
+	Derelict *Derelict `json:"derelict,omitempty"`
 }
 
 // AddShip adds a ship of owner's at locID to the list and returns it.
@@ -184,10 +190,10 @@ func (c *Campaign) ShipXY(s *Ship) (x, y float64, ok bool) {
 }
 
 // ShipAdrift reports whether s sits in empty space with nothing to orbit or
-// land on: the Wreck Site, or the gate.
+// land on: the Wreck Site, the gate, or a derelict's place.
 func (c *Campaign) ShipAdrift(s *Ship) bool {
 	loc := c.ShipLocation(s)
-	return loc != nil && (loc.Kind == AdriftKind || loc.Kind == GateKind)
+	return loc != nil && (loc.Kind == AdriftKind || loc.Kind == GateKind || loc.Kind == DriftKind)
 }
 
 // InTransit reports a ship between locations.

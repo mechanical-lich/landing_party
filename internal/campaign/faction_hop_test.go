@@ -1,14 +1,18 @@
 package campaign
 
 import (
+	"math"
 	"testing"
 
+	"github.com/mechanical-lich/landing_party/internal/derelict"
 	"github.com/mechanical-lich/landing_party/internal/history"
 )
 
 // A rival ship's long straight flight comes out wrong: on arrival it is
-// lost with its crew, a Legends line records it, and its derelict waits at
-// the destination (a crashed_ship fixture, crew dead). A flight through the
+// lost with its crew, a Legends line records it, and the ship is left
+// adrift a little short of the destination (getting_a_ship_plan.md, stage
+// 3): an entry with no owner, its faction's make, crew dead, unseen, and
+// no wreck on the destination's world. A flight through the
 // gates, a ship bound home and a mothership never go wrong. The roll is the
 // flight's own: asked twice it answers the same, and flights launched on
 // different days roll apart.
@@ -63,17 +67,36 @@ func TestRivalHopGoesWrong(t *testing.T) {
 	if len(c.History.Events) != events+1 || c.History.Events[events].Type != "faction_ship_lost" {
 		t.Fatalf("no faction_ship_lost line (%d events, was %d)", len(c.History.Events), events)
 	}
-	var der *QuestFixture
 	for i := range to.Fixtures {
 		if to.Fixtures[i].Kind == DerelictKind {
-			der = &to.Fixtures[i]
+			t.Errorf("a wreck was left on %s: %+v", to.ID, to.Fixtures[i])
 		}
 	}
-	if der == nil || der.Structure != "crashed_ship" || der.Params["crew"] != "dead" || der.Params["class"] != "saucer" {
-		t.Fatalf("derelict %+v", der)
+	greys := len(c.ShipsOf(f.Presence.Faction))
+	c.settleAdrift() // the day's walk ends
+	s := c.ShipByID(f.ID)
+	if s == nil || s.Owner != OwnerNone || s.Fleet != nil || s.Derelict == nil || !s.Deck {
+		t.Fatalf("the lost ship is not adrift with no owner: %+v", s)
 	}
-	if o := der.Params["occupants"]; o != "none" && o != "cryo" {
-		t.Errorf("occupants %q", o)
+	if got := len(c.ShipsOf(f.Presence.Faction)); got != greys-1 {
+		t.Errorf("the greys fly %d ships, want %d", got, greys-1)
+	}
+	dl := s.Derelict
+	if dl.Class != "saucer" || s.Make != "saucer" || dl.Faction != f.Presence.Faction {
+		t.Errorf("derelict %+v (make %q)", dl, s.Make)
+	}
+	if dl.Occupants != "none" && dl.Occupants != "cryo" {
+		t.Errorf("occupants %q", dl.Occupants)
+	}
+	place := c.Locations[s.LocationID]
+	if place == nil || place.Kind != DriftKind || c.IsSeen(place) || c.DerelictAt(place.ID) != s {
+		t.Fatalf("its place %+v", place)
+	}
+	if dist := math.Hypot(place.X-to.X, place.Y-to.Y); dist > derelict.AdriftData().HopBack+1e-6 || dist <= 0 {
+		t.Errorf("left %.1f from %s, want within %v", dist, to.ID, derelict.AdriftData().HopBack)
+	}
+	if err := c.checkShips(); err != nil {
+		t.Error(err)
 	}
 }
 

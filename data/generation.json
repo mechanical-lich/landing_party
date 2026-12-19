@@ -8,9 +8,9 @@
     "_note": "The pregenerated galaxy (docs/brainstorm/pregenerated_galaxy_plan.md). Sizes are the New Expedition Galaxy size row; shapes are rolled by weight, each a density function in internal/campaign/galaxy_shapes.go. Names are drafts.",
     "default_size": "medium",
     "sizes": [
-      {"id": "small",  "name_draft": "Small",  "systems": 40,  "radius": 110, "min_separation": 8, "sight_range": 40, "gates": 3},
-      {"id": "medium", "name_draft": "Medium", "systems": 80,  "radius": 160, "min_separation": 8, "gates": 5},
-      {"id": "large",  "name_draft": "Large",  "systems": 150, "radius": 220, "min_separation": 8, "gates": 7}
+      {"id": "small",  "name_draft": "Small",  "systems": 40,  "radius": 110, "min_separation": 8, "sight_range": 40, "gates": 3, "derelicts_max": 5},
+      {"id": "medium", "name_draft": "Medium", "systems": 80,  "radius": 160, "min_separation": 8, "gates": 5, "derelicts_max": 10},
+      {"id": "large",  "name_draft": "Large",  "systems": 150, "radius": 220, "min_separation": 8, "gates": 7, "derelicts_max": 15}
     ],
     "shapes": [
       {"id": "spiral",         "name_draft": "Spiral galaxy",        "weight": 1},

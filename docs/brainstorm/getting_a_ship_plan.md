@@ -1,8 +1,8 @@
 # Getting a ship: claiming, derelicts adrift, the shipyard
 
-Status: stage 1 built (2026-12-19; "As built (stage 1)" at the end),
-stages 2 to 4 planned. The owner's decisions of 2026-12-18 are below
-(two rounds), and one of 2026-12-19; the design follows them. What is left open is for
+Status: stages 1 and 3 built (2026-12-19; "As built (stage 1)" and
+"As built (stage 3)" at the end), stages 2 and 4 planned. The owner's decisions of 2026-12-18 are below
+(two rounds), and three rounds of 2026-12-19; the design follows them. What is left open is for
 the build. This plan is stage 5 of `multiple_ships_plan.md` ("getting
 a ship in play") written out, together with the part of
 `derelicts_corruption_plan.md` stage 3 that concerns ships adrift. It
@@ -296,6 +296,24 @@ Asked the five points the first round raised, in the owner's words:
     - a claimed ship's deck is enlarged to the standard size when it is
       claimed (below).
 
+## Decisions, fifth round (owner, 2026-12-19)
+
+The four questions stage 3's build raised ("As built (stage 3)"). The
+coordinating session gave the owner a pick for each and asked "Go with my
+picks on all four questions and have the session apply them before you
+merge?"; the owner replied "Yes, apply them". These are the owner's
+decisions by approving picks, not their own wording.
+
+17. **A gone star-age people:** a people that fled counts, as well as one
+    that died out. Their derelicts take their makes and are decayed by
+    when they left.
+18. **The Max derelicts box** has a row of its own: the rows below Galaxy
+    size move down a row, and the box sits in the form's own column, not
+    the left margin.
+19. **A failed hop's derelict** stays close, 6 units short of its world.
+20. **Unclaimable hulls** stay as built: a scrap hull and one at the worst
+    decay have no helm, and the player can build one.
+
 ### Enlarging a claimed ship's deck (not built)
 
 Stage 1 turns the boarded deck's own level into the player's ship with
@@ -579,3 +597,273 @@ worktree of 654bf98.
   `0004_ships_tab.png`, `0005_starmap.png`;
   `vmtest/out/factions_intercept/9b123ec/0003_deck.png` (the helm on the
   mothership's bridge).
+
+## As built (stage 3)
+
+Built 2026-12-19 on `claude/derelicts-adrift-7a4d35` from dev 8a99a86.
+Commits: cc1460c (derelicts adrift: the roll, the failed hop, finding,
+the deck, the Max derelicts box, tests, vmtest scripts, developer docs),
+4084018 (this section), e0a4ec5 (the owner's answers, decisions 17 to 20:
+a fled people counts, the box on a row of its own), then this section's
+checks. Developer docs: `lore.md` "Derelicts adrift",
+`vmtest.md` (the `adrift` debug command, `title:max_derelicts`,
+`dash:scanOk`, the two scripts).
+
+### What a derelict adrift is
+
+- **An entry of the one list** with no owner, no fleet and a deck of its
+  own (`Deck`), carrying a `Derelict` part: its class (crashed_ship's:
+  scout, freighter, colony, warship; a grey saucer), its make, decay and
+  corruption, its seed, its occupants (`cryo` sleepers or none), and the
+  dead people (`Civ`) or the rival (`Faction`, `Doctrine`) it was. Its
+  entry's `Make` is its class ("colony ship" for a colony hull, so it is
+  never mistaken for the colony hull of `data/hulls.json`).
+- **A place of its own:** a location of a new kind, `drift`
+  (`campaign.DriftKind`): a point in space with nothing to land on, as the
+  Wreck Site and the gates are (`HasSite` false, `ShipAdrift` true there).
+  Its ID is `adrift_<ship id>`, its name the class and a mark off its seed
+  ("Derelict warship GP-31", DRAFT), unique.
+- **Its deck** is a location as a boarded ship's is (kind encounter, the
+  ship's ID, `Boarding` with `Derelict` set and no crew), made when it is
+  found; its level is built the first time the player's ship goes there and
+  saved as `ship_<id>.json.gz` like any deck. Claiming, the deck's file, the
+  helm order and the helm in the build menu work unchanged.
+
+### How many (decisions 4 and 14)
+
+- Rolled once, at the end of `GenerateCampaignOpts`, from a source of its
+  own: `Intn(max+1)`, where max is the box's value
+  (`GenOptions.MaxDerelicts`) or, with none typed, the galaxy size's
+  `derelicts_max` (`data/generation.json`: small 5, medium 10, large 15).
+  0 gives none. Each at a point in the galaxy's disc at least 12 (`adrift.clear`)
+  from every other place, 64 tries, else left out.
+- On seeds 1 to 8 (`TestDerelictsAdriftCountFollowsTheMax`): small
+  3 4 1 3 1 0 1 1, medium 7 4 6 9 3 4 0 8, large 5 8 7 3 1 4 3 1.
+- **A gone star-age people** (decision 17): a spacefaring civ extinct or
+  fled. Its derelicts take two of the ship makes (never the builders', the
+  same two for every ship of theirs) and the decay of how long ago it left:
+  its last event on a world it died out on or fled (its later passing
+  through is not staying), at least 365, 3,650 and 10,950 days ago for
+  stained, failing and derelict (a year, ten, thirty: the Star Map's
+  "lately down", "some years", "decades", "long dead"); one in five a level
+  cleaner. Today's history leaves no spacefaring people extinct (over 20
+  seeds: 95 remain, 40 fled), so in play these are fled peoples'.
+  - Across seeds 1 to 8 at each size, **21 of 24 galaxies** have a fled
+    people's derelicts (2 of the other 3 rolled no derelicts at all), 86
+    ships, by decay 61 clean, 8 stained, 14 failing, 3 derelict: most fled
+    peoples left within the last four months; a third left one to 35
+    years ago. (A first build measured the age as a share of the whole
+    history's span, as the stage first had it for a dead people; with fled
+    peoples every hull came out clean, so it is days.)
+- Otherwise a derelict's class is weighted scout 30, freighter 30, colony
+  20, warship 20, and its look is `derelict.RollShip`'s, as a wreck's.
+  Sleepers: four in ten colony hulls carry them. All DRAFT
+  (`data/derelicts.json` `adrift`).
+
+### A rival's failed hop (decision 4: play adds to them)
+
+Before this stage, a rival ship whose hop went wrong was dropped from the
+list and left a `crashed_ship` fixture on its destination's world (crew
+dead, sometimes sleepers). Now it is left adrift, and nothing else about it
+changed: the same roll from the flight's own source, the same Legends line
+("came out of its jump over {site} late and silent"), the same share with
+sleepers, the presence ended. The entry stays with its fleet ID, no owner,
+no fleet, its class (a grey saucer keeps its hull, clean), at a place 6
+units (`adrift.hop_back`) short of its destination along its flight. No
+wreck is laid on the world any more. These do not count against the max.
+
+To keep the daily step's order and draws, the entry keeps its fleet until
+the day's walk ends (`settleAdrift`, just before the gone fleets are
+removed), so the walk sees the fleets it always saw; its faction's ship
+count follows by itself (read by owner).
+
+### Found like sites (decision 3)
+
+Unseen until found, by a **scan** in range (listed after the systems, "Found
+a ship adrift." in the report), the **scanner's watch** as a ship of the
+player's passes (`spotFleets`; an alert, "The scanner picked up a ship
+adrift: …"), or a quest's **star charts** (those within the farthest system
+they chart; "Star chart: …"). Sight on arrival does not find one: it is a
+hull, not a star. **Datapads are left out:** a datapad today names a quest's
+system; one naming a derelict would need a new datapad kind.
+
+An unfound derelict is not on the Star Map, not in its list and has no
+deck. Found, its place is drawn with the derelict icon (16x16 at (192, 48)
+on `icons.png`, wired) and is a destination like any other; after a claim
+the place is drawn as empty space (the Wreck Site's cross).
+
+### Getting aboard and claiming (how it plays)
+
+1. Scan, or pass by with a scanner: the derelict is on the map, "Derelict
+   warship GP-31 (adrift) — fuel 30".
+2. Travel there. Arriving, the ship goes into orbit of its deck, built
+   then; the list shows the place "[here]" and the deck "[derelict, no
+   owner]", "[in orbit]".
+3. The deck: the hull docked (`crashed_ship`, frame station, damage 0) with
+   its make, decay and corruption; the ports a docked hull opens for a
+   station's corridors are sealed (`sealHull`); decay's rules laid at once
+   as on a site that is not quiet: dead lights, holes (hull breaches open
+   to space), keel doors, thinned loot, old finds, sleepers, sentry turrets
+   (a clean warship's turret fights the party in the vmtest). Corruption is
+   looks only.
+4. Beam down: the party lands on a 5 by 5 gantry outside the hull's
+   airlock (aft first, else a side). **On a hull with no breach the airlock
+   is sealed:** a dead door; a click orders it forced (the repair order), a
+   Labourer forces it. On a breached hull it rolls as a doorway of its
+   decay (open, working or dead); the breaches themselves are open to space
+   and need a suit.
+5. The helm is on the bridge, unless the hull is scrap or derelict
+   (`adrift.no_helm_decay` 3): then it is salvage unless the player builds
+   a helm there (decision 15's rule, unchanged). Take the helm: nobody is
+   aboard, so it is enough. The ship is the player's (stage 1's change of
+   owner: same entry, its `Derelict` part dropped, at its place, a title
+   from the lore, in the Ships tab, on the Star Map), its party its crew.
+   No Legends line for a derelict from history; one lost by a rival records
+   `faction_ship_claimed` as stage 1 does.
+
+### Reachability
+
+`TestDerelictAdriftReachable`: four classes × seven makes × four decays ×
+five seeds, and the grey saucer at each decay (580 hulls): from the gantry,
+a colonist with no suit reaches the helm (dead doors counting as passable),
+or with none the bridge; on a hull with no breach nothing inside is reached
+without forcing the sealed airlock. No failures. 292 were entered by a
+sealed airlock; 205 had no helm (scrap, or derelict decay: the test weighs
+every make and decay alike; a rolled galaxy has fewer).
+
+### A ship the player leaves (not in this stage)
+
+Nothing makes one today. A claimed ship is the player's for good: left with
+nobody aboard it stays where it is, one of the player's ships. A taken ship
+(its crew killed, never claimed) stays where it was taken with no owner and
+its deck as loot, as before, and is not a derelict adrift (no `Derelict`
+part, no place of its own).
+
+### Memory
+
+An unvisited derelict has no level. Its deck is built when the ship first
+goes there and frozen to its file when the ship leaves with nobody aboard,
+as any level; with people left aboard it stays loaded like any staffed
+level, under the loaded cap.
+
+### Save
+
+`CampaignVersion` is **5** (ships carry `derelict`, the campaign
+`drift_seq`, a deck's `boarding.derelict`); a version 4 save is refused, as
+the code already does. Round trip: `TestDerelictAdriftSaveRoundTrip`
+(found and unfound, a visited deck), `TestDerelictAdriftLeftAndVisitedAgain`
+(the deck left and walked onto again after a load),
+`TestDerelictAdriftBoardedAndClaimed` (claimed, after a load).
+
+### The New Expedition box (decision 14)
+
+"Max derelicts:" with a box, a row of its own under Galaxy size (decision
+18), the box where the rows' choices are. The rows below it moved down a
+row: Race to 512, the Vessel, Mission and Crew rows from 562, Launch to
+712 and Cancel to 756, its foot at 792 of 800; a launch error, drawn at
+the screen's foot before, is beside Launch on this screen. It shows the
+size's default and follows the size until the player types a value; empty
+is the default; a value over 99 is 99; anything but a whole number refuses
+the launch with a line.
+
+### Choices made in the build (drafts for the owner)
+
+- Every number and line of text above (DRAFT), the names' marks, the
+  gantry, "[derelict, no owner]", "adrift" as the place's kind, the scan
+  report's and alert's lines, the place's summary before and after a claim.
+- A failed hop's derelict sits short of its destination, close to its
+  world (6 units; worlds keep 8 apart, rolled derelicts 12): decision 19.
+- Arriving at a derelict's place goes straight into orbit of its deck (no
+  second Travel to the deck's row).
+- A saucer lost to a hop is clean (its hull takes no decay).
+
+### Tests
+
+- Campaign `derelict_adrift_test.go`: the count under the max by size, a
+  max of 0 and 3; nothing else moves (same seed with none and with the
+  default: locations, ships, quests, history, sequences, and a hundred days
+  of two factions); a gone people's makes and decay (fled in play, extinct
+  by hand); found by a scan in
+  range (not out of range), the scanner's watch (not without a scanner),
+  charts, not by sight; unfound off the map with no deck, found on it, its
+  deck a row only with a ship of the player's there; a lost rival left
+  adrift on the daily step, its faction one ship fewer; claimed; the save
+  round trip and a broken entry refused.
+- Game `derelict_adrift_test.go`: reachability (above); boarded and
+  claimed, before and after a load; left and visited again after a load;
+  with the player's ship there, the readers of
+  `TestRivalShipsAreNotThePlayers` (the game's ships, the Ships tab, the
+  Star Map's crew, the colonies) see only the player's.
+- Changed: `TestRivalHopGoesWrong` (the ship adrift, not a fixture);
+  `TestNewExpeditionSeesOnlyItsSightRange` (a derelict's place is unseen at
+  the start); `TestNoLocationAddedAfterGeneration` (a derelict's place is
+  play's own); `TestLoreHistoryKeepsSeedsMapsPositionsNames` (pins the
+  galaxy without its derelicts: the golden is unchanged);
+  `TestSaveShapeShipsList` (the player's one entry, the rest derelicts).
+- vmtest `derelict_adrift` and `derelicts_max` (new).
+
+### Checks
+
+Logs in the main checkout's `.claude/checks/`. Baseline: `8a99a86/` (dev's
+history dump, `make soak` and `make vmtest-all`, run from a scratch
+worktree of dev).
+
+**On e0a4ec5 (final; code and data):**
+
+- History dump (1.1 s): identical to dev's, line for line.
+- `make test` (2 min 8 s): passes in full.
+- `make vmtest-all` (2 min 47 s): 88 of 88 pass. `vmtest-check` not run:
+  `vmhook.go` is unchanged since cc1460c, where it was ok.
+- `make soak` (7 min 24 s): every table row and PASS line identical to
+  dev's, no FAIL.
+- **vmtest states against cc1460c's run:** 84 of 88 scripts byte for byte
+  the same. `derelict_adrift` and `observer_datapad` by the derelicts'
+  people, make and decay (decision 17: seed 101's derelict2 is now a fled
+  people's, civ5, still a clean warship; `observer_datapad`'s derelict1 is
+  civ4's, clean, no longer a derelict-decay scrap hull). `ftl_shield` and
+  `ship_stations` by what the mouse hovers after launch: it rests where it
+  clicked Launch, which moved down 32 (the hover panel reads another tile,
+  `ftl_shield`'s log catalogues a bed). Nothing else.
+- **Frames against cc1460c's run** (pixel diff over 0.2%): the New
+  Expedition screen in every script that shows it (`colonist_layers`,
+  `derelicts_max`, `expedition_setup`, `galaxy`, `new_expedition`,
+  `race_autonz`, `race_greyish`, `race_hive`, `race_hive_vs_hive`,
+  `rivals_title`); `ftl_shield` and `ship_stations` (the hover panel, as
+  above); `factions_greyish` camp and `derelicts` pool_looks (the
+  radiation and pool shimmer, wall-clock animation); and eight frames just
+  over the line (0.20% to 0.24%: `day_length`, `expedition_opening`,
+  `hull_breach`, `lives`, `lives_family`, `lore_ship`, `materials`,
+  `tutorial`), noise as before.
+- **The New Expedition screen at 1152x800:** looked at with the setup rows
+  locked and unlocked and with the rival boxes: nothing overlaps; Cancel's
+  foot at 792.
+- **The game's log:** no line new against cc1460c's run.
+- **Frames:** `vmtest/out/derelicts_max/e0a4ec5/0001_default_medium.png`
+  (the box's row), `vmtest/out/expedition_setup/e0a4ec5/0004_rows_picked.png`
+  (every row shown), `vmtest/out/rivals_title/e0a4ec5/0001_boxes.png`, and
+  `vmtest/out/derelict_adrift/e0a4ec5/` as listed below.
+
+**On cc1460c (first build):** history dump identical to dev's; `make test`
+(2 min 10 s) passes; `make vmtest-all` (2 min 58 s) 88 of 88;
+`make vmtest-check` ok; `make soak` (7 min 16 s) identical to dev's. Its
+vmtest states against dev's: 74 of dev's 86 scripts the same; 10 differ
+only by the new `title_fields.max_derelicts`, 2 observer runs only by
+`campaign.derelicts` (an observer run marks the whole galaxy identified,
+so its derelicts read as found; no deck is made); the game's log gained
+only `[claim] derelict2 claimed as Lantern Harbor`, once. Frames:
+`vmtest/out/derelict_adrift/cc1460c/` `0001_scan_found` to
+`0009_starmap_claimed`; `vmtest/out/derelicts_max/cc1460c/`.
+
+### Missing art
+
+None. The derelict icon (192, 48) is wired. The gantry is plain hull floor
+(`tiles_hull`); a gantry or docking-collar tile would read better, if the
+owner wants one.
+
+### The owner's answers (applied)
+
+The build's four questions (a dead people that never occurs; where the
+box stands; how close a failed hop's derelict sits; how many hulls have no
+helm) were answered on 2026-12-19: decisions 17 to 20. Applied in the
+commit after cc1460c: fled peoples count, measured in days since they
+left; the box on a row of its own; the other two as built.

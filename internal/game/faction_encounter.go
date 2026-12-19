@@ -163,6 +163,10 @@ func materialiseBoarding(c *campaign.Campaign, loc *campaign.Location, level *wo
 	if b == nil || b.Built || level == nil {
 		return
 	}
+	if b.Derelict {
+		materialiseDerelict(c, loc, level) // a derelict adrift: no crew (derelict_adrift.go)
+		return
+	}
 	fd := campaign.LoadFactionData()
 	d := fd.Doctrine(b.Doctrine)
 	if d == nil {

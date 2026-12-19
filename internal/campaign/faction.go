@@ -287,6 +287,11 @@ func (c *Campaign) spotFleets() {
 	for _, s := range c.ShipsOf(OwnerPlayer) {
 		if x, y, ok := c.ShipXY(s); ok {
 			c.revealFleetsWithin(x, y, r)
+			// A derelict adrift the scanner passes is found
+			// (getting_a_ship_plan.md, stage 3).
+			for _, l := range c.findDerelictsWithin(x, y, r) {
+				c.News = append(c.News, fmt.Sprintf("The scanner picked up a ship adrift: %s.", l.Name)) // DRAFT
+			}
 		}
 	}
 }
@@ -925,6 +930,10 @@ type GenOptions struct {
 	// stage 1; Random as ""). Generation never reads it: the galaxy for a
 	// seed does not change with them. The game resolves it.
 	Expedition expedition.Picks
+	// MaxDerelicts is the New Expedition "Max derelicts" box: the most
+	// derelicts adrift rolled at the start (derelict_adrift.go). nil is the
+	// galaxy size's default (DerelictsDefault); 0 none.
+	MaxDerelicts *int
 }
 
 // FactionCountRange is the stepper's default and maximum, from
@@ -1195,6 +1204,7 @@ func (c *Campaign) stepFactionDay(loaded func(id string) bool) {
 		gone[f] = true
 	}
 	if len(gone) > 0 {
+		c.settleAdrift() // a ship lost to a hop stays, adrift (derelict_adrift.go)
 		c.removeFleets(func(f *Fleet) bool { return gone[f] })
 	}
 	for _, faction := range c.shipOrders {

@@ -16,7 +16,7 @@ import (
 // generation. Bump it when a save's shape changes in a way an older save
 // can't be read as; a campaign of any other version is refused on load
 // (CheckLoadedCampaign, game.LoadCampaign).
-const CampaignVersion = 4
+const CampaignVersion = 5
 
 type Campaign struct {
 	// Version is the save-schema version (see CampaignVersion).
@@ -39,6 +39,10 @@ type Campaign struct {
 	// keeps its fleet ID, numbered by FleetSeq.
 	Ships   []*Ship `json:"ships"`
 	ShipSeq int     `json:"ship_seq,omitempty"`
+	// DriftSeq numbers the derelicts adrift rolled from history
+	// ("derelict<n>"; derelict_adrift.go). One a rival's failed hop leaves
+	// keeps its fleet ID.
+	DriftSeq int `json:"drift_seq,omitempty"`
 	// ViewShip and ViewWorld are what the player was looking at when the
 	// run was saved (multiple_ships_plan.md, decision 11): the ship in view
 	// and the world viewed ("" none). The game writes them on save and
@@ -249,9 +253,9 @@ const AdriftKind = "adrift"
 const AdriftLocationID = "adrift"
 
 // HasSite reports whether a location can hold a level: not the gate, not the
-// Wreck Site.
+// Wreck Site, not a derelict's place (its deck is its ship's).
 func (l *Location) HasSite() bool {
-	return l != nil && l.Kind != GateKind && l.Kind != AdriftKind
+	return l != nil && l.Kind != GateKind && l.Kind != AdriftKind && l.Kind != DriftKind
 }
 
 // DefaultPlayerDoctrine is the player's doctrine when nothing chooses one:
@@ -430,9 +434,10 @@ func (c *Campaign) MapLocations() []*Location {
 }
 
 // IsSeen reports whether the player has seen loc: Seen, or identified (an
-// identified location is always seen).
+// identified location is always seen). A derelict's place is seen only once
+// found.
 func (c *Campaign) IsSeen(loc *Location) bool {
-	return loc != nil && (loc.Seen || loc.Identified || !loc.GalaxyPoint())
+	return loc != nil && (loc.Seen || loc.Identified || !loc.GalaxyPoint() && loc.Kind != DriftKind)
 }
 
 // GalaxyPoint reports whether loc is one of the galaxy's systems or the gate

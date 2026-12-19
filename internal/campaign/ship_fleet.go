@@ -207,6 +207,9 @@ func (c *Campaign) checkShips() error {
 				return fmt.Errorf("ships: %s has a fleet and a journey", s.ID)
 			}
 		}
+		if s.Derelict != nil && (s.Owner != OwnerNone || s.Fleet != nil || s.Transit != nil) {
+			return fmt.Errorf("ships: derelict %s has an owner, a fleet or a journey", s.ID)
+		}
 	}
 	for i := range c.Fleets {
 		if c.Fleets[i].Kind == FleetShip {

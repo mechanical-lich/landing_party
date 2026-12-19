@@ -23,6 +23,9 @@ func goldenRun(t *testing.T, seed int64) []goldenSite {
 	c := genCampaign(t, seed)
 	var out []goldenSite
 	for _, l := range c.Locations {
+		if l.isDerelictPlace() {
+			continue // adrift, rolled after the galaxy: the galaxy itself is what is pinned
+		}
 		out = append(out, goldenSite{ID: l.ID, Name: l.Name, Kind: l.Kind, Map: l.MapID,
 			X: float64(int(l.X*1000)) / 1000, Y: float64(int(l.Y*1000)) / 1000})
 	}

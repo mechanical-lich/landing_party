@@ -118,6 +118,9 @@ type GalaxySize struct {
 	SightRange float64 `json:"sight_range,omitempty"`
 	// Gates is how many gates a galaxy of this size has (at least 1).
 	Gates int `json:"gates,omitempty"`
+	// DerelictsMax is the New Expedition "Max derelicts" box's default for
+	// this size: the most derelicts adrift a campaign rolls (derelict_adrift.go).
+	DerelictsMax int `json:"derelicts_max,omitempty"`
 }
 
 // GalaxyShape is one galaxy shape the generator may roll.

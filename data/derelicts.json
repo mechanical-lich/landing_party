@@ -79,6 +79,16 @@
     "_sleepers_alive_percent": "The chance each sleeper in a cryo berth is still alive (a mission's survivors are never touched: they wait outside the hull).",
     "sleepers_alive_percent": [100, 80, 40, 10]
   },
+  "_adrift": "Derelicts adrift (getting_a_ship_plan.md, stage 3), all DRAFT. A galaxy rolls up to its size's derelicts_max (generation.json) at the campaign's start, each from its own source. class_weights: the hull each is built as. Where the galaxy has a star-age people that is gone (a spacefaring civ extinct or fled; the owner, 2026-12-19), each belongs to one of them: civ_makes is how many hull styles a people built in (never builder), and fell_decay_days is how many days since that people left (its last event on a world it died out on or fled) its ships reach stained, failing and derelict: a year, ten years, thirty years, as the Star Map reads a wreck (lately down, some years, decades, long dead). clear is how far a derelict's place keeps from every other place, with place_attempts tries before it is left out. hop_back is how far short of its destination a rival ship whose hop went wrong is left. no_helm_decay: from this decay on a hull has lost its helm (a scrap hull never has one).",
+  "adrift": {
+    "class_weights": {"scout": 30, "freighter": 30, "colony": 20, "warship": 20},
+    "civ_makes": 2,
+    "fell_decay_days": [365, 3650, 10950],
+    "clear": 12,
+    "place_attempts": 64,
+    "hop_back": 6,
+    "no_helm_decay": 3
+  },
   "_station_frames": "More station layouts (stage 2): the frame a station is laid on, weighted by the frame its plan names. Rolled from the station's own source.",
   "station_frames": {
     "spine": {"spine": 50, "twin": 25, "comb": 25},

@@ -172,6 +172,10 @@ func (b *tutorialBridge) dashWidget(name string) minui.Element {
 			return p.beamUpBtn
 		case "scanBtn":
 			return p.scanBtn
+		case "scanOk":
+			if p.scanOpen {
+				return p.scanOkBtn // the scan report's Ok
+			}
 		case "podsBtn":
 			return p.podsBtn
 		case "tmFTL":
