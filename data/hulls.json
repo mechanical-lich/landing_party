@@ -3,6 +3,11 @@
   "_legend": "Each hull is an ASCII map, centred on the ship level's bottom deck. ' ' space, '#' wall, '+' a doorway shut by rubble, '/' a doorway open from the start, '.' floor, 'p' a stasis pod, 'b' a bed (its lower tile) with 'B' its head above, 'H' the hold, 'D' the FTL drive, 'A' the auxiliary generator, 'T' the transit shield, 'V' the algae vat, 'S' the suit rack (at most one; placed on a human run, hull_breach_plan.md); any other glyph is a fixture below. Rooms are the floor between walls and must be rectangles. The start room holds H, the engine room D; the crew's own pod room is the pod room with an open doorway to the start room, and it fills first, then the other pod rooms in reading order. A vessel's large crew must fit its pods. Tests: internal/ship (parsing) and internal/game hulls_test.go (every feature, reachability).",
   "_core": "core [x, y, w, h]: the part of the map built from the shared random source in its old order; the rest is hashed from its place (the colony ship's flanks, ship stations stage 1, so it builds and leaves the source as before).",
   "_stations": "Ship stations stage 1 (ship_stations_plan.md, decision 3): each hull starts with the departments its make would have, their core stations placed as fixtures (glyphs below); the rest are built aboard. A room is a department by what stands in it. DRAFT: which departments and stations each hull starts with, and where.",
+  "_claimed_usable": "Getting a ship, stage 1 (getting_a_ship_plan.md, section 3; the owner: \"A ship your crew can partly use.\"): the fixtures aboard a ship taken from another people that the player's crew use, because they could use that kind anyway (a bed is a bed, a locker a locker, a door a door). A kind not listed is particular to its people and does nothing for the crew: no work is done at it and no container of its kind is part of the hold; it can be taken apart, and the crew's own built in its place. What the crew build aboard is theirs. DRAFT: the list.",
+  "claimed_usable": [
+    "bed", "storage_locker", "mineral_bin", "hazmat_vault", "fuel_tank", "cargo_stack",
+    "research_lab", "work_light", "airlock", "blast_door", "armoury_rack", "teleporter", "helm"
+  ],
   "fixtures": {
     "L": "research_lab",
     "R": "armoury_rack",

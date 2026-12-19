@@ -33,7 +33,11 @@ func (s *MainState) doctrineSettlement() *campaign.DoctrineSettlement {
 func (s *MainState) applyDoctrine() {
 	if s.guiManager != nil {
 		s.guiManager.SetInterface(interfaceSpec(s.doctrineSettlement()))
-		s.guiManager.SetBuildMenu(buildMenuOf(s.doctrineSettlement(), s.aboardShip()))
+		menu := buildMenuOf(s.doctrineSettlement(), s.aboardShip())
+		if c, ok := helmMenu(s.doctrineSettlement()); ok && !s.aboardShip() && s.onForeignDeck() {
+			menu = append(menu, c) // a helm for a hull whose own is gone (ship_claim.go)
+		}
+		s.guiManager.SetBuildMenu(menu)
 	}
 }
 

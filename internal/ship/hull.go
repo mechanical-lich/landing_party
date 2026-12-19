@@ -86,6 +86,9 @@ type HullDef struct {
 type HullsFile struct {
 	Fixtures map[string]string `json:"fixtures"` // glyph -> blueprint
 	Hulls    []HullDef         `json:"hulls"`
+	// ClaimedUsable is the fixture kinds the player's crew use aboard a
+	// ship taken from another people (getting_a_ship_plan.md, section 3).
+	ClaimedUsable []string `json:"claimed_usable"`
 }
 
 // Fixture is a structure placed with the hull (a lab, a rack, a stack).
@@ -137,13 +140,26 @@ type Hull struct {
 	core     []int   // HullDef.Core
 	fixtures []Fixture
 	doorways []Doorway
+	// deck is the deck the hull stands on: HullDeck for the hulls of
+	// data/hulls.json, a claimed ship's own (Claimed).
+	deck int
 }
 
 var (
 	hullsMu   sync.Mutex
 	hullsByID map[string]*Hull
 	colony    *Hull
+	usable    map[string]bool // HullsFile.ClaimedUsable
 )
+
+// UsableAboardClaimed reports whether the player's crew use a fixture of
+// kind bp aboard a ship taken from another people.
+func UsableAboardClaimed(bp string) bool {
+	hullsMu.Lock()
+	defer hullsMu.Unlock()
+	loadHullsLocked()
+	return usable[bp]
+}
 
 // Colony is the colony ship's hull.
 func Colony() *Hull {
@@ -181,6 +197,7 @@ func loadHullsLocked() {
 		return
 	}
 	hullsByID = map[string]*Hull{}
+	usable = map[string]bool{}
 	var f HullsFile
 	if b, err := os.ReadFile(HullsPath); err != nil {
 		log.Printf("[ship] %s: %v; the colony hull only", HullsPath, err)
@@ -194,6 +211,9 @@ func loadHullsLocked() {
 			continue
 		}
 		hullsByID[d.ID] = h
+	}
+	for _, bp := range f.ClaimedUsable {
+		usable[bp] = true
 	}
 	if hullsByID[ColonyID] == nil {
 		h, err := ParseHull(HullDef{ID: ColonyID, Name: "Colony ship", Map: colonyMap, Core: colonyCore}, nil)
@@ -445,7 +465,22 @@ func (h *Hull) Glyph(x, y int) byte {
 // Center is the centre tile of the start room (crew spawn + camera).
 func (h *Hull) Center() (x, y, z int) {
 	r := h.StartRoom()
-	return r.X + r.W/2, r.Y + r.H/2, HullDeck
+	return r.X + r.W/2, r.Y + r.H/2, h.deck
+}
+
+// Claimed is the hull of a ship taken from another people
+// (getting_a_ship_plan.md, stage 1): its deck is the hull its people built,
+// stamped on a level of its own, so there is no map. id is its make (the
+// people's class), name what the player reads; (x, y, z) is the hull's
+// middle, where the crew gather and the camera looks. Its one room is that
+// tile alone: it has no pods, bunks, hold or drive spots of its own.
+func Claimed(id, name string, x, y, z int) *Hull {
+	return &Hull{
+		ID: id, Name: name, OX: x, OY: y,
+		grid:  [][]byte{{glyphFloor}},
+		rooms: []Room{{Index: 0, X: x, Y: y, W: 1, H: 1}},
+		deck:  z,
+	}
 }
 
 // MaxPods is how many pods the starting hull has room for.

@@ -465,6 +465,8 @@ var buildOrderItems = []hudBuildOrderItem{
 	{id: "patch", label: "Patch", description: "Click or drag over hull breaches to patch them. A Labourer does it, in enviro gear or in a space suit taken from a suit rack. 2 metal ore a tile.", mode: CursorModePatch},
 	// DRAFT: the Take apart order (dismantling_plan.md, stage 1).
 	{id: "take_apart", label: "Take apart", description: "Click one of your fixtures, or drag over several, to take it apart: a Labourer does it, in half the time it took to build, and some of what it cost comes back on the ground.", mode: CursorModeTakeApart},
+	// DRAFT: the Take the helm order (getting_a_ship_plan.md, stage 1).
+	{id: "helm", label: "Take the helm", description: "Click the helm of a ship you have boarded: one of your people goes to take it. The ship is yours if, when they reach it, your people able to fight aboard outnumber its crew able to fight, or none of its crew is left.", mode: CursorModeHelm},
 	{id: "store", label: "Store", description: "Pick an item, then choose a storage container to put it in.", mode: CursorModeStore},
 	{id: "drop", label: "Drop", description: "Open a colonist, pick something from their bag, then click a destination (ground or storage).", mode: CursorModeDrop},
 	{id: "cancel", label: "Cancel Task", description: "Cancel a pending construction or mining order.", mode: CursorModeCancel},

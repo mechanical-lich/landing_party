@@ -208,6 +208,7 @@ func materialiseBoarding(c *campaign.Campaign, loc *campaign.Location, level *wo
 			}
 		}
 	}
+	placeBridgeHelm(level, cx, cy, cz) // a ship in flight is flown from its bridge (getting a ship, stage 1)
 	presenceID := b.FleetID
 	if f != nil {
 		presenceID = f.Presence.ID

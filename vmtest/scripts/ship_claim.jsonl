@@ -1,0 +1,84 @@
+{"name":"ship_claim","seed":55,"config":{"rivalsByCount":true}}
+# Getting a ship, stage 1 (docs/brainstorm/getting_a_ship_plan.md): claim a
+# boarded ship by taking its helm. As factions_intercept: the greys'
+# mothership waits over Scorch Reach (sys_26); jump there and Board. Its
+# deck has a helm on its bridge. Beam three aboard: the Take the helm
+# order's hover over the helm says they are outnumbered by its ten greys.
+# Kill the crew: the hover says the ship is theirs when someone reaches the
+# helm. Click it: one of the party walks there, takes it, and the mothership
+# is the player's second ship, listed in the Ships tab and on the Star Map.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"Claim"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"55"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:factions_plus"}
+{"op":"click","target":"title:factions_plus"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"debug","cmd":"wake 6"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"debug","cmd":"see sys_26"}
+{"op":"click","target":"row:locList:sys_26"}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"campaign.encounter.pending","eq":true}
+{"op":"click","target":"popup:board"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"campaign.ship_fleets.fl2.boarded","eq":"sys_26"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":60}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"dash:returnSiteBtn"}
+{"op":"wait_until","path":"state","eq":"site","max_ticks":60}
+{"op":"key","key":"Space"}
+{"op":"assert","path":"paused","eq":true}
+{"op":"debug","cmd":"hour 9"}
+# Outnumbered: the hover over the helm says by how many.
+{"op":"debug","cmd":"focus helm"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"hud:cat_orders"}
+{"op":"click","target":"hud:order_helm"}
+{"op":"move","target":"focused"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"cursor_mode","eq":"helm"}
+{"op":"assert","path":"context.title","eq":"Take the helm: not yet"}
+{"op":"assert","path":"context.body","contains":"Outnumbered: 3 of yours"}
+{"op":"screenshot","name":"outnumbered"}
+# The crew dead: the helm is enough.
+{"op":"debug","cmd":"boarding kill"}
+{"op":"move","target":"focused"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"context.title","eq":"Take the helm"}
+{"op":"screenshot","name":"helm_free"}
+{"op":"click","target":"focused"}
+{"op":"wait","ticks":2}
+{"op":"key","key":"Space"}
+{"op":"assert","path":"paused","eq":false}
+{"op":"wait_until","path":"player_ships.#","eq":2,"max_ticks":3000}
+{"op":"assert","path":"player_ships.1.id","eq":"fl2"}
+{"op":"assert","path":"player_ships.1.make","eq":"mothership"}
+{"op":"assert","path":"player_ships.1.awake","eq":3}
+{"op":"assert","path":"player_ships.1.in_view","eq":true}
+{"op":"assert","path":"campaign.ship_fleets.fl2","eq":null}
+{"op":"wait","ticks":5}
+{"op":"screenshot","name":"claimed_aboard"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":60}
+{"op":"click","target":"tab:ships"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"ships_tab"}
+{"op":"click","target":"tab:starmap"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"starmap"}

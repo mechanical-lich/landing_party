@@ -83,7 +83,7 @@ func HandleWorkerIdleState(level *world.Level, entity *ecs.Entity) {
 			// An explicit list (a type's tasks, the player's filters) limits
 			// the work a worker takes on its own, never where the player sends
 			// it: the ground click's task (no action) is always taken.
-			allowed := append(append([]task.TaskAction(nil), wc.AllowedTasks...), task_requests.MoveHereAction)
+			allowed := append(append([]task.TaskAction(nil), wc.AllowedTasks...), task_requests.MoveHereAction, task_requests.HelmAction)
 			t = pickAffordableTask(level, entity, &mySettlement.Tasks, sc.Name, allowed...)
 		}
 		// else: AllowedTasks is non-nil empty — all tasks blocked, t stays nil
@@ -290,6 +290,8 @@ func HandleTaskState(level *world.Level, entity *ecs.Entity) {
 		handlePassoutTask(level, entity, wc, aiMemory)
 	case task_requests.StasisAction:
 		handleStasisTask(level, entity, wc, aiMemory)
+	case task_requests.HelmAction:
+		handleHelmTask(level, entity, wc, aiMemory)
 	case task_requests.CarryAction:
 		handleCarryTask(level, entity, wc, aiMemory)
 	case task_requests.TreatAction:

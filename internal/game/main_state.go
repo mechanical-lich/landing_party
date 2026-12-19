@@ -2158,7 +2158,7 @@ func (s *MainState) handleMouseClick(e input.MouseClickEvent) {
 						}
 					}
 				}
-			case gui.CursorModeRelocate, gui.CursorModeStore, gui.CursorModeDrop, gui.CursorModePickup, gui.CursorModeCatch:
+			case gui.CursorModeRelocate, gui.CursorModeStore, gui.CursorModeDrop, gui.CursorModePickup, gui.CursorModeCatch, gui.CursorModeHelm:
 				s.cursorTools[s.CursorMode].Click(tX, tY, s.camera.Z)
 			}
 		}
@@ -2247,7 +2247,7 @@ func (s *MainState) queueRetrieve(item *ecs.Entity, x, y, z int) {
 // (a sized entity's centre), unless one is already ordered there. The build
 // cursor and the director both order through it.
 func (s *MainState) queueBuild(kind string, x, y, z int) bool {
-	if construction.GetBuildable(kind).ShipOnly && !s.aboardShip() {
+	if construction.GetBuildable(kind).ShipOnly && !s.shipOnlyHere(kind) {
 		message.PostMessage("Build", construction.GetBuildable(kind).Name+" can only be built aboard the ship.") // DRAFT
 		return false
 	}

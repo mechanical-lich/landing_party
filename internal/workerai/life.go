@@ -126,7 +126,7 @@ func jobTakesTask(j *lives.Job, t *task.Task) bool {
 // data's order: none for a ground click (anyone takes it) or work no job
 // names. It reads only; the hover's "nobody here is a Miner" names them.
 func JobsTaking(t *task.Task) []string {
-	if t == nil || t.Action == task_requests.MoveHereAction {
+	if t == nil || task_requests.PlayerSent(t.Action) {
 		return nil
 	}
 	var out []string
@@ -143,7 +143,7 @@ func JobsTaking(t *task.Task) []string {
 // player's own clicks always; a drafted person attacks; else only what the
 // job takes.
 func jobTakes(l *components.LifeComponent, t *task.Task) bool {
-	if t.Action == task_requests.MoveHereAction {
+	if task_requests.PlayerSent(t.Action) {
 		return true
 	}
 	if l.Drafted {
@@ -487,7 +487,7 @@ func TickLife(level *world.Level, entity *ecs.Entity) {
 			}
 		}
 	case phase != lives.PhaseWork && t != nil && !t.Completed && !resting && t.Interruptible &&
-		t.Action != task_requests.MoveHereAction:
+		!task_requests.PlayerSent(t.Action):
 		// The shift is over: the work goes back to the queue.
 		t.ReQueue()
 		wc.CurrentTask = nil

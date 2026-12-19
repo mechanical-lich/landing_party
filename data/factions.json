@@ -416,7 +416,7 @@
           "unit_label": "Grey", "units_label": "Greys",
           "research_label": "Research",
           "orders": [ { "id": "default" }, { "id": "dig" }, { "id": "mine" }, { "id": "forage" }, { "id": "store" }, { "id": "drop" },
-                      { "id": "cancel" }, { "id": "attack" }, { "id": "expand_hull" }, { "id": "add_deck" } ],
+                      { "id": "cancel" }, { "id": "attack" }, { "id": "helm" }, { "id": "expand_hull" }, { "id": "add_deck" } ],
           "unit_modal": [ "identity", "stats", "equipment", "task_filters", "inventory" ],
           "crew_group": "type",
           "_hidden_research": "Entries that act only for a rival grey ship, left off a grey player's research screen: Tractor Lock and Cloak (a rival ship's catch chance and range against the player's jump, Tier 3), Mothership Bulwark (a boarded rival mothership's emitters), Armory Module (a rival hull's armory; the player builds grey_armory with no tech). The owner decides whether each gets a player effect.",
@@ -781,7 +781,7 @@
                          { "id": "fruit", "source": "storage" }, { "id": "food", "source": "food" } ],
           "unit_label": "Colonist", "units_label": "Colonists",
           "research_label": "Research",
-          "orders": [ { "id": "default" }, { "id": "dig" }, { "id": "mine" }, { "id": "forage" }, { "id": "catch" }, { "id": "patch" }, { "id": "take_apart" }, { "id": "store" }, { "id": "drop" },
+          "orders": [ { "id": "default" }, { "id": "dig" }, { "id": "mine" }, { "id": "forage" }, { "id": "catch" }, { "id": "patch" }, { "id": "take_apart" }, { "id": "helm" }, { "id": "store" }, { "id": "drop" },
                       { "id": "cancel" }, { "id": "attack" }, { "id": "sleep" } ],
           "unit_modal": [ "identity", "life", "job", "stats", "needs", "equipment", "task_filters", "inventory" ]
         },

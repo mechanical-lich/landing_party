@@ -88,6 +88,7 @@ func (s *MainState) initCursorTools() {
 		gui.CursorModePickup:    s.pickupTool,
 		gui.CursorModeCatch:     s.catchTool,
 		gui.CursorModeTakeApart: &takeApartTool{host: s},
+		gui.CursorModeHelm:      &helmTool{host: s},
 	}
 }
 

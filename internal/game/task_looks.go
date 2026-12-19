@@ -347,7 +347,7 @@ func (s *MainState) canPlaceBuild(kind string, x, y int) bool {
 			y += sc.Height / 2
 		}
 	}
-	if b.ShipOnly && !s.aboardShip() || b.SiteOnly && s.aboardShip() {
+	if b.ShipOnly && !s.shipOnlyHere(kind) || b.SiteOnly && s.aboardShip() {
 		return false
 	}
 	return buildAllowed(s.MainSettlement, s.level, kind, x, y, s.camera.Z)

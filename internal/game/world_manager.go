@@ -127,6 +127,9 @@ type WorldManager struct {
 	// encQueue is the encounters met while another awaited its answer
 	// (stage 3: several journeys at once); shown in turn. Not saved.
 	encQueue []*campaign.Encounter
+	// claims is the decks whose helm was taken this step, made the
+	// player's ships at the end of it (ship_claim.go). Not saved: a step's.
+	claims []string
 
 	// land is the cached landing zone of each orbit, by location ID, so
 	// every beam-down to a world arrives at the same plaza (forgotten when a
@@ -352,7 +355,8 @@ func NewWorldManager(c *campaign.Campaign) *WorldManager {
 	}
 	setLivesClock(c)
 	workerai.EnterPod = wm.enterPodHook   // reusable pods (stasis.go)
-	workerai.Unpowered = wm.unpoweredWork // the damaged opening (opening.go)
+	workerai.Unpowered = wm.unpoweredWork // the damaged opening (opening.go), a claimed ship's fixtures (ship_claim.go)
+	workerai.TakeHelm = wm.takeHelm       // claiming a ship (ship_claim.go)
 	wm.installStrangeHooks()              // a hop's rare outcomes (strange.go)
 	wm.installShipWordHook()              // a ship's name in a line from its level (ships_transfer.go)
 	setFactionRelation(c)
@@ -415,7 +419,7 @@ func (wm *WorldManager) buildShip(sh *playerShip) error {
 	ms.campaign = c
 	ms.wm = wm
 	ms.applyDoctrine()
-	ms.MainSettlement = wm.ensureShipSettlement(sh)
+	ms.MainSettlement = wm.ensureShipSettlement(sh, level)
 	ms.gm.suppressSpawns = true // the ship is a safe haven; no hostile waves
 	if livesRun(c) {
 		// The crew know their own ship: its sealed rooms, where the
@@ -424,7 +428,7 @@ func (wm *WorldManager) buildShip(sh *playerShip) error {
 		level.RevealAll = true
 	}
 	// Frame the camera on the starting hull — the level is mostly empty void.
-	hx, hy, hz := sh.hull().Center()
+	hx, hy, hz := sh.hullOn(level).Center()
 	ms.camera.CenterOn(hx, hy, hz)
 	ms.refreshResourceScanner()
 	ms.storageInspector = newStorageInspectorModal(wm)
@@ -441,12 +445,12 @@ func (wm *WorldManager) buildShip(sh *playerShip) error {
 // colony's so its task queue and storage don't collide with planet
 // settlements in the global, name-keyed lookup), reusing the one restored
 // from a save if present, else creating it centered on the hull.
-func (wm *WorldManager) ensureShipSettlement(sh *playerShip) *settlement.Settlement {
+func (wm *WorldManager) ensureShipSettlement(sh *playerShip, level *world.Level) *settlement.Settlement {
 	name := sh.name()
 	if existing, ok := settlement.Settlements[name]; ok {
 		return existing
 	}
-	hx, hy, hz := sh.hull().Center()
+	hx, hy, hz := sh.hullOn(level).Center()
 	s := settlement.NewSettlement(hx, hy, hz)
 	delete(settlement.Settlements, s.Name) // drop the auto-generated name key
 	s.Name = name
@@ -460,7 +464,8 @@ func (wm *WorldManager) ensureShipSettlement(sh *playerShip) *settlement.Settlem
 // owed tick and share a per-frame budget round-robin, so a few run at real time and
 // many degrade evenly. Owed ticks past the cap are dropped, not fast-forwarded later.
 func (wm *WorldManager) TickBackground(live *MainState) {
-	wm.settlePods() // those who reached their pod this step go in
+	wm.settlePods()       // those who reached their pod this step go in
+	wm.settleClaims(live) // a helm taken this step: the ship is the player's (ship_claim.go)
 	if wm.ClockStopped() {
 		return
 	}
@@ -1309,6 +1314,8 @@ func (wm *WorldManager) buildParked(locID string) (*MainState, error) {
 	materialiseBoarding(c, loc, ms.level)
 	if loc.Boarding != nil {
 		ms.foundSettlementLate() // the hull alone: its landing spot is aboard
+		ms.locationID = locID    // as addLoaded sets it: the deck's build menu has the helm
+		ms.applyDoctrine()
 	}
 	bindPlayerSettlement(c, loc, ms) // a spreading race: the cursor orders the player's presence
 	installCampaignStorageHook(c)
@@ -2036,7 +2043,46 @@ func (wm *WorldManager) SaveCampaign(s *MainState) error {
 	if err := os.MkdirAll(root, 0755); err != nil {
 		return err
 	}
-	return writeGz(filepath.Join(root, "campaign.json.gz"), c)
+	if err := writeGz(filepath.Join(root, "campaign.json.gz"), c); err != nil {
+		return err
+	}
+	dropGoneShipFiles(c, root)
+	return nil
+}
+
+// dropGoneShipFiles deletes the level file of every ship no longer in the
+// list (a boarded ship's deck once the ship is wiped for good), once the
+// campaign that no longer names it is written: until then a save on disk
+// may still need it.
+func dropGoneShipFiles(c *campaign.Campaign, root string) {
+	entries, err := os.ReadDir(root)
+	if err != nil {
+		return
+	}
+	for _, e := range entries {
+		id, ok := strings.CutPrefix(e.Name(), "ship_")
+		if !ok || e.IsDir() {
+			continue
+		}
+		id, ok = strings.CutSuffix(id, ".json.gz")
+		if !ok || shipFileNamed(c, id) {
+			continue
+		}
+		if err := os.Remove(filepath.Join(root, e.Name())); err != nil {
+			log.Printf("save: %s: %v", e.Name(), err)
+		}
+	}
+}
+
+// shipFileNamed reports whether a ship of the list keeps its level in
+// ship_<id>.json.gz.
+func shipFileNamed(c *campaign.Campaign, id string) bool {
+	for _, s := range c.Ships {
+		if s.ID == id || sanitizeName(s.ID) == id {
+			return true
+		}
+	}
+	return false
 }
 
 // LoadCampaign reads a campaign root file (no level is loaded yet — the caller

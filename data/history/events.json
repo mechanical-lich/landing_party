@@ -4579,6 +4579,16 @@
       "text": "{date}: the colonists took the {singular} ship at {site}; its crew is dead and its hold theirs."
     },
     {
+      "id": "faction_ship_claimed",
+      "live": true,
+      "fills": [
+        "faction",
+        "singular",
+        "ship"
+      ],
+      "text": "{date}: the colonists took the helm of the {singular} ship at {site} and made it their own, the {ship}."
+    },
+    {
       "id": "faction_swarm_landed",
       "live": true,
       "fills": [

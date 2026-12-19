@@ -224,6 +224,11 @@ const (
 	// them in it (ftl_travel_plan.md, stage 1). Assigned directly, never
 	// queued; its Data is a StasisRequest.
 	StasisAction task.TaskAction = "stasis"
+	// HelmAction walks a person to the helm of a ship that is not the
+	// player's and takes it (getting_a_ship_plan.md, stage 1): the player's
+	// order, taken by anyone as a ground click is; its Data is a
+	// HelmRequest.
+	HelmAction task.TaskAction = "helm"
 	// MoveHereAction is the player's ground click (no action: the worker
 	// walks there and does what the tile offers). A worker with an explicit
 	// task list (a type's, the player's filters) still takes it
@@ -303,6 +308,19 @@ type StasisRequest struct {
 	AX, AY  int
 }
 
+// HelmRequest is a HelmAction's Data: the helm's tile, and the open tile
+// beside it the walker heads for (a helm is solid: no path ends on it).
+type HelmRequest struct {
+	X, Y, Z int
+	AX, AY  int
+}
+
+// PlayerSent reports a task the player sends someone to do, which anyone
+// takes whatever their job or task list: the ground click, the helm.
+func PlayerSent(action task.TaskAction) bool {
+	return action == MoveHereAction || action == HelmAction
+}
+
 // HoldHere as a move task's Data: the worker stays on arrival until the task
 // is completed by whoever gave it.
 const HoldHere = "hold"
@@ -311,7 +329,7 @@ const HoldHere = "hold"
 // with the given action when a colonist becomes too exhausted.
 func IsInterruptibleAction(action task.TaskAction) bool {
 	switch action {
-	case AttackAction, SleepAction, PassoutAction, EquipAction, UnequipAction, StasisAction:
+	case AttackAction, SleepAction, PassoutAction, EquipAction, UnequipAction, StasisAction, HelmAction:
 		return false
 	}
 	return true

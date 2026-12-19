@@ -450,6 +450,9 @@ func openingFirstRunBreach(c *campaign.Campaign, s *campaign.Ship, breached int)
 // powered workstations' work waits (craft at the listed stations, research
 // when research_powered).
 func (wm *WorldManager) unpoweredWork(level *world.Level, t *task.Task) bool {
+	if wm.unusableWork(level, t.X, t.Y, t.Z) {
+		return true // a fixture of the people a claimed ship was taken from (ship_claim.go)
+	}
 	if sh := wm.shipOfLevel(level); sh == nil || !sh.rec.DriveDown() {
 		return false
 	}

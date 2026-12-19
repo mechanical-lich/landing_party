@@ -77,11 +77,28 @@ func PickLanding(level *world.Level, seed int64) (x, y, z int, ok bool) {
 func ReserveLanding(level *world.Level, seed int64) bool {
 	x, y, z, ok := PickLanding(level, seed)
 	if !ok {
-		log.Printf("landing reserve: no plaza fits on this level")
-		return false
+		if hasGround(level) {
+			log.Printf("landing reserve: no plaza fits on this level")
+		}
+		return false // open space (a ship's deck before its hull is stamped): nothing to reserve
 	}
 	level.TagRegion(LandingZoneRegion, x, y, z)
 	return true
+}
+
+// hasGround reports whether any tile of the level's surface is not open
+// space: a level of vacuum alone (the void primer with no docking deck) has
+// no ground to land on.
+func hasGround(level *world.Level) bool {
+	sz := level.SurfaceZ
+	for y := 0; y < level.GetHeight(); y++ {
+		for x := 0; x < level.GetWidth(); x++ {
+			if level.GetTerrainKind(x, y, sz) != world.TKSpace {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // Landing returns the level's landing reserve centre, if it has one.

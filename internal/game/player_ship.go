@@ -106,12 +106,13 @@ func (sh *playerShip) name() string {
 	return sh.rec.Name
 }
 
-// hull is the make the ship's level was built to.
+// hull is the make the ship's level was built to (a claimed ship's, its
+// people's hull as it stands: ship_claim.go).
 func (sh *playerShip) hull() *ship.Hull {
 	if sh == nil {
 		return ship.Colony()
 	}
-	return ship.HullFor(sh.rec.Make)
+	return sh.hullOn(sh.level())
 }
 
 // colonists are the colony workers aboard the ship: the people awake.
