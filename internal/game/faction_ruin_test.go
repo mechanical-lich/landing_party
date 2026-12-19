@@ -71,7 +71,7 @@ func TestRuinBuiltAfterAFrozenDeparture(t *testing.T) {
 	}
 	c.FactionSeq++
 	c.FleetSeq++
-	c.Fleets = append(c.Fleets, campaign.Fleet{
+	c.AddFleet(campaign.Fleet{
 		ID: "flr", Kind: campaign.FleetShip, FromID: site.ID, ToID: site.ID,
 		FromX: site.X, FromY: site.Y, ToX: site.X, ToY: site.Y, LandedID: site.ID, LandedDay: c.StarDate,
 		Presence: campaign.FactionPresence{ID: "fpr", Faction: "greyish", Doctrine: "greyish", Population: 3,

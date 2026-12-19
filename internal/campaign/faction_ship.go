@@ -34,9 +34,9 @@ func (f *Fleet) Landed() bool { return f.Kind == FleetShip && f.LandedID != "" }
 // LandedFleets are the ships landed on locID, in fleet order.
 func (c *Campaign) LandedFleets(locID string) []*Fleet {
 	var out []*Fleet
-	for i := range c.Fleets {
-		if c.Fleets[i].Landed() && c.Fleets[i].LandedID == locID {
-			out = append(out, &c.Fleets[i])
+	for _, f := range c.FactionShips() {
+		if f.Landed() && f.LandedID == locID {
+			out = append(out, f)
 		}
 	}
 	return out
@@ -44,9 +44,9 @@ func (c *Campaign) LandedFleets(locID string) []*Fleet {
 
 // FleetByPresence is the fleet carrying presence id, or nil.
 func (c *Campaign) FleetByPresence(id string) *Fleet {
-	for i := range c.Fleets {
-		if c.Fleets[i].Presence.ID == id {
-			return &c.Fleets[i]
+	for _, f := range c.Flights() {
+		if f.Presence.ID == id {
+			return f
 		}
 	}
 	return nil
@@ -64,7 +64,7 @@ func (c *Campaign) newShip(key string, d *Doctrine, loc *Location, pop int, reco
 	if len(kit) == 0 {
 		kit = nil
 	}
-	c.Fleets = append(c.Fleets, Fleet{
+	f := c.AddFleet(Fleet{
 		ID: fmt.Sprintf("fl%d", c.FleetSeq), Kind: FleetShip,
 		FromID: loc.ID, ToID: loc.ID, FromX: loc.X, FromY: loc.Y, ToX: loc.X, ToY: loc.Y,
 		LaunchDay: c.FactionDay, ArriveDay: c.FactionDay,
@@ -81,7 +81,6 @@ func (c *Campaign) newShip(key string, d *Doctrine, loc *Location, pop int, reco
 			Seed:        c.Seed + int64(c.FactionSeq)*6271,
 		},
 	})
-	f := &c.Fleets[len(c.Fleets)-1]
 	if d.Expedition != nil {
 		f.Presence.Fuel = d.Expedition.FleetFuel
 	}
@@ -265,6 +264,7 @@ func (c *Campaign) dock(d *Doctrine, f *Fleet, day history.StarDate, isLoaded fu
 	if ts := d.ShipTiers(); f.ShipTier+1 < len(ts) && covers(mp.Stockpile, ts[f.ShipTier+1].Cost) {
 		spend(mp.Stockpile, ts[f.ShipTier+1].Cost)
 		f.ShipTier++
+		c.RefreshShipMake(f)
 		if loc := c.Locations[ms.ToID]; loc != nil {
 			c.recordFaction("faction_upgraded", loc, p, d, map[string]string{"tier": d.TierName(f.ShipTier)})
 		}
@@ -310,8 +310,8 @@ func (c *Campaign) stepMothership(d *Doctrine, f *Fleet, day history.StarDate) {
 // shipCount is faction's ships, its mothership aside.
 func (c *Campaign) shipCount(faction string) int {
 	n := 0
-	for i := range c.Fleets {
-		if g := &c.Fleets[i]; g.Kind == FleetShip && !g.Mothership && g.Presence.Faction == faction {
+	for _, g := range c.FactionShips() {
+		if g.Kind == FleetShip && !g.Mothership && g.Presence.Faction == faction {
 			n++
 		}
 	}
@@ -394,6 +394,7 @@ func (c *Campaign) shipCandidates(d *Doctrine, f *Fleet, isLoaded func(string) b
 	}
 	rng2 := d.Mobility.BaseRange
 	var cands []*Location
+	flights := c.Flights()
 	for _, loc := range c.sortedLocations() {
 		if loc.ID == from.ID || isLoaded(loc.ID) || len(loc.Factions) > 0 || !c.fleetSiteOK(f, loc) {
 			continue
@@ -402,8 +403,7 @@ func (c *Campaign) shipCandidates(d *Doctrine, f *Fleet, isLoaded func(string) b
 			continue
 		}
 		busy := false
-		for i := range c.Fleets {
-			g := &c.Fleets[i]
+		for _, g := range flights {
 			if g.ID != f.ID && (g.LandedID == loc.ID || g.Kind == FleetShip && !g.Landed() && g.ToID == loc.ID || g.Mothership && g.ToID == loc.ID) {
 				busy = true
 			}

@@ -348,8 +348,14 @@ Faction against faction on one site is ignored (the plan's open question).
 
 ## Fleets
 
-`Campaign.Fleets []Fleet`: things travelling between locations. Phase B has
-one kind, `projectile` (an egg): `id` (`fl<n>`), `from_id`, `to_id`, their
+Things flown by the day (`Fleet`). Eggs (`projectile`) are in
+`Campaign.Fleets []Fleet`; a faction's ship is an entry of the campaign's
+one list of ships (`Campaign.Ships`, owner its presence's faction) carrying
+its `Fleet` (`Ship.Fleet`, `internal/campaign/ship_fleet.go`; see "Every
+ship in the one list" below). Both are numbered by `FleetSeq` (`fl<n>`),
+and `Campaign.Flights()` walks both merged by that number, which is the
+order of the one fleet list they were in before. Phase B has one kind,
+`projectile` (an egg): `id` (`fl<n>`), `from_id`, `to_id`, their
 coordinates, `launch_day`, `arrive_day`, `presence` (the brood it lands as:
 faction, doctrine, `egg_pop`, the parent's techs) and `known`.
 `Fleet.Pos(t)` is its position at star time `t` (`Campaign.StarTime`: the
@@ -1365,6 +1371,21 @@ site's ship is simulated by the level and reconciled onto the fleet. The
 plan's `Location.FleetIDs` is not stored: `Campaign.LandedFleets(loc)`
 derives it.
 
+**Every ship in the one list** (multiple_ships_plan.md, "As built (every
+ship in the one list)"). A ship fleet is an entry of `Campaign.Ships`: its
+`ID` is the fleet's (`fl<n>`, kept so every reference and the seeds drawn
+from the number hold), `Owner` the presence's faction (never the player's;
+an observer run's expedition is "expedition"), `Make` its class (the tier's
+name, "mothership", "saucer"; `RefreshShipMake` where a tier rises), and
+`Fleet` its presence and day-based flight. Its place is derived from the
+flight (`ShipPlace`: held, landed, arrived, none under way). Make a ship
+with `AddFleet` (which routes a ship to the list and an egg to `Fleets`),
+find one with `FleetByID`, `FactionShips()` (the ships' fleets, in fleet
+order), `ShipOfFleet`; drop one with `RemoveFleet`. The daily step walks
+`Flights()`; what reads the player's ships asks by owner (`ShipsOf`,
+`ShipAt(OwnerPlayer, …)`), so a rival's ship never counts as the
+player's.
+
 **Diplomacy.** `Campaign.Diplomacy` records stances that changed from a
 doctrine's starting one (`Campaign.Stance`: the record, else the doctrine's
 `diplomacy`, else hostile). The mirror is neutral until the player beams a
@@ -1660,34 +1681,45 @@ popup (`encounterPopup`, hosted with the incident popup; the clock stops,
 | Answer | Result |
 |---|---|
 | Evade | `evade_fuel` by tier (2, 3, 5; a mothership 8) taken from the hold; caught at `catch_chance` (0.1, 0.25, 0.45; 0.7), then boarded anyway (`faction_evaded` when it works) |
-| Board | the ship's deck becomes a location and the ship travels there free (`faction_boarded`) |
+| Board | the ship gets its own deck; it is held beside the player's ship, which goes into orbit of the deck where it is (`faction_boarded`) |
 | Parley | only when the faction is neutral (the mirror): both go on (`faction_parley`) |
 
 Every roll is drawn from the campaign seed, the fleet's seed and the day,
 so a campaign answers the same way every time. Observer mode answers Evade.
 
-**Boarding.** `newBoarding` adds a location of Kind `encounter` (never a
-site factions may hold) beside where the ship was met, map and scenario
-`boarding`: the new `void` primer (open space round a 46×30 docking deck,
-`starting_floor` at its west end, `boarding_ship` east of centre; the map is
-`internal`, so history never picks it). On its build `materialiseBoarding`
-stamps the hull, `crashed_ship` by the ship's class (scout, freighter,
-warship from the tier's name; the greyish saucer; a mothership the warship
-hull at 31×21), docked (`frame: station`, no furrow) with breaches, at
-`damage` 1; the crew in their fighting forms (`greenish_crew` fights as
+**Boarding** (since "every ship in the one list", multiple_ships_plan.md
+decisions 12 and 14 to 17). The deck is the ship's own: `newBoarding`
+marks the ship's entry `Deck` and gives it a location to reach the level
+by, Kind `encounter` (never a site factions may hold), its ID the ship's,
+at the place where the player's ship met it (the jump's destination),
+map and scenario `boarding`: the `void` primer with no docking deck
+(`deck_w` 0: open space, `boarding_ship` at the centre; the map is
+`internal`, so history never picks it). Its level is saved as
+`ship_<id>.json.gz`. The ship is held (`boarded_at` is that place) and
+drawn beside it; the deck is a row of the Star Map's list
+(`DeckShown`, "[held beside you]") but no place drawn on the map. The
+player's ship stays at its place and goes into orbit of the deck, and back
+over the world, with no jump (`deckOrbit`, `switchOrbit`); the header, the
+crew lists, the beam and the colony name go by what it orbits
+(`orbitOf`). On its build `materialiseBoarding` sets the deck height
+under the hull's box and stamps the hull, `crashed_ship` by the ship's
+class (scout, freighter, warship from the tier's name; the greyish saucer;
+a mothership the warship hull at 31×21), docked (`frame: station`, no
+furrow) with breaches, at `damage` 1, and tags `starting_floor` inside its
+west end; the crew in their fighting forms (`greenish_crew` fights as
 `greenish`, scripted AI and all; a crew member whose form has no script of
 its own, the mirror's colonists, gets the humanoid fighting script under the
 ship's faction at hostility 8 and loses its idle `Worker`: `armBoarder`,
-phase E), tagged as the fleet's presence; and the
-ship's hold (a mothership's hoard) in a locker aboard. The fleet is held
-(`boarded_at`) while its deck is loaded. Its crew dead (checked once a day
+phase E), tagged as the fleet's presence; and the ship's hold (a
+mothership's hoard) in a locker aboard. Its crew dead (checked once a day
 and on every write of the level, `ReconcileBoarding`) is the ship taken:
-the fleet is gone (`faction_ship_taken`; a mothership by
-`DestroyMothership`), the alert says so, the loot stays aboard. Leaving the
-deck (it freezes) with crew alive lets the ship go on with them
-(`ReleaseBoarding`), and its deck with it: with no colonist left aboard the
-encounter location and its level file are dropped (`Freeze`), so boardings
-do not pile up. A taken ship's deck stays (its hold is loot).
+the faction has it no more (`faction_ship_taken`; a mothership by
+`DestroyMothership`) and it stays where it was held with no owner, its
+deck and the loot aboard (`dropFleet`), drawn grey on the Star Map
+("[taken, no owner]"). Leaving the deck (it freezes) with none of the
+player's aboard and crew alive lets the ship go on with them and its deck
+(`ReleaseBoarding`); met and boarded again, it is the same deck as it was
+left. A ship removed for good (wiped) takes its deck location with it.
 
 ## Ruins
 

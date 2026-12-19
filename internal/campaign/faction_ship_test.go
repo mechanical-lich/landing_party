@@ -17,7 +17,7 @@ func TestSeedingMirrorFromTwoFactions(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if len(one.Fleets) != 0 {
+		if len(one.Flights()) != 0 {
 			t.Errorf("seed %d, 1 faction: fleets %+v", seed, one.Fleets)
 		}
 		two, err := GenerateCampaignOpts("Two", seed, GenOptions{Factions: 2})
@@ -25,7 +25,7 @@ func TestSeedingMirrorFromTwoFactions(t *testing.T) {
 			t.Fatal(err)
 		}
 		ships, hives := 0, 0
-		for _, f := range two.Fleets {
+		for _, f := range two.Flights() {
 			if f.Kind == FleetShip && f.Landed() && f.Presence.Doctrine == RivalColonyDoctrine {
 				ships++
 				if f.Presence.Stockpile["metal"] == 0 || f.Presence.Population != 4 {
@@ -61,14 +61,14 @@ func TestShipStaysLiftsOffAndLands(t *testing.T) {
 	stay := d.Mobility.StayDays
 	c.StarDate = 5
 	c.StepFactions(nil)
-	f := &c.Fleets[0]
+	f := c.Flights()[0]
 	if !f.Landed() || f.LandedID != "home" {
 		t.Fatalf("ship left early: %+v", f)
 	}
 	f.Presence.Materialized = true
 	c.StarDate = history.StarDate(stay)
 	c.StepFactions(nil)
-	f = &c.Fleets[0]
+	f = c.Flights()[0]
 	if f.Landed() || f.ToID != "near" || f.FromID != "home" {
 		t.Fatalf("after its stay the ship should fly home -> near: %+v", f)
 	}
@@ -85,12 +85,12 @@ func TestShipStaysLiftsOffAndLands(t *testing.T) {
 	arrive := f.ArriveDay
 	c.StarDate = arrive
 	c.StepFactions(func(id string) bool { return id == "near" })
-	if f := &c.Fleets[0]; f.Landed() {
+	if f := c.Flights()[0]; f.Landed() {
 		t.Fatal("landed on a loaded site")
 	}
 	c.StarDate = arrive + 1
 	c.StepFactions(nil)
-	f = &c.Fleets[0]
+	f = c.Flights()[0]
 	if !f.Landed() || f.LandedID != "near" || f.Presence.Materialized {
 		t.Fatalf("should be landed, unbuilt, at near: %+v", f)
 	}
@@ -108,12 +108,12 @@ func TestShipStaysLiftsOffAndLands(t *testing.T) {
 		t.Errorf("events %v", types)
 	}
 	// The record survives a save.
-	b, err := json.Marshal(c.Fleets)
+	b, err := json.Marshal(c.Ships)
 	if err != nil {
 		t.Fatal(err)
 	}
-	var back []Fleet
-	if err := json.Unmarshal(b, &back); err != nil || !back[0].Landed() || back[0].LandedID != "near" {
+	var back []*Ship
+	if err := json.Unmarshal(b, &back); err != nil || back[len(back)-1].Fleet == nil || !back[len(back)-1].Fleet.Landed() || back[len(back)-1].Fleet.LandedID != "near" {
 		t.Errorf("round trip: %+v %v", back, err)
 	}
 }
@@ -124,7 +124,7 @@ func TestShipWithNowhereToGoStays(t *testing.T) {
 	c.Locations["near"].Factions = []FactionPresence{{ID: "fpx", Faction: "hive", Doctrine: "hive", Population: 3}}
 	c.StarDate = history.StarDate(d.Mobility.StayDays + 5)
 	c.StepFactions(nil)
-	if f := &c.Fleets[0]; !f.Landed() || f.LandedID != "home" {
+	if f := c.Flights()[0]; !f.Landed() || f.LandedID != "home" {
 		t.Fatalf("flew with nowhere to go: %+v", f)
 	}
 }

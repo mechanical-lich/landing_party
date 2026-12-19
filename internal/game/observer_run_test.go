@@ -102,7 +102,7 @@ func TestObserverRunViewTheExpedition(t *testing.T) {
 	p.travel()
 	p.refreshCrew()
 	p.beamDown()
-	if len(c.Ships) != 0 || wm.Current() != nil {
+	if len(c.ShipsOf(campaign.OwnerPlayer)) != 0 || wm.Current() != nil {
 		t.Fatal("the Star Map made or moved a ship in an observer run")
 	}
 	p.Update()

@@ -64,7 +64,7 @@ func printFactions(w io.Writer, seeds []int64, counts []int, days, every int, co
 						}
 					}
 				}
-				fmt.Fprintf(w, " %11s", fmt.Sprintf("%d/%d:%d", pres, len(c.Fleets), pop))
+				fmt.Fprintf(w, " %11s", fmt.Sprintf("%d/%d:%d", pres, len(c.Flights()), pop))
 				avg := 0.0
 				if awake > 0 {
 					avg = share / float64(awake)
@@ -151,8 +151,7 @@ func printPresences(w io.Writer, c *campaign.Campaign, fd *campaign.FactionData)
 			}
 		}
 	}
-	for i := range c.Fleets {
-		e := &c.Fleets[i]
+	for _, e := range c.Flights() {
 		if e.Kind != campaign.FleetShip {
 			fmt.Fprintf(w, "    egg %s %s -> %s, lands day %d\n", e.ID, e.FromID, e.ToID, e.ArriveDay)
 		}
@@ -160,8 +159,7 @@ func printPresences(w io.Writer, c *campaign.Campaign, fd *campaign.FactionData)
 	// Ships as ships (greyish_plan.md, step 0): per faction, its mothership
 	// and hoard, then each ship's tier, state, crew, hold and techs.
 	seenFaction := map[string]bool{}
-	for i := range c.Fleets {
-		e := &c.Fleets[i]
+	for _, e := range c.Flights() {
 		if e.Kind != campaign.FleetShip || seenFaction[e.Presence.Faction] {
 			continue
 		}

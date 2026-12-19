@@ -193,7 +193,7 @@ func hiveSoakOne(t *testing.T, seed int64, ticks int) hiveRow {
 		seen[e] = true // standing before the run
 	}
 	hunger := map[*ecs.Entity]int{}
-	fleets0 := len(c.Fleets)
+	fleets0 := len(c.Flights())
 	progress := soakProgress(fmt.Sprintf("hive:%d", seed), ticks)
 	for tick := 1; tick <= ticks; tick++ {
 		progress(tick)
@@ -265,8 +265,8 @@ func hiveSoakOne(t *testing.T, seed int64, ticks int) hiveRow {
 			if q != nil && r.ReadyTick < 0 && c.LaunchReady(loc, "fph", len(hiveBodies(ms.level, "fph", name)), wm.IsLoaded) {
 				r.ReadyTick = tick
 			}
-			if r.LaunchTick < 0 && len(c.Fleets) > fleets0 {
-				for _, f := range c.Fleets[fleets0:] {
+			if r.LaunchTick < 0 && len(c.Flights()) > fleets0 {
+				for _, f := range c.Flights()[fleets0:] {
 					if f.FromID == loc.ID {
 						r.LaunchTick = tick
 						if r.ReadyTick < 0 {
@@ -320,7 +320,7 @@ func hiveSoakOne(t *testing.T, seed int64, ticks int) hiveRow {
 			}
 		}
 	}
-	for _, f := range c.Fleets[min(fleets0, len(c.Fleets)):] {
+	for _, f := range c.Flights()[min(fleets0, len(c.Flights())):] {
 		if f.FromID == loc.ID {
 			r.Launches++
 		}

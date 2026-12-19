@@ -345,7 +345,7 @@ func TestRivalsArriveAtLandfalls(t *testing.T) {
 					used[l.ID]++
 				}
 			}
-			for _, f := range c.Fleets {
+			for _, f := range c.Flights() {
 				if !f.Mothership && f.Landed() {
 					used[f.LandedID]++
 				}

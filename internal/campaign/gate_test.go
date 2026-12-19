@@ -24,7 +24,7 @@ func TestHumanExpeditionIgnoresTheGate(t *testing.T) {
 				t.Fatal(err)
 			}
 			key := ""
-			for _, f := range c.Fleets {
+			for _, f := range c.Flights() {
 				if f.Presence.Doctrine == RivalColonyDoctrine {
 					key = f.Presence.Faction
 				}
@@ -36,8 +36,8 @@ func TestHumanExpeditionIgnoresTheGate(t *testing.T) {
 			for day := 1; day <= 300; day++ {
 				c.StarDate = history.StarDate(day)
 				c.StepFactions(nil)
-				for i := range c.Fleets {
-					if f := &c.Fleets[i]; f.Presence.Faction == key && f.LastMove != "" {
+				for i := range c.Flights() {
+					if f := c.Flights()[i]; f.Presence.Faction == key && f.LastMove != "" {
 						moves[f.LastMove]++
 					}
 				}
@@ -228,9 +228,9 @@ func TestExtraGatesChangeNoHistory(t *testing.T) {
 					t.Errorf("%s seed %d: %s differs", sz, seed, la.ID)
 				}
 			}
-			if len(a.History.Events) != len(b.History.Events) || len(a.QuestDefs) != len(b.QuestDefs) || len(a.Fleets) != len(b.Fleets) {
+			if len(a.History.Events) != len(b.History.Events) || len(a.QuestDefs) != len(b.QuestDefs) || len(a.Flights()) != len(b.Flights()) {
 				t.Errorf("%s seed %d: events %d/%d quests %d/%d fleets %d/%d", sz, seed,
-					len(a.History.Events), len(b.History.Events), len(a.QuestDefs), len(b.QuestDefs), len(a.Fleets), len(b.Fleets))
+					len(a.History.Events), len(b.History.Events), len(a.QuestDefs), len(b.QuestDefs), len(a.Flights()), len(b.Flights()))
 			}
 			for i := range a.QuestDefs {
 				if i < len(b.QuestDefs) && a.QuestDefs[i].ID != b.QuestDefs[i].ID {

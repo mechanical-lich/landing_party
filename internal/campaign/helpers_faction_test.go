@@ -76,7 +76,7 @@ func greyTestCampaign(t *testing.T) (*Campaign, *Doctrine, *Fleet, *Fleet) {
 	ms.Presence.Stockpile = map[string]int{}
 	f := c.newShip("greyish", d, base, 3, true)
 	f.Presence.Stockpile = nil
-	return c, d, &c.Fleets[1], &c.Fleets[0]
+	return c, d, c.Flights()[1], c.Flights()[0]
 }
 
 // parkMothership parks key's mothership over the first site (by ID) a
@@ -128,5 +128,5 @@ func interceptCampaign(t *testing.T, seed int64, tier int) (*Campaign, *Fleet) {
 	f.ShipTier = tier
 	c.liftOff(d, f, c.Locations["s"], 0)
 	f.ArriveDay = 8
-	return c, &c.Fleets[len(c.Fleets)-1]
+	return c, c.Flights()[len(c.Flights())-1]
 }

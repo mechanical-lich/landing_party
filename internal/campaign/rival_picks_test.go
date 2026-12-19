@@ -36,7 +36,7 @@ func TestRivalPicksSeedEachFaction(t *testing.T) {
 			place(p.Faction, loc.ID)
 		}
 	}
-	for _, f := range c.Fleets {
+	for _, f := range c.Flights() {
 		if f.Landed() && !f.Mothership {
 			place(f.Presence.Faction, f.LandedID)
 		}

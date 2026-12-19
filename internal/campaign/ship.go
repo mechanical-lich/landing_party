@@ -3,11 +3,13 @@ package campaign
 import "fmt"
 
 // The campaign's ships (docs/brainstorm/multiple_ships_plan.md, stage 1
-// and the owner's decision of 2026-12-13): one list for every ship in the
-// game, each with an owner. In stage 1 it holds the player's ship alone
-// (the human ship, or a grey player's saucer); rival fleets, the greys'
-// scouts and warships and derelicts adrift stay where they are until the
-// follow-up stage moves them in.
+// and the owner's decision 9): one list for every ship in the game, each
+// with an owner. It holds the player's ships (the human ship, a grey
+// player's saucer) and, since the follow-up "every ship in the one list",
+// every faction's ship (rival expeditions' ships, the greys' scouts,
+// warships and motherships, an observer run's expedition), each carrying
+// its faction part as Fleet (ship_fleet.go). Derelicts adrift will be
+// entries with no owner (derelicts_corruption_plan.md, stage 3).
 //
 // What is common to every ship is here: who owns it, what make it is,
 // where it is and its journey. A ship may have a deck of its own (Deck): a
@@ -51,11 +53,17 @@ type Ship struct {
 	Title string `json:"title,omitempty"`
 	// LocationID is where the ship is; "" while it is under way (Transit,
 	// whose From is the place it left): a ship travelling is at neither end
-	// (owner, 2026-12-13). ShipXY is where it is along the way.
+	// (owner, 2026-12-13). ShipXY is where it is along the way. A ship with
+	// a Fleet leaves it "": its place comes from its flight (ShipPlace).
 	LocationID string `json:"location_id"`
 	// Transit is the ship between two locations, nil while it is at one
 	// (transit.go, ftl_travel_plan.md).
 	Transit *Transit `json:"transit,omitempty"`
+	// Fleet is a ship a faction flies (ship_fleet.go): its presence (crew,
+	// hold, techs) and its day-based flight, stepped by the daily step. A
+	// ship has a Fleet or a Transit, never both; the player's ships have no
+	// Fleet. Its ID is the ship's.
+	Fleet *Fleet `json:"fleet,omitempty"`
 
 	// Deck reports a ship with a level of its own, which the game builds,
 	// steps and saves beside the campaign. The fields below are a decked
@@ -117,7 +125,7 @@ func (c *Campaign) ShipsAt(locID string) []*Ship {
 	}
 	var out []*Ship
 	for _, s := range c.Ships {
-		if s.LocationID == locID {
+		if c.ShipPlace(s) == locID {
 			out = append(out, s)
 		}
 	}
@@ -141,7 +149,7 @@ func (c *Campaign) ShipLocation(s *Ship) *Location {
 	if c == nil || s == nil {
 		return nil
 	}
-	return c.Locations[s.LocationID]
+	return c.Locations[c.ShipPlace(s)]
 }
 
 // ShipXY is where s is on the Star Map: its place, or while under way its
@@ -150,6 +158,13 @@ func (c *Campaign) ShipLocation(s *Ship) *Location {
 func (c *Campaign) ShipXY(s *Ship) (x, y float64, ok bool) {
 	if s == nil || c == nil {
 		return 0, 0, false
+	}
+	if s.Fleet != nil {
+		if loc := c.Locations[s.Fleet.BoardedAt]; loc != nil {
+			return loc.X, loc.Y, true // held beside the ship that boarded it
+		}
+		x, y = s.Fleet.Pos(c.StarTime())
+		return x, y, true
 	}
 	if t := s.Transit; t != nil {
 		a, b := c.Locations[t.From], c.Locations[t.To]

@@ -76,8 +76,8 @@ func (c *Campaign) ShipLine(d *Doctrine, f *Fleet) string {
 // number.
 func (c *Campaign) ShipFleets(faction string) []*Fleet {
 	var out []*Fleet
-	for i := range c.Fleets {
-		if f := &c.Fleets[i]; f.Kind == FleetShip && f.Presence.Faction == faction {
+	for _, f := range c.FactionShips() {
+		if f.Kind == FleetShip && f.Presence.Faction == faction {
 			out = append(out, f)
 		}
 	}

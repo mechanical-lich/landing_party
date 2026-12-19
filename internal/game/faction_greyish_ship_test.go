@@ -30,7 +30,7 @@ func greyLanded(t *testing.T, seed int64, pop, tier int, techs []string, days in
 	loc := c.Locations[c.StartID]
 	c.FactionSeq++
 	c.FleetSeq++
-	c.Fleets = append(c.Fleets, campaign.Fleet{
+	c.AddFleet(campaign.Fleet{
 		ID: "flg", Kind: campaign.FleetShip, FromID: loc.ID, ToID: loc.ID, ShipTier: tier,
 		FromX: loc.X, FromY: loc.Y, ToX: loc.X, ToY: loc.Y, LandedID: loc.ID, LandedDay: c.StarDate - history.StarDate(days),
 		Presence: campaign.FactionPresence{ID: "fpg", Faction: "greyish", Doctrine: "greyish", Population: pop,
@@ -244,7 +244,7 @@ func TestGreyBoardedWarship(t *testing.T) {
 			}
 		}
 	}
-	b := c.Locations[runShip(c).LocationID].Boarding
+	b := c.Locations[soleShip(wm).orbitID].Boarding
 	if len(crew) != b.Crew || types["grey_soldier"] == 0 || rifles != types["grey_soldier"] {
 		t.Errorf("aboard: %d crew (want %d), types %v, %d rifles", len(crew), b.Crew, types, rifles)
 	}

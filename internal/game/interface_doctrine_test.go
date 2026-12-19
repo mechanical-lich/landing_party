@@ -164,12 +164,12 @@ func TestRaceRunSharedTechs(t *testing.T) {
 		}
 	}
 	other.Factions = append(other.Factions, campaign.FactionPresence{ID: "fpx", Faction: campaign.PlayerFaction, Doctrine: "hive", Population: 3})
-	c.Fleets = append(c.Fleets, campaign.Fleet{ID: "egg", Kind: campaign.FleetProjectile, Presence: campaign.FactionPresence{Faction: campaign.PlayerFaction, Doctrine: "hive"}})
+	c.AddFleet(campaign.Fleet{ID: "egg", Kind: campaign.FleetProjectile, Presence: campaign.FactionPresence{Faction: campaign.PlayerFaction, Doctrine: "hive"}})
 	wm.syncPlayerTechs()
 	if !containsStr(other.Presence(campaign.PlayerFaction).KnownTechs, "hive_guard_graft") {
 		t.Error("the other world's presence does not know the evolve")
 	}
-	if !containsStr(c.Fleets[len(c.Fleets)-1].Presence.KnownTechs, "hive_guard_graft") || !containsStr(c.Player.KnownTechs, "hive_guard_graft") {
+	if !containsStr(c.Flights()[len(c.Flights())-1].Presence.KnownTechs, "hive_guard_graft") || !containsStr(c.Player.KnownTechs, "hive_guard_graft") {
 		t.Error("the egg in flight or the pool lacks the evolve")
 	}
 	other.Factions[0].KnownTechs = append(other.Factions[0].KnownTechs, "hive_lichen_flow_1")

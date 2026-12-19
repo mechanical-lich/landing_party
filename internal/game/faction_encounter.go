@@ -168,12 +168,7 @@ func materialiseBoarding(c *campaign.Campaign, loc *campaign.Location, level *wo
 	if d == nil {
 		return
 	}
-	var f *campaign.Fleet
-	for i := range c.Fleets {
-		if c.Fleets[i].ID == b.FleetID {
-			f = &c.Fleets[i]
-		}
-	}
+	f := c.FleetByID(b.FleetID)
 	cx, cy, cz := level.GetWidth()/2+6, level.GetHeight()/2, level.SurfaceZ
 	if pts := level.Regions["boarding_ship"]; len(pts) > 0 {
 		cx, cy, cz = pts[0][0], pts[0][1], pts[0][2]
@@ -191,7 +186,28 @@ func materialiseBoarding(c *campaign.Campaign, loc *campaign.Location, level *wo
 		w, h = 31, 21
 		params["class"] = "warship" // a mothership's deck: the largest hull
 	}
+	_, docked := level.Regions["starting_floor"]
+	if !docked {
+		// The hull alone in open space (decision 17): its deck is at cz
+		// under its box, as the docking deck's was, so a hull that reads
+		// the ground (the saucer) builds there.
+		for y := cy - h/2; y < cy-h/2+h; y++ {
+			for x := cx - w/2; x < cx-w/2+w; x++ {
+				level.SetSurfaceZ(x, y, cz)
+			}
+		}
+	}
 	stampAt(level, "crashed_ship", cx, cy, w, h, params, loc.Seed)
+	// The boarding party beams in at the hull's west end, through its
+	// breaches, away from the crew at its middle.
+	if !docked {
+		x0 := cx - w/2
+		for _, dx := range []int{2, 3, 4} {
+			if x, y, z := freeLandingTile(level, x0+dx, cy, cz); x >= 0 {
+				level.TagRegion("starting_floor", x, y, z)
+			}
+		}
+	}
 	presenceID := b.FleetID
 	if f != nil {
 		presenceID = f.Presence.ID
@@ -283,10 +299,8 @@ const boarderScript = "data/scripts/ai/faction_humanoid.basic"
 func boardingAlive(c *campaign.Campaign, loc *campaign.Location, level *world.Level) int {
 	b := loc.Boarding
 	id := b.FleetID
-	for i := range c.Fleets {
-		if c.Fleets[i].ID == b.FleetID {
-			id = c.Fleets[i].Presence.ID
-		}
+	if f := c.FleetByID(b.FleetID); f != nil {
+		id = f.Presence.ID
 	}
 	return len(presenceBodies(level, id))
 }

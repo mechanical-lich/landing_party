@@ -46,8 +46,8 @@ func syncFactionHostility(c *campaign.Campaign) {
 				keys[loc.Factions[i].Faction] = true
 			}
 		}
-		for i := range c.Fleets {
-			keys[c.Fleets[i].Presence.Faction] = true
+		for _, f := range c.Flights() {
+			keys[f.Presence.Faction] = true
 		}
 	}
 	for key := range keys {

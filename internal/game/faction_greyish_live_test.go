@@ -238,7 +238,7 @@ func TestGreyMothershipBeamsDown(t *testing.T) {
 	}
 	c := wm.Campaign
 	c.FleetSeq++
-	c.Fleets = append(c.Fleets, campaign.Fleet{ID: "flms", Kind: campaign.FleetShip, Mothership: true, FromID: "far", ToID: "far",
+	c.AddFleet(campaign.Fleet{ID: "flms", Kind: campaign.FleetShip, Mothership: true, FromID: "far", ToID: "far",
 		Presence: campaign.FactionPresence{ID: "fpms", Faction: "greyish", Doctrine: "greyish", Population: 10,
 			BeamStock: map[string]int{"metal": 20, "crystal": 2}, Stockpile: map[string]int{"crystal": 50}}})
 	f = c.FleetByPresence("fpg")

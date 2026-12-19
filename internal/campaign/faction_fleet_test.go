@@ -27,10 +27,10 @@ func TestFleetMotionAndArrival(t *testing.T) {
 	c.Locations["hive"].Factions[0].KnownTechs = []string{"hive_guard_graft"}
 	c.StarDate = 1
 	c.StepFactions(nil)
-	if len(c.Fleets) != 1 {
+	if len(c.Flights()) != 1 {
 		t.Fatalf("fleets = %+v", c.Fleets)
 	}
-	f := &c.Fleets[0]
+	f := c.Flights()[0]
 	if f.ID != "fl1" || f.Kind != FleetProjectile || f.FromID != "hive" || f.ToID != "far" || f.ArriveDay != 41 {
 		t.Fatalf("fleet = %+v", f)
 	}
@@ -47,7 +47,7 @@ func TestFleetMotionAndArrival(t *testing.T) {
 	c.StarTick = 0
 	c.StarDate = 41
 	c.StepFactions(nil)
-	if len(c.Fleets) != 0 {
+	if len(c.Flights()) != 0 {
 		t.Fatalf("fleet still flying after arrival: %+v", c.Fleets)
 	}
 	p := far.Presence("hive")
@@ -64,7 +64,7 @@ func TestFleetVisibility(t *testing.T) {
 	c, _ := fleetTestCampaign(t)
 	c.StarDate = 1
 	c.StepFactions(nil)
-	if c.Fleets[0].Known || len(c.KnownFleets()) != 0 {
+	if c.Flights()[0].Known || len(c.KnownFleets()) != 0 {
 		t.Fatal("an egg from an unseen hive is known")
 	}
 	// A scanner at a site 22 units off the egg's line, ahead of it, sees it
@@ -74,13 +74,13 @@ func TestFleetVisibility(t *testing.T) {
 	c.UnlockTech("ship_scanner_1")
 	c.StarDate = 2
 	c.StepFactions(nil)
-	if c.Fleets[0].Known {
+	if c.Flights()[0].Known {
 		t.Fatal("seen out of range")
 	}
 	c.StarDate = 25
 	c.StepFactions(nil)
-	if !c.Fleets[0].Known || len(c.KnownFleets()) != 1 {
-		t.Fatalf("not seen in range: %+v", c.Fleets[0])
+	if !c.Flights()[0].Known || len(c.KnownFleets()) != 1 {
+		t.Fatalf("not seen in range: %+v", c.Flights()[0])
 	}
 	b, err := json.Marshal(c)
 	if err != nil {
@@ -90,7 +90,7 @@ func TestFleetVisibility(t *testing.T) {
 	if err := json.Unmarshal(b, &back); err != nil {
 		t.Fatal(err)
 	}
-	if !reflect.DeepEqual(back.Fleets, c.Fleets) || back.FleetSeq != 1 {
+	if !reflect.DeepEqual(back.Flights(), c.Flights()) || back.FleetSeq != 1 {
 		t.Errorf("fleets after a save: %+v", back.Fleets)
 	}
 
@@ -99,7 +99,7 @@ func TestFleetVisibility(t *testing.T) {
 	c3.StarDate = 1
 	c3.StepFactions(nil)
 	c3.RevealPresences(c3.Locations["hive"])
-	if !c3.Fleets[0].Known {
+	if !c3.Flights()[0].Known {
 		t.Error("seeing the hive did not reveal its egg in flight")
 	}
 
@@ -108,7 +108,7 @@ func TestFleetVisibility(t *testing.T) {
 	c2.Locations["hive"].Factions[0].Known = true
 	c2.StarDate = 1
 	c2.StepFactions(nil)
-	if len(c2.Fleets) != 1 || !c2.Fleets[0].Known {
+	if len(c2.Flights()) != 1 || !c2.Flights()[0].Known {
 		t.Fatalf("egg from a known hive: %+v", c2.Fleets)
 	}
 }

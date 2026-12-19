@@ -110,8 +110,8 @@ func TestRivalShipsUseLitGates(t *testing.T) {
 		for day := 1; day <= 300; day++ {
 			c.StarDate = history.StarDate(day)
 			c.StepFactions(nil)
-			for i := range c.Fleets {
-				f := &c.Fleets[i]
+			for i := range c.Flights() {
+				f := c.Flights()[i]
 				if f.Kind != FleetShip || f.Landed() {
 					continue
 				}

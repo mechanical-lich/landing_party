@@ -23,8 +23,8 @@ func mirrorFlight(t *testing.T, seed int64, days int) (lines []string, moves map
 	for day := 1; day <= days; day++ {
 		c.StarDate = history.StarDate(day)
 		c.StepFactions(nil)
-		for i := range c.Fleets {
-			f := &c.Fleets[i]
+		for i := range c.Flights() {
+			f := c.Flights()[i]
 			if f.Presence.Doctrine != RivalColonyDoctrine {
 				continue
 			}

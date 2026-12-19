@@ -104,10 +104,10 @@ func TestFactionLauncherSpread(t *testing.T) {
 	}
 	c.StarDate = 1
 	c.StepFactions(nil)
-	if len(c.Fleets) != 1 {
+	if len(c.Flights()) != 1 {
 		t.Fatalf("eggs on day 1 = %+v", c.Fleets)
 	}
-	shot := c.Fleets[0]
+	shot := c.Flights()[0]
 	wantFlight := history.StarDate(math.Ceil(20 / d.Mobility.EggSpeed))
 	if shot.LaunchDay != 1 || shot.ArriveDay != 1+wantFlight {
 		t.Errorf("egg launched %d arrives %d, want 1 and %d", shot.LaunchDay, shot.ArriveDay, 1+wantFlight)
@@ -217,19 +217,19 @@ func TestFactionCrampedSiteFiresRarely(t *testing.T) {
 func TestFactionSkipsLoaded(t *testing.T) {
 	c := factionTestCampaign(t, map[string]string{"live": "earth_like"})
 	c.newPresence("hive", "hive", hiveDoctrine(t), c.Locations["live"], 3)
-	c.Fleets = append(c.Fleets, Fleet{ID: "fl1", Kind: FleetProjectile, ToID: "live", ArriveDay: 1, Presence: FactionPresence{Faction: "hive", Doctrine: "hive", Population: 2}})
+	c.AddFleet(Fleet{ID: "fl1", Kind: FleetProjectile, ToID: "live", ArriveDay: 1, Presence: FactionPresence{Faction: "hive", Doctrine: "hive", Population: 2}})
 	c.StarDate = 20
 	c.StepFactions(func(id string) bool { return id == "live" })
 	p := c.Locations["live"].Factions[0]
 	if p.Population != 3 || p.LastStepDay != 0 {
 		t.Errorf("loaded presence stepped: %+v", p)
 	}
-	if len(c.Fleets) != 1 {
+	if len(c.Flights()) != 1 {
 		t.Error("egg landed on a loaded planet")
 	}
 	c.StarDate = 21
 	c.StepFactions(nil)
-	if len(c.Fleets) != 0 || c.Locations["live"].Presence("hive").Population < 5 {
+	if len(c.Flights()) != 0 || c.Locations["live"].Presence("hive").Population < 5 {
 		t.Errorf("egg did not land once unloaded: %+v / %+v", c.Fleets, c.Locations["live"].Factions)
 	}
 }
@@ -238,7 +238,7 @@ func TestFactionSkipsLoaded(t *testing.T) {
 // same at every count.
 func TestFactionCampaignDeterministic(t *testing.T) {
 	useRepoData(t)
-	snap := func(n int) (map[string][]FactionPresence, []Fleet, *Campaign) {
+	snap := func(n int) (map[string][]FactionPresence, []*Fleet, *Campaign) {
 		c, err := GenerateCampaignOpts("F", 31, GenOptions{Factions: n})
 		if err != nil {
 			t.Fatal(err)
@@ -251,7 +251,7 @@ func TestFactionCampaignDeterministic(t *testing.T) {
 				out[id] = l.Factions
 			}
 		}
-		return out, c.Fleets, c
+		return out, c.Flights(), c
 	}
 	a, ae, ca := snap(3)
 	b, be, _ := snap(3)
@@ -303,7 +303,7 @@ func TestFactionExcludedSites(t *testing.T) {
 					t.Errorf("seed %d %s: presence on excluded site %s (%s)", seed, when, id, l.Kind)
 				}
 			}
-			for _, e := range c.Fleets {
+			for _, e := range c.Flights() {
 				if e.ToID == GateLocationID {
 					continue // a rival colony leaving through the gate
 				}
@@ -375,7 +375,7 @@ func TestFactionSaveRoundTrip(t *testing.T) {
 	if err := CheckLoadedCampaign(&back); err != nil {
 		t.Fatal(err)
 	}
-	if back.FactionCount != 2 || back.FactionDay != 80 || back.FactionSeq != c.FactionSeq || !reflect.DeepEqual(back.Fleets, c.Fleets) {
+	if back.FactionCount != 2 || back.FactionDay != 80 || back.FactionSeq != c.FactionSeq || !reflect.DeepEqual(back.Flights(), c.Flights()) || !reflect.DeepEqual(back.Ships, c.Ships) {
 		t.Errorf("campaign faction fields lost: %d %d %d", back.FactionCount, back.FactionDay, back.FactionSeq)
 	}
 	for id, l := range c.Locations {

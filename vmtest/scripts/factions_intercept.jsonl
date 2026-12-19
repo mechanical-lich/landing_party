@@ -4,11 +4,13 @@
 # rim, 83 fuel from the Wreck Site: a 28-day jump, so their scout has moved
 # on by arrival). Jump there: arriving under it is an interception. The Contact popup stops
 # the clock and offers Evade (8 fuel, a mothership's) and Board; no Parley,
-# the greys are hostile. Board: the mothership's deck is built as an
-# encounter location (a docking deck in open space, the hull beside it, ten
-# greys aboard and its hoard in a locker) and the ship goes into orbit of
-# it; the Star Map draws the mothership over Scorch Reach. Beam a colonist
-# aboard and look.
+# the greys are hostile. Board (multiple_ships_plan.md, decisions 12 to 17):
+# the ship stays at Scorch Reach and goes into orbit of the mothership's own
+# deck (the hull alone in open space, ten greys aboard and its hoard in a
+# locker); the mothership is held there, drawn beside Scorch Reach, its deck
+# a row of the list ("[held beside you]"). Beam a colonist aboard and look;
+# kill the crew: the mothership is taken and stays, with no owner, drawn
+# grey beside Scorch Reach, its deck a row to loot ("[taken, no owner]").
 {"op":"wait","ticks":10}
 {"op":"click","target":"title:new"}
 {"op":"click","target":"title:name"}
@@ -38,8 +40,8 @@
 {"op":"click","target":"popup:board"}
 {"op":"wait","ticks":5}
 {"op":"assert","path":"campaign.encounter.outcome","eq":"boarded"}
-{"op":"assert","path":"campaign.ship_fleets.fl2.boarded","eq":"enc1"}
-{"op":"assert","path":"campaign.location_id","eq":"enc1"}
+{"op":"assert","path":"campaign.ship_fleets.fl2.boarded","eq":"sys_26"}
+{"op":"assert","path":"campaign.location_id","eq":"sys_26"}
 {"op":"click","target":"btn:dashboard"}
 {"op":"wait_until","path":"state","eq":"dashboard","max_ticks":60}
 {"op":"click","target":"row:locList:sys_26"}
@@ -53,3 +55,11 @@
 {"op":"debug","cmd":"boarding walk"}
 {"op":"wait","ticks":10}
 {"op":"screenshot","name":"deck"}
+{"op":"debug","cmd":"boarding kill"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"campaign.ship_fleets.fl2","eq":null}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":60}
+{"op":"click","target":"row:locList:fl2"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"taken"}

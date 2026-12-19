@@ -82,12 +82,12 @@ func TestFactionLostLauncherRegrows(t *testing.T) {
 	p.LauncherLost, p.LauncherLostDay = true, 0
 	c.StarDate = history.StarDate(d.Mobility.Cooldown - 1)
 	c.StepFactions(nil)
-	if len(c.Fleets) != 0 {
+	if len(c.Flights()) != 0 {
 		t.Fatalf("fired with its launcher down: %+v", c.Fleets)
 	}
 	c.StarDate += 2
 	c.StepFactions(nil)
-	if c.Locations["a"].Presence("hive").LauncherLost || len(c.Fleets) != 1 {
-		t.Errorf("after the cooldown: lost %v, fleets %d", c.Locations["a"].Presence("hive").LauncherLost, len(c.Fleets))
+	if c.Locations["a"].Presence("hive").LauncherLost || len(c.Flights()) != 1 {
+		t.Errorf("after the cooldown: lost %v, fleets %d", c.Locations["a"].Presence("hive").LauncherLost, len(c.Flights()))
 	}
 }

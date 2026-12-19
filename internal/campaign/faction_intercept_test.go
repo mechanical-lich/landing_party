@@ -69,10 +69,14 @@ func TestInterceptionDeterministicPerSeed(t *testing.T) {
 	t.Logf("warship evasions: %d evaded, %d caught", evaded, caught)
 }
 
-// Boarding builds the ship's deck as an encounter location (its class from
-// the tier) and holds the ship there while the deck is loaded; a crew of
-// none left is the ship taken: the fleet is gone and Legends records it.
-// Some left when the player leaves (the deck freezes), it goes on with them.
+// Boarding gives the ship its own deck (decision 12; reached through a
+// location of kind encounter with the ship's ID, its class from the tier)
+// and holds the ship beside the player's, at the jump's destination
+// (decision 14), while the deck is loaded; a crew of none left is the ship
+// taken: the faction's fleet is gone, the ship stays there with no owner and
+// its deck (decision 16), and Legends records it. Some left when the player
+// leaves (the deck freezes), it goes on with them and its deck; boarded
+// again, it is the same deck.
 func TestInterceptionBoardAndTake(t *testing.T) {
 	c, f := interceptCampaign(t, 3, 1)
 	c.Encounter = c.DetectInterception("p1", "p2", 0, 8)
@@ -81,8 +85,11 @@ func TestInterceptionBoardAndTake(t *testing.T) {
 		t.Fatalf("board: %+v, %v", e, err)
 	}
 	b := c.Locations[e.BoardingID]
-	if b == nil || b.Kind != EncounterKind || b.Boarding == nil || b.Boarding.Class != "freighter" || b.MapID != "boarding" {
+	if b == nil || b.ID != e.FleetID || b.Kind != EncounterKind || b.Boarding == nil || b.Boarding.Class != "freighter" || b.MapID != "boarding" {
 		t.Fatalf("boarding location %+v", b)
+	}
+	if s := c.ShipOfFleet(f); s == nil || !s.Deck || c.DeckOf(s) != b || c.ShipPlace(s) != "p2" || b.X != c.Locations["p2"].X || b.Y != c.Locations["p2"].Y {
+		t.Fatalf("the boarded ship is not held at p2 with its deck: %+v", s)
 	}
 	if c.FactionSiteOK(b, false) {
 		t.Error("a boarded deck is a site factions may hold")
@@ -90,26 +97,41 @@ func TestInterceptionBoardAndTake(t *testing.T) {
 	pos := f.ArriveDay
 	c.StarDate += 3
 	c.StepFactions(nil)
-	if f = c.fleetByID(e.FleetID); f == nil || f.BoardedAt != b.ID || f.Landed() || f.ArriveDay != pos {
+	if f = c.fleetByID(e.FleetID); f == nil || f.BoardedAt != "p2" || f.Landed() || f.ArriveDay != pos {
 		t.Fatalf("the boarded ship moved on: %+v", f)
 	}
 	if c.ReconcileBoarding(b, 2) {
 		t.Fatal("taken with two crew alive (before its deck was even built)")
 	}
 	b.Boarding.Built = true
-	if c.ReconcileBoarding(b, 2) || c.fleetByID(e.FleetID).BoardedAt != b.ID || c.fleetByID(e.FleetID).Presence.Population != 2 {
+	if c.ReconcileBoarding(b, 2) || c.fleetByID(e.FleetID).BoardedAt != "p2" || c.fleetByID(e.FleetID).Presence.Population != 2 {
 		t.Fatal("two alive aboard: the ship should be held with two crew")
 	}
-	c.ReleaseBoarding(b)
-	if c.fleetByID(e.FleetID).BoardedAt != "" {
-		t.Fatal("left with two alive: the ship should go on with them")
+	b.Colonists = 1
+	if c.ReleaseBoarding(b) || c.fleetByID(e.FleetID).BoardedAt != "p2" {
+		t.Fatal("released with the player's people aboard")
 	}
-	c.fleetByID(e.FleetID).BoardedAt = b.ID
+	b.Colonists = 0
+	if !c.ReleaseBoarding(b) || c.fleetByID(e.FleetID).BoardedAt != "" || c.DeckShown(b) || c.Locations[b.ID] != b {
+		t.Fatal("left with two alive: the ship should go on with them, and its deck")
+	}
+	if c.ShipPlace(c.ShipOfFleet(f)) == "p2" {
+		t.Error("a released ship still at the place it was held")
+	}
+	// Met and boarded again: the same deck, held where it is met now.
+	c.Encounter = &Encounter{FleetID: f.ID, Faction: f.Presence.Faction, Doctrine: f.Presence.Doctrine, LocationID: "p1", Day: c.StarDate}
+	e2, err := c.AnswerEncounter(AnswerBoard)
+	if err != nil || e2.BoardingID != b.ID || c.Locations[b.ID] != b || !b.Boarding.Built || f.BoardedAt != "p1" || b.X != c.Locations["p1"].X {
+		t.Fatalf("boarded again: %+v, %v; deck %+v", e2, err, b)
+	}
 	if !c.ReconcileBoarding(b, 0) {
 		t.Fatal("not taken with its crew dead")
 	}
 	if c.fleetByID(e.FleetID) != nil {
 		t.Error("a taken ship is still a fleet")
+	}
+	if s := c.ShipByID(e.FleetID); s == nil || s.Owner != OwnerNone || s.Fleet != nil || s.LocationID != "p1" || c.DeckOf(s) != b || !c.DeckShown(b) {
+		t.Errorf("the taken ship did not stay with no owner and its deck: %+v", s)
 	}
 	if !hasEventType(c, "faction_ship_taken") || !hasEventType(c, "faction_boarded") {
 		t.Error("no faction_boarded / faction_ship_taken Legends events")
@@ -155,6 +177,9 @@ func TestBoardingTheMothership(t *testing.T) {
 	b.Boarding.Built = true
 	if !c.ReconcileBoarding(b, 0) || c.Mothership("greyish") != nil {
 		t.Fatal("the mothership survived its crew")
+	}
+	if s := c.ShipByID(b.ID); s == nil || s.Owner != OwnerNone || s.Make != "mothership" || c.ShipPlace(s) != e.LocationID {
+		t.Errorf("the taken mothership did not stay with no owner: %+v", s)
 	}
 	if !hasEventType(c, "faction_mothership_lost") {
 		t.Error("no faction_mothership_lost event")

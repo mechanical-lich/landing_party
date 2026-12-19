@@ -57,7 +57,7 @@ func TestShipLandsAndLiftsOffLive(t *testing.T) {
 	day := c.StarDate
 	c.FactionSeq++
 	c.FleetSeq++
-	c.Fleets = append(c.Fleets, campaign.Fleet{
+	c.AddFleet(campaign.Fleet{
 		ID: "fl900", Kind: campaign.FleetShip, FromID: from.ID, ToID: loc.ID,
 		FromX: from.X, FromY: from.Y, ToX: loc.X, ToY: loc.Y, LaunchDay: day - 2, ArriveDay: day + 1,
 		Presence: campaign.FactionPresence{ID: "fp900", Faction: "mirror", Doctrine: campaign.RivalColonyDoctrine, Population: 3,
@@ -135,7 +135,7 @@ func TestShipCrewWipedLive(t *testing.T) {
 	day := c.StarDate
 	c.FactionSeq++
 	c.FleetSeq++
-	c.Fleets = append(c.Fleets, campaign.Fleet{
+	c.AddFleet(campaign.Fleet{
 		ID: "fl901", Kind: campaign.FleetShip, FromID: loc.ID, ToID: loc.ID,
 		FromX: loc.X, FromY: loc.Y, ToX: loc.X, ToY: loc.Y, LaunchDay: day - 2, ArriveDay: day + 1,
 		Presence: campaign.FactionPresence{ID: "fp901", Faction: "greyish", Doctrine: "greyish", Population: 3,
@@ -199,7 +199,7 @@ func TestStuckShipStaysLive(t *testing.T) {
 	day := c.StarDate
 	c.FactionSeq++
 	c.FleetSeq++
-	c.Fleets = append(c.Fleets, campaign.Fleet{
+	c.AddFleet(campaign.Fleet{
 		ID: "fl901", Kind: campaign.FleetShip, FromID: from.ID, ToID: loc.ID,
 		FromX: from.X, FromY: from.Y, ToX: loc.X, ToY: loc.Y, LaunchDay: day - 2, ArriveDay: day + 1,
 		Presence: campaign.FactionPresence{ID: "fp901", Faction: "mirror", Doctrine: campaign.RivalColonyDoctrine, Population: 3,

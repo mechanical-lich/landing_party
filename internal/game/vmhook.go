@@ -425,7 +425,7 @@ func vmWorldState(out map[string]any, wm *WorldManager) {
 		// Rival factions: the New Expedition count and every presence (known
 		// or not) as id -> population, for scripts that check seeding.
 		"faction_count": c.FactionCount, "presences": vmPresences(c), "factions": vmFactionTable(c),
-		"fleets": len(c.Fleets), "known_fleets": len(c.KnownFleets()),
+		"fleets": len(c.Flights()), "known_fleets": len(c.KnownFleets()),
 		"ships": vmShips(c), "diplomacy": vmDiplomacy(c), "ship_fleets": vmFleets(c),
 		"encounter": vmEncounter(c),
 	}
@@ -706,9 +706,9 @@ func vmWorldState(out map[string]any, wm *WorldManager) {
 		at[w] = n + 1
 	}
 	out["crew_at"] = at
-	onSite, _ := at[vmShipPlace(wm)].(int)
-	if wm.Current() == nil {
-		onSite = 0
+	onSite := 0
+	if wm.Current() != nil {
+		onSite, _ = at[wm.viewedShip().orbit()].(int) // its place, or a ship's deck there
 	}
 	out["crew_on_site"] = onSite
 	out["loaded"] = vmList(ids)
@@ -2694,12 +2694,7 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 		if wm == nil || len(f) < 2 {
 			return "", fmt.Errorf("usage: ship <fleet id> tier <n>|pop <n>|hold <n>|tech <tech>|arrive <location>|leave (needs a campaign)")
 		}
-		var fl *campaign.Fleet
-		for i := range wm.Campaign.Fleets {
-			if wm.Campaign.Fleets[i].ID == f[0] {
-				fl = &wm.Campaign.Fleets[i]
-			}
-		}
+		fl := wm.Campaign.FleetByID(f[0])
 		if fl == nil || fl.Kind != campaign.FleetShip {
 			return "", fmt.Errorf("no ship %s", f[0])
 		}
@@ -2716,6 +2711,7 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 				return "", err
 			}
 			fl.ShipTier = n
+			wm.Campaign.RefreshShipMake(fl)
 		case len(f) == 3 && f[1] == "pop":
 			n, err := strconv.Atoi(f[2])
 			if err != nil {
@@ -2811,12 +2807,32 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 		return fmt.Sprintf("%s %d,%d,%d", st.Name, x, y, z), nil
 	case "boarding":
 		// "boarding [walk]" frames the camera on a boarded ship's hull (the
-		// encounter level's boarding_ship region); "walk" also puts the
-		// first colonist beside it, so its field of view shows the hull and
-		// the crew (phase D).
+		// deck level's boarding_ship region); "walk" also puts the first
+		// colonist beside it, so its field of view shows the hull and the
+		// crew (phase D). "boarding kill" kills the crew aboard and checks
+		// the deck at once: the ship is taken (multiple_ships_plan.md,
+		// decision 16).
 		s, ok := cur.(*MainState)
 		if !ok || s.level == nil || s.location() == nil || s.location().Boarding == nil {
 			return "", fmt.Errorf("boarding needs a boarded ship's deck on screen")
+		}
+		if rest == "kill" {
+			wm := vmWorld(cur)
+			if wm == nil {
+				return "", fmt.Errorf("boarding kill needs a campaign")
+			}
+			loc := s.location()
+			id := loc.Boarding.FleetID
+			if f := wm.Campaign.FleetByID(id); f != nil {
+				id = f.Presence.ID
+			}
+			n := 0
+			for _, e := range presenceBodies(s.level, id) {
+				e.AddComponent(&rlcomponents.DeadComponent{})
+				n++
+			}
+			wm.stepBoardings()
+			return fmt.Sprintf("boarding: %d crew killed, taken %v", n, loc.Boarding.Taken), nil
 		}
 		pts := s.level.Regions["boarding_ship"]
 		if len(pts) == 0 {
@@ -3343,10 +3359,8 @@ func vmRival(s *MainState) map[string]any {
 // flight).
 func vmShips(c *campaign.Campaign) map[string]any {
 	out := map[string]any{}
-	for _, f := range c.Fleets {
-		if f.Kind == campaign.FleetShip {
-			out[f.ID] = f.LandedID
-		}
+	for _, f := range c.FactionShips() {
+		out[f.ID] = f.LandedID
 	}
 	return out
 }
@@ -3355,10 +3369,7 @@ func vmShips(c *campaign.Campaign) map[string]any {
 // landed or bound, whether it is a mothership, returning, boarded or known.
 func vmFleets(c *campaign.Campaign) map[string]any {
 	out := map[string]any{}
-	for _, f := range c.Fleets {
-		if f.Kind != campaign.FleetShip {
-			continue
-		}
+	for _, f := range c.FactionShips() {
 		out[f.ID] = map[string]any{"doctrine": f.Presence.Doctrine, "tier": f.ShipTier, "landed": f.LandedID,
 			"to": f.ToID, "mothership": f.Mothership, "returning": f.Returning, "boarded": f.BoardedAt,
 			"known": f.Known, "crew": f.Presence.Population}

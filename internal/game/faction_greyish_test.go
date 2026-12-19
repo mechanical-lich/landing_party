@@ -28,7 +28,7 @@ func greyOnStart(t *testing.T, seed int64, pop int) (*WorldManager, *MainState, 
 	loc := c.Locations[c.StartID]
 	c.FactionSeq++
 	c.FleetSeq++
-	c.Fleets = append(c.Fleets, campaign.Fleet{
+	c.AddFleet(campaign.Fleet{
 		ID: "flg", Kind: campaign.FleetShip, FromID: loc.ID, ToID: loc.ID,
 		FromX: loc.X, FromY: loc.Y, ToX: loc.X, ToY: loc.Y, LandedID: loc.ID,
 		Presence: campaign.FactionPresence{ID: "fpg", Faction: "greyish", Doctrine: "greyish", Population: pop,

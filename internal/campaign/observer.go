@@ -21,9 +21,9 @@ func (f *Fleet) IsExpedition() bool { return f != nil && f.Presence.Faction == E
 
 // Expedition is the observer run's expedition fleet, or nil.
 func (c *Campaign) Expedition() *Fleet {
-	for i := range c.Fleets {
-		if c.Fleets[i].IsExpedition() {
-			return &c.Fleets[i]
+	for _, f := range c.FactionShips() {
+		if f.IsExpedition() {
+			return f
 		}
 	}
 	return nil
@@ -48,7 +48,7 @@ func (c *Campaign) AddExpeditionFleet(crew int, hold map[string]int, fuel int) (
 		}
 	}
 	key := PlayerDoctrineKey(c)
-	c.Fleets = append(c.Fleets, Fleet{
+	f := c.AddFleet(Fleet{
 		ID: fmt.Sprintf("fl%d", c.FleetSeq), Kind: FleetShip,
 		FromID: loc.ID, ToID: loc.ID, FromX: loc.X, FromY: loc.Y, ToX: loc.X, ToY: loc.Y,
 		LaunchDay: c.FactionDay, ArriveDay: c.FactionDay,
@@ -67,5 +67,5 @@ func (c *Campaign) AddExpeditionFleet(crew int, hold map[string]int, fuel int) (
 		c.Diplomacy = map[string]string{}
 	}
 	c.Diplomacy[ExpeditionFaction] = StanceNeutral
-	return &c.Fleets[len(c.Fleets)-1], nil
+	return f, nil
 }

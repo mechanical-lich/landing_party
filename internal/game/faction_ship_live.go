@@ -34,8 +34,7 @@ func (wm *WorldManager) stepLiveShips() []string {
 	fd := campaign.LoadFactionData()
 	var alerts []string
 	var dead []string // landed ships whose crew all died here (phase E)
-	for i := range c.Fleets {
-		f := &c.Fleets[i]
+	for _, f := range c.FactionShips() {
 		if f.Kind != campaign.FleetShip || f.Mothership {
 			continue
 		}
@@ -82,8 +81,7 @@ func (wm *WorldManager) stepLiveShips() []string {
 		}
 	}
 	// The greys' mothership beams materials down to its camps (phase E4).
-	for i := range c.Fleets {
-		f := &c.Fleets[i]
+	for _, f := range c.FactionShips() {
 		if f.Kind != campaign.FleetShip || f.Mothership || !f.Landed() || !wm.IsLoaded(f.LandedID) || !f.Presence.Materialized {
 			continue
 		}
@@ -104,12 +102,7 @@ func (wm *WorldManager) stepLiveShips() []string {
 // director gone, its camp left standing as it is. It returns the alert.
 func (wm *WorldManager) wipeShipLive(id string) string {
 	c := wm.Campaign
-	var f *campaign.Fleet
-	for i := range c.Fleets {
-		if c.Fleets[i].ID == id {
-			f = &c.Fleets[i]
-		}
-	}
+	f := c.FleetByID(id)
 	if f == nil {
 		return ""
 	}
@@ -204,8 +197,7 @@ func emptySettlementStorage(level *world.Level, name string) {
 // and the sidecar: location ID to fleet IDs, sorted.
 func (wm *WorldManager) liveShipsByLevel() map[string][]string {
 	out := map[string][]string{}
-	for i := range wm.Campaign.Fleets {
-		f := &wm.Campaign.Fleets[i]
+	for _, f := range wm.Campaign.FactionShips() {
 		if f.Landed() && wm.IsLoaded(f.LandedID) {
 			out[f.LandedID] = append(out[f.LandedID], f.ID)
 		}

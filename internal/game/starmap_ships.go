@@ -162,7 +162,7 @@ func (p *starMapPanel) worldLabelRects() []labelRect {
 	var out []labelRect
 	for _, id := range p.locIDs {
 		loc := p.campaign.Locations[id]
-		if loc == nil || !loc.Identified {
+		if loc == nil || !loc.Identified || loc.Boarding != nil {
 			continue
 		}
 		sx, sy := p.worldToScreen(loc.X, loc.Y)
@@ -213,4 +213,42 @@ func (p *starMapPanel) drawJourney(canvas *ebiten.Image, t *campaign.Transit, se
 		alpha = 60
 	}
 	drawDashedLine(canvas, ax, ay, bx, by, 2, 4, 1, color.RGBA{col.R, col.G, col.B, alpha})
+}
+
+// A ship held by a boarding, or taken and left with no owner, is drawn
+// beside the place it is at, down and right of its icon
+// (multiple_ships_plan.md, decisions 14 and 16).
+const heldDX, heldDY = 22, 16
+
+// deckPoint is where the ship whose deck loc is is drawn.
+func (p *starMapPanel) deckPoint(loc *campaign.Location) (float32, float32) {
+	x, y := loc.X, loc.Y
+	if s := p.campaign.DeckShip(loc); s != nil {
+		if at := p.campaign.Locations[p.campaign.ShipPlace(s)]; at != nil {
+			x, y = at.X, at.Y
+		}
+	}
+	sx, sy := p.worldToScreen(x, y)
+	return sx + heldDX, sy + heldDY
+}
+
+// drawOwnerless draws each ship with no owner at a place the player has
+// seen: grey, its saucer or dart by its make.
+func (p *starMapPanel) drawOwnerless(canvas *ebiten.Image) {
+	col := color.RGBA{140, 140, 140, 220}
+	for _, s := range p.campaign.ShipsOf(campaign.OwnerNone) {
+		at := p.campaign.Locations[p.campaign.ShipPlace(s)]
+		if at == nil || !p.campaign.IsSeen(at) {
+			continue
+		}
+		sx, sy := p.worldToScreen(at.X, at.Y)
+		switch s.Make {
+		case "mothership":
+			drawSaucerMarker(canvas, sx+heldDX, sy+heldDY, 1.8, col, true)
+		case "saucer":
+			drawFleetShip(canvas, "saucer", sx+heldDX, sy+heldDY, 1, 0, col)
+		default:
+			drawFleetShip(canvas, "", sx+heldDX, sy+heldDY, 1, 0, col)
+		}
+	}
 }

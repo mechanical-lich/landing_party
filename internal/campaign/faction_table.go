@@ -183,8 +183,8 @@ func (c *Campaign) EnsureFactionTable() {
 			keys[loc.Factions[i].Faction] = loc.Factions[i].Doctrine
 		}
 	}
-	for i := range c.Fleets {
-		keys[c.Fleets[i].Presence.Faction] = c.Fleets[i].Presence.Doctrine
+	for _, f := range c.Flights() {
+		keys[f.Presence.Faction] = f.Presence.Doctrine
 	}
 	if _, ok := keys[ExpeditionFaction]; ok {
 		c.addFactionRow(ExpeditionFaction, DefaultPlayerDoctrine, 0, PlayerGroup)

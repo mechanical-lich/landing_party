@@ -124,14 +124,14 @@ func TestMirrorShipLandsAndTurnsHostileOnContact(t *testing.T) {
 	syncFactionHostility(c)
 	loc := c.Locations[c.StartID]
 	c.FactionSeq++
-	c.Fleets = append(c.Fleets, campaign.Fleet{
+	c.AddFleet(campaign.Fleet{
 		ID: "flm", Kind: campaign.FleetShip, FromID: loc.ID, ToID: loc.ID,
 		FromX: loc.X, FromY: loc.Y, ToX: loc.X, ToY: loc.Y, LandedID: loc.ID,
 		Presence: campaign.FactionPresence{ID: "fpm", Faction: "mirror", Doctrine: campaign.RivalColonyDoctrine, Population: 4,
 			Stockpile: map[string]int{"metal": 30}, Seed: 99, LastShotDay: campaign.NeverFired},
 	})
 	travelUnstepped(t, wm, loc.ID)
-	if !c.Fleets[0].Known {
+	if !c.Flights()[0].Known {
 		t.Error("a ship landed on the site in orbit is not seen")
 	}
 	ms := wm.Current()

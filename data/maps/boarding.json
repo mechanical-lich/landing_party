@@ -1,7 +1,7 @@
 {
     "id": "boarding",
     "name": "Boarding",
-    "description": "Phase D: a faction ship met in space, boarded from a docking deck (docs/developer/factions.md, Interception). Never generated for a site; an encounter location uses it.",
+    "description": "A faction ship's own deck, boarded in space: the hull alone in open space, no docking deck (docs/developer/factions.md, Interception; multiple_ships_plan.md, decisions 12 and 17). Never generated for a site; a ship's deck location uses it.",
     "size": {
         "w": { "min": 64, "max": 64 },
         "h": { "min": 48, "max": 48 },
@@ -9,7 +9,7 @@
     },
     "internal": true,
     "terrain": "void",
-    "terrain_params": { "deck_w": 46, "deck_h": 30 },
+    "terrain_params": { "deck_w": 0, "deck_h": 0 },
     "features": [],
     "base_scenario": "boarding"
 }

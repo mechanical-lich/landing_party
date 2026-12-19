@@ -69,7 +69,7 @@ func (p *crewPanel) refresh() {
 		labels = append(labels, entityDisplayName(e)+woundTag(e)+crewLifeTag(e)+"  · "+p.wm.shipWord(sh))
 	}
 	siteName := "Planetside"
-	if loc := p.campaign.ShipLocation(sh.record()); loc != nil && p.wm.Current() != nil {
+	if loc := p.wm.orbitOf(sh); loc != nil && p.wm.Current() != nil {
 		siteName = loc.Name
 	}
 	for _, e := range p.wm.PlanetColonists() {
@@ -163,7 +163,7 @@ func (p *crewPanel) Draw(screen *ebiten.Image) {
 		}
 	} else if !cm.onShip {
 		loc = "Planetside"
-		if l := p.campaign.ShipLocation(p.wm.viewedShip().record()); l != nil && p.wm.Current() != nil {
+		if l := p.wm.orbitLocation(); l != nil && p.wm.Current() != nil {
 			loc = "On " + l.Name
 		}
 	}

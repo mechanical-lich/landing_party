@@ -110,8 +110,8 @@ func expSoakOne(t *testing.T, seed int64, ticks int) expSoakRow {
 	r := expSoakRow{Seed: seed, LandTick: -1, Mirror: map[string]int{}}
 	launched := map[string]bool{}
 	watch := func() {
-		for i := range c.Fleets {
-			f := &c.Fleets[i]
+		for i := range c.Flights() {
+			f := c.Flights()[i]
 			if f.Landed() || f.LastMove == "" {
 				continue
 			}

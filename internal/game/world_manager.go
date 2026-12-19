@@ -210,6 +210,29 @@ func (wm *WorldManager) Current() *MainState {
 	return wm.loaded[sh.orbitID]
 }
 
+// orbitLocation is what the ship in view is in orbit of: its place, or the
+// deck of a ship held or left there (multiple_ships_plan.md, decision 15);
+// nil when it orbits nothing.
+func (wm *WorldManager) orbitLocation() *campaign.Location {
+	sh := wm.viewedShip()
+	if sh == nil || sh.orbitID == "" {
+		return nil
+	}
+	return wm.Campaign.Locations[sh.orbitID]
+}
+
+// orbitOf is the level sh is over: what it orbits, else its place (a ship
+// adrift, or not yet in orbit); nil for no ship.
+func (wm *WorldManager) orbitOf(sh *playerShip) *campaign.Location {
+	if sh == nil {
+		return nil
+	}
+	if loc := wm.Campaign.Locations[sh.orbitID]; sh.orbitID != "" && loc != nil {
+		return loc
+	}
+	return wm.Campaign.ShipLocation(sh.rec)
+}
+
 // inOrbit reports whether any of the player's ships is in orbit of the
 // loaded location id.
 func (wm *WorldManager) inOrbit(id string) bool { return wm.shipOrbiting(id) != nil }
@@ -1125,19 +1148,15 @@ func (wm *WorldManager) Freeze(loc *campaign.Location, s *MainState) error {
 	if err := wm.writeLocation(loc, s); err != nil {
 		return err
 	}
-	// A boarded ship not taken goes on once the player leaves its deck, and
-	// its deck with it: the encounter location goes (unless colonists stayed
-	// aboard), so boardings do not pile up in the save and the Star Map.
-	// A taken ship's deck stays (its hold is loot).
-	released := wm.Campaign.ReleaseBoarding(loc) && loc.Colonists == 0
+	// A boarded ship not taken goes on once the player leaves its deck with
+	// none of theirs aboard, and its deck with it, saved as the ship's
+	// (multiple_ships_plan.md, decision 12). A taken ship stays where it
+	// was held, its deck and hold loot (decision 16).
+	if wm.Campaign.ReleaseBoarding(loc) {
+		log.Printf("[faction] %s released: its deck goes on with it", loc.ID)
+	}
 	for _, name := range locationSettlements(loc, s.colonyName()) {
 		delete(settlement.Settlements, name)
-	}
-	if released {
-		if loc.SaveFile != "" {
-			_ = os.Remove(filepath.Join(campaignRoot(wm.Campaign.Name), loc.SaveFile))
-		}
-		delete(wm.Campaign.Locations, loc.ID)
 	}
 	delete(wm.loaded, loc.ID)
 	delete(wm.lastVisit, loc.ID)
@@ -1178,6 +1197,11 @@ func (wm *WorldManager) writeLocation(loc *campaign.Location, s *MainState) erro
 		return err
 	}
 	rel := "loc_" + sanitizeName(loc.ID) + ".json.gz"
+	if loc.Boarding != nil {
+		// A ship's deck is the ship's level (decision 12), saved by its ID
+		// as the player's ships' are.
+		rel = "ship_" + sanitizeName(loc.ID) + ".json.gz"
+	}
 	sf := saveFile{
 		Meta: SaveMeta{
 			Name:       loc.ID,
@@ -1283,6 +1307,9 @@ func (wm *WorldManager) buildParked(locID string) (*MainState, error) {
 	// the fixtures: their stamps keep clear of both.
 	materialiseFactions(c, loc, ms.level, ms.scenario)
 	materialiseBoarding(c, loc, ms.level)
+	if loc.Boarding != nil {
+		ms.foundSettlementLate() // the hull alone: its landing spot is aboard
+	}
 	bindPlayerSettlement(c, loc, ms) // a spreading race: the cursor orders the player's presence
 	installCampaignStorageHook(c)
 	// A derelict's growths, last of all (derelicts_corruption_plan.md,
@@ -1517,6 +1544,9 @@ func (wm *WorldManager) travel(sh *playerShip, locID string) error {
 	if c.Locations[locID] == nil {
 		return fmt.Errorf("travel: unknown location %q", locID)
 	}
+	if wm.deckOrbit(sh, locID) {
+		return wm.switchOrbit(sh, locID)
+	}
 	jumpDays := c.TravelDays(sh.rec, locID)
 	met, here, err := wm.leave(sh, locID, jumpDays)
 	if err != nil || here {
@@ -1528,6 +1558,59 @@ func (wm *WorldManager) travel(sh *playerShip, locID string) error {
 	// still loaded if staffed, and skipped).
 	c.StepFactions(wm.IsLoaded)
 	return wm.arrive(sh, locID, met)
+}
+
+// deckOrbit reports whether going to locID is only a change of what sh is
+// in orbit of at its place (multiple_ships_plan.md, decisions 14 and 15):
+// onto the deck of a ship held or left there, or from such a deck back
+// over the world.
+func (wm *WorldManager) deckOrbit(sh *playerShip, locID string) bool {
+	c := wm.Campaign
+	place := sh.rec.LocationID
+	if place == "" || sh.rec.InTransit() {
+		return false
+	}
+	if s := c.DeckShip(c.Locations[locID]); s != nil {
+		return c.ShipPlace(s) == place
+	}
+	return locID == place && sh.orbitID != "" && sh.orbitID != place && c.DeckShip(c.Locations[sh.orbitID]) != nil
+}
+
+// switchOrbit puts sh, at its place, in orbit of locID there (a ship's
+// deck, or the world again): no jump, no time, no fuel. The level it
+// leaves is frozen unless someone is on it, as on leaving a place; a deck
+// left with nobody of the player's aboard lets its ship go on.
+func (wm *WorldManager) switchOrbit(sh *playerShip, locID string) error {
+	c := wm.Campaign
+	if sh.orbitID == locID && wm.loaded[locID] != nil {
+		return nil
+	}
+	left := sh.orbitID
+	if cur := wm.loaded[left]; left != "" && cur != nil {
+		if isStaffed(cur) || left == wm.view.world || wm.otherShipOrbiting(sh, left) {
+			sh.orbitID = ""
+		} else if err := wm.Freeze(c.Locations[left], cur); err != nil {
+			return err
+		}
+	}
+	sh.orbitID = ""
+	wm.forgetLanding(left)
+	dest := c.Locations[locID]
+	ms := wm.loaded[locID]
+	if ms != nil {
+		spawnLocationFixtures(c, dest, ms.level)
+		derelict.LayPending(ms.level)
+	} else {
+		var err error
+		if ms, err = wm.buildParked(locID); err != nil {
+			return err
+		}
+	}
+	delete(wm.viewVisited, locID)
+	wm.setOrbit(sh, locID, ms)
+	orbit(ms)
+	wm.forgetLanding(locID)
+	return wm.enforceLoadedCap()
 }
 
 // leave is the first half of sh's jump to locID taking days: the faction ship
@@ -1845,7 +1928,7 @@ func (wm *WorldManager) BeamDown(colonist *ecs.Entity) error {
 	}
 	tagColonistSettlement(colonist, wm.currentColonyName())
 	level.AddEntity(colonist)
-	here := wm.Campaign.ShipLocation(sh.rec) // the world the ship is over
+	here := wm.orbitOf(sh) // the world the ship is over (or a ship's deck there)
 	wm.contactFactions(here)
 	if countLevelColonists(level, wm.currentColonyName()) == 1 {
 		wm.Campaign.RecordLive("colony_founded", here, map[string]string{"colony": wm.Campaign.ColonyDisplayName()})
@@ -1896,7 +1979,7 @@ func (wm *WorldManager) BeamUp(e *ecs.Entity) error {
 	tagColonistSettlement(e, sh.name()) // now a ship-settlement member
 	shipLvl.AddEntity(e)
 	if countLevelColonists(wm.Current().level, wm.currentColonyName()) == 0 {
-		wm.Campaign.RecordLive("colony_left", wm.Campaign.ShipLocation(sh.rec), map[string]string{"colony": wm.Campaign.ColonyDisplayName()})
+		wm.Campaign.RecordLive("colony_left", wm.orbitOf(sh), map[string]string{"colony": wm.Campaign.ColonyDisplayName()})
 	}
 	return nil
 }
@@ -1921,7 +2004,7 @@ func locationColonyName(c *campaign.Campaign, loc *campaign.Location) string {
 // currentColonyName is the colony settlement of the place the ship in view is
 // at (the location it orbits).
 func (wm *WorldManager) currentColonyName() string {
-	loc := wm.Campaign.ShipLocation(wm.viewedShip().record())
+	loc := wm.orbitOf(wm.viewedShip())
 	if loc == nil {
 		return ""
 	}

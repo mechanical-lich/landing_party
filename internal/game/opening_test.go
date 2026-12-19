@@ -127,7 +127,7 @@ func TestOpeningOnlyHumans(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(c.Ships) != 0 {
+	if len(c.ShipsOf(campaign.OwnerPlayer)) != 0 {
 		t.Fatal("an observer run has a ship to open damaged")
 	}
 }

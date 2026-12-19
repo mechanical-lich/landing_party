@@ -15,14 +15,20 @@ one ship since stage 2 (below).
 docs/brainstorm/multiple_ships_plan.md, "As built (stage 1)".
 
 - **The record.** The campaign keeps one list of ships (`Campaign.Ships`),
-  each with an owner. A run has the player's one ship in it (`Owner`
-  `OwnerPlayer`, `Deck` true): its place (`LocationID`), journey
+  each with an owner: the player's, and every faction's ship (with its
+  `Fleet`; factions.md, "Every ship in the one list"), so code that means
+  the player's asks by owner (`ShipsOf(OwnerPlayer)`). A run has the
+  player's one ship in it (`Owner` `OwnerPlayer`, `Deck` true): its place
+  (`LocationID`), journey
   (`Transit`), awake limit (`RosterCap`), damage from the crossing
   (`Opening`), Patch kits, name (its settlement) and make (its hull id).
 - **The level.** The game holds each of the player's ships with a deck as
   a `playerShip`: the record, its `MainState` (always loaded, parked,
   stepped every frame in `TickBackground`, saved as
-  `ship_<id>.json.gz`) and `orbitID`, the loaded location it orbits.
+  `ship_<id>.json.gz`) and `orbitID`, the loaded location it orbits: its
+  place's world, or the deck of a faction's ship held or left there, which
+  it goes into orbit of and back with no jump (`deckOrbit`, `switchOrbit`;
+  factions.md, "Boarding").
   What it carries is on the level: the hold and fuel, the shield, the
   drive, pods and sleepers, the vat, the people awake. Per-ship helpers
   are methods on it (`colonists`, `pods`, `shield`, `drive`, `locker`,

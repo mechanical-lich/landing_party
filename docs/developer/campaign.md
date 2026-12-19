@@ -24,15 +24,21 @@ rest are paused (serialized to disk or parked in memory).
   endless). Built by `GenerateCampaign` (procedural; there is no static
   constructor). `FuelCost(s, toID)` is the rounded star-map distance from
   ship `s`'s place (0 if it is there).
-- `Ship` (`ship.go`; multiple_ships_plan.md stage 1) — one entry in the
-  campaign's list of ships: `ID`, `Owner` (`OwnerPlayer`, a faction's key,
-  or `OwnerNone`), `Make` (the hull id), `Name`, `LocationID` (where it is;
-  "" while under way), `Transit` (its journey), and for a
-  ship with a level of its own (`Deck`) its `RosterCap` (the awake limit),
-  `Opening` (its damage from the crossing) and `PatchKits`. Stage 1 holds
-  the player's one ship only; rival fleets, grey ships and derelicts are
-  not in it yet. Ask by owner: `ShipsOf`, `ShipAt(owner, locID)`,
-  `ShipsAt`, `InTransitOf`; `ShipLocation(s)`, `ShipAdrift(s)`.
+- `Ship` (`ship.go`, `ship_fleet.go`; multiple_ships_plan.md stage 1 and
+  "every ship in the one list") — one entry in the campaign's list of
+  ships, which holds every ship: the player's, each faction's, and ships
+  with no owner. `ID`, `Owner` (`OwnerPlayer`, a faction's key, or
+  `OwnerNone`), `Make` (the hull id; a faction's ship its class), `Name`,
+  `LocationID` (where a ship flown by ticks is; "" while under way),
+  `Transit` (its journey), `Fleet` (a faction's ship: its presence and
+  day-based flight, never with a `Transit`), and for a ship with a level of
+  its own (`Deck`) its `RosterCap` (the awake limit), `Opening` (its damage
+  from the crossing) and `PatchKits`. A faction's ship keeps its fleet ID
+  (`fl<n>`); its place comes from its flight. Ask by owner: `ShipsOf`,
+  `ShipAt(owner, locID)`, `InTransitOf`; `ShipsAt` is every owner's;
+  `ShipPlace(s)`, `ShipXY(s)`, `ShipLocation(s)`, `ShipAdrift(s)`. A load
+  checks the list's rules (`checkShips`: IDs unique, no fleet on the
+  player's ship, no ship among the eggs). `CampaignVersion` is 4.
   Research, the Encyclopedia, Legends, quests, relationships, the setup and
   the clock stay on the `Campaign`.
 - `Location` — a **descriptor**, never holds a `*world.Level`. Holds the

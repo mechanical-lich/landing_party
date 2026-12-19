@@ -34,11 +34,7 @@ func shownFleets(c *campaign.Campaign) []*campaign.Fleet {
 	if !observerRun() {
 		return c.KnownFleets()
 	}
-	out := make([]*campaign.Fleet, 0, len(c.Fleets))
-	for i := range c.Fleets {
-		out = append(out, &c.Fleets[i])
-	}
-	return out
+	return c.Flights()
 }
 
 // fleetShown reports whether f is shown.

@@ -340,10 +340,10 @@ func (d *DashboardState) headerText(short bool) string {
 		if short {
 			site = d.wm.shortTransitLine() // the header's room (stage 4's fix)
 		}
-	} else if loc := d.campaign.ShipLocation(sh.record()); loc != nil && d.wm.Current() != nil {
-		site = "in orbit: " + loc.Name
-	} else if d.campaign.ShipAdrift(sh.record()) {
-		site = "ADRIFT: " + loc.Name + " — choose a destination"
+	} else if loc := d.wm.orbitLocation(); loc != nil && d.wm.Current() != nil {
+		site = "in orbit: " + loc.Name // its place, or a ship's deck there
+	} else if place := d.campaign.ShipLocation(sh.record()); d.campaign.ShipAdrift(sh.record()) {
+		site = "ADRIFT: " + place.Name + " — choose a destination"
 	}
 	info := fmt.Sprintf("Fuel: %d      Star Date: %d      %s", d.fuelAvailable(), d.campaign.Day(), site)
 	if sh.hasShieldRun() {

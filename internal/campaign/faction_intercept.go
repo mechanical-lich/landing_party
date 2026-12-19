@@ -109,15 +109,14 @@ func (c *Campaign) DetectInterception(fromID, toID string, day history.StarDate,
 	if r.Range <= 0 {
 		return nil
 	}
-	for i := range c.Fleets {
-		f := &c.Fleets[i]
+	ships := c.FactionShips()
+	for _, f := range ships {
 		if f.Kind == FleetShip && !f.Landed() && f.ToID == toID && (f.Mothership || f.FromID == toID) {
 			return c.encounterWith(f, "orbit", toID, to.X, to.Y, day)
 		}
 	}
 	samples := max(days, 1) * max(r.SamplesPerDay, 1)
-	for i := range c.Fleets {
-		f := &c.Fleets[i]
+	for _, f := range ships {
 		if f.Kind != FleetShip || f.Landed() || f.Mothership || f.FromID == f.ToID {
 			continue
 		}
@@ -150,15 +149,6 @@ func (c *Campaign) encounterRNG(e *Encounter) *rand.Rand {
 		seed += f.Presence.Seed * 1000003
 	}
 	return rand.New(rand.NewSource(seed))
-}
-
-func (c *Campaign) fleetByID(id string) *Fleet {
-	for i := range c.Fleets {
-		if c.Fleets[i].ID == id {
-			return &c.Fleets[i]
-		}
-	}
-	return nil
 }
 
 // AnswerEncounter resolves the pending encounter with answer: an evasion
@@ -225,36 +215,87 @@ type Boarding struct {
 	Taken    bool   `json:"taken,omitempty"` // every crew member dead
 }
 
-// newBoarding adds the boarded ship's deck as a location beside where it
-// was met: Kind encounter, map and scenario "boarding", its fleet held
-// (Fleet.BoardedAt) while the player is aboard.
+// newBoarding gives the boarded ship its deck (multiple_ships_plan.md,
+// decisions 12 to 17): the ship's own level, built once from its class
+// with its crew and hold aboard, kept with the ship while it lives and
+// walked onto again if it is boarded again. The game reaches a level
+// through a Location, so the deck has one: Kind encounter, its ID the
+// ship's, at the place where the ship is held; it is never a place of
+// its own (DeckShown). The ship is held (Fleet.BoardedAt) at the place of
+// the player's ship that met it, drawn beside it.
 func (c *Campaign) newBoarding(e *Encounter, f *Fleet, d *Doctrine) *Location {
 	c.EncounterSeq++
-	class := "scout"
-	if f.Mothership {
-		class = "mothership"
-	} else if n := strings.ToLower(d.TierName(f.ShipTier)); n != "" {
-		class = n
+	place := e.LocationID
+	if sh := c.ShipByID(e.ShipID); sh != nil && sh.Fleet == nil && c.ShipPlace(sh) != "" {
+		place = c.ShipPlace(sh)
 	}
+	f.BoardedAt = place
+	if s := c.ShipOfFleet(f); s != nil {
+		s.Deck = true
+	}
+	at := c.Locations[place]
+	if loc := c.Locations[f.ID]; loc != nil && loc.Boarding != nil {
+		if at != nil {
+			loc.X, loc.Y = at.X, at.Y
+		}
+		return loc // boarded again: the same deck, as it was left
+	}
+	class := fleetClass(d, f)
 	name := fmt.Sprintf("%s %s", d.MorphAt(nil).Singular, class)
 	name = strings.ToUpper(name[:1]) + name[1:]
-	id := fmt.Sprintf("enc%d", c.EncounterSeq)
 	loc := &Location{
-		ID: id, Name: name, Kind: EncounterKind, MapID: "boarding", ScenarioID: "boarding",
-		Seed: f.Presence.Seed*31 + int64(c.EncounterSeq), X: e.X + 2, Y: e.Y + 2,
+		ID: f.ID, Name: name, Kind: EncounterKind, MapID: "boarding", ScenarioID: "boarding",
+		Seed: f.Presence.Seed*31 + int64(c.EncounterSeq), X: e.X, Y: e.Y,
 		Identified: true, Visited: true,
 		Boarding: &Boarding{FleetID: f.ID, Faction: f.Presence.Faction, Doctrine: f.Presence.Doctrine,
 			Class: class, Crew: max(f.Presence.Population, 1)},
 	}
-	c.Locations[id] = loc
-	f.BoardedAt = id
+	if at != nil {
+		loc.X, loc.Y = at.X, at.Y
+	}
+	c.Locations[loc.ID] = loc
 	return loc
 }
 
+// DeckOf is ship s's deck location, nil when it has none.
+func (c *Campaign) DeckOf(s *Ship) *Location {
+	if c == nil || s == nil || !s.Deck || s.Owner == OwnerPlayer {
+		return nil
+	}
+	if loc := c.Locations[s.ID]; loc != nil && loc.Boarding != nil {
+		return loc
+	}
+	return nil
+}
+
+// DeckShip is the ship whose deck loc is, nil for any other location.
+func (c *Campaign) DeckShip(loc *Location) *Ship {
+	if loc == nil || loc.Boarding == nil {
+		return nil
+	}
+	if s := c.ShipByID(loc.ID); s != nil && s.Deck {
+		return s
+	}
+	return nil
+}
+
+// DeckShown reports whether deck location loc is reachable now: its ship
+// is held by a boarding, or was taken and left with no owner, at a place,
+// where the player's ship can go into orbit of the deck. A faction's ship
+// going on with its deck is reached only by meeting it again.
+func (c *Campaign) DeckShown(loc *Location) bool {
+	s := c.DeckShip(loc)
+	if s == nil || c.ShipPlace(s) == "" {
+		return false
+	}
+	return s.Fleet == nil || s.Fleet.BoardedAt != ""
+}
+
 // ReconcileBoarding counts a boarded ship's crew back (alive on its deck):
-// the fleet's crew is what is left, and none left is the ship taken: the
-// fleet is destroyed (a mothership by DestroyMothership's rule) and its
-// hold stays aboard as loot. It reports whether the ship was taken now.
+// the fleet's crew is what is left, and none left is the ship taken: it is
+// the faction's no more (a mothership by DestroyMothership's rule) and
+// stays where it was held with no owner, its deck and hold as loot
+// (decision 16). It reports whether the ship was taken now.
 func (c *Campaign) ReconcileBoarding(loc *Location, alive int) bool {
 	b := loc.Boarding
 	if b == nil || b.Taken || !b.Built {
@@ -272,7 +313,7 @@ func (c *Campaign) ReconcileBoarding(loc *Location, alive int) bool {
 	if f != nil && f.Mothership {
 		c.DestroyMothership(b.Faction, loc)
 	} else if f != nil {
-		c.RemoveFleet(f.ID)
+		c.dropFleet(f)
 		if d != nil {
 			c.recordFaction("faction_ship_taken", loc, nil, d, nil)
 		}
@@ -280,31 +321,29 @@ func (c *Campaign) ReconcileBoarding(loc *Location, alive int) bool {
 	return true
 }
 
-// ReleaseBoarding lets a boarded ship go on (with whoever is left) when
-// the player leaves its deck (the level freezes) without taking it. It
-// reports whether it did: the deck then left with the ship.
-func (c *Campaign) ReleaseBoarding(loc *Location) bool {
-	if b := loc.Boarding; b != nil && !b.Taken {
-		if f := c.fleetByID(b.FleetID); f != nil && f.BoardedAt == loc.ID {
-			f.BoardedAt = ""
-		}
-		return true
+// dropFleet ends ship fleet f: a ship with a deck stays where it is held,
+// with no owner and no fleet (decision 16); any other goes.
+func (c *Campaign) dropFleet(f *Fleet) {
+	s := c.ShipOfFleet(f)
+	if s == nil || !s.Deck {
+		c.RemoveFleet(f.ID)
+		return
 	}
-	return false
+	s.LocationID = c.ShipPlace(s)
+	s.Owner, s.Fleet = OwnerNone, nil
 }
 
-// RemoveFleet drops fleet id.
-func (c *Campaign) RemoveFleet(id string) {
-	kept := c.Fleets[:0]
-	for _, f := range c.Fleets {
-		if f.ID != id {
-			kept = append(kept, f)
+// ReleaseBoarding lets a boarded ship go on with whoever is left, and its
+// deck with it, when the player leaves the deck (the level freezes) with
+// none of theirs aboard and without taking it. It reports whether it did.
+func (c *Campaign) ReleaseBoarding(loc *Location) bool {
+	if b := loc.Boarding; b != nil && !b.Taken && loc.Colonists == 0 {
+		if f := c.fleetByID(b.FleetID); f != nil && f.BoardedAt != "" {
+			f.BoardedAt = ""
+			return true
 		}
 	}
-	c.Fleets = kept
-	if len(c.Fleets) == 0 {
-		c.Fleets = nil
-	}
+	return false
 }
 
 // interceptCatch is what a ship's known develop entries add to the player's

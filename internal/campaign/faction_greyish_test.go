@@ -31,7 +31,7 @@ func TestGreyishSeededWithAMothership(t *testing.T) {
 			t.Errorf("seed %d: mothership over %s, not a rival's landfall system", seed, at.ID)
 		}
 		scouts := 0
-		for _, f := range c.Fleets {
+		for _, f := range c.Flights() {
 			if f.Presence.Doctrine == "greyish" && !f.Mothership {
 				scouts++
 				if !f.Landed() || f.ShipTier != 0 || f.Presence.Population > d.CrewCap(0) {
@@ -121,7 +121,7 @@ func TestMothershipBuildsShips(t *testing.T) {
 	c.StarDate++
 	c.StepFactions(nil)
 	n := 0
-	for _, f := range c.Fleets {
+	for _, f := range c.Flights() {
 		if f.Presence.Faction == "greyish" && !f.Mothership {
 			n++
 		}
@@ -134,7 +134,7 @@ func TestMothershipBuildsShips(t *testing.T) {
 		c.StepFactions(nil)
 	}
 	n = 0
-	for _, f := range c.Fleets {
+	for _, f := range c.Flights() {
 		if f.Presence.Faction == "greyish" && !f.Mothership {
 			n++
 		}
@@ -169,8 +169,10 @@ func TestDestroyingTheMothershipFreezesTiersAndScatters(t *testing.T) {
 	if c.Mothership("greyish") != nil {
 		t.Fatal("the mothership is still there")
 	}
+	// It scatters from where it was (open space: no FromID) to the free
+	// site nearest; with the mothership gone its own site is free too.
 	f = c.FleetByPresence(f.Presence.ID)
-	if f.Returning || f.ToID == "mother" || f.ToID == "" {
+	if f.Returning || f.FromID != "" || f.ToID == "" || f.LaunchDay != c.FactionDay {
 		t.Fatalf("the homebound ship did not scatter: %+v", f)
 	}
 	if !hasEventType(c, "faction_mothership_lost") {
@@ -180,13 +182,13 @@ func TestDestroyingTheMothershipFreezesTiersAndScatters(t *testing.T) {
 		c.StarDate++
 		c.StepFactions(nil)
 	}
-	for _, g := range c.Fleets {
+	for _, g := range c.Flights() {
 		if g.Presence.Faction == "greyish" && g.ShipTier != 0 {
 			t.Errorf("a tier rose with no mothership: %+v", g)
 		}
 	}
 	n := 0
-	for _, g := range c.Fleets {
+	for _, g := range c.Flights() {
 		if g.Presence.Faction == "greyish" {
 			n++
 		}

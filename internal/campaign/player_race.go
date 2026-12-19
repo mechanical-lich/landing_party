@@ -188,7 +188,7 @@ func (c *Campaign) SpreadOutcome() string {
 			return ""
 		}
 	}
-	for _, f := range c.Fleets {
+	for _, f := range c.Flights() {
 		if f.Presence.Faction == PlayerFaction {
 			return ""
 		}
@@ -259,9 +259,9 @@ func (c *Campaign) SyncPlayerTechs() {
 			}
 		}
 	}
-	for i := range c.Fleets {
-		if c.Fleets[i].Presence.Faction == PlayerFaction {
-			mine = append(mine, &c.Fleets[i].Presence)
+	for _, f := range c.Flights() {
+		if f.Presence.Faction == PlayerFaction {
+			mine = append(mine, &f.Presence)
 		}
 	}
 	for _, p := range mine {
@@ -356,7 +356,7 @@ func (c *Campaign) LaunchStatus(loc *Location, p *FactionPresence, isLoaded func
 		isLoaded = func(string) bool { return false }
 	}
 	inbound := map[string]bool{}
-	for _, f := range c.Fleets {
+	for _, f := range c.Flights() {
 		if f.Presence.Faction == p.Faction {
 			inbound[f.ToID] = true
 		}

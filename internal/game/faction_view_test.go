@@ -60,8 +60,8 @@ func TestRevealOnlyInObserverRun(t *testing.T) {
 	for _, loc := range co.Locations {
 		total += len(loc.Factions)
 	}
-	if op != total || of != len(co.Fleets) || op == 0 {
-		t.Fatalf("an observer run shows %d of %d presences and %d of %d fleets", op, total, of, len(co.Fleets))
+	if op != total || of != len(co.Flights()) || op == 0 {
+		t.Fatalf("an observer run shows %d of %d presences and %d of %d fleets", op, total, of, len(co.Flights()))
 	}
 	if k := countKnown(co); k != nKnown {
 		t.Errorf("the observer run marked presences known in the record: %d, a normal campaign %d", k, nKnown)

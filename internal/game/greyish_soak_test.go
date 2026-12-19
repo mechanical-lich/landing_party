@@ -192,7 +192,7 @@ func greySoakOne(t *testing.T, seed int64, start string, ticks int) greyRow {
 	// player is down it is brought in and lands live, fresh (no days down).
 	c.FactionSeq++
 	c.FleetSeq++
-	c.Fleets = append(c.Fleets, campaign.Fleet{
+	c.AddFleet(campaign.Fleet{
 		ID: "flsoak", Kind: campaign.FleetShip, FromID: "", ToID: loc.ID, ShipTier: tier, // far off: no encounter on the way
 		FromX: loc.X + 900, FromY: loc.Y + 900, ToX: loc.X, ToY: loc.Y, LaunchDay: c.StarDate, ArriveDay: c.StarDate + 1000,
 		Presence: campaign.FactionPresence{ID: "fpsoak", Faction: "greyish", Doctrine: "greyish", Population: pop,
@@ -217,7 +217,7 @@ func greySoakOne(t *testing.T, seed int64, start string, ticks int) greyRow {
 				ms.Presence.BeamStock[k] = v
 			}
 		}
-		c.Fleets = append(c.Fleets, ms)
+		c.AddFleet(ms)
 	}
 	c.SetStance("greyish", campaign.StanceNeutral, loc)
 	// The trip's days of Tier 1 skipped: the presence starts on the level

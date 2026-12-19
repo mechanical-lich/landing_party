@@ -143,7 +143,7 @@ func raceRunSoakOne(t *testing.T, race string, seed int64, ticks, days int) hive
 	hunger := map[*ecs.Entity]int{}
 	playerFleets := func() int {
 		n := 0
-		for _, f := range c.Fleets {
+		for _, f := range c.Flights() {
 			if f.Presence.Faction == campaign.PlayerFaction {
 				n++
 			}

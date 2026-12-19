@@ -83,7 +83,7 @@ func TestSpreadOutcome(t *testing.T) {
 	loc := c.StartLocation()
 	brood := loc.Factions
 	loc.Factions = nil
-	c.Fleets = append(c.Fleets, Fleet{ID: "egg", Kind: FleetProjectile, Presence: FactionPresence{Faction: PlayerFaction, Doctrine: "hive"}})
+	c.AddFleet(Fleet{ID: "egg", Kind: FleetProjectile, Presence: FactionPresence{Faction: PlayerFaction, Doctrine: "hive"}})
 	if got := c.SpreadOutcome(); got != "" {
 		t.Errorf("outcome %q with an egg in flight", got)
 	}
@@ -148,7 +148,7 @@ func TestPlayerAimedLaunch(t *testing.T) {
 	if !c.tryLaunch(rng, fd, d, loc, p, c.FactionDay, none) {
 		t.Fatal("did not fire at the aimed target")
 	}
-	if f := c.Fleets[len(c.Fleets)-1]; f.ToID != target.ID || f.Presence.Faction != PlayerFaction || p.LaunchTarget != "" {
+	if f := c.Flights()[len(c.Flights())-1]; f.ToID != target.ID || f.Presence.Faction != PlayerFaction || p.LaunchTarget != "" {
 		t.Fatalf("egg to %s (faction %s), aim left %q; want %s", f.ToID, f.Presence.Faction, p.LaunchTarget, target.ID)
 	}
 	// Not taken over and unaimed, it still holds fire: the director never
@@ -171,7 +171,7 @@ func TestPlayerAimedLaunch(t *testing.T) {
 		}
 	}
 	inFlight := 0
-	for _, f := range c.Fleets {
+	for _, f := range c.Flights() {
 		if f.Presence.Faction == PlayerFaction && f.ToID != target.ID {
 			inFlight++
 		}
@@ -192,7 +192,7 @@ func TestRaceSeeding(t *testing.T) {
 			t.Fatal(err)
 		}
 		mirror, hives := 0, 0
-		for _, f := range c.Fleets {
+		for _, f := range c.Flights() {
 			if f.Presence.Faction == "mirror" {
 				mirror++
 			}
@@ -218,8 +218,8 @@ func TestRaceContactOnLanding(t *testing.T) {
 	if c.Stance("mirror") != StanceNeutral {
 		t.Fatalf("mirror starts %q", c.Stance("mirror"))
 	}
-	c.Fleets = append(c.Fleets, Fleet{ID: "m", Kind: FleetShip, ToID: loc.ID, Presence: FactionPresence{ID: "fpm", Faction: "mirror", Doctrine: RivalColonyDoctrine, Population: 4}})
-	c.LandShip(&c.Fleets[len(c.Fleets)-1], c.FactionDay)
+	c.AddFleet(Fleet{ID: "m", Kind: FleetShip, ToID: loc.ID, Presence: FactionPresence{ID: "fpm", Faction: "mirror", Doctrine: RivalColonyDoctrine, Population: 4}})
+	c.LandShip(c.Flights()[len(c.Flights())-1], c.FactionDay)
 	if c.Stance("mirror") != StanceHostile {
 		t.Error("the mirror landed on the hive's world and stayed neutral")
 	}

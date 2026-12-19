@@ -442,8 +442,8 @@ func fleetNum(f *Fleet) int64 {
 // Mothership is faction's mothership, nil when it has none (or it was
 // destroyed).
 func (c *Campaign) Mothership(faction string) *Fleet {
-	for i := range c.Fleets {
-		if f := &c.Fleets[i]; f.Mothership && f.Presence.Faction == faction {
+	for _, f := range c.FactionShips() {
+		if f.Mothership && f.Presence.Faction == faction {
 			return f
 		}
 	}
@@ -478,6 +478,7 @@ func (c *Campaign) newMothership(key string, d *Doctrine, at *Location) *Fleet {
 		}
 	}
 	f.ShipTier = max(len(d.ShipTiers())-1, 0)
+	c.RefreshShipMake(f)
 	return f
 }
 
@@ -495,19 +496,12 @@ func (c *Campaign) DestroyMothership(faction string, loc *Location) map[string]i
 	}
 	hoard := ms.Presence.Stockpile
 	d := LoadFactionData().Doctrine(ms.Presence.Doctrine)
-	kept := c.Fleets[:0]
-	for _, f := range c.Fleets {
-		if f.ID != ms.ID {
-			kept = append(kept, f)
-		}
-	}
-	c.Fleets = kept
+	c.dropFleet(ms) // taken by a boarding: it stays, with no owner
 	if d != nil && loc != nil {
 		c.recordFaction("faction_mothership_lost", loc, nil, d, nil)
 	}
 	day := c.FactionDay
-	for i := range c.Fleets {
-		f := &c.Fleets[i]
+	for _, f := range c.Flights() {
 		if f.Presence.Faction != faction || !f.Returning || d == nil {
 			continue
 		}
@@ -531,13 +525,13 @@ func (c *Campaign) DestroyMothership(faction string, loc *Location) map[string]i
 func (c *Campaign) nearestFreeSite(d *Doctrine, f *Fleet, x, y float64) *Location {
 	var best *Location
 	bd := math.MaxFloat64
+	flights := c.Flights()
 	for _, l := range c.sortedLocations() {
 		if len(l.Factions) > 0 || !c.FactionSiteOK(l, false) {
 			continue
 		}
 		busy := false
-		for i := range c.Fleets {
-			g := &c.Fleets[i]
+		for _, g := range flights {
 			if g.ID != f.ID && (g.LandedID == l.ID || g.Kind == FleetShip && !g.Landed() && g.ToID == l.ID) {
 				busy = true
 			}

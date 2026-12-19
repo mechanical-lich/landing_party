@@ -143,7 +143,7 @@ func TestEnsureFactionTable(t *testing.T) {
 				}
 			}
 		}
-		for _, f := range c.Fleets {
+		for _, f := range c.Flights() {
 			if c.DoctrineOf(f.Presence.Faction) != f.Presence.Doctrine {
 				t.Errorf("%s: fleet %s of %s runs %s", when, f.ID, f.Presence.Faction, f.Presence.Doctrine)
 			}
@@ -224,7 +224,7 @@ func TestRivalColonySeeding(t *testing.T) {
 		t.Fatal(err)
 	}
 	found := false
-	for _, f := range c.Fleets {
+	for _, f := range c.Flights() {
 		if f.Presence.Doctrine == RivalColonyDoctrine {
 			found = true
 			if f.Presence.Faction != "mirror" || c.DoctrineOf("mirror") != RivalColonyDoctrine {

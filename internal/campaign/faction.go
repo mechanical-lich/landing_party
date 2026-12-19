@@ -268,9 +268,9 @@ func (c *Campaign) StarTime() float64 {
 // KnownFleets are the fleets the player has seen.
 func (c *Campaign) KnownFleets() []*Fleet {
 	var out []*Fleet
-	for i := range c.Fleets {
-		if c.Fleets[i].Known {
-			out = append(out, &c.Fleets[i])
+	for _, f := range c.Flights() {
+		if f.Known {
+			out = append(out, f)
 		}
 	}
 	return out
@@ -294,9 +294,9 @@ func (c *Campaign) spotFleets() {
 // revealFleetsWithin marks every fleet within r of (x, y) known now.
 func (c *Campaign) revealFleetsWithin(x, y, r float64) {
 	t := c.StarTime()
-	for i := range c.Fleets {
-		if fx, fy := c.Fleets[i].Pos(t); math.Hypot(fx-x, fy-y) <= r {
-			c.Fleets[i].Known = true
+	for _, f := range c.Flights() {
+		if fx, fy := f.Pos(t); math.Hypot(fx-x, fy-y) <= r {
+			f.Known = true
 		}
 	}
 }
@@ -1175,35 +1175,32 @@ func (c *Campaign) stepFactionDay(loaded func(id string) bool) {
 	// Eggs land first, so a presence founded today grows from tomorrow.
 	// Fleets step in place (a docking ship writes onto its mothership); the
 	// ships motherships order are built after the pass.
-	n := len(c.Fleets)
-	gone := make([]bool, n)
+	// The eggs and the ships' fleets are walked merged, in fleet order
+	// (Flights): the order the one fleet list had, so the day's draws fall
+	// as they did.
+	walk := c.Flights()
+	gone := map[*Fleet]bool{}
 	c.shipOrders = nil
-	for i := 0; i < n; i++ {
-		f := &c.Fleets[i]
+	for _, f := range walk {
 		if f.Kind == FleetShip {
-			gone[i] = !c.stepShip(rng, fd, f, day, isLoaded)
+			if !c.stepShip(rng, fd, f, day, isLoaded) {
+				gone[f] = true
+			}
 			continue
 		}
 		if f.ArriveDay > day || isLoaded(f.ToID) {
 			continue
 		}
 		c.landFleet(fd, *f)
-		gone[i] = true
+		gone[f] = true
 	}
-	kept := c.Fleets[:0]
-	for i, f := range c.Fleets {
-		if i >= n || !gone[i] {
-			kept = append(kept, f)
-		}
+	if len(gone) > 0 {
+		c.removeFleets(func(f *Fleet) bool { return gone[f] })
 	}
-	c.Fleets = kept
 	for _, faction := range c.shipOrders {
 		c.buildShip(faction, day, isLoaded)
 	}
 	c.shipOrders = nil
-	if len(c.Fleets) == 0 {
-		c.Fleets = nil // as a save reads it back
-	}
 
 	for _, loc := range c.sortedLocations() {
 		if len(loc.Factions) == 0 || isLoaded(loc.ID) {
@@ -1391,7 +1388,7 @@ func (c *Campaign) tryLaunch(rng *rand.Rand, fd *FactionData, d *Doctrine, loc *
 		days = 1
 	}
 	c.FleetSeq++
-	c.Fleets = append(c.Fleets, Fleet{
+	c.AddFleet(Fleet{
 		ID: fmt.Sprintf("fl%d", c.FleetSeq), Kind: FleetProjectile,
 		FromID: loc.ID, ToID: target.ID, FromX: loc.X, FromY: loc.Y, ToX: target.X, ToY: target.Y,
 		LaunchDay: day, ArriveDay: day + history.StarDate(days),
@@ -1429,7 +1426,7 @@ func (c *Campaign) launchCands(fd *FactionData, d *Doctrine, loc *Location, p *F
 	}
 	rng2 := d.Range(p.KnownTechs)
 	inbound := map[string]bool{}
-	for _, f := range c.Fleets {
+	for _, f := range c.Flights() {
 		if f.Presence.Faction == p.Faction {
 			inbound[f.ToID] = true
 		}
@@ -1493,7 +1490,7 @@ func (c *Campaign) LiveLaunch(loc *Location, id string, pop int, launcher bool, 
 	if !c.tryLaunch(rng, fd, d, loc, p, day, isLoaded) {
 		return nil
 	}
-	return &c.Fleets[len(c.Fleets)-1]
+	return &c.Fleets[len(c.Fleets)-1] // the egg just fired
 }
 
 // landFleet founds (or reinforces) a presence where an egg came down. A target
@@ -1732,8 +1729,8 @@ func (c *Campaign) RevealPresences(loc *Location) []*FactionPresence {
 		p.Events = nil
 		out = append(out, p)
 		// Its eggs still in flight are seen leaving it.
-		for j := range c.Fleets {
-			if f := &c.Fleets[j]; f.FromID == loc.ID && f.Presence.Faction == p.Faction {
+		for _, f := range c.Flights() {
+			if f.FromID == loc.ID && f.Presence.Faction == p.Faction {
 				f.Known = true
 			}
 		}
@@ -1762,6 +1759,9 @@ func (c *Campaign) RevealPresencesWithin(x, y, r float64) []*FactionPresence {
 func CheckLoadedCampaign(c *Campaign) error {
 	if c.Version != CampaignVersion {
 		return fmt.Errorf("save version %d, need %d", c.Version, CampaignVersion)
+	}
+	if err := c.checkShips(); err != nil {
+		return err
 	}
 	c.EnsureFactionTable()
 	return nil

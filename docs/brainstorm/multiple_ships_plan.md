@@ -1,7 +1,7 @@
 # Multiple ships plan
 
 Status: plan, decisions settled (see Decisions); stages 1 to 4 built (see
-"As built (stage 1)" to "(stage 4)"). Written 2026-12-02 against dev at 45ea2d4. The figures in "What exists today" come
+"As built (stage 1)" to "(stage 4)"); the follow-up "every ship in the one list" built (see its design and "As built (every ship in the one list)"). Written 2026-12-02 against dev at 45ea2d4. The figures in "What exists today" come
 from searching the code, not from trying the change.
 
 ## Goal
@@ -202,6 +202,29 @@ stage must decide.
     which ship (and world) the player is looking at, the owner said
     "Yes".
 
+## Decisions (owner, 2026-12-18)
+
+On the design for "every ship in the one list" (its section, points 5,
+its a to d, and 6); the rest of that design drew no objection.
+
+12. **A boarded ship's deck is the ship's own,** from the moment of
+    boarding, not an encounter location. In the owner's words: "Do the
+    alternative so we are ready for combat".
+13. **A wreck on a world's surface is not an entry.** In the owner's
+    words: "Wreck stays part of the site map." It becomes an entry only
+    when stage 5's repair makes it one.
+14. **A held ship is beside the player's** (point 5a): held at the
+    player's ship's place and drawn beside it; no encounter place. The
+    owner's pick: "Beside your ship".
+15. **The boarding party beams down** onto the rival's deck as onto a
+    world and stays the player's colony (point 5b). The owner's pick:
+    "Beam down".
+16. **A taken ship stays, with no owner** (point 5c): held where it was
+    taken, its deck and hold as loot. The owner's pick: "Stays, no
+    owner".
+17. **The deck is the hull alone** (point 5d), boarded through its
+    breaches; no docking deck. The owner's pick: "The hull alone".
+
 ## Open for the build
 
 - **Memory with no limit on ships** (decision 2): each loaded level costs
@@ -223,9 +246,8 @@ stage must decide.
 - What grounding a ship keeps: its fixtures, pods and hold as a colony's.
 - Which fixtures a repaired derelict keeps, and what repair costs by its
   decay.
-- (2026-12-13, open) Whether a wreck on a world's surface is also an
-  entry in the ship list, or stays a feature of its site until someone
-  repairs it.
+- (2026-12-13) Whether a wreck on a world's surface is also an entry in
+  the ship list: settled 2026-12-18, it is not (decision 13).
 
 ## Out of scope
 
@@ -1202,3 +1224,440 @@ in the main checkout's `.claude/checks/52e0a75/`.
   (`.claude/checks/b51bada/soak.log`).
 - **History dump** (`history-dump.log`): identical to ed33d1d's.
 
+
+## Every ship in the one list: design
+
+Written 2026-12-18 against dev 1243356, before any code (decision 9's
+follow-up). It answers the seven points the follow-up left open. Each
+says whose call it is: **owner** for anything the player would notice or
+that closes off taking a ship over later, **build** for the rest.
+
+What the code holds today, and what the design leans on:
+
+- `Campaign.Fleets` is a slice of `Fleet` values: eggs (`Kind`
+  "projectile") and faction ships (`Kind` "ship", the greys' scouts,
+  warships and motherships, rival expeditions' ships, an observer run's
+  expedition), mixed, in the order they were made. Every fleet is
+  appended with the next `FleetSeq` and nothing reorders the slice, so
+  its order is always the order of the fleets' numbers ("fl12" is 12).
+- The daily step walks that slice once, in order, stepping each ship
+  (which draws from the day's source) and landing each egg that is due
+  (which draws nothing, but founds presences that a later ship's choice
+  of site sees). Ships a mothership ordered are built after the walk.
+- A fleet's number seeds its own draws (`fleetNum`: a ship's table, a
+  lift-off, a mothership's build) and orders the pace's ships; the
+  `Encounter`, `Boarding.FleetID` and the game's live landings name a
+  fleet by its ID.
+- No fleet ship carries the player's faction key ("player"): a race
+  run's own fleets are eggs and signals, and an observer run's
+  expedition is the faction "expedition".
+
+### 1. A rival's ship is an entry that carries its fleet (build)
+
+**Recommended:** every fleet of kind "ship" moves into `Campaign.Ships`
+as an entry whose `Owner` is its presence's faction and which carries
+its rival part as `Ship.Fleet` (a `*Fleet`: the presence with its crew,
+hold and techs, the day-based flight, the tier, mothership, returning
+and boarded marks). `Campaign.Fleets` keeps the eggs alone. The `Fleet`
+type stays as the shape of anything flown by days, so the faction rules
+keep their code and read `s.Fleet` where they read `&c.Fleets[i]`.
+
+- **The daily step keeps its order** by walking the eggs and the
+  fleet-carried ships merged by fleet number, which is exactly today's
+  order (above). A test holds that the merged walk is the old one;
+  the history dump and the soaks prove it.
+- **One accessor for "everything in flight"** (`c.Flights()`, in fleet
+  order) serves the readers that care about eggs and ships alike: the
+  Star Map's drawing, the scanner's watch, `KnownFleets`, a launcher's
+  "already bound there", the history dump's count, the vmtest state.
+  The readers that mean ships only walk `c.Ships` and take those with a
+  `Fleet`.
+- **Removing** a ship (taken, a mothership destroyed, crew gone) removes
+  the entry; `RemoveFleet` finds the ID in either list.
+- **The player's filter stays the owner:** `ShipsOf(OwnerPlayer)`,
+  `ShipAt(OwnerPlayer, …)`, `InTransitOf(OwnerPlayer)`. The game builds
+  a ship level only for the player's ships with a deck. A guard refuses
+  an entry with a `Fleet` whose owner is the player.
+
+**Alternative:** `Fleets` keeps every ship as now and each gets a light
+`Ship` entry that points at it by ID. Nothing in the daily step moves,
+but the ship is two records kept in step (owner, place, make), and the
+faction rules still treat `Fleets` as where ships are. Rejected: it is
+the list the owner asked not to have ("I thought all ships were going
+into a generic ship array"), and taking a ship over would have to unpick
+two records.
+
+### 2. Two kinds of flight, one per ship (build)
+
+**Recommended:** a ship flies one way at a time. A ship the player
+commands has `Transit` (ticks, between two places, stepped by the game
+with its rolls and events); a ship a faction flies has its `Fleet`'s
+flight (days, with coordinates, gate legs, and a start in open space
+when it scattered from a lost mothership), stepped by the daily step.
+Never both. Code that needs a ship's position asks `ShipXY`, which reads
+whichever the ship has (`Fleet.Pos` at the star time for a faction's).
+
+- **Its place:** for a ship with a `Fleet` the place is derived, not
+  stored twice: landed, its `LandedID`; boarded, the encounter it is
+  held at; arrived and not landed (a mothership in orbit, a ship docked
+  at it, a ship waiting over a loaded site), its `ToID`; under way, none
+  (decision 10). `ShipsAt`, `ShipAt` and `ShipLocation` read it through
+  one function, so a rival over the player's world is "at" it, and only
+  the owner filter keeps it from counting as the player's.
+  `Ship.LocationID` stays the place of a ship flown by ticks.
+- **Changing hands converts the flight** (point 7): a ship taken is
+  boarded and so held still, which makes the conversion a place, not a
+  journey half flown.
+
+**Alternative:** one flight type for both. Rejected: a day-based flight
+rounds differently from a tick-based one, starts from points that are
+not places, and has gate legs the player's journey does not; merging
+them would move the daily step's numbers, which this piece must not.
+
+### 3. IDs: each keeps the one it has (build)
+
+**Recommended:** a faction's ship keeps its `fl*` ID as the entry's ID
+(`Ship.ID` and `Fleet.ID` the same, checked on load), numbered by
+`FleetSeq` as now; the player's ships keep `ship*` and `ShipSeq`. The
+two prefixes never meet, so IDs are unique in the one list. Every
+reference stays valid untouched: `Encounter.FleetID`, `Boarding.FleetID`,
+the presence's ID (`fp*`), a mothership's ships and orders (found by
+faction, not ID), the game's live landings, and the seeds drawn from the
+number. A ship that changes owner keeps its ID.
+
+**Alternative:** renumber every ship as `ship*`. Rejected: the seeds
+drawn from the fleet number would move, and every saved reference would
+need a map.
+
+### 4. `Known` stays with the flight (build)
+
+**Recommended:** `Known` ("the player has seen it") stays on `Fleet`,
+for eggs and faction ships alike, set where it is set now (in the
+scanner's range, met, seen landing or lifting off at a place where one of
+the player's ships is). An entry has no `Known` of its own: the player's
+ships are always shown, and a derelict adrift (point 6) is known when its
+place is. A ship leaving the player's hands later gets a flight that
+starts known (they saw it go).
+
+**Alternative:** a `Known` on every entry. It would be a second flag
+beside the flight's, kept in step, for no reader that needs it yet.
+
+### 5. A boarded ship's deck is the ship's own (owner: decision 12)
+
+The owner chose the alternative (decision 12): from the moment of
+boarding, the deck is the entry's own `Deck`, a ship level saved as
+`ship_<id>.json.gz`, not an encounter location. In the owner's words,
+"so we are ready for combat" (`ship_combat_plan.md`, decision 2: the
+other ship is a real deck throughout, and boarding it walks into the
+deck as the fight left it).
+
+What follows from it, and is built here:
+
+- **Boarding builds the entry's deck,** once: the ship's hull by its
+  class (the crashed-ship stamp, its plain hull, `looks` "none"), its
+  crew and its hold aboard, as today's boarding builds them, on a level
+  that belongs to the ship (`Deck` true). The entry is held while the
+  player is aboard (`BoardedAt`).
+- **Released** (the player leaves without taking it), the ship flies on
+  **with its deck**: the level is frozen and saved with the ship, its
+  dead stay dead, and meeting it again walks onto the same deck. Its
+  crew count is reconciled from the deck as now.
+- **Taken** (its crew all dead), the ship is no longer the faction's.
+  Today the fleet is removed and its deck stays as a place with its hold
+  as loot; with the deck the ship's, removing the entry would take the
+  loot with it, so the entry stays, its `Fleet` dropped, and is the
+  deck the party loots.
+- **Nothing else moves:** the daily step, interception and the answers
+  (evade, parley) are as before; only the board answer and what follows
+  it change.
+
+**Settled by the owner on 2026-12-18** (decisions 14 to 17: the
+recommendation on each), first put to them as open because ship
+combat's plan had not settled them:
+
+- **a. Where a held ship is, and what the Star Map shows.** Today the
+  player's ship travels (free) to an encounter place two units from
+  where the ships met, and the Star Map draws that place and the rival
+  by its flight. Recommended: no new place; the rival is held at the
+  player's ship's place (the jump's destination, where the encounter
+  is answered), drawn there beside it. Alternative: a place of the
+  ship's own beside where they met, as today's encounter place.
+- **b. How the boarding party gets aboard.** Recommended: beamed down
+  onto the deck as onto a world (the party stays the player's colony on
+  another level, with remote command, as on a site). Alternative: stage
+  4's move between ships ("Move across"), which today makes a person the
+  other ship's crew and needs both ships to be the player's.
+- **c. What a taken ship is.** Recommended: an entry with no owner
+  (`OwnerNone`), held where it was taken, with its deck and its hold as
+  loot: a derelict the player made, drawn on the Star Map as a ship
+  nobody owns. Alternative: removed once the player leaves its deck, its
+  loot with it.
+- **d. What the deck holds around the hull.** Today's boarding level is
+  a docking deck in open space with the hull beside it. Recommended: the
+  hull alone on the ship's level, its breaches to board through.
+  Alternative: keep the docking deck as part of the ship's level.
+
+### 6. Derelicts adrift (build; one point the owner's)
+
+Not built here. What a derelict adrift needs to be an entry, so that
+`derelicts_corruption_plan.md` stage 3 can add them:
+
+- `Owner` `OwnerNone`, its own ID (`ship*` from `ShipSeq`), no `Fleet`
+  and no `Transit`: it goes nowhere and the daily step passes it by.
+- `Make` the derelict make it rolled (the derelict plan's makes), plus
+  its decay, corruption and story as a derelict part on the entry (a
+  `Derelict` struct, as a faction's ship has its `Fleet`), so the level
+  is built from the entry.
+- A **place to travel to**: journeys run between locations, so a ship
+  adrift needs a location of its own (a new kind, as an encounter is),
+  and its `LocationID` names it. Being known is that location's.
+- Its deck is the entry's own (`Deck`), as a boarded rival's is
+  (point 5, decision 12); claiming it is a change of owner (point 7).
+
+**A wreck on a world's surface (owner: decision 13, not an entry):**
+It is part of its site's level: generated with the level, so the
+campaign does not know of it until someone lands, with no place apart
+from the site and no way to fly. It becomes an entry the day stage 5's
+repair makes it one (owner the player, its make from the wreck, at that
+world). The alternative, every wreck an entry with no owner, gives one
+list of "ships at a place" but needs the campaign to know of wrecks no
+one has seen, and puts many records into the list that nothing reads
+until a repair.
+
+### 7. Changing an entry's owner (build; designed, not built)
+
+Taking over a grey or rival ship, claiming a derelict, or later losing
+one of the player's, should be a change of `Owner` on the same entry,
+with the same ID. What the change does, by direction:
+
+- **To the player, from a faction** (a boarded ship taken whole): the
+  `Fleet` is dropped (its presence ends: the crew were killed, or join
+  as people on the deck; its hold is already aboard as loot); the place
+  becomes stored, `LocationID` = where it was held; the deck the party
+  fought on is already the entry's own (`Deck`, decision 12), and the
+  game builds a player ship around that loaded level instead of a new
+  one; the
+  awake limit and what the deck has (drive, shield, fuel) come from its
+  make; one Legends line. The faction's counts (its ships, its
+  mothership) follow by themselves, being read off the list by owner.
+- **To the player, from nobody** (a derelict claimed): the same without
+  a presence to end.
+- **From the player to a faction** (a ship lost to boarders, later): the
+  ship gets a `Fleet` whose presence is who holds it, a flight starting
+  at its place, known; its deck freezes or is dropped.
+- **Between factions:** the `Fleet`'s presence changes faction with the
+  owner.
+- **Invariants** a load checks: a ship with a `Fleet` is not the
+  player's; a ship of the player's has no `Fleet`; IDs are unique.
+
+What it needs that this piece leaves: the game building a ship of the
+player's from an existing level, and a make for a rival's hull that a
+player ship can use (point 1 records the class: scout, freighter,
+warship, mothership, saucer).
+
+### What else is settled here (build)
+
+- **Make** of a faction's ship: its class, as the boarding names it
+  (the tier's name, "mothership", the saucer for the greys), updated
+  when a tier rises at the mothership.
+- **Save:** the shape changes (ships with a `fleet` part in `ships`,
+  eggs alone in `fleets`), so `CampaignVersion` goes to 4 and older saves
+  are refused, as before.
+- **Tests,** each with a rival's ship at the same place as the player's:
+  the place is not "seen" and no fleet there is made known by it, a
+  location-bound quest does not move on, the Ships tab and the dashboard
+  list only the player's, `ShipAt` is false for the player with only a
+  rival there; the merged walk equals the old order; a save with ships of
+  every owner round-trips.
+
+### For the owner
+
+Points 5 and 6 were answered on 2026-12-18 (decisions 12 and 13), and
+point 5's a to d the same day (decisions 14 to 17).
+
+## As built (every ship in the one list)
+
+Built 2026-12-18 on `claude/ships-one-list-f8f89d` from dev 1243356.
+Commits: 6c85243 (the design), 560053c and 382afce (the owner's decisions
+12 to 17), 7ced3bf (factions' ships into the list), e195dbd (a boarded
+ship's deck is its own), 9552bfe (a held deck across a save; developer
+docs), d727a58 (the boarding party's settlement aboard the deck), then
+this section.
+
+### What each kind of ship is now, and where it lives
+
+| Ship | Entry | Owner | ID | Make | Place | Flight | Deck |
+|---|---|---|---|---|---|---|---|
+| The player's (the colony's ship, a grey player's saucer) | `Campaign.Ships` | `OwnerPlayer` | `ship<n>` (`ShipSeq`) | hull id | `LocationID` | `Transit` (ticks) | its ship level, `ship_<id>.json.gz` |
+| A rival expedition's ship (the mirror's) | `Campaign.Ships` with `Fleet` | its faction ("mirror") | `fl<n>` (`FleetSeq`) | its class | from its flight (`ShipPlace`) | `Fleet` (days) | none until boarded |
+| The greys' scouts, warships | as above | "greyish" | `fl<n>` | the tier's name, or "saucer" | from its flight | `Fleet` | none until boarded |
+| The greys' mothership | as above (`Fleet.Mothership`) | "greyish" | `fl<n>` | "mothership" | its orbit (`ToID`) | `Fleet` | none until boarded |
+| An observer run's expedition | as above | "expedition" | `fl<n>` | its class | from its flight | `Fleet` | none |
+| A boarded ship, held | as above, `Deck` true | its faction | `fl<n>` | as above | where it is held: the player's ship's place (`Fleet.BoardedAt`) | `Fleet`, held | its own level, `ship_<id>.json.gz`, reached through a location of kind encounter with its ID |
+| A boarded ship, taken | `Campaign.Ships`, no `Fleet` | `OwnerNone` | `fl<n>` | as above | `LocationID`, where it was taken | none | as above, loot aboard |
+| An egg | `Campaign.Fleets` (not a ship) | — | `fl<n>` | — | — | `Fleet` | — |
+
+- **The daily step** walks the eggs and the ships' fleets merged by fleet
+  number (`Flights`), which is the order the one fleet list had: every
+  fleet is appended with the next number and nothing reorders either
+  list. Ships a mothership orders are still built after the walk.
+- **Lookups:** `AddFleet` (a ship to the list, an egg to `Fleets`),
+  `FleetByID`, `FactionShips`, `ShipOfFleet`, `RemoveFleet` (from either
+  list; a ship's deck location goes with it), `DeckOf`, `DeckShip`,
+  `DeckShown`.
+- **The owner filter:** everything that reads the player's ships asks by
+  owner (`ShipsOf(OwnerPlayer)`, `ShipAt(OwnerPlayer, …)`); the game
+  builds a `playerShip` only for the player's. `ShipsAt` is every
+  owner's. A load refuses a list that breaks its rules (`checkShips`).
+- **Save:** `CampaignVersion` is 4 (ships with a `fleet` part in `ships`,
+  eggs alone in `fleets`); a version 3 save is refused.
+
+### The boarded deck (decisions 12, 14 to 17)
+
+What a player sees differently, all on the boarding path:
+
+- **Board:** the ship no longer travels to an encounter place two units
+  from where the ships met (a jump of a day). It stays where it is (Star
+  Date unchanged) and goes into orbit of the other ship's deck. The
+  header reads "in orbit: Grey mothership" as before; the Star Map draws
+  no encounter place: the held ship is drawn beside the place, down and
+  right of its icon, and its deck is a row of the list, "Grey mothership
+  (a ship) — fuel 0 [in orbit]" (was "(encounter) — fuel 0"); the place
+  reads "[here]" (was "fuel 3 [established]").
+- **The deck:** the hull alone in open space, no docking deck; the party
+  beams in at the hull's west end.
+- **Back to the world, and to the deck again:** Travel to the place's row
+  (or the deck's) changes the orbit at once, no fuel, no days (was a
+  jump of a day back).
+- **Released** (the player leaves the deck with nobody of theirs aboard):
+  the ship goes on with its deck, kept as its level; met and boarded
+  again, it is the same deck (its dead stay dead). Was: a new deck each
+  time. With someone of the player's still aboard it stays held (was:
+  released anyway, the deck left behind as a place).
+- **Taken:** the ship stays where it was held with no owner, drawn grey
+  beside the place, its deck a row "[taken, no owner]" to loot (was: the
+  fleet gone, the encounter place left).
+- **Saved and loaded while held:** the ship opens over the world (the
+  orbit is not saved, as before); the deck is a row to go back to.
+
+### Choices made in the build (drafts for the owner)
+
+- **How the player goes between the world and a held ship's deck:** the
+  deck is a row of the Star Map's list at fuel 0, and Travel to it (or
+  back to the place's row) switches the orbit. Decision 15 said the party
+  beams down onto the deck as onto a world; this is how the ship comes to
+  be over it.
+- **The deck is reached through a location.** The game holds every level
+  but a ship of the player's by location, so the deck has one: kind
+  encounter, its ID the ship's, at the held place's point, never drawn as
+  a place. The level is the ship's: `ship_<id>.json.gz`, kept while the
+  ship lives, built once. Building a rival ship's deck as a `playerShip`
+  would have meant teaching every reader of `wm.ships` that some are not
+  the player's.
+- **A taken ship is drawn as a grey dart or saucer** by its make.
+- **List words** (DRAFT): "a ship" for a deck's kind, "[held beside
+  you]", "[taken, no owner]", "[here]"; the status "Beside the <ship>.
+  Beam crew aboard, then use To Site."
+
+### What differs from the design, and why
+
+- Point 1 said removing a ship removes its entry; a taken ship now stays
+  with no owner (decision 16) and only a ship with no deck is removed.
+- Point 2's "held: the encounter it is held at" is now the place where it
+  is held (decision 14).
+- Point 6's derelict adrift would need a location of its own; a taken
+  ship shows the shape (an entry with no owner, a deck reached through a
+  location at its place).
+
+### Seams for what comes next
+
+- **Stage 5 (getting a ship):** taking a ship over is now a change of
+  owner on an entry that already has a deck and a place: set `Owner` to
+  the player, keep `LocationID`, and build a `playerShip` around the
+  deck's loaded level (the level is saved as `ship_<id>.json.gz`
+  already, as the player's ships' are); the deck's location then goes.
+  What it lacks: an awake limit, a drive, a shield and fuel for a
+  rival's class (the deck is a crashed-ship stamp), and the game building
+  a `playerShip` from an existing level.
+- **Derelicts stage 3 (ships adrift):** an adrift ship is an entry with
+  `OwnerNone` and no flight, like a taken ship; it needs a place to travel
+  to (a location of its own, a new kind, which the deck location can be)
+  and its derelict part (make, decay, corruption, story) to build its
+  deck from.
+- **Ship combat:** the other ship's deck is a real level from the moment
+  of boarding and stays with the ship; a fight before a boarding would
+  build it the same way.
+
+### Known problems
+
+- A ship wiped for good drops its deck location, but its level file stays
+  on disk in the campaign's folder.
+- Building the hull-alone deck logs "landing reserve: no plaza fits on
+  this level" once (there is no ground to reserve in open space).
+- The faction-ship and encounter tests write frozen levels into the
+  working folder's `saves/` (as before this piece).
+
+### Tests
+
+- Campaign (`ship_owner_test.go`): a faction's ship is an entry (owner,
+  make, ID, place along its flight, removal); a rival's ship at the
+  player's place and one alone elsewhere (`ShipAt`, seen landing, a brood
+  landing unseen, the scanner watching from the player's ships only); a
+  location-bound quest not moved on by a rival's ship; `Flights` in fleet
+  order over 120 days of four factions; a save with ships of every owner;
+  a load refusing a broken list. `faction_intercept_test.go`: the deck
+  held at the destination, released with nobody aboard and not with
+  someone, boarded again onto the same deck, taken with no owner; the
+  mothership taken with no owner.
+- Game (`ship_owner_test.go`): rival ships over the player's world and on
+  its colony: the game's ships, the Ships tab, the Star Map's crew, the
+  colonies list and the Global Inventory are the player's alone, before
+  and after a load. `faction_encounter_test.go`: boarding orbits the
+  deck (the hull alone, the party lands aboard, taken stays with no
+  owner); released, the deck is kept as the ship's file; a held deck
+  across a save and load.
+- Changed: `TestDestroyingTheMothershipFreezesTiersAndScatters` passed on
+  dev only because its pointer went stale after the in-place filter and
+  read the wrong ship (fl3); the ship that scatters (fl2) goes to the
+  mothership's site, freed, on dev and here alike; it now checks fl2.
+  Tests that counted `c.Ships` as the player's ask `ShipsOf(OwnerPlayer)`.
+  `factions_intercept` (vmtest) asserts the new boarding and has a frame
+  of the taken ship.
+
+### Checks
+
+Logs in the main checkout's `.claude/checks/`. The `dev` baseline is
+`1243356/` (history dump, soak, `vmtest-all`, the three boarding scripts
+alone, and a rerun of 11 scripts alone).
+
+- **On d727a58 (final):** history dump (1.4 s) identical to dev's; `make
+  soak` (7 min 13 s) every table row and PASS line identical to dev's
+  (only the temp folder names differ); `make test` (2 min 34 s) passes in
+  full; `make vmtest-all` (3 min 30 s) 85 of 85 pass; `make vmtest-check`
+  ok (`vmhook.go` changed).
+- **On 7ced3bf** (factions' ships into the list, before the deck): the
+  history dump and soak identical to dev's too.
+- **vmtest against dev's `vmtest-all`:** 84 of 85 scripts' states are byte
+  for byte identical. `factions_intercept` moved, all on the boarding
+  path: the day stays 28 (was 29: no jump to an encounter place), so the
+  scout fl1 has not landed on sys_28 yet; `location_id` stays sys_26 (was
+  enc1), its name and scenario are Scorch Reach's; the deck is `fl2` (was
+  enc1) in `loaded`, `viewing`, `crew_at` and `encounter.boarding`;
+  `ship_fleets.fl2.boarded` is sys_26; the place's fuel and days read 0
+  (were 3 and 1); the site's farm block is absent (the place is not
+  loaded); the boarding party's settlement is aboard at the hull's west
+  end (x 43, was 12 on the docking deck). Frames that differ with states
+  identical (`day_length`, `lives_friction`, `lore_xenos`, `tutorial`
+  just over the 0.2% threshold; `expedition_mission`, `lives_family`,
+  `lore_ship`, `race_hive`, `ship_stations` also differ between two runs
+  of the same code) are the animated stripes of wall-clock noise.
+- **The game's log:** across all 85 scripts, one new line, once, in
+  `factions_intercept`: "landing reserve: no plaza fits on this level"
+  (building the hull-alone deck). No new repeating line.
+- **Frames to look at:** `vmtest/out/factions_intercept/final2-all/`
+  `0001_contact.png` (unchanged), `0002_mothership.png` (the held
+  mothership beside Scorch Reach, the deck's row in orbit),
+  `0003_deck.png` (the hull alone, the party aboard), `0004_taken.png`
+  (the taken mothership grey beside Scorch Reach, its deck's row
+  selected); dev's are under the dev worktree's
+  `vmtest/out/factions_intercept/dev-all/`.

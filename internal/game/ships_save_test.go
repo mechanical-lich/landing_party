@@ -352,10 +352,10 @@ func TestShiplessRunsHaveNoShip(t *testing.T) {
 	})
 	t.Run("greyish", func(t *testing.T) {
 		c, wm := greyRun(t, 7, 0)
-		if len(c.Ships) != 1 || len(wm.ships) != 1 || wm.viewedShip() != wm.ships[0] {
-			t.Fatalf("ships: campaign %d, game %d", len(c.Ships), len(wm.ships))
+		if len(c.ShipsOf(campaign.OwnerPlayer)) != 1 || len(wm.ships) != 1 || wm.viewedShip() != wm.ships[0] {
+			t.Fatalf("ships: campaign %d, game %d", len(c.ShipsOf(campaign.OwnerPlayer)), len(wm.ships))
 		}
-		if s := c.Ships[0]; s.Owner != campaign.OwnerPlayer || !s.Deck || s.LocationID != campaign.AdriftLocationID || soleShip(wm).level() == nil {
+		if s := c.ShipsOf(campaign.OwnerPlayer)[0]; s.Owner != campaign.OwnerPlayer || !s.Deck || s.LocationID != campaign.AdriftLocationID || soleShip(wm).level() == nil {
 			t.Errorf("ship %+v", s)
 		}
 		if len(soleShip(wm).colonists()) == 0 {
@@ -375,8 +375,8 @@ func checkNoShipRun(t *testing.T, race string) {
 
 func checkNoShip(t *testing.T, c *campaign.Campaign, wm *WorldManager) {
 	t.Helper()
-	if len(c.Ships) != 0 || len(wm.ships) != 0 || wm.viewedShip() != nil {
-		t.Fatalf("ships: campaign %d, game %d", len(c.Ships), len(wm.ships))
+	if len(c.ShipsOf(campaign.OwnerPlayer)) != 0 || len(wm.ships) != 0 || wm.viewedShip() != nil {
+		t.Fatalf("ships: campaign %d, game %d", len(c.ShipsOf(campaign.OwnerPlayer)), len(wm.ships))
 	}
 	if err := wm.Travel(c.StartID); err != errNoShip {
 		t.Errorf("travel with no ship: %v", err)

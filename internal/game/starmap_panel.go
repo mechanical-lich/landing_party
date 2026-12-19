@@ -262,8 +262,14 @@ func (p *starMapPanel) refreshLocations() {
 			tag = "  [the drive's part]" // DRAFT
 		} else if t := p.ship().transit(); t != nil && loc.ID == t.From {
 			tag = "  [left]" // DRAFT
-		} else if loc.ID == p.shipPlace() && p.wm.Current() != nil {
+		} else if p.wm.Current() != nil && loc.ID == p.ship().orbit() {
 			tag = "  [in orbit]"
+		} else if s := p.campaign.DeckShip(loc); s != nil && s.Fleet != nil {
+			tag = "  [held beside you]" // DRAFT
+		} else if loc.Boarding != nil {
+			tag = "  [taken, no owner]" // DRAFT
+		} else if loc.ID == p.shipPlace() && p.wm.Current() != nil {
+			tag = "  [here]" // DRAFT: in orbit of a ship's deck at this place
 		} else if loc.ID == p.shipPlace() && loc.Kind == campaign.AdriftKind {
 			tag = "  [you are here, adrift]"
 		} else if p.wm.IsLoaded(loc.ID) {
@@ -391,6 +397,9 @@ const locateZoomFactor = 7.0
 func kindLabel(loc *campaign.Location) string {
 	if loc.Kind == campaign.GateKind {
 		return "a gate" // DRAFT
+	}
+	if loc.Boarding != nil {
+		return "a ship" // DRAFT: a ship's deck (decision 12)
 	}
 	for _, f := range loc.Fixtures {
 		if f.Kind == campaign.GateControlsKind {
@@ -561,8 +570,24 @@ func (p *starMapPanel) travel() {
 		p.status = lock
 		return
 	}
-	if loc.ID == p.shipPlace() && p.wm.Current() != nil {
+	if p.wm.Current() != nil && loc.ID == p.ship().orbit() {
 		p.status = "Already in orbit here. Beam crew, then use To Site."
+		return
+	}
+	if sh := p.ship(); sh != nil && p.wm.deckOrbit(sh, loc.ID) {
+		// A ship's deck at this place, or the world again from one: no
+		// jump (decisions 14 and 15).
+		if err := p.wm.Travel(loc.ID); err != nil {
+			p.status = "Travel failed: " + err.Error()
+			return
+		}
+		if loc.Boarding != nil {
+			p.status = fmt.Sprintf("Beside the %s. Beam crew aboard, then use To Site.", loc.Name) // DRAFT
+		} else {
+			p.status = fmt.Sprintf("In orbit over %s. Beam crew down, then use To Site.", loc.Name)
+		}
+		p.refreshLocations()
+		p.refreshCrew()
 		return
 	}
 	jumped, cost := p.campaign.GateJump(p.ship().record(), loc.ID), p.campaign.FuelCost(p.ship().record(), loc.ID)
@@ -974,8 +999,12 @@ func (p *starMapPanel) hitSelect(mx, my int) {
 			continue
 		}
 		sx, sy := p.worldToScreen(loc.X, loc.Y)
-		d := math.Hypot(float64(sx)-float64(mx), float64(sy)-float64(my))
 		hitR := float64(siteRadius(loc)) + 8
+		if loc.Boarding != nil {
+			sx, sy = p.deckPoint(loc) // the ship beside its place
+			hitR = 9
+		}
+		d := math.Hypot(float64(sx)-float64(mx), float64(sy)-float64(my))
 		if d <= hitR && d < bestDist {
 			best, bestDist = i, d
 		}
@@ -1056,6 +1085,16 @@ func (p *starMapPanel) Draw(screen *ebiten.Image) {
 		if loc == nil {
 			continue
 		}
+		if loc.Boarding != nil {
+			// A ship's deck is no place of its own (decision 14): its ship
+			// is drawn beside the place it is held at (drawFleets,
+			// drawOwnerless); selected, a ring around it.
+			if loc == sel {
+				dx, dy := p.deckPoint(loc)
+				vector.StrokeCircle(canvas, dx, dy, 9, 2, color.RGBA{255, 230, 120, 255}, true)
+			}
+			continue
+		}
 		sx, sy := p.worldToScreen(loc.X, loc.Y)
 		r := siteRadius(loc)
 		drawSiteIcon(canvas, loc, sx, sy, r)
@@ -1073,6 +1112,7 @@ func (p *starMapPanel) Draw(screen *ebiten.Image) {
 		drawFactionBadges(canvas, p.campaign, loc, sx, sy, r)
 	}
 	p.drawFleets(canvas)
+	p.drawOwnerless(canvas)
 	p.drawShips(canvas) // every ship of the player's (stage 3; the one ship's journey as before)
 	// The galaxy's header: its shape and how much of it is found and identified.
 	if name := p.campaign.ShapeName(); name != "" {
@@ -1111,8 +1151,8 @@ func (p *starMapPanel) Draw(screen *ebiten.Image) {
 		planTitle := "Planetside"
 		if p.ship().record().InTransit() {
 			planTitle = "In transit" // DRAFT
-		} else if cur != nil && p.wm.Current() != nil {
-			planTitle = "On " + cur.Name
+		} else if l := p.wm.orbitLocation(); l != nil && p.wm.Current() != nil {
+			planTitle = "On " + l.Name
 		} else if p.campaign.ShipAdrift(p.ship().record()) {
 			planTitle = "Adrift"
 		}
@@ -1595,6 +1635,17 @@ func (p *starMapPanel) drawFleets(canvas *ebiten.Image) {
 				marker = d.Ships.Marker
 			}
 			switch {
+			case f.BoardedAt != "":
+				// Held by a boarding: beside the place where it was boarded
+				// (decision 14).
+				if at := p.campaign.Locations[f.BoardedAt]; at != nil {
+					ax, ay := p.worldToScreen(at.X, at.Y)
+					if f.Mothership {
+						drawSaucerMarker(canvas, ax+heldDX, ay+heldDY, 1.8, col, true)
+					} else {
+						drawFleetShip(canvas, marker, ax+heldDX, ay+heldDY, 1, 0, col)
+					}
+				}
 			case f.Mothership:
 				// In orbit of its site, up and left of the icon, larger.
 				drawSaucerMarker(canvas, sx-24, sy-18, 1.8, col, true)

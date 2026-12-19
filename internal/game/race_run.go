@@ -121,7 +121,7 @@ func raceLine(c *campaign.Campaign) string {
 		want = d.Race.Milestone.Sites
 	}
 	eggs := 0
-	for _, f := range c.Fleets {
+	for _, f := range c.Flights() {
 		if f.Presence.Faction == campaign.PlayerFaction {
 			eggs++
 		}
@@ -155,7 +155,7 @@ func (p *starMapPanel) drawPlayerSites(screen *ebiten.Image, x, y int) {
 			lines = append(lines, fmt.Sprintf("%s: dormant, wakes day %d", loc.Name, pr.WakeDay)) // DRAFT
 		}
 	}
-	for _, f := range c.Fleets {
+	for _, f := range c.Flights() {
 		if f.Presence.Faction == campaign.PlayerFaction {
 			lines = append(lines, fmt.Sprintf("%s to %s, day %d", campaign.LoadFactionData().Doctrine(f.Presence.Doctrine).PayloadWord(), p.locName(f.ToID), f.ArriveDay)) // DRAFT
 		}

@@ -297,7 +297,7 @@ func TestLiveHiveLaunchCooldown(t *testing.T) {
 	if after := len(presenceBodies(ms.level, "fp1")); after != before-d.Mobility.ShotPop || p.Population != after || p.LastShotDay != 1 {
 		t.Errorf("bodies %d -> %d, record %d, last shot %d", before, after, p.Population, p.LastShotDay)
 	}
-	if n := len(c.Fleets); n != 1 || c.Fleets[0].FromID != loc.ID {
+	if n := len(c.Flights()); n != 1 || c.Flights()[0].FromID != loc.ID {
 		t.Fatalf("fleets %+v", c.Fleets)
 	}
 	launched := 0
@@ -321,7 +321,7 @@ func TestLiveHiveLaunchCooldown(t *testing.T) {
 	materialiseFactions(nil, loc, ms.level, ms.scenario)
 	shotToSpire(t, ms, loc, d)
 	c.FactionDay = history.StarDate(1 + cool)
-	if len(stepLiveFaction(c, loc, ms.level, loaded)) != 1 || len(c.Fleets) != 2 || c.Fleets[1].ToID == c.Fleets[0].ToID {
+	if len(stepLiveFaction(c, loc, ms.level, loaded)) != 1 || len(c.Flights()) != 2 || c.Flights()[1].ToID == c.Flights()[0].ToID {
 		t.Errorf("after the cooldown: fleets %+v", c.Fleets)
 	}
 }

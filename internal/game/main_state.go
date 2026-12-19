@@ -819,11 +819,7 @@ func (s *MainState) generate(md *mapdef.MapDef, activeScenario *scenario.Scenari
 	if x != -1 {
 		// Position camera centred on the starting area.
 		s.camera.CenterOn(x, y, startingZ)
-		s.MainSettlement = settlement.NewSettlement(x, y, startingZ)
-		oldName := s.MainSettlement.Name
-		s.MainSettlement.Name = name
-		delete(settlement.Settlements, oldName)
-		settlement.Settlements[name] = s.MainSettlement
+		s.foundSettlement(name, x, y, startingZ)
 	}
 
 	if activeScenario != nil {
@@ -3342,4 +3338,35 @@ func foundSet(level *world.Level, q *campaign.Quest) bool {
 	}
 	v, ok := level.Flags[q.Objective.Flag+generation.FoundSuffix]
 	return ok && v != nil && v != 0.0 && v != false && v != ""
+}
+
+// foundSettlement makes the level's colony settlement, name, at (x, y, z).
+func (s *MainState) foundSettlement(name string, x, y, z int) {
+	s.MainSettlement = settlement.NewSettlement(x, y, z)
+	oldName := s.MainSettlement.Name
+	s.MainSettlement.Name = name
+	delete(settlement.Settlements, oldName)
+	settlement.Settlements[name] = s.MainSettlement
+}
+
+// foundSettlementLate makes the colony settlement of a level that had no
+// landing spot when it was built (a ship's deck: the hull alone, stamped
+// after, multiple_ships_plan.md decision 17), as a level's first build does.
+func (s *MainState) foundSettlementLate() {
+	if s.MainSettlement != nil || s.level == nil {
+		return
+	}
+	x, y, z := findStartingPlaza(s.level, s.level.SurfaceZ, 5)
+	if x == -1 {
+		return
+	}
+	name := s.settlementCfg.ColonyName
+	if name == "" {
+		name = s.settlementCfg.Name
+	}
+	if name == "" {
+		name = "Colony Alpha"
+	}
+	s.camera.CenterOn(x, y, z)
+	s.foundSettlement(name, x, y, z)
 }

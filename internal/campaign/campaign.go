@@ -16,7 +16,7 @@ import (
 // generation. Bump it when a save's shape changes in a way an older save
 // can't be read as; a campaign of any other version is refused on load
 // (CheckLoadedCampaign, game.LoadCampaign).
-const CampaignVersion = 3
+const CampaignVersion = 4
 
 type Campaign struct {
 	// Version is the save-schema version (see CampaignVersion).
@@ -33,9 +33,10 @@ type Campaign struct {
 	StartID  string `json:"start_id,omitempty"`
 	// Ships is the campaign's one list of ships, each with an owner
 	// (ship.go): where each is, its journey and, for a ship with a deck,
-	// its awake limit and damage. Stage 1 holds the player's one ship only,
-	// in a run that flies one: a hive, autonz or observer run has none.
-	// ShipSeq numbers them.
+	// its awake limit and damage. It holds the player's ships (none in a
+	// hive, autonz or observer run) and every faction's ship, which carries
+	// its Fleet (ship_fleet.go). ShipSeq numbers the player's; a faction's
+	// keeps its fleet ID, numbered by FleetSeq.
 	Ships   []*Ship `json:"ships"`
 	ShipSeq int     `json:"ship_seq,omitempty"`
 	// ViewShip and ViewWorld are what the player was looking at when the
@@ -137,8 +138,9 @@ type Campaign struct {
 	FactionDay history.StarDate `json:"faction_day,omitempty"`
 	// FactionSeq numbers presences (FactionPresence.ID).
 	FactionSeq int `json:"faction_seq,omitempty"`
-	// Fleets are things in flight between locations (eggs a launcher fired)
-	// and faction ships, flying or landed; numbered by FleetSeq.
+	// Fleets are the eggs a launcher fired, in flight between locations;
+	// faction ships are in Ships, with their Fleet (ship_fleet.go). Eggs and
+	// ships alike are numbered by FleetSeq; Flights walks both in order.
 	Fleets   []Fleet `json:"fleets,omitempty"`
 	FleetSeq int     `json:"fleet_seq,omitempty"`
 	// Diplomacy is each faction's stance toward the player where it has
@@ -417,6 +419,9 @@ func (c *Campaign) FuelCost(s *Ship, toID string) int {
 func (c *Campaign) MapLocations() []*Location {
 	out := make([]*Location, 0, len(c.Locations))
 	for _, loc := range c.Locations {
+		if loc.Boarding != nil && !c.DeckShown(loc) {
+			continue // a ship's deck, while it is not held anywhere
+		}
 		if c.IsSeen(loc) {
 			out = append(out, loc)
 		}
