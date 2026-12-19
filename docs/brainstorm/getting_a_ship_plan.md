@@ -288,6 +288,47 @@ Asked the five points the first round raised, in the owner's words:
   decision 15, the helm alone.
 - What the Star Map draws for a derelict adrift, and its art.
 
+## Art for stages 3 and 4
+
+Drawn 2026-12-19. **Art only: none of it is in `data/assets.json`, a tile
+definition or a blueprint.** The generator is
+`scripts/art/shipyard_yard.py` (local, not in the repo).
+
+**Yard tiles and the hull window,** a new sheet
+`assets/tilesets/tiles_shipyard.png` (512x64; suggest the texture name
+`tiles_shipyard`), laid out like `tiles_hull.png`. Tiles are 32x32.
+
+| Piece | Cells (x, y) | Notes |
+|---|---|---|
+| Yard floor, plain | (0, 0), (32, 0) | two variants; a steel plate to a tile, drawn edge to edge |
+| Yard floor, keel mark | (64, 0) | a third variant with a dashed yellow line across |
+| Yard floor, hazard band on one side | N (96, 0), E (128, 0), S (160, 0), W (192, 0) | for the yard's outer row, the band on the side that faces out |
+| Yard floor, hazard band on two sides | NW (224, 0), NE (256, 0), SE (288, 0), SW (320, 0) | the yard's four corners |
+| Hull window | piece m at (m * 32, 32), m = 0 to 15 | the sixteen `hull_wall` pieces with glass let in, in the same order, so a `hull_window` tile is a copy of `hull_wall` with `resource` changed (same `autoTile` and `mixId`, so it joins the wall) |
+
+The band tiles are picked by where a tile sits in the yard's rectangle,
+not by an autotile mask: the yard's outline is fixed (decision 9). The
+window is drawn for the plain hull only (`tiles_hull`), which is what the
+player builds with; the seven makes on `tiles_ships` have none.
+
+**Icons,** 16x16 on `assets/interface/icons.png`, row y = 48:
+
+| Icon | Cell | For |
+|---|---|---|
+| Launch | (160, 48) | the launch order at the shipyard console |
+| Take the helm | (176, 48) | stage 1's order and task, which use the Move icon |
+| Derelict adrift | (192, 48) | a derelict on the Star Map and in lists (stage 3) |
+| Shipyard | (208, 48) | the shipyard's build category or its yard |
+
+Already drawn and wired: the shipyard console and welding arm
+(`ship_stations.png`, row y = 480). The hull pieces a ship is built from
+exist: `hull_wall`, `hull_floor`, the airlock and blast door, the helm,
+the reactor, the FTL drive.
+
+Not drawn: yards of different sizes need no art of their own (the same
+tiles, more of them); the three-stage hull on the slip
+(`assets/structures/shipyard.png`) stays unused by this design.
+
 ## Out of scope
 
 - Being joined by a ship (`civilizations_plan.md`).
@@ -441,8 +482,9 @@ before anyone got there, so in practice the crew are worn down first.
 
 ### Missing art
 
-None needed. Optional: an icon for the Take the helm order and task
-(`icons` sheet, a 16x16 cell, a helm or wheel); it uses the Move icon.
+None needed. The optional icon for the Take the helm order and task is
+drawn and not wired: a ship's wheel at (176, 48) on the `icons` sheet
+("Art for stages 3 and 4"); the order still uses the Move icon.
 
 ### Tests
 
