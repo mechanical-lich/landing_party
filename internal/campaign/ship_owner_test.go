@@ -40,8 +40,10 @@ func TestFactionShipIsAnEntry(t *testing.T) {
 	if got := c.ShipPlace(s); got != "" {
 		t.Errorf("under way, place %q", got)
 	}
-	if x, _, ok := c.ShipXY(s); !ok || x <= home.X || x >= far.X {
-		t.Errorf("under way at x %v (ok %v), not along its flight", x, ok)
+	// The test campaign places its worlds in map order, so far may lie on
+	// either side of home.
+	if x, _, ok := c.ShipXY(s); !ok || x <= min(home.X, far.X) || x >= max(home.X, far.X) {
+		t.Errorf("under way at x %v (ok %v), not along its flight from %v to %v", x, ok, home.X, far.X)
 	}
 	c.StarDate = 5
 	if got := c.ShipPlace(s); got != "far" {
