@@ -1,0 +1,125 @@
+{"name":"shipyard_decks","seed":777,"config":{"rivalsByCount":true}}
+# Hulls of several decks (docs/brainstorm/getting_a_ship_plan.md, decision
+# 23: "Let's support multideck builds"). On the start system's world three
+# people beam down; a small shipyard is laid out (its plates laid at once,
+# its console and a welding arm beside it); a hull is stamped on it a wall
+# tile short with no helm, and a second deck over it joined by stairs. The
+# console's readout names the decks. A colonist builds the missing wall
+# below and, up the stairs, the helm on the upper deck; the yard's outline
+# shows on the deck over it. Launch: both decks become the ship's bottom
+# two decks, the yard bare.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"VM Decks"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"777"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"wait","ticks":20}
+{"op":"debug","cmd":"wake 6"}
+{"op":"debug","cmd":"hour 9"}
+{"op":"wait","ticks":20}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"row:locList:start"}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"campaign.in_orbit","eq":true}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":5}
+{"op":"click","target":"dash:returnSiteBtn"}
+{"op":"wait_until","path":"state","eq":"site","max_ticks":120}
+{"op":"debug","cmd":"hour 9"}
+{"op":"debug","cmd":"place storage_locker -2 -2"}
+{"op":"debug","cmd":"stock metal 30"}
+{"op":"debug","cmd":"stock crystal 10"}
+{"op":"debug","cmd":"stock circuits 5"}
+{"op":"debug","cmd":"unlock shipbuilding"}
+{"op":"debug","cmd":"unlock yard_machinery"}
+# The yard, a hull on it, and a second deck over the hull.
+{"op":"debug","cmd":"yard small 4 -18"}
+{"op":"debug","cmd":"reveal map"}
+{"op":"debug","cmd":"yard hull 1"}
+{"op":"debug","cmd":"yard deck 1"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"shipyard.yards.0.decks","eq":2}
+{"op":"assert","path":"shipyard.yards.0.unjoined","eq":0}
+{"op":"assert","path":"shipyard.yards.0.open","eq":1}
+{"op":"assert","path":"shipyard.yards.0.helms","eq":0}
+{"op":"screenshot","name":"lower_deck"}
+{"op":"debug","cmd":"focus shipyard_console"}
+{"op":"click","target":"focused"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"entity_inspector.text","contains":"on 2 decks"}
+{"op":"assert","path":"entity_inspector.text","contains":"Deck 1: the hull is open at 1 tiles"}
+{"op":"assert","path":"entity_inspector.text","contains":"The hull has no helm."}
+{"op":"screenshot","name":"criteria_by_deck"}
+{"op":"click","target":"inspect:close"}
+{"op":"wait","ticks":2}
+# A colonist closes the hull below.
+{"op":"click","target":"hud:cat_walls"}
+{"op":"click","target":"hud:build_hull_wall"}
+{"op":"click","target":"yard:gap"}
+{"op":"wait","ticks":2}
+{"op":"click","target":"yard:gap","button":"right"}
+{"op":"wait","ticks":2}
+{"op":"click","target":"hud:sub_back"}
+# Up a deck: the yard's outline, the upper deck of the hull.
+{"op":"key","key":"E"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"shipyard.yards.0.view_deck","eq":1}
+{"op":"screenshot","name":"upper_deck_outline"}
+# The helm on the upper deck, from the Shipyard category.
+{"op":"click","target":"hud:cat_shipyard"}
+{"op":"wait","ticks":2}
+{"op":"click","target":"hud:build_helm"}
+{"op":"click","target":"yard:helm_up"}
+{"op":"wait","ticks":2}
+{"op":"click","target":"yard:helm_up","button":"right"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"cursor_mode","eq":"default"}
+{"op":"wait_until","path":"shipyard.yards.0.problems.#","eq":0,"max_ticks":9000}
+{"op":"assert","path":"shipyard.yards.0.helms","eq":1}
+{"op":"screenshot","name":"helm_up_built"}
+{"op":"key","key":"Q"}
+{"op":"wait","ticks":3}
+{"op":"debug","cmd":"focus shipyard_console"}
+{"op":"click","target":"focused"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"entity_inspector.text","contains":"Ready to launch"}
+{"op":"screenshot","name":"criteria_met"}
+# Launch: both decks, the ship's bottom two.
+{"op":"click","target":"inspect:launch"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"player_ships.#","eq":2}
+{"op":"assert","path":"player_ships.1.make","eq":"yard_built"}
+{"op":"assert","path":"player_ships.1.deck","eq":"100x100x4"}
+{"op":"assert","path":"shipyard.yards.0.pieces","eq":0}
+{"op":"assert","path":"shipyard.yards.0.decks","eq":0}
+{"op":"click","target":"inspect:close"}
+{"op":"wait","ticks":3}
+{"op":"key","key":"E"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"upper_deck_bare"}
+{"op":"key","key":"Q"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"tab:ships"}
+{"op":"wait","ticks":2}
+{"op":"click","target":"row:ships:ship2"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":60}
+{"op":"wait","ticks":20}
+{"op":"screenshot","name":"aboard_lower"}
+{"op":"key","key":"E"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"camera.z","eq":1}
+{"op":"screenshot","name":"aboard_upper"}

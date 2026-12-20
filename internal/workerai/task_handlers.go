@@ -1091,6 +1091,9 @@ func handleBuildTask(level *world.Level, entity *ecs.Entity, wc *components.Work
 			} else if buildable.Patch {
 				PatchBreach(level, buildRequest.X, buildRequest.Y, buildRequest.Z)
 			} else if buildable.IsEntity {
+				if buildable.Hatch {
+					cutHatch(level, buildRequest.X, buildRequest.Y, buildRequest.Z)
+				}
 				bp := buildRequest.Type
 				if buildable.Type != "" {
 					bp = buildable.Type // an entry that places another's blueprint (a new FTL drive)
@@ -1225,6 +1228,17 @@ func handleBuildTask(level *world.Level, entity *ecs.Entity, wc *components.Work
 			releaseTaskAfterFailedMove(wc, pathFound)
 		}
 	}
+}
+
+// cutHatch clears the wall at (x, y, z) for a hatch's door, floored as the
+// hull it was part of (a station's gantry yard, getting_a_ship_plan.md,
+// decision 24).
+func cutHatch(level *world.Level, x, y, z int) {
+	level.ClearMiddle(x, y, z)
+	if t := level.GetTilePtr(x, y, z); t != nil && t.Floor.IsEmpty() {
+		level.SetFloor(x, y, z, "hull_floor", 0)
+	}
+	level.InvalidateSunColumn(x, y)
 }
 
 // stepOutOfFootprint moves a builder standing inside the w x h footprint at

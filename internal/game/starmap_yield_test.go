@@ -7,9 +7,7 @@ import "testing"
 // fibre world (materials stage 2: alien flora drops fibre), and every planet
 // or rock with ore veins shows metal.
 func TestWorldYieldEstimate(t *testing.T) {
-	if err := LoadPlanetLabData(); err != nil {
-		t.Fatalf("load map data: %v", err)
-	}
+	loadPlanetLabData(t)
 	get := func(id string) worldYield {
 		t.Helper()
 		y, ok := yieldFor(id)

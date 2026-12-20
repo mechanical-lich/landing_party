@@ -1176,6 +1176,7 @@ func (s *MainState) Draw(screen *ebiten.Image) {
 	world.EntityResource = nil
 	world.DrawRadiationOverlay(s.level, s.worldImage, s.camera)
 
+	s.drawYardColumns(s.worldImage) // a yard's outline on the decks over it (shipyard_outline.go)
 	s.drawTasks(s.worldImage)
 	s.drawBreachMarkers(s.worldImage) // hull breaches aboard, outlined (ship_alerts.go)
 	drawStackLabels(s.worldImage, s.level, s.camera)
@@ -2286,10 +2287,15 @@ func (s *MainState) techLocked(kind string) bool {
 	return t != "" && !s.hasTech(t)
 }
 
-// onYard reports whether (x, y, z) is a tile of a shipyard's yard on this
-// site (a ship's pieces may be built there).
+// onYard reports whether (x, y, z) is in a shipyard's column on this site:
+// a tile of its yard or over one, on a deck a hull may be built on (a
+// ship's pieces may be built there).
 func (s *MainState) onYard(x, y, z int) bool {
-	return s.level != nil && !s.aboardShip() && s.level.YardAt(x, y, z) != nil
+	if s.level == nil || s.aboardShip() {
+		return false
+	}
+	yd := s.level.YardColumnAt(x, y, z)
+	return yd != nil && z <= yd.Top(s.level.GetDepth())
 }
 
 // aboardShip reports whether this state is one of the player's ships.

@@ -212,6 +212,9 @@ to learn.
    criteria, the launch that turns the yard's contents into a deck of
    the standard size; the same move enlarges a claimed ship's deck
    (decision 16).
+5. **The shipyard, second pass** (decisions 23 to 26): hulls of several
+   decks, a station's yard on a gantry over open space, and the
+   Shipbuilding techs. Built: "As built (stage 5)".
 
 Stage 1 needs the follow-up "every ship in the one list" merged. Stages
 3 and 4 are independent of each other and of stage 2, and could be built
@@ -344,6 +347,56 @@ unless the load enlarges it; that is for the build to say.
 
 Nothing in the game resizes a level, and growing a ship past 100 by 100
 is out of this plan.
+
+## Decisions, seventh round (owner, 2026-12-19)
+
+Asked stage 4's four open questions (its as-built, "Questions for the
+owner", 1, 2, 3 and 5), each with the coordinating session's pick. In the
+owner's words:
+
+23. **Hulls of several decks:** "Let's support multideck builds". (The
+    pick put to them was to keep one level for now; they chose
+    otherwise.) A hull built on a yard over more than one level launches
+    whole: the launch carries the yard's column, up to the standard
+    depth of 4 decks, not only the yard's own level.
+24. **A station's yard:** "I agree, let station yards stand over open
+    space beside its hull like a gantry". So a station is not limited to
+    the small yard its rooms can hold.
+25. **What a launch takes:** "I agree, only what's inside the hull.
+    (Makes multideck builds easier too)". As built in stage 4: the hull
+    and what stands on it; a person or thing on a bare plate outside the
+    hull stays, as do creatures and rivals that are not the colony's.
+26. **The console and welding arm:** "Put them behind tech. I like the
+    idea of a Shipbuilding tech tree". So shipbuilding is researched,
+    and is a small tree of its own, not one tech.
+
+### The second pass, as a draft (built: "As built (stage 5)")
+
+The coordinating session's draft of what decisions 23 to 26 ask for; the
+numbers and the tree's shape are for the build to propose and the owner
+to change.
+
+- **Several decks:** the yard marks a column, not one level. The closed
+  hull check runs on every deck that has hull on it, with stairs or
+  hatches joining them counted as inside; the helm may be on any deck;
+  the least size counts floor on all decks. The launch moves every deck
+  of the column by one offset into the standard level, lowest deck to
+  `ship.HullDeck`. What stands in the column outside the hull stays
+  (decision 25), on whichever level it is. Open: what holds an upper
+  deck up while it is built on a site (the site's own rules for floors
+  over air), and how the yard's outline is shown on the levels above.
+- **A station's gantry:** at a station, a yard is laid over open space
+  against the station's hull: its plates are built outward from an edge
+  of the station, and builders work it in suits. On a world a yard still
+  needs clear, level ground. Open: where the gantry may attach, and
+  whether its plates need the station's power.
+- **The Shipbuilding techs:** a small tree in the colony's research.
+  Draft shape: *Shipbuilding* (the small yard, its console, the hull
+  pieces) leads to *Yard Machinery* (the welding arm, the medium yard),
+  then *Heavy Yards* (the large yard), with *FTL Drive Construction*
+  (decision 21) moved to hang from Shipbuilding. Like the drive's tech,
+  none of these may be taken by the settlement director or a faction,
+  so the soaks do not move.
 
 ## Open for the build
 
@@ -1198,3 +1251,244 @@ Built after the checks above, on the same branch.
   `vmtest/out/shipyard/f7e3a14/0010_drive_locked.png`,
   `0011_no_drive_travel.png`, `0012_drive_unlocked.png`,
   `0013_drive_aboard_travel.png`.
+
+## As built (stage 5)
+
+Built 2026-12-19 on `claude/shipyard-2-1e5dfd` from dev c444f42: decisions
+23 to 26. Developer docs: `the_ship.md` "Shipyards (getting a ship, stages 4
+and 5)", `vmtest.md` (the `yard deck|finish|spot|gantry` debug commands, the
+`yard:helm_up`, `yard:stairs`, `yard:spot` targets, the `shipyard` state's
+new fields, three new scripts).
+
+### How a hull of several decks plays (decision 23)
+
+1. A yard marks a column: its own deck and the decks over it, four in all
+   (the standard ship's depth), or as many as the site has above it. On the
+   decks over the yard its rectangle is outlined in the hazard band's
+   colour, so the player sees where an upper deck may go.
+2. The upper deck is built as any floor over a site's air is: stairs up
+   inside the hull, then floors and walls from the stairs outward. Nothing
+   in the site's rules stops a floor over air, so no scaffolding or
+   exemption was needed. The helm, a window, the drive and the other yard
+   pieces may be built on any deck of the column, not beside it.
+3. The console's readout gives the hull's tiles "on N decks" and the yard
+   "N decks high", and names each problem's deck: "Deck 2: the hull is open
+   at 3 tiles: …", "Deck 2: not joined to the deck below by stairs inside
+   the hull." A hull on the yard's deck alone reads exactly as in stage 4.
+4. Launch: every deck goes by one offset, the yard's deck to the ship's
+   bottom deck and each deck above to the next, people and fixtures on
+   each. Aboard, Q and E move between the ship's decks as on any ship.
+
+### The criteria across decks
+
+- On the yard's own deck a hull piece is what stage 4 counted. On the decks
+  over it only what was built counts (`yardPieceAt`): a built wall, window
+  or stairs (a build.json tile), a laid floor, a door. The site's air, and
+  any rock of a hill over the yard, is not the hull.
+- **Closed** on every deck: no floor inside touches a tile that is not the
+  hull's or the yard's edge. Stairs count as inside, with or without a floor
+  under them. Stairs up from the column's top deck, down from the yard's
+  deck, or into no hull open the hull where they stand.
+- **Joined**: each deck with hull above the yard's has stairs inside the
+  hull to the deck below. An upper deck with no stairs to it, or over a
+  deck with no hull, is named. A deck that overhangs the yard is open at
+  the yard's edge.
+- **A helm** on any deck; **the least size** counts the floors inside on
+  every deck.
+
+### What the launch carries and leaves (decision 25)
+
+- Carries the hull's tiles on every deck and what stands on them, as stage
+  4 does on one deck. The site's air or vacuum inside the hull stays behind:
+  the ship's deck is sealed.
+- Leaves what is in the column off the hull, on each deck: a stranger on the
+  hull, the colony's people on bare plates, anything beside the hull. The
+  decks over the yard are open air again (vacuum at a station), the yard's
+  deck bare plates.
+- A hull on one deck launches exactly as before
+  (`TestShipyardLaunchCarriesEveryDeck` checks the ship's upper decks stay
+  empty; the stage 4 launch test passes unchanged).
+
+### A station's gantry (decision 24)
+
+- At a station (a level with modules) a yard may lie wholly over open space
+  with its edge against the station, in every size (the test lays a small,
+  a medium and a large one on its station). Open space away from the hull,
+  or a rectangle partly over the station, is refused. On a world a yard
+  still needs clear, level ground (the air over a yard too is refused).
+- **The way out**: if the yard touches a station floor one can stand on (the
+  docking arm's mouth) its builders step off onto it. Otherwise, where it
+  meets the station's wall with a deck behind it, laying it orders a hatch:
+  `gantry_hatch`, an airlock that is cut through the wall (the wall
+  cleared, then the airlock placed), the one nearest the middle of the edge
+  they share. With neither, the gantry is refused ("needs a way out to it").
+- **Suits**: a laid plate is a floor in vacuum, walkable, so plates and the
+  hull on the gantry are suited work under the suit rule (a Labourer from a
+  rack). A colonist cuts the hatch from inside and a suited Labourer lays
+  the plate beyond it (`TestShipyardGantryHatchAndPlateByColonists`).
+- **Power**: none needed, for the plates, the hatch or the console.
+- **The launch** puts the ship at the station's place, in orbit of it
+  (beside it), as for a world. The gantry's bare plates are open to space
+  again. Stations have 4 or 5 decks; a yard on the dock deck (deck 1) of a
+  4-deck station is 3 decks high.
+- The yard record says `gantry` (saved).
+
+### The Shipbuilding techs (decision 26)
+
+| Tech | After | Unlocks | Work | Cost | Int |
+|---|---|---|---|---|---|
+| Shipbuilding | Basic Metallurgy | Small Shipyard, Shipyard Console, Hull Window | 300 | metal 20, crystal 6 | 10 |
+| Yard Machinery | Shipbuilding | Welding Arm, Medium Shipyard | 400 | metal 30, crystal 10 | 12 |
+| Heavy Yards | Yard Machinery | Large Shipyard | 500 | metal 40, crystal 12 | 13 |
+| FTL Drive Construction | Shipbuilding (was Advanced Radiation Shielding) | FTL Drive | 600 | metal 40, crystal 20, radioactive 10 (unchanged) | 14 |
+
+All four are `manual_only`: no director or faction takes them
+(`TestDirectorLeavesShipbuildingToThePlayer`). They are at the end of the
+colony's research list, after the techs the directors walk. Locked entries
+show greyed with "(requires …)" as other locked entries do, and a click on
+one orders nothing.
+
+Where this departs from the coordinating session's draft, and why:
+
+- **Shipbuilding comes after Basic Metallurgy**, not as a root: hull work is
+  metalwork, and it keeps the yard off a colony's very first research.
+- **The hull pieces are not locked.** Hull wall, hull floor, the airlock, the
+  blast door, stairs and the helm are built aboard every ship, in repairs,
+  and by the directors' builds. Locking them would change what simulated
+  sites build and lock a ship's own repairs. Only the Hull Window, new with
+  stage 4 and built by no director, goes behind Shipbuilding.
+- **FTL Drive Construction loses Advanced Radiation Shielding.** A tech has
+  one prerequisite, so it hangs from Shipbuilding alone. It keeps its
+  radioactive material cost and Int 14.
+
+### Draft numbers (all in data)
+
+- The techs above (`data/research.json`).
+- A yard's column: 4 decks (`world.YardDecks`, held equal to
+  `ship.LevelDepth`).
+- Gantry hatch (`gantry_hatch`): metal 3, crystal 1 (an airlock's), build
+  time 20.
+- Words, all DRAFT: the techs' names and descriptions, the readout's deck
+  lines, the gantry's refusals, the hatch's name and description, the
+  yards' descriptions (now naming the gantry and the decks over the yard),
+  "Requires … research." on the locked entries.
+
+### Choices made in the build (drafts for the owner)
+
+- A station is a level with modules; a yard laid on a station's floor (not
+  a gantry) is still allowed, as in stage 4.
+- The hatch is chosen by place (nearest the middle of the edge the gantry
+  shares with the station), not by whether the colony can walk to it today:
+  a station's dead doors may stand between.
+- While a hull on a gantry is built its inside is vacuum (the plates' space
+  is under the floors), so all its work is suited; only the launch seals it.
+- A gantry's plates that no builder can reach yet wait; a worker's failed
+  try logs "[PATH] … no path" once and stops the order for the task's
+  restart delay, as for any build out of reach. Plates are taken nearest
+  first, so the work spreads out from the hatch.
+- A welding arm on the yard's deck speeds work on every deck of the column
+  within its reach.
+- Two yards' columns may not overlap (a yard laid on an upper deck over
+  another's column is refused).
+
+### Save
+
+`CampaignVersion` is **7**: a yard saves `gantry`. A version 6 save is
+refused, as the code already does. Round trips: a two-deck hull half built,
+with orders on the upper deck (`TestShipyardDecksSaveRoundTrip`); a gantry
+after its launch (`TestShipyardGantryLaidAndLaunched`); the techs known
+(`TestShipbuildingTechsLockTheirEntries`).
+
+### Tests
+
+- World `shipyard_test.go`: `TestYardColumn` (the column, its top on a
+  shallow level, overlaps across decks, `YardColumnAt`).
+- Game `shipyard_decks_test.go`: the column is the ship's depth and the deck
+  over a test yard is open air; the closed-hull check across decks (two
+  decks, a helm below and above, no helm, an open upper deck, a stairwell
+  into no hull, an upper deck off the yard's edge, decks with no stairs
+  between, two small decks large enough together, one alone too small, the
+  readout's decks); the launch carries every deck and leaves what is off
+  the hull on each level, the deck over the yard open air again, after a
+  load; a one-deck hull leaves the ship's upper decks empty; pieces over the
+  yard and not beside it, a colonist building the helm on the upper deck up
+  the stairs; the save round trip.
+- Game `shipyard_gantry_test.go`: every yard size fits on a station, away
+  from the hull or partly over it refused, the air over a world's yard
+  refused, no gantry on a world; laid, its plates and hatch ordered, a plate
+  in vacuum, a hull on it launched beside the station, sealed, the plates
+  open to space again, after a load; the hatch cut and the plate beyond it
+  laid by suited colonists.
+- Game `shipbuilding_techs_test.go`: each tech's place in the tree, what it
+  locks and opens, the common hull pieces never locked, a click laying no
+  yard before Shipbuilding and one after, the techs after a load.
+- Director `shipbuilding_research_test.go`: with every other tech known, a
+  lab and the materials, the director researches none of the four and does
+  research the one ordinary tech left.
+- Changed: `TestColonyDoctrineResearchMatchesOldGame` (the three techs).
+- vmtest: `shipyard_decks`, `shipyard_gantry`, `shipbuilding_techs` (new).
+
+### Checks
+
+Logs in the main checkout's `.claude/checks/`. Baseline: `f7e3a14/` (the
+same game code as dev c444f42), and `c444f42/vmtest-all.log`, a `vmtest-all`
+run here from a scratch worktree of c444f42 to compare states against.
+
+- **ed65852** (all code): `make vmtest-all` (3 min 12 s) 92 of 92 pass;
+  `make vmtest-check` (2 s) ok; history dump (1 s) identical to the
+  baseline's line for line; `make soak` (7 min 27 s) every table row and
+  PASS line identical to the baseline's, 8 PASS, no FAIL. `make test`
+  (2 min 23 s) failed one new test, `TestShipyardGantryHatchAndPlateByColonists`,
+  in its setup (the colonists moved behind the hatch could not walk to it):
+  seen once in the full parallel run, never alone, shuffled or with that
+  process's earlier tests. Another test's leftover state is the likely
+  cause, not found.
+- **3684a00** (that test now tries each spot until its builders reach the
+  hatch; nothing else changed): `make test` passes. It took 85 minutes
+  because the machine slept during the run (its power log shows the
+  sleeps), not 2 min.
+- **vmtest states against c444f42's**: 88 of 89 byte for byte the same.
+  `shipyard` moves by the readout's "4 decks high" and the state's new
+  fields (`decks`, `unjoined`, `column`, `gantry`, `view_deck`); its
+  `shipyard_menu` frame shows the yards, console and arm locked (no research
+  in that script). `shipyard_decks`, `shipyard_gantry` and
+  `shipbuilding_techs` are new.
+- **The game's log** across all 92 scripts: the two new lines are the
+  `[shipyard] … launched as …` lines of the new scripts, once each. No new
+  repeating line.
+- **Frames:** `vmtest/out/shipyard_decks/ed65852/`: `0002_criteria_by_deck`,
+  `0003_upper_deck_outline`, `0004_helm_up_built`, `0006_upper_deck_bare`,
+  `0008_aboard_upper`; `vmtest/out/shipyard_gantry/ed65852/`:
+  `0001_gantry_laid`, `0002_gantry_hull`, `0004_gantry_bare`,
+  `0007_starmap_beside_station`; `vmtest/out/shipbuilding_techs/ed65852/`:
+  `0001_all_locked`, `0003_small_yard_laid`, `0004_all_open`.
+
+### Missing art
+
+None needed. Wished for, not drawn: a gantry plate (an open truss over
+space) on `tiles_shipyard`, 32 by 32, in the same eleven variants as the
+yard plates (the band, the keel, the plain plates), for a gantry's plates
+to look different from a world yard's. The outline over the yard is drawn
+by code (the hazard band's colour); the hatch is the airlock's sprite.
+
+### Questions for the owner
+
+1. **What holds an upper deck up.** Nothing in a site's rules stops a floor
+   over air: an upper deck is built from stairs outward like any floor
+   above ground, so no exemption or scaffolding was built.
+   Recommendation: keep it so; scaffolding only if the owner wants the
+   look.
+2. **Where a gantry attaches, and power.** Built: anywhere its edge meets
+   the station, if builders can step onto it from a floor (the docking
+   arm's mouth) or a hatch can be cut through a wall with a deck behind it.
+   No power for the plates, hatch or console. Recommendation: keep both.
+   One known gap: the hatch is chosen by place, so a station's dead doors
+   may stand between the colony and it until they are forced.
+3. **A ship taller than the site allows.** Built: the column is cut at the
+   level's top and the readout says how many decks high the yard is. On a
+   world there is room for all four; on a 4-deck station whose dock is
+   deck 1, a gantry on the dock deck is 3 decks high. Recommendation: keep
+   it so.
+4. **The tree's shape.** The departures above: Shipbuilding after Basic
+   Metallurgy, the common hull pieces not locked, FTL Drive Construction
+   after Shipbuilding alone (no longer after Advanced Radiation Shielding).

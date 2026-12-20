@@ -63,6 +63,10 @@ type Buildable struct {
 	// shipyard's yard at a site (the helm), whatever else limits where it
 	// is built.
 	YardPiece bool `json:"yard_piece,omitempty"`
+	// Hatch: the build cuts through the wall at its tile before placing its
+	// type (a door): a station's gantry yard's way out to its plates
+	// (getting_a_ship_plan.md, decision 24). Ordered with the gantry only.
+	Hatch bool `json:"hatch,omitempty"`
 }
 
 // YardSize is the yard a shipyard build lays out; ok false for any other

@@ -27,3 +27,24 @@ func TestYardFloorVariantByPlace(t *testing.T) {
 		t.Errorf("yards %+v", lv.Yards)
 	}
 }
+
+// A yard's column is its rectangle on its deck and the YardDecks-1 decks
+// over it, cut at the level's top; two yards whose columns meet overlap,
+// one stacked on the other's column included.
+func TestYardColumn(t *testing.T) {
+	yd := Yard{X: 10, Y: 20, Z: 2, W: 6, H: 5}
+	if !yd.InColumn(10, 20, 2) || !yd.InColumn(15, 24, 2+YardDecks-1) || yd.InColumn(15, 24, 2+YardDecks) || yd.InColumn(15, 24, 1) || yd.InColumn(16, 24, 3) {
+		t.Error("InColumn")
+	}
+	if yd.Top(12) != 2+YardDecks-1 || yd.Top(4) != 3 {
+		t.Errorf("Top: %d on 12 decks, %d on 4", yd.Top(12), yd.Top(4))
+	}
+	if !yd.Overlaps(Yard{X: 12, Y: 21, Z: 4, W: 2, H: 2}) || yd.Overlaps(Yard{X: 12, Y: 21, Z: 2 + YardDecks, W: 2, H: 2}) {
+		t.Error("Overlaps across decks")
+	}
+	lv := &Level{}
+	lv.AddYard("shipyard_small", 0, 0, 1, 4, 4)
+	if lv.YardColumnAt(1, 1, 3) == nil || lv.YardColumnAt(1, 1, 0) != nil || lv.YardAt(1, 1, 3) != nil {
+		t.Error("YardColumnAt")
+	}
+}

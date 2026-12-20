@@ -16,9 +16,7 @@ import (
 
 func labSpec(t *testing.T, mapID, scenarioID string) PlanetLabSpec {
 	t.Helper()
-	if err := LoadPlanetLabData(); err != nil {
-		t.Fatal(err)
-	}
+	loadPlanetLabData(t)
 	empty := t.TempDir()
 	t.Cleanup(func() {
 		_ = mapdef.Load(empty)

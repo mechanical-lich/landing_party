@@ -672,7 +672,7 @@ and death), `hulls_test.go` (the rack in the start or engine room, off any
 doorway, reached without digging; the engine room's corners reached and
 cutting nothing off), the tutorial walkthroughs. vmtest `hull_breach`.
 
-## Shipyards (getting a ship, stage 4)
+## Shipyards (getting a ship, stages 4 and 5)
 
 `internal/game/shipyard.go`, `deck_move.go`, `internal/world/shipyard.go`;
 docs/brainstorm/getting_a_ship_plan.md, "As built (stage 4)".
@@ -717,6 +717,44 @@ docs/brainstorm/getting_a_ship_plan.md, "As built (stage 4)".
   rooms, regions, stamps, modules, flags, its settlements' orders), and the
   claim makes the ship's state on it (`shipStateFor`); claimed under the
   player, the game goes on aboard the new state.
+- **Hulls of several decks** (stage 5, decision 23): a yard marks a
+  column, its deck and the decks over it, `world.YardDecks` (4, the
+  standard depth) in all, or as many as the level has (`Yard.Top`,
+  `InColumn`, `Level.YardColumnAt`). On the decks over the yard only what
+  was built counts as the hull (`yardPieceAt`: a built wall, window or
+  stairs, a laid floor, a door), not the site's air or rock. Stairs are
+  inside (with or without a floor under them); stairs up from the top
+  deck, down from the yard's, or into no hull open it. `checkYard` runs on
+  every deck: `Decks` (the decks with hull), `Unjoined` (a deck above the
+  yard's with no stairs inside the hull to the deck below), the helm on any
+  deck, the least size over all of them; with the hull on more than the
+  yard's own deck the readout names each problem's deck. `moveYard` moves
+  the column by one offset, the yard's deck to `ship.HullDeck` and each
+  deck above to the next, and leaves the site's air or vacuum inside the
+  hull behind (the hull is sealed); `clearYard` gives the decks over the
+  yard back their air (a world) or vacuum (a station). Ship pieces may be
+  built anywhere in the column (`onYard`); a welding arm on the yard's deck
+  reaches up the column. The yard's outline is drawn on the decks over it
+  (`shipyard_outline.go`). Yards' columns may not overlap.
+- **A station's gantry** (stage 5, decision 24, `shipyard_gantry.go`): on a
+  station's level (`stationLevel`: it has modules) a yard may instead lie
+  wholly over open space (`openSpace`) with its edge against the station
+  (`stationTile`), any size (`gantrySpot`, through `yardSpotAt`, which
+  `yardClearWhy` reads). Its builders need a way out: a station floor one
+  can stand on beside it (the docking arm's mouth), or else a hatch cut
+  through the wall it meets, where a deck lies behind (the one nearest the
+  middle of the shared edge): `gantry_hatch`, an airlock build marked
+  `hatch` that clears the wall first (`workerai.cutHatch`). The record says
+  `Gantry`. Its plates are floors over vacuum (the tile's middle stays
+  `space`), so work on them and on the hull built there is suited work (the
+  suit rule); at the launch the hull is sealed and the bare plates are open
+  to space again. The ship launched is at the station's place (beside it).
+- **The Shipbuilding techs** (stage 5, decision 26): `shipbuilding` (after
+  Basic Metallurgy: the small yard, the console, the hull window),
+  `yard_machinery` (the welding arm, the medium yard), `heavy_yards` (the
+  large yard), and `ftl_drive_construction` now after `shipbuilding`; every
+  one `manual_only`. Hull walls, floors, doors, stairs and the helm are not
+  locked (ships and the directors build them).
 - **The FTL drive** (decision 21): FTL Drive Construction (research,
   `manual_only`: no director takes it) unlocks `ftl_drive_build`, which
   places the run's `ftl_drive` (an entity build places its entry's `type`).

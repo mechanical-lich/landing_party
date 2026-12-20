@@ -28,22 +28,43 @@ const (
 	yardBandSW
 )
 
+// YardDecks is how many decks a yard's column holds (decision 23, the
+// owner: "Let's support multideck builds"): the standard ship level's depth
+// (ship.LevelDepth; the game's tests hold the two equal). A hull may be
+// built on the yard's deck and the decks above it, up to this many.
+const YardDecks = 4
+
 // Yard is one shipyard's rectangle: (X, Y) its top-left tile on deck Z, W
 // by H tiles. ID is unique on its level; Size is its size's id
-// (data/build.json, the shipyard entries).
+// (data/build.json, the shipyard entries). Its column is the rectangle on
+// deck Z and the decks above, YardDecks in all (as many as the level has).
+// Gantry marks a station's yard laid over open space beside its hull
+// (decision 24): its plates stand in vacuum.
 type Yard struct {
-	ID   int    `json:"id"`
-	Size string `json:"size"`
-	X    int    `json:"x"`
-	Y    int    `json:"y"`
-	Z    int    `json:"z"`
-	W    int    `json:"w"`
-	H    int    `json:"h"`
+	ID     int    `json:"id"`
+	Size   string `json:"size"`
+	X      int    `json:"x"`
+	Y      int    `json:"y"`
+	Z      int    `json:"z"`
+	W      int    `json:"w"`
+	H      int    `json:"h"`
+	Gantry bool   `json:"gantry,omitempty"`
 }
 
 // In reports whether (x, y, z) is one of the yard's tiles.
 func (yd Yard) In(x, y, z int) bool {
 	return z == yd.Z && x >= yd.X && x < yd.X+yd.W && y >= yd.Y && y < yd.Y+yd.H
+}
+
+// InColumn reports whether (x, y, z) lies in the yard's column: over one
+// of its tiles, on its deck or one of the YardDecks-1 decks above.
+func (yd Yard) InColumn(x, y, z int) bool {
+	return z >= yd.Z && z < yd.Z+YardDecks && x >= yd.X && x < yd.X+yd.W && y >= yd.Y && y < yd.Y+yd.H
+}
+
+// Top is the highest deck of the yard's column on a level depth decks deep.
+func (yd Yard) Top(depth int) int {
+	return min(yd.Z+YardDecks, depth) - 1
 }
 
 // Near reports whether (x, y, z) is within r tiles of the yard's rectangle
@@ -52,9 +73,9 @@ func (yd Yard) Near(x, y, z, r int) bool {
 	return z == yd.Z && x >= yd.X-r && x < yd.X+yd.W+r && y >= yd.Y-r && y < yd.Y+yd.H+r
 }
 
-// Overlaps reports whether the two yards share a tile.
+// Overlaps reports whether the two yards' columns share a tile.
 func (yd Yard) Overlaps(o Yard) bool {
-	return yd.Z == o.Z && yd.X < o.X+o.W && o.X < yd.X+yd.W && yd.Y < o.Y+o.H && o.Y < yd.Y+yd.H
+	return yd.Z < o.Z+YardDecks && o.Z < yd.Z+YardDecks && yd.X < o.X+o.W && o.X < yd.X+yd.W && yd.Y < o.Y+o.H && o.Y < yd.Y+yd.H
 }
 
 // FloorVariant is the yard floor's variant at (x, y): picked by where the
@@ -93,6 +114,17 @@ func (yd Yard) FloorVariant(x, y int) int {
 func (l *Level) YardAt(x, y, z int) *Yard {
 	for i := range l.Yards {
 		if l.Yards[i].In(x, y, z) {
+			return &l.Yards[i]
+		}
+	}
+	return nil
+}
+
+// YardColumnAt is the yard whose column holds (x, y, z), nil when none
+// does.
+func (l *Level) YardColumnAt(x, y, z int) *Yard {
+	for i := range l.Yards {
+		if l.Yards[i].InColumn(x, y, z) {
 			return &l.Yards[i]
 		}
 	}

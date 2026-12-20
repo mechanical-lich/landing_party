@@ -1,0 +1,88 @@
+{"name":"shipyard_gantry","seed":114,"config":{"debugDisableLighting":true,"rivalsByCount":true}}
+# A station's gantry (docs/brainstorm/getting_a_ship_plan.md, decision 24:
+# "let station yards stand over open space beside its hull like a gantry").
+# Seed 114's sys_73 is a quiet abandoned station (lore_station's). Three
+# people land at its dock; with Shipbuilding known a small yard's ghost over
+# open space beside the hull is open; a gantry yard is laid there (its
+# plates laid at once, in vacuum; its hatch cut through the hull; its
+# console on the station's floor), a hull stamped on it and finished. The
+# console reads it ready; the launch puts the new ship beside the station,
+# its deck sealed, the gantry's plates open to space again. Lighting is off
+# so the station shows whole.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"VM Gantry"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"114"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"debug","cmd":"wake 6"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"debug","cmd":"see sys_73"}
+{"op":"click","target":"row:locList:sys_73"}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"campaign.location_id","eq":"sys_73"}
+{"op":"assert","path":"campaign.scenario","eq":"abandoned_station"}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":5}
+{"op":"click","target":"dash:returnSiteBtn"}
+{"op":"wait_until","path":"state","eq":"site","max_ticks":60}
+{"op":"wait","ticks":5}
+{"op":"debug","cmd":"unlock shipbuilding"}
+{"op":"debug","cmd":"reveal map"}
+# The gantry: laid over open space against the station's hull.
+{"op":"debug","cmd":"yard gantry small"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"shipyard.yards.0.gantry","eq":true}
+{"op":"assert","path":"shipyard.yards.0.unlaid","eq":0}
+{"op":"assert","path":"shipyard.yards.0.pieces","eq":0}
+{"op":"screenshot","name":"gantry_laid"}
+{"op":"debug","cmd":"yard hull 1"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"shipyard.yards.0.open","eq":1}
+{"op":"assert","path":"shipyard.yards.0.helms","eq":0}
+{"op":"screenshot","name":"gantry_hull"}
+{"op":"debug","cmd":"yard finish 1"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"shipyard.yards.0.problems.#","eq":0}
+{"op":"debug","cmd":"focus shipyard_console"}
+{"op":"click","target":"focused"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"entity_inspector.blueprint","eq":"shipyard_console"}
+{"op":"assert","path":"entity_inspector.text","contains":"Ready to launch"}
+{"op":"screenshot","name":"gantry_ready"}
+# Launch: beside the station.
+{"op":"click","target":"inspect:launch"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"player_ships.#","eq":2}
+{"op":"assert","path":"player_ships.1.make","eq":"yard_built"}
+{"op":"assert","path":"player_ships.1.location_id","eq":"sys_73"}
+{"op":"assert","path":"player_ships.1.deck","eq":"100x100x4"}
+{"op":"assert","path":"shipyard.yards.0.pieces","eq":0}
+{"op":"assert","path":"shipyard.yards.0.gantry","eq":true}
+{"op":"click","target":"inspect:close"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"gantry_bare"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"tab:ships"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"ships_tab"}
+{"op":"click","target":"row:ships:ship2"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":60}
+{"op":"wait","ticks":20}
+{"op":"screenshot","name":"aboard_launched"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"screenshot","name":"starmap_beside_station"}

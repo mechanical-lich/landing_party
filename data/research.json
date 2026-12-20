@@ -913,6 +913,36 @@
         "requires_tech": "grey_hull_lattice",
         "develop": { "hull": "_draft Ring 18, the fourth deck" }
     },
+    "shipbuilding": {
+        "name": "Shipbuilding",
+        "description": "DRAFT. How a hull is laid out and welded on a yard. Unlocks the Small Shipyard, the Shipyard Console and the Hull Window.",
+        "duration": 300,
+        "cost": { "metal": 20, "crystal": 6 },
+        "required_building": "research_lab",
+        "required_int": 10,
+        "requires_tech": "basic_metallurgy",
+        "manual_only": true
+    },
+    "yard_machinery": {
+        "name": "Yard Machinery",
+        "description": "DRAFT. The machines that build a hull faster and bigger. Unlocks the Welding Arm and the Medium Shipyard.",
+        "duration": 400,
+        "cost": { "metal": 30, "crystal": 10 },
+        "required_building": "research_lab",
+        "required_int": 12,
+        "requires_tech": "shipbuilding",
+        "manual_only": true
+    },
+    "heavy_yards": {
+        "name": "Heavy Yards",
+        "description": "DRAFT. A yard for a hull the size of a frigate. Unlocks the Large Shipyard.",
+        "duration": 500,
+        "cost": { "metal": 40, "crystal": 12 },
+        "required_building": "research_lab",
+        "required_int": 13,
+        "requires_tech": "yard_machinery",
+        "manual_only": true
+    },
     "ftl_drive_construction": {
         "name": "FTL Drive Construction",
         "description": "DRAFT. How to build an FTL drive from nothing: the field coils, the core and its shielding. Unlocks the FTL Drive for new ships, built on a shipyard's yard or aboard.",
@@ -920,7 +950,7 @@
         "cost": { "metal": 40, "crystal": 20, "radioactive_material": 10 },
         "required_building": "research_lab",
         "required_int": 14,
-        "requires_tech": "advanced_radiation_shielding",
+        "requires_tech": "shipbuilding",
         "manual_only": true
     }
 }

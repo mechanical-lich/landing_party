@@ -1,6 +1,7 @@
 package game
 
 import (
+	"sort"
 	"testing"
 
 	"github.com/mechanical-lich/landing_party/internal/components"
@@ -120,4 +121,79 @@ func moveTo(level *world.Level, e *ecs.Entity, x, y, z int) {
 	pc, _ := entityPos(e)
 	pc.SetPosition(x, y, z)
 	level.AddEntity(e)
+}
+
+// stationYardScene is a human campaign whose ship has travelled to a
+// station site, the nearest one, with two of its colonists beamed down onto
+// it; nil when the galaxy of the seeds tried has none.
+func stationYardScene(t *testing.T) (*remoteWorld, *MainState, string) {
+	t.Helper()
+	saveInTempDir(t)
+	useContentTables(t)
+	useRealCosts(t)
+	loadTutorialData(t)
+	isolateSettlements(t)
+	for _, seed := range []int64{42, 7, 11, 23} {
+		c, wm, err := newExpedition("Gantry", seed, false)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var stations []string
+		for id, loc := range c.Locations {
+			if loc.Kind == "station" && loc.HasSite() {
+				stations = append(stations, id)
+			}
+		}
+		sort.Slice(stations, func(i, j int) bool {
+			fi, fj := c.FuelCost(runShip(c), stations[i]), c.FuelCost(runShip(c), stations[j])
+			if fi != fj {
+				return fi < fj
+			}
+			return stations[i] < stations[j]
+		})
+		if len(stations) == 0 {
+			continue
+		}
+		id := stations[0]
+		c.Locations[id].Identified = true
+		if err := wm.Travel(id); err != nil {
+			continue
+		}
+		w := &remoteWorld{c: c, wm: wm, a: id}
+		w.colony = append(w.colony, soleShip(wm).colonists()[:2]...)
+		for _, e := range w.colony {
+			if err := wm.BeamDown(e); err != nil {
+				t.Fatal(err)
+			}
+		}
+		ms := wm.loaded[id]
+		if ms == nil || ms.MainSettlement == nil || !stationLevel(ms.level) {
+			t.Fatalf("seed %d: no colony on the station %s", seed, id)
+		}
+		return w, ms, id
+	}
+	t.Skip("no station site in the galaxies tried")
+	return nil, nil, ""
+}
+
+// gantrySpotNear is the first place on the station's dock deck where a
+// gantry w by h may be laid, scanning outward from the colony ring by
+// ring.
+func gantrySpotNear(ms *MainState, w, h int) (int, int, yardSpot, bool) {
+	st := ms.MainSettlement
+	lv := ms.level
+	for r := 0; r <= max(lv.GetWidth(), lv.GetHeight()); r++ {
+		for oy := -r; oy <= r; oy++ {
+			for ox := -r; ox <= r; ox++ {
+				if max(absI(ox), absI(oy)) != r {
+					continue
+				}
+				x, y := st.CenterX+ox, st.CenterY+oy
+				if sp := yardSpotAt(lv, x, y, st.CenterZ, w, h); sp.why == "" && sp.gantry {
+					return x, y, sp, true
+				}
+			}
+		}
+	}
+	return 0, 0, yardSpot{}, false
 }

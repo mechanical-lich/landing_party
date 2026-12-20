@@ -920,7 +920,9 @@ func vmTarget(cur state.StateInterface, name string) (guest.Rect, bool) {
 			return guest.Rect{X: float64(rc.X), Y: float64(rc.Y), W: float64(rc.Width), H: float64(rc.Height)}, true
 		})
 		// yard:gap and yard:helm are the tiles the "yard hull" debug command
-		// left: the gap in its wall, a free floor inside it.
+		// left: the gap in its wall, a free floor inside it; yard:helm_up and
+		// yard:stairs the "yard deck" command's: a floor on the upper deck,
+		// the stairs up to it; yard:spot the "yard spot" command's.
 		r.Handle("yard", func(rest string) (guest.Rect, bool) {
 			p, ok := vmYardTiles[rest]
 			if !ok {
@@ -1429,7 +1431,7 @@ func vmCandidates(cur state.StateInterface) []string {
 		"inspector:beam", "inspector:list", "inspector:amount", "inspector:all", "inspector:close",
 		"menu:save", "menu:load", "menu:newgame", "menu:quit",
 		"modal:colonistModal:close", "modal:craftingModal:close", "modal:researchModal:close",
-		"inspect:close", "inspect:wake", "inspect:sleep", "inspect:pick", "inspect:crop", "inspect:sow", "inspect:slaughter", "inspect:launch", "yard:gap", "yard:helm", "dash:podsBtn", "dash:tmFTL", "dash:tmRegular", "dash:tmCancel", "btn:ff", "unittab:who", "unittab:work", "unittab:status", "unittab:gear", "focused",
+		"inspect:close", "inspect:wake", "inspect:sleep", "inspect:pick", "inspect:crop", "inspect:sow", "inspect:slaughter", "inspect:launch", "yard:gap", "yard:helm", "yard:helm_up", "yard:stairs", "yard:spot", "dash:podsBtn", "dash:tmFTL", "dash:tmRegular", "dash:tmCancel", "btn:ff", "unittab:who", "unittab:work", "unittab:status", "unittab:gear", "focused",
 		"tutorial:skip", "tutorial:manual", "tutorial:close", "tutorial:collapse",
 		"popup:pause", "popup:travel", "popup:ignore", "popup:evade", "popup:board", "popup:parley",
 		"hud:cat_orders", "hud:cat_walls", "hud:cat_floors", "hud:cat_stairs", "hud:cat_structures", "hud:cat_doors",

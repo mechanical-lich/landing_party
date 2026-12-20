@@ -1,0 +1,72 @@
+{"name":"shipbuilding_techs","seed":777,"config":{"rivalsByCount":true}}
+# The Shipbuilding techs (docs/brainstorm/getting_a_ship_plan.md, decision
+# 26: "Put them behind tech. I like the idea of a Shipbuilding tech tree").
+# On the start system's world three people beam down. Before any research
+# the Shipyard category lists the yards, the console and the welding arm
+# locked (as other locked entries are) and the helm open; a click with the
+# small yard on clear ground lays nothing. After Shipbuilding the small yard
+# and the console open and a click lays a yard; the medium yard and the arm
+# wait for Yard Machinery, the large yard for Heavy Yards. The research
+# modal lists the tree.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"VM Techs"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"777"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"wait","ticks":20}
+{"op":"debug","cmd":"wake 6"}
+{"op":"debug","cmd":"hour 9"}
+{"op":"wait","ticks":20}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"row:locList:start"}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"wait","ticks":5}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":5}
+{"op":"click","target":"dash:returnSiteBtn"}
+{"op":"wait_until","path":"state","eq":"site","max_ticks":120}
+{"op":"debug","cmd":"reveal map"}
+{"op":"debug","cmd":"yard spot small"}
+# Locked: the menu, and a click that lays nothing.
+{"op":"click","target":"hud:cat_shipyard"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"all_locked"}
+{"op":"click","target":"hud:build_shipyard_small"}
+{"op":"click","target":"yard:spot"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"shipyard","eq":null}
+{"op":"click","target":"yard:spot","button":"right"}
+{"op":"wait","ticks":2}
+# Shipbuilding: the small yard and the console open; a click lays a yard.
+{"op":"debug","cmd":"unlock basic_metallurgy"}
+{"op":"debug","cmd":"unlock shipbuilding"}
+{"op":"click","target":"hud:sub_back"}
+{"op":"click","target":"hud:cat_shipyard"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"shipbuilding_known"}
+{"op":"click","target":"hud:build_shipyard_small"}
+{"op":"click","target":"yard:spot"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"shipyard.yards.#","eq":1}
+{"op":"assert","path":"shipyard.yards.0.size","eq":"shipyard_small"}
+{"op":"screenshot","name":"small_yard_laid"}
+# Yard Machinery and Heavy Yards: every entry open.
+{"op":"debug","cmd":"unlock yard_machinery"}
+{"op":"debug","cmd":"unlock heavy_yards"}
+{"op":"click","target":"hud:sub_back"}
+{"op":"click","target":"hud:cat_shipyard"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"all_open"}
+{"op":"click","target":"hud:sub_back"}

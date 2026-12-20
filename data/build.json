@@ -312,36 +312,40 @@
     "hull_window": {
         "name": "Hull Window",
         "type": "hull_window",
-        "description": "DRAFT. A hull wall with glass let in. Closes a hull as a wall does.",
+        "description": "DRAFT. A hull wall with glass let in. Closes a hull as a wall does. Requires Shipbuilding research.",
         "build_time": 2,
         "allow_multiple": true,
+        "required_tech": "shipbuilding",
         "cost": { "metal": 2, "crystal": 2 },
         "category": "walls",
         "order": 4
     },
     "shipyard_small": {
         "name": "Small Shipyard (14 x 10)",
-        "description": "DRAFT. Lays out a shipyard's yard, 14 by 10 tiles, on clear ground: its plates are built as any floor is. A ship's hull is built on the yard and launched from its console.",
+        "description": "DRAFT. Lays out a shipyard's yard, 14 by 10 tiles, on clear ground, or at a station over open space beside its hull (a gantry, worked in suits): its plates are built as any floor is. A ship's hull is built on the yard, and on the decks over it, and launched from its console. Requires Shipbuilding research.",
         "site_only": true,
         "yard": [14, 10],
+        "required_tech": "shipbuilding",
         "cost": {},
         "category": "shipyard",
         "order": 1
     },
     "shipyard_medium": {
         "name": "Medium Shipyard (24 x 16)",
-        "description": "DRAFT. Lays out a shipyard's yard, 24 by 16 tiles, on clear ground: its plates are built as any floor is. A ship's hull is built on the yard and launched from its console.",
+        "description": "DRAFT. Lays out a shipyard's yard, 24 by 16 tiles, on clear ground, or at a station over open space beside its hull (a gantry, worked in suits): its plates are built as any floor is. A ship's hull is built on the yard, and on the decks over it, and launched from its console. Requires Yard Machinery research.",
         "site_only": true,
         "yard": [24, 16],
+        "required_tech": "yard_machinery",
         "cost": {},
         "category": "shipyard",
         "order": 2
     },
     "shipyard_large": {
         "name": "Large Shipyard (36 x 24)",
-        "description": "DRAFT. Lays out a shipyard's yard, 36 by 24 tiles, on clear ground: its plates are built as any floor is. A ship's hull is built on the yard and launched from its console.",
+        "description": "DRAFT. Lays out a shipyard's yard, 36 by 24 tiles, on clear ground, or at a station over open space beside its hull (a gantry, worked in suits): its plates are built as any floor is. A ship's hull is built on the yard, and on the decks over it, and launched from its console. Requires Heavy Yards research.",
         "site_only": true,
         "yard": [36, 24],
+        "required_tech": "heavy_yards",
         "cost": {},
         "category": "shipyard",
         "order": 3
@@ -355,23 +359,36 @@
         "site_only": true,
         "cost": { "stone": 1 }
     },
+    "gantry_hatch": {
+        "name": "Gantry Hatch",
+        "type": "airlock",
+        "description": "DRAFT. A hatch cut through a station's hull where a gantry yard meets it: an airlock, the builders' way out to its plates. Ordered with the gantry, not built alone.",
+        "build_time": 20,
+        "is_entity": true,
+        "hidden": true,
+        "site_only": true,
+        "hatch": true,
+        "cost": { "metal": 3, "crystal": 1 }
+    },
     "shipyard_console": {
         "name": "Shipyard Console",
-        "description": "DRAFT. A shipyard's console, built beside its yard: it reads whether the hull on the yard is a ship, and orders the launch.",
+        "description": "DRAFT. A shipyard's console, built beside its yard: it reads whether the hull on the yard is a ship, and orders the launch. Requires Shipbuilding research.",
         "build_time": 40,
         "is_entity": true,
         "site_only": true,
+        "required_tech": "shipbuilding",
         "cost": { "metal": 8, "machine_parts": 2, "circuits": 4 },
         "category": "shipyard",
         "order": 4
     },
     "welding_arm": {
         "name": "Welding Arm",
-        "description": "DRAFT. A shipyard's welding arm: hull work on the yard within 6 tiles of it goes twice as fast.",
+        "description": "DRAFT. A shipyard's welding arm: hull work on the yard within 6 tiles of it goes twice as fast. Requires Yard Machinery research.",
         "build_time": 30,
         "is_entity": true,
         "allow_multiple": true,
         "site_only": true,
+        "required_tech": "yard_machinery",
         "cost": { "metal": 6, "machine_parts": 3 },
         "category": "shipyard",
         "order": 5
