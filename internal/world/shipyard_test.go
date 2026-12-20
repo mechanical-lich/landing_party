@@ -56,3 +56,30 @@ func TestYardColumn(t *testing.T) {
 		t.Error("YardColumnAt")
 	}
 }
+
+// A gantry's plates (shipyard_floor 11 to 21) are an open truss: the star
+// field is drawn under them, the same stars every frame. A ground yard's
+// plates and other floors are not see-through.
+func TestGantryPlateShowsSpace(t *testing.T) {
+	if err := LoadTileDefinitionsDir("../../data/tiledefinitions"); err != nil {
+		t.Fatal(err)
+	}
+	lvl := NewLevel(6, 6, 1)
+	lvl.SetFloor(1, 1, 0, YardFloor, yardKeel+yardGantryVariants)
+	lvl.SetFloor(2, 1, 0, YardFloor, yardKeel)
+	lvl.SetFloor(3, 1, 0, "grass", 0)
+	if !floorShowsSpace(lvl.GetTilePtr(1, 1, 0).Floor) {
+		t.Error("a gantry plate does not show space")
+	}
+	if floorShowsSpace(lvl.GetTilePtr(2, 1, 0).Floor) || floorShowsSpace(lvl.GetTilePtr(3, 1, 0).Floor) || floorShowsSpace(lvl.GetTilePtr(4, 1, 0).Floor) {
+		t.Error("a ground plate, another floor or no floor shows space")
+	}
+	tile := lvl.GetTilePtr(1, 1, 0)
+	under := spaceSlotAt(tile)
+	if under.IsEmpty() || !TileDefinitions[under.Type].Space {
+		t.Fatalf("under a gantry plate: %+v, want the space tile", under)
+	}
+	if again := spaceSlotAt(tile); again != under {
+		t.Error("the stars under a plate change between frames")
+	}
+}

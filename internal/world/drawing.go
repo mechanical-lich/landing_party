@@ -333,6 +333,20 @@ var outOfBoundsSlot = func() rllayered.Slot {
 	return rllayered.Slot{}
 }
 
+// spaceSlotAt is the space tile for a cell with none of its own, its
+// variant picked by the cell's place so the stars hold still.
+func spaceSlotAt(tile *Tile) rllayered.Slot {
+	slot := outOfBoundsSlot()
+	if slot.IsEmpty() {
+		return slot
+	}
+	if n := len(TileDefinitions[slot.Type].Variants); n > 0 {
+		x, y, _ := tile.Coords()
+		slot.Variant = ((x*7+y*13)%n + n) % n
+	}
+	return slot
+}
+
 func drawTile(screen *ebiten.Image, level *Level, tile *Tile, screenX, screenY, tileSizeW, tileSizeH, spriteSizeW, spriteSizeH int) {
 	if tile == nil {
 		slot := outOfBoundsSlot()
@@ -346,6 +360,17 @@ func drawTile(screen *ebiten.Image, level *Level, tile *Tile, screenX, screenY, 
 	// painting them clobbers tiles drawn through them by the z-lookdown.
 	// (A cell's "ceiling" is the Floor of the cell above; it is drawn as that
 	// cell's own Floor, not here.)
+	if floorShowsSpace(tile.Floor) {
+		// An open truss (a gantry's plate): the star field shows between
+		// its girders, the cell's own space when it has one.
+		under := tile.Middle
+		if under.IsEmpty() || !TileDefinitions[under.Type].Space {
+			under = spaceSlotAt(tile)
+		}
+		if !under.IsEmpty() {
+			drawSlot(screen, level, tile, under, false, screenX, screenY, tileSizeW, tileSizeH, spriteSizeW, spriteSizeH)
+		}
+	}
 	if !tile.Floor.IsEmpty() {
 		floorSlot := tile.Floor
 		if TileDefinitions[floorSlot.Type].AutoTile > 0 && level != nil {

@@ -164,6 +164,25 @@ func TestPatchLooksUnlikeBuild(t *testing.T) {
 	}
 }
 
+// The Take the helm order and its cursor use the helm icon drawn for
+// them (176, 48 on icons.png), not the Move icon they were built on.
+func TestHelmHasItsOwnIcon(t *testing.T) {
+	d := load(t)
+	task := d.Task("helm")
+	mode, ok := d.Mode("helm")
+	if !ok {
+		t.Fatal("no helm mode")
+	}
+	for name, l := range map[string]Look{"task": task, "mode": mode} {
+		if !l.HasIcon || l.IconX != 176 || l.IconY != 48 {
+			t.Errorf("helm %s icon %+v, want (176, 48)", name, l)
+		}
+	}
+	if move := d.Task("move"); move.IconX == task.IconX && move.IconY == task.IconY {
+		t.Error("helm shares the Move icon")
+	}
+}
+
 // TestFamiliesAreApart: no two families' colours are close (a sum of
 // channel differences under 120 cannot be told apart on a tile).
 func TestFamiliesAreApart(t *testing.T) {

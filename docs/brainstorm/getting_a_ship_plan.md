@@ -914,9 +914,13 @@ refused.**
 
 ### Known problems
 
-- A cell whose cot stands where nobody can reach its open side (a doorway
-  sealed by the brig's own fixtures, as in an early test layout) is tried
-  and given up every 750 ticks; the prisoner stays in the makeshift cell.
+- Fixed: a cell whose cot stands where nobody can reach its open side (a
+  doorway sealed by the brig's own fixtures, as in an early test layout)
+  was tried and given up every 750 ticks. Now such a cell is passed over
+  for a free one that can be reached (a flood of the walkers' own step
+  costs from where the prisoner lies, worked out again each hour,
+  `brig_cell_reach.go`); with none, the prisoner stays in the makeshift
+  cell and their page says no free cell can be reached.
 - A prisoner looks like any of the crew on the map (see the art below);
   the hover panel over them names the cot when they lie on one.
 - Prisoners kept their weapons (fixed after the owner's answers: they

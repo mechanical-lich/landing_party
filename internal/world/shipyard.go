@@ -8,6 +8,8 @@ package world
 // keeps its yards (saved with it, SaveData.Yards): the rectangle is what
 // the launch moves, whatever stands on it.
 
+import "github.com/mechanical-lich/ml-rogue-lib/pkg/rllayered"
+
 // YardFloor is the yard's own floor tile.
 const YardFloor = "shipyard_floor"
 
@@ -95,6 +97,15 @@ func (yd Yard) FloorVariant(x, y int) int {
 // ground yard's: shipyard_floor's variants 11 to 21 are the same eleven
 // pieces drawn as an open truss over space.
 const yardGantryVariants = 11
+
+// floorShowsSpace reports a floor slot drawn as an open truss (a gantry's
+// plate, variants 11 to 21): space shows between its girders.
+func floorShowsSpace(slot rllayered.Slot) bool {
+	if slot.IsEmpty() || slot.Variant < yardGantryVariants {
+		return false
+	}
+	return TileDefinitions[slot.Type].Name == YardFloor
+}
 
 // plateVariant is the plate's piece by its place in the rectangle, 0 to 10.
 func (yd Yard) plateVariant(x, y int) int {

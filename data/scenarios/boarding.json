@@ -1,7 +1,8 @@
 {
     "id": "boarding",
     "name": "Boarding",
-    "description": "A faction ship met in space and boarded (phase D). The ship and its crew are built by the game from the encounter, not by a setup script.",
+    "_comment": "A faction ship met in space and boarded (phase D). The ship and its crew are built by the game from the encounter, not by a setup script.",
+    "description": "DRAFT. A ship met in space and boarded.",
     "enabled": true,
     "setup_scripts": [],
     "hostile_max": 0,

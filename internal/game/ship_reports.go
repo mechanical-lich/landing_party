@@ -90,7 +90,8 @@ const shipWatchEvery = 30
 
 // watchShips looks over every ship of the player's for someone starving:
 // starving for starvingReportTicks is reported once, and again only after
-// they have eaten (no longer hungry) and starved anew.
+// they have eaten (no longer hungry) and starved anew. The first look after
+// a load counts whoever is starving as told (resumedFromSave).
 func (wm *WorldManager) watchShips() {
 	if wm.Campaign == nil || wm.Campaign.StarTick%shipWatchEvery != 0 {
 		return
@@ -109,6 +110,9 @@ func (wm *WorldManager) watchShips() {
 			seen[e] = true
 			switch {
 			case nc.IsStarving():
+				if _, known := wm.starving[e]; !known && wm.starvingAtLoad {
+					wm.starving[e] = -1 // starving before the save: told then
+				}
 				if t := wm.starving[e]; t >= 0 {
 					t += shipWatchEvery
 					if t >= starvingReportTicks() {
@@ -125,6 +129,7 @@ func (wm *WorldManager) watchShips() {
 			wm.report(sh, "Alert", fmt.Sprintf("%s %s starving%s.", strings.Join(told, ", "), isAre(len(told)), wm.aboardWord(sh)), true) // DRAFT
 		}
 	}
+	wm.starvingAtLoad = false
 	for e := range wm.starving {
 		if !seen[e] {
 			delete(wm.starving, e) // gone from every ship
@@ -149,3 +154,8 @@ func (wm *WorldManager) reportOn(level *world.Level, sender, text string, stop b
 	}
 	message.PostMessage(sender, text)
 }
+
+// resumedFromSave marks wm as made from a loaded save: whoever is starving
+// at the first look over the ships is not reported again (the bout is not
+// in the save, and was reported before it if it ran long enough).
+func (wm *WorldManager) resumedFromSave() { wm.starvingAtLoad = true }

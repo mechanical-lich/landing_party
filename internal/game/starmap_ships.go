@@ -160,18 +160,87 @@ func (a labelRect) overlaps(b labelRect) bool {
 	return a.x < b.x+b.w && b.x < a.x+a.w && a.y < b.y+b.h && b.y < a.y+a.h
 }
 
-// worldLabelRects is the box of every world's name drawn on the map (as
-// Draw lays it: right of the world).
+// worldLabelRects is the box of every world's name drawn on the map, as
+// Draw lays them (worldLabelSpots).
 func (p *starMapPanel) worldLabelRects() []labelRect {
-	var out []labelRect
+	spots := p.worldLabelSpots()
+	out := make([]labelRect, 0, len(spots))
+	for _, id := range p.locIDs {
+		if r, ok := spots[id]; ok {
+			out = append(out, r)
+		}
+	}
+	return out
+}
+
+// worldNameSize is a world's name on the map.
+const worldNameSize = 11
+
+// worldLabelSpots is where each identified world's name goes, by id:
+// right of the world, or, where that would cover a name placed before it
+// (in the map's order of worlds) or another world, the first clear of
+// right a line lower, right a line higher, centred below and centred
+// above; with none clear of both, the first clear of the names; with none
+// of those, right as before. The same every frame.
+func (p *starMapPanel) worldLabelSpots() map[string]labelRect {
+	var icons []labelRect // every world's marker, not to be covered
+	type named struct {
+		id     string
+		sx, sy int
+		r, w   int
+	}
+	var names []named
 	for _, id := range p.locIDs {
 		loc := p.campaign.Locations[id]
-		if loc == nil || !loc.Identified || loc.Boarding != nil {
+		if loc == nil || loc.Boarding != nil {
 			continue
 		}
-		sx, sy := p.worldToScreen(loc.X, loc.Y)
-		w, _ := mlge_text.Measure(loc.Name, 11)
-		out = append(out, labelRect{int(sx) + int(siteRadius(loc)) + 4, int(sy) - 7, int(w), 13})
+		fx, fy := p.worldToScreen(loc.X, loc.Y)
+		sx, sy, r := int(fx), int(fy), int(siteRadius(loc))
+		icons = append(icons, labelRect{sx - r, sy - r, 2 * r, 2 * r})
+		if !loc.Identified {
+			continue
+		}
+		w, _ := mlge_text.Measure(loc.Name, worldNameSize)
+		names = append(names, named{id, sx, sy, r, int(w)})
+	}
+	out := make(map[string]labelRect, len(names))
+	var placed []labelRect
+	clear := func(c labelRect, own labelRect, ofIcons bool) bool {
+		for _, t := range placed {
+			if c.overlaps(t) {
+				return false
+			}
+		}
+		for _, t := range icons {
+			if ofIcons && t != own && c.overlaps(t) {
+				return false
+			}
+		}
+		return true
+	}
+	for _, n := range names {
+		own := labelRect{n.sx - n.r, n.sy - n.r, 2 * n.r, 2 * n.r}
+		right := labelRect{n.sx + n.r + 4, n.sy - 7, n.w, 13}
+		spot := right
+		tries := []labelRect{
+			right,
+			{right.x, right.y + 13, n.w, 13},
+			{right.x, right.y - 13, n.w, 13},
+			{n.sx - n.w/2, n.sy + n.r + 2, n.w, 13},
+			{n.sx - n.w/2, n.sy - n.r - 15, n.w, 13},
+		}
+	pick:
+		for _, ofIcons := range []bool{true, false} {
+			for _, c := range tries {
+				if clear(c, own, ofIcons) {
+					spot = c
+					break pick
+				}
+			}
+		}
+		placed = append(placed, spot)
+		out[n.id] = spot
 	}
 	return out
 }

@@ -202,6 +202,7 @@ func (ts *TitleState) confirmLoad() {
 	}
 	c.BindQuests()
 	wm := NewWorldManager(c)
+	wm.resumedFromSave()
 	if err := wm.EnterStartingOrbit(); err != nil {
 		log.Printf("EnterStartingOrbit: %v", err)
 	}

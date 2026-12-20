@@ -1,6 +1,7 @@
 package game
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 
@@ -167,4 +168,47 @@ func TestStarMapShipLabelsApart(t *testing.T) {
 	}
 	wm.TickBackground(nil)
 	check("one leaving")
+}
+
+// World names on the map step aside from each other where worlds crowd:
+// four worlds a few pixels apart, each name clear of the others', and the
+// same spots on every call (no flicker from frame to frame).
+func TestStarMapWorldLabelsApart(t *testing.T) {
+	playedJourneys(t)
+	w, _, _ := twoShips(t, 42, "")
+	p := NewDashboardState(w.c, w.wm).starMapPanel()
+	var crowd []*campaign.Location
+	for _, id := range p.locIDs {
+		if loc := w.c.Locations[id]; loc != nil && loc.Boarding == nil && len(crowd) < 4 {
+			crowd = append(crowd, loc)
+		}
+	}
+	if len(crowd) < 4 {
+		t.Fatalf("only %d worlds", len(crowd))
+	}
+	base := crowd[0]
+	step := 6 / p.zoom // six pixels apart on screen
+	for i, loc := range crowd {
+		loc.Identified = true
+		loc.Name = fmt.Sprintf("Crowded World %d", i+1)
+		loc.X, loc.Y = base.X+float64(i%2)*step, base.Y+float64(i/2)*step
+	}
+	spots := p.worldLabelSpots()
+	for i, a := range crowd {
+		ra, ok := spots[a.ID]
+		if !ok {
+			t.Fatalf("%s has no name on the map", a.Name)
+		}
+		for _, b := range crowd[i+1:] {
+			if rb := spots[b.ID]; ra.overlaps(rb) {
+				t.Errorf("%s's name %+v covers %s's %+v", a.Name, ra, b.Name, rb)
+			}
+		}
+	}
+	again := p.worldLabelSpots()
+	for id, r := range spots {
+		if again[id] != r {
+			t.Errorf("%s's name moved between frames: %+v then %+v", id, r, again[id])
+		}
+	}
 }

@@ -1115,6 +1115,7 @@ func (p *starMapPanel) Draw(screen *ebiten.Image) {
 		}
 	}
 	p.drawOldCharts(canvas)
+	nameSpots := p.worldLabelSpots()
 	for _, id := range p.locIDs {
 		loc := p.campaign.Locations[id]
 		if loc == nil {
@@ -1147,7 +1148,9 @@ func (p *starMapPanel) Draw(screen *ebiten.Image) {
 		if !loc.Identified {
 			continue // a dim point: no name, no badges
 		}
-		mlge_text.Draw(canvas, loc.Name, 11, int(sx)+int(r)+4, int(sy)-7, color.RGBA{190, 205, 225, 255})
+		if at, ok := nameSpots[id]; ok {
+			mlge_text.Draw(canvas, loc.Name, worldNameSize, at.x, at.y, color.RGBA{190, 205, 225, 255})
+		}
 		drawFactionBadges(canvas, p.campaign, loc, sx, sy, r)
 	}
 	p.drawFleets(canvas)

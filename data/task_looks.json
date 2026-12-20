@@ -46,7 +46,7 @@
     "treat": {"family": "personal", "name": "Treat", "icon": [112, 0]},
     "move": {"family": "personal", "name": "Move", "icon": [144, 48]},
     "move_here": {"family": "personal", "name": "Move", "icon": [144, 48]},
-    "helm": {"family": "personal", "name": "Take the helm", "icon": [144, 48]},
+    "helm": {"family": "personal", "name": "Take the helm", "icon": [176, 48]},
     "passout": {"family": "personal", "name": "Passed out"},
 
     "patch": {"family": "making", "name": "Patch", "icon": [128, 80]},

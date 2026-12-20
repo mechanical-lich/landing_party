@@ -142,8 +142,8 @@ func EscortClaims(level *world.Level) map[[3]int]bool {
 }
 
 // escortPrisoner gives e, idle and of settlement sname, the walk of the
-// nearest prisoner sname holds on the level who is not in a cell to a free
-// cell there. true when it did.
+// nearest prisoner sname holds on the level who is not in a cell, and has
+// a free cell there they can be brought to, to that cell. true when it did.
 func escortPrisoner(level *world.Level, e *ecs.Entity, sname string) bool {
 	if PrisonLevel == nil || CellFor == nil || !PrisonLevel(level) || IsDown(e) {
 		return false
@@ -170,6 +170,9 @@ func escortPrisoner(level *world.Level, e *ecs.Entity, sname string) bool {
 		}
 		ox, oy, oz, _ := posOf(o)
 		if d := dist(x, y, z, ox, oy, oz); bestD < 0 || d < bestD {
+			if _, _, _, _, _, ok := CellFor(level, o); !ok {
+				continue // no free cell they can be brought to
+			}
 			best, bestD = o, d
 		}
 	}

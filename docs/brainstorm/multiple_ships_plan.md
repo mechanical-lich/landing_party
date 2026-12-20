@@ -2131,10 +2131,14 @@ share "Remote" are as before (known problems).
   (`buildShip`); a run of the game package can then leave
   `TestTransferCargo` failing when run alone until the folder is
   removed. Pre-existing; the new tests avoid it.
-- After a load, someone starving aboard is reported again once (the bout
-  is not saved).
-- A ship's name on the map can still sit over a world's name at a crowded
-  spot (stage 3).
+- Fixed: after a load, someone starving aboard was reported again once
+  (the bout is not saved). Now whoever is starving at the first look
+  after a load counts as told (`resumedFromSave`); a bout shorter than the
+  report's threshold at the save is then never reported.
+- Fixed: a ship's name on the map could sit over a world's name, and
+  worlds' names over each other, at a crowded spot (stage 3). World names
+  now step aside in a fixed order (`worldLabelSpots`), and ship names
+  keep clear of them as before.
 - The fast forward can only be set from a ship under way's Star Map or a
   level; with only another ship under way the Star Map's button is Travel
   Here (as before).

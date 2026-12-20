@@ -115,6 +115,58 @@ func TestStarvingAboardReportedOncePerBout(t *testing.T) {
 	}
 }
 
+// After a load, someone already starving aboard is not reported again
+// (their bout is not in the save); once fed, a new bout is reported, and
+// so is someone who starts starving after the load.
+func TestStarvingAtLoadNotReportedAgain(t *testing.T) {
+	playedJourneys(t)
+	w, first, second := twoShips(t, 42, "")
+	ownCampaignFolder(t, w.c)
+	wm, c := w.wm, w.c
+	underWayFF(t, wm, w, first)
+	people := second.colonists()
+	if len(people) < 2 {
+		t.Fatal("the second ship needs two aboard")
+	}
+	a, b := people[0], people[1]
+	na := a.GetComponent(components.Needs).(*components.NeedsComponent)
+	nb := b.GetComponent(components.Needs).(*components.NeedsComponent)
+	step := func(n int) {
+		for i := 0; i < n; i++ {
+			c.StarTick = (c.StarTick/shipWatchEvery + 1) * shipWatchEvery
+			wm.watchShips()
+		}
+	}
+	reports := func(e *ecs.Entity) int {
+		n := 0
+		for _, r := range second.rec.Reports {
+			if strings.Contains(r.Text, "starving") && strings.Contains(r.Text, colonistName(e)) {
+				n++
+			}
+		}
+		return n
+	}
+	need := starvingReportTicks() / shipWatchEvery
+	na.Hunger = na.StarveThreshold + 1
+	wm.resumedFromSave()
+	step(3 * need)
+	if reports(a) != 0 {
+		t.Fatalf("someone starving at the load was reported again: %d", reports(a))
+	}
+	nb.Hunger = nb.StarveThreshold + 1
+	step(need)
+	if reports(b) != 1 {
+		t.Errorf("someone starving after the load: %d reports, want 1", reports(b))
+	}
+	na.Hunger = 0 // fed: the bout is over
+	step(1)
+	na.Hunger = na.StarveThreshold + 1
+	step(need)
+	if reports(a) != 1 {
+		t.Errorf("a new bout after the load: %d reports, want 1", reports(a))
+	}
+}
+
 // A stop holds the fast forward that runs by itself, until the player sets
 // it again.
 func TestReportHoldsTheFastForward(t *testing.T) {

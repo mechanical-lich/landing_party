@@ -600,9 +600,6 @@ func (h *HUDScreen) setupBuildTab(panel *minui.Panel) {
 			btID := buildType
 			locked := buildable.RequiredTech != "" && !h.knownTechs[buildable.RequiredTech]
 			label := buildable.Name
-			if locked {
-				label = fmt.Sprintf("%s  (requires %s)", label, buildable.RequiredTech)
-			}
 			tooltipDesc := buildable.Description
 			if len(buildable.Cost) > 0 {
 				mats := make([]string, 0, len(buildable.Cost))
@@ -642,6 +639,16 @@ func (h *HUDScreen) setupBuildTab(panel *minui.Panel) {
 			h.buildMenuItems["build_"+buildType] = mi
 			h.buildSubPanel.AddChild(mi)
 			y += itemH
+			if locked {
+				// The tech it waits for, by name, on its own lines under
+				// the entry so it is not cut off.
+				lines := lockedBuildNote(buildable.RequiredTech, panelW-24)
+				note := minui.NewLabelWithColor("locked_"+buildType, strings.Join(lines, "\n"), color.RGBA{125, 125, 130, 255})
+				noteH := len(lines) * lockedNoteLineH
+				note.SetBounds(minui.Rect{X: 16, Y: y - 2, Width: panelW - 20, Height: noteH})
+				h.buildSubPanel.AddChild(note)
+				y += noteH
+			}
 		}
 
 		h.buildCategoryPanel.SetVisible(false)

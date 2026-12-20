@@ -87,7 +87,7 @@ type entityInspector struct {
 	// launches and returns why not ("" when launched); launchSaid is the
 	// last answer, shown until the inspector moves on. Launch is whether
 	// the button shows (the vmtest state's).
-	launchBtn  *minui.Button
+	launchBtn  *minui.IconButton
 	onLaunch   func(console *ecs.Entity) string
 	launchSaid string
 	Launch     bool
@@ -188,7 +188,7 @@ func newEntityInspector() *entityInspector {
 	}
 	ei.slaughterBtn.SetVisible(false)
 	ei.modal.AddChild(ei.slaughterBtn)
-	ei.launchBtn = minui.NewButton("ei_launch", "Launch") // DRAFT
+	ei.launchBtn = minui.NewIconButton("ei_launch", minui.NewIcon("icons", 160, 48, 16, 16), "Launch") // DRAFT
 	ei.launchBtn.SetPosition((eiModalW-eiCloseW)/2-eiCloseW-36, 6+eiTextH+10)
 	ei.launchBtn.SetSize(eiCloseW+20, eiCloseH)
 	ei.launchBtn.OnClick = func() {

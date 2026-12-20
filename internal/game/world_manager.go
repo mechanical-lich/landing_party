@@ -131,7 +131,11 @@ type WorldManager struct {
 	// starving is how long each person aboard a ship has been starving,
 	// in ticks, -1 once told this bout (ship_reports.go).
 	starving map[*ecs.Entity]int
-	arrived  bool
+	// starvingAtLoad: the campaign was loaded from a save and not yet
+	// looked over; whoever is starving then was in a bout before the save
+	// (the bout is not saved) and counts as told (ship_reports.go).
+	starvingAtLoad bool
+	arrived        bool
 	// arrivedShip is the ship whose journey ended last (stage 3).
 	arrivedShip string
 	// claims is the decks whose helm was taken this step, made the
@@ -142,6 +146,9 @@ type WorldManager struct {
 	// both refreshed by stepPrisoners (prisoners.go). Not saved.
 	prisonLevels map[*world.Level]bool
 	unguarded    map[*world.Level]bool
+	// cellReach is, for each prisoner, the tiles they can be walked to
+	// (brig_cell_reach.go); worked out again each hour, not saved.
+	cellReach map[*ecs.Entity]*cellReachEntry
 	// forceSurrender, forceRefuse and forceBreakOut set the prisoners' rolls
 	// ("yes", "no"; "" rolls): the vmtest's debug cheat. Not saved.
 	forceSurrender, forceRefuse, forceBreakOut string

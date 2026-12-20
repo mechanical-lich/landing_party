@@ -53,7 +53,7 @@ func (wm *WorldManager) installPrisonerHooks() {
 		if !ok {
 			return 0, 0, 0, 0, 0, false
 		}
-		ax, ay, open := besideOpen(level, x, y, z)
+		ax, ay, open := wm.cellApproach(level, prisoner, x, y, z)
 		return x, y, z, ax, ay, open
 	}
 	workerai.InCell = wm.inCell
@@ -315,12 +315,11 @@ func (wm *WorldManager) inCell(level *world.Level, e *ecs.Entity) bool {
 	return false
 }
 
-// freeCell is workerai.CellFor: the cell on level nearest prisoner with
-// nobody in it and nobody taking another there.
-func (wm *WorldManager) freeCell(level *world.Level, prisoner *ecs.Entity) (int, int, int, bool) {
-	px, py, pz, _ := entityXYZ(prisoner)
+// freeCells is the cells on level, in level order, with nobody in them
+// but prisoner and nobody taking another there.
+func (wm *WorldManager) freeCells(level *world.Level, prisoner *ecs.Entity) [][3]int {
 	claimed := workerai.EscortClaims(level)
-	best, bx, by, bz := -1, 0, 0, 0
+	var out [][3]int
 	for _, c := range wm.cells(level) {
 		x, y, z, _ := entityXYZ(c)
 		if claimed[[3]int{x, y, z}] {
@@ -329,8 +328,23 @@ func (wm *WorldManager) freeCell(level *world.Level, prisoner *ecs.Entity) (int,
 		if o := prisonerAt(level, x, y, z); o != nil && o != prisoner {
 			continue
 		}
+		out = append(out, [3]int{x, y, z})
+	}
+	return out
+}
+
+// freeCell is workerai.CellFor: the free cell on level nearest prisoner
+// that they can be brought to (cellApproach).
+func (wm *WorldManager) freeCell(level *world.Level, prisoner *ecs.Entity) (int, int, int, bool) {
+	px, py, pz, _ := entityXYZ(prisoner)
+	best, bx, by, bz := -1, 0, 0, 0
+	for _, c := range wm.freeCells(level, prisoner) {
+		x, y, z := c[0], c[1], c[2]
 		if _, _, open := besideOpen(level, x, y, z); !open {
 			continue // walled in: nobody can lay them there
+		}
+		if _, _, ok := wm.cellApproach(level, prisoner, x, y, z); !ok {
+			continue // nobody can bring them to it from where they lie
 		}
 		d := absI(x-px) + absI(y-py) + 1000*absI(z-pz)
 		if best < 0 || d < best {
@@ -414,6 +428,7 @@ func (wm *WorldManager) stepPrisoners() {
 		wm.prisonLevels = map[*world.Level]bool{}
 	}
 	clear(wm.prisonLevels)
+	wm.forgetCellReach()
 	hour := wm.Campaign.StarTick%prisonerHour == 0
 	for _, pl := range wm.prisonLevelsNow() {
 		level := pl.level
@@ -854,6 +869,11 @@ func (wm *WorldManager) prisonerLines(level *world.Level, e *ecs.Entity) []strin
 		lines = append(lines, "Held: in a makeshift cell, guarded while one of yours is awake aboard.") // DRAFT
 	default:
 		lines = append(lines, "Held: in a makeshift cell, unguarded: they may break out. A Guard on the night shift aboard keeps them.") // DRAFT
+	}
+	if !wm.inCell(level, e) && wm.cellOutOfReach(level, e) {
+		if _, _, _, ok := wm.freeCell(level, e); !ok {
+			lines = append(lines, "Not in a cell: no free cell of the brig can be reached from where they are.") // DRAFT
+		}
 	}
 	switch {
 	case p.Refused:

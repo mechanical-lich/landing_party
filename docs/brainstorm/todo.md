@@ -56,23 +56,20 @@ were not re-audited for the survey, so some of their items may be done.
 
 ### Small leftovers
 
-- Locked build-menu entries show the tech's key, cut off ("requires
-  ftl_driv…"), not its name.
-- "Take the helm" was built on the Move icon; its own icon is drawn at
-  (176, 48) on `icons.png`. Check whether it is wired. The Launch
-  (160, 48) and Shipyard (208, 48) icons are drawn and unused.
-- No star field shows under a gantry's truss plates.
-- Star Map labels of neighbouring worlds overlap; "Human Expedition"
-  overlaps its arrows in the New Expedition screen's rival boxes.
-- A boarded ship's info panel shows developer wording
-  (`data/scenarios/boarding.json`, "(phase D)").
 - The content build-time tests (a 100 ms limit) fail under load and pass
   alone.
 - The New Expedition screen is full at 1152 by 800: Cancel ends 8 pixels
   from the bottom.
-- Datapads that name a derelict adrift were left out.
+- Datapads that name a derelict adrift were left out. They need a new
+  datapad kind: a field on the datapad component naming the derelict
+  (saved with the level's entities, so a change to the save), a rule for
+  which sites' datapads name one, and the pick-up calling the find that
+  scans and star charts use (`FindDerelict`).
 - The Medic's job icon is drawn and nothing draws job icons; a lying
   look for a person who is down needs drawing code.
+- The Shipyard icon (208, 48 on `icons.png`) is drawn and unused (the
+  Launch icon is on the yard console's Launch button; the helm's on Take
+  the helm).
 - A ship wiped for good, a claimed ship from a save before version 6:
   neither is carried over (saves are refused across versions by design).
 

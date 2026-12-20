@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"image/color"
 	"strconv"
+	"strings"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/mechanical-lich/landing_party/internal/campaign"
@@ -123,9 +124,13 @@ func (ts *TitleState) drawRivalRows(screen *ebiten.Image) {
 		mlge_text.Draw(screen, fmt.Sprintf("Rival %d:", i+1), 14, x0, y+6, lbl) // DRAFT
 		r.prev.Draw(screen)
 		r.next.Draw(screen)
-		name := ts.rivalPickName(r.pick)
-		nw, _ := mlge_text.Measure(name, 15)
-		mlge_text.Draw(screen, name, 15, x0+144-int(nw)/2, y+4, val)
+		size, lines := rivalNameFit(ts.rivalPickName(r.pick))
+		lh := int(size) + 2
+		top := y + 13 - lh*len(lines)/2 // centred where the one line at 15 sat
+		for j, line := range lines {
+			lw, _ := mlge_text.Measure(line, size)
+			mlge_text.Draw(screen, line, size, x0+144-int(lw)/2, top+j*lh, val)
+		}
 		mlge_text.Draw(screen, "grp", 12, x0+228, y+8, lbl) // DRAFT
 		r.gMinus.Draw(screen)
 		r.gPlus.Draw(screen)
@@ -149,4 +154,55 @@ func (ts *TitleState) rivalPicks() []campaign.RivalPick {
 		out = append(out, p)
 	}
 	return out
+}
+
+// rivalNameRoom is the width between a rival box's arrows ("<" ends at 92,
+// ">" starts at 196), less a margin each side.
+const rivalNameRoom = 196 - 92 - 8
+
+// rivalNameFit is the size and lines a rival's name is drawn in between
+// its arrows: one line at the box's size (15), else down to 13; else two
+// lines at 13; else one line down to 11; else two lines at 11.
+func rivalNameFit(name string) (float64, []string) {
+	fits := func(size float64) bool {
+		w, _ := mlge_text.Measure(name, size)
+		return int(w) <= rivalNameRoom
+	}
+	for size := 15.0; size >= 13; size-- {
+		if fits(size) {
+			return size, []string{name}
+		}
+	}
+	if lines := wrapToRoom(name, 13, rivalNameRoom); len(lines) == 2 {
+		return 13, lines
+	}
+	for size := 12.0; size >= 11; size-- {
+		if fits(size) {
+			return size, []string{name}
+		}
+	}
+	return 11, wrapToRoom(name, 11, rivalNameRoom)
+}
+
+// wrapToRoom breaks s at spaces into lines no wider than room at size (a
+// word wider than room stays whole on its own line).
+func wrapToRoom(s string, size float64, room int) []string {
+	var lines []string
+	line := ""
+	for _, word := range strings.Fields(s) {
+		try := word
+		if line != "" {
+			try = line + " " + word
+		}
+		if w, _ := mlge_text.Measure(try, size); int(w) <= room || line == "" {
+			line = try
+			continue
+		}
+		lines = append(lines, line)
+		line = word
+	}
+	if line != "" {
+		lines = append(lines, line)
+	}
+	return lines
 }

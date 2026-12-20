@@ -122,9 +122,13 @@ func (s *MainState) orderHelm(x, y, z int) string {
 	return ""
 }
 
+// besideOrder is the order the tiles round a tile are tried in: the four
+// sides, then the corners.
+var besideOrder = [][2]int{{-1, 0}, {1, 0}, {0, -1}, {0, 1}, {-1, -1}, {1, -1}, {-1, 1}, {1, 1}}
+
 // besideOpen is an open tile beside (x, y, z) a walker can stand on.
 func besideOpen(level *world.Level, x, y, z int) (int, int, bool) {
-	for _, d := range [][2]int{{-1, 0}, {1, 0}, {0, -1}, {0, 1}, {-1, -1}, {1, -1}, {-1, 1}, {1, 1}} {
+	for _, d := range besideOrder {
 		if isStandable(level, x+d[0], y+d[1], z) {
 			return x + d[0], y + d[1], true
 		}
