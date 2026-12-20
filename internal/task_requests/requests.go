@@ -248,6 +248,10 @@ const (
 	// queued; their Data is a *CarryRequest or a *TreatRequest.
 	CarryAction task.TaskAction = "carry"
 	TreatAction task.TaskAction = "treat"
+	// EscortAction takes a prisoner to a cell of the brig, walked or carried
+	// if down (getting_a_ship_plan.md, stage 2). Assigned directly, never
+	// queued; its Data is an *EscortRequest.
+	EscortAction task.TaskAction = "escort"
 	// CollectAction is a Pool Tender's collecting of the biomass a
 	// photosynthesis pool has gathered (the hive's food; day length plan):
 	// the task's tile is the pool, its Data a CollectRequest. Hive work,
@@ -347,6 +351,18 @@ type CarryRequest struct {
 	// Turns counts the carrier's turns at it (a carry that never ends is
 	// given up).
 	Turns int
+}
+
+// EscortRequest is an EscortAction's Data: the prisoner and the cell's
+// cot (a cot is solid: no path ends on it, so the escort heads for AX, AY
+// beside it and lays the prisoner on it from there). Picked once the
+// escort has them.
+type EscortRequest struct {
+	Target              *ecs.Entity
+	DestX, DestY, DestZ int
+	AX, AY              int // the open tile beside the cot
+	Picked              bool
+	Turns               int
 }
 
 // TreatRequest is a TreatAction's Data: the patient, whether the Medic has

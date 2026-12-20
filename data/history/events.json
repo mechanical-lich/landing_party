@@ -4332,6 +4332,26 @@
       "text": "{date}: {colonist}'s {wound} healed, and left its mark: {mark}."
     },
     {
+      "id": "prisoner_joined",
+      "live": true,
+      "_text": "DRAFT: getting a ship stage 2, a prisoner let out joined the player's crew. {ship} is the ship they were taken on.",
+      "fills": [
+        "colonist",
+        "ship"
+      ],
+      "text": "{date}: {colonist}, taken prisoner aboard the {ship}, was let out and joined the crew."
+    },
+    {
+      "id": "prisoner_released",
+      "live": true,
+      "_text": "DRAFT: getting a ship stage 2, a prisoner put off at the place the ship was at.",
+      "fills": [
+        "colonist",
+        "ship"
+      ],
+      "text": "{date}: {colonist}, taken prisoner aboard the {ship}, was released at {site}."
+    },
+    {
       "id": "brawl",
       "live": true,
       "_text": "DRAFT: colonist lives stage 3, two of the player's people came to blows.",

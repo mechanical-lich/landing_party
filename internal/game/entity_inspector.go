@@ -91,6 +91,25 @@ type entityInspector struct {
 	onLaunch   func(console *ecs.Entity) string
 	launchSaid string
 	Launch     bool
+
+	// On a prisoner (getting_a_ship_plan.md, stage 2): Let out, Keep,
+	// Release and Move (to the next ship at the place with a free cell).
+	// prisonerInfo is their page's lines; onPrisoner does act ("letout",
+	// "keep", "release", "move") and returns what the player is told;
+	// moveTo names where Move would take them ("" for nowhere).
+	// prisonerSaid is the last answer, shown until the inspector moves on;
+	// Prisoner is whether the buttons show and MoveTo the Move button's
+	// ship (the vmtest state's).
+	letOutBtn, keepBtn, releaseBtn, moveBtn *minui.Button
+	prisonerInfo                            func(level *world.Level, e *ecs.Entity) []string
+	onPrisoner                              func(e *ecs.Entity, act string) string
+	moveTo                                  func(e *ecs.Entity) string
+	prisonerSaid                            string
+	// brigInfo is the brig's page on its security console: the cells and
+	// the prisoners aboard.
+	brigInfo func(level *world.Level) []string
+	Prisoner bool
+	MoveTo   string
 }
 
 const (
@@ -184,6 +203,31 @@ func newEntityInspector() *entityInspector {
 	}
 	ei.launchBtn.SetVisible(false)
 	ei.modal.AddChild(ei.launchBtn)
+	for _, b := range []struct {
+		btn  **minui.Button
+		id   string
+		text string
+		x, w int
+	}{
+		{&ei.letOutBtn, "ei_letout", "Let out", 12, 104},           // DRAFT
+		{&ei.keepBtn, "ei_keep", "Keep", 122, 100},                 // DRAFT
+		{&ei.releaseBtn, "ei_release", "Release", 346, 96},         // DRAFT
+		{&ei.moveBtn, "ei_move", "Move", 448, eiModalW - 448 - 12}, // DRAFT
+	} {
+		btn := minui.NewButton(b.id, b.text)
+		btn.SetPosition(b.x, 6+eiTextH+10)
+		btn.SetSize(b.w, eiCloseH)
+		act := strings.TrimPrefix(b.id, "ei_")
+		btn.OnClick = func() {
+			if ei.target != nil && ei.onPrisoner != nil {
+				ei.prisonerSaid = ei.onPrisoner(ei.target, act)
+				ei.Refresh(nil, nil)
+			}
+		}
+		btn.SetVisible(false)
+		ei.modal.AddChild(btn)
+		*b.btn = btn
+	}
 	ei.cropBtn = minui.NewButton("ei_crop", "")
 	ei.cropBtn.SetPosition((eiModalW+eiCloseW)/2+16, 6+eiTextH+10)
 	ei.cropBtn.SetSize(eiModalW-(eiModalW+eiCloseW)/2-28, eiCloseH)
@@ -245,6 +289,7 @@ func (ei *entityInspector) Open(c *campaign.Campaign, level *world.Level, e *ecs
 		ei.sowWhy = ""
 		ei.slaughterWhy = ""
 		ei.launchSaid = ""
+		ei.prisonerSaid = ""
 		ei.cropIdx = 0
 		// Start the crop pick on the plot's own crop.
 		if v := components.VatOf(e); v != nil && v.Plot {
@@ -328,6 +373,7 @@ func (ei *entityInspector) fill(c *campaign.Campaign, level *world.Level, top bo
 		}
 	}
 	ei.launchBtn.SetVisible(ei.Launch)
+	ei.fillPrisoner()
 	ei.pickBtn.Text = "Who: " + ei.Pick + " >" // DRAFT
 	ei.pickBtn.SetVisible(ei.Pick != "")
 	ei.sleepBtn.SetVisible(ei.Pick != "")
@@ -341,6 +387,32 @@ func (ei *entityInspector) fill(c *campaign.Campaign, level *world.Level, top bo
 		off = 0
 	}
 	ei.text.ScrollOffset = min(off, max(0, len(ei.text.Lines)-ei.text.VisibleLines))
+}
+
+// fillPrisoner is a prisoner's page and buttons: how they were taken and
+// are held, and Let out, Keep, Release and Move. A prisoner let out or
+// released is no longer one: only the answer shows.
+func (ei *entityInspector) fillPrisoner() {
+	ei.Prisoner = components.PrisonerOf(ei.target) != nil && ei.onPrisoner != nil && !ei.target.HasComponent(rlcomponents.Dead)
+	ei.MoveTo = ""
+	if ei.Prisoner && ei.prisonerInfo != nil {
+		// First: what matters about a prisoner is that they are one.
+		ei.Lines = append(append(ei.prisonerInfo(ei.level, ei.target), ""), ei.Lines...)
+	}
+	if ei.Prisoner && ei.moveTo != nil {
+		ei.MoveTo = ei.moveTo(ei.target)
+	}
+	if ei.prisonerSaid != "" {
+		ei.Lines = append(ei.Lines, "", ei.prisonerSaid)
+	}
+	if ei.target != nil && ei.target.Blueprint == securityConsoleBlueprint && ei.brigInfo != nil && ei.level != nil {
+		ei.Lines = append(append(ei.Lines, ""), ei.brigInfo(ei.level)...)
+	}
+	ei.moveBtn.Text = "To " + ei.MoveTo // DRAFT
+	for _, b := range []*minui.Button{ei.letOutBtn, ei.keepBtn, ei.releaseBtn} {
+		b.SetVisible(ei.Prisoner)
+	}
+	ei.moveBtn.SetVisible(ei.Prisoner && ei.MoveTo != "")
 }
 
 func (ei *entityInspector) Update() {

@@ -15,6 +15,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/lives"
 	"github.com/mechanical-lich/landing_party/internal/lore"
 	"github.com/mechanical-lich/landing_party/internal/paperdoll"
+	"github.com/mechanical-lich/landing_party/internal/prisoners"
 	"github.com/mechanical-lich/landing_party/internal/ship"
 	"github.com/mechanical-lich/landing_party/internal/sitescript"
 	"github.com/mechanical-lich/landing_party/internal/takeapart"
@@ -44,6 +45,7 @@ func TestMain(m *testing.M) {
 		&generation.LoreBudgetPath, &sitescript.LootPath, &lives.Path, &lore.NamesPath,
 		&paperdoll.ManifestPath, &tutorial.DefinitionPath, &expedition.Path,
 		&ship.HullsPath, &wounds.Path, &tasklook.Path, &derelict.Path, &takeapart.Path,
+		&prisoners.Path,
 	} {
 		abs, err := filepath.Abs(*p)
 		if err != nil {

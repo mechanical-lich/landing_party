@@ -130,6 +130,14 @@ type WorldManager struct {
 	// claims is the decks whose helm was taken this step, made the
 	// player's ships at the end of it (ship_claim.go). Not saved: a step's.
 	claims []string
+	// prisonLevels is the levels with a prisoner to take to a free cell,
+	// unguarded the levels whose makeshift cell was said to be unguarded,
+	// both refreshed by stepPrisoners (prisoners.go). Not saved.
+	prisonLevels map[*world.Level]bool
+	unguarded    map[*world.Level]bool
+	// forceSurrender, forceRefuse and forceBreakOut set the prisoners' rolls
+	// ("yes", "no"; "" rolls): the vmtest's debug cheat. Not saved.
+	forceSurrender, forceRefuse, forceBreakOut string
 
 	// land is the cached landing zone of each orbit, by location ID, so
 	// every beam-down to a world arrives at the same plaza (forgotten when a
@@ -360,6 +368,7 @@ func NewWorldManager(c *campaign.Campaign) *WorldManager {
 	workerai.BuildSpeed = weldingSpeed    // a shipyard's welding arms (shipyard.go)
 	wm.installStrangeHooks()              // a hop's rare outcomes (strange.go)
 	wm.installShipWordHook()              // a ship's name in a line from its level (ships_transfer.go)
+	wm.installPrisonerHooks()             // the downed spared, the brig's cells (prisoners.go)
 	setFactionRelation(c)
 	syncFactionHostility(c)
 	setFactionDoctrines(c)
@@ -481,6 +490,7 @@ func (wm *WorldManager) TickBackground(live *MainState) {
 	}
 	// One world frame is one tick of the campaign clock, wherever the player is.
 	wm.Campaign.TickStarDate()
+	wm.stepPrisoners() // the downed taken, the brig, makeshift cells (prisoners.go)
 	for _, sh := range wm.ships {
 		wm.stepTransit(sh) // a journey under way moves on with the clock (journey.go)
 	}
@@ -1160,6 +1170,14 @@ func locationSettlements(loc *campaign.Location, colony string) []string {
 // settlements out of the global map; a thaw restores them from the save. The level
 // must not tick again afterwards. To save one that keeps running, use writeLocation.
 func (wm *WorldManager) Freeze(loc *campaign.Location, s *MainState) error {
+	if b := loc.Boarding; b != nil && !b.Taken && s != nil && s.level != nil && countLevelColonists(s.level, s.colonyName()) == 0 {
+		// Left with none of the player's aboard, the ship goes on with its
+		// crew: whoever of them was taken prisoner is theirs again (getting a
+		// ship, stage 2).
+		for _, e := range prisonersOn(s.level) {
+			breakOut(e)
+		}
+	}
 	if err := wm.writeLocation(loc, s); err != nil {
 		return err
 	}

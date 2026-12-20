@@ -36,8 +36,8 @@ import (
 // no new level. Its settlement aboard (the boarding party's) becomes the
 // ship's, so the player's people aboard are its crew; the fixtures of kinds
 // the crew can use (data/hulls.json, claimed_usable) are theirs, the hold
-// among them. The ship's crew that was outnumbered fight on: surrender is
-// stage 2.
+// among them. The ship's crew that was outnumbered then decide, surrender
+// or fight on (stage 2: prisoners.go).
 
 // helmBlueprint is the fixture a ship is claimed at.
 const helmBlueprint = "helm"
@@ -128,6 +128,20 @@ func claimOdds(c *campaign.Campaign, loc *campaign.Location, ms *MainState) (our
 	return ours, theirs
 }
 
+// deckCrew is the crew of the ship whose deck is loc, loaded as ms, alive
+// on it (able and down), and their doctrine.
+func deckCrew(c *campaign.Campaign, loc *campaign.Location, ms *MainState) ([]*ecs.Entity, string) {
+	b := loc.Boarding
+	if b == nil {
+		return nil, ""
+	}
+	id := b.FleetID
+	if f := c.FleetByID(b.FleetID); f != nil {
+		id = f.Presence.ID
+	}
+	return presenceBodies(ms.level, id), b.Doctrine
+}
+
 // helmsOn is every helm standing on level.
 func helmsOn(level *world.Level) []*ecs.Entity {
 	var out []*ecs.Entity
@@ -197,7 +211,10 @@ func (wm *WorldManager) settleClaims(live *MainState) {
 			continue // taken back, or left, before the step ended
 		}
 		was := loc.Name
-		_, theirs := claimOdds(wm.Campaign, loc, ms)
+		ours, theirs := claimOdds(wm.Campaign, loc, ms)
+		// The crew as they stand at the helm's taking (getting a ship, stage
+		// 2): read before the claim drops the ship's fleet.
+		crew, doctrine := deckCrew(wm.Campaign, loc, ms)
 		sh, err := wm.claimDeck(loc, ms)
 		if err != nil {
 			log.Printf("[claim] %s: %v", id, err)
@@ -218,8 +235,12 @@ func (wm *WorldManager) settleClaims(live *MainState) {
 			}
 		}
 		line := fmt.Sprintf("The %s is yours: your people hold its helm. She is the %s now.", was, sh.title()) // DRAFT
-		if theirs > 0 {
-			line += fmt.Sprintf(" %d of her crew fight on.", theirs) // DRAFT
+		dec := wm.decideCrew(sh, crew, doctrine, ours, theirs)
+		if l := dec.line(); l != "" {
+			line += " " + l
+		}
+		if dec.rolled {
+			log.Printf("[claim] %s: surrender chance %.2f, %d surrendered, %d fight on, %d down taken", sh.rec.ID, dec.chance, dec.surrendered, dec.fightOn, dec.downed)
 		}
 		message.PostMessage("Alert", line)
 	}
@@ -347,6 +368,9 @@ func takeOver(e *ecs.Entity, old, name string) {
 	}
 	if sc, ok := e.GetComponent(components.Settlement).(*components.SettlementComponent); ok && sc.Name == old {
 		sc.Name = name
+	}
+	if p := components.PrisonerOf(e); p != nil && p.Held == old {
+		p.Held = name // the party's prisoners are the ship's (stage 2)
 	}
 	built := false
 	if bc, ok := e.GetComponent(components.Built).(*components.BuiltComponent); ok && bc.By == old {

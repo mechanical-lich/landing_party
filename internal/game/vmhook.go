@@ -26,6 +26,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/gui"
 	"github.com/mechanical-lich/landing_party/internal/history"
 	"github.com/mechanical-lich/landing_party/internal/lives"
+	"github.com/mechanical-lich/landing_party/internal/prisoners"
 	"github.com/mechanical-lich/landing_party/internal/settlement"
 	"github.com/mechanical-lich/landing_party/internal/ship"
 	"github.com/mechanical-lich/landing_party/internal/sitescript"
@@ -376,6 +377,10 @@ func vmState(cur state.StateInterface) map[string]any {
 			if ei.Launch {
 				out["entity_inspector"].(map[string]any)["launch"] = true // a shipyard console (getting a ship, stage 4)
 			}
+			if ei.Prisoner {
+				out["entity_inspector"].(map[string]any)["prisoner"] = true // a prisoner (getting a ship, stage 2)
+				out["entity_inspector"].(map[string]any)["move_to"] = ei.MoveTo
+			}
 		}
 		if s.guiManager != nil {
 			for _, m := range []string{"mainMenu", "saveModal", "loadModal", "craftingModal", "researchModal", "colonistModal", "structurePanel"} {
@@ -548,6 +553,10 @@ func vmWorldState(out map[string]any, wm *WorldManager) {
 	out["viewing"] = wm.view.world
 	if ships := vmPlayerShips(wm); ships != nil {
 		out["player_ships"] = ships // two or more ships (multiple ships, stage 2)
+	}
+	if held, fighting := vmPrisoners(wm); held != nil || fighting > 0 {
+		out["prisoners"] = held // getting a ship, stage 2 (absent with none)
+		out["crew_fighting"] = fighting
 	}
 	var loadedIDs []string
 	for id := range wm.loaded {
@@ -905,6 +914,10 @@ func vmTarget(cur state.StateInterface, name string) (guest.Rect, bool) {
 				return minuitarget.Element(s.inspector.modal.FindChildByID("ei_slaughter"))
 			case rest == "launch" && s.inspector.Launch:
 				return minuitarget.Element(s.inspector.modal.FindChildByID("ei_launch"))
+			case (rest == "letout" || rest == "keep" || rest == "release") && s.inspector.Prisoner:
+				return minuitarget.Element(s.inspector.modal.FindChildByID("ei_" + rest))
+			case rest == "move" && s.inspector.MoveTo != "":
+				return minuitarget.Element(s.inspector.modal.FindChildByID("ei_move"))
 			}
 			return guest.Rect{}, false
 		})
@@ -2880,6 +2893,132 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 			}
 		}
 		return fmt.Sprintf("boarding %d,%d,%d", x, y, z), nil
+	case "prisoners":
+		// Surrender and the brig (getting a ship, stage 2):
+		//   "prisoners ship <crew>": a rival colony's ship with crew people
+		//   aboard meets the ship in view at its place, the encounter
+		//   waiting for an answer (Board);
+		//   "prisoners surrender|refuse|breakout yes|no|roll" sets that roll;
+		//   "prisoners down <n>" puts n of the crew able to fight on the
+		//   level on screen down with a grave wound;
+		//   "prisoners calm" makes the crew on screen passive (a script's
+		//   claim without a fight);
+		//   "prisoners leave" sends the player's people aboard the ship on
+		//   screen across to another ship of theirs at the place.
+		wm := vmWorld(cur)
+		s, _ := cur.(*MainState)
+		f := strings.Fields(rest)
+		if wm == nil || len(f) == 0 {
+			return "", fmt.Errorf("usage: prisoners ship <crew> | surrender|refuse|breakout yes|no|roll | down <n> | calm | leave")
+		}
+		switch f[0] {
+		case "ship":
+			n := 2
+			if len(f) > 1 {
+				n, _ = strconv.Atoi(f[1])
+			}
+			fl, err := wm.meetColonyShip(max(n, 1))
+			if err != nil {
+				return "", err
+			}
+			return fmt.Sprintf("%s (%d crew) met at %s", fl.ID, n, wm.Campaign.Encounter.LocationID), nil
+		case "surrender", "refuse", "breakout":
+			v := ""
+			if len(f) > 1 && f[1] != "roll" {
+				v = f[1]
+			}
+			switch f[0] {
+			case "surrender":
+				wm.forceSurrender = v
+			case "refuse":
+				wm.forceRefuse = v
+			default:
+				wm.forceBreakOut = v
+			}
+			return fmt.Sprintf("%s: %q", f[0], v), nil
+		case "down", "calm":
+			// down: on the level on screen; calm: every boarded deck and
+			// ship of the player's (before anyone beams aboard).
+			var levels []*world.Level
+			if f[0] == "calm" {
+				for _, pl := range wm.prisonLevelsNow() {
+					levels = append(levels, pl.level)
+				}
+			} else if s != nil && s.level != nil {
+				levels = append(levels, s.level)
+			}
+			n := 1 << 30
+			if len(f) > 1 {
+				n, _ = strconv.Atoi(f[1])
+			}
+			done := 0
+			for _, lvl := range levels {
+				for _, e := range lvl.Entities {
+					if done >= n || !crewAboard(e) || !ableToFight(e) {
+						continue
+					}
+					if f[0] == "down" {
+						wounds.Inflict(e, "cut", wounds.Grave(), "a debug blow", 0)
+					} else if sc, ok := e.GetComponent(components.ScriptedAI).(*components.ScriptedAIComponent); ok {
+						sc.Vars["hostility"] = float64(1)
+					}
+					done++
+				}
+			}
+			return fmt.Sprintf("%s: %d", f[0], done), nil
+		case "leave":
+			if s == nil {
+				return "", fmt.Errorf("prisoners leave needs a ship on screen")
+			}
+			sh := wm.shipOfState(s)
+			others := wm.shipsWith(sh)
+			if sh == nil || len(others) == 0 {
+				return "", fmt.Errorf("prisoners leave needs a ship on screen and another at its place")
+			}
+			n := 0
+			for _, e := range sh.colonists() {
+				if err := wm.TransferPerson(e, others[0].rec.ID); err == nil {
+					n++
+				}
+			}
+			return fmt.Sprintf("%d across to %s", n, others[0].title()), nil
+		}
+		return "", fmt.Errorf("usage: prisoners ship <crew> | surrender|refuse|breakout yes|no|roll | down <n> | calm | leave")
+	case "brig":
+		// "brig [n]": a brig field and n cell cots (1 by default) on free
+		// floor by the middle of the ship on screen, as built: a real brig
+		// (getting a ship, stage 2).
+		s, ok := cur.(*MainState)
+		wm := vmWorld(cur)
+		if !ok || wm == nil || wm.shipOfState(s) == nil {
+			return "", fmt.Errorf("brig needs a ship of the player's on screen")
+		}
+		sh := wm.shipOfState(s)
+		n := 1
+		if rest != "" {
+			n, _ = strconv.Atoi(rest)
+		}
+		cx, cy, cz := sh.hullOn(s.level).Center()
+		place := func(bp string, x, y, z int) (*ecs.Entity, error) {
+			e, err := factory.Create(bp, x, y, z)
+			if err != nil {
+				return nil, err
+			}
+			components.MarkBuilt(e, sh.name())
+			s.level.AddEntity(e)
+			return e, nil
+		}
+		fx, fy, fz := freeLandingTile(s.level, cx, cy, cz)
+		if _, err := place("brig_field", fx, fy, fz); err != nil {
+			return "", err
+		}
+		for i := 0; i < n; i++ {
+			x, y, z := freeLandingTile(s.level, fx, fy+1, fz)
+			if _, err := place(prisoners.Get().Cell.Cot, x, y, z); err != nil {
+				return "", err
+			}
+		}
+		return fmt.Sprintf("brig at %d,%d,%d: %d cells", fx, fy, fz, len(wm.cells(s.level))), nil
 	case "origin":
 		// Frame the camera on the site chapter's resolved origin; "origin
 		// walk" also moves the first colonist there to see it; "origin walk
@@ -3602,6 +3741,10 @@ func vmFind(level *world.Level, spec string) *ecs.Entity {
 			return e.HasComponent(components.FoundThing)
 		case spec == "transit": // a hostile that came through a hop (stage 5)
 			return strings.HasPrefix(e.Blueprint, "transit_")
+		case spec == "prisoner": // one the player holds (getting a ship, stage 2)
+			return components.PrisonerOf(e) != nil
+		case spec == "crew": // a boarded ship's crew member still its own, able to fight
+			return crewAboard(e) && ableToFight(e)
 		case strings.HasPrefix(spec, "name:"): // a person or creature by its own name
 			return e.HasComponent(rlcomponents.Description) &&
 				e.GetComponent(rlcomponents.Description).(*rlcomponents.DescriptionComponent).Name == strings.TrimPrefix(spec, "name:")

@@ -1,0 +1,91 @@
+{"name":"prisoners_surrender","seed":19,"config":{"rivalsByCount":true}}
+# Surrender and the brig (docs/brainstorm/getting_a_ship_plan.md, stage 2):
+# a rival colony's ship with two aboard meets the ship (debug prisoners
+# ship); Board, beam three aboard and take the helm, the crew made passive
+# so the claim is not a fight and the roll set to surrender. Claimed, its
+# two are prisoners held where they stand, a makeshift cell. Build a brig
+# (debug brig: a brig field and two cell cots): the party walk them to its
+# cells. One's panel: Let out, and they join the crew. The crew list and
+# the Ships tab show the other apart, as a prisoner.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"Brig"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"19"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"debug","cmd":"wake 6"}
+{"op":"debug","cmd":"prisoners ship 2"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"campaign.encounter.pending","eq":true}
+{"op":"click","target":"popup:board"}
+{"op":"debug","cmd":"prisoners calm"}
+{"op":"wait","ticks":5}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":60}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"dash:returnSiteBtn"}
+{"op":"wait_until","path":"state","eq":"site","max_ticks":60}
+{"op":"key","key":"Space"}
+{"op":"assert","path":"paused","eq":true}
+{"op":"debug","cmd":"hour 9"}
+{"op":"debug","cmd":"prisoners surrender yes"}
+{"op":"assert","path":"crew_fighting","eq":2}
+{"op":"debug","cmd":"focus helm"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"hud:cat_orders"}
+{"op":"click","target":"hud:order_helm"}
+{"op":"move","target":"focused"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"context.title","eq":"Take the helm"}
+{"op":"click","target":"focused"}
+{"op":"wait","ticks":2}
+{"op":"key","key":"Space"}
+{"op":"assert","path":"paused","eq":false}
+{"op":"wait_until","path":"player_ships.#","eq":2,"max_ticks":3000}
+{"op":"assert","path":"crew_fighting","eq":0}
+{"op":"assert","path":"prisoners.#","eq":2}
+{"op":"assert","path":"prisoners.0.taken","eq":"surrendered"}
+{"op":"assert","path":"prisoners.0.in_cell","eq":false}
+{"op":"assert","path":"prisoners.0.guarded","eq":true}
+{"op":"debug","cmd":"focus prisoner"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"surrendered"}
+# A brig aboard: the party walk them to its cells.
+{"op":"debug","cmd":"brig 2"}
+{"op":"wait_until","path":"prisoners.0.in_cell","eq":true,"max_ticks":6000}
+{"op":"wait_until","path":"prisoners.1.in_cell","eq":true,"max_ticks":6000}
+{"op":"debug","cmd":"focus prisoner"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"in_brig"}
+{"op":"key","key":"Space"}
+{"op":"click","target":"focused"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"entity_inspector.prisoner","eq":true}
+{"op":"assert","path":"entity_inspector.text","contains":"Let out, they join your crew."}
+{"op":"screenshot","name":"prisoner_panel"}
+{"op":"click","target":"inspect:letout"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"prisoners.#","eq":1}
+{"op":"assert","path":"entity_inspector.text","contains":"joins your crew"}
+{"op":"assert","path":"player_ships.1.awake","eq":4}
+{"op":"screenshot","name":"joined"}
+{"op":"click","target":"inspect:close"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":60}
+{"op":"click","target":"tab:crew"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"crew_list"}
+{"op":"click","target":"tab:ships"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"ships_tab"}

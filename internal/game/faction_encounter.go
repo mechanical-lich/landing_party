@@ -307,7 +307,13 @@ func boardingAlive(c *campaign.Campaign, loc *campaign.Location, level *world.Le
 	if f := c.FleetByID(b.FleetID); f != nil {
 		id = f.Presence.ID
 	}
-	return len(presenceBodies(level, id))
+	n := len(presenceBodies(level, id))
+	for _, e := range prisonersOn(level) {
+		if components.PrisonerOf(e).Presence == id {
+			n++ // taken alive, still aboard (getting a ship, stage 2)
+		}
+	}
+	return n
 }
 
 // reconcileBoarding counts a boarded ship's crew back (on every write of

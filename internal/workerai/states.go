@@ -53,6 +53,12 @@ func HandleWorkerIdleState(level *world.Level, entity *ecs.Entity) {
 		return
 	}
 
+	// A prisoner not in a cell, with a free cell of the brig aboard, is
+	// taken there by whoever is free (getting a ship, stage 2).
+	if escortPrisoner(level, entity, sc.Name) {
+		return
+	}
+
 	if mySettlement, ok := settlement.Settlements[sc.Name]; ok {
 		const momentumRadius = 15
 
@@ -296,6 +302,8 @@ func HandleTaskState(level *world.Level, entity *ecs.Entity) {
 		handleCarryTask(level, entity, wc, aiMemory)
 	case task_requests.TreatAction:
 		handleTreatTask(level, entity, wc, aiMemory)
+	case task_requests.EscortAction:
+		handleEscortTask(level, entity, wc, aiMemory)
 	case task_requests.TendAction, task_requests.HarvestAction, task_requests.SowAction:
 		handleFarmTask(level, entity, wc, aiMemory)
 	case task_requests.CatchAction:

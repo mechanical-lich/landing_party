@@ -1,0 +1,73 @@
+{"name":"prisoners_fight_on","seed":19,"config":{"rivalsByCount":true}}
+# Surrender and the brig (docs/brainstorm/getting_a_ship_plan.md, stage 2):
+# as prisoners_surrender, but the roll set to fight on. Claimed, the two of
+# the crew fight on. One goes down (debug prisoners down): spared, taken
+# alive, a prisoner taken down fighting, held where they lie. Let out, they
+# refuse (the roll set), and the refusal is kept: release or keep them.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"Brig"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"19"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"debug","cmd":"wake 6"}
+{"op":"debug","cmd":"prisoners ship 2"}
+{"op":"wait","ticks":5}
+{"op":"click","target":"popup:board"}
+{"op":"debug","cmd":"prisoners calm"}
+{"op":"wait","ticks":5}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":60}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"dash:returnSiteBtn"}
+{"op":"wait_until","path":"state","eq":"site","max_ticks":60}
+{"op":"key","key":"Space"}
+{"op":"assert","path":"paused","eq":true}
+{"op":"debug","cmd":"hour 9"}
+{"op":"debug","cmd":"prisoners surrender no"}
+{"op":"debug","cmd":"focus helm"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"hud:cat_orders"}
+{"op":"click","target":"hud:order_helm"}
+{"op":"move","target":"focused"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"focused"}
+{"op":"wait","ticks":2}
+{"op":"key","key":"Space"}
+{"op":"wait_until","path":"player_ships.#","eq":2,"max_ticks":3000}
+{"op":"assert","path":"crew_fighting","eq":2}
+{"op":"assert","path":"prisoners","eq":null}
+# One of them down: spared and taken alive.
+{"op":"debug","cmd":"prisoners down 1"}
+{"op":"wait","ticks":30}
+{"op":"assert","path":"crew_fighting","eq":1}
+{"op":"assert","path":"prisoners.#","eq":1}
+{"op":"assert","path":"prisoners.0.taken","eq":"fought"}
+{"op":"assert","path":"prisoners.0.down","eq":true}
+{"op":"wait","ticks":600}
+{"op":"assert","path":"prisoners.#","eq":1}
+{"op":"key","key":"Space"}
+{"op":"debug","cmd":"focus prisoner"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"taken_down"}
+{"op":"click","target":"focused"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"entity_inspector.prisoner","eq":true}
+{"op":"assert","path":"entity_inspector.text","contains":"Taken down fighting"}
+{"op":"debug","cmd":"prisoners refuse yes"}
+{"op":"click","target":"inspect:letout"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"prisoners.0.refused","eq":true}
+{"op":"assert","path":"entity_inspector.text","contains":"refuses to join you"}
+{"op":"screenshot","name":"refused"}

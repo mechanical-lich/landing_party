@@ -962,7 +962,7 @@ func handlePickupTask(level *world.Level, entity *ecs.Entity, wc *components.Wor
 
 func handleAttackTask(level *world.Level, entity *ecs.Entity, wc *components.WorkerComponent, aiMemory *rlcomponents.AIMemoryComponent) {
 	target, ok := wc.CurrentTask.Data.(*ecs.Entity)
-	if !ok || target == nil || target.HasComponent(rlcomponents.Dead) {
+	if !ok || target == nil || target.HasComponent(rlcomponents.Dead) || spared(level, entity, target) {
 		wc.CurrentTask.Complete()
 		wc.CurrentTask = nil
 		aiMemory.State = "idle"

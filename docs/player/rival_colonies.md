@@ -82,6 +82,34 @@ A human expedition in your own group never turns hostile. See
   walls and floors, empty storage, and a datapad that records where it
   went. See [Dangers, Ruins and Relics](dangers_and_ruins.md#what-factions-leave-behind).
 
+## Prisoners
+
+DRAFT. When your people take the helm of a human expedition's ship and
+outnumber its crew, the crew decide together whether to **surrender** or
+**fight on**: the worse they are outnumbered and the more of them are hurt,
+the likelier they give up. The greys and the hive never surrender.
+
+- **Those who surrender** stop fighting at once and are your prisoners.
+- **Those who fight on** fight until they die or go down. Aboard a ship you
+  have boarded or taken, your people do not attack someone who is down:
+  they are taken alive, as prisoners. Only the Attack order on one who is
+  down kills them.
+- **A prisoner** is held, does no work, attacks nobody and eats your food,
+  though your crew eat first when food is short. Their weapons go into
+  your hold. A Medic treats them like anyone hurt.
+- **The brig.** A cell cot with a brig field or a cell door within 4 tiles
+  is a cell. Your people take prisoners to free cells on a ship of yours at
+  that place. In a cell they need no guard and cannot break out.
+- **With no brig** they stay where they are. That holds while one of your
+  people is awake aboard (a Guard on the night shift counts); with nobody
+  awake, they may break out and fight.
+- **Click a prisoner** to see how they were taken and where they are held:
+  **Let out** (one who surrendered joins your crew; one taken down fighting
+  may refuse, and then only Release or Keep), **Release** (put off where the
+  ship is), **Keep**, or **Move** them to another ship's brig. The crew list
+  and the Ships tab show them apart from your crew; a security console lists
+  the brig.
+
 ## Units, structures and research
 
 A human expedition uses the same content as your own humans:

@@ -13,7 +13,15 @@ import (
 // the click-to-attack order and the rogue bump-attack; keeping them in sync
 // stopped ScriptedAI mobs (e.g. mutants) from being un-orderable. A worker of
 // a faction hostile to the player is one too (hostility.go).
+//
+// A prisoner (getting_a_ship_plan.md, stage 2) is a target only while they
+// are down after being taken down fighting: the explicit Attack order is the
+// only way one is killed (decision 28). One who surrendered never is.
 func IsAttackTarget(e *ecs.Entity) bool {
+	if p := PrisonerOf(e); p != nil {
+		w := WoundsOf(e)
+		return p.Fought() && w != nil && w.Down && e.HasComponent(rlcomponents.Health) && !e.HasComponent(rlcomponents.Dead)
+	}
 	return e != nil && e.HasComponent(rlcomponents.Health) &&
 		(e.HasComponent(FactionAI) || e.HasComponent(ScriptedAI) || e.HasComponent(rlcomponents.HostileAI)) ||
 		IsHostileWorker(e)
@@ -35,7 +43,8 @@ func IsFriendlyToPlayer(e *ecs.Entity) bool {
 
 // IsDefaultAttackTarget is what a plain click, a hover hint, a rogue bump
 // and the map's red dot treat as an enemy: an attack target that is not of
-// the player's group. The explicit Attack order may still target a friend.
+// the player's group, never a prisoner. The explicit Attack order may still
+// target a friend, or a prisoner taken down fighting.
 func IsDefaultAttackTarget(e *ecs.Entity) bool {
-	return IsAttackTarget(e) && !IsFriendlyToPlayer(e)
+	return PrisonerOf(e) == nil && IsAttackTarget(e) && !IsFriendlyToPlayer(e)
 }

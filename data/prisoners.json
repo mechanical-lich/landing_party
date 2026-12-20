@@ -1,0 +1,32 @@
+{
+  "_draft": "DRAFT: every number here is a draft for the owner (getting_a_ship_plan.md, stage 2, Surrender and the brig; docs/developer/prisoners.md).",
+  "_never_surrender": "Doctrines whose crews never surrender (decision 12: \"greys and hive don't surrender for now\"): whoever is left fights on. They take no wounds either, so none of them is ever down to be taken.",
+  "never_surrender": ["greyish", "hive"],
+  "_bodies": "Blueprints that can be held prisoner: people (decision 32 and the brig: no greys or creatures yet).",
+  "bodies": ["colonist"],
+  "_surrender": "The roll at the claim (decision 27). chance = base + per_odds * (ours / theirs - 1) + per_hurt * (the share of the crew alive who are hurt or down), divided by the crew's fight back (below), held between min and max. ours and theirs are those able to fight aboard when the helm is taken.",
+  "surrender": {
+    "base": 0.1,
+    "per_odds": 0.3,
+    "per_hurt": 0.5,
+    "min": 0.05,
+    "max": 0.95
+  },
+  "_fight_back": "For later (the owner: a personality trait or stat for how much \"fight back\" they have). A person's fight back is the product of these weights over the traits they hold (a trait id to a weight; 1 for none); the crew's is the mean of those able to fight. The surrender chance is divided by it. Empty: everyone's is 1.",
+  "fight_back": {},
+  "_kill_downed": "For later (the owner: some colonists more likely to outright kill without an order). The chance one of the player's people attacking an enemy who goes down kills them anyway: base plus the sum of traits' adds over the traits they hold. 0: nobody does; the explicit Attack order is the only way.",
+  "kill_downed": {
+    "base": 0,
+    "traits": {}
+  },
+  "_refuse": "The chance one taken down fighting refuses to join, rolled when first let out and kept (decision 31).",
+  "refuse": 0.5,
+  "_break_out": "The chance an hour that a prisoner able to walk breaks out of a makeshift cell with nobody of the player's awake aboard (decision 29). An hour is 750 ticks.",
+  "break_out_per_hour": 0.1,
+  "_cell": "A real brig's cell: a cot of blueprint cot with one of needs within reach tiles on its deck, on a ship of the player's. One prisoner a cot. No power is needed.",
+  "cell": {
+    "cot": "cell_cot",
+    "needs": ["brig_field", "cell_door"],
+    "reach": 4
+  }
+}

@@ -38,12 +38,20 @@ func (s *ScriptedAISystem) Requires() []ecs.ComponentType { return scriptedAIReq
 
 func (s *ScriptedAISystem) UpdateSystem(data interface{}) error { return nil }
 
+// ScriptHeld, when set, reports a scripted body that takes no turn: one
+// down aboard a ship the player has boarded or claimed (the game's rule;
+// getting_a_ship_plan.md, stage 2). nil: every body takes its turn.
+var ScriptHeld func(level *world.Level, e *ecs.Entity) bool
+
 func (s *ScriptedAISystem) UpdateEntity(levelInterface interface{}, entity *ecs.Entity) error {
 	if entity.HasComponent(rlcomponents.Dead) {
 		return nil
 	}
 
 	level := levelInterface.(*world.Level)
+	if ScriptHeld != nil && ScriptHeld(level, entity) {
+		return nil // down aboard a boarded ship: it lies there (getting a ship, stage 2)
+	}
 	ai := entity.GetComponent(components.ScriptedAI).(*components.ScriptedAIComponent)
 
 	if ai.Script == "" {

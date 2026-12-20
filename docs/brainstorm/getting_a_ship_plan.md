@@ -433,7 +433,7 @@ words:
     on the ground. The owner: "Let's start with ships and save ground
     for when we do the civilizations plan."
 
-### Surrender and the brig: the design (stage 2, not built)
+### Surrender and the brig: the design (stage 2, built: "As built (stage 2)")
 
 Follows decisions 8, 11, 12 and 27 to 32.
 
@@ -654,7 +654,7 @@ hive fixtures when decks carry them.
   its hold (none on the vmtest's mothership); fuel can be sent across
   from another ship.
 
-### The crew that was outnumbered (interim, until stage 2)
+### The crew that was outnumbered (interim, replaced by stage 2)
 
 They keep their fighting AI and their faction and fight on, aboard what
 is now the player's ship: they attack the crew, who fight back and can be
@@ -752,6 +752,310 @@ worktree of 654bf98.
   `0004_ships_tab.png`, `0005_starmap.png`;
   `vmtest/out/factions_intercept/9b123ec/0003_deck.png` (the helm on the
   mothership's bridge).
+
+## As built (stage 2)
+
+Built 2026-12-19 on `claude/surrender-brig-5e4f8b` from dev 32f821b.
+Commits: 88b6787 (surrender, the downed spared, prisoners, the brig and
+makeshift cells, the prisoner's panel, the crew list and Ships tab, tests,
+vmtest scripts, developer and player docs), then this section. Developer
+reference: [`docs/developer/prisoners.md`](../developer/prisoners.md);
+player docs: `docs/player/rival_colonies.md`, "Prisoners". **The save's
+shape changed (a level's prisoners): `CampaignVersion` is 8; older saves are
+refused.**
+
+### How it plays
+
+- **Surrender** (decisions 8, 12, 27). Board a rival colony's ship, beam a
+  party aboard, take the helm as stage 1 has it. At the claim the crew's
+  people who are down are taken prisoner; those able to fight decide
+  together by one roll. Surrendered, they stop at once and for good: their
+  fighting script goes, they leave their crew (not counted as its people
+  able to fight; counted back as its people alive) and are prisoners of
+  the ship's settlement. The claim's alert says which: "Her crew surrender:
+  2 are your prisoners." or "Her crew will not surrender: 2 fight on." (and
+  "1 of her crew down are taken prisoner."). Greys and the hive never
+  surrender (data: `never_surrender`); their crews take no wounds, so they
+  are never down either: they fight on until dead, as in stage 1, and no
+  grey or hive body is ever a prisoner.
+- **Fighting on** (decision 28). They keep fighting. Aboard a boarded deck
+  or a claimed ship, a crew member who goes down takes no turn (their
+  script waits), any attack under way on them ends ("Spared them"), and at
+  the next tick they are taken prisoner, "taken down fighting", with an
+  alert ("Pell is down and taken prisoner aboard the Steady Heron."). A
+  plain click, the guard rung and a rogue bump never pick a prisoner; the
+  Attack cursor's click on one who is down (a prisoner taken fighting, or
+  one of the crew down not yet taken) names them, and that attack goes on
+  until they die. One who surrendered is never a target, down or not.
+  The same holds before the claim: crew down on a boarded deck are the
+  boarding party's prisoners, and the party's at the claim become the
+  ship's. Nothing changes on a world, a station or a derelict's deck.
+- **A real brig** (decisions 29, 30). A cell is a **cell cot** with a
+  **brig field** or a **cell door** within 4 tiles on its deck, on a ship
+  of the player's; **no power is needed**. Anyone of the holder's free
+  (idle, on shift in a run of lives) takes a prisoner out of a cell to the
+  nearest free one aboard as work (a new task, "To the brig": walked, or
+  dragged if down, as the carry drags; laid on the cot from the open tile
+  beside it). A prisoner on a ship with no free cell, while another of the
+  player's ships at the place has one, is beamed across, as people go
+  across, and taken to it there. In a cell they need no guard and never
+  break out. From a cell they can be moved to a free cell of another ship
+  at the place (the panel's Move).
+- **No brig** (decision 29). They stay where they stand, a makeshift cell.
+  It holds while one of the holder's people aboard is alive, not down and
+  not asleep. With none, an alert once ("Nobody of yours is awake aboard
+  the Steady Heron to guard 2 prisoner(s) in a makeshift cell: they may
+  break out."), and each hour every one of them able to walk rolls to
+  break out: their crew's again, armed with their fighting script,
+  hostile ("Unguarded, Pell, Thorn broke out aboard the Steady Heron and
+  fight again!"). One down does not break out. A boarded deck left with
+  none of the player's aboard (the ship goes on) frees its prisoners: they
+  go with it.
+- **A prisoner** (decision 8). Held: no script, no worker, no task. Their
+  turn (`PrisonerSystem`): their wounds heal or worsen with no camp care,
+  so they are the Medic's patients as anyone hurt aboard (they count for a
+  Medic's rounds and for keeping the Medic's job); they grow hungry, eat
+  what they carry, then a food item from a container of their holder on
+  the level (brought to them), and with none they starve as anyone does.
+  They keep their gear and their faction's name (so their crew still
+  fighting does not turn on them).
+
+### What the player sees and can do
+
+- **The prisoner's panel**: a click on a prisoner (they come before the
+  cot they lie on) opens the inspector with a Prisoner section first:
+  "Surrendered aboard the Steady Heron." or "Taken down fighting aboard
+  ...", "Held: in a cell of the brig. No guard is needed." / "in a
+  makeshift cell, guarded while one of yours is awake aboard." /
+  "..., unguarded: they may break out.", and what letting them out would
+  do. Buttons: **Let out**, **Keep**, **Release**, and **To <ship>** when
+  they are in a cell and another ship at the place has a free one.
+  - Let out (decision 31): one who surrendered joins the ship's crew as one
+    of the player's people: a worker of its settlement, the crew's
+    faction, in a run of lives a life rolled (traits, origin; their name,
+    look and body kept) with a Past line ("Star date 0: surrendered aboard
+    the Steady Heron, and joined the crew."), and the Legends line
+    `prisoner_joined`. One taken down fighting is asked once: a refusal
+    (data: `refuse`) is kept, and they can only be released or kept.
+  - Release: put off at the ship's place, gone from the game, the Legends
+    line `prisoner_released`; refused while the ship is under way.
+  - Keep: nothing changes ("Pell stays a prisoner.").
+- **The security console**'s page: the brig's cells, the prisoners aboard
+  and where each is held.
+- **The crew list**: prisoners after the crew, "Thorn [prisoner,
+  surrendered, brig] · Steady Heron", their panel's lines on the right.
+- **The Ships tab**: a ship's row ends "· 2 prisoners, 1 in the brig".
+- The brig's fixture texts say what they do now (cell cot, brig field,
+  cell door, security console); the others' "There are no prisoners yet"
+  is left as it was.
+
+### Draft numbers (all in `data/prisoners.json` unless said)
+
+| What | Value | Reads as |
+|---|---|---|
+| Surrender chance | `0.1 + 0.3 * (ours / theirs - 1) + 0.5 * (share of the crew alive hurt or down)`, held in [0.05, 0.95] | 3 against 2, none hurt: 25%; 4 against 2: 40%; 3 against 2, one of the two hurt: 50%; 4 against 3: 20%; 6 against 2, all hurt: 95% |
+| Fight back (later) | `fight_back`: empty, everyone 1 | the chance is divided by the crew's mean |
+| Kill the downed without an order (later) | `kill_downed`: base 0, no traits | nobody does; no roll is made at 0 |
+| Refusal | 0.5 | half of those taken down fighting refuse |
+| Break-out | 0.1 an hour, each prisoner able to walk | a 6-hour night unguarded: 47% each |
+| A cell | `cell_cot` with `brig_field` or `cell_door` within 4 tiles | no power |
+| The hour of a break-out roll | 750 ticks (Go, `prisonerHour`: a day's 18,000 / 24) | |
+| An escort given up | after 600 of the escort's turns, or 30 turns without advancing (Go, as the carry's) | tried again after 750 ticks (the carry's `carryRetry`) |
+
+### How the two later wishes plug in (decision 8 of the task)
+
+- **A crew's "fight back"** (decision 27, the owner's later wish): a trait
+  id and a weight in `fight_back`. A person's fight back is the product of
+  the weights of the traits they hold; the crew's the mean over those able
+  to fight; the surrender chance is divided by it. Rival crews have no
+  lives today, so a weight reaches them once rival people carry traits
+  (a rolled life, or a stat read the same way); the code reads
+  `LifeComponent.Traits` and needs no change.
+- **Colonists who kill the downed without an order** (decision 28):
+  `kill_downed` (a base and per-trait adds) is the chance one of the
+  player's people, whose attack on an enemy reaches them as they go down,
+  kills them anyway: the game takes the enemy prisoner and marks the kill
+  as ordered. A trait in data (a new "ruthless" in `data/lives.json` and
+  its add here) is all it needs.
+
+### Choices made in the build (drafts for the owner)
+
+1. **Who is held**: people (`bodies`: the colonist blueprint), of a crew
+   whose doctrine surrenders. Today that is the rival human expeditions'
+   ships.
+2. **Downed before the helm is taken** are taken prisoner at once by the
+   boarding party, "taken down fighting", and are the ship's at the claim;
+   they do not roll with the rest.
+3. **The roll counts as hurt** anyone of the crew alive with a wound or
+   down, and the odds are those of the claim (able to fight on each side).
+4. **No power for a cell**, and a cell is by distance (4 tiles), not by a
+   room: a claimed ship's hull names no rooms.
+5. **Prisoners keep their faction's name** on their description (so their
+   crew still fighting does not turn on them) and their gear; they are not
+   counted as their crew able to fight, and are counted back as its people
+   alive, so a deck whose crew are all prisoners is not "taken" as if they
+   were dead.
+6. **A prisoner on a ship with no free cell is beamed** to another ship of
+   the player's at the place with one, by itself; the panel's Move is for
+   one already in a cell.
+7. **A guard** is anyone of the holder's aboard who is alive, not down and
+   not asleep (a sleep or a collapse). So with the whole crew asleep at
+   night a makeshift cell is unguarded.
+8. **Prisoners do not count against the awake limit**, and joining is not
+   refused at it (a ship can hold more awake than its limit after a join,
+   as after a claim).
+9. **A joiner** keeps their name, look, body, wounds and what they carry,
+   takes no job (they choose one as anyone does), and brings none of their
+   faction's techs. In a run of lives their life is rolled (an origin from
+   the table: "An earlier arrival" in the vmtest).
+10. **The escort** is anyone free on shift, before any queued work, and
+    ends on the cot; it is not a job's work (Security waits for the ship
+    stations plan's stage 6).
+
+### Known problems
+
+- A cell whose cot stands where nobody can reach its open side (a doorway
+  sealed by the brig's own fixtures, as in an early test layout) is tried
+  and given up every 750 ticks; the prisoner stays in the makeshift cell.
+- A prisoner looks like any of the crew on the map (see the art below);
+  the hover panel over them names the cot when they lie on one.
+- Prisoners kept their weapons (fixed after the owner's answers: they
+  are disarmed when taken).
+
+### Save
+
+The level's entities carry the new `Prisoner` component (held, taken,
+faction, doctrine, presence, ship, day, asked, refused, kill ordered), and
+the escort is a new task (assigned directly, not saved, as the carry). The
+campaign file's shape is unchanged; `CampaignVersion` is 8 because a level
+saved now holds what an older game cannot read back as prisoners.
+
+### Tests
+
+- `internal/prisoners`: the data loads and checks; the greys and the hive
+  never surrender, a rival colony does; the chance rises with the odds and
+  the hurt, falls with fight back, stays in its bounds, is 0 with nobody
+  able to fight; the two later weights are read from data and empty today.
+- Game `prisoners_test.go` (a rival colony's ship boarded,
+  `colonyDeckScene`): a surrendered crew stops fighting, leaves its crew,
+  is never an attack target (down or not) and is always spared, shows in
+  the vmtest's state, the crew list and the Ships tab; a crew that fights
+  on keeps its scripts, one going down takes no turn, is spared with no
+  order, taken alive (fought), a target only of the Attack order, which
+  names them; the rule does not apply on a world; the greys never
+  surrender; a makeshift cell holds while guarded, says unguarded once and
+  breaks out only on the hour when unguarded; a real brig: the party take
+  them to its cells, they hold with nobody awake, and one moves to another
+  ship's brig only with a free cell; let out (joins, a life, the Legends,
+  the crew's faction), refuse (asked once, kept), release (gone, Legends)
+  and keep; prisoners eat from the stores, take no camp care and are
+  treated by the Medic on shift; prisoners saved and loaded with how they
+  were taken, the refusal, the holder and who is in a cell.
+- vmtest (new): `prisoners_surrender`, `prisoners_fight_on`,
+  `prisoners_break_out`.
+
+### Checks
+
+Logs in the main checkout's `.claude/checks/`. Baseline: `ed65852/` for
+the history dump and the soak (dev 32f821b differs from it only in tests,
+the gantry plates' art wiring and docs); dev's own `vmtest-all` run here
+from a scratch worktree of 32f821b and saved as `32f821b/vmtest-all.log`.
+
+- **88b6787:** `make test` (2 min 33 s) passes in full. `make vmtest-all`
+  (3 min 39 s): 95 of 95 pass. `make vmtest-check` (2 s) passes
+  (`vmhook.go` changed). The history dump (2 s) is identical to the
+  baseline's. `make soak` (7 min 28 s): every table row and PASS line
+  identical to the baseline's, no FAIL. The machine did not sleep.
+- **vmtest states against dev's:** the 602 states of dev's 92 scripts are
+  identical, key for key; the three new scripts are new. No test,
+  script, soak row or history line moved.
+- **The game's log** in the three new scripts: the one new line is the
+  claim's roll (`[claim] fl1: surrender chance 0.25, 2 surrendered, ...`),
+  once, and `[prisoners] 2 broke out aboard ...` once in
+  `prisoners_break_out`. No new repeating line.
+- **Frames:** `vmtest/out/prisoners_surrender/88b6787/`
+  (`0001_surrendered.png`, `0002_in_brig.png`, `0003_prisoner_panel.png`,
+  `0004_joined.png`, `0005_crew_list.png`, `0006_ships_tab.png`);
+  `vmtest/out/prisoners_fight_on/88b6787/` (`0001_taken_down.png`,
+  `0002_refused.png`); `vmtest/out/prisoners_break_out/88b6787/`
+  (`0001_unguarded.png`, `0002_broke_out.png`).
+
+### Missing art
+
+- **A prisoner's look** (needed: today they look like any of the crew):
+  either an outfit for the colonist layers (`data/colonist_layers.json`
+  `Outfits`, e.g. "prisoner": a plain orange jumpsuit, a "prisoner shirt"
+  on the Shirts sheet and "prisoner trousers" on the Pants sheet, 32x48
+  cells for each build, as the other outfits), or a 16x16 marker
+  (shackles) on `assets/interface/icons.png`, in a free cell of row y = 48, for the crew list and over their
+  head. The first is the better read on the map.
+- The open cell door look exists (`cell_door`'s second look) and is not
+  used: the door is a fixture, not a door that opens.
+
+### Questions for the owner
+
+Each with the build's draft and a recommendation; none is decided.
+
+1. **No food for prisoners.** Built: they starve as the crew do (a
+   starving body loses health), eating only after their own rations.
+   Recommendation: keep it, and let the crew eat first when food is short
+   (a later rule), so holding prisoners costs food without the player
+   being surprised by deaths: the crew list shows their hunger.
+2. **The awake limit.** Built: prisoners do not count against it, and a
+   join is not refused at it. Recommendation: keep prisoners out of it; a
+   join past the limit is the player's choice, as a claim's party is.
+3. **What a joiner brings and loses.** Built: their name, look, body,
+   wounds and everything they carry (a laser pistol, an enviro suit, a
+   ration); a life rolled with an origin from the table; no job; none of
+   their faction's techs. Recommendation: as built, but take their weapon
+   into the hold when they are taken prisoner (so a break-out is unarmed,
+   and a joiner is issued gear like anyone).
+4. **Surrender before a claim.** Built: no; the helm is the moment.
+   Recommendation: not for v1. If wanted later, a crew down to one able
+   to fight against a party could roll at once.
+5. **The makeshift cell at night.** Decision 29 says "awake": with the
+   whole crew asleep the cell is unguarded, and each prisoner has about a
+   47% chance to break out over a 6-hour night. Recommendation: count a
+   person on a night shift (a Guard's) as the guard, and say so on the
+   alert, or lower the hourly chance.
+6. **Beamed to a brig on another ship by itself.** Built so (they go
+   across as people do, then are walked to a cell). Recommendation: keep;
+   the alternative is an order on the panel.
+7. **The greys' and the hive's crews** are never downed (no wounds), so
+   never taken: they fight until dead, as in stage 1. Nothing to decide
+   unless they are to take wounds (the wounds plan's stage 4).
+
+### The owner's answers (applied)
+
+The owner, 2026-12-19, agreed with each recommendation (questions 1 to 6),
+in their words: "Agree". Applied in the commit after fb20e5a:
+
+1. **No food:** prisoners starve as the crew do, and **the crew eat first**:
+   a prisoner takes food from the stores only while they hold more food
+   items than the holder has people on the level.
+2. **The awake limit:** prisoners do not count; a join is not refused at
+   the limit (unchanged).
+3. **A joiner** keeps name, look, body, wounds and what they wear, gets a
+   rolled life, no job, none of their faction's techs (unchanged), and
+   **is disarmed when taken**: every weapon they hold or carry goes into a
+   container of the holder's on the level that takes it, else onto the
+   floor beside them. A break-out is unarmed; one who joins is issued gear
+   as anyone is.
+4. **No surrender before a claim** in v1 (unchanged).
+5. **The night:** half of the Guards already work the night shift
+   (`data/lives.json`, `night_shift`) and are awake, so a Guard aboard on
+   it keeps a makeshift cell, as the rule already had it. The unguarded
+   alert and the prisoner's page now say so ("A Guard on the night shift
+   aboard keeps them."). The hourly chance stays 0.1.
+6. **Beamed to a brig on another ship by itself** (unchanged).
+
+Checks on 7eb7bf6 (logs in `.claude/checks/7eb7bf6/`): `make test` (2 min
+16 s) passes in full; `make vmtest-all` (3 min 25 s) 95 of 95 pass;
+`make vmtest-check` (2 s) passes; the history dump (2 s) and `make soak`
+(7 min 14 s) are identical to the baseline's. Every vmtest state is the
+same as 88b6787's (so as dev's) except in the three prisoner scripts, which
+moved only as the answers say: the alert's and the page's added sentence,
+and a prisoner's pistol gone from their hand ("Attack: 1d4 (+0)").
 
 ## As built (stage 3)
 

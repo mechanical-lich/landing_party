@@ -640,7 +640,7 @@
         "Description": {
             "Name": "Security Console",
             "Faction": "",
-            "LongDescription": "DRAFT. Part of the brig. There are no prisoners yet."
+            "LongDescription": "DRAFT. Part of the brig. Shows the brig's cells and the prisoners aboard."
         },
         "Inanimate": {},
         "ShipStation": {
@@ -1156,7 +1156,7 @@
         "Description": {
             "Name": "Brig Field",
             "Faction": "",
-            "LongDescription": "DRAFT. Part of the brig. There are no prisoners yet."
+            "LongDescription": "DRAFT. Part of the brig. A cell cot within 4 tiles of it is a cell."
         },
         "Inanimate": {},
         "ShipStation": {
@@ -1884,7 +1884,7 @@
         "Description": {
             "Name": "Cell Door",
             "Faction": "",
-            "LongDescription": "DRAFT. Part of the brig. There are no prisoners yet."
+            "LongDescription": "DRAFT. Part of the brig. A cell cot within 4 tiles of it is a cell."
         },
         "Inanimate": {},
         "ShipStation": {
@@ -1905,7 +1905,7 @@
         "Description": {
             "Name": "Cell Cot",
             "Faction": "",
-            "LongDescription": "DRAFT. Part of the brig. There are no prisoners yet."
+            "LongDescription": "DRAFT. Part of the brig. With a brig field or a cell door within 4 tiles it is a cell: a prisoner laid here is held with no guard and cannot break out."
         },
         "Inanimate": {},
         "ShipStation": {

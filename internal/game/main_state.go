@@ -483,6 +483,7 @@ func newMainStateBase(cfg SettlementConfig) (*MainState, error) {
 	addRender(&systems.EmoteSystem{})
 	addLogic(&systems.NeedsSystem{})
 	addLogic(&systems.WorkerSystem{})
+	addLogic(&systems.PrisonerSystem{})
 	addLogic(&systems.RadiationSystem{})
 	addRender(&systems.LightingSystem{})
 	// FOVSystem is a light AI dependency, not purely render: findBed picks the
@@ -1995,7 +1996,9 @@ func (s *MainState) handleMouseClick(e input.MouseClickEvent) {
 			var here []*ecs.Entity
 			s.level.GetEntitiesAt(tX, tY, s.camera.Z, &here)
 			for _, h := range here {
-				if components.LifeOf(h) != nil && !h.HasComponent(rlcomponents.Dead) {
+				// A person (or a prisoner on a cell's cot: getting a ship,
+				// stage 2) before what they stand or lie on.
+				if (components.LifeOf(h) != nil || components.PrisonerOf(h) != nil) && !h.HasComponent(rlcomponents.Dead) {
 					ent = h
 					break
 				}
@@ -2146,6 +2149,7 @@ func (s *MainState) handleMouseClick(e input.MouseClickEvent) {
 			case gui.CursorModeAttack:
 				target := s.level.GetEntityAt(tX, tY, s.camera.Z)
 				if components.IsAttackTarget(target) && !s.ownStructure(target) {
+					s.wm.orderKill(s.level, target) // one down: the order is what kills them (prisoners.go)
 					for _, colonist := range s.level.Entities {
 						if components.IsColonyWorker(colonist, s.colonyName()) {
 							wc := colonist.GetComponent(components.Worker).(*components.WorkerComponent)
@@ -3336,6 +3340,15 @@ func (s *MainState) openInspector(e *ecs.Entity) {
 	s.inspector.onSow = nil
 	s.inspector.onSlaughter = nil
 	s.inspector.onLaunch = nil
+	s.inspector.onPrisoner, s.inspector.prisonerInfo, s.inspector.moveTo, s.inspector.brigInfo = nil, nil, nil, nil
+	if s.wm != nil {
+		s.inspector.brigInfo = s.wm.brigLines
+	}
+	if s.wm != nil && s.ordersHere() {
+		s.inspector.onPrisoner = s.wm.prisonerAction
+		s.inspector.prisonerInfo = s.wm.prisonerLines
+		s.inspector.moveTo = s.wm.moveToTitle
+	}
 	if s.MainSettlement != nil && s.campaign != nil {
 		s.inspector.onSow = s.sowFromInspector
 		s.inspector.onSlaughter = s.slaughterFromInspector

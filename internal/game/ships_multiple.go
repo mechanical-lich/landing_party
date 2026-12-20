@@ -160,7 +160,17 @@ func (wm *WorldManager) shipLine(sh *playerShip) string {
 	if cap := sh.rec.RosterCap; cap > 0 {
 		awake = fmt.Sprintf("%d/%d awake", len(sh.colonists()), cap)
 	}
-	return s + fmt.Sprintf(" · %s, %d asleep", awake, sh.sleepersLeft())
+	s += fmt.Sprintf(" · %s, %d asleep", awake, sh.sleepersLeft())
+	if held := prisonersOn(sh.level()); len(held) > 0 {
+		inBrig := 0
+		for _, e := range held {
+			if wm.inCell(sh.level(), e) {
+				inBrig++
+			}
+		}
+		s += fmt.Sprintf(" · %d prisoners, %d in the brig", len(held), inBrig) // DRAFT (getting a ship, stage 2)
+	}
+	return s
 }
 
 // saveView records for the save where a load opens (decision 11, and the

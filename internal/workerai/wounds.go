@@ -103,9 +103,10 @@ func TickWounds(level *world.Level, entity *ecs.Entity) bool {
 	}
 	worker, _ := entity.GetComponent(components.Worker).(*components.WorkerComponent)
 	l := lifeOf(entity)
-	if l == nil {
+	if l == nil && components.PrisonerOf(entity) == nil {
 		// No Medic and no day (a rival's or an observer run's people): the
-		// camp tends every wound, never with supplies, so none worsens.
+		// camp tends every wound, never with supplies, so none worsens. A
+		// prisoner has no camp: the holder's Medic treats them.
 		for i := range wc.List {
 			if !wc.List[i].Treated() {
 				wounds.Treat(&wc.List[i], wounds.TreatCamp)
@@ -510,7 +511,7 @@ func patientNear(level *world.Level, e *ecs.Entity, sname string) *ecs.Entity {
 	var best *ecs.Entity
 	bestD := wounds.Get().Reach + 1
 	for _, o := range level.Entities {
-		if !components.IsColonyWorker(o, sname) || !wounds.Untreated(components.WoundsOf(o)) || treaterOf(level, o) != nil {
+		if !components.IsColonyWorker(o, sname) && !components.HeldBy(o, sname) || !wounds.Untreated(components.WoundsOf(o)) || treaterOf(level, o) != nil {
 			continue
 		}
 		if o != e && Carried(level, o) {
@@ -917,8 +918,8 @@ func MedicWanted(level *world.Level, sname string) bool {
 func woundedOn(level *world.Level, sname string) int {
 	n := 0
 	for _, e := range level.Entities {
-		if !components.IsColonyWorker(e, sname) {
-			continue
+		if !components.IsColonyWorker(e, sname) && !components.HeldBy(e, sname) {
+			continue // the prisoners it holds are its Medic's patients too
 		}
 		if wc := components.WoundsOf(e); wc != nil && (wc.Down || wounds.Untreated(wc)) {
 			n++

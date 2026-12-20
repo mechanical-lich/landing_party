@@ -37,6 +37,8 @@ type crewPanel struct {
 type crewMember struct {
 	ent    *ecs.Entity
 	onShip bool
+	// prisoner: held, listed apart after the crew (getting a ship, stage 2).
+	prisoner bool
 	// site is the world a race run's body is on; summary stands for a
 	// frozen world's bodies (Tier 1's units), ent nil.
 	site, summary string
@@ -91,6 +93,21 @@ func (p *crewPanel) refresh() {
 			}
 			p.crew = append(p.crew, crewMember{ent: e, onShip: i == 0})
 			labels = append(labels, colonistName(e)+crewLifeTag(e)+"  · "+where)
+		}
+	}
+	// Prisoners (getting a ship, stage 2): apart, after the crew, on the
+	// ship in view and the deck or world it is over.
+	for i, ms := range []*MainState{sh.state(), p.wm.Current()} {
+		if ms == nil || ms.level == nil || i == 1 && ms == sh.state() {
+			continue
+		}
+		where := p.wm.shipWord(sh)
+		if i == 1 {
+			where = siteName
+		}
+		for _, e := range prisonersOn(ms.level) {
+			p.crew = append(p.crew, crewMember{ent: e, onShip: i == 0, prisoner: true})
+			labels = append(labels, colonistName(e)+prisonerTag(p.wm, ms.level, e)+"  · "+where)
 		}
 	}
 	p.summary = p.colonySummary()
@@ -169,6 +186,16 @@ func (p *crewPanel) Draw(screen *ebiten.Image) {
 	}
 	mlge_text.Draw(screen, loc, 14, x, y, color.RGBA{170, 200, 240, 255})
 	y += 36
+	if cm.prisoner {
+		lvl := p.wm.prisonerLevel(e)
+		if lvl != nil {
+			for _, line := range p.wm.prisonerLines(lvl, e)[1:] {
+				mlge_text.Draw(screen, line, 13, x, y, color.RGBA{240, 210, 150, 255})
+				y += 20
+			}
+			y += 12
+		}
+	}
 
 	// Who they are (colonist lives, stage 0): age, origin, traits.
 	if l := components.LifeOf(e); l != nil {
