@@ -282,6 +282,9 @@ numbers DRAFT for the owner.
   crew, and the station `hull_breach` script's "a colonist can only cross
   in a full enviro outfit" is true of every colonist. With enviro gear
   counting, the racks matter only for people out of it.
+  Decided 2026-12-20: crews wake in uniform with the enviro outfit
+  stowed (the owner picked that option of three; recorded in
+  `ship_stations_plan.md`, "Open for the owner"). Not built.
 - **A hull breach was never drawn** (`internal/world/drawing.go`
   `drawTile` skips a space middle over a floor). Fixed narrowly here
   (`drawn` on `hull_breach` only) because the Patch order needs the

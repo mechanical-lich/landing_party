@@ -33,13 +33,15 @@ not re-audited for the survey, so some of their items may be done.
 
 ### In flight
 
-Nothing. No build session is running; the save version is 11.
+- Ship stations stage 2a, the bridge and the Engineer: session "Ship
+  stations 2a: the bridge and the Engineer", started 2026-12-20 from
+  `dev` (6d40066). Its checks compare against `.claude/checks/b33978b/`.
+  The save version is 11.
 
 ### Ready to build, no decisions needed
 
 | Plan | Next stage |
 |---|---|
-| `ship_stations_plan.md` | 2a: the bridge and the Engineer (Pilot, Navigator, Sensors, Engineer; cover; upkeep; the awake limit by beds). Designed in the plan, decisions 9 to 15 |
 | `materials_plan.md` | 5: the greys' chains |
 | `derelicts_corruption_plan.md` | the rest of 3: stations in orbit (ships adrift are built) |
 | `hull_breach_plan.md` | 2: suits for reaching things. Small as it stands, and nearly invisible in play until the enviro outfit is decided (below) |
@@ -49,8 +51,8 @@ Nothing. No build session is running; the save version is 11.
 | Plan | Next stage | What it needs |
 |---|---|---|
 | `wounds_sickness_plan.md` | 3: sickness | the kinds and which worlds carry them; the medicinal crop; a measure for long hunger; people off screen |
-| `ship_stations_plan.md` | 2b: air and Life support | the enviro outfit (next row); then a design |
-| several | the enviro outfit | every colonist starts in the full enviro outfit and any one piece resists vacuum and radiation, so breaches, air and radiation gear matter only to someone out of it. Options put to the owner: leave it; need the full set; crews wake in uniform with the outfit stowed. On radiation the owner said one piece stays enough "for now" |
+| `ship_stations_plan.md` | 2b: air and Life support | the outfit stowed built (below); then a design |
+| the enviro outfit stowed | a design note | decided 2026-12-20: crews wake in uniform with the enviro outfit stowed (the owner picked it of three options; `ship_stations_plan.md`, "Open for the owner"). Its design note will bring: where it is stowed and how it is put on; whether one piece still protects; the opening's and the tutorial's breaches; rival crews, printed colonists and people on the ground |
 | `ship_stations_plan.md` | later | what a Captain does |
 
 ### Large plans with nothing built
@@ -99,16 +101,16 @@ Nothing. No build session is running; the save version is 11.
 
 ### Housekeeping
 
-- A full soak of `dev` before it goes to `main`. The last one read, on
-  `9106aeb` (`.claude/checks/9106aeb/soak-full.log`), is from before the
-  shipyard stages, prisoners, farming stage 4, the radiation fix, ships
-  stage 6, the leftovers pass and rival expeditions. Farming stage 4
-  changed how directed colonies live over days, which only the full soak
-  measures. One was started on `fae8a7f` on 2026-12-20
-  (`.claude/checks/fae8a7f/soak-full.log`); its tables are still to be
-  read against `9106aeb`'s. The expedition full soak alone passed on the
-  rival expeditions branch (`.claude/checks/b33978b/`, which differs from
-  `fae8a7f` only in docs).
+- The full soak of `dev` ran on `fae8a7f` on 2026-12-20
+  (`.claude/checks/fae8a7f/soak-full.log`): all eight pass. Against the
+  last, on `9106aeb`: nobody died in the observer colonies, which now
+  build digesters (nine seeds) and farm plots (four); their first
+  research starts later on six seeds (seed 9: tick 2600, was 1250). The
+  expedition's colonies make 34 to 40 builds, was 12. Grey scout seed 2
+  had not left by the end of the run (it left at tick 75000 before),
+  with more research and weapons made. The hive, autonz and run tables
+  moved by their usual small amounts. `dev` needs another before it goes
+  to `main` only if code merges after `fae8a7f`.
 - Test-made campaign folders left in `saves/campaign` beside the owner's
   saves by runs before the save-folder fix: `contact`, `expedition_11`,
   `hive`, `mirror`, `mirror_ship`, `observer_777`, `remote`, `walk`. Not
@@ -127,11 +129,11 @@ Nothing. No build session is running; the save version is 11.
 
 ### A suggested order
 
-1. Read the full soak of `dev` (`fae8a7f`) against the last one.
-2. Ship stations stage 2a, which is designed and decided.
-3. The owner's decision on the enviro outfit while 2a builds: it unblocks
-   air and hull breaches 2, and makes radiation gear matter.
-4. Then a direction: ship combat; or the wounds stage 3 decisions; or
+1. Review and merge ship stations stage 2a when its session reports.
+2. The enviro outfit stowed (`enviro_outfit_plan.md` on its branch,
+   eight questions for the owner): it unblocks air and hull breaches 2,
+   and makes radiation gear matter. Built after 2a merges.
+3. Then a direction: ship combat; or the wounds stage 3 decisions; or
    civilizations.
 
 ## Older open notes

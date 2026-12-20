@@ -181,8 +181,9 @@ Every station keeps its place on the sheet and swaps texture:
      cover; upkeep of the drive and shield as work; the awake limit by
      beds. Designed below ("Stage 2a: design"); not built.
    - **2b, air and Life support:** a breached room without air, the harm,
-     life support and its failing, the Life support job. Not designed;
-     waits on the enviro-outfit question below.
+     life support and its failing, the Life support job. Not designed.
+     The enviro-outfit question it waited on is decided (below): the
+     outfit stowed is built first.
 3. **Cryo and sick bay:** the Cryo tech and Surgeon; waking as work;
    wounds, sickness and their treatment.
 4. **Science bay and computing:** research by kind, surveying.
@@ -309,12 +310,22 @@ by approving recommendations, not their own wording.
 
 ### Open for the owner
 
-- **The enviro outfit.** Every colonist starts in the full enviro outfit
-  and any one piece resists vacuum and radiation, so a breach blocks
-  nobody and air (2b) would harm nobody. Put to the owner 2026-12-20 with
-  three options (leave it; need the full set; crews wake in uniform with
-  the outfit stowed), not answered. Earlier, on radiation: one piece
-  stays enough "for now".
+- **The enviro outfit: decided 2026-12-20.** Every colonist starts in
+  the full enviro outfit and any one piece resists vacuum and radiation,
+  so a breach blocks nobody and air (2b) would harm nobody. Three options
+  were put to the owner (leave it; need the full set; crews wake in
+  uniform with the outfit stowed), with the coordinating session
+  recommending the third. The owner: "Go with the third option, outfit
+  stowed". So this is the owner's by picking an option, not their own
+  wording of it: **crews wake in uniform, with the enviro outfit stowed.**
+  Not decided by that answer, and still the owner's (noted by the
+  coordinating session): where the outfit is stowed and how a person
+  comes to put it on; whether one piece still protects (on radiation the
+  owner said earlier that one piece stays enough "for now"); what the
+  damaged opening and the tutorial do about their breaches; and whether
+  rival crews, printed colonists and people on the ground start the same
+  way. Not built; it needs a design note first. 2b no longer waits on
+  the question, only on that build and its own design.
 - **What a Captain does.**
 
 ## Open for the build
