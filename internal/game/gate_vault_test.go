@@ -21,6 +21,7 @@ import (
 // datapad text ("" when none).
 func vaultCheck(t *testing.T, seed int64, size, shape string, gi int) (controls *ecs.Entity, depth int, reached, fromLanding bool, guards []string, pad string) {
 	t.Helper()
+	ownSaves(t)
 	c, wm, err := newExpeditionOpts("Vault", seed, false, campaign.GenOptions{Size: size, Shape: shape})
 	if err != nil {
 		t.Fatal(err)
@@ -255,6 +256,7 @@ func TestGateSwitchedOnLive(t *testing.T) {
 	isolateSettlements(t)
 	useContentTables(t)
 	useRealCosts(t)
+	ownSaves(t)
 	c, wm, err := newExpedition("GateLive", 3, false)
 	if err != nil {
 		t.Fatal(err)

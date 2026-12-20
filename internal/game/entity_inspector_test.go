@@ -20,6 +20,7 @@ import (
 // keeps those words for the Legends tab's "Datapads read", across a save.
 func TestInspectDatapadReadsWhatPickingItUpPosts(t *testing.T) {
 	sitescripttest.LoadData(t)
+	ownSaves(t)
 	c, wm, err := newExpedition("Pads", 1512, false)
 	if err != nil {
 		t.Fatal(err)

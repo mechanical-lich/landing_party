@@ -65,6 +65,7 @@ func TestMissionPlaced(t *testing.T) {
 	rollRows(t)
 	noWakeOnSeed(t)
 	isolateSettlements(t)
+	ownSaves(t)
 	c, _, err := newExpeditionOpts("Tut", 71, true, campaign.GenOptions{})
 	if err != nil {
 		t.Fatal(err)

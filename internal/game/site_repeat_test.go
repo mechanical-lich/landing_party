@@ -18,6 +18,7 @@ func siteRun(t *testing.T, ticks int) []string {
 	useContentTables(t)
 	loadTutorialData(t)
 	isolateSettlements(t)
+	ownSaves(t)
 	_, wm, err := newExpeditionOpts("Lore lore_ufo", 1372, false, campaign.GenOptions{Factions: 1})
 	if err != nil {
 		t.Fatal(err)

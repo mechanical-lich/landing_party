@@ -196,6 +196,7 @@ func derelictScene(t *testing.T, n int) (*campaign.Campaign, *WorldManager, *cam
 	useRealCosts(t)
 	loadTutorialData(t)
 	isolateSettlements(t)
+	ownSaves(t)
 	c, wm, err := newExpedition("Drift", 9, false)
 	if err != nil {
 		t.Fatal(err)

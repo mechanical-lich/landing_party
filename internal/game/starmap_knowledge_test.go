@@ -15,6 +15,7 @@ func TestStarMapBlindJumpAndScan(t *testing.T) {
 	instantTravel(t) // the jump itself, not the journey (FTL plan, stage 2)
 	loadTutorialData(t)
 	isolateSettlements(t)
+	ownSaves(t)
 	c, wm, err := newExpedition("Blind", 17, false)
 	if err != nil {
 		t.Fatal(err)

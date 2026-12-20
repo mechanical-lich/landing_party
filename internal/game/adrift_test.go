@@ -16,6 +16,7 @@ func TestAdriftStart(t *testing.T) {
 	loadTutorialData(t)
 	isolateSettlements(t)
 	noWakeOnSeed(t)
+	ownSaves(t)
 	c, wm, err := newExpedition("Adrift", 17, false)
 	if err != nil {
 		t.Fatal(err)

@@ -89,6 +89,7 @@ func TestLoreRecorderColonyFoundedAndLeft(t *testing.T) {
 func TestLoreReachingAnOriginRevealsIt(t *testing.T) {
 	sitescripttest.LoadData(t)
 	seed, locID := loreZombieSite(t)
+	ownSaves(t)
 	c, wm, err := newExpedition("Lore", seed, false)
 	if err != nil {
 		t.Fatal(err)

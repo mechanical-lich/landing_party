@@ -108,6 +108,7 @@ func TestOpeningBySeed(t *testing.T) {
 func TestOpeningOnlyHumans(t *testing.T) {
 	isolateSettlements(t)
 	noWakeOnSeed(t)
+	ownSaves(t)
 	c, wm, err := newExpedition("Sound", 3, false) // the package's sound switch
 	if err != nil {
 		t.Fatal(err)
@@ -116,6 +117,7 @@ func TestOpeningOnlyHumans(t *testing.T) {
 		t.Fatalf("a sound run: %+v", runShip(c).Opening)
 	}
 	openingOn(t)
+	ownSaves(t)
 	c, _, err = newExpeditionOpts("Greys", 3, false, campaign.GenOptions{Doctrine: "greyish"})
 	if err != nil {
 		t.Fatal(err)
@@ -123,6 +125,7 @@ func TestOpeningOnlyHumans(t *testing.T) {
 	if runShip(c).Opening != nil {
 		t.Fatal("another race opened damaged")
 	}
+	ownSaves(t)
 	c, _, err = newExpeditionOpts("Observer", 3, false, campaign.GenOptions{Observer: true})
 	if err != nil {
 		t.Fatal(err)

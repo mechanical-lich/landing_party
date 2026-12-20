@@ -27,6 +27,7 @@ func colonyDeckScene(t *testing.T, crew, n int) (*campaign.Campaign, *WorldManag
 	useRealCosts(t)
 	loadTutorialData(t)
 	isolateSettlements(t)
+	ownSaves(t)
 	c, wm, err := newExpedition("Prisoners", 12, false)
 	if err != nil {
 		t.Fatal(err)

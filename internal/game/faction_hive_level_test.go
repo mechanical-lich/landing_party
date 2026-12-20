@@ -245,6 +245,7 @@ func TestHiveFreezeThaw(t *testing.T) {
 	useRealCosts(t)
 	loadTutorialData(t)
 	isolateSettlements(t)
+	ownSaves(t)
 	c, wm, err := newExpedition("Hive", 5, false)
 	if err != nil {
 		t.Fatal(err)

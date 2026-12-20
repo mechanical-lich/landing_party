@@ -47,7 +47,10 @@ func installCampaignStorageHook(c *campaign.Campaign) {
 	}
 }
 
-const campaignDir = "saves/campaign"
+// campaignDir is where campaigns are saved, a folder to a campaign, relative
+// to the working folder. A variable only so a test can point it at a folder
+// of its own (ownSaves); the game never changes it.
+var campaignDir = "saves/campaign"
 
 func campaignRoot(name string) string {
 	return filepath.Join(campaignDir, sanitizeName(name))

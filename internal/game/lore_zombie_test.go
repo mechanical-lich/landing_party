@@ -47,6 +47,7 @@ func loreZombieSite(t *testing.T) (int64, string) {
 func TestLoreZombiePlagueRisesAtItsOrigin(t *testing.T) {
 	sitescripttest.LoadData(t)
 	seed, locID := loreZombieSite(t)
+	ownSaves(t)
 	c, wm, err := newExpedition("Lore", seed, false)
 	if err != nil {
 		t.Fatal(err)

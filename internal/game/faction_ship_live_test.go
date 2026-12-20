@@ -32,6 +32,7 @@ func TestShipLandsAndLiftsOffLive(t *testing.T) {
 	useRealCosts(t)
 	loadTutorialData(t)
 	isolateSettlements(t)
+	ownSaves(t)
 	c, wm, err := newExpedition("Live ship", 6, false)
 	if err != nil {
 		t.Fatal(err)
@@ -116,6 +117,7 @@ func TestShipCrewWipedLive(t *testing.T) {
 	useRealCosts(t)
 	loadTutorialData(t)
 	isolateSettlements(t)
+	ownSaves(t)
 	c, wm, err := newExpedition("Live wipe", 6, false)
 	if err != nil {
 		t.Fatal(err)
@@ -174,6 +176,7 @@ func TestStuckShipStaysLive(t *testing.T) {
 	useRealCosts(t)
 	loadTutorialData(t)
 	isolateSettlements(t)
+	ownSaves(t)
 	c, wm, err := newExpedition("Stuck ship", 6, false)
 	if err != nil {
 		t.Fatal(err)

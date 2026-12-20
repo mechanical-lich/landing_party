@@ -121,6 +121,7 @@ func TestRaceContactOnTheGround(t *testing.T) {
 	loadTutorialData(t)
 	isolateSettlements(t)
 	t.Cleanup(func() { spreadRunActive = false; setFactionDoctrines(nil); components.ResetFactionHostility() })
+	ownSaves(t)
 	c, wm, err := newExpeditionOpts("Brood", 7, false, campaign.GenOptions{Doctrine: "hive"})
 	if err != nil {
 		t.Fatal(err)

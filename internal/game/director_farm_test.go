@@ -29,6 +29,7 @@ func directedColony(t *testing.T, seed int64, biome string) (*WorldManager, *Mai
 	loadTutorialData(t)
 	deterministicTaskStops(t)
 	isolateSettlements(t)
+	ownSaves(t)
 	c, wm, err := newExpedition("Farm", seed, false)
 	if err != nil {
 		t.Fatal(err)

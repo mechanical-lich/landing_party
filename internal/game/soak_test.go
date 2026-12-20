@@ -143,6 +143,7 @@ func soakOne(t *testing.T, seed int64, ticks int) soakRow {
 	t.Helper()
 	deterministicTaskStops(t) // same seed, same run (seedSimRand seeds the rest)
 	isolateSettlements(t)
+	ownSaves(t)
 	c, wm, err := newExpedition(fmt.Sprintf("Soak %d", seed), seed, false)
 	if err != nil {
 		t.Fatal(err)

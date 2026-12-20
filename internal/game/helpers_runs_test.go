@@ -22,6 +22,7 @@ func raceRun(t *testing.T, race string, seed int64, factions int) (*campaign.Cam
 	loadTutorialData(t)
 	isolateSettlements(t)
 	t.Cleanup(func() { spreadRunActive = false; setFactionDoctrines(nil) })
+	ownSaves(t)
 	c, wm, err := newExpeditionOpts("Brood", seed, false, campaign.GenOptions{Factions: factions, Doctrine: race})
 	if err != nil {
 		t.Fatal(err)
@@ -66,6 +67,7 @@ func greyRun(t *testing.T, seed int64, factions int) (*campaign.Campaign, *World
 		systems.PlayerFaction = campaign.DefaultPlayerDoctrine
 		playerPocketBase = ""
 	})
+	ownSaves(t)
 	c, wm, err := newExpeditionOpts("Saucer", seed, false, campaign.GenOptions{Factions: factions, Doctrine: "greyish"})
 	if err != nil {
 		t.Fatal(err)
@@ -88,6 +90,7 @@ func observerRunWorld(t *testing.T, seed int64, factions int) (*campaign.Campaig
 	loadTutorialData(t)
 	isolateSettlements(t)
 	t.Cleanup(func() { observerRunActive = false })
+	ownSaves(t)
 	c, wm, err := newExpeditionOpts(fmt.Sprintf("Observer %d", seed), seed, false,
 		campaign.GenOptions{Factions: factions, Observer: true})
 	if err != nil {
@@ -105,6 +108,7 @@ func expeditionWorld(t *testing.T, seed int64) (*campaign.Campaign, *WorldManage
 	loadTutorialData(t)
 	isolateSettlements(t)
 	def, _ := campaign.FactionCountRange()
+	ownSaves(t)
 	c, wm, err := newExpeditionOpts(fmt.Sprintf("Expedition %d", seed), seed, false, campaign.GenOptions{Factions: def})
 	if err != nil {
 		t.Fatal(err)

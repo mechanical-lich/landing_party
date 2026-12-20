@@ -40,6 +40,7 @@ func loreLevelFacts(lvl *world.Level, events []string) (map[string][3]int, map[s
 func TestLoreLabBuildsWhatTheGameBuilds(t *testing.T) {
 	sitescripttest.LoadData(t)
 	seed, locID := loreZombieSite(t)
+	ownSaves(t)
 	c, wm, err := newExpedition("Lore", seed, false)
 	if err != nil {
 		t.Fatal(err)

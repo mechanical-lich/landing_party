@@ -19,6 +19,7 @@ func greyOnStart(t *testing.T, seed int64, pop int) (*WorldManager, *MainState, 
 	useRealCosts(t)
 	loadTutorialData(t)
 	isolateSettlements(t)
+	ownSaves(t)
 	c, wm, err := newExpedition("Greys", seed, false)
 	if err != nil {
 		t.Fatal(err)

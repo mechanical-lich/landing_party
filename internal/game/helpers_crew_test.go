@@ -23,6 +23,7 @@ func livesExpedition(t *testing.T, seed int64) (*campaign.Campaign, *WorldManage
 	noWakeOnSeed(t)
 	useContentTables(t)
 	isolateSettlements(t)
+	ownSaves(t)
 	c, wm, err := newExpedition("Lives", seed, false)
 	if err != nil {
 		t.Fatal(err)

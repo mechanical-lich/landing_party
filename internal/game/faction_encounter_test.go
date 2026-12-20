@@ -25,6 +25,7 @@ func interceptTrip(t *testing.T, seed int64, tier int) (*campaign.Campaign, *Wor
 	useRealCosts(t)
 	loadTutorialData(t)
 	isolateSettlements(t)
+	ownSaves(t)
 	c, wm, err := newExpedition("Contact", seed, false)
 	if err != nil {
 		t.Fatal(err)
@@ -308,7 +309,7 @@ func TestReleasedBoardedShipKeepsItsDeck(t *testing.T) {
 // ship is over the world (orbit is not saved), the held ship's deck is a
 // row to go to, and going there opens the same deck from its own file.
 func TestHeldShipDeckSaveAndLoad(t *testing.T) {
-	c, wm, to := interceptTrip(t, 12, 0)
+	_, wm, to := interceptTrip(t, 12, 0)
 	if err := wm.Travel(to.ID); err != nil {
 		t.Fatal(err)
 	}
@@ -318,16 +319,8 @@ func TestHeldShipDeckSaveAndLoad(t *testing.T) {
 	}
 	deck := soleShip(wm).orbitID
 	crew := len(presenceBodies(ms.level, "fp777"))
-	// The saves go in a folder of the test's own, with the levels the trip
-	// froze before it.
-	src, err := filepath.Abs(campaignRoot(c.Name))
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Chdir(t.TempDir())
-	if err := os.CopyFS(campaignRoot(c.Name), os.DirFS(src)); err != nil {
-		t.Fatal(err)
-	}
+	// The saves are in a folder of the test's own (ownSaves, where the
+	// campaign is made), with the levels the trip froze before it.
 	loaded := reloadCampaign(t, wm)
 	lc := loaded.Campaign
 	loc := lc.Locations[deck]

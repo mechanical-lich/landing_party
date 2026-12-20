@@ -100,6 +100,7 @@ func TestGreyRunHostility(t *testing.T) {
 func TestColonyRunDoorFaction(t *testing.T) {
 	useContentTables(t)
 	isolateSettlements(t)
+	ownSaves(t)
 	if _, _, err := newExpedition("Colony", 7, false); err != nil {
 		t.Fatal(err)
 	}
@@ -192,6 +193,7 @@ func TestGreyLockersArePockets(t *testing.T) {
 func TestColonyLockersAreNotPockets(t *testing.T) {
 	useContentTables(t)
 	isolateSettlements(t)
+	ownSaves(t)
 	c, _, err := newExpedition("Colony", 7, false)
 	if err != nil {
 		t.Fatal(err)
@@ -381,6 +383,7 @@ func TestGreysTakeMoveHere(t *testing.T) {
 func TestFilteredColonistTakesMoveHere(t *testing.T) {
 	useContentTables(t)
 	isolateSettlements(t)
+	ownSaves(t)
 	_, wm, err := newExpedition("Filters", 7, false)
 	if err != nil {
 		t.Fatal(err)

@@ -134,6 +134,7 @@ func stationYardScene(t *testing.T) (*remoteWorld, *MainState, string) {
 	loadTutorialData(t)
 	isolateSettlements(t)
 	for _, seed := range []int64{42, 7, 11, 23} {
+		ownSaves(t)
 		c, wm, err := newExpedition("Gantry", seed, false)
 		if err != nil {
 			t.Fatal(err)

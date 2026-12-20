@@ -117,6 +117,7 @@ func TestMirrorShipLandsAndTurnsHostileOnContact(t *testing.T) {
 	useRealCosts(t)
 	loadTutorialData(t)
 	isolateSettlements(t)
+	ownSaves(t)
 	c, wm, err := newExpedition("Mirror ship", 6, false)
 	if err != nil {
 		t.Fatal(err)

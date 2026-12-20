@@ -14,6 +14,7 @@ func TestNewExpeditionTutorialToggle(t *testing.T) {
 	loadTutorialData(t)
 	isolateSettlements(t)
 
+	ownSaves(t)
 	c, wm, err := newExpedition("Off", 31, false)
 	if err != nil {
 		t.Fatal(err)
@@ -28,6 +29,7 @@ func TestNewExpeditionTutorialToggle(t *testing.T) {
 		t.Errorf("a plain expedition starts at %s with level %v, want adrift with none", runShip(c).LocationID, wm.Current())
 	}
 
+	ownSaves(t)
 	c, wm, err = newExpedition("On", 31, true)
 	if err != nil {
 		t.Fatal(err)

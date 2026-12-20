@@ -1,9 +1,12 @@
 package game
 
 import (
+	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/mechanical-lich/landing_party/internal/campaign"
 	"github.com/mechanical-lich/landing_party/internal/config"
@@ -91,5 +94,65 @@ func TestMain(m *testing.M) {
 	if _, err := history.DefaultLibrary(); err != nil {
 		panic("load history library: " + err.Error())
 	}
-	os.Exit(m.Run())
+	// No test may leave a save in the repo: a campaign saved under a shared
+	// name is resumed by the next test of that name (a ship comes back from
+	// its file), so a test's result would hang on what ran before it. A test
+	// that saves does so in a folder of its own (ownSaves, or t.Chdir into
+	// t.TempDir()). The soaks are left out: they are runs, not tests.
+	repoSaves, err := filepath.Abs(campaignDir)
+	if err != nil {
+		panic("absolute saves path: " + err.Error())
+	}
+	began := time.Now()
+	code := m.Run()
+	if code == 0 && os.Getenv("LP_SOAK") == "" && os.Getenv("LP_SOAK_ROWS") == "" && os.Getenv("LP_SOAK_ONLY") == "" {
+		if left := savesWrittenSince(repoSaves, began); len(left) > 0 {
+			fmt.Fprintf(os.Stderr, "FAIL: tests wrote %d file(s) under %s; a test that saves a campaign must call ownSaves(t) or t.Chdir(t.TempDir()) first. The first few:\n", len(left), repoSaves)
+			for i, f := range left {
+				if i == 8 {
+					break
+				}
+				fmt.Fprintln(os.Stderr, "  "+f)
+			}
+			code = 1
+		}
+	}
+	os.Exit(code)
 }
+
+// savesWrittenSince lists the files under root written at or after since.
+func savesWrittenSince(root string, since time.Time) []string {
+	var out []string
+	_ = filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return nil
+		}
+		if info, err := d.Info(); err == nil && !info.ModTime().Before(since) {
+			out = append(out, path)
+		}
+		return nil
+	})
+	return out
+}
+
+// ownSaves points the game's campaign saves at a folder of the test's own
+// for the rest of the test, so nothing it saves or freezes is seen by
+// another test or left in the repo. Call it before the campaign is made;
+// a second call in the same test keeps the first folder.
+func ownSaves(t testing.TB) {
+	t.Helper()
+	if ownSavesOf[t.Name()] {
+		return
+	}
+	ownSavesOf[t.Name()] = true
+	was := campaignDir
+	campaignDir = t.TempDir()
+	name := t.Name()
+	t.Cleanup(func() {
+		campaignDir = was
+		delete(ownSavesOf, name)
+	})
+}
+
+// ownSavesOf is the tests that have a save folder of their own now.
+var ownSavesOf = map[string]bool{}

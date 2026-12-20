@@ -21,6 +21,7 @@ func greyLanded(t *testing.T, seed int64, pop, tier int, techs []string, days in
 	useRealCosts(t)
 	loadTutorialData(t)
 	isolateSettlements(t)
+	ownSaves(t)
 	c, wm, err := newExpedition("GreyShip", seed, false)
 	if err != nil {
 		t.Fatal(err)

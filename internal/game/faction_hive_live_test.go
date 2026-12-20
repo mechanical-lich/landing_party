@@ -19,6 +19,7 @@ func hiveOnStart(t *testing.T, seed int64, p campaign.FactionPresence) (*WorldMa
 	useRealCosts(t)
 	loadTutorialData(t)
 	isolateSettlements(t)
+	ownSaves(t)
 	c, wm, err := newExpedition("Hive", seed, false)
 	if err != nil {
 		t.Fatal(err)

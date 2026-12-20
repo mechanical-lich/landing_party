@@ -121,6 +121,7 @@ func TestShipsSaveAllAsleep(t *testing.T) {
 	noWakeOnSeed(t)
 	useContentTables(t)
 	isolateSettlements(t)
+	ownSaves(t)
 	c, wm, err := newExpedition("Asleep", 43, false)
 	if err != nil {
 		t.Fatal(err)

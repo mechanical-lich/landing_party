@@ -187,6 +187,7 @@ func TestSetupTutorialAndOthers(t *testing.T) {
 	isolateSettlements(t)
 	loadTutorialData(t)
 	d := expedition.Get()
+	ownSaves(t)
 	c, wm, err := newExpeditionOpts("Tut", 5, true, campaign.GenOptions{Expedition: expedition.Picks{Vessel: "military", Crew: "small"}})
 	if err != nil {
 		t.Fatal(err)
@@ -200,6 +201,7 @@ func TestSetupTutorialAndOthers(t *testing.T) {
 	t.Cleanup(func() { observerRunActive = false }) // the observer run below sets it (as observerRunWorld does)
 	for _, o := range []campaign.GenOptions{{Doctrine: "greyish"}, {Observer: true}} {
 		o.Expedition = expedition.Picks{Vessel: "military"}
+		ownSaves(t)
 		c, _, err := newExpeditionOpts("Other", 5, false, o)
 		if err != nil {
 			t.Fatal(err)

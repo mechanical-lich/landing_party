@@ -263,6 +263,7 @@ func TestRemoteCommandHiddenInTutorial(t *testing.T) {
 	useContentTables(t)
 	loadTutorialData(t)
 	isolateSettlements(t)
+	ownSaves(t)
 	c, wm, err := newExpedition("RemoteTut", 3, true)
 	if err != nil {
 		t.Fatal(err)

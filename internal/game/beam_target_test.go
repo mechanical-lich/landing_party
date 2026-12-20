@@ -29,6 +29,7 @@ func TestBeamDownLandsWhereTheShipIs(t *testing.T) {
 	useRealCosts(t)
 	loadTutorialData(t)
 	isolateSettlements(t)
+	ownSaves(t)
 	c, wm, err := newExpedition("Beam", 9, false)
 	if err != nil {
 		t.Fatal(err)

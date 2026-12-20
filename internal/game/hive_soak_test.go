@@ -139,6 +139,7 @@ func hiveSoakOne(t *testing.T, seed int64, ticks int) hiveRow {
 	t.Helper()
 	deterministicTaskStops(t) // same seed, same run (seedSimRand seeds the rest)
 	isolateSettlements(t)
+	ownSaves(t)
 	c, wm, err := newExpedition(fmt.Sprintf("Hive %d", seed), seed, false)
 	if err != nil {
 		t.Fatal(err)

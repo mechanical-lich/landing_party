@@ -159,6 +159,7 @@ func greySoakOne(t *testing.T, seed int64, start string, ticks int) greyRow {
 	t.Helper()
 	deterministicTaskStops(t)
 	isolateSettlements(t)
+	ownSaves(t)
 	c, wm, err := newExpedition(fmt.Sprintf("Greys %d", seed), seed, false)
 	if err != nil {
 		t.Fatal(err)

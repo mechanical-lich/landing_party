@@ -36,6 +36,7 @@ func newTutorialWorld(t *testing.T, seed int64) *tutorialWorld {
 	t.Helper()
 	loadTutorialData(t)
 	isolateSettlements(t)
+	ownSaves(t)
 	c, wm, err := newExpedition("Walk", seed, true)
 	if err != nil {
 		t.Fatal(err)

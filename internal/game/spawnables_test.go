@@ -184,6 +184,7 @@ func TestSpawnablesOnAGeneratedSite(t *testing.T) {
 	useRealCosts(t)
 	loadTutorialData(t)
 	isolateSettlements(t)
+	ownSaves(t)
 	c, wm, err := newExpedition("Spawn", 3, false)
 	if err != nil {
 		t.Fatal(err)

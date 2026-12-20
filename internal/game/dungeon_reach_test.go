@@ -17,6 +17,7 @@ import (
 func TestUndergroundDungeonWalkable(t *testing.T) {
 	loadTutorialData(t)
 	isolateSettlements(t)
+	ownSaves(t)
 	c, wm, err := newExpedition("Lair", 3, false)
 	if err != nil {
 		t.Fatal(err)

@@ -144,6 +144,7 @@ func newRemoteWorld(t *testing.T, seed int64) *remoteWorld {
 	useRealCosts(t)
 	loadTutorialData(t)
 	isolateSettlements(t)
+	ownSaves(t)
 	c, wm, err := newExpedition("Remote", seed, false)
 	if err != nil {
 		t.Fatal(err)
@@ -256,6 +257,7 @@ func newSetupRun(t *testing.T, seed int64, p expedition.Picks) (*campaign.Campai
 	rollRows(t)
 	noWakeOnSeed(t)
 	isolateSettlements(t)
+	ownSaves(t)
 	c, wm, err := newExpeditionOpts("Setup", seed, false, campaign.GenOptions{Expedition: p})
 	if err != nil {
 		t.Fatal(err)
@@ -280,6 +282,7 @@ func newOpeningRun(t *testing.T, seed int64) (*campaign.Campaign, *WorldManager)
 	noWakeOnSeed(t)
 	loadTutorialData(t) // the maps and scenarios, for a level built
 	isolateSettlements(t)
+	ownSaves(t)
 	c, wm, err := newExpedition("Opening", seed, false)
 	if err != nil {
 		t.Fatal(err)
