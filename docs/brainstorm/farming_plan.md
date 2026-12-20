@@ -265,6 +265,22 @@ cell. Generator: `scripts/art/young.py`.
 
 **Not drawn:** a pen room's own floor.
 
+**Stage 4's six crops** (drawn 2026-12-20, art only, not wired; generator
+`scripts/art/crops4.py`). The crop's order i is flax 0, gumweed 1, bean 2,
+bloompod 3, lichen 4, sedge 5. Every cell that was there before is
+unchanged.
+
+| Piece | Sheet | Cells |
+|---|---|---|
+| Plot and tray looks | `assets/structures/crops.png`, grown from 256x96 to 256x288 | row 3 + i, so SpriteY = (3 + i) * 32: flax 96, gumweed 128, bean 160, bloompod 192, lichen 224, sedge 256. Columns as rows 0 to 2 (plot at x = 0 to 96, tray at 128 to 224) |
+| Wild plant | `assets/structures/flora.png`, grown from 256x160 to 256x224 | (i * 32, 160) |
+| Wild plant, picked | the same sheet | (i * 32, 192), under its plant |
+| Items | `assets/items/items.png`, row y = 144 (size unchanged) | bean (48, 144), bloompod (64, 144), lichen (80, 144) |
+| Seed packets | the same row | flax (96, 144), gumweed (112, 144), bean (128, 144), bloompod (144, 144), lichen spores (160, 144), sedge (176, 144) |
+
+The wild plants are at y = 160 and 192, not the y = 128 the stage 4 spec
+asked for: that row already holds the stumps and cut looks.
+
 ## Open questions
 
 - Which wild plants are crops, given that wild trees keep dropping
