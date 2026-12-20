@@ -76,19 +76,27 @@ var NeedAxes = []string{"light", "temp", "ground", "air"}
 // what it needs.
 type CropSpecies struct {
 	ID string `json:"id"`
+	// Name is its name for the player, when its harvest's is not (flax,
+	// whose harvest is fibre); "" for the harvest's name.
+	Name string `json:"name,omitempty"`
 	// Item is its harvest; Seed the seed item one sowing takes; Wild the
 	// wild plant its seed is foraged from.
 	Item string `json:"item"`
 	Seed string `json:"seed"`
 	Wild string `json:"wild"`
 	// GrowDays and Yield are as the vat's; SeedBack the seed each harvest
-	// gives back; PerMeal the units of it in a meal (the food line).
+	// gives back; PerMeal the units of it in a meal (the food line), 0 for
+	// a crop that is not food (farming stage 4: flax gives fibre, gumweed
+	// resin), which the food line does not count.
 	GrowDays int `json:"grow_days"`
 	Yield    int `json:"yield"`
 	SeedBack int `json:"seed_back"`
 	PerMeal  int `json:"per_meal"`
-	// Row is its row on the plot sheet (times 32).
-	Row int `json:"row"`
+	// Row is its row on the plot sheet (times 32); Tint, when set, the
+	// colour its plot and tray are drawn in (R, G, B), for a crop that
+	// borrows another's row until its own is drawn (farming stage 4).
+	Row  int     `json:"row"`
+	Tint *[3]int `json:"tint,omitempty"`
 	// Needs are the values it grows in, by axis; an axis left out is any.
 	Needs map[string][]string `json:"needs"`
 }
@@ -164,6 +172,16 @@ func YieldOf(v *components.VatComponent) (string, int) {
 		return "", 0
 	}
 	return f.Crop, f.Yield
+}
+
+// IsFood reports whether v's harvest is food the food line counts: a vat's
+// algae, a plot's crop with a per_meal.
+func IsFood(v *components.VatComponent) bool {
+	if !v.Plot {
+		return true
+	}
+	c := CropOf(v)
+	return c != nil && c.PerMeal > 0
 }
 
 // MealUnits is the units of v's harvest in a meal (the food line): 1 for
@@ -305,6 +323,15 @@ func PlotSprite(v *components.VatComponent) (int, int) {
 		row = c.Row
 	}
 	return x, row * 32
+}
+
+// PlotTint is the colour a plot or tray is drawn in: its crop's tint,
+// white for none.
+func PlotTint(v *components.VatComponent) [3]int {
+	if c := CropOf(v); c != nil && c.Tint != nil {
+		return *c.Tint
+	}
+	return [3]int{255, 255, 255}
 }
 
 // VatWeariness is data/lives.json's farm.vat_weariness (stage 3; the

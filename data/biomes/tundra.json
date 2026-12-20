@@ -15,7 +15,8 @@
   "features": [
     { "kind": "scatter_entity", "count": 30, "biome": "tundra", "params": { "blueprint": "frosted_pointed_tree" } },
     { "kind": "scatter_entity", "count": 10, "biome": "tundra", "params": { "blueprint": "pointed_tree" } },
-    { "kind": "scatter_entity", "count": 8, "biome": "tundra", "params": { "blueprint": "wild_tuber" }, "stream": "wild_tuber:tundra" }
+    { "kind": "scatter_entity", "count": 8, "biome": "tundra", "params": { "blueprint": "wild_tuber" }, "stream": "wild_tuber:tundra" },
+    { "kind": "scatter_entity", "count": 4, "biome": "tundra", "params": { "blueprint": "wild_flax" }, "stream": "wild_flax:tundra" }
   ],
   "_spawnables": "DRAFT (day length plan, the full soaks' food): what appears on the biome's open natural ground while its site is played, each up to max standing in the biome, per_day on average while under (game/spawnables.go). Plants up to their scatter count, a tenth of it a day; wildlife here, not in the scenarios.",
   "spawnables": [
@@ -23,7 +24,9 @@
     { "blueprint": "pointed_tree", "max": 10, "per_day": 1 },
     { "blueprint": "wild_tuber", "max": 8, "per_day": 0.8 },
     { "blueprint": "critter", "max": 8, "per_day": 6 },
-    { "blueprint": "yeti", "max": 1, "per_day": 0.1 }
+    { "blueprint": "yeti", "max": 1, "per_day": 0.1 },
+    { "blueprint": "wild_flax", "max": 4, "per_day": 0.4 },
+    { "blueprint": "white_bird", "max": 5, "per_day": 3 }
   ],
   "_yeti": "DRAFT (farming stage 3, the owner: yetis rarely outside the yeti territory): at most one, a tenth of one a day while there is none: about one tundra site in ten has one after a day, most after ten days. A large animal to keep."
 }

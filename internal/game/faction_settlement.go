@@ -450,6 +450,7 @@ func (s *MainState) stepFactionDirectors() {
 		site.Tasks, site.Known = &st.Tasks, st.KnownTechs
 		site.Doctrine = d.StageSettlementAt(p.Stage, loc, st.KnownTechs)
 		site.Orders = settlementOrders{st: st, level: s.level, ds: d.Settlement}
+		site.Farm = directorFarm(s.level, st) // farming stage 4
 		site.Hostile, site.Enemy, site.Aggression = hostile, s.colonyName(), d.Aggression
 		site.CrewCap, site.Stage = crewCap(s.campaign, loc, d, p), p.Stage
 		if p.Faction == campaign.PlayerFaction {

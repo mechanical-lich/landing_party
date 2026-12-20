@@ -285,7 +285,7 @@ func (d *Data) Check() error {
 	}
 	crops := map[string]bool{}
 	for _, c := range d.Farm.Crops {
-		if c.ID == "" || crops[c.ID] || c.Item == "" || c.Seed == "" || c.GrowDays <= 0 || c.Yield <= 0 || c.PerMeal <= 0 {
+		if c.ID == "" || crops[c.ID] || c.Item == "" || c.Seed == "" || c.GrowDays <= 0 || c.Yield <= 0 || c.PerMeal < 0 {
 			return fmt.Errorf("farm crop: %+v", c)
 		}
 		crops[c.ID] = true

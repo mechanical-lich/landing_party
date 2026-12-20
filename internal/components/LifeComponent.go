@@ -2,6 +2,7 @@ package components
 
 import (
 	"encoding/json"
+	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
 
 	"github.com/mechanical-lich/mlge/ecs"
 )
@@ -143,6 +144,25 @@ func LifeOf(e *ecs.Entity) *LifeComponent {
 		return nil
 	}
 	return e.GetComponent(Life).(*LifeComponent)
+}
+
+// PersonSpecies is the Description species of a human body (the colonist
+// blueprint, which rival colonies' and the observer run's crews are made
+// from too).
+const PersonSpecies = "colonist"
+
+// IsPerson reports whether e is a person: one with a life, or a human of a
+// crew that has none (a rival colony's, the observer run's expedition).
+// Farm work is a person's (farming_plan.md); a robot is not one (farming
+// stage 4: a crew with no lives farms too).
+func IsPerson(e *ecs.Entity) bool {
+	if LifeOf(e) != nil {
+		return true
+	}
+	if e == nil || !e.HasComponent(rlcomponents.Description) {
+		return false
+	}
+	return e.GetComponent(rlcomponents.Description).(*rlcomponents.DescriptionComponent).Species == PersonSpecies
 }
 
 // Person is a whole human as data, for one who is not an entity: a sleeper

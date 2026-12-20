@@ -68,6 +68,10 @@ type soakRow struct {
 	FarmerAt, TendedPct, RipeWait int
 	Harvests, FirstHarvest, Mash  int
 	Eaten, AlgaeEnd, MashEnd      int
+	// Farming stage 4: plots standing and sown at the end, crop harvests,
+	// kept animals at the end, crops and seed in the stores at the end.
+	PlotsEnd, SownEnd, CropHarvests int
+	KeptEnd, CropsEnd, SeedEnd      int
 }
 
 func TestObserverSoak(t *testing.T) {
@@ -260,6 +264,21 @@ func soakOne(t *testing.T, seed int64, ticks int) soakRow {
 			r.Stock = ms.buildEvalContext().ResourceCounts
 			r.BuiltEnd = sumBuilt(st.Built)
 			r.AlgaeEnd, r.MashEnd = r.Stock["algae"], r.Stock["algae_mash"]
+			for _, c := range lives.Get().Farm.Crops {
+				r.SeedEnd += r.Stock[c.Seed]
+				if c.PerMeal > 0 && c.Item != "fibre" {
+					r.CropsEnd += r.Stock[c.Item]
+				}
+			}
+			for _, vat := range workerai.Vats(ms.level) {
+				if v := components.VatOf(vat); v.Plot {
+					r.PlotsEnd++
+					if v.Sown {
+						r.SownEnd++
+					}
+				}
+			}
+			r.KeptEnd = len(keptAnimals(ms.level))
 			food.end()
 			if ms.director != nil {
 				r.Stairs, r.Tunnel = ms.director.Ordered["dig:stairs"], ms.director.Ordered["dig:tunnel"]
@@ -313,6 +332,10 @@ func soakFoodWatch(t *testing.T, ms *MainState, r *soakRow) *soakFood {
 			oldHarvest(level, vat, n)
 		}
 		if level == ms.level {
+			if v := components.VatOf(vat); v != nil && v.Plot {
+				r.CropHarvests++
+				return
+			}
 			r.Harvests++
 			if r.FirstHarvest < 0 {
 				r.FirstHarvest = ms.tick
@@ -379,8 +402,8 @@ func (f *soakFood) end() {
 // soakFoodTable is the observer soak's second table: the colony's food.
 func soakFoodTable(rows []soakRow) string {
 	var b strings.Builder
-	b.WriteString("| Seed | Farmer from | Vat tended % | Ripe unharvested | Harvests | First harvest (day) | Mash cooked | Eaten | Algae / mash at end |\n")
-	b.WriteString("|---|---|---|---|---|---|---|---|---|\n")
+	b.WriteString("| Seed | Farmer from | Vat tended % | Ripe unharvested | Harvests | First harvest (day) | Mash cooked | Eaten | Algae / mash at end | Plots / sown | Crop harvests | Crops / seed at end | Kept |\n")
+	b.WriteString("|---|---|---|---|---|---|---|---|---|---|---|---|---|\n")
 	at := func(n int) string {
 		if n < 0 {
 			return "—"
@@ -392,8 +415,9 @@ func soakFoodTable(rows []soakRow) string {
 		if r.FirstHarvest >= 0 {
 			first = fmt.Sprintf("%d (%.1f)", r.FirstHarvest, float64(r.FirstHarvest)/float64(lives.TicksPerDay))
 		}
-		fmt.Fprintf(&b, "| %d | %s | %d | %d | %d | %s | %d | %d | %d / %d |\n",
-			r.Seed, at(r.FarmerAt), r.TendedPct, r.RipeWait, r.Harvests, first, r.Mash, r.Eaten, r.AlgaeEnd, r.MashEnd)
+		fmt.Fprintf(&b, "| %d | %s | %d | %d | %d | %s | %d | %d | %d / %d | %d / %d | %d | %d / %d | %d |\n",
+			r.Seed, at(r.FarmerAt), r.TendedPct, r.RipeWait, r.Harvests, first, r.Mash, r.Eaten, r.AlgaeEnd, r.MashEnd,
+			r.PlotsEnd, r.SownEnd, r.CropHarvests, r.CropsEnd, r.SeedEnd, r.KeptEnd)
 	}
 	return b.String()
 }

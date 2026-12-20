@@ -1,6 +1,6 @@
 # Farming plan
 
-Status: stages 1 to 3 built (see "As built"); stage 4 planned. Written
+Status: stages 1 to 4 built (see "As built"). Written
 2026-11-29 against dev at 1df61ca.
 
 ## Goal
@@ -1236,3 +1236,180 @@ load with their saved Con plus the blueprint's 10 (`addMissingCon`).
 3. In six days the observer colony harvests once and ends near its starting
    algae: the vat feeds about three, the party is four. Is that the intended
    margin? No threshold was changed.
+
+### Stage 4 (as built)
+
+**Built.** (Developer detail: `docs/developer/farming.md`, "Stage 4"; player
+guide: `docs/player/farming.md`.) Commits on `claude/farming-4-8f927d`:
+c3ce974 (species, special yields), 8556a77 (derelict goldens), 026d7dc
+(merge of dev), 4df9efd (wild grazers out of the hive's play), 7d7dae7 (the
+director farms), 5c74578 (the owner's answers), d16b7d4 (rival kit algae),
+20e43d3 (Agronomy's metal held from when the digester can go up).
+
+**Species by biome** (found wild there and growing there; every biome a
+colony settles with air; the moon's, the asteroids' and the shallow sea
+grow nothing outdoors):
+
+| Biome | Crops before → after | Animals before → after |
+|---|---|---|
+| Forest | grain → grain, beans | critter → critter, fowl, scurrier |
+| Plains | grain → grain, flax | critter → critter, fowl, scurrier |
+| Tundra | tuber → tuber, flax | critter, yeti → + snowbird |
+| Desert | gourd → gourd, gumweed | none → gum beetle, sand lizard |
+| Volcanic island | none → gumweed, beans | none → gum beetle, sand lizard |
+| Alien forest | none → beans, bloompod | critter → critter, bulb walker |
+| Crystal field | none → lichen, sedge | critter → critter, crystal mote |
+
+**New crops** (all DRAFT; `data/lives.json` `farm.crops`):
+
+| Crop | Needs | Days | Harvest | Special |
+|---|---|---|---|---|
+| Flax | light, temperate or cold, soil, air | 5 | 40 fibre | the loom (cloth); not food |
+| Gumweed | light, hot, sand or soil, air | 4 | 30 resin | the resin press (plastic); not food |
+| Beans | light, temperate or hot, soil, air | 4 | 80 | raw 10; 2 a meal |
+| Bloompod | light, temperate, soil, air | 6 | 45 | 2 a hearty meal; raw 20 |
+| Lichen | cold, rock or soil, air (any light) | 3 | 36 | 3 a meal; raw 10 |
+| Sedge | light, cold, rock, air | 4 | 30 fibre | the loom; not food |
+
+Each gives 2 seed back; a wild plant drops 2 seed and 1 of its harvest and
+regrows in 4 days. Wild counts: beans forest 5, volcanic 5, alien 4; flax
+plains 6, tundra 4; gumweed desert 6, volcanic 5; bloompod alien 6; lichen
+crystal 6; sedge crystal 5 (spawnables a tenth of that a day).
+
+**New animals** (all DRAFT; `farm.animals`; wild as grazers on the owner's
+wildlife sheet, young drawn):
+
+| Animal | Size, room | Feed a day | Starve / breed / grow (days) | Gives | Slaughter |
+|---|---|---|---|---|---|
+| Fowl | small, 3 | 1 | 2 / 3 / 2 | 3 eggs a day | 2 meat |
+| Scurrier | small, 3 | 1 | 2 / 2 / 2 | — | 2 meat, 2 hide |
+| Snowbird | small, 4 | 1 | 3 / 4 / 3 | 2 fibre a day | 2 meat |
+| Gum beetle | small, 2 | 0.5 | 4 / 3 / 2 | 1.5 resin a day | 2 biomass |
+| Bulb walker | small, 4 | 1 | 3 / 4 / 3 | 3 biomass a day | 3 biomass |
+| Crystal mote | small, 2 | 1 | 3 / 6 / 4 | 0.5 crystal a day | 1 crystal |
+| Sand lizard | large, 10 | 2 | 4 / 6 / 6 | — | 8 meat, 4 hide |
+
+Spawnables: fowl and scurrier 5 (3 a day) in forest and plains; snowbird 5
+(3) tundra; beetle 6 (4) and lizard 2 (0.3) desert and volcanic; bulb
+walker 5 (3) alien forest; mote 6 (4) crystal field.
+
+**Special yields:** fibre (flax, sedge, snowbird) to the loom; resin
+(gumweed, beetle) to the resin press; hide (scurrier, lizard) to the
+tannery; biomass (bulb walker, beetle) to the fuel refiner and the feed
+trough; crystal (mote) a build material; bloompods to hearty meals. No
+medicine: a crop may name any item, so the wounds plan's stage 3 can add a
+medicinal one as data.
+
+**The director farms.** A crops rung in the colony's ladder, after the lab
+and the kitchen (moved up to just after the lab) and before the research
+walk. Where a food crop grows at the centre and is found wild within 80
+tiles (or its seed is held): Agronomy (its 4 biomass made from algae at a
+digester the rung builds; the biomass, and from when the digester stands or
+is ordered Agronomy's metal too, held back from the other rungs), seed
+foraged (2 orders at a time), plots built where a held crop grows, one per
+colonist (at least 2). Then, where a kept species is wild within reach:
+Husbandry, a 4 x 3 pen (trough, fence, gate) on open ground near the camp,
+one animal caught at a time while the stores hold 3 feed for each penned and
+one more; a full pen's surplus slaughtered one grown animal at a time, of
+the kind most kept, never below a pair (the owner). A catch waits a day for
+a Farmer's shift before it is called off. A crew with no lives (a rival
+colony's, the observer run's expedition) now counts as people: it builds the
+vat and stove and takes farm work as any work; robots never.
+
+**The owner's answers (2026-12-20).** 1. The hive, the autonz and the greys
+forage the new wild plants (they convert the new seeds and crops to
+biomass). 2. A directed colony may slaughter its surplus. Also: a rival's
+kit carries 48 algae, as the expedition's, eaten raw until its vat's first
+harvest.
+
+**Choices on open points.**
+
+- **New wild animals are grazers**: no AI, not solid, no kill drop, Inanimate
+  (no system steps them), ambling by a hash of the clock. As live entities
+  they moved the hive soak though no system read them (traced to the tick,
+  not to the reader); as Inanimate they do not. A caught one joins the live
+  list.
+- **A non-food crop is `per_meal` 0**, off the food line; a crop may have
+  its own name (flax: its harvest is fibre) and a tint (its row borrowed).
+- **Every pick is deterministic**: nearest first, ties by place and
+  blueprint; the director's own seeded source only where the build rung
+  already used it.
+
+**Differs from the plan.** Nothing in the Decisions. "More species per biome"
+is two crops and two or three animals a biome.
+
+**Not built.** Farming for the hive, the autonz and the greys (out of scope);
+trays aboard for a director (directors run sites); a medicinal crop; a
+rival's farming off screen (the daily step is untouched: a rival farms only
+while its planet is loaded).
+
+**Known problems.**
+
+- **A site with no food crop wild within 80 tiles builds no plot** (observer
+  seeds 1, 5, 6, 10 in six days). Wild crops are few per biome (5 to 8) on
+  large maps; a far plant's forage often goes untaken.
+- **Metal decides when Agronomy comes**: a colony short of metal makes its
+  biomass and waits (seeds 3 and 8).
+- **Grain takes 5 days**: plots sown on day 1 ripen just past the full
+  soak's six days; only seed 4 harvested (twice) within it.
+- **Agronomy's biomass** makes a new colony build a digester and make
+  biomass of algae first (the owner's question 3).
+- Everything stages 1 to 3 listed still holds.
+
+**Soaks** (quick against dev 7eb7bf6; full against dev 3ae0bfc, the same
+code; logs in `.claude/checks/<commit>/`).
+
+- *Commit 1* (4df9efd): every row as dev but hive seed 1 (biomass 58 to 57:
+  a new wild plant on a tile the hive builds on). History dump identical.
+- *Now* (20e43d3): the grey run unchanged; the expedition quick soak and the
+  history dump identical.
+  - **Hive** seeds 1, 2, 5, 6, 7, 8, 9, **hive run** 2, 5, 6, 7, 9, **autonz
+    run** 2, 5, 7, **greyish** 7 rows, **autonz** 7 rows moved: they forage
+    the new wild plants (the owner's answer 1; with the conversions out,
+    7d7dae7, they were as at commit 1). Timings, biomass, hauls; no hive
+    starved, no grey crew lost. **Autonz node 10 lost 7 units** (crew end 8
+    to 3), as stage 2's node 10 lost 5 by the same change.
+  - **Observer** (quick): research later in seeds 2, 4, 5, 6, 7, 9, 10 (the
+    farm tech first), digesters in 8 seeds, plots in seeds 2 (3, 1 sown), 4
+    (2, 2 sown), 7 (4, 2 sown); all four alive in every seed.
+  - **Observer** (full, six days): all four alive in every seed (dev: all);
+    plots in 2, 4, 7, 9; crop harvests 2 in seed 4 (38 crops in store);
+    eaten 1910 to 2080 (dev 1900 to 2090). An earlier build lost three of
+    seed 3 to a worm the game master put in its camp at tick 78,300 (dev met
+    none); that run is gone with the later changes.
+  - **Expedition** (full): every landing and survivor as dev (six of six in
+    eight seeds); its colony (a crew with no lives) builds 34 to 40 things
+    (dev 12): vat, stove, digester, plots, pen.
+
+**Art.** The animals use the owner's wildlife sheet and its young (no art
+needed). The six new crops' art is drawn (the art session, on dev ea87552)
+and wired: crops.png rows 3 to 8 (`row` in `farm.crops`; the tints are gone),
+flora.png (i x 32, 160) and their picked looks (i x 32, 192), items.png row
+y = 144 (vmtest `farming_species`, `new_crop_art`). What was asked for:
+
+| Piece | Sheet | Cells | Stand-in now | Match |
+|---|---|---|---|---|
+| Wild plant and its picked look, per crop (flax, gumweed, beans, bloompod, lichen, sedge) | `assets/structures/flora.png` (256x160 on dev) | 12 cells, 32x32: the plants at y = 160, their picked looks at y = 192 (the sheet grows to 256x224; y = 128 holds the stumps and cut looks) | wild grain/tuber/gourd (0 to 160, 96), tinted | the wild grain, tuber and gourd row |
+| Plot and tray looks, per crop: tilled, sprouting, growing, ripe; plot then tray | `assets/structures/crops.png` (256x96) | 6 new rows at y = 96 to 256 (grows to 256x288); `row` 3 to 8 in `farm.crops`, tint removed | the grain, tuber or gourd row, tinted | the existing three rows |
+| Items: beans, bloompod, lichen | `assets/items/items.png` | 3 cells, 16x16 | gourd and tuber, tinted | grain (144,96), tuber, gourd |
+| Seed packets: flax, gumweed, beans, bloompod, lichen spores, sedge | `assets/items/items.png` | 6 cells, 16x16 | the grain, tuber, gourd packets, tinted | the packets at (208 to 240, 128) |
+
+**Saves.** CampaignVersion stays **8**: new blueprints, items and data only;
+no saved field changes (a crop's `name` and `tint` are data).
+
+**Checks** (on 20e43d3; logs in `.claude/checks/20e43d3/`): `make test` 230 s;
+`make soak` 509 s, all eight pass; history dump identical to dev; `make
+vmtest-all` 97 of 97, 227 s; `make vmtest-check` ok; `soak-full-observer`
+215 s, `soak-full-expedition` 76 s, both pass. On 4df9efd (commit 1's
+content): all pass, as above. New tests: `farm_species_test.go`,
+`director_farm_test.go`; vmtest `farming_species`, `director_farming`.
+
+**Questions for the owner.**
+
+1. Agronomy costs 4 biomass (Husbandry 6), and since the materials plan no
+   wild plant drops biomass: a colony must build a digester and have a
+   Refiner make it from algae. Keep, or cost them in something a new colony
+   has (wood)? Not changed.
+2. Wild crops are few per biome on big maps, so some sites never farm.
+   More wild crops (a draft number), or a seed stock in directed colonies'
+   kits (the player's ship carries 8 grain seed)? Not changed.

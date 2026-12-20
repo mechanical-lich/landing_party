@@ -2382,6 +2382,41 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 			return "", fmt.Errorf("usage: pen <w> <h> <dx> <dy> | pen fill|breed|grow|straw (needs a level)")
 		}
 		return vmPenCmd(s, rest)
+	case "biome":
+		// "biome <id> <r>": the columns within r of the player
+		// settlement's first person on the level become biome id (their
+		// climate and wild spawns; the ground is not repainted): a script
+		// showing a second world's crops and animals on one site (farming
+		// stage 4).
+		s, ok := cur.(*MainState)
+		f := strings.Fields(rest)
+		if !ok || s.level == nil || s.MainSettlement == nil || len(f) != 2 {
+			return "", fmt.Errorf("usage: biome <id> <r> (needs a level with a settlement)")
+		}
+		r, err := strconv.Atoi(f[1])
+		if err != nil || r < 0 {
+			return "", fmt.Errorf("usage: biome <id> <r>")
+		}
+		var at *rlcomponents.PositionComponent
+		for _, e := range s.level.Entities {
+			if components.IsColonyWorker(e, s.MainSettlement.Name) && components.LifeOf(e) != nil {
+				at = e.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent)
+				break
+			}
+		}
+		if at == nil {
+			return "", fmt.Errorf("biome: nobody of the settlement here")
+		}
+		if s.level.BiomeMap == nil {
+			s.level.AllocTerrain()
+		}
+		for y := at.GetY() - r; y <= at.GetY()+r; y++ {
+			for x := at.GetX() - r; x <= at.GetX()+r; x++ {
+				s.level.SetBiome(x, y, f[0])
+			}
+		}
+		forgetPens(s.level)
+		return fmt.Sprintf("%s within %d of %d,%d", f[0], r, at.GetX(), at.GetY()), nil
 	case "vat":
 		// "vat ripe|empty|tend|untend": every vat on the level on screen
 		// ripens, is emptied, is tended for a day, or loses its tending
@@ -2706,19 +2741,27 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 		return fmt.Sprintf("%s %d,%d,%d", p.ID, x, y, z), nil
 	case "tech":
 		// "tech <location id> <faction> <tech>": the faction's presence there
-		// knows the tech in its record (phase E3: its next spawns are at that
-		// tier; the cheat console's "faction tech" does the same on a live
-		// site).
+		// (or its ship's landed there) knows the tech in its record (phase
+		// E3: its next spawns are at that tier; the cheat console's "faction
+		// tech" does the same on a live site).
 		wm := vmWorld(cur)
 		f := strings.Fields(rest)
 		if wm == nil || len(f) != 3 {
 			return "", fmt.Errorf("usage: tech <location id> <faction> <tech> (needs a campaign)")
 		}
 		loc := wm.Campaign.Locations[f[0]]
-		if loc == nil || loc.Presence(f[1]) == nil {
+		var p *campaign.FactionPresence
+		if loc != nil {
+			p = loc.Presence(f[1])
+			for _, fl := range wm.Campaign.LandedFleets(loc.ID) { // a ship's (an observer run's expedition: farming stage 4)
+				if p == nil && fl.Presence.Faction == f[1] {
+					p = &fl.Presence
+				}
+			}
+		}
+		if p == nil {
 			return "", fmt.Errorf("no %s presence on %s", f[1], f[0])
 		}
-		p := loc.Presence(f[1])
 		if !containsStr(p.KnownTechs, f[2]) {
 			p.KnownTechs = append(p.KnownTechs, f[2])
 		}
@@ -3562,6 +3605,34 @@ func vmRival(s *MainState) map[string]any {
 		}
 	}
 	out["ordered"] = ordered
+	// Its farming (farming stage 4): its vats and plots, tended and sown,
+	// and the animals it keeps.
+	if lives.Now != nil {
+		vats, tended, plots, sown, kept := 0, 0, 0, 0, 0
+		for _, vat := range workerai.Vats(s.level) {
+			v := components.VatOf(vat)
+			if v.Owner != name {
+				continue
+			}
+			if v.Plot {
+				plots++
+				if v.Sown {
+					sown++
+				}
+				continue
+			}
+			vats++
+			if lives.VatTended(v, lives.Now()) {
+				tended++
+			}
+		}
+		for _, e := range keptAnimals(s.level) {
+			if components.KeptOf(e).Owner == name {
+				kept++
+			}
+		}
+		out["farm"] = map[string]any{"vats": vats, "vats_tended": tended, "plots": plots, "plots_sown": sown, "kept": kept}
+	}
 	return out
 }
 

@@ -26,25 +26,31 @@ import (
 // a trough in the ground's middle. It returns the trough.
 func fencedPen(t *testing.T, lvl *world.Level, x0, y0, w, h int) *ecs.Entity {
 	t.Helper()
+	return fencedPenAt(t, lvl, x0, y0, w, h, 0)
+}
+
+// fencedPenAt is fencedPen on level z.
+func fencedPenAt(t *testing.T, lvl *world.Level, x0, y0, w, h, z int) *ecs.Entity {
+	t.Helper()
 	for x := x0 - 1; x <= x0+w; x++ {
 		for _, y := range []int{y0 - 1, y0 + h} {
-			lvl.SetMiddle(x, y, 0, "pen_fence", 0)
+			lvl.SetMiddle(x, y, z, "pen_fence", 0)
 		}
 	}
 	for y := y0; y < y0+h; y++ {
 		for _, x := range []int{x0 - 1, x0 + w} {
-			lvl.SetMiddle(x, y, 0, "pen_fence", 0)
+			lvl.SetMiddle(x, y, z, "pen_fence", 0)
 		}
 	}
 	gx := x0 + w/2
-	lvl.ClearMiddle(gx, y0-1, 0)
-	gate, err := factory.Create("pen_gate", gx, y0-1, 0)
+	lvl.ClearMiddle(gx, y0-1, z)
+	gate, err := factory.Create("pen_gate", gx, y0-1, z)
 	if err != nil {
 		t.Fatal(err)
 	}
 	gate.GetComponent(rlcomponents.Door).(*rlcomponents.DoorComponent).OwnedBy = "colony" // as a built gate is
 	lvl.AddEntity(gate)
-	trough, err := factory.Create("trough", x0+w/2, y0+h/2, 0)
+	trough, err := factory.Create("trough", x0+w/2, y0+h/2, z)
 	if err != nil {
 		t.Fatal(err)
 	}

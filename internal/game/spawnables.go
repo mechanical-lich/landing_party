@@ -122,7 +122,7 @@ func spawnOne(level *world.Level, cols [][2]int, bp string, rng *rand.Rand) bool
 func crowded(level *world.Level, x, y, z int) bool {
 	for dy := -1; dy <= 1; dy++ {
 		for dx := -1; dx <= 1; dx++ {
-			if level.GetEntityAt(x+dx, y+dy, z) != nil {
+			if e := level.GetEntityAt(x+dx, y+dy, z); e != nil && !isGrazer(e) { // a grazer wanders off
 				return true
 			}
 		}

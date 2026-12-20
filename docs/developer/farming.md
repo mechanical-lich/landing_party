@@ -6,8 +6,9 @@ Refiner, the ship's starting vat and the food line. Stage 2 (see "Stage 2"
 below): native crops, seed from wild plants, farm plots on a site and grow
 trays aboard, the Agronomy research. Stage 3 (see "Stage 3" below):
 animals caught alive, pens, feed, breeding, produce and slaughter, the
-Husbandry research. Rivals farming (stage 4) is not built. All numbers and
-text are DRAFT for the owner.
+Husbandry research. Stage 4 (see "Stage 4" below): more crops and animals
+per biome, yields that are not plain food, the settlement director
+farming. All numbers and text are DRAFT for the owner.
 
 Code: `internal/lives/farm.go` (the rules and the vat's growth),
 `internal/workerai/farm.go` (the Farmer's work, raw food, the meal hook),
@@ -535,3 +536,132 @@ called off (the animal set down and a carry queued again).
 - vmtest: `farm.<level>.kept_alone` (grown kept animals alone on their
   tile); the `day_length` and `gate` scripts pinned against the new rolls.
 
+
+## Stage 4: more species, special yields, the director farms
+
+Plan: `docs/brainstorm/farming_plan.md`, "Stage 4 (as built)".
+
+### Species (data only)
+
+- `data/lives.json` `farm.crops` adds `flax` (harvest fibre), `gumweed`
+  (resin), `bean`, `bloompod`, `lichen`, `sedge` (fibre). A crop may now have
+  a `name` (its player name when its harvest's is not: flax, whose harvest
+  is fibre; `cropName`), a `tint` (R, G, B; `lives.PlotTint`, drawn by
+  `setVatLook`: a crop borrowing another's row on `crops.png`), and
+  `per_meal` 0: not food (`lives.IsFood`), which the food line does not
+  count (`stepFarms`). `raw_food` adds bean 10, lichen 10, bloompod 20;
+  `vat_weariness.relief` adds bean and bloompod; `pens.feed` adds lichen and
+  bean; `day.meal_recipes` adds `cook_bean`, `cook_lichen`, `cook_bloompod`
+  after the gourd's.
+- `farm.animals` adds `fowl`, `scurrier` (`brown_scurrier`), `snowbird`
+  (`white_bird`), `beetle` (`black_beetle`), `bulb_walker`, `mote`
+  (`grey_mote`), `lizard` (`orange_lizard`, large). `produce` may be any item
+  (fibre, resin, biomass, crystal); a produce with no `pens.meal_units` is
+  not food (the food line skips it, as before).
+- Items (`resources.json`): six seeds (`flax_seed`, `gumweed_seed`,
+  `bean_seed`, `bloompod_seed`, `lichen_spores`, `sedge_seed`) and three
+  crops (`bean`, `bloompod`, `lichen`), on `items.png` row y = 144 (the art
+  session's cells). Recipes `cook_bean` (2: a meal), `cook_lichen` (3: a meal),
+  `cook_bloompod` (2: a hearty meal), `digest_bean`, `digest_lichen`,
+  `digest_bloompod` (2 to 2 biomass), in the colony doctrine's recipes.
+- Wild plants (`flora.json`): `wild_flax`, `wild_gumweed`, `wild_bean`,
+  `wild_bloompod`, `wild_lichen`, `wild_sedge` and their `_picked` looks,
+  their own cells on `flora.png` (y = 160 and 192). A non-food crop's wild plant drops only its seed:
+  fibre and resin convert to biomass for the hive, the autonz and the greys,
+  so a plant dropping them would be foraged by them. No faction converts the
+  new seeds or crops (`TestFarmWildCropsAndConversion`), so they forage none
+  of the new plants (a question for the owner).
+- Biomes: each new plant is a feature with a `stream` of its own and a
+  spawnable; volcanic island and crystal field gain `features` and
+  `spawnables`. Animals: `spawnables` only.
+- Creatures: `data/blueprints/entities/wildlife.json`, on the wildlife sheet
+  `wildlife` and its young `wildlife_young` (both now in `assets.json`).
+
+### Wild grazers
+
+`game/grazers.go`. A creature of a kept species with no AI of its own
+(`isGrazer`: no FactionAI or ScriptedAI, not kept) is a grazer: `Inanimate`
+in its blueprint (so it sits in the level's static list and no system steps
+it), not solid, no `Drops` (no faction hunts it), `Description.Faction`
+wildlife (the game master's `isWildlife`). `stepGrazers` (both steps, every
+10 ticks) walks each a step now and then onto free natural ground by a hash
+of its kind, tile and the tick. `workerai.KeepAnimal` removes `Inanimate`
+too; `keptAnimals` reads both lists. A spawnable does not count a grazer as
+crowding its tile (`spawnOne`'s `crowded`). The Catch cursor's
+`creatureAt` takes a grazer, or a kept animal with no `Initiative`.
+
+Why Inanimate: with the grazers in the live list the quick hive soak moved
+(seeds 4, 5, 6, 10) though no system acted on them; the first difference was
+traced to the tick (17,820 on seed 4: a critter's wander draw out of step),
+not to its reader. As Inanimate entities every hive and hive run row is as
+on dev. The crowding rule moved hive seed 7.
+
+### The director farms
+
+- **The rung** (`director/farm.go`, `campaign.DirectorFarm`; the colony
+  ladder's `crops` rung, after `lab` and `kitchen` and before `research`):
+  `crop_tech`, `plot`, `plots_per_colonist`, `min_plots`, `forage` (open seed
+  forages), `reach`, `animal_tech`, `trough`, `fence`, `gate`, `pen` (w, h of
+  ground), `catch` (open catches), `catch_feed` (feed held for each animal
+  penned and one more), `make` (an item a tech costs: the recipe that makes
+  it).
+- **What it asks the game** (`director.FarmSite`, set by
+  `game/director_farm.go` on the player colony's site and on every faction
+  settlement's): `Grows` (a crop in a plot at a tile: `climateOf`),
+  `Ground` (`naturalGround`), `Pen` (room left and why not, `levelPens`),
+  `CatchWhy`, `Catch` (`orderCatch`).
+- **Order:** the food crops (`per_meal` above 0) that grow at the centre and
+  have seed held or a wild plant within `reach` (nearest first); with none,
+  the rung goes on to animals. Then the crop tech (`farmResearch`, when no
+  research is open; a cost short of something `make` makes is made, and the
+  whole cost held back from the other rungs, `Director.hold`, so the food
+  rung's protein press does not take the biomass; what nothing here makes,
+  metal, comes in by the other rungs meanwhile); seed foraged from the
+  nearest wild plants (`forageSeed`); plots built where a held crop grows
+  (`plotSite`: the build rung's rings at spacing 2) until
+  `plots_per_colonist` stand. Then, when a kept species is wild within
+  reach: the animal tech (and its prerequisite); a pen site (`penSite`: the
+  nearest w x h natural ground, ring by ring from half the radius, ground and
+  ring open, reachable, nothing but grazers on it, its fence cutting nobody
+  off), the trough in its middle, the fence round it and a gate in its top
+  side, a tile at a time as the stores cover them; once the game says it is
+  a pen with room, a catch of the nearest catchable animal while the stores
+  hold `catch_feed` feed for each penned and one more. A catch waits for a
+  Farmer's shift, so it is not watched as other orders are (`stuck_ticks` is
+  shorter than a night): one not done in a day is called off (`catchSince`).
+- **People** (`components.IsPerson`): a life, or a human of a crew with none
+  (`Description.Species` colonist: a rival colony's, the observer run's
+  expedition). `snapshot.people` (the vat and kitchen rungs) and the farm
+  work rule (`pickAffordableTask`, `WouldTake`) use it: such a person takes
+  farm work as any work. A robot never does.
+- **The inspector:** a faction settlement's plot counts its owner's seed and
+  says any of its crew farms.
+
+### Soak table
+
+The observer soak's food table adds `Plots / sown` (at the end), `Crop
+harvests`, `Crops / seed at end` (food crops and every seed in the stores)
+and `Kept` (kept animals at the end); `Harvests` and `First harvest` are now
+the vat's alone.
+
+### vmtest
+
+- `farming_species`: the tundra's crops in a plot's inspector, a snowbird
+  caught, flax sown, ripened and harvested and its fibre woven at the loom;
+  then `debug biome desert 40`, the desert's crops and a gum beetle caught.
+- `director_farming`: an observer run's expedition (a crew with no lives)
+  knowing Agronomy (`debug tech sys_55 expedition agronomy`, which now finds
+  a landed ship's presence) builds and tends a vat, builds plots, sows one.
+- Debug `biome <id> <r>`: the columns within r of the settlement's first
+  person become biome id (climate and spawns; the ground is not repainted).
+  State `rival.farm` (`vats`, `vats_tended`, `plots`, `plots_sown`, `kept`).
+
+### Tests
+
+`internal/game/farm_species_test.go` (the species by biome, each grows and
+yields, special yields reach their recipes and a flax harvest is woven, the
+Cook's bloompods, the grazers), `internal/game/director_farm_test.go` (the
+director farms where crops grow and the same seed farms the same, not where
+nothing grows, lays a pen and catches; a person with no life takes farm
+work, a robot does not), `internal/director/director_test.go` (a crew with
+no lives, and one of robots).

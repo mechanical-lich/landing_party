@@ -237,8 +237,10 @@ func testSite(t *testing.T, n int, stock map[string]int) (*Site, *fakeOrders) {
 	return s, o
 }
 
-// The ladder in the colony's order (a crew with no lives: no farm rungs): shelter first, then storage, a
-// workbench, a lab, research once a lab stands (in tree order, skipping
+// The ladder in the colony's order (a crew with no lives, people all the
+// same since farming stage 4: the vat first, the stove once the lab
+// stands; the crops rung does nothing with no farm hooks): shelter, then
+// storage, a workbench, a lab, research once a lab stands (in tree order, skipping
 // techs no colonist is clever enough for), defences, arms; build, research
 // and craft share max_open (2) orders per plan. Mining waits while the stock
 // covers the doctrine's targets. The gun bench's machine parts are in stock
@@ -251,9 +253,10 @@ func TestDirectorPriorityOrder(t *testing.T) {
 		d.Plan(s, tick*100)
 	}
 	want := []string{
-		"build:bed", "build:storage_locker", // the locker in the corner is outside the radius
-		"build:bed", "build:storage_locker",
-		"build:basic_workbench", "build:research_lab",
+		"build:algae_vat",
+		"build:bed", "build:bed", // the locker in the corner is outside the radius
+		"build:storage_locker", "build:storage_locker",
+		"build:basic_workbench", "build:research_lab", "build:stove",
 		"research:basic_metallurgy", "build:gun_bench",
 		// advanced_metallurgy needs Int 12, more than these colonists have.
 		"research:combat_armor", "craft:stun_baton",
@@ -270,7 +273,8 @@ func TestDirectorPriorityOrder(t *testing.T) {
 
 // A colony of people (lives: jobs and days) farms: its first order is an
 // algae vat (the farm rung, one per four colonists), and once the vat
-// stands a stove; a crew with no lives builds neither (above).
+// stands a stove; so does a crew with no lives (above), and a crew of
+// robots builds neither.
 func TestDirectorPeopleFarm(t *testing.T) {
 	s, o := testSite(t, 2, map[string]int{"metal": 50, "metal_ore": 50, "crystal": 20, "wood": 20, "fruit": 10, "machine_parts": 2})
 	for _, e := range s.Level.Entities {
@@ -295,6 +299,22 @@ func TestDirectorPeopleFarm(t *testing.T) {
 	}
 	if vats != 1 || !stove {
 		t.Errorf("%d vats, stove %v, want one vat for two people and a stove: %v", vats, stove, o.log)
+	}
+	s, o = testSite(t, 2, map[string]int{"metal": 50, "metal_ore": 50, "crystal": 20, "wood": 20, "fruit": 10, "machine_parts": 2})
+	for _, e := range s.Level.Entities {
+		if e.HasComponent(components.Worker) {
+			e.GetComponent(rlcomponents.Description).(*rlcomponents.DescriptionComponent).Species = "robot"
+		}
+	}
+	o.instant = true
+	d = New(1)
+	for tick := 0; tick < 6; tick++ {
+		d.Plan(s, tick*100)
+	}
+	for _, l := range o.log {
+		if l == "build:algae_vat" || l == "build:stove" {
+			t.Errorf("a crew of robots ordered %s: %v", l, o.log)
+		}
 	}
 }
 

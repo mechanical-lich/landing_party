@@ -3,6 +3,7 @@ package game
 import (
 	"strings"
 
+	"github.com/mechanical-lich/landing_party/internal/components"
 	"github.com/mechanical-lich/landing_party/internal/gui"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
 	"github.com/mechanical-lich/mlge/ecs"
@@ -25,7 +26,8 @@ func (t *catchTool) Enter() {
 func (t *catchTool) Exit() { t.host.SetContext("", "", "") }
 
 // creatureAt is the body on (x, y, z) a catch could be about: a creature
-// with health that is not a structure, nil for none.
+// with health that is not a structure (one that acts, or a kept species'
+// grazer, which has no AI: farming stage 4), nil for none.
 func creatureAt(s *MainState, x, y, z int) *ecs.Entity {
 	if s.level == nil {
 		return nil
@@ -33,7 +35,7 @@ func creatureAt(s *MainState, x, y, z int) *ecs.Entity {
 	var buf []*ecs.Entity
 	s.level.GetEntitiesAt(x, y, z, &buf)
 	for _, e := range buf {
-		if e.HasComponent(rlcomponents.Health) && e.HasComponent(rlcomponents.Initiative) && !e.HasComponent(rlcomponents.Dead) {
+		if e.HasComponent(rlcomponents.Health) && (e.HasComponent(rlcomponents.Initiative) || isGrazer(e) || components.KeptOf(e) != nil) && !e.HasComponent(rlcomponents.Dead) {
 			return e
 		}
 	}

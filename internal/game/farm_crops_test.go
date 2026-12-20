@@ -114,10 +114,10 @@ func TestFarmCropNeeds(t *testing.T) {
 	if why := whyNot(f.CropByID("tuber"), f.TrayClimate); !strings.Contains(why, "cold") || !strings.Contains(why, "temperate") {
 		t.Errorf("tuber in a tray: %q", why)
 	}
-	if got := strings.Join(trayCrops(), ","); got != "Grain,Gourd" {
+	if got := strings.Join(trayCrops(), ","); got != "Grain,Gourd,Flax,Beans,Bloompod" {
 		t.Errorf("trays grow %q", got)
 	}
-	if got := strings.Join(mapCrops("earth_like"), ","); got != "Grain,Tuber,Gourd" {
+	if got := strings.Join(mapCrops("earth_like"), ","); got != "Grain,Tuber,Gourd,Flax,Gumweed,Beans,Bloompod,Lichen" {
 		t.Errorf("an earth-like world grows %q", got)
 	}
 	if got := mapCrops("moon"); len(got) != 0 {
@@ -126,8 +126,10 @@ func TestFarmCropNeeds(t *testing.T) {
 }
 
 // A wild crop plant is foraged for its seed and a little of its harvest,
-// leaving a gathered look that regrows into it, and every wild plant's drops still convert to biomass for the hive, the
-// autonz and the greys (decision 8 of the materials plan: nothing lost).
+// leaving a gathered look that regrows into it, and every wild plant's drops
+// convert to biomass for the hive, the autonz and the greys (decision 8 of
+// the materials plan: nothing lost; farming stage 4's too, the owner
+// 2026-12-20), so they forage every wild crop.
 func TestFarmWildCropsAndConversion(t *testing.T) {
 	useContentTables(t)
 	fd := campaign.LoadFactionData()

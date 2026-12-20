@@ -46,10 +46,14 @@ func growerPos(e *ecs.Entity) (int, int, int) {
 	return pc.GetX(), pc.GetY(), pc.GetZ()
 }
 
-// cropName is a crop's name for the player (its harvest item's).
+// cropName is a crop's name for the player: its own, else its harvest
+// item's.
 func cropName(c *lives.CropSpecies) string {
 	if c == nil {
 		return ""
+	}
+	if c.Name != "" {
+		return c.Name
 	}
 	return displayMaterialName(c.Item)
 }
@@ -221,6 +225,10 @@ func plotLines(level *world.Level, e *ecs.Entity) []string {
 	if level != nil {
 		name = levelSettlement(level)
 	}
+	crew := v.Owner != "" && strings.Contains(v.Owner, ":") // a faction settlement's (farming stage 4)
+	if crew {
+		name = v.Owner
+	}
 	held := seedHeld(level, name)
 	for i := range lives.Get().Farm.Crops {
 		sp := &lives.Get().Farm.Crops[i]
@@ -230,7 +238,9 @@ func plotLines(level *world.Level, e *ecs.Entity) []string {
 			out = append(out, fmt.Sprintf("%s: grows here (seed in the stores: %d).", cropName(sp), held[sp.ID])) // DRAFT
 		}
 	}
-	if level != nil {
+	if crew {
+		out = append(out, "Its crew have no jobs: any of them farms.") // DRAFT
+	} else if level != nil {
 		if n := farmersOn(level); n == 0 {
 			out = append(out, "Nobody here is a Farmer.") // DRAFT
 		} else {

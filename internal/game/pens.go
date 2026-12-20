@@ -230,9 +230,11 @@ func penAt(pens []*pen, x, y, z int) *pen {
 // keptAnimals is the level's kept animals.
 func keptAnimals(level *world.Level) []*ecs.Entity {
 	var out []*ecs.Entity
-	for _, e := range level.Entities {
-		if components.KeptOf(e) != nil && !e.HasComponent(rlcomponents.Dead) && e.HasComponent(rlcomponents.Position) {
-			out = append(out, e)
+	for _, list := range [][]*ecs.Entity{level.Entities, level.StaticEntities} { // a kept grazer stays in the static list (farming stage 4)
+		for _, e := range list {
+			if components.KeptOf(e) != nil && !e.HasComponent(rlcomponents.Dead) && e.HasComponent(rlcomponents.Position) {
+				out = append(out, e)
+			}
 		}
 	}
 	return out

@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"encoding/json"
 	"fmt"
+	"github.com/mechanical-lich/landing_party/internal/lives"
 	"os"
 	"sort"
 	"strings"
@@ -35,6 +36,24 @@ const derelictGolden = "internal/game/testdata/derelict_layout_golden.json"
 // blueprint, place, name, contents and door state. Looks are left out.
 func derelictLayout(level *world.Level) string {
 	return derelictDigest(level, nil)
+}
+
+// goldenCrops are the crops whose wild plants the goldens were written with
+// (farming stage 2's). A crop added since (farming stage 4) scatters its
+// wild plant from a random stream of its own, after everything else, so it
+// adds a plant to a world without moving anything; the digest leaves those
+// plants out, as it leaves out the growths.
+var goldenCrops = map[string]bool{"grain": true, "tuber": true, "gourd": true}
+
+// newerWildCrop reports whether bp is the wild plant of a crop newer than
+// the goldens.
+func newerWildCrop(bp string) bool {
+	for _, c := range lives.Get().Farm.Crops {
+		if c.Wild == bp && !goldenCrops[c.ID] {
+			return true
+		}
+	}
+	return false
 }
 
 // derelictOutside is the digest of everything outside the level's decayed
@@ -79,7 +98,7 @@ func derelictDigest(level *world.Level, keep func(x, y, z int) bool) string {
 	var ents []string
 	for _, list := range [][]*ecs.Entity{level.Entities, level.StaticEntities} {
 		for _, e := range list {
-			if e == nil || strings.HasPrefix(e.Blueprint, "growth_") {
+			if e == nil || strings.HasPrefix(e.Blueprint, "growth_") || newerWildCrop(e.Blueprint) {
 				continue
 			}
 			var b strings.Builder

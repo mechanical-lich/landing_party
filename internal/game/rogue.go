@@ -52,6 +52,7 @@ func (s *MainState) stepWorld() {
 	s.stepFamily()      // colonist lives, stage 4
 	s.stepFarms()       // farming, stage 1
 	s.stepPens()        // farming, stage 3: pens and kept animals
+	s.stepGrazers()     // farming, stage 4: wild grazers amble (grazers.go)
 	s.stepPhotoPools()  // the hive's photosynthesis pools (photo_pool.go)
 	s.stepConversions() // materials, stage 1: the hive's and autonz' stores
 	s.stepRegrowth()    // materials: picked fruit trees grow their fruit back
@@ -105,6 +106,7 @@ func (s *MainState) stepBackground() {
 	s.stepFamily()      // colonist lives, stage 4
 	s.stepFarms()       // farming, stage 1
 	s.stepPens()        // farming, stage 3: pens and kept animals
+	s.stepGrazers()     // farming, stage 4: wild grazers amble (grazers.go)
 	s.stepPhotoPools()  // the hive's photosynthesis pools (photo_pool.go)
 	s.stepConversions() // materials, stage 1: the hive's and autonz' stores
 	s.stepRegrowth()    // materials: picked fruit trees grow their fruit back

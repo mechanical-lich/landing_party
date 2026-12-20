@@ -147,6 +147,9 @@ type Site struct {
 	PodFloor []string
 	SpawnCap int
 	Bodies   int
+	// Farm is what the farming rung asks of the game (nil: it does
+	// nothing; farming stage 4).
+	Farm *FarmSite
 }
 
 // Director plans for one settlement. Its choices are deterministic given the
@@ -182,6 +185,13 @@ type Director struct {
 	// and its reforge orders out.
 	deploys  []*task.Task
 	reforges []*task.Task
+
+	// hold is what the farming rung keeps back from the other rungs for
+	// its tech (farming stage 4: Agronomy's biomass, made from algae, so the
+	// food rung does not press it into protein bars first).
+	hold map[string]int
+	// catchSince is when each of its open catch orders was given.
+	catchSince map[*task.Task]int
 
 	watch   map[*task.Task]*watched
 	avoid   map[[3]int]bool
@@ -370,6 +380,8 @@ func (d *Director) Plan(s *Site, tick int) {
 			if p.Hunt == "food" && budget > 0 && d.feed(s, cfg, snap, p, rng, tick) {
 				budget--
 			}
+		case p.Farm != nil:
+			d.farm(s, cfg, snap, p.Farm, rng, &budget, tick)
 		case p.Raid != nil:
 			d.raid(s, snap, p.Raid, tick)
 		case p.Launch != nil:
@@ -545,6 +557,9 @@ func (d *Director) look(s *Site, cfg *campaign.DoctrineDirector) *snapshot {
 	}
 	for k, v := range snap.carried {
 		snap.free[k] += v
+	}
+	for k, v := range d.hold {
+		snap.free[k] -= min(v, max(snap.free[k], 0))
 	}
 	promise := func(cost, delivered map[string]int) {
 		for k, v := range cost {
@@ -1454,11 +1469,11 @@ func (s *Site) Owns(e *ecs.Entity) bool {
 	return false
 }
 
-// people reports whether any of the colony's workers is a person (has a
-// life: a job and a day).
+// people reports whether any of the colony's workers is a person (a life,
+// or a human of a crew with none: components.IsPerson, farming stage 4).
 func (snap *snapshot) people() bool {
 	for _, e := range snap.colonists {
-		if components.LifeOf(e) != nil {
+		if components.IsPerson(e) {
 			return true
 		}
 	}

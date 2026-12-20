@@ -733,6 +733,9 @@
       "cook_grain",
       "cook_tuber",
       "cook_gourd",
+      "cook_bean",
+      "cook_lichen",
+      "cook_bloompod",
       "cook_meat",
       "cook_eggs",
       "cook_milk",
@@ -1133,7 +1136,10 @@
       "grain": 15,
       "tuber": 20,
       "gourd": 20,
-      "milk": 20
+      "milk": 20,
+      "bean": 10,
+      "lichen": 10,
+      "bloompod": 20
     },
     "eat_moods": {
       "algae": "ate_raw_algae",
@@ -1142,7 +1148,7 @@
     },
     "vat_weariness": {
       "foods": ["algae", "algae_mash"],
-      "relief": ["meal", "hearty_meal", "egg", "milk", "meat", "grain", "tuber", "gourd", "fruit"],
+      "relief": ["meal", "hearty_meal", "egg", "milk", "meat", "grain", "tuber", "gourd", "fruit", "bean", "bloompod"],
       "grace": 4,
       "per_meal": -2,
       "max": -20,
@@ -1210,6 +1216,119 @@
           "ground": ["soil", "sand"],
           "air": ["breathable"]
         }
+      },
+      {
+        "_note": "DRAFT (farming stage 4): a fibre crop. Its harvest is fibre for the loom (cloth); not food (per_meal 0), so the food line does not count it.",
+        "id": "flax",
+        "name": "Flax",
+        "item": "fibre",
+        "seed": "flax_seed",
+        "wild": "wild_flax",
+        "grow_days": 5,
+        "yield": 40,
+        "seed_back": 2,
+        "per_meal": 0,
+        "row": 3,
+        "needs": {
+          "light": ["light"],
+          "temp": ["temperate", "cold"],
+          "ground": ["soil"],
+          "air": ["breathable"]
+        }
+      },
+      {
+        "_note": "DRAFT (farming stage 4): a resin crop for the resin press (plastic); not food.",
+        "id": "gumweed",
+        "name": "Gumweed",
+        "item": "resin",
+        "seed": "gumweed_seed",
+        "wild": "wild_gumweed",
+        "grow_days": 4,
+        "yield": 30,
+        "seed_back": 2,
+        "per_meal": 0,
+        "row": 4,
+        "needs": {
+          "light": ["light"],
+          "temp": ["hot"],
+          "ground": ["sand", "soil"],
+          "air": ["breathable"]
+        }
+      },
+      {
+        "_note": "DRAFT (farming stage 4): the heaviest food crop, poor eaten raw (10), a meal from two at the stove.",
+        "id": "bean",
+        "name": "Beans",
+        "item": "bean",
+        "seed": "bean_seed",
+        "wild": "wild_bean",
+        "grow_days": 4,
+        "yield": 80,
+        "seed_back": 2,
+        "per_meal": 2,
+        "row": 5,
+        "needs": {
+          "light": ["light"],
+          "temp": ["temperate", "hot"],
+          "ground": ["soil"],
+          "air": ["breathable"]
+        }
+      },
+      {
+        "_note": "DRAFT (farming stage 4): the better meal: two cook into a hearty meal (Food 60, a good mood). Slow and light.",
+        "id": "bloompod",
+        "name": "Bloompod",
+        "item": "bloompod",
+        "seed": "bloompod_seed",
+        "wild": "wild_bloompod",
+        "grow_days": 6,
+        "yield": 45,
+        "seed_back": 2,
+        "per_meal": 2,
+        "row": 6,
+        "needs": {
+          "light": ["light"],
+          "temp": ["temperate"],
+          "ground": ["soil"],
+          "air": ["breathable"]
+        }
+      },
+      {
+        "_note": "DRAFT (farming stage 4): a cold-ground food that grows on rock and in the dark, quick and poor: three to a meal.",
+        "id": "lichen",
+        "name": "Lichen",
+        "item": "lichen",
+        "seed": "lichen_spores",
+        "wild": "wild_lichen",
+        "grow_days": 3,
+        "yield": 36,
+        "seed_back": 2,
+        "per_meal": 3,
+        "row": 7,
+        "needs": {
+          "temp": ["cold"],
+          "ground": ["rock", "soil"],
+          "air": ["breathable"]
+        }
+      },
+      {
+        "_note": "DRAFT (farming stage 4): a cold-rock fibre crop (fibre for the loom); not food.",
+        "id": "sedge",
+        "name": "Sedge",
+        "item": "fibre",
+        "seed": "sedge_seed",
+        "wild": "wild_sedge",
+        "grow_days": 4,
+        "yield": 30,
+        "seed_back": 2,
+        "per_meal": 0,
+        "row": 8,
+        "needs": {
+          "light": ["light"],
+          "temp": ["cold"],
+          "ground": ["rock"],
+          "air": ["breathable"]
+        }
       }
     ],
     "pens": {
@@ -1218,7 +1337,7 @@
       "fence": "pen_fence",
       "max_tiles": 150,
       "open_ground": 50,
-      "feed": ["biomass", "grain", "tuber", "gourd"],
+      "feed": ["biomass", "grain", "tuber", "gourd", "lichen", "bean"],
       "fill_days": 3,
       "feed_lead": 6000,
       "feed_work": 5,
@@ -1270,6 +1389,107 @@
         "produce_per_day": 4,
         "slaughter": { "meat": 10, "hide": 3 },
         "young_sheet": "yetis_young"
+      },
+      {
+        "_note": "DRAFT (farming stage 4): the wildlife sheet's animals (content_variety_plan.md), wild as grazers (no fight, no kill drop). The fowl: the best layer.",
+        "id": "fowl",
+        "blueprint": "fowl",
+        "aboard": true,
+        "room": 3,
+        "feed_per_day": 1,
+        "starve_days": 2,
+        "breed_days": 3,
+        "grow_days": 2,
+        "produce": "egg",
+        "produce_per_day": 3,
+        "slaughter": { "meat": 2 },
+        "young_sheet": "wildlife_young"
+      },
+      {
+        "_note": "DRAFT (farming stage 4): kept for hide (the tannery) and meat: no produce, breeds fast.",
+        "id": "scurrier",
+        "blueprint": "brown_scurrier",
+        "aboard": true,
+        "room": 3,
+        "feed_per_day": 1,
+        "starve_days": 2,
+        "breed_days": 2,
+        "grow_days": 2,
+        "slaughter": { "meat": 2, "hide": 2 },
+        "young_sheet": "wildlife_young"
+      },
+      {
+        "_note": "DRAFT (farming stage 4): its down is fibre for the loom.",
+        "id": "snowbird",
+        "blueprint": "white_bird",
+        "aboard": true,
+        "room": 4,
+        "feed_per_day": 1,
+        "starve_days": 3,
+        "breed_days": 4,
+        "grow_days": 3,
+        "produce": "fibre",
+        "produce_per_day": 2,
+        "slaughter": { "meat": 2 },
+        "young_sheet": "wildlife_young"
+      },
+      {
+        "_note": "DRAFT (farming stage 4): a hot world's beetle that weeps resin, for the resin press. Eats little.",
+        "id": "beetle",
+        "blueprint": "black_beetle",
+        "aboard": true,
+        "room": 2,
+        "feed_per_day": 0.5,
+        "starve_days": 4,
+        "breed_days": 3,
+        "grow_days": 2,
+        "produce": "resin",
+        "produce_per_day": 1.5,
+        "slaughter": { "biomass": 2 },
+        "young_sheet": "wildlife_young"
+      },
+      {
+        "_note": "DRAFT (farming stage 4): an alien walker that sheds bulbs of biomass (fuel, feed, the digester's).",
+        "id": "bulb_walker",
+        "blueprint": "bulb_walker",
+        "aboard": true,
+        "room": 4,
+        "feed_per_day": 1,
+        "starve_days": 3,
+        "breed_days": 4,
+        "grow_days": 3,
+        "produce": "biomass",
+        "produce_per_day": 3,
+        "slaughter": { "biomass": 3 },
+        "young_sheet": "wildlife_young"
+      },
+      {
+        "_note": "DRAFT (farming stage 4): a crystal field's mote, which grows a crystal now and then. Slow to breed.",
+        "id": "mote",
+        "blueprint": "grey_mote",
+        "aboard": true,
+        "room": 2,
+        "feed_per_day": 1,
+        "starve_days": 3,
+        "breed_days": 6,
+        "grow_days": 4,
+        "produce": "crystal",
+        "produce_per_day": 0.5,
+        "slaughter": { "crystal": 1 },
+        "young_sheet": "wildlife_young"
+      },
+      {
+        "_note": "DRAFT (farming stage 4): a hot world's large animal, kept for hide and meat; open ground only.",
+        "id": "lizard",
+        "blueprint": "orange_lizard",
+        "aboard": false,
+        "room": 10,
+        "feed_per_day": 2,
+        "starve_days": 4,
+        "breed_days": 6,
+        "grow_days": 6,
+        "slaughter": { "meat": 8, "hide": 4 },
+        "young_sheet": "wildlife_young"
       }
     ]
   }

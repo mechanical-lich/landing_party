@@ -43,7 +43,7 @@ func KeepAnimal(e *ecs.Entity, sp *lives.AnimalSpecies, owner string) *component
 		return k
 	}
 	for _, c := range []ecs.ComponentType{components.FactionAI, components.ScriptedAI, rlcomponents.HostileAI,
-		rlcomponents.WanderAI, rlcomponents.DefensiveAI, rlcomponents.Solid} {
+		rlcomponents.WanderAI, rlcomponents.DefensiveAI, rlcomponents.Solid, rlcomponents.Inanimate} {
 		if e.HasComponent(c) {
 			e.RemoveComponent(c)
 		}
@@ -54,6 +54,19 @@ func KeepAnimal(e *ecs.Entity, sp *lives.AnimalSpecies, owner string) *component
 	k := &components.KeptComponent{Species: sp.ID, Owner: owner}
 	e.AddComponent(k)
 	return k
+}
+
+// toLiveList moves a wild grazer just kept (no longer Inanimate) from the
+// level's static list into its live one, where kept animals are found
+// (farming stage 4).
+func toLiveList(level *world.Level, e *ecs.Entity) {
+	for _, o := range level.StaticEntities {
+		if o == e {
+			level.RemoveEntity(e)
+			level.AddEntity(e)
+			return
+		}
+	}
 }
 
 // SpeciesOf is the kept animal species e is (kept or wild), nil when it
@@ -166,6 +179,7 @@ func handleCatchTask(level *world.Level, entity *ecs.Entity, wc *components.Work
 			progression.AwardXP(entity, "Con", progression.XPPerTask)
 			owner := workerSettlement(entity)
 			k = KeepAnimal(animal, sp, owner)
+			toLiveList(level, animal)
 		}
 		k.Led = true
 		level.PlaceEntity(pc.GetX(), pc.GetY(), pc.GetZ(), animal)

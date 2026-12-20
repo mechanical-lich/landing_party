@@ -159,7 +159,8 @@ console with the Launch button), and on a site `location` (its ID), `view_label`
 (the HUD's `VIEWING …` line; `ABOARD <ship>` on a deck with two or more
 ships), `observer` (observer mode: a run or the lock),
 `rival` (the faction settlement on the level, an observer run's expedition
-included) and
+included; since farming stage 4 its `farm`: `vats`, `vats_tended`, `plots`,
+`plots_sown`, `kept`) and
 `opening` (the damaged opening, null on a run that opened sound:
 `drive_down`, `drive` (its blueprint), `part_at`, `part_aboard`,
 `part_carried` (someone carries it), `part_fitted`, `repair_ordered`, `dead`
@@ -272,6 +273,7 @@ starting fuel (200).
 | `speed <1-4>` | The speed key: the world runs 1, 2, 4 or 12 ticks a frame (day length plan); the state's `speed` is the factor and a site's `speed_text` the HUD marker ("SPEED x12", empty at 1) |
 | `messages on\|off` | Shows or hides the site's message log (the trailer shots hide it) |
 | `vat ripe\|empty\|tend\|untend` | Every algae vat on the level on screen ripens, is emptied, is tended for a day, or loses its tending (farming) |
+| `biome <id> <r>` | The columns within r of the player settlement's first person on the level become biome id: their climate and wild spawns (the ground is not repainted); a second world's crops on one site (farming stage 4) |
 | `pen <w> <h> <dx> <dy>` | A pen beside the player settlement's first person on the level (as `placeby`): a ring of pen fence round w x h ground whose corner is (dx, dy) from them, a pen gate in its top, a trough in the middle, focused (farming stage 3) |
 | `pen fill\|breed\|grow\|straw` | Every trough on the level filled to its fill days; every pen's breeding a tick from a young one; every young one grown up; every pen's ground laid with the straw floor (farming stage 3) |
 | `hungry [soft]` | Every food item on the level on screen gone (stores and bags) and every person nearly starving, so they eat raw food (materials). `soft`: the food left where it is and everyone just over their hunger threshold, so they fetch a meal and carry it to a table (ship_stations) |
@@ -312,7 +314,7 @@ starting fuel (200).
 | `freeze <location id>` | Freezes a loaded planet the viewer is not on, so `days` steps it by Tier 1 (a race run's world stays loaded while its brood lives there; phase F) |
 | `faction [walk]` | Frames the camera on the first faction presence of the site on screen (its centre: the nest, the launcher); `walk` also puts the first colonist beside it |
 | `stance <faction> <neutral\|hostile>` | Sets a faction's stance toward the player (a script watching a hive build without its guards on the landing party) |
-| `tech <location id> <faction> <tech>` | The faction's presence there knows the tech in its record, from the dashboard (phase E3: its next spawns take it, so a script can show a bronze autonz without waiting on the day; the cheat console's `faction tech` does the same on a live site) |
+| `tech <location id> <faction> <tech>` | The faction's presence there (or its ship's landed there, farming stage 4) knows the tech in its record, from the dashboard (phase E3: its next spawns take it, so a script can show a bronze autonz without waiting on the day; the cheat console's `faction tech` does the same on a live site) |
 | `ship <fleet id> tier <n>\|pop <n>\|hold <n>\|tech <tech>\|arrive <location id>\|leave` | `arrive`: it flies to arrive there today with an empty hold (on a loaded level it lands live at the next work step; day length plan: stays are short now holds fill in pace, so a script sets the meeting). A faction ship's hull tier, crew (units from the stage mix), hold (emptied to n metal, so a trip's digging does not send it home) or a tech, or `leave`: its stay over, so it lifts off at the next day (phase E4: a grey warship to look at without waiting on the hoard; set before the jump, since the site's level is built on arrival) |
 | `autonz [dx dy]` | Frames the camera on the autonz settlement of the site on screen (its centre, offset by dx, dy) |
 | `rival [walk]` | Frames the camera on the first faction settlement of the site on screen (its camp; a race run's own brood is no rival); `walk` also puts the first colonist south of it |

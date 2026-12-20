@@ -1,0 +1,46 @@
+{"name":"director_farming","seed":777,"config":{"observerMode":true,"rivalsByCount":true}}
+# Farming, stage 4 (docs/developer/farming.md, "The director farms"): a
+# colony the settlement director runs farms. An observer run, seed 777: the
+# expedition (a crew with no lives) lands on Gleaming Cradle (sys_55) on day
+# 4, knowing Agronomy (debug tech). Viewed, its director builds an algae
+# vat its crew tends, a stove, and farm plots sown from seed it forages.
+# Frames: the colony a little after the landing, its vat tended, its plots.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"Farm Watch"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"777"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":120}
+{"op":"assert","path":"observer_run","eq":true}
+{"op":"debug","cmd":"dayend"}
+{"op":"wait_until","path":"expedition.last_move","eq":"launch","max_ticks":900}
+{"op":"debug","cmd":"dayend"}
+{"op":"wait","ticks":5}
+{"op":"debug","cmd":"dayend"}
+{"op":"wait","ticks":5}
+{"op":"debug","cmd":"dayend"}
+{"op":"wait_until","path":"expedition.site","eq":"sys_55","max_ticks":3000}
+{"op":"debug","cmd":"tech sys_55 expedition agronomy"}
+{"op":"click","target":"row:locList:start"}
+{"op":"click","target":"dash:viewBtn"}
+{"op":"wait_until","path":"state","eq":"site","max_ticks":120}
+{"op":"assert","path":"rival.faction","eq":"expedition"}
+{"op":"debug","cmd":"rival"}
+{"op":"wait_until","path":"rival.built.algae_vat","gte":1,"max_ticks":3000}
+{"op":"screenshot","name":"vat_built"}
+{"op":"wait_until","path":"rival.farm.vats_tended","gte":1,"max_ticks":6000}
+{"op":"debug","cmd":"rival"}
+{"op":"screenshot","name":"vat_tended"}
+{"op":"wait_until","path":"rival.built.farm_plot","gte":1,"max_ticks":20000}
+{"op":"debug","cmd":"focus farm_plot"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"plot_built"}
+{"op":"wait_until","path":"rival.farm.plots_sown","gte":1,"max_ticks":20000}
+{"op":"debug","cmd":"focus farm_plot"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"focused"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"entity_inspector.text","contains":"grows here"}
+{"op":"screenshot","name":"plot_sown"}

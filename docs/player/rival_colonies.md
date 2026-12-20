@@ -50,7 +50,11 @@ The camp is a bunker room well away from your landing, with an airlock on
 its south side, a storage locker and a workbench. Its colonists look like
 yours. They forage wood for their beds and fruit to eat, and put up beds, lockers, a workbench, a research lab and a gun
 bench, research the humans' tree, craft stun batons, and hunt critters for
-food when they get hungry. They never join your crew.
+food when they get hungry. They also farm (DRAFT): an algae vat and a
+stove, and where their world grows a food crop and they find it wild,
+Agronomy, seed foraged and farm plots; where wild animals they can keep
+are about, Husbandry, a fenced pen and animals caught into it. They never
+join your crew.
 
 ## Neutral, then hostile
 

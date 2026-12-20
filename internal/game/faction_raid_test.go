@@ -9,6 +9,7 @@ import (
 
 	"github.com/mechanical-lich/landing_party/internal/campaign"
 	"github.com/mechanical-lich/landing_party/internal/components"
+	"github.com/mechanical-lich/landing_party/internal/factory"
 	"github.com/mechanical-lich/landing_party/internal/history"
 	"github.com/mechanical-lich/landing_party/internal/settlement"
 	"github.com/mechanical-lich/landing_party/internal/task_requests"
@@ -88,7 +89,10 @@ func TestHostileRivalRaidsThePlayer(t *testing.T) {
 
 // The food rung keeps a rival colony fed: four crew with no rations in the
 // hold, forty days on a site with wildlife, everyone alive and nobody
-// starving at the end, and food hunted and brought home.
+// starving at the end, and food hunted and brought home. Since farming
+// stage 4 a rival builds an algae vat and its kit carries 48 algae to eat
+// raw until the vat's first harvest (the owner, 2026-12-20): the camp's
+// stores hold them here too.
 func TestMirrorFedFortyDays(t *testing.T) {
 	if testing.Short() {
 		t.Skip("forty days headless")
@@ -101,6 +105,7 @@ func TestMirrorFedFortyDays(t *testing.T) {
 	_, ms, loc := mirrorOnStart(t, raidSeed(), 4)
 	name := "mirror:" + loc.ID
 	ms.campaign.SetStance("mirror", campaign.StanceNeutral, loc) // fed, not fighting
+	stockSettlement(t, ms, name, "algae", 48)
 	components.SetFactionHostile("mirror", false)
 	t.Cleanup(components.ResetFactionHostility)
 	starving := 0
@@ -232,4 +237,29 @@ func mirrorFoodLine(ms *MainState, name string, tick int) string {
 		fmt.Fprintf(&b, " | %s", dir.Log[len(dir.Log)-1])
 	}
 	return b.String()
+}
+
+// stockSettlement puts n of bp into the first store of settlement name on
+// the level.
+func stockSettlement(t *testing.T, ms *MainState, name, bp string, n int) {
+	t.Helper()
+	for _, list := range [][]*ecs.Entity{ms.level.Entities, ms.level.StaticEntities} {
+		for _, e := range list {
+			if e == nil || !e.HasComponent(components.Storage) {
+				continue
+			}
+			sc := e.GetComponent(components.Storage).(*components.StorageComponent)
+			if sc.OwnedBy != name {
+				continue
+			}
+			it, err := factory.Create(bp, 0, 0, 0)
+			if err != nil {
+				t.Fatal(err)
+			}
+			it.GetComponent(components.Material).(*components.MaterialComponent).Quantity = n
+			sc.AddItem(it)
+			return
+		}
+	}
+	t.Fatalf("no store of %s", name)
 }

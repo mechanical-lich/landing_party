@@ -199,9 +199,11 @@ func pickAffordableTask(level *world.Level, entity *ecs.Entity, tasks *task.Task
 		if t == nil {
 			return nil
 		}
-		// A Farmer's work is a person's (farming_plan.md): a robot or anyone
-		// without a life passes it by, so it waits for a Farmer.
-		if (takes == nil && !task_requests.IsFarmAction(t.Action) || takes != nil && takes(t)) &&
+		// A Farmer's work is a person's (farming_plan.md): a robot passes it
+		// by, so it waits for a Farmer; a person of a crew with no lives (a
+		// rival colony's, the observer run's) takes it as any work (farming
+		// stage 4).
+		if (takes == nil && (!task_requests.IsFarmAction(t.Action) || components.IsPerson(entity)) || takes != nil && takes(t)) &&
 			(Unpowered == nil || !Unpowered(level, t)) &&
 			!takeApartWaits(level, t) && // its fixture in use (take_apart.go)
 			canTakeVacuum(level, entity, t, settlementName) && // suited, or a suit free (hull_breach_plan.md)

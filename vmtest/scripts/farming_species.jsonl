@@ -1,0 +1,170 @@
+{"name":"farming_species","seed":777,"config":{"rivalsByCount":true}}
+# Farming, stage 4 (docs/developer/farming.md, "Stage 4"): more crops and
+# animals per biome, and yields that are not plain food. On the start
+# system's world (its tundra) three people beam down. A farm plot's
+# inspector lists the tundra's crops (tuber, flax, lichen) and refuses the
+# hot world's gumweed; a snowbird (the tundra's new animal) is caught into a
+# pen. Flax seed sown, the plot ripened and harvested, its fibre goes to the
+# loom and a Refiner weaves cloth. Then the ground round the party is made
+# desert (debug biome): the same plot now grows gumweed and gourds and
+# refuses flax, and a gum beetle (the desert's) is caught into the pen.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"VM Species"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"777"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"wait","ticks":20}
+{"op":"debug","cmd":"wake 6"}
+{"op":"debug","cmd":"hour 9"}
+{"op":"wait","ticks":20}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"row:locList:start"}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"campaign.in_orbit","eq":true}
+{"op":"assert","path":"selected_location.crops","contains":"Flax"}
+{"op":"screenshot","name":"starmap_crops"}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":5}
+{"op":"click","target":"dash:returnSiteBtn"}
+{"op":"wait_until","path":"state","eq":"site","max_ticks":120}
+{"op":"debug","cmd":"hour 9"}
+{"op":"debug","cmd":"unlock agronomy"}
+{"op":"debug","cmd":"unlock husbandry"}
+{"op":"debug","cmd":"setjob @labourer farmer"}
+# The tundra's crops in a plot's inspector.
+{"op":"debug","cmd":"placeby farm_plot 2 2"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"focused"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"entity_inspector.text","contains":"Tuber: grows here"}
+{"op":"assert","path":"entity_inspector.text","contains":"Flax: grows here"}
+{"op":"assert","path":"entity_inspector.text","contains":"Lichen: grows here"}
+{"op":"assert","path":"entity_inspector.text","contains":"Gumweed: will not grow here"}
+{"op":"screenshot","name":"plot_tundra"}
+{"op":"click","target":"inspect:close"}
+{"op":"wait","ticks":2}
+# A pen, and the tundra's snowbird caught into it.
+{"op":"debug","cmd":"pen 6 5 7 -2"}
+{"op":"wait","ticks":12}
+{"op":"assert","path":"farm.site.pens.0.why","eq":""}
+{"op":"debug","cmd":"placeby white_bird 4 4"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"hud:cat_orders"}
+{"op":"click","target":"hud:order_catch"}
+{"op":"move","target":"focused"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"context.title","contains":"Catch: Snowbird"}
+{"op":"screenshot","name":"catch_snowbird"}
+{"op":"click","target":"focused"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"hud:order_default"}
+{"op":"click","target":"hud:sub_back"}
+{"op":"move","at":[110,600]}
+{"op":"wait_until","path":"farm.site.pens.0.animals","gte":1,"max_ticks":4000}
+{"op":"debug","cmd":"focus trough"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"focused"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"entity_inspector.text","contains":"snowbird"}
+{"op":"screenshot","name":"pen_snowbird"}
+{"op":"click","target":"inspect:close"}
+{"op":"wait","ticks":2}
+# A special yield into its chain: flax sown, grown and harvested; its
+# fibre goes to the loom, where a Refiner weaves cloth.
+{"op":"debug","cmd":"stock flax_seed 2"}
+{"op":"wait_until","path":"farm.site.plots.0.crop","eq":"flax","max_ticks":60}
+{"op":"wait_until","path":"farm.site.plots.0.sown","eq":true,"max_ticks":3000}
+{"op":"debug","cmd":"vat ripe"}
+{"op":"wait","ticks":12}
+{"op":"assert","path":"farm.site.plots.0.look","eq":"ripe"}
+{"op":"debug","cmd":"focus farm_plot"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"flax_ripe"}
+{"op":"wait_until","path":"materials.site.fibre_held","gte":40,"max_ticks":3000}
+{"op":"debug","cmd":"place loom -3 -1"}
+{"op":"debug","cmd":"setjob @farmer refiner"}
+{"op":"wait","ticks":3}
+{"op":"debug","cmd":"station loom"}
+{"op":"assert","path":"modal","contains":"craftingModal"}
+{"op":"click","target":"modal:craftingModal:item:craftRecipeList:weave cloth"}
+{"op":"click","target":"modal:craftingModal:item:craftRecipeList:weave cloth"}
+{"op":"screenshot","name":"loom_flax"}
+{"op":"click","target":"modal:craftingModal:close"}
+{"op":"move","at":[110,600]}
+{"op":"wait_until","path":"materials.site.cloth_held","gte":2,"max_ticks":4000}
+{"op":"screenshot","name":"flax_cloth"}
+{"op":"debug","cmd":"setjob @refiner farmer"}
+# The six crops' drawn art: each wild plant, its picked look below it, then
+# the three crop items and six seed packets on the ground.
+{"op":"debug","cmd":"placeby wild_flax -6 7"}
+{"op":"debug","cmd":"placeby wild_flax_picked -6 9"}
+{"op":"debug","cmd":"placeby wild_gumweed -4 7"}
+{"op":"debug","cmd":"placeby wild_gumweed_picked -4 9"}
+{"op":"debug","cmd":"placeby wild_bean -2 7"}
+{"op":"debug","cmd":"placeby wild_bean_picked -2 9"}
+{"op":"debug","cmd":"placeby wild_bloompod 0 7"}
+{"op":"debug","cmd":"placeby wild_bloompod_picked 0 9"}
+{"op":"debug","cmd":"placeby wild_lichen 2 7"}
+{"op":"debug","cmd":"placeby wild_lichen_picked 2 9"}
+{"op":"debug","cmd":"placeby wild_sedge 4 7"}
+{"op":"debug","cmd":"placeby wild_sedge_picked 4 9"}
+{"op":"debug","cmd":"placeby bean -6 11"}
+{"op":"debug","cmd":"placeby bloompod -5 11"}
+{"op":"debug","cmd":"placeby lichen -4 11"}
+{"op":"debug","cmd":"placeby flax_seed -3 11"}
+{"op":"debug","cmd":"placeby gumweed_seed -2 11"}
+{"op":"debug","cmd":"placeby bean_seed -1 11"}
+{"op":"debug","cmd":"placeby bloompod_seed 0 11"}
+{"op":"debug","cmd":"placeby lichen_spores 1 11"}
+{"op":"debug","cmd":"placeby sedge_seed 2 11"}
+{"op":"wait","ticks":3}
+{"op":"move","at":[110,600]}
+{"op":"screenshot","name":"new_crop_art"}
+# The ground made desert: the same plot's crops are the desert's, and the
+# desert's gum beetle is caught into the pen.
+{"op":"debug","cmd":"biome desert 40"}
+{"op":"wait","ticks":3}
+{"op":"debug","cmd":"focus farm_plot"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"focused"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"entity_inspector.text","contains":"Gumweed: grows here"}
+{"op":"assert","path":"entity_inspector.text","contains":"Gourd: grows here"}
+{"op":"assert","path":"entity_inspector.text","contains":"Flax: will not grow here"}
+{"op":"screenshot","name":"plot_desert"}
+{"op":"click","target":"inspect:close"}
+{"op":"wait","ticks":2}
+{"op":"debug","cmd":"placeby black_beetle 4 5"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"hud:cat_orders"}
+{"op":"click","target":"hud:order_catch"}
+{"op":"move","target":"focused"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"context.title","contains":"Catch: Gum Beetle"}
+{"op":"screenshot","name":"catch_beetle"}
+{"op":"click","target":"focused"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"hud:order_default"}
+{"op":"click","target":"hud:sub_back"}
+{"op":"move","at":[110,600]}
+{"op":"wait_until","path":"farm.site.pens.0.animals","gte":2,"max_ticks":4000}
+{"op":"debug","cmd":"focus trough"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"focused"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"entity_inspector.text","contains":"gum beetle"}
+{"op":"screenshot","name":"pen_desert"}
+{"op":"click","target":"inspect:close"}

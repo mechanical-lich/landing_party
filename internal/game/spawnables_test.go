@@ -86,10 +86,14 @@ func TestSpawnablesFillToTheirMax(t *testing.T) {
 			t.Errorf("%s: %d on built ground", sp.Blueprint, onBuilt)
 		}
 	}
-	// Nothing spawned beside another spawn.
+	// Nothing spawned beside another spawn (a wild grazer wanders, so a spawn
+	// does not count one as crowding it: farming stage 4).
 	at := map[[2]int]bool{}
 	for _, list := range [][]*ecs.Entity{lvl.StaticEntities, lvl.Entities} {
 		for _, e := range list {
+			if isGrazer(e) {
+				continue
+			}
 			x, y, _, _ := entityXYZ(e)
 			at[[2]int{x, y}] = true
 		}

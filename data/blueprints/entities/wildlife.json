@@ -1,0 +1,212 @@
+{
+    "fowl": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": true,
+            "Resource": "wildlife",
+            "SpriteX": 0,
+            "SpriteY": 0,
+            "SpriteWidth": 32,
+            "SpriteHeight": 48
+        },
+        "Description": {
+            "Name": "Fowl",
+            "Faction": "wildlife",
+            "Species": "fowl",
+            "LongDescription": "DRAFT. A plump ground bird of temperate worlds. Kept, it lays eggs."
+        },
+        "Health": {
+            "MaxHealth": 4
+        },
+        "Stats": {
+            "Str": 3,
+            "Int": 2,
+            "Dex": 12,
+            "AC": 4,
+            "BasicAttackDice": "1d2"
+        },
+        "Inanimate": {}
+    },
+    "brown_scurrier": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": true,
+            "Resource": "wildlife",
+            "SpriteX": 64,
+            "SpriteY": 0,
+            "SpriteWidth": 32,
+            "SpriteHeight": 48
+        },
+        "Description": {
+            "Name": "Brown Scurrier",
+            "Faction": "wildlife",
+            "Species": "scurrier",
+            "LongDescription": "DRAFT. A quick brown burrower. Kept, it breeds fast, for meat and hide."
+        },
+        "Health": {
+            "MaxHealth": 4
+        },
+        "Stats": {
+            "Str": 3,
+            "Int": 2,
+            "Dex": 12,
+            "AC": 4,
+            "BasicAttackDice": "1d2"
+        },
+        "Inanimate": {}
+    },
+    "white_bird": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": true,
+            "Resource": "wildlife",
+            "SpriteX": 256,
+            "SpriteY": 0,
+            "SpriteWidth": 32,
+            "SpriteHeight": 48
+        },
+        "Description": {
+            "Name": "Snowbird",
+            "Faction": "wildlife",
+            "Species": "snowbird",
+            "LongDescription": "DRAFT. A white bird of the cold. Kept, its down is fibre for the loom."
+        },
+        "Health": {
+            "MaxHealth": 4
+        },
+        "Stats": {
+            "Str": 3,
+            "Int": 2,
+            "Dex": 12,
+            "AC": 4,
+            "BasicAttackDice": "1d2"
+        },
+        "Inanimate": {}
+    },
+    "black_beetle": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": true,
+            "Resource": "wildlife",
+            "SpriteX": 128,
+            "SpriteY": 0,
+            "SpriteWidth": 32,
+            "SpriteHeight": 48
+        },
+        "Description": {
+            "Name": "Gum Beetle",
+            "Faction": "wildlife",
+            "Species": "beetle",
+            "LongDescription": "DRAFT. A black beetle of hot worlds that weeps resin. Kept, its resin goes to the resin press."
+        },
+        "Health": {
+            "MaxHealth": 6
+        },
+        "Stats": {
+            "Str": 3,
+            "Int": 2,
+            "Dex": 12,
+            "AC": 4,
+            "BasicAttackDice": "1d2"
+        },
+        "Inanimate": {}
+    },
+    "bulb_walker": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": true,
+            "Resource": "wildlife",
+            "SpriteX": 384,
+            "SpriteY": 0,
+            "SpriteWidth": 32,
+            "SpriteHeight": 48
+        },
+        "Description": {
+            "Name": "Bulb Walker",
+            "Faction": "wildlife",
+            "Species": "bulb_walker",
+            "LongDescription": "DRAFT. An alien walker that sheds bulbs of biomass as it goes."
+        },
+        "Health": {
+            "MaxHealth": 6
+        },
+        "Stats": {
+            "Str": 3,
+            "Int": 2,
+            "Dex": 12,
+            "AC": 4,
+            "BasicAttackDice": "1d2"
+        },
+        "Inanimate": {}
+    },
+    "grey_mote": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": true,
+            "Resource": "wildlife",
+            "SpriteX": 64,
+            "SpriteY": 48,
+            "SpriteWidth": 32,
+            "SpriteHeight": 48
+        },
+        "Description": {
+            "Name": "Crystal Mote",
+            "Faction": "wildlife",
+            "Species": "mote",
+            "LongDescription": "DRAFT. A drifting mote of the crystal fields. Kept and fed, it grows a crystal now and then."
+        },
+        "Health": {
+            "MaxHealth": 3
+        },
+        "Stats": {
+            "Str": 3,
+            "Int": 2,
+            "Dex": 12,
+            "AC": 4,
+            "BasicAttackDice": "1d2"
+        },
+        "Inanimate": {}
+    },
+    "orange_lizard": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": true,
+            "Resource": "wildlife",
+            "SpriteX": 192,
+            "SpriteY": 144,
+            "SpriteWidth": 32,
+            "SpriteHeight": 48
+        },
+        "Description": {
+            "Name": "Sand Lizard",
+            "Faction": "wildlife",
+            "Species": "lizard",
+            "LongDescription": "DRAFT. A long lizard of hot worlds, too big for a ship. Kept for its hide and meat."
+        },
+        "Health": {
+            "MaxHealth": 20
+        },
+        "Stats": {
+            "Str": 3,
+            "Int": 2,
+            "Dex": 12,
+            "AC": 4,
+            "BasicAttackDice": "1d2"
+        },
+        "Inanimate": {}
+    }
+}

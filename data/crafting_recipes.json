@@ -1149,5 +1149,68 @@
         "cost": { "plastic": 1 },
         "station": "basic_workbench",
         "count": 2
+    },
+    "cook_bean": {
+        "name": "Meal (Beans)",
+        "description": "DRAFT. A cooked meal from beans. The cook keeps a stock of these.",
+        "output": "meal",
+        "build_time": 20,
+        "cost": {
+            "bean": 2
+        },
+        "station": "stove"
+    },
+    "cook_lichen": {
+        "name": "Meal (Lichen)",
+        "description": "DRAFT. A cooked meal from lichen, if a thin one. The cook keeps a stock of these.",
+        "output": "meal",
+        "build_time": 20,
+        "cost": {
+            "lichen": 3
+        },
+        "station": "stove"
+    },
+    "cook_bloompod": {
+        "name": "Hearty Meal (Bloompod)",
+        "description": "DRAFT. A hearty meal from bloompods: more filling than a meal, and a pleasure to eat. The cook keeps a stock of these.",
+        "output": "hearty_meal",
+        "build_time": 20,
+        "cost": {
+            "bloompod": 2
+        },
+        "station": "stove"
+    },
+    "digest_bean": {
+        "name": "Digest Beans",
+        "description": "DRAFT. Beans broken down into biomass, for fuel and anything else that asks for biomass.",
+        "output": "biomass",
+        "build_time": 30,
+        "cost": {
+            "bean": 2
+        },
+        "station": "digester",
+        "count": 2
+    },
+    "digest_lichen": {
+        "name": "Digest Lichen",
+        "description": "DRAFT. Lichen broken down into biomass, for fuel and anything else that asks for biomass.",
+        "output": "biomass",
+        "build_time": 30,
+        "cost": {
+            "lichen": 2
+        },
+        "station": "digester",
+        "count": 2
+    },
+    "digest_bloompod": {
+        "name": "Digest Bloompod",
+        "description": "DRAFT. Bloompods broken down into biomass, for fuel and anything else that asks for biomass.",
+        "output": "biomass",
+        "build_time": 30,
+        "cost": {
+            "bloompod": 2
+        },
+        "station": "digester",
+        "count": 2
     }
 }

@@ -655,5 +655,230 @@
             "Tags": ["produce", "organic", "raw_material"],
             "MaxStack": 500
         }
+    },
+    "flax_seed": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "items",
+            "SpriteX": 96,
+            "SpriteY": 144,
+            "SpriteSize": 16
+        },
+        "Description": {
+            "Name": "Flax Seed",
+            "Faction": "",
+            "LongDescription": "DRAFT. Seed taken from wild flax. A Farmer sows it in a farm plot or a grow tray; flax gives fibre for the loom, not food."
+        },
+        "Item": {},
+        "Material": {
+            "Tags": [
+                "seed",
+                "organic",
+                "raw_material"
+            ],
+            "MaxStack": 500
+        }
+    },
+    "gumweed_seed": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "items",
+            "SpriteX": 112,
+            "SpriteY": 144,
+            "SpriteSize": 16
+        },
+        "Description": {
+            "Name": "Gumweed Seed",
+            "Faction": "",
+            "LongDescription": "DRAFT. Seed taken from wild gumweed. Sown in a farm plot on a hot world, it gives resin for the resin press, not food."
+        },
+        "Item": {},
+        "Material": {
+            "Tags": [
+                "seed",
+                "organic",
+                "raw_material"
+            ],
+            "MaxStack": 500
+        }
+    },
+    "bean_seed": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "items",
+            "SpriteX": 128,
+            "SpriteY": 144,
+            "SpriteSize": 16
+        },
+        "Description": {
+            "Name": "Bean Seed",
+            "Faction": "",
+            "LongDescription": "DRAFT. Seed taken from wild beans. A Farmer sows it in a farm plot or a grow tray."
+        },
+        "Item": {},
+        "Material": {
+            "Tags": [
+                "seed",
+                "organic",
+                "raw_material"
+            ],
+            "MaxStack": 500
+        }
+    },
+    "bloompod_seed": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "items",
+            "SpriteX": 144,
+            "SpriteY": 144,
+            "SpriteSize": 16
+        },
+        "Description": {
+            "Name": "Bloompod Seed",
+            "Faction": "",
+            "LongDescription": "DRAFT. Seed taken from a wild bloompod. A Farmer sows it in a farm plot or a grow tray."
+        },
+        "Item": {},
+        "Material": {
+            "Tags": [
+                "seed",
+                "organic",
+                "raw_material"
+            ],
+            "MaxStack": 500
+        }
+    },
+    "lichen_spores": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "items",
+            "SpriteX": 160,
+            "SpriteY": 144,
+            "SpriteSize": 16
+        },
+        "Description": {
+            "Name": "Lichen Spores",
+            "Faction": "",
+            "LongDescription": "DRAFT. Spores scraped from wild lichen. A Farmer sows them in a farm plot on cold ground, rock or soil."
+        },
+        "Item": {},
+        "Material": {
+            "Tags": [
+                "seed",
+                "organic",
+                "raw_material"
+            ],
+            "MaxStack": 500
+        }
+    },
+    "sedge_seed": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "items",
+            "SpriteX": 176,
+            "SpriteY": 144,
+            "SpriteSize": 16
+        },
+        "Description": {
+            "Name": "Sedge Seed",
+            "Faction": "",
+            "LongDescription": "DRAFT. Seed taken from wild sedge. Sown in a farm plot on cold rock, it gives fibre for the loom, not food."
+        },
+        "Item": {},
+        "Material": {
+            "Tags": [
+                "seed",
+                "organic",
+                "raw_material"
+            ],
+            "MaxStack": 500
+        }
+    },
+    "bean": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "items",
+            "SpriteX": 48,
+            "SpriteY": 144,
+            "SpriteSize": 16
+        },
+        "Description": {
+            "Name": "Beans",
+            "Faction": "",
+            "LongDescription": "DRAFT. A farmed crop, heavy in the hand. Poor eaten as they are; two cook into a meal at the stove, or they are broken down into biomass."
+        },
+        "Item": {},
+        "Material": {
+            "Tags": [
+                "crop",
+                "organic",
+                "raw_material"
+            ],
+            "MaxStack": 500
+        }
+    },
+    "bloompod": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "items",
+            "SpriteX": 64,
+            "SpriteY": 144,
+            "SpriteSize": 16
+        },
+        "Description": {
+            "Name": "Bloompod",
+            "Faction": "",
+            "LongDescription": "DRAFT. A farmed alien pod, sweet and rich. Two cook into a hearty meal at the stove."
+        },
+        "Item": {},
+        "Material": {
+            "Tags": [
+                "crop",
+                "organic",
+                "raw_material"
+            ],
+            "MaxStack": 500
+        }
+    },
+    "lichen": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "items",
+            "SpriteX": 80,
+            "SpriteY": 144,
+            "SpriteSize": 16
+        },
+        "Description": {
+            "Name": "Lichen",
+            "Faction": "",
+            "LongDescription": "DRAFT. A farmed crust of cold-ground lichen. Barely food raw; three cook into a meal at the stove."
+        },
+        "Item": {},
+        "Material": {
+            "Tags": [
+                "crop",
+                "organic",
+                "raw_material"
+            ],
+            "MaxStack": 500
+        }
     }
 }

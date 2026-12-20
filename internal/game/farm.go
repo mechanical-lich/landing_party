@@ -60,7 +60,7 @@ func (s *MainState) stepFarms() {
 		}
 		g := lives.GrowTicksOf(v)
 		item, yield := lives.YieldOf(v)
-		if grew := lives.VatGrow(v, now); grew > 0 && item != "" {
+		if grew := lives.VatGrow(v, now); grew > 0 && item != "" && lives.IsFood(v) {
 			s.level.Food.NoteGrown(day, float64(grew)*float64(yield)/float64(g)/float64(lives.MealUnits(v)))
 		}
 		setVatLook(vat)
@@ -80,6 +80,8 @@ func setVatLook(vat *ecs.Entity) {
 	ac := vat.GetComponent(components.Appearance).(*components.AppearanceComponent)
 	if v.Plot {
 		ac.SpriteX, ac.SpriteY = lives.PlotSprite(v)
+		t := lives.PlotTint(v)
+		ac.R, ac.G, ac.B = uint8(t[0]), uint8(t[1]), uint8(t[2])
 		return
 	}
 	at, ok := lives.Get().Farm.Looks[lives.VatLook(v)]

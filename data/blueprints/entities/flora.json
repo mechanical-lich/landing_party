@@ -498,5 +498,293 @@
             "RegrowInto": "wild_gourd",
             "RegrowDays": 4
         }
+    },
+    "wild_flax": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "flora",
+            "SpriteX": 0,
+            "SpriteY": 160
+        },
+        "Choppable": {
+            "Health": 1,
+            "Forage": true,
+            "Gathered": "wild_flax_picked"
+        },
+        "Description": {
+            "Name": "Wild Flax",
+            "Faction": "",
+            "LongDescription": "DRAFT. Slender stems with blue flowers. Foraged, it gives seed to sow and a little fibre; farmed, flax gives fibre."
+        },
+        "Drops": {
+            "Items": [
+                "flax_seed",
+                "flax_seed",
+                "fibre"
+            ]
+        },
+        "Inanimate": {}
+    },
+    "wild_flax_picked": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "flora",
+            "SpriteX": 0,
+            "SpriteY": 192
+        },
+        "Description": {
+            "Name": "Picked Wild Flax",
+            "Faction": "",
+            "LongDescription": "DRAFT. Wild Flax picked bare. It grows back in a few days."
+        },
+        "Inanimate": {},
+        "Gathered": {
+            "RegrowInto": "wild_flax",
+            "RegrowDays": 4
+        }
+    },
+    "wild_gumweed": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "flora",
+            "SpriteX": 32,
+            "SpriteY": 160
+        },
+        "Choppable": {
+            "Health": 1,
+            "Forage": true,
+            "Gathered": "wild_gumweed_picked"
+        },
+        "Description": {
+            "Name": "Wild Gumweed",
+            "Faction": "",
+            "LongDescription": "DRAFT. A sticky shrub of hot ground. Foraged, it gives seed to sow and a little resin; farmed, gumweed gives resin."
+        },
+        "Drops": {
+            "Items": [
+                "gumweed_seed",
+                "gumweed_seed",
+                "resin"
+            ]
+        },
+        "Inanimate": {}
+    },
+    "wild_gumweed_picked": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "flora",
+            "SpriteX": 32,
+            "SpriteY": 192
+        },
+        "Description": {
+            "Name": "Picked Wild Gumweed",
+            "Faction": "",
+            "LongDescription": "DRAFT. Wild Gumweed picked bare. It grows back in a few days."
+        },
+        "Inanimate": {},
+        "Gathered": {
+            "RegrowInto": "wild_gumweed",
+            "RegrowDays": 4
+        }
+    },
+    "wild_bean": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "flora",
+            "SpriteX": 64,
+            "SpriteY": 160
+        },
+        "Choppable": {
+            "Health": 1,
+            "Forage": true,
+            "Gathered": "wild_bean_picked"
+        },
+        "Description": {
+            "Name": "Wild Beans",
+            "Faction": "",
+            "LongDescription": "DRAFT. A tangle of pods on a low vine. Foraged, it gives seed to sow and a few beans."
+        },
+        "Drops": {
+            "Items": [
+                "bean_seed",
+                "bean_seed",
+                "bean"
+            ]
+        },
+        "Inanimate": {}
+    },
+    "wild_bean_picked": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "flora",
+            "SpriteX": 64,
+            "SpriteY": 192
+        },
+        "Description": {
+            "Name": "Picked Wild Beans",
+            "Faction": "",
+            "LongDescription": "DRAFT. Wild Beans picked bare. It grows back in a few days."
+        },
+        "Inanimate": {},
+        "Gathered": {
+            "RegrowInto": "wild_bean",
+            "RegrowDays": 4
+        }
+    },
+    "wild_bloompod": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "flora",
+            "SpriteX": 96,
+            "SpriteY": 160
+        },
+        "Choppable": {
+            "Health": 1,
+            "Forage": true,
+            "Gathered": "wild_bloompod_picked"
+        },
+        "Description": {
+            "Name": "Wild Bloompod",
+            "Faction": "",
+            "LongDescription": "DRAFT. An alien stalk hung with fat purple pods. Foraged, it gives seed to sow and a pod."
+        },
+        "Drops": {
+            "Items": [
+                "bloompod_seed",
+                "bloompod_seed",
+                "bloompod"
+            ]
+        },
+        "Inanimate": {}
+    },
+    "wild_bloompod_picked": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "flora",
+            "SpriteX": 96,
+            "SpriteY": 192
+        },
+        "Description": {
+            "Name": "Picked Wild Bloompod",
+            "Faction": "",
+            "LongDescription": "DRAFT. Wild Bloompod picked bare. It grows back in a few days."
+        },
+        "Inanimate": {},
+        "Gathered": {
+            "RegrowInto": "wild_bloompod",
+            "RegrowDays": 4
+        }
+    },
+    "wild_lichen": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "flora",
+            "SpriteX": 128,
+            "SpriteY": 160
+        },
+        "Choppable": {
+            "Health": 1,
+            "Forage": true,
+            "Gathered": "wild_lichen_picked"
+        },
+        "Description": {
+            "Name": "Wild Lichen",
+            "Faction": "",
+            "LongDescription": "DRAFT. A crust of lichen on cold ground. Scraped, it gives spores to sow and a little lichen."
+        },
+        "Drops": {
+            "Items": [
+                "lichen_spores",
+                "lichen_spores",
+                "lichen"
+            ]
+        },
+        "Inanimate": {}
+    },
+    "wild_lichen_picked": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "flora",
+            "SpriteX": 128,
+            "SpriteY": 192
+        },
+        "Description": {
+            "Name": "Picked Wild Lichen",
+            "Faction": "",
+            "LongDescription": "DRAFT. Wild Lichen picked bare. It grows back in a few days."
+        },
+        "Inanimate": {},
+        "Gathered": {
+            "RegrowInto": "wild_lichen",
+            "RegrowDays": 4
+        }
+    },
+    "wild_sedge": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "flora",
+            "SpriteX": 160,
+            "SpriteY": 160
+        },
+        "Choppable": {
+            "Health": 1,
+            "Forage": true,
+            "Gathered": "wild_sedge_picked"
+        },
+        "Description": {
+            "Name": "Wild Sedge",
+            "Faction": "",
+            "LongDescription": "DRAFT. Stiff pale sedge on cold rock. Foraged, it gives seed to sow and a little fibre; farmed, sedge gives fibre."
+        },
+        "Drops": {
+            "Items": [
+                "sedge_seed",
+                "sedge_seed",
+                "fibre"
+            ]
+        },
+        "Inanimate": {}
+    },
+    "wild_sedge_picked": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "flora",
+            "SpriteX": 160,
+            "SpriteY": 192
+        },
+        "Description": {
+            "Name": "Picked Wild Sedge",
+            "Faction": "",
+            "LongDescription": "DRAFT. Wild Sedge picked bare. It grows back in a few days."
+        },
+        "Inanimate": {},
+        "Gathered": {
+            "RegrowInto": "wild_sedge",
+            "RegrowDays": 4
+        }
     }
 }

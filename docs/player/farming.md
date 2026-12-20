@@ -58,17 +58,23 @@ harvested, a plot waiting for seed, or a plot with nothing it can grow.
 
 ## Crops
 
-Three crops grow wild, each on its own kind of ground:
+Nine crops grow wild, each on its own kind of ground (DRAFT):
 
-| Crop | Found wild | Grows where it has | In a grow tray |
-|---|---|---|---|
-| Grain | forests and plains | light, a temperate climate, soil, breathable air | yes |
-| Tuber | tundra | a cold climate, soil, breathable air (light or dark) | no |
-| Gourd | deserts | light, a temperate or hot climate, soil or sand, breathable air | yes |
+| Crop | Found wild | Grows where it has | In a grow tray | Gives |
+|---|---|---|---|---|
+| Grain | forests and plains | light, a temperate climate, soil, breathable air | yes | food |
+| Tuber | tundra | a cold climate, soil, breathable air (light or dark) | no | food |
+| Gourd | deserts | light, a temperate or hot climate, soil or sand, breathable air | yes | food |
+| Flax | plains and tundra | light, a temperate or cold climate, soil, breathable air | yes | fibre, for the loom |
+| Gumweed | deserts and volcanic islands | light, a hot climate, sand or soil, breathable air | no | resin, for the resin press |
+| Beans | forests, volcanic islands, alien forests | light, a temperate or hot climate, soil, breathable air | yes | food (poor raw) |
+| Bloompod | alien forests | light, a temperate climate, soil, breathable air | yes | food: two make a hearty meal |
+| Lichen | crystal fields | a cold climate, rock or soil, breathable air (light or dark) | no | food (thin: three to a meal) |
+| Sedge | crystal fields | light, a cold climate, rock, breathable air | no | fibre, for the loom |
 
-- **Seed comes from wild plants.** Forage a wild grain, tuber or gourd (the
-  Forage order, a Labourer's): it gives two seed and one of its crop, and
-  the plant grows back in four days. A colony ship also carries 8 grain
+- **Seed comes from wild plants.** Forage a wild crop plant (the Forage
+  order, a Labourer's): it gives two seed (and one of its crop, for a food
+  crop), and the plant grows back in four days. A colony ship also carries 8 grain
   seed in its hold.
 - **Agronomy** (research, at a research lab) unlocks the **farm plot**
   (Structures, on a site; 2 wood) and the **grow tray** (Structures,
@@ -93,6 +99,12 @@ Three crops grow wild, each on its own kind of ground:
 | Grain | 5 | 90 grain, 2 seed | about 4 people |
 | Tuber | 4 | 75 tubers, 2 seed | about 4 people |
 | Gourd | 4 | 60 gourds, 2 seed | about 3 people |
+| Beans | 4 | 80 beans, 2 seed | about 4 people |
+| Bloompod | 6 | 45 bloompods, 2 seed | about 3 people, in hearty meals |
+| Lichen | 3 | 36 lichen, 2 spores | about 2 people |
+| Flax | 5 | 40 fibre, 2 seed | (not food: 20 cloth) |
+| Gumweed | 4 | 30 resin, 2 seed | (not food: 30 plastic) |
+| Sedge | 4 | 30 fibre, 2 seed | (not food: 15 cloth) |
 
 Crops are better food than algae: eaten as they are, or cooked at a stove
 into **meals** (two of a crop a meal) with no complaint. A Refiner can also
@@ -103,10 +115,20 @@ break them down into biomass at the digester.
 Some of the animals you meet can be kept: caught alive, penned, fed, bred,
 and turned into food.
 
-| Animal | Size | Lives | Eats a day | Gives | Slaughtered |
+| Animal | Found | Size | Eats a day | Gives | Slaughtered |
 |---|---|---|---|---|---|
-| Critter | small (4 tiles of pen) | aboard or on a site | 1 feed | 2 eggs a day | 3 meat, 1 hide |
-| Yeti | large (12 tiles of pen) | only on a site, on open ground | 3 feed | 4 milk a day | 10 meat, 3 hide |
+| Critter | forests, plains, tundra, alien worlds | small (4 tiles of pen) | 1 feed | 2 eggs a day | 3 meat, 1 hide |
+| Yeti | the yeti territory, now and then tundra | large (12 tiles) | 3 feed | 4 milk a day | 10 meat, 3 hide |
+| Fowl | forests, plains | small (3 tiles) | 1 feed | 3 eggs a day | 2 meat |
+| Scurrier | forests, plains | small (3 tiles) | 1 feed | nothing; breeds every 2 days | 2 meat, 2 hide |
+| Snowbird | tundra | small (4 tiles) | 1 feed | 2 fibre (down) a day | 2 meat |
+| Gum beetle | deserts, volcanic islands | small (2 tiles) | half a feed | 1.5 resin a day | 2 biomass |
+| Bulb walker | alien forests | small (4 tiles) | 1 feed | 3 biomass a day | 3 biomass |
+| Crystal mote | crystal fields | small (2 tiles) | 1 feed | a crystal every two days | 1 crystal |
+| Sand lizard | deserts, volcanic islands | large (10 tiles) | 2 feed | nothing | 8 meat, 4 hide |
+
+Small animals live aboard or on a site; large ones only on a site, on open
+ground. The new animals graze where they are found and never fight.
 
 - **Husbandry** (research, after Agronomy) unlocks the **trough**
   (Structures; 2 wood, 1 metal), the **pen gate** (Doors; 2 wood), the
@@ -126,7 +148,7 @@ and turned into food.
   and carries it into a pen. Guards leave an animal you ordered caught
   alone.
 - **Feed.** A Farmer fills the trough from the stores: biomass first, then
-  grain, tubers and gourds, enough for three days, before it runs out. A pen
+  grain, tubers, gourds, lichen and beans, enough for three days, before it runs out. A pen
   left unfed for **two days** (critters) or **three** (yetis) loses an
   animal, and another each as long again.
 - **Breeding.** A fed pair has a young one every **three days** (critters)

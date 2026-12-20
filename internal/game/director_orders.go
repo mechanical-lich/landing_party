@@ -133,6 +133,7 @@ func (s *MainState) directorSite() *director.Site {
 		CX: st.CenterX, CY: st.CenterY, CZ: st.CenterZ,
 		Tasks: &st.Tasks, Known: s.knownTechs(),
 		Doctrine: s.doctrineSettlement(), Orders: directorOrders{s},
+		Farm: directorFarm(s.level, st), // farming stage 4
 	}
 }
 

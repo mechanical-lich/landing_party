@@ -393,9 +393,9 @@ type DirectorPriority struct {
 	// its gun bench, and no more once the bench is under way).
 	Until string `json:"until,omitempty"`
 	// People: the rung runs only when the colony's workers are people (a
-	// life: a job, a day). Farm work is a person's (a Farmer's), so a crew
-	// with no lives (a rival colony's, robots) builds no vat it cannot work
-	// (the full soaks' food, 2026-12-06).
+	// life, or since farming stage 4 a human of a crew with none: a rival
+	// colony's, the observer run's). Farm work is a person's, so a crew of
+	// robots builds no vat it cannot work (the full soaks' food, 2026-12-06).
 	People bool `json:"people,omitempty"`
 	// Near "mines": a build rung of a storage container wants one standing
 	// within 8 tiles of the open mine orders on ore (their nearest; below
@@ -413,6 +413,35 @@ type DirectorPriority struct {
 	PerRole map[string]int `json:"per_role,omitempty"`
 	// Arm: see DirectorArm.
 	Arm *DirectorArm `json:"arm,omitempty"`
+	// Farm: the farming rung (farming stage 4): see DirectorFarm.
+	Farm *DirectorFarm `json:"farm,omitempty"`
+}
+
+// DirectorFarm is the settlement director's farming rung (farming_plan.md,
+// stage 4): where its site grows a food crop it researches CropTech, forages
+// seed from the wild plants within Reach and builds Plot until PlotsPerColonist
+// stand (at least MinPlots); where a kept species is wild within Reach it
+// researches AnimalTech, lays a pen of Pen ground (w, h) fenced with Fence,
+// a Gate in its top side and a Trough in its middle, and catches animals
+// into it while the stores hold CatchFeed feed for each one penned and one
+// more. A tech's cost the stores cannot cover is made by Make (an item: a
+// recipe, whose station it builds first: biomass from algae at the
+// digester). All numbers are DRAFT.
+type DirectorFarm struct {
+	CropTech         string            `json:"crop_tech"`
+	Plot             string            `json:"plot"`
+	PlotsPerColonist float64           `json:"plots_per_colonist"`
+	MinPlots         int               `json:"min_plots"`
+	Forage           int               `json:"forage"`
+	Reach            int               `json:"reach"`
+	AnimalTech       string            `json:"animal_tech,omitempty"`
+	Trough           string            `json:"trough,omitempty"`
+	Fence            string            `json:"fence,omitempty"`
+	Gate             string            `json:"gate,omitempty"`
+	Pen              [2]int            `json:"pen,omitempty"`
+	Catch            int               `json:"catch,omitempty"`
+	CatchFeed        int               `json:"catch_feed,omitempty"`
+	Make             map[string]string `json:"make,omitempty"`
 }
 
 // DirectorArm: each worker of Roles with no weapon in hand takes the best

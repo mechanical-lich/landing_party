@@ -120,5 +120,7 @@
     "autonz_units": "assets/entities/autonz_creatures_32x48.png",
     "critters_young": "assets/entities/critters_young_32x48.png",
     "yetis_young": "assets/entities/yetis_young_32x48.png",
-    "tiles_farm": "assets/tilesets/tiles_farm.png"
+    "tiles_farm": "assets/tilesets/tiles_farm.png",
+    "wildlife": "assets/entities/wildlife_32x48.png",
+    "wildlife_young": "assets/entities/wildlife_young_32x48.png"
 }

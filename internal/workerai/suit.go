@@ -405,5 +405,5 @@ func WouldTake(level *world.Level, e *ecs.Entity, t *task.Task) bool {
 	if f := lifeTaskFilter(level, e); f != nil {
 		return f(t)
 	}
-	return !task_requests.IsFarmAction(t.Action)
+	return !task_requests.IsFarmAction(t.Action) || components.IsPerson(e) // a crew with no lives farms (farming stage 4)
 }

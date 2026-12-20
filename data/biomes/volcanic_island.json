@@ -12,5 +12,15 @@
     { "kind": "space",       "tile": "space" },
     { "kind": "bedrock",     "tile": "bedrock" }
   ],
-  "features": []
+  "features": [
+    { "kind": "scatter_entity", "count": 5, "biome": "volcanic_island", "params": { "blueprint": "wild_gumweed" }, "stream": "wild_gumweed:volcanic_island" },
+    { "kind": "scatter_entity", "count": 5, "biome": "volcanic_island", "params": { "blueprint": "wild_bean" }, "stream": "wild_bean:volcanic_island" }
+  ],
+  "_spawnables": "DRAFT (day length plan, the full soaks' food): what appears on the biome's open natural ground while its site is played, each up to max standing in the biome, per_day on average while under (game/spawnables.go). Plants up to their scatter count, a tenth of it a day; wildlife here, not in the scenarios.",
+  "spawnables": [
+    { "blueprint": "wild_gumweed", "max": 5, "per_day": 0.5 },
+    { "blueprint": "wild_bean", "max": 5, "per_day": 0.5 },
+    { "blueprint": "black_beetle", "max": 6, "per_day": 4 },
+    { "blueprint": "orange_lizard", "max": 2, "per_day": 0.3 }
+  ]
 }
