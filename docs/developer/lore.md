@@ -479,7 +479,11 @@ Package `internal/derelict`, data `data/derelicts.json` (all DRAFT).
   `station_<shell>_wall_<s>` / `_floor_<s>` (s 0 clean, 1 to 3 decay, 4 to
   6 corruption; `tiles_stations`, `tiles_station_floors`), in
   `data/tiledefinitions/zzzz_derelicts.json`, written by
-  `scripts/derelict_looks.py`. Each has `base` `hull_wall` or `hull_floor`:
+  `scripts/derelict_looks.py`. A floor has nine variants in every state
+  (four plain, two with a faint mark, three damaged, each differently), so
+  no one mark repeats often: 0 to 2 in the state's three columns, 3 to 5
+  and 6 to 8 the same columns one and two blocks of rows down (a block is
+  the sheet's styles: 7 rows for ships, 4 for stations). Each has `base` `hull_wall` or `hull_floor`:
   `world.TileBase` reads it, so a rule naming a hull tile holds on its looks
   (spawn rules, `ruleTile`, the station's gangway and wiring checks). The
   walls share `mixId` 2 with `hull_wall`, so a wall's shape is drawn as it

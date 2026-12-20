@@ -97,7 +97,7 @@
   "label": "Standard deck",
   "base": "hull_floor",
   "layer": "floor",
-  "description": "DRAFT. A hull floor, standard make, clean (derelicts_corruption_plan.md, stage 1). tiles_ship_floors (0, 0) and the two right of it.",
+  "description": "DRAFT. A hull floor, standard make, clean (derelicts_corruption_plan.md, stage 1). Nine variants: tiles_ship_floors (0, 0) and the two right of it, and the same three 224 and 448 down.",
   "variants": [
    {
     "variant": 0,
@@ -113,6 +113,36 @@
     "variant": 2,
     "spriteX": 64,
     "spriteY": 0
+   },
+   {
+    "variant": 3,
+    "spriteX": 0,
+    "spriteY": 224
+   },
+   {
+    "variant": 4,
+    "spriteX": 32,
+    "spriteY": 224
+   },
+   {
+    "variant": 5,
+    "spriteX": 64,
+    "spriteY": 224
+   },
+   {
+    "variant": 6,
+    "spriteX": 0,
+    "spriteY": 448
+   },
+   {
+    "variant": 7,
+    "spriteX": 32,
+    "spriteY": 448
+   },
+   {
+    "variant": 8,
+    "spriteX": 64,
+    "spriteY": 448
    }
   ],
   "resource": "tiles_ship_floors"
@@ -215,7 +245,7 @@
   "label": "Standard deck, violet growth",
   "base": "hull_floor",
   "layer": "floor",
-  "description": "DRAFT. A hull floor, standard make, creeping (derelicts_corruption_plan.md, stage 1). tiles_ship_floors (96, 0) and the two right of it.",
+  "description": "DRAFT. A hull floor, standard make, creeping (derelicts_corruption_plan.md, stage 1). Nine variants: tiles_ship_floors (96, 0) and the two right of it, and the same three 224 and 448 down.",
   "variants": [
    {
     "variant": 0,
@@ -231,6 +261,36 @@
     "variant": 2,
     "spriteX": 160,
     "spriteY": 0
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 224
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 224
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 224
+   },
+   {
+    "variant": 6,
+    "spriteX": 96,
+    "spriteY": 448
+   },
+   {
+    "variant": 7,
+    "spriteX": 128,
+    "spriteY": 448
+   },
+   {
+    "variant": 8,
+    "spriteX": 160,
+    "spriteY": 448
    }
   ],
   "resource": "tiles_ship_floors"
@@ -333,7 +393,7 @@
   "label": "Standard deck, overgrown",
   "base": "hull_floor",
   "layer": "floor",
-  "description": "DRAFT. A hull floor, standard make, spreading (derelicts_corruption_plan.md, stage 1). tiles_ship_floors (192, 0) and the two right of it.",
+  "description": "DRAFT. A hull floor, standard make, spreading (derelicts_corruption_plan.md, stage 1). Nine variants: tiles_ship_floors (192, 0) and the two right of it, and the same three 224 and 448 down.",
   "variants": [
    {
     "variant": 0,
@@ -349,6 +409,36 @@
     "variant": 2,
     "spriteX": 256,
     "spriteY": 0
+   },
+   {
+    "variant": 3,
+    "spriteX": 192,
+    "spriteY": 224
+   },
+   {
+    "variant": 4,
+    "spriteX": 224,
+    "spriteY": 224
+   },
+   {
+    "variant": 5,
+    "spriteX": 256,
+    "spriteY": 224
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 448
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 448
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 448
    }
   ],
   "resource": "tiles_ship_floors"
@@ -451,7 +541,7 @@
   "label": "Standard deck, buried in growth",
   "base": "hull_floor",
   "layer": "floor",
-  "description": "DRAFT. A hull floor, standard make, consuming (derelicts_corruption_plan.md, stage 1). tiles_ship_floors (288, 0) and the two right of it.",
+  "description": "DRAFT. A hull floor, standard make, consuming (derelicts_corruption_plan.md, stage 1). Nine variants: tiles_ship_floors (288, 0) and the two right of it, and the same three 224 and 448 down.",
   "variants": [
    {
     "variant": 0,
@@ -467,6 +557,36 @@
     "variant": 2,
     "spriteX": 352,
     "spriteY": 0
+   },
+   {
+    "variant": 3,
+    "spriteX": 288,
+    "spriteY": 224
+   },
+   {
+    "variant": 4,
+    "spriteX": 320,
+    "spriteY": 224
+   },
+   {
+    "variant": 5,
+    "spriteX": 352,
+    "spriteY": 224
+   },
+   {
+    "variant": 6,
+    "spriteX": 288,
+    "spriteY": 448
+   },
+   {
+    "variant": 7,
+    "spriteX": 320,
+    "spriteY": 448
+   },
+   {
+    "variant": 8,
+    "spriteX": 352,
+    "spriteY": 448
    }
   ],
   "resource": "tiles_ship_floors"
@@ -569,7 +689,7 @@
   "label": "Liner deck",
   "base": "hull_floor",
   "layer": "floor",
-  "description": "DRAFT. A hull floor, liner make, clean (derelicts_corruption_plan.md, stage 1). tiles_ship_floors (0, 32) and the two right of it.",
+  "description": "DRAFT. A hull floor, liner make, clean (derelicts_corruption_plan.md, stage 1). Nine variants: tiles_ship_floors (0, 32) and the two right of it, and the same three 224 and 448 down.",
   "variants": [
    {
     "variant": 0,
@@ -585,6 +705,36 @@
     "variant": 2,
     "spriteX": 64,
     "spriteY": 32
+   },
+   {
+    "variant": 3,
+    "spriteX": 0,
+    "spriteY": 256
+   },
+   {
+    "variant": 4,
+    "spriteX": 32,
+    "spriteY": 256
+   },
+   {
+    "variant": 5,
+    "spriteX": 64,
+    "spriteY": 256
+   },
+   {
+    "variant": 6,
+    "spriteX": 0,
+    "spriteY": 480
+   },
+   {
+    "variant": 7,
+    "spriteX": 32,
+    "spriteY": 480
+   },
+   {
+    "variant": 8,
+    "spriteX": 64,
+    "spriteY": 480
    }
   ],
   "resource": "tiles_ship_floors"
@@ -687,7 +837,7 @@
   "label": "Liner deck, violet growth",
   "base": "hull_floor",
   "layer": "floor",
-  "description": "DRAFT. A hull floor, liner make, creeping (derelicts_corruption_plan.md, stage 1). tiles_ship_floors (96, 32) and the two right of it.",
+  "description": "DRAFT. A hull floor, liner make, creeping (derelicts_corruption_plan.md, stage 1). Nine variants: tiles_ship_floors (96, 32) and the two right of it, and the same three 224 and 448 down.",
   "variants": [
    {
     "variant": 0,
@@ -703,6 +853,36 @@
     "variant": 2,
     "spriteX": 160,
     "spriteY": 32
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 256
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 256
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 256
+   },
+   {
+    "variant": 6,
+    "spriteX": 96,
+    "spriteY": 480
+   },
+   {
+    "variant": 7,
+    "spriteX": 128,
+    "spriteY": 480
+   },
+   {
+    "variant": 8,
+    "spriteX": 160,
+    "spriteY": 480
    }
   ],
   "resource": "tiles_ship_floors"
@@ -805,7 +985,7 @@
   "label": "Liner deck, overgrown",
   "base": "hull_floor",
   "layer": "floor",
-  "description": "DRAFT. A hull floor, liner make, spreading (derelicts_corruption_plan.md, stage 1). tiles_ship_floors (192, 32) and the two right of it.",
+  "description": "DRAFT. A hull floor, liner make, spreading (derelicts_corruption_plan.md, stage 1). Nine variants: tiles_ship_floors (192, 32) and the two right of it, and the same three 224 and 448 down.",
   "variants": [
    {
     "variant": 0,
@@ -821,6 +1001,36 @@
     "variant": 2,
     "spriteX": 256,
     "spriteY": 32
+   },
+   {
+    "variant": 3,
+    "spriteX": 192,
+    "spriteY": 256
+   },
+   {
+    "variant": 4,
+    "spriteX": 224,
+    "spriteY": 256
+   },
+   {
+    "variant": 5,
+    "spriteX": 256,
+    "spriteY": 256
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 480
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 480
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 480
    }
   ],
   "resource": "tiles_ship_floors"
@@ -923,7 +1133,7 @@
   "label": "Liner deck, buried in growth",
   "base": "hull_floor",
   "layer": "floor",
-  "description": "DRAFT. A hull floor, liner make, consuming (derelicts_corruption_plan.md, stage 1). tiles_ship_floors (288, 32) and the two right of it.",
+  "description": "DRAFT. A hull floor, liner make, consuming (derelicts_corruption_plan.md, stage 1). Nine variants: tiles_ship_floors (288, 32) and the two right of it, and the same three 224 and 448 down.",
   "variants": [
    {
     "variant": 0,
@@ -939,6 +1149,36 @@
     "variant": 2,
     "spriteX": 352,
     "spriteY": 32
+   },
+   {
+    "variant": 3,
+    "spriteX": 288,
+    "spriteY": 256
+   },
+   {
+    "variant": 4,
+    "spriteX": 320,
+    "spriteY": 256
+   },
+   {
+    "variant": 5,
+    "spriteX": 352,
+    "spriteY": 256
+   },
+   {
+    "variant": 6,
+    "spriteX": 288,
+    "spriteY": 480
+   },
+   {
+    "variant": 7,
+    "spriteX": 320,
+    "spriteY": 480
+   },
+   {
+    "variant": 8,
+    "spriteX": 352,
+    "spriteY": 480
    }
   ],
   "resource": "tiles_ship_floors"
@@ -1041,7 +1281,7 @@
   "label": "Warship deck",
   "base": "hull_floor",
   "layer": "floor",
-  "description": "DRAFT. A hull floor, warship make, clean (derelicts_corruption_plan.md, stage 1). tiles_ship_floors (0, 64) and the two right of it.",
+  "description": "DRAFT. A hull floor, warship make, clean (derelicts_corruption_plan.md, stage 1). Nine variants: tiles_ship_floors (0, 64) and the two right of it, and the same three 224 and 448 down.",
   "variants": [
    {
     "variant": 0,
@@ -1057,6 +1297,36 @@
     "variant": 2,
     "spriteX": 64,
     "spriteY": 64
+   },
+   {
+    "variant": 3,
+    "spriteX": 0,
+    "spriteY": 288
+   },
+   {
+    "variant": 4,
+    "spriteX": 32,
+    "spriteY": 288
+   },
+   {
+    "variant": 5,
+    "spriteX": 64,
+    "spriteY": 288
+   },
+   {
+    "variant": 6,
+    "spriteX": 0,
+    "spriteY": 512
+   },
+   {
+    "variant": 7,
+    "spriteX": 32,
+    "spriteY": 512
+   },
+   {
+    "variant": 8,
+    "spriteX": 64,
+    "spriteY": 512
    }
   ],
   "resource": "tiles_ship_floors"
@@ -1159,7 +1429,7 @@
   "label": "Warship deck, violet growth",
   "base": "hull_floor",
   "layer": "floor",
-  "description": "DRAFT. A hull floor, warship make, creeping (derelicts_corruption_plan.md, stage 1). tiles_ship_floors (96, 64) and the two right of it.",
+  "description": "DRAFT. A hull floor, warship make, creeping (derelicts_corruption_plan.md, stage 1). Nine variants: tiles_ship_floors (96, 64) and the two right of it, and the same three 224 and 448 down.",
   "variants": [
    {
     "variant": 0,
@@ -1175,6 +1445,36 @@
     "variant": 2,
     "spriteX": 160,
     "spriteY": 64
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 288
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 288
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 288
+   },
+   {
+    "variant": 6,
+    "spriteX": 96,
+    "spriteY": 512
+   },
+   {
+    "variant": 7,
+    "spriteX": 128,
+    "spriteY": 512
+   },
+   {
+    "variant": 8,
+    "spriteX": 160,
+    "spriteY": 512
    }
   ],
   "resource": "tiles_ship_floors"
@@ -1277,7 +1577,7 @@
   "label": "Warship deck, overgrown",
   "base": "hull_floor",
   "layer": "floor",
-  "description": "DRAFT. A hull floor, warship make, spreading (derelicts_corruption_plan.md, stage 1). tiles_ship_floors (192, 64) and the two right of it.",
+  "description": "DRAFT. A hull floor, warship make, spreading (derelicts_corruption_plan.md, stage 1). Nine variants: tiles_ship_floors (192, 64) and the two right of it, and the same three 224 and 448 down.",
   "variants": [
    {
     "variant": 0,
@@ -1293,6 +1593,36 @@
     "variant": 2,
     "spriteX": 256,
     "spriteY": 64
+   },
+   {
+    "variant": 3,
+    "spriteX": 192,
+    "spriteY": 288
+   },
+   {
+    "variant": 4,
+    "spriteX": 224,
+    "spriteY": 288
+   },
+   {
+    "variant": 5,
+    "spriteX": 256,
+    "spriteY": 288
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 512
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 512
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 512
    }
   ],
   "resource": "tiles_ship_floors"
@@ -1395,7 +1725,7 @@
   "label": "Warship deck, buried in growth",
   "base": "hull_floor",
   "layer": "floor",
-  "description": "DRAFT. A hull floor, warship make, consuming (derelicts_corruption_plan.md, stage 1). tiles_ship_floors (288, 64) and the two right of it.",
+  "description": "DRAFT. A hull floor, warship make, consuming (derelicts_corruption_plan.md, stage 1). Nine variants: tiles_ship_floors (288, 64) and the two right of it, and the same three 224 and 448 down.",
   "variants": [
    {
     "variant": 0,
@@ -1411,6 +1741,36 @@
     "variant": 2,
     "spriteX": 352,
     "spriteY": 64
+   },
+   {
+    "variant": 3,
+    "spriteX": 288,
+    "spriteY": 288
+   },
+   {
+    "variant": 4,
+    "spriteX": 320,
+    "spriteY": 288
+   },
+   {
+    "variant": 5,
+    "spriteX": 352,
+    "spriteY": 288
+   },
+   {
+    "variant": 6,
+    "spriteX": 288,
+    "spriteY": 512
+   },
+   {
+    "variant": 7,
+    "spriteX": 320,
+    "spriteY": 512
+   },
+   {
+    "variant": 8,
+    "spriteX": 352,
+    "spriteY": 512
    }
   ],
   "resource": "tiles_ship_floors"
@@ -1513,7 +1873,7 @@
   "label": "Freighter deck",
   "base": "hull_floor",
   "layer": "floor",
-  "description": "DRAFT. A hull floor, freighter make, clean (derelicts_corruption_plan.md, stage 1). tiles_ship_floors (0, 96) and the two right of it.",
+  "description": "DRAFT. A hull floor, freighter make, clean (derelicts_corruption_plan.md, stage 1). Nine variants: tiles_ship_floors (0, 96) and the two right of it, and the same three 224 and 448 down.",
   "variants": [
    {
     "variant": 0,
@@ -1529,6 +1889,36 @@
     "variant": 2,
     "spriteX": 64,
     "spriteY": 96
+   },
+   {
+    "variant": 3,
+    "spriteX": 0,
+    "spriteY": 320
+   },
+   {
+    "variant": 4,
+    "spriteX": 32,
+    "spriteY": 320
+   },
+   {
+    "variant": 5,
+    "spriteX": 64,
+    "spriteY": 320
+   },
+   {
+    "variant": 6,
+    "spriteX": 0,
+    "spriteY": 544
+   },
+   {
+    "variant": 7,
+    "spriteX": 32,
+    "spriteY": 544
+   },
+   {
+    "variant": 8,
+    "spriteX": 64,
+    "spriteY": 544
    }
   ],
   "resource": "tiles_ship_floors"
@@ -1631,7 +2021,7 @@
   "label": "Freighter deck, violet growth",
   "base": "hull_floor",
   "layer": "floor",
-  "description": "DRAFT. A hull floor, freighter make, creeping (derelicts_corruption_plan.md, stage 1). tiles_ship_floors (96, 96) and the two right of it.",
+  "description": "DRAFT. A hull floor, freighter make, creeping (derelicts_corruption_plan.md, stage 1). Nine variants: tiles_ship_floors (96, 96) and the two right of it, and the same three 224 and 448 down.",
   "variants": [
    {
     "variant": 0,
@@ -1647,6 +2037,36 @@
     "variant": 2,
     "spriteX": 160,
     "spriteY": 96
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 320
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 320
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 320
+   },
+   {
+    "variant": 6,
+    "spriteX": 96,
+    "spriteY": 544
+   },
+   {
+    "variant": 7,
+    "spriteX": 128,
+    "spriteY": 544
+   },
+   {
+    "variant": 8,
+    "spriteX": 160,
+    "spriteY": 544
    }
   ],
   "resource": "tiles_ship_floors"
@@ -1749,7 +2169,7 @@
   "label": "Freighter deck, overgrown",
   "base": "hull_floor",
   "layer": "floor",
-  "description": "DRAFT. A hull floor, freighter make, spreading (derelicts_corruption_plan.md, stage 1). tiles_ship_floors (192, 96) and the two right of it.",
+  "description": "DRAFT. A hull floor, freighter make, spreading (derelicts_corruption_plan.md, stage 1). Nine variants: tiles_ship_floors (192, 96) and the two right of it, and the same three 224 and 448 down.",
   "variants": [
    {
     "variant": 0,
@@ -1765,6 +2185,36 @@
     "variant": 2,
     "spriteX": 256,
     "spriteY": 96
+   },
+   {
+    "variant": 3,
+    "spriteX": 192,
+    "spriteY": 320
+   },
+   {
+    "variant": 4,
+    "spriteX": 224,
+    "spriteY": 320
+   },
+   {
+    "variant": 5,
+    "spriteX": 256,
+    "spriteY": 320
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 544
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 544
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 544
    }
   ],
   "resource": "tiles_ship_floors"
@@ -1867,7 +2317,7 @@
   "label": "Freighter deck, buried in growth",
   "base": "hull_floor",
   "layer": "floor",
-  "description": "DRAFT. A hull floor, freighter make, consuming (derelicts_corruption_plan.md, stage 1). tiles_ship_floors (288, 96) and the two right of it.",
+  "description": "DRAFT. A hull floor, freighter make, consuming (derelicts_corruption_plan.md, stage 1). Nine variants: tiles_ship_floors (288, 96) and the two right of it, and the same three 224 and 448 down.",
   "variants": [
    {
     "variant": 0,
@@ -1883,6 +2333,36 @@
     "variant": 2,
     "spriteX": 352,
     "spriteY": 96
+   },
+   {
+    "variant": 3,
+    "spriteX": 288,
+    "spriteY": 320
+   },
+   {
+    "variant": 4,
+    "spriteX": 320,
+    "spriteY": 320
+   },
+   {
+    "variant": 5,
+    "spriteX": 352,
+    "spriteY": 320
+   },
+   {
+    "variant": 6,
+    "spriteX": 288,
+    "spriteY": 544
+   },
+   {
+    "variant": 7,
+    "spriteX": 320,
+    "spriteY": 544
+   },
+   {
+    "variant": 8,
+    "spriteX": 352,
+    "spriteY": 544
    }
   ],
   "resource": "tiles_ship_floors"
@@ -1985,7 +2465,7 @@
   "label": "Science deck",
   "base": "hull_floor",
   "layer": "floor",
-  "description": "DRAFT. A hull floor, science make, clean (derelicts_corruption_plan.md, stage 1). tiles_ship_floors (0, 128) and the two right of it.",
+  "description": "DRAFT. A hull floor, science make, clean (derelicts_corruption_plan.md, stage 1). Nine variants: tiles_ship_floors (0, 128) and the two right of it, and the same three 224 and 448 down.",
   "variants": [
    {
     "variant": 0,
@@ -2001,6 +2481,36 @@
     "variant": 2,
     "spriteX": 64,
     "spriteY": 128
+   },
+   {
+    "variant": 3,
+    "spriteX": 0,
+    "spriteY": 352
+   },
+   {
+    "variant": 4,
+    "spriteX": 32,
+    "spriteY": 352
+   },
+   {
+    "variant": 5,
+    "spriteX": 64,
+    "spriteY": 352
+   },
+   {
+    "variant": 6,
+    "spriteX": 0,
+    "spriteY": 576
+   },
+   {
+    "variant": 7,
+    "spriteX": 32,
+    "spriteY": 576
+   },
+   {
+    "variant": 8,
+    "spriteX": 64,
+    "spriteY": 576
    }
   ],
   "resource": "tiles_ship_floors"
@@ -2103,7 +2613,7 @@
   "label": "Science deck, violet growth",
   "base": "hull_floor",
   "layer": "floor",
-  "description": "DRAFT. A hull floor, science make, creeping (derelicts_corruption_plan.md, stage 1). tiles_ship_floors (96, 128) and the two right of it.",
+  "description": "DRAFT. A hull floor, science make, creeping (derelicts_corruption_plan.md, stage 1). Nine variants: tiles_ship_floors (96, 128) and the two right of it, and the same three 224 and 448 down.",
   "variants": [
    {
     "variant": 0,
@@ -2119,6 +2629,36 @@
     "variant": 2,
     "spriteX": 160,
     "spriteY": 128
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 352
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 352
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 352
+   },
+   {
+    "variant": 6,
+    "spriteX": 96,
+    "spriteY": 576
+   },
+   {
+    "variant": 7,
+    "spriteX": 128,
+    "spriteY": 576
+   },
+   {
+    "variant": 8,
+    "spriteX": 160,
+    "spriteY": 576
    }
   ],
   "resource": "tiles_ship_floors"
@@ -2221,7 +2761,7 @@
   "label": "Science deck, overgrown",
   "base": "hull_floor",
   "layer": "floor",
-  "description": "DRAFT. A hull floor, science make, spreading (derelicts_corruption_plan.md, stage 1). tiles_ship_floors (192, 128) and the two right of it.",
+  "description": "DRAFT. A hull floor, science make, spreading (derelicts_corruption_plan.md, stage 1). Nine variants: tiles_ship_floors (192, 128) and the two right of it, and the same three 224 and 448 down.",
   "variants": [
    {
     "variant": 0,
@@ -2237,6 +2777,36 @@
     "variant": 2,
     "spriteX": 256,
     "spriteY": 128
+   },
+   {
+    "variant": 3,
+    "spriteX": 192,
+    "spriteY": 352
+   },
+   {
+    "variant": 4,
+    "spriteX": 224,
+    "spriteY": 352
+   },
+   {
+    "variant": 5,
+    "spriteX": 256,
+    "spriteY": 352
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 576
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 576
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 576
    }
   ],
   "resource": "tiles_ship_floors"
@@ -2339,7 +2909,7 @@
   "label": "Science deck, buried in growth",
   "base": "hull_floor",
   "layer": "floor",
-  "description": "DRAFT. A hull floor, science make, consuming (derelicts_corruption_plan.md, stage 1). tiles_ship_floors (288, 128) and the two right of it.",
+  "description": "DRAFT. A hull floor, science make, consuming (derelicts_corruption_plan.md, stage 1). Nine variants: tiles_ship_floors (288, 128) and the two right of it, and the same three 224 and 448 down.",
   "variants": [
    {
     "variant": 0,
@@ -2355,6 +2925,36 @@
     "variant": 2,
     "spriteX": 352,
     "spriteY": 128
+   },
+   {
+    "variant": 3,
+    "spriteX": 288,
+    "spriteY": 352
+   },
+   {
+    "variant": 4,
+    "spriteX": 320,
+    "spriteY": 352
+   },
+   {
+    "variant": 5,
+    "spriteX": 352,
+    "spriteY": 352
+   },
+   {
+    "variant": 6,
+    "spriteX": 288,
+    "spriteY": 576
+   },
+   {
+    "variant": 7,
+    "spriteX": 320,
+    "spriteY": 576
+   },
+   {
+    "variant": 8,
+    "spriteX": 352,
+    "spriteY": 576
    }
   ],
   "resource": "tiles_ship_floors"
@@ -2457,7 +3057,7 @@
   "label": "Pale deck",
   "base": "hull_floor",
   "layer": "floor",
-  "description": "DRAFT. A hull floor, builder make, clean (derelicts_corruption_plan.md, stage 1). tiles_ship_floors (0, 160) and the two right of it.",
+  "description": "DRAFT. A hull floor, builder make, clean (derelicts_corruption_plan.md, stage 1). Nine variants: tiles_ship_floors (0, 160) and the two right of it, and the same three 224 and 448 down.",
   "variants": [
    {
     "variant": 0,
@@ -2473,6 +3073,36 @@
     "variant": 2,
     "spriteX": 64,
     "spriteY": 160
+   },
+   {
+    "variant": 3,
+    "spriteX": 0,
+    "spriteY": 384
+   },
+   {
+    "variant": 4,
+    "spriteX": 32,
+    "spriteY": 384
+   },
+   {
+    "variant": 5,
+    "spriteX": 64,
+    "spriteY": 384
+   },
+   {
+    "variant": 6,
+    "spriteX": 0,
+    "spriteY": 608
+   },
+   {
+    "variant": 7,
+    "spriteX": 32,
+    "spriteY": 608
+   },
+   {
+    "variant": 8,
+    "spriteX": 64,
+    "spriteY": 608
    }
   ],
   "resource": "tiles_ship_floors"
@@ -2575,7 +3205,7 @@
   "label": "Pale deck, violet growth",
   "base": "hull_floor",
   "layer": "floor",
-  "description": "DRAFT. A hull floor, builder make, creeping (derelicts_corruption_plan.md, stage 1). tiles_ship_floors (96, 160) and the two right of it.",
+  "description": "DRAFT. A hull floor, builder make, creeping (derelicts_corruption_plan.md, stage 1). Nine variants: tiles_ship_floors (96, 160) and the two right of it, and the same three 224 and 448 down.",
   "variants": [
    {
     "variant": 0,
@@ -2591,6 +3221,36 @@
     "variant": 2,
     "spriteX": 160,
     "spriteY": 160
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 384
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 384
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 384
+   },
+   {
+    "variant": 6,
+    "spriteX": 96,
+    "spriteY": 608
+   },
+   {
+    "variant": 7,
+    "spriteX": 128,
+    "spriteY": 608
+   },
+   {
+    "variant": 8,
+    "spriteX": 160,
+    "spriteY": 608
    }
   ],
   "resource": "tiles_ship_floors"
@@ -2693,7 +3353,7 @@
   "label": "Pale deck, overgrown",
   "base": "hull_floor",
   "layer": "floor",
-  "description": "DRAFT. A hull floor, builder make, spreading (derelicts_corruption_plan.md, stage 1). tiles_ship_floors (192, 160) and the two right of it.",
+  "description": "DRAFT. A hull floor, builder make, spreading (derelicts_corruption_plan.md, stage 1). Nine variants: tiles_ship_floors (192, 160) and the two right of it, and the same three 224 and 448 down.",
   "variants": [
    {
     "variant": 0,
@@ -2709,6 +3369,36 @@
     "variant": 2,
     "spriteX": 256,
     "spriteY": 160
+   },
+   {
+    "variant": 3,
+    "spriteX": 192,
+    "spriteY": 384
+   },
+   {
+    "variant": 4,
+    "spriteX": 224,
+    "spriteY": 384
+   },
+   {
+    "variant": 5,
+    "spriteX": 256,
+    "spriteY": 384
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 608
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 608
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 608
    }
   ],
   "resource": "tiles_ship_floors"
@@ -2811,7 +3501,7 @@
   "label": "Pale deck, buried in growth",
   "base": "hull_floor",
   "layer": "floor",
-  "description": "DRAFT. A hull floor, builder make, consuming (derelicts_corruption_plan.md, stage 1). tiles_ship_floors (288, 160) and the two right of it.",
+  "description": "DRAFT. A hull floor, builder make, consuming (derelicts_corruption_plan.md, stage 1). Nine variants: tiles_ship_floors (288, 160) and the two right of it, and the same three 224 and 448 down.",
   "variants": [
    {
     "variant": 0,
@@ -2827,6 +3517,36 @@
     "variant": 2,
     "spriteX": 352,
     "spriteY": 160
+   },
+   {
+    "variant": 3,
+    "spriteX": 288,
+    "spriteY": 384
+   },
+   {
+    "variant": 4,
+    "spriteX": 320,
+    "spriteY": 384
+   },
+   {
+    "variant": 5,
+    "spriteX": 352,
+    "spriteY": 384
+   },
+   {
+    "variant": 6,
+    "spriteX": 288,
+    "spriteY": 608
+   },
+   {
+    "variant": 7,
+    "spriteX": 320,
+    "spriteY": 608
+   },
+   {
+    "variant": 8,
+    "spriteX": 352,
+    "spriteY": 608
    }
   ],
   "resource": "tiles_ship_floors"
@@ -2929,7 +3649,7 @@
   "label": "Scrap deck",
   "base": "hull_floor",
   "layer": "floor",
-  "description": "DRAFT. A hull floor, scrap make, clean (derelicts_corruption_plan.md, stage 1). tiles_ship_floors (0, 192) and the two right of it.",
+  "description": "DRAFT. A hull floor, scrap make, clean (derelicts_corruption_plan.md, stage 1). Nine variants: tiles_ship_floors (0, 192) and the two right of it, and the same three 224 and 448 down.",
   "variants": [
    {
     "variant": 0,
@@ -2945,6 +3665,36 @@
     "variant": 2,
     "spriteX": 64,
     "spriteY": 192
+   },
+   {
+    "variant": 3,
+    "spriteX": 0,
+    "spriteY": 416
+   },
+   {
+    "variant": 4,
+    "spriteX": 32,
+    "spriteY": 416
+   },
+   {
+    "variant": 5,
+    "spriteX": 64,
+    "spriteY": 416
+   },
+   {
+    "variant": 6,
+    "spriteX": 0,
+    "spriteY": 640
+   },
+   {
+    "variant": 7,
+    "spriteX": 32,
+    "spriteY": 640
+   },
+   {
+    "variant": 8,
+    "spriteX": 64,
+    "spriteY": 640
    }
   ],
   "resource": "tiles_ship_floors"
@@ -3047,7 +3797,7 @@
   "label": "Scrap deck, violet growth",
   "base": "hull_floor",
   "layer": "floor",
-  "description": "DRAFT. A hull floor, scrap make, creeping (derelicts_corruption_plan.md, stage 1). tiles_ship_floors (96, 192) and the two right of it.",
+  "description": "DRAFT. A hull floor, scrap make, creeping (derelicts_corruption_plan.md, stage 1). Nine variants: tiles_ship_floors (96, 192) and the two right of it, and the same three 224 and 448 down.",
   "variants": [
    {
     "variant": 0,
@@ -3063,6 +3813,36 @@
     "variant": 2,
     "spriteX": 160,
     "spriteY": 192
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 416
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 416
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 416
+   },
+   {
+    "variant": 6,
+    "spriteX": 96,
+    "spriteY": 640
+   },
+   {
+    "variant": 7,
+    "spriteX": 128,
+    "spriteY": 640
+   },
+   {
+    "variant": 8,
+    "spriteX": 160,
+    "spriteY": 640
    }
   ],
   "resource": "tiles_ship_floors"
@@ -3165,7 +3945,7 @@
   "label": "Scrap deck, overgrown",
   "base": "hull_floor",
   "layer": "floor",
-  "description": "DRAFT. A hull floor, scrap make, spreading (derelicts_corruption_plan.md, stage 1). tiles_ship_floors (192, 192) and the two right of it.",
+  "description": "DRAFT. A hull floor, scrap make, spreading (derelicts_corruption_plan.md, stage 1). Nine variants: tiles_ship_floors (192, 192) and the two right of it, and the same three 224 and 448 down.",
   "variants": [
    {
     "variant": 0,
@@ -3181,6 +3961,36 @@
     "variant": 2,
     "spriteX": 256,
     "spriteY": 192
+   },
+   {
+    "variant": 3,
+    "spriteX": 192,
+    "spriteY": 416
+   },
+   {
+    "variant": 4,
+    "spriteX": 224,
+    "spriteY": 416
+   },
+   {
+    "variant": 5,
+    "spriteX": 256,
+    "spriteY": 416
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 640
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 640
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 640
    }
   ],
   "resource": "tiles_ship_floors"
@@ -3283,7 +4093,7 @@
   "label": "Scrap deck, buried in growth",
   "base": "hull_floor",
   "layer": "floor",
-  "description": "DRAFT. A hull floor, scrap make, consuming (derelicts_corruption_plan.md, stage 1). tiles_ship_floors (288, 192) and the two right of it.",
+  "description": "DRAFT. A hull floor, scrap make, consuming (derelicts_corruption_plan.md, stage 1). Nine variants: tiles_ship_floors (288, 192) and the two right of it, and the same three 224 and 448 down.",
   "variants": [
    {
     "variant": 0,
@@ -3299,6 +4109,36 @@
     "variant": 2,
     "spriteX": 352,
     "spriteY": 192
+   },
+   {
+    "variant": 3,
+    "spriteX": 288,
+    "spriteY": 416
+   },
+   {
+    "variant": 4,
+    "spriteX": 320,
+    "spriteY": 416
+   },
+   {
+    "variant": 5,
+    "spriteX": 352,
+    "spriteY": 416
+   },
+   {
+    "variant": 6,
+    "spriteX": 288,
+    "spriteY": 640
+   },
+   {
+    "variant": 7,
+    "spriteX": 320,
+    "spriteY": 640
+   },
+   {
+    "variant": 8,
+    "spriteX": 352,
+    "spriteY": 640
    }
   ],
   "resource": "tiles_ship_floors"
@@ -3401,7 +4241,7 @@
   "label": "Industrial station floor",
   "base": "hull_floor",
   "layer": "floor",
-  "description": "DRAFT. A hull floor, industrial shell, clean (derelicts_corruption_plan.md, stage 1). tiles_station_floors (0, 0) and the two right of it.",
+  "description": "DRAFT. A hull floor, industrial shell, clean (derelicts_corruption_plan.md, stage 1). Nine variants: tiles_station_floors (0, 0) and the two right of it, and the same three 128 and 256 down.",
   "variants": [
    {
     "variant": 0,
@@ -3417,6 +4257,36 @@
     "variant": 2,
     "spriteX": 64,
     "spriteY": 0
+   },
+   {
+    "variant": 3,
+    "spriteX": 0,
+    "spriteY": 128
+   },
+   {
+    "variant": 4,
+    "spriteX": 32,
+    "spriteY": 128
+   },
+   {
+    "variant": 5,
+    "spriteX": 64,
+    "spriteY": 128
+   },
+   {
+    "variant": 6,
+    "spriteX": 0,
+    "spriteY": 256
+   },
+   {
+    "variant": 7,
+    "spriteX": 32,
+    "spriteY": 256
+   },
+   {
+    "variant": 8,
+    "spriteX": 64,
+    "spriteY": 256
    }
   ],
   "resource": "tiles_station_floors"
@@ -3519,7 +4389,7 @@
   "label": "Industrial station floor, stained",
   "base": "hull_floor",
   "layer": "floor",
-  "description": "DRAFT. A hull floor, industrial shell, stained (derelicts_corruption_plan.md, stage 1). tiles_station_floors (96, 0) and the two right of it.",
+  "description": "DRAFT. A hull floor, industrial shell, stained (derelicts_corruption_plan.md, stage 1). Nine variants: tiles_station_floors (96, 0) and the two right of it, and the same three 128 and 256 down.",
   "variants": [
    {
     "variant": 0,
@@ -3535,6 +4405,36 @@
     "variant": 2,
     "spriteX": 160,
     "spriteY": 0
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 128
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 128
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 128
+   },
+   {
+    "variant": 6,
+    "spriteX": 96,
+    "spriteY": 256
+   },
+   {
+    "variant": 7,
+    "spriteX": 128,
+    "spriteY": 256
+   },
+   {
+    "variant": 8,
+    "spriteX": 160,
+    "spriteY": 256
    }
   ],
   "resource": "tiles_station_floors"
@@ -3637,7 +4537,7 @@
   "label": "Industrial station floor, corroded",
   "base": "hull_floor",
   "layer": "floor",
-  "description": "DRAFT. A hull floor, industrial shell, failing (derelicts_corruption_plan.md, stage 1). tiles_station_floors (192, 0) and the two right of it.",
+  "description": "DRAFT. A hull floor, industrial shell, failing (derelicts_corruption_plan.md, stage 1). Nine variants: tiles_station_floors (192, 0) and the two right of it, and the same three 128 and 256 down.",
   "variants": [
    {
     "variant": 0,
@@ -3653,6 +4553,36 @@
     "variant": 2,
     "spriteX": 256,
     "spriteY": 0
+   },
+   {
+    "variant": 3,
+    "spriteX": 192,
+    "spriteY": 128
+   },
+   {
+    "variant": 4,
+    "spriteX": 224,
+    "spriteY": 128
+   },
+   {
+    "variant": 5,
+    "spriteX": 256,
+    "spriteY": 128
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 256
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 256
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 256
    }
   ],
   "resource": "tiles_station_floors"
@@ -3755,7 +4685,7 @@
   "label": "Industrial station floor, decayed",
   "base": "hull_floor",
   "layer": "floor",
-  "description": "DRAFT. A hull floor, industrial shell, derelict (derelicts_corruption_plan.md, stage 1). tiles_station_floors (288, 0) and the two right of it.",
+  "description": "DRAFT. A hull floor, industrial shell, derelict (derelicts_corruption_plan.md, stage 1). Nine variants: tiles_station_floors (288, 0) and the two right of it, and the same three 128 and 256 down.",
   "variants": [
    {
     "variant": 0,
@@ -3771,6 +4701,36 @@
     "variant": 2,
     "spriteX": 352,
     "spriteY": 0
+   },
+   {
+    "variant": 3,
+    "spriteX": 288,
+    "spriteY": 128
+   },
+   {
+    "variant": 4,
+    "spriteX": 320,
+    "spriteY": 128
+   },
+   {
+    "variant": 5,
+    "spriteX": 352,
+    "spriteY": 128
+   },
+   {
+    "variant": 6,
+    "spriteX": 288,
+    "spriteY": 256
+   },
+   {
+    "variant": 7,
+    "spriteX": 320,
+    "spriteY": 256
+   },
+   {
+    "variant": 8,
+    "spriteX": 352,
+    "spriteY": 256
    }
   ],
   "resource": "tiles_station_floors"
@@ -3873,7 +4833,7 @@
   "label": "Industrial station floor, violet growth",
   "base": "hull_floor",
   "layer": "floor",
-  "description": "DRAFT. A hull floor, industrial shell, creeping (derelicts_corruption_plan.md, stage 1). tiles_station_floors (384, 0) and the two right of it.",
+  "description": "DRAFT. A hull floor, industrial shell, creeping (derelicts_corruption_plan.md, stage 1). Nine variants: tiles_station_floors (384, 0) and the two right of it, and the same three 128 and 256 down.",
   "variants": [
    {
     "variant": 0,
@@ -3889,6 +4849,36 @@
     "variant": 2,
     "spriteX": 448,
     "spriteY": 0
+   },
+   {
+    "variant": 3,
+    "spriteX": 384,
+    "spriteY": 128
+   },
+   {
+    "variant": 4,
+    "spriteX": 416,
+    "spriteY": 128
+   },
+   {
+    "variant": 5,
+    "spriteX": 448,
+    "spriteY": 128
+   },
+   {
+    "variant": 6,
+    "spriteX": 384,
+    "spriteY": 256
+   },
+   {
+    "variant": 7,
+    "spriteX": 416,
+    "spriteY": 256
+   },
+   {
+    "variant": 8,
+    "spriteX": 448,
+    "spriteY": 256
    }
   ],
   "resource": "tiles_station_floors"
@@ -3991,7 +4981,7 @@
   "label": "Industrial station floor, overgrown",
   "base": "hull_floor",
   "layer": "floor",
-  "description": "DRAFT. A hull floor, industrial shell, spreading (derelicts_corruption_plan.md, stage 1). tiles_station_floors (480, 0) and the two right of it.",
+  "description": "DRAFT. A hull floor, industrial shell, spreading (derelicts_corruption_plan.md, stage 1). Nine variants: tiles_station_floors (480, 0) and the two right of it, and the same three 128 and 256 down.",
   "variants": [
    {
     "variant": 0,
@@ -4007,6 +4997,36 @@
     "variant": 2,
     "spriteX": 544,
     "spriteY": 0
+   },
+   {
+    "variant": 3,
+    "spriteX": 480,
+    "spriteY": 128
+   },
+   {
+    "variant": 4,
+    "spriteX": 512,
+    "spriteY": 128
+   },
+   {
+    "variant": 5,
+    "spriteX": 544,
+    "spriteY": 128
+   },
+   {
+    "variant": 6,
+    "spriteX": 480,
+    "spriteY": 256
+   },
+   {
+    "variant": 7,
+    "spriteX": 512,
+    "spriteY": 256
+   },
+   {
+    "variant": 8,
+    "spriteX": 544,
+    "spriteY": 256
    }
   ],
   "resource": "tiles_station_floors"
@@ -4109,7 +5129,7 @@
   "label": "Industrial station floor, buried in growth",
   "base": "hull_floor",
   "layer": "floor",
-  "description": "DRAFT. A hull floor, industrial shell, consuming (derelicts_corruption_plan.md, stage 1). tiles_station_floors (576, 0) and the two right of it.",
+  "description": "DRAFT. A hull floor, industrial shell, consuming (derelicts_corruption_plan.md, stage 1). Nine variants: tiles_station_floors (576, 0) and the two right of it, and the same three 128 and 256 down.",
   "variants": [
    {
     "variant": 0,
@@ -4125,6 +5145,36 @@
     "variant": 2,
     "spriteX": 640,
     "spriteY": 0
+   },
+   {
+    "variant": 3,
+    "spriteX": 576,
+    "spriteY": 128
+   },
+   {
+    "variant": 4,
+    "spriteX": 608,
+    "spriteY": 128
+   },
+   {
+    "variant": 5,
+    "spriteX": 640,
+    "spriteY": 128
+   },
+   {
+    "variant": 6,
+    "spriteX": 576,
+    "spriteY": 256
+   },
+   {
+    "variant": 7,
+    "spriteX": 608,
+    "spriteY": 256
+   },
+   {
+    "variant": 8,
+    "spriteX": 640,
+    "spriteY": 256
    }
   ],
   "resource": "tiles_station_floors"
@@ -4227,7 +5277,7 @@
   "label": "Research station floor",
   "base": "hull_floor",
   "layer": "floor",
-  "description": "DRAFT. A hull floor, research shell, clean (derelicts_corruption_plan.md, stage 1). tiles_station_floors (0, 32) and the two right of it.",
+  "description": "DRAFT. A hull floor, research shell, clean (derelicts_corruption_plan.md, stage 1). Nine variants: tiles_station_floors (0, 32) and the two right of it, and the same three 128 and 256 down.",
   "variants": [
    {
     "variant": 0,
@@ -4243,6 +5293,36 @@
     "variant": 2,
     "spriteX": 64,
     "spriteY": 32
+   },
+   {
+    "variant": 3,
+    "spriteX": 0,
+    "spriteY": 160
+   },
+   {
+    "variant": 4,
+    "spriteX": 32,
+    "spriteY": 160
+   },
+   {
+    "variant": 5,
+    "spriteX": 64,
+    "spriteY": 160
+   },
+   {
+    "variant": 6,
+    "spriteX": 0,
+    "spriteY": 288
+   },
+   {
+    "variant": 7,
+    "spriteX": 32,
+    "spriteY": 288
+   },
+   {
+    "variant": 8,
+    "spriteX": 64,
+    "spriteY": 288
    }
   ],
   "resource": "tiles_station_floors"
@@ -4345,7 +5425,7 @@
   "label": "Research station floor, stained",
   "base": "hull_floor",
   "layer": "floor",
-  "description": "DRAFT. A hull floor, research shell, stained (derelicts_corruption_plan.md, stage 1). tiles_station_floors (96, 32) and the two right of it.",
+  "description": "DRAFT. A hull floor, research shell, stained (derelicts_corruption_plan.md, stage 1). Nine variants: tiles_station_floors (96, 32) and the two right of it, and the same three 128 and 256 down.",
   "variants": [
    {
     "variant": 0,
@@ -4361,6 +5441,36 @@
     "variant": 2,
     "spriteX": 160,
     "spriteY": 32
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 160
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 160
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 160
+   },
+   {
+    "variant": 6,
+    "spriteX": 96,
+    "spriteY": 288
+   },
+   {
+    "variant": 7,
+    "spriteX": 128,
+    "spriteY": 288
+   },
+   {
+    "variant": 8,
+    "spriteX": 160,
+    "spriteY": 288
    }
   ],
   "resource": "tiles_station_floors"
@@ -4463,7 +5573,7 @@
   "label": "Research station floor, corroded",
   "base": "hull_floor",
   "layer": "floor",
-  "description": "DRAFT. A hull floor, research shell, failing (derelicts_corruption_plan.md, stage 1). tiles_station_floors (192, 32) and the two right of it.",
+  "description": "DRAFT. A hull floor, research shell, failing (derelicts_corruption_plan.md, stage 1). Nine variants: tiles_station_floors (192, 32) and the two right of it, and the same three 128 and 256 down.",
   "variants": [
    {
     "variant": 0,
@@ -4479,6 +5589,36 @@
     "variant": 2,
     "spriteX": 256,
     "spriteY": 32
+   },
+   {
+    "variant": 3,
+    "spriteX": 192,
+    "spriteY": 160
+   },
+   {
+    "variant": 4,
+    "spriteX": 224,
+    "spriteY": 160
+   },
+   {
+    "variant": 5,
+    "spriteX": 256,
+    "spriteY": 160
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 288
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 288
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 288
    }
   ],
   "resource": "tiles_station_floors"
@@ -4581,7 +5721,7 @@
   "label": "Research station floor, decayed",
   "base": "hull_floor",
   "layer": "floor",
-  "description": "DRAFT. A hull floor, research shell, derelict (derelicts_corruption_plan.md, stage 1). tiles_station_floors (288, 32) and the two right of it.",
+  "description": "DRAFT. A hull floor, research shell, derelict (derelicts_corruption_plan.md, stage 1). Nine variants: tiles_station_floors (288, 32) and the two right of it, and the same three 128 and 256 down.",
   "variants": [
    {
     "variant": 0,
@@ -4597,6 +5737,36 @@
     "variant": 2,
     "spriteX": 352,
     "spriteY": 32
+   },
+   {
+    "variant": 3,
+    "spriteX": 288,
+    "spriteY": 160
+   },
+   {
+    "variant": 4,
+    "spriteX": 320,
+    "spriteY": 160
+   },
+   {
+    "variant": 5,
+    "spriteX": 352,
+    "spriteY": 160
+   },
+   {
+    "variant": 6,
+    "spriteX": 288,
+    "spriteY": 288
+   },
+   {
+    "variant": 7,
+    "spriteX": 320,
+    "spriteY": 288
+   },
+   {
+    "variant": 8,
+    "spriteX": 352,
+    "spriteY": 288
    }
   ],
   "resource": "tiles_station_floors"
@@ -4699,7 +5869,7 @@
   "label": "Research station floor, violet growth",
   "base": "hull_floor",
   "layer": "floor",
-  "description": "DRAFT. A hull floor, research shell, creeping (derelicts_corruption_plan.md, stage 1). tiles_station_floors (384, 32) and the two right of it.",
+  "description": "DRAFT. A hull floor, research shell, creeping (derelicts_corruption_plan.md, stage 1). Nine variants: tiles_station_floors (384, 32) and the two right of it, and the same three 128 and 256 down.",
   "variants": [
    {
     "variant": 0,
@@ -4715,6 +5885,36 @@
     "variant": 2,
     "spriteX": 448,
     "spriteY": 32
+   },
+   {
+    "variant": 3,
+    "spriteX": 384,
+    "spriteY": 160
+   },
+   {
+    "variant": 4,
+    "spriteX": 416,
+    "spriteY": 160
+   },
+   {
+    "variant": 5,
+    "spriteX": 448,
+    "spriteY": 160
+   },
+   {
+    "variant": 6,
+    "spriteX": 384,
+    "spriteY": 288
+   },
+   {
+    "variant": 7,
+    "spriteX": 416,
+    "spriteY": 288
+   },
+   {
+    "variant": 8,
+    "spriteX": 448,
+    "spriteY": 288
    }
   ],
   "resource": "tiles_station_floors"
@@ -4817,7 +6017,7 @@
   "label": "Research station floor, overgrown",
   "base": "hull_floor",
   "layer": "floor",
-  "description": "DRAFT. A hull floor, research shell, spreading (derelicts_corruption_plan.md, stage 1). tiles_station_floors (480, 32) and the two right of it.",
+  "description": "DRAFT. A hull floor, research shell, spreading (derelicts_corruption_plan.md, stage 1). Nine variants: tiles_station_floors (480, 32) and the two right of it, and the same three 128 and 256 down.",
   "variants": [
    {
     "variant": 0,
@@ -4833,6 +6033,36 @@
     "variant": 2,
     "spriteX": 544,
     "spriteY": 32
+   },
+   {
+    "variant": 3,
+    "spriteX": 480,
+    "spriteY": 160
+   },
+   {
+    "variant": 4,
+    "spriteX": 512,
+    "spriteY": 160
+   },
+   {
+    "variant": 5,
+    "spriteX": 544,
+    "spriteY": 160
+   },
+   {
+    "variant": 6,
+    "spriteX": 480,
+    "spriteY": 288
+   },
+   {
+    "variant": 7,
+    "spriteX": 512,
+    "spriteY": 288
+   },
+   {
+    "variant": 8,
+    "spriteX": 544,
+    "spriteY": 288
    }
   ],
   "resource": "tiles_station_floors"
@@ -4935,7 +6165,7 @@
   "label": "Research station floor, buried in growth",
   "base": "hull_floor",
   "layer": "floor",
-  "description": "DRAFT. A hull floor, research shell, consuming (derelicts_corruption_plan.md, stage 1). tiles_station_floors (576, 32) and the two right of it.",
+  "description": "DRAFT. A hull floor, research shell, consuming (derelicts_corruption_plan.md, stage 1). Nine variants: tiles_station_floors (576, 32) and the two right of it, and the same three 128 and 256 down.",
   "variants": [
    {
     "variant": 0,
@@ -4951,6 +6181,36 @@
     "variant": 2,
     "spriteX": 640,
     "spriteY": 32
+   },
+   {
+    "variant": 3,
+    "spriteX": 576,
+    "spriteY": 160
+   },
+   {
+    "variant": 4,
+    "spriteX": 608,
+    "spriteY": 160
+   },
+   {
+    "variant": 5,
+    "spriteX": 640,
+    "spriteY": 160
+   },
+   {
+    "variant": 6,
+    "spriteX": 576,
+    "spriteY": 288
+   },
+   {
+    "variant": 7,
+    "spriteX": 608,
+    "spriteY": 288
+   },
+   {
+    "variant": 8,
+    "spriteX": 640,
+    "spriteY": 288
    }
   ],
   "resource": "tiles_station_floors"
@@ -5053,7 +6313,7 @@
   "label": "Bastion station floor",
   "base": "hull_floor",
   "layer": "floor",
-  "description": "DRAFT. A hull floor, bastion shell, clean (derelicts_corruption_plan.md, stage 1). tiles_station_floors (0, 64) and the two right of it.",
+  "description": "DRAFT. A hull floor, bastion shell, clean (derelicts_corruption_plan.md, stage 1). Nine variants: tiles_station_floors (0, 64) and the two right of it, and the same three 128 and 256 down.",
   "variants": [
    {
     "variant": 0,
@@ -5069,6 +6329,36 @@
     "variant": 2,
     "spriteX": 64,
     "spriteY": 64
+   },
+   {
+    "variant": 3,
+    "spriteX": 0,
+    "spriteY": 192
+   },
+   {
+    "variant": 4,
+    "spriteX": 32,
+    "spriteY": 192
+   },
+   {
+    "variant": 5,
+    "spriteX": 64,
+    "spriteY": 192
+   },
+   {
+    "variant": 6,
+    "spriteX": 0,
+    "spriteY": 320
+   },
+   {
+    "variant": 7,
+    "spriteX": 32,
+    "spriteY": 320
+   },
+   {
+    "variant": 8,
+    "spriteX": 64,
+    "spriteY": 320
    }
   ],
   "resource": "tiles_station_floors"
@@ -5171,7 +6461,7 @@
   "label": "Bastion station floor, stained",
   "base": "hull_floor",
   "layer": "floor",
-  "description": "DRAFT. A hull floor, bastion shell, stained (derelicts_corruption_plan.md, stage 1). tiles_station_floors (96, 64) and the two right of it.",
+  "description": "DRAFT. A hull floor, bastion shell, stained (derelicts_corruption_plan.md, stage 1). Nine variants: tiles_station_floors (96, 64) and the two right of it, and the same three 128 and 256 down.",
   "variants": [
    {
     "variant": 0,
@@ -5187,6 +6477,36 @@
     "variant": 2,
     "spriteX": 160,
     "spriteY": 64
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 192
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 192
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 192
+   },
+   {
+    "variant": 6,
+    "spriteX": 96,
+    "spriteY": 320
+   },
+   {
+    "variant": 7,
+    "spriteX": 128,
+    "spriteY": 320
+   },
+   {
+    "variant": 8,
+    "spriteX": 160,
+    "spriteY": 320
    }
   ],
   "resource": "tiles_station_floors"
@@ -5289,7 +6609,7 @@
   "label": "Bastion station floor, corroded",
   "base": "hull_floor",
   "layer": "floor",
-  "description": "DRAFT. A hull floor, bastion shell, failing (derelicts_corruption_plan.md, stage 1). tiles_station_floors (192, 64) and the two right of it.",
+  "description": "DRAFT. A hull floor, bastion shell, failing (derelicts_corruption_plan.md, stage 1). Nine variants: tiles_station_floors (192, 64) and the two right of it, and the same three 128 and 256 down.",
   "variants": [
    {
     "variant": 0,
@@ -5305,6 +6625,36 @@
     "variant": 2,
     "spriteX": 256,
     "spriteY": 64
+   },
+   {
+    "variant": 3,
+    "spriteX": 192,
+    "spriteY": 192
+   },
+   {
+    "variant": 4,
+    "spriteX": 224,
+    "spriteY": 192
+   },
+   {
+    "variant": 5,
+    "spriteX": 256,
+    "spriteY": 192
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 320
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 320
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 320
    }
   ],
   "resource": "tiles_station_floors"
@@ -5407,7 +6757,7 @@
   "label": "Bastion station floor, decayed",
   "base": "hull_floor",
   "layer": "floor",
-  "description": "DRAFT. A hull floor, bastion shell, derelict (derelicts_corruption_plan.md, stage 1). tiles_station_floors (288, 64) and the two right of it.",
+  "description": "DRAFT. A hull floor, bastion shell, derelict (derelicts_corruption_plan.md, stage 1). Nine variants: tiles_station_floors (288, 64) and the two right of it, and the same three 128 and 256 down.",
   "variants": [
    {
     "variant": 0,
@@ -5423,6 +6773,36 @@
     "variant": 2,
     "spriteX": 352,
     "spriteY": 64
+   },
+   {
+    "variant": 3,
+    "spriteX": 288,
+    "spriteY": 192
+   },
+   {
+    "variant": 4,
+    "spriteX": 320,
+    "spriteY": 192
+   },
+   {
+    "variant": 5,
+    "spriteX": 352,
+    "spriteY": 192
+   },
+   {
+    "variant": 6,
+    "spriteX": 288,
+    "spriteY": 320
+   },
+   {
+    "variant": 7,
+    "spriteX": 320,
+    "spriteY": 320
+   },
+   {
+    "variant": 8,
+    "spriteX": 352,
+    "spriteY": 320
    }
   ],
   "resource": "tiles_station_floors"
@@ -5525,7 +6905,7 @@
   "label": "Bastion station floor, violet growth",
   "base": "hull_floor",
   "layer": "floor",
-  "description": "DRAFT. A hull floor, bastion shell, creeping (derelicts_corruption_plan.md, stage 1). tiles_station_floors (384, 64) and the two right of it.",
+  "description": "DRAFT. A hull floor, bastion shell, creeping (derelicts_corruption_plan.md, stage 1). Nine variants: tiles_station_floors (384, 64) and the two right of it, and the same three 128 and 256 down.",
   "variants": [
    {
     "variant": 0,
@@ -5541,6 +6921,36 @@
     "variant": 2,
     "spriteX": 448,
     "spriteY": 64
+   },
+   {
+    "variant": 3,
+    "spriteX": 384,
+    "spriteY": 192
+   },
+   {
+    "variant": 4,
+    "spriteX": 416,
+    "spriteY": 192
+   },
+   {
+    "variant": 5,
+    "spriteX": 448,
+    "spriteY": 192
+   },
+   {
+    "variant": 6,
+    "spriteX": 384,
+    "spriteY": 320
+   },
+   {
+    "variant": 7,
+    "spriteX": 416,
+    "spriteY": 320
+   },
+   {
+    "variant": 8,
+    "spriteX": 448,
+    "spriteY": 320
    }
   ],
   "resource": "tiles_station_floors"
@@ -5643,7 +7053,7 @@
   "label": "Bastion station floor, overgrown",
   "base": "hull_floor",
   "layer": "floor",
-  "description": "DRAFT. A hull floor, bastion shell, spreading (derelicts_corruption_plan.md, stage 1). tiles_station_floors (480, 64) and the two right of it.",
+  "description": "DRAFT. A hull floor, bastion shell, spreading (derelicts_corruption_plan.md, stage 1). Nine variants: tiles_station_floors (480, 64) and the two right of it, and the same three 128 and 256 down.",
   "variants": [
    {
     "variant": 0,
@@ -5659,6 +7069,36 @@
     "variant": 2,
     "spriteX": 544,
     "spriteY": 64
+   },
+   {
+    "variant": 3,
+    "spriteX": 480,
+    "spriteY": 192
+   },
+   {
+    "variant": 4,
+    "spriteX": 512,
+    "spriteY": 192
+   },
+   {
+    "variant": 5,
+    "spriteX": 544,
+    "spriteY": 192
+   },
+   {
+    "variant": 6,
+    "spriteX": 480,
+    "spriteY": 320
+   },
+   {
+    "variant": 7,
+    "spriteX": 512,
+    "spriteY": 320
+   },
+   {
+    "variant": 8,
+    "spriteX": 544,
+    "spriteY": 320
    }
   ],
   "resource": "tiles_station_floors"
@@ -5761,7 +7201,7 @@
   "label": "Bastion station floor, buried in growth",
   "base": "hull_floor",
   "layer": "floor",
-  "description": "DRAFT. A hull floor, bastion shell, consuming (derelicts_corruption_plan.md, stage 1). tiles_station_floors (576, 64) and the two right of it.",
+  "description": "DRAFT. A hull floor, bastion shell, consuming (derelicts_corruption_plan.md, stage 1). Nine variants: tiles_station_floors (576, 64) and the two right of it, and the same three 128 and 256 down.",
   "variants": [
    {
     "variant": 0,
@@ -5777,6 +7217,36 @@
     "variant": 2,
     "spriteX": 640,
     "spriteY": 64
+   },
+   {
+    "variant": 3,
+    "spriteX": 576,
+    "spriteY": 192
+   },
+   {
+    "variant": 4,
+    "spriteX": 608,
+    "spriteY": 192
+   },
+   {
+    "variant": 5,
+    "spriteX": 640,
+    "spriteY": 192
+   },
+   {
+    "variant": 6,
+    "spriteX": 576,
+    "spriteY": 320
+   },
+   {
+    "variant": 7,
+    "spriteX": 608,
+    "spriteY": 320
+   },
+   {
+    "variant": 8,
+    "spriteX": 640,
+    "spriteY": 320
    }
   ],
   "resource": "tiles_station_floors"
@@ -5879,7 +7349,7 @@
   "label": "Habitat station floor",
   "base": "hull_floor",
   "layer": "floor",
-  "description": "DRAFT. A hull floor, habitat shell, clean (derelicts_corruption_plan.md, stage 1). tiles_station_floors (0, 96) and the two right of it.",
+  "description": "DRAFT. A hull floor, habitat shell, clean (derelicts_corruption_plan.md, stage 1). Nine variants: tiles_station_floors (0, 96) and the two right of it, and the same three 128 and 256 down.",
   "variants": [
    {
     "variant": 0,
@@ -5895,6 +7365,36 @@
     "variant": 2,
     "spriteX": 64,
     "spriteY": 96
+   },
+   {
+    "variant": 3,
+    "spriteX": 0,
+    "spriteY": 224
+   },
+   {
+    "variant": 4,
+    "spriteX": 32,
+    "spriteY": 224
+   },
+   {
+    "variant": 5,
+    "spriteX": 64,
+    "spriteY": 224
+   },
+   {
+    "variant": 6,
+    "spriteX": 0,
+    "spriteY": 352
+   },
+   {
+    "variant": 7,
+    "spriteX": 32,
+    "spriteY": 352
+   },
+   {
+    "variant": 8,
+    "spriteX": 64,
+    "spriteY": 352
    }
   ],
   "resource": "tiles_station_floors"
@@ -5997,7 +7497,7 @@
   "label": "Habitat station floor, stained",
   "base": "hull_floor",
   "layer": "floor",
-  "description": "DRAFT. A hull floor, habitat shell, stained (derelicts_corruption_plan.md, stage 1). tiles_station_floors (96, 96) and the two right of it.",
+  "description": "DRAFT. A hull floor, habitat shell, stained (derelicts_corruption_plan.md, stage 1). Nine variants: tiles_station_floors (96, 96) and the two right of it, and the same three 128 and 256 down.",
   "variants": [
    {
     "variant": 0,
@@ -6013,6 +7513,36 @@
     "variant": 2,
     "spriteX": 160,
     "spriteY": 96
+   },
+   {
+    "variant": 3,
+    "spriteX": 96,
+    "spriteY": 224
+   },
+   {
+    "variant": 4,
+    "spriteX": 128,
+    "spriteY": 224
+   },
+   {
+    "variant": 5,
+    "spriteX": 160,
+    "spriteY": 224
+   },
+   {
+    "variant": 6,
+    "spriteX": 96,
+    "spriteY": 352
+   },
+   {
+    "variant": 7,
+    "spriteX": 128,
+    "spriteY": 352
+   },
+   {
+    "variant": 8,
+    "spriteX": 160,
+    "spriteY": 352
    }
   ],
   "resource": "tiles_station_floors"
@@ -6115,7 +7645,7 @@
   "label": "Habitat station floor, corroded",
   "base": "hull_floor",
   "layer": "floor",
-  "description": "DRAFT. A hull floor, habitat shell, failing (derelicts_corruption_plan.md, stage 1). tiles_station_floors (192, 96) and the two right of it.",
+  "description": "DRAFT. A hull floor, habitat shell, failing (derelicts_corruption_plan.md, stage 1). Nine variants: tiles_station_floors (192, 96) and the two right of it, and the same three 128 and 256 down.",
   "variants": [
    {
     "variant": 0,
@@ -6131,6 +7661,36 @@
     "variant": 2,
     "spriteX": 256,
     "spriteY": 96
+   },
+   {
+    "variant": 3,
+    "spriteX": 192,
+    "spriteY": 224
+   },
+   {
+    "variant": 4,
+    "spriteX": 224,
+    "spriteY": 224
+   },
+   {
+    "variant": 5,
+    "spriteX": 256,
+    "spriteY": 224
+   },
+   {
+    "variant": 6,
+    "spriteX": 192,
+    "spriteY": 352
+   },
+   {
+    "variant": 7,
+    "spriteX": 224,
+    "spriteY": 352
+   },
+   {
+    "variant": 8,
+    "spriteX": 256,
+    "spriteY": 352
    }
   ],
   "resource": "tiles_station_floors"
@@ -6233,7 +7793,7 @@
   "label": "Habitat station floor, decayed",
   "base": "hull_floor",
   "layer": "floor",
-  "description": "DRAFT. A hull floor, habitat shell, derelict (derelicts_corruption_plan.md, stage 1). tiles_station_floors (288, 96) and the two right of it.",
+  "description": "DRAFT. A hull floor, habitat shell, derelict (derelicts_corruption_plan.md, stage 1). Nine variants: tiles_station_floors (288, 96) and the two right of it, and the same three 128 and 256 down.",
   "variants": [
    {
     "variant": 0,
@@ -6249,6 +7809,36 @@
     "variant": 2,
     "spriteX": 352,
     "spriteY": 96
+   },
+   {
+    "variant": 3,
+    "spriteX": 288,
+    "spriteY": 224
+   },
+   {
+    "variant": 4,
+    "spriteX": 320,
+    "spriteY": 224
+   },
+   {
+    "variant": 5,
+    "spriteX": 352,
+    "spriteY": 224
+   },
+   {
+    "variant": 6,
+    "spriteX": 288,
+    "spriteY": 352
+   },
+   {
+    "variant": 7,
+    "spriteX": 320,
+    "spriteY": 352
+   },
+   {
+    "variant": 8,
+    "spriteX": 352,
+    "spriteY": 352
    }
   ],
   "resource": "tiles_station_floors"
@@ -6351,7 +7941,7 @@
   "label": "Habitat station floor, violet growth",
   "base": "hull_floor",
   "layer": "floor",
-  "description": "DRAFT. A hull floor, habitat shell, creeping (derelicts_corruption_plan.md, stage 1). tiles_station_floors (384, 96) and the two right of it.",
+  "description": "DRAFT. A hull floor, habitat shell, creeping (derelicts_corruption_plan.md, stage 1). Nine variants: tiles_station_floors (384, 96) and the two right of it, and the same three 128 and 256 down.",
   "variants": [
    {
     "variant": 0,
@@ -6367,6 +7957,36 @@
     "variant": 2,
     "spriteX": 448,
     "spriteY": 96
+   },
+   {
+    "variant": 3,
+    "spriteX": 384,
+    "spriteY": 224
+   },
+   {
+    "variant": 4,
+    "spriteX": 416,
+    "spriteY": 224
+   },
+   {
+    "variant": 5,
+    "spriteX": 448,
+    "spriteY": 224
+   },
+   {
+    "variant": 6,
+    "spriteX": 384,
+    "spriteY": 352
+   },
+   {
+    "variant": 7,
+    "spriteX": 416,
+    "spriteY": 352
+   },
+   {
+    "variant": 8,
+    "spriteX": 448,
+    "spriteY": 352
    }
   ],
   "resource": "tiles_station_floors"
@@ -6469,7 +8089,7 @@
   "label": "Habitat station floor, overgrown",
   "base": "hull_floor",
   "layer": "floor",
-  "description": "DRAFT. A hull floor, habitat shell, spreading (derelicts_corruption_plan.md, stage 1). tiles_station_floors (480, 96) and the two right of it.",
+  "description": "DRAFT. A hull floor, habitat shell, spreading (derelicts_corruption_plan.md, stage 1). Nine variants: tiles_station_floors (480, 96) and the two right of it, and the same three 128 and 256 down.",
   "variants": [
    {
     "variant": 0,
@@ -6485,6 +8105,36 @@
     "variant": 2,
     "spriteX": 544,
     "spriteY": 96
+   },
+   {
+    "variant": 3,
+    "spriteX": 480,
+    "spriteY": 224
+   },
+   {
+    "variant": 4,
+    "spriteX": 512,
+    "spriteY": 224
+   },
+   {
+    "variant": 5,
+    "spriteX": 544,
+    "spriteY": 224
+   },
+   {
+    "variant": 6,
+    "spriteX": 480,
+    "spriteY": 352
+   },
+   {
+    "variant": 7,
+    "spriteX": 512,
+    "spriteY": 352
+   },
+   {
+    "variant": 8,
+    "spriteX": 544,
+    "spriteY": 352
    }
   ],
   "resource": "tiles_station_floors"
@@ -6587,7 +8237,7 @@
   "label": "Habitat station floor, buried in growth",
   "base": "hull_floor",
   "layer": "floor",
-  "description": "DRAFT. A hull floor, habitat shell, consuming (derelicts_corruption_plan.md, stage 1). tiles_station_floors (576, 96) and the two right of it.",
+  "description": "DRAFT. A hull floor, habitat shell, consuming (derelicts_corruption_plan.md, stage 1). Nine variants: tiles_station_floors (576, 96) and the two right of it, and the same three 128 and 256 down.",
   "variants": [
    {
     "variant": 0,
@@ -6603,6 +8253,36 @@
     "variant": 2,
     "spriteX": 640,
     "spriteY": 96
+   },
+   {
+    "variant": 3,
+    "spriteX": 576,
+    "spriteY": 224
+   },
+   {
+    "variant": 4,
+    "spriteX": 608,
+    "spriteY": 224
+   },
+   {
+    "variant": 5,
+    "spriteX": 640,
+    "spriteY": 224
+   },
+   {
+    "variant": 6,
+    "spriteX": 576,
+    "spriteY": 352
+   },
+   {
+    "variant": 7,
+    "spriteX": 608,
+    "spriteY": 352
+   },
+   {
+    "variant": 8,
+    "spriteX": 640,
+    "spriteY": 352
    }
   ],
   "resource": "tiles_station_floors"

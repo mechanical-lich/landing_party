@@ -39,10 +39,12 @@ def wall(name, label, res, row_y, word):
             "resource": res}
 
 
-def floor(name, label, res, x0, y, word):
+def floor(name, label, res, x0, y, word, block):
+    """Nine variants, so no one mark repeats often: 0 to 2 at (x0, y) and the two right of it, 3 to 5 and 6 to 8 the
+    same three columns one and two blocks of rows down (block: the sheet's styles times 32)."""
     return {"name": name, "label": label, "base": "hull_floor", "layer": "floor",
-            "description": f"DRAFT. A hull floor, {word} (derelicts_corruption_plan.md, stage 1). {res} ({x0}, {y}) and the two right of it.",
-            "variants": [{"variant": v, "spriteX": x0 + v * 32, "spriteY": y} for v in range(3)],
+            "description": f"DRAFT. A hull floor, {word} (derelicts_corruption_plan.md, stage 1). Nine variants: {res} ({x0}, {y}) and the two right of it, and the same three {block} and {block * 2} down.",
+            "variants": [{"variant": v, "spriteX": x0 + (v % 3) * 32, "spriteY": y + (v // 3) * block} for v in range(9)],
             "resource": res}
 
 
@@ -75,7 +77,7 @@ def main():
             tiles.append(wall(f"ship_{style}_wall_{t}", f"{lab} hull wall{SHIP_STATES[t]}", "tiles_ships",
                               (s * 4 + t) * 32, f"{style} make, {STATE_WORD[t]}"))
             tiles.append(floor(f"ship_{style}_floor_{t}", f"{lab} deck{SHIP_STATES[t]}", "tiles_ship_floors",
-                               t * 96, s * 32, f"{style} make, {STATE_WORD[t]}"))
+                               t * 96, s * 32, f"{style} make, {STATE_WORD[t]}", len(SHIPS) * 32))
             bps[f"ship_{style}_door_{t}"] = door(f"ship_{style}_door_{t}", f"{lab} door{SHIP_STATES[t]}", "ship_doors",
                                                  t * 64, s * 32, f"{style} make, {STATE_WORD[t]}")
     for s, shell in enumerate(SHELLS):
@@ -84,7 +86,7 @@ def main():
             tiles.append(wall(f"station_{shell}_wall_{t}", f"{lab} station wall{STATION_STATES[t]}", "tiles_stations",
                               (s * 7 + t) * 32, f"{shell} shell, {STATION_WORD[t]}"))
             tiles.append(floor(f"station_{shell}_floor_{t}", f"{lab} station floor{STATION_STATES[t]}",
-                               "tiles_station_floors", t * 96, s * 32, f"{shell} shell, {STATION_WORD[t]}"))
+                               "tiles_station_floors", t * 96, s * 32, f"{shell} shell, {STATION_WORD[t]}", len(SHELLS) * 32))
             bps[f"station_{shell}_door_{t}"] = door(f"station_{shell}_door_{t}", f"{lab} station door{STATION_STATES[t]}",
                                                     "station_doors", t * 64, s * 32, f"{shell} shell, {STATION_WORD[t]}")
     for i, (gid, name, text) in enumerate(GROWTHS):

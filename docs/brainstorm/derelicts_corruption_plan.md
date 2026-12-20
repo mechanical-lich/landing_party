@@ -409,6 +409,33 @@ own hull and the player's ships are untouched.
 
 ### Art
 
+**Redrawn 2026-12-19, cells unchanged.** The decayed and corrupted looks
+(the four tile sheets, both door sheets, `colony_structures_derelict` and
+`_corrupt`, `ship_stations_derelict` and `_corrupt`) were regenerated to
+read more easily: the state shows by overall tone, walls stay lighter than
+floors, and damage or growth is one low-contrast shape. Of a floor's three
+variants, 0 is plain, 1 has a faint mark and 2 carries the damage, so a
+weighting towards 0 would thin it further. Growth climbs a wall from its
+foot. The clean cells, every size and every drawn area are as before.
+Generator: `scripts/art/states2.py` (local).
+
+**Six more floor variants per state, drawn and wired (2026-12-19).**
+Three variants repeated too visibly, so every floor now has nine in every
+state. Variants 0 to 2 are where they were. Variant v of a floor is at
+
+- ships, `tiles_ship_floors.png` (now 384x672): (s * 96 + (v % 3) * 32, (row + (v / 3) * 7) * 32);
+- stations, `tiles_station_floors.png` (now 672x384): (s * 96 + (v % 3) * 32, (row + (v / 3) * 4) * 32),
+
+with v / 3 rounded down. Of the nine, 0, 3, 4 and 6 are plain, 1 and 7
+have a faint mark, and 2, 5 and 8 are damaged, each differently (a stain,
+a crack or scratch, a lifted panel; for the growth a patch, two small
+patches, a patch with arms). In the clean state 3 to 8 repeat 0 to 2. Each
+`ship_<make>_floor_<s>` and `station_<shell>_floor_<s>` definition has all
+nine (`scripts/derelict_looks.py` writes them); the game picks a variant
+evenly by position, so nothing else changed. A level saved before this
+keeps the variants it had. Walls cannot vary this way: a wall's
+piece is chosen by its neighbours, one cell for each shape.
+
 Used: `tiles_ships.png`, `tiles_ship_floors.png`, `tiles_stations.png`,
 `tiles_station_floors.png`, `ship_doors.png`, `station_doors.png`,
 `corruption_props.png`, `colony_structures_derelict.png`,
