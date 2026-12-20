@@ -431,6 +431,7 @@ definition or a blueprint.** The generator is
 | Yard floor, keel mark | (64, 0) | a third variant with a dashed yellow line across |
 | Yard floor, hazard band on one side | N (96, 0), E (128, 0), S (160, 0), W (192, 0) | for the yard's outer row, the band on the side that faces out |
 | Yard floor, hazard band on two sides | NW (224, 0), NE (256, 0), SE (288, 0), SW (320, 0) | the yard's four corners |
+| Gantry plate (added later, see stage 5's "Missing art") | variant v at (v * 32, 64), v = 0 to 10 | an open truss over space for a station's yard; the sheet is now 512x96 |
 | Hull window | piece m at (m * 32, 32), m = 0 to 15 | the sixteen `hull_wall` pieces with glass let in, in the same order, so a `hull_window` tile is a copy of `hull_wall` with `resource` changed (same `autoTile` and `mixId`, so it joins the wall) |
 
 The band tiles are picked by where a tile sits in the yard's rectangle,
@@ -1465,10 +1466,15 @@ run here from a scratch worktree of c444f42 to compare states against.
 
 ### Missing art
 
-None needed. Wished for, not drawn: a gantry plate (an open truss over
-space) on `tiles_shipyard`, 32 by 32, in the same eleven variants as the
-yard plates (the band, the keel, the plain plates), for a gantry's plates
-to look different from a world yard's. The outline over the yard is drawn
+None needed. The gantry plate wished for here is drawn (2026-12-19) and
+not wired: an open truss over space on `tiles_shipyard`, row y = 64 (the
+sheet grew from 512x64 to 512x96), 32 by 32, in the same eleven variants
+at the same x as the yard plates, so variant v is at (v * 32, 64): 0 a
+braced bay, 1 a grated bay, 2 a grated bay with the keel beam, 3 to 6 the
+band N E S W, 7 to 10 the band NW NE SE SW. Between the girders the tile
+is see-through, for the space under it to show. To wire it, a tile that
+is a copy of `shipyard_floor` with `spriteY` 64, laid where the yard
+record says `gantry`. The outline over the yard is drawn
 by code (the hazard band's colour); the hatch is the airlock's sprite.
 
 ### Questions for the owner
