@@ -1,37 +1,57 @@
 # TODO
 
 Two parts. "What is left" is a survey of every plan in this folder
-against what is built, made 2026-12-20 against `dev` (32f821b). The
-sections after it ("Older open notes", "Verify", "Done") are the earlier
-list, audited 2026-10-29 against `dev` (d3f4e56) and added to since; they
-were not re-audited for the survey, so some of their items may be done.
+against what is built, first made 2026-12-20 against `dev` (32f821b) and
+brought up to date the same evening against `dev` (fae8a7f). The sections
+after it ("Older open notes", "Verify", "Done") are the earlier list,
+audited 2026-10-29 against `dev` (d3f4e56) and added to since; they were
+not re-audited for the survey, so some of their items may be done.
 
-## What is left (2026-12-20)
+## What is left (2026-12-20, evening)
+
+### Finished since the survey was first made
+
+- `getting_a_ship_plan.md`: all five stages (claiming, surrender and the
+  brig, derelicts adrift, the shipyard and its second pass). Being joined
+  by a ship waits for civilizations.
+- `multiple_ships_plan.md`: all six stages and the one-list follow-up
+  (stage 6: routes, a log per ship, more fast-forward stops, every ship's
+  rings, worlds under ships out of sight frozen).
+- `farming_plan.md`: all four stages (stage 4: more species per biome,
+  special yields, directed colonies farm). Its two questions (Agronomy's
+  biomass cost; seed for colonies with no wild crop in reach) were left
+  as built "for now", to judge in play testing.
+- `radiation_avoidance_plan.md`: built. Walkers go round radiation unless
+  protected; the player's order stands.
+- `expedition_setup_plan.md`: all five stages (stage 4: a human rival
+  rolls a vessel and a mission, flies toward its target at a quarter of
+  the hop risk, and the player learns both at Contact, by Parley, from a
+  boarded ship's log or a prisoner). Its words and numbers are DRAFT for
+  the owner. Left for later: one rival sent to the player's own target.
+- A pass over the small leftovers; campaign saves in tests go to a folder
+  of the test's own, with a guard; the prisoner and gantry art wired.
 
 ### In flight
 
-- Surrender and the brig: `getting_a_ship_plan.md` stage 2, on branch
-  `claude/surrender-brig-5e4f8b`. When it is merged that plan is built,
-  apart from being joined by a ship (waits for civilizations).
+Nothing. No build session is running; the save version is 11.
 
 ### Ready to build, no decisions needed
 
 | Plan | Next stage |
 |---|---|
-| `multiple_ships_plan.md` | 6: orders and reports for a ship out of sight (its last stage) |
-| `hull_breach_plan.md` | 2: suits for reaching breached sections on stations and wrecks |
-| `farming_plan.md` | 4: more species per biome, special yields, rivals farming |
+| `ship_stations_plan.md` | 2a: the bridge and the Engineer (Pilot, Navigator, Sensors, Engineer; cover; upkeep; the awake limit by beds). Designed in the plan, decisions 9 to 15 |
 | `materials_plan.md` | 5: the greys' chains |
 | `derelicts_corruption_plan.md` | the rest of 3: stations in orbit (ships adrift are built) |
-| `expedition_setup_plan.md` | 4: rival expeditions with vessels and missions |
+| `hull_breach_plan.md` | 2: suits for reaching things. Small as it stands, and nearly invisible in play until the enviro outfit is decided (below) |
 
 ### Waiting on the owner's decisions
 
 | Plan | Next stage | What it needs |
 |---|---|---|
 | `wounds_sickness_plan.md` | 3: sickness | the kinds and which worlds carry them; the medicinal crop; a measure for long hunger; people off screen |
-| `ship_stations_plan.md` | 2: bridge and engine room | how the eighteen ship jobs sit beside the nine; bridge cover; automated stations; air |
-| `multiple_ships_plan.md` | open point | whether "pilot" is a job or anyone awake, for regular-speed travel (decision 5) |
+| `ship_stations_plan.md` | 2b: air and Life support | the enviro outfit (next row); then a design |
+| several | the enviro outfit | every colonist starts in the full enviro outfit and any one piece resists vacuum and radiation, so breaches, air and radiation gear matter only to someone out of it. Options put to the owner: leave it; need the full set; crews wake in uniform with the outfit stowed. On radiation the owner said one piece stays enough "for now" |
+| `ship_stations_plan.md` | later | what a Captain does |
 
 ### Large plans with nothing built
 
@@ -39,7 +59,8 @@ were not re-audited for the survey, so some of their items may be done.
   several ships.
 - `civilizations_plan.md`: 7 stages, from one living settlement to trade,
   war and taking over. Waiting on it: surrender on the ground, being
-  joined by a ship, questioning and trading prisoners.
+  joined by a ship, questioning and trading prisoners, a rival racing the
+  player to their mission's target.
 - `content_variety_plan.md`: new biomes, worlds, ruin styles and
   wildlife. Planned 2026-11-14 with its art scripts, not built.
 
@@ -48,16 +69,17 @@ were not re-audited for the survey, so some of their items may be done.
 - Derelicts 4 to 7: corruption in play, stories, corruption that travels
   and claiming a station, ships that came back wrong.
 - Ship stations 3 to 6: cryo and sick bay; science bay and computing;
-  transport, shuttle bay and cargo hold; armoury and brig.
+  transport, shuttle bay and cargo hold; armoury and brig (prisoners and
+  cells exist since the brig stage).
 - Wounds 4 and 5: greys, hive bodies and animals; the sick bay and
   Surgeon and the rest tied to other plans.
-- Hull breaches 3: air.
+- Hull breaches 3: air (with ship stations 2b).
 - Take apart 3: rivals stripping wrecks ("later, if wanted").
 
 ### Small leftovers
 
 - The content build-time tests (a 100 ms limit) fail under load and pass
-  alone.
+  alone. Changing how they measure needs the owner's say-so.
 - The New Expedition screen is full at 1152 by 800: Cancel ends 8 pixels
   from the bottom.
 - Datapads that name a derelict adrift were left out. They need a new
@@ -67,14 +89,30 @@ were not re-audited for the survey, so some of their items may be done.
   scans and star charts use (`FindDerelict`).
 - The Medic's job icon is drawn and nothing draws job icons; a lying
   look for a person who is down needs drawing code.
-- The Shipyard icon (208, 48 on `icons.png`) is drawn and unused (the
-  Launch icon is on the yard console's Launch button; the helm's on Take
-  the helm).
-- A ship wiped for good, a claimed ship from a save before version 6:
-  neither is carried over (saves are refused across versions by design).
+- The Shipyard icon (208, 48 on `icons.png`) is drawn and unused.
+- Stars under a gantry's truss plates: fixed by the leftovers pass, but
+  too faint to see in its frame; check in play.
+- Someone starving for under an in-game hour when the game was saved is
+  never reported after the load.
+- A ship wiped for good, a claimed ship from an older save: neither is
+  carried over (saves are refused across versions by design).
 
 ### Housekeeping
 
+- A full soak of `dev` before it goes to `main`. The last one read, on
+  `9106aeb` (`.claude/checks/9106aeb/soak-full.log`), is from before the
+  shipyard stages, prisoners, farming stage 4, the radiation fix, ships
+  stage 6, the leftovers pass and rival expeditions. Farming stage 4
+  changed how directed colonies live over days, which only the full soak
+  measures. One was started on `fae8a7f` on 2026-12-20
+  (`.claude/checks/fae8a7f/soak-full.log`); its tables are still to be
+  read against `9106aeb`'s. The expedition full soak alone passed on the
+  rival expeditions branch (`.claude/checks/b33978b/`, which differs from
+  `fae8a7f` only in docs).
+- Test-made campaign folders left in `saves/campaign` beside the owner's
+  saves by runs before the save-folder fix: `contact`, `expedition_11`,
+  `hive`, `mirror`, `mirror_ship`, `observer_777`, `remote`, `walk`. Not
+  deleted; the owner's to say.
 - Branch `text-rework`: two commits not on `dev`, not reviewed.
 - Branch `claude/tutorial-locker-mining-clarity-45bb40` and its worktree
   `.claude/worktrees/silly-chebyshev-4337f6`: judged superseded earlier;
@@ -86,18 +124,15 @@ were not re-audited for the survey, so some of their items may be done.
 - Branches that still carry commits: `docs/scenarios-and-quests`,
   `legacy`, `ai-optimization-attempt-1`.
 - Three old stashes (one on `dev`, two from the lives branch).
-- A full soak before `dev` goes to `main`. The last, on `9106aeb`
-  (`.claude/checks/9106aeb/soak-full.log`), is from before the shipyard
-  stages.
 
 ### A suggested order
 
-1. Finish surrender and the brig.
-2. Multiple ships stage 6, which closes the second of the two ship plans.
-3. One pass over the small leftovers.
-4. Then a direction: ship combat; or a colony-side stage (farming 4, hull
-   breaches 2); or the decisions that unblock wounds 3 and ship stations
-   2.
+1. Read the full soak of `dev` (`fae8a7f`) against the last one.
+2. Ship stations stage 2a, which is designed and decided.
+3. The owner's decision on the enviro outfit while 2a builds: it unblocks
+   air and hull breaches 2, and makes radiation gear matter.
+4. Then a direction: ship combat; or the wounds stage 3 decisions; or
+   civilizations.
 
 ## Older open notes
 
