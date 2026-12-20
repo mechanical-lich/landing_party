@@ -82,8 +82,9 @@ Draft of what each department does in play:
 
 - **Mostly a bonus** (decision 2): the ship keeps working at a basic
   level with nobody at a post, and a person there makes it better. A
-  short list is essential and does nothing unstaffed: the helm at regular
-  speed, the guns, treatment in sick bay.
+  short list is essential and does nothing unstaffed: the guns and
+  treatment in sick bay. (The helm at regular speed was on it until
+  2026-12-20: the computer flies, and a Pilot flies faster; decision 2.)
 - **Some versions of a station run themselves** (decision 1): an
   automated version does its work with nobody at it, though not as well
   as the same station with its person. Which stations have such a
@@ -174,9 +175,14 @@ Every station keeps its place on the sheet and swaps texture:
    blueprint with its four looks; mess hall, rec room and quarters
    working with colonist lives; the dark look on auxiliary power; each
    hull's map given its rooms.
-2. **Bridge and engine room:** the bridge jobs with cover for each
-   other, the Engineer and Life support; the helm, sensors and
-   navigation; upkeep and repair as work; air.
+2. **Bridge and engine room,** in two parts (decision 9):
+   - **2a, the bridge and the Engineer:** the Pilot, Navigator, Sensors
+     officer and Engineer; the helm, navigation and sensors; bridge
+     cover; upkeep of the drive and shield as work; the awake limit by
+     beds. Designed below ("Stage 2a: design"); not built.
+   - **2b, air and Life support:** a breached room without air, the harm,
+     life support and its failing, the Life support job. Not designed;
+     waits on the enviro-outfit question below.
 3. **Cryo and sick bay:** the Cryo tech and Surgeon; waking as work;
    wounds, sickness and their treatment.
 4. **Science bay and computing:** research by kind, surveying.
@@ -194,6 +200,11 @@ Every station keeps its place on the sheet and swaps texture:
      ship alone from minor threats.
 2. **Staffing is mostly a bonus:** the ship works at a basic level
    unstaffed; a short essential list does nothing unstaffed.
+   (2026-12-20: the helm at regular speed is off that list. The owner:
+   "I think the pilot is intended to make it faster at regular speed,
+   but with no pilot the ship's computer handles it." Draft: a Pilot at
+   the helm brings a regular-speed journey from four times an FTL hop's
+   days to three. `multiple_ships_plan.md`, decision 27.)
 3. **Core stations come with the hull, the rest are built.**
 4. **The awake limit is by hull,** tied to its bunks and quarters;
    building quarters raises it.
@@ -211,6 +222,100 @@ Every station keeps its place on the sheet and swaps texture:
 8. **The shuttle reaches where the beam cannot:** on auxiliary power, to
    another body in the same system, or onto a derelict. It lands a party
    and cargo and stays down as a small base.
+
+## Decisions on stage 2 (owner, 2026-12-20)
+
+The coordinating session put eight points on stage 2, each with a
+recommendation. The helm was answered in the owner's words (decision 2's
+note); the other seven by the owner asking "What are the recommendations?",
+reading them, and answering "As recommended". So 9 to 15 are the owner's
+by approving recommendations, not their own wording.
+
+9. **Stage 2 is split:** 2a the bridge and the Engineer, 2b air and Life
+   support. Air is as much work as the rest together, makes every breach
+   dangerous (the damaged opening, derelicts, gantry yards), and harms
+   nobody until the enviro outfit is settled.
+10. **Four jobs arrive in 2a:** Pilot, Navigator, Sensors and Engineer,
+    each with something to act on today. Comms waits for hailing and
+    trade, the Gunner for ship combat, the Captain for a decision on what
+    a captain does, Life support for 2b. This stages decision 1's
+    eighteen jobs; it does not drop any.
+11. **One job per person.** A ship job opens when its station stands on
+    the ship the person is aboard; on the ground, with no station of
+    theirs, they do general labour.
+12. **What a staffed station does:** the helm as decision 2's note (a
+    Pilot: three times an FTL hop's days at regular speed, not four);
+    navigation, about 15% less fuel on any journey; sensors, a scan about
+    25% cheaper and more known of a ship met (its crew and hold) in the
+    Contact popup. All drafts.
+13. **Cover is half effect.** A bridge officer at another's bridge
+    station gives half its bonus. The Engineer and Life support cover
+    each other the same way. No other pairs.
+14. **Upkeep is light.** The drive's and the shield's condition drifts
+    down with travel; an Engineer keeps it up unordered; with none it
+    settles at a floor (somewhat slower travel, a weaker shield) and
+    never strands the ship.
+15. **The awake limit is the beds aboard,** never less than the twelve
+    every ship has today; building quarters raises it (decision 4).
+
+### Stage 2a: design (not built)
+
+- **Stations.** The helm, the navigation table and the sensor console
+  are bridge stations; the engine room's are the Engineer's (the power
+  board, damage control, the drive). Each hull starts with its core
+  stations where its map has a bridge and an engine room (decision 3:
+  core stations come with the hull); every hull has a helm today.
+- **A station is staffed** while someone whose job is its own, or who is
+  covering, stands at it on shift. What it gives is counted by the share
+  of the time it is staffed: over a journey for the helm and navigation,
+  at the moment of a scan or a meeting for sensors.
+- **The four jobs** are ordinary jobs: they open when their station
+  stands on the ship the person is aboard, people take them by their
+  stats and traits as they take any job, and the player can set them.
+  Draft leanings: Pilot by Dexterity, Navigator and Sensors by
+  Intelligence, Engineer by Intelligence and Constitution.
+- **The helm:** nobody there, the computer flies as today. A Pilot there
+  for the journey: three times an FTL hop's days. FTL is unchanged, and
+  flown asleep.
+- **Navigation:** staffed over a journey, about 15% less fuel, in either
+  mode. For an FTL hop the Navigator plots it before the crew sleep:
+  staffed when the journey begins is enough.
+- **Sensors:** staffed when Scan is pressed, the scan costs about 25%
+  less; staffed when a ship is met, the Contact popup also tells its
+  crew and what it carries.
+- **Cover** (decision 13): any of the Pilot, Navigator and Sensors
+  officer at another's bridge station gives half. One person alone on the
+  bridge gives one station's half or their own station's whole, not all
+  three.
+- **Upkeep** (decision 14): the drive and the shield each have a
+  condition. The shield's already wears with FTL (`ftl_travel_plan.md`)
+  and is repaired by a Crafter; that repair becomes the Engineer's, done
+  unordered. The drive gains a condition that drifts down with days
+  under way; below a mark, journeys take somewhat longer, never
+  impossible. An Engineer at the engine room's stations holds both up.
+  Numbers are drafts for the build.
+- **The awake limit** (decision 15): the count of beds aboard, twelve at
+  least. Today's hulls have 4 to 8 beds, so every ship stays at twelve
+  until quarters are built. A claimed or launched ship counts its beds
+  the same way.
+- **Each ship for itself.** Stations, jobs, upkeep and the awake limit
+  are per ship. A ship out of sight with a Pilot aboard gets the Pilot's
+  days; its report says so when a route's leg is faster for it.
+- **The tutorial and the opening** are unchanged: with nobody at the
+  helm the computer flies.
+- **Rivals and the soaks.** Rival and grey ships fly by the daily step
+  and have no stations; nothing here applies to them. A directed colony
+  does not staff a ship. The soaks and the history dump should not move.
+
+### Open for the owner
+
+- **The enviro outfit.** Every colonist starts in the full enviro outfit
+  and any one piece resists vacuum and radiation, so a breach blocks
+  nobody and air (2b) would harm nobody. Put to the owner 2026-12-20 with
+  three options (leave it; need the full set; crews wake in uniform with
+  the outfit stowed), not answered. Earlier, on radiation: one piece
+  stays enough "for now".
+- **What a Captain does.**
 
 ## Open for the build
 

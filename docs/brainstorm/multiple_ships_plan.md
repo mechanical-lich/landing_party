@@ -167,6 +167,9 @@ stage must decide.
    ship flies itself, but a regular-speed journey needs at least one
    person awake aboard, who eats through it. This changes what is built
    today; see "Open for the build".
+   Superseded 2026-12-20, never built: the ship's computer flies regular
+   speed with nobody awake, as it does today, and a Pilot at the helm
+   makes the journey faster (decision 27).
 6. **Ships are boarded, not shot.** No ship weapons. A hostile that meets
    a ship boards it and the fight is on the deck, as interceptions work
    today. A ship is lost when everyone aboard is.
@@ -253,6 +256,28 @@ nine". These are the recommendations, approved, not the owner's words.
     not answered); nothing is built for it here.
 26. **With one ship** the ship's log and the new fast-forward stops apply
     too.
+
+## Decision (owner, 2026-12-20): the pilot
+
+27. **The computer flies; a Pilot flies faster.** This replaces decision
+    5 and answers decision 25's open half (anyone awake, or a Pilot at
+    the helm). The owner: "I think the pilot is intended to make it
+    faster at regular speed, but with no pilot the ship's computer
+    handles it." Asked whether to record it so, with three times an FTL
+    hop's days in place of four as the draft: "Yes, record it with three
+    times as the draft".
+    - With nobody at the helm a regular-speed journey is what it is
+      today: half an FTL hop's fuel, four times its days, nobody needed
+      awake. The damaged opening, the tutorial, a route flown out of
+      sight and a ship with a crew of one are unchanged.
+    - With a Pilot at the helm the journey takes three times an FTL
+      hop's days (draft). Fuel is unchanged.
+    - It is built with the bridge, in `ship_stations_plan.md` stage 2,
+      not as a stage of this plan. Drafts for that build, the
+      coordinating session's and not the owner's: the bonus counts the
+      share of the journey someone is at the helm, so a second Pilot on
+      the other shift gives the rest; another bridge officer standing in
+      gives half of it; the Pilot's stats nudge it.
 
 ## Open for the build
 
