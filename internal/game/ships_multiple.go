@@ -105,7 +105,8 @@ func (wm *WorldManager) setViewShip(id string) error {
 		return fmt.Errorf("no ship %q", id) // DRAFT
 	}
 	wm.view.ship = id
-	return nil
+	// Its world may have been frozen while it was out of sight (stage 6).
+	return wm.orbitAgain(wm.shipByID(id))
 }
 
 // enterShipByID puts ship id in view and goes aboard ("" the ship in view).
@@ -233,6 +234,9 @@ func (wm *WorldManager) orbitOthers() error {
 		}
 		ms := wm.loaded[id]
 		if ms == nil {
+			if l := c.Locations[id]; !l.Loaded && l.SaveFile != "" {
+				continue // frozen under it when saved, out of sight (stage 6): built when it comes into view
+			}
 			var err error
 			if ms, err = wm.buildParked(id); err != nil {
 				return err
@@ -359,6 +363,10 @@ func vmPlayerShips(wm *WorldManager) any {
 			"awake":  len(sh.colonists()),
 			"asleep": sh.sleepersLeft(),
 			"make":   sh.rec.Make,
+			// The route ahead and the log (stage 6).
+			"route":   vmRoute(sh),
+			"reports": len(sh.rec.Reports),
+			"unread":  sh.rec.UnreadReports(),
 		}
 		if lvl := sh.level(); lvl != nil && claimedShip(sh.rec) {
 			// A claimed or launched ship's deck (getting a ship, stage 4:

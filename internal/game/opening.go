@@ -22,7 +22,6 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/world"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
 	"github.com/mechanical-lich/mlge/ecs"
-	"github.com/mechanical-lich/mlge/message"
 	"github.com/mechanical-lich/mlge/resource"
 	"github.com/mechanical-lich/mlge/task"
 )
@@ -388,7 +387,7 @@ func (wm *WorldManager) restoreDrive(sh *playerShip) {
 	if loc := c.Locations[sh.rec.Opening.PartAt]; loc != nil {
 		from = loc.Name
 	}
-	message.PostMessage(wm.shipWord(sh), "The drive is running. The ship's power is back: FTL, the long scanner, every pod room and the workstations.") // DRAFT
+	wm.report(sh, wm.shipWord(sh), "The drive is running. The ship's power is back: FTL, the long scanner, every pod room and the workstations.", false) // DRAFT
 	c.RecordLive("drive_restored", nil, map[string]string{"part_from": from})
 }
 

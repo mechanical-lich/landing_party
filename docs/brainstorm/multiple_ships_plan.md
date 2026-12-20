@@ -1,7 +1,7 @@
 # Multiple ships plan
 
 Status: plan, decisions settled (see Decisions); stages 1 to 4 built (see
-"As built (stage 1)" to "(stage 4)"); the follow-up "every ship in the one list" built (see its design and "As built (every ship in the one list)"). Written 2026-12-02 against dev at 45ea2d4. The figures in "What exists today" come
+"As built (stage 1)" to "(stage 4)"); the follow-up "every ship in the one list" built (see its design and "As built (every ship in the one list)"); stage 6 designed and answered (decisions 18 to 26). Written 2026-12-02 against dev at 45ea2d4. The figures in "What exists today" come
 from searching the code, not from trying the change.
 
 ## Goal
@@ -224,6 +224,35 @@ its a to d, and 6); the rest of that design drew no objection.
     owner".
 17. **The deck is the hull alone** (point 5d), boarded through its
     breaches; no docking deck. The owner's pick: "The hull alone".
+
+## Decisions (owner, 2026-12-20)
+
+On the design for stage 6 ("Stage 6: a ship out of sight: design", its
+"For the owner"). The coordinating session put the nine questions with
+the design's recommendations and asked "Go with the session's
+recommendation on all nine questions?"; the owner answered "Yes, all
+nine". These are the recommendations, approved, not the owner's words.
+
+18. **A route of stops** for a ship: Add stop, Return and Clear route on
+    the Star Map; the route stops early, with a report, when a leg cannot
+    be paid for or something comes up (an encounter, an incident aboard).
+19. **More stops on a fast forward:** besides an arrival, an encounter and
+    an attack, a death aboard, someone starting to starve, prisoners
+    breaking out, and a route stopped early.
+20. **A saved log for each ship** on the Ships tab, with "(n new)" on its
+    row.
+21. **A rival meeting a ship out of sight calls the player,** as today.
+22. **Prisoners loose with nobody awake:** a report that stops the fast
+    forward, and nothing more.
+23. **Ships are not frozen; a world under a ship out of sight may be,**
+    with a short load when the player looks at it.
+24. **A sight ring around every ship,** and a scanner ring around every
+    ship once a scanner is researched.
+25. **A pilot at regular speed is its own stage** after this one. Whether
+    the pilot is anyone awake or a Pilot at the helm is open (the owner's,
+    not answered); nothing is built for it here.
+26. **With one ship** the ship's log and the new fast-forward stops apply
+    too.
 
 ## Open for the build
 
@@ -1661,3 +1690,508 @@ alone, and a rerun of 11 scripts alone).
   (the taken mothership grey beside Scorch Reach, its deck's row
   selected); dev's are under the dev worktree's
   `vmtest/out/factions_intercept/dev-all/`.
+
+## Stage 6: a ship out of sight: design
+
+Written 2026-12-20 against dev e2cd4ae, before any code. Stage 5 (getting
+a ship) is built in `getting_a_ship_plan.md`. Each point says whose call
+it is: **owner** for anything the player would notice, **build** for the
+rest. The questions are gathered at the end.
+
+### What is true today, checked in code
+
+"Out of sight" means a ship of the player's that is not the ship in view
+(`WorldManager.view.ship`).
+
+**What it does by itself.**
+
+- Its level steps every frame in `TickBackground` (`sh.ms.stepBackground`),
+  whatever the player is looking at: its people keep their day, eat from
+  its hold, work its vat; its pods keep their sleepers; prisoners in a
+  makeshift cell with nobody of the player's awake aboard may break out
+  each hour (`guardMakeshift`).
+- A journey it was given goes on (`stepTransit` for every ship): its FTL
+  moments, its exposure, its pod openings, then arrival. On arrival it
+  goes into orbit of the world (building that world's level if it was
+  not loaded: `arrive`, `buildParked`), sees around it (`SeeAround`),
+  learns who holds the world, may roll new contracts, and waits there.
+  Nothing moves it again until the player orders it.
+
+**What the player can order for it without going aboard.** Everything on
+the Star Map, after selecting it: a click on its marker, Next ship, a row
+of the Ships tab or Tab put it in view (`ViewShip`, stage 3's "one
+selection") without going aboard. Then Travel (either mode), Scan, the
+crew and pods lists and the transfers of stage 4 are its. Orders on its
+deck (build, patch, take apart) need going aboard, which is one click and
+works wherever the other ships are. So section 5's "remote command
+reaches aboard" is met by switching, as stage 2 said. There is no order
+for after an arrival: one destination, then it waits.
+
+**What is reported, and how the report names the ship.**
+
+| Trouble | Today | Names the ship | Stops a fast forward |
+|---|---|---|---|
+| Arrival | "Patient Heron arrived at X." (Star Map line, a sound) | yes, with two or more | yes |
+| A rival met on a journey | the encounter popup (`encQueue` in turn) | yes, with two or more | yes (the popup stops the clock) |
+| One of the crew hurt (a fight, a haunting's thing, freed prisoners) | the incident popup, "X is under attack on <ship>" | yes (`Incident.ShipID`, "Where") | yes |
+| A kill by the crew, a structure built, research done | a background line (`notify`), dashboard's three newest | yes ("Where") | no |
+| A death | from wounds: "X has died of Y." (no ship); in a fight, after the incident; by hunger or anything else: no line | no | no |
+| Hunger, food running out | nothing (a mood only); starving takes health directly, raising no damage event, so no incident either | — | no |
+| A hull breach | the red alert line, only while that ship is on screen; nothing in play opens a breach after the opening, so nothing to report yet | — | no |
+| Prisoners unguarded, broken out | two Alert lines, "…aboard the <ship>…" | yes | no |
+| The hop's moments, a haunting starting | lines from the ship (`shipWord`: "Ship" with one) | yes, with two or more | no |
+
+Where the player reads it back: the message log on a level's HUD (every
+`PostMessage` line), and the dashboard's three newest background lines.
+Neither is saved, neither can be filtered by ship, and lines posted while
+the player was on another screen scroll by with everything else.
+Incidents, background lines and queued encounters are not saved.
+
+**What happens when a rival meets it, or it is boarded.**
+
+- A rival meets one of the player's ships only when that ship **travels**:
+  `DetectInterception` runs as the journey begins (a ship crossing its
+  path, or one waiting in orbit at the destination) and the encounter is
+  put to the player on arrival. A ship waiting at a place is never met.
+- The player is always called to it: a popup naming the ship that stops
+  the clock (evade, parley, board). Evading pays that ship's fuel; Board
+  brings that ship into view and takes it into orbit of the rival's deck.
+  A second encounter waits in `encQueue` and is lost on a save.
+- **Nothing boards a ship of the player's.** The player's people board
+  rivals, never the other way (`ship_combat_plan.md`, not built, is where
+  that would come from).
+- **No ship of the player's can be lost today.** No code path removes one
+  (stage 2's "Losing a ship" seam is still open). A ship with nobody awake
+  and prisoners broken out keeps them loose on its deck, armed and
+  hostile, until someone of the player's comes aboard; they cannot take
+  its helm (claiming is the player's rule only) and nobody awake is there
+  to be hurt, so no incident is raised.
+
+### 1. Travel orders for a ship not in view (owner)
+
+**Built:** "go there and wait". Select the ship on the Star Map, choose a
+destination and a mode, Travel; it goes, arrives (news, the fast forward
+ends) and waits. Several can be under way. Sending a ship needs it
+selected, which is putting it in view without going aboard.
+
+**Missing:** anything after the first arrival. Decision 3 says a ship out
+of sight follows its travel orders and no more, so the question is only
+how long an order may be.
+
+**Recommended: a route.** A ship's order is a list of stops, each with
+its mode (FTL or regular), flown leg after leg; at each stop it arrives
+as today (sees, learns, may roll contracts) and goes straight on to the
+next. The Star Map gets **Add stop** beside Travel (the selected
+destination is added after the last stop, its fuel and days shown from
+there), **Return** (adds the place the route started from) and **Clear
+route**; the ship's journey line on the map draws the stops ahead. The
+route stops, and the ship waits where it is, with a report naming it and
+why, when a leg cannot be paid (fuel), is refused (`journeyReason`,
+`ftlRefuses`), or when an encounter or an incident on that ship is put to
+the player. The last stop ends it, as an arrival does today. Saved with
+the ship (`Ship.Route`).
+
+- Alternative: no new orders; "go there and wait" is already the whole of
+  decision 3, and this stage only does the reports (2) and the map (5).
+  Cheaper, and nothing a player cannot already do one click at a time.
+- Also possible, not recommended now: a wait at a stop ("stay 3 days"),
+  a repeating route (a patrol or supply run). Trade routes run by ships
+  are out of scope (`civilizations_plan.md`, decision 8).
+- Sending a ship stays a matter of selecting it: no orders from the Ships
+  tab, which keeps one place for travel.
+
+### 2. Reports (owner for what stops and the words; build for the rest)
+
+**Recommended:**
+
+- **Every line about a ship names it** with two or more ships, as the
+  others do now: the wound death ("X has died of Y aboard the <ship>."),
+  a death of any other cause (hunger, age, the cold of a breach), a person
+  starting to starve, the hold out of food with someone awake. One ship's
+  lines stay as they are.
+- **What stops a fast forward** (each also raises the ship to the
+  player's attention with a sound): an arrival (as now), an encounter (as
+  now), an incident (as now), **a death aboard**, **someone starting to
+  starve**, **prisoners breaking out**, **a route stopped short** (point 1).
+  Not: the hop's moments, a haunting's lines, background work lines.
+- **A log for each ship, on the Ships tab.** Every report from a ship
+  (the kinds above, and the existing ship lines: hop, haunt, prisoners,
+  arrivals, encounters met) is kept with the ship, newest first, with its
+  star date: the last 50 a ship. The Ships tab's row shows "(3 new)" for a
+  ship with lines the player has not opened; selecting the ship shows its
+  log under the rows, which marks them read. Saved with the ship
+  (`Ship.Reports`), so a load keeps what happened while the player was
+  elsewhere, unread marks included.
+- Alternative: one log for everything (the message log kept and saved,
+  with a filter by ship). Less to build, but a ship's few lines drown in a
+  colony's many.
+
+### 3. A rival meeting, or boarding, a ship nobody is viewing (owner)
+
+**Today:** the player is called to every meeting (above), and nothing
+boards the player's ships.
+
+**Recommended:** keep calling the player. A meeting is rare (only while
+travelling), always stops the clock, and every answer is a choice only
+the player can make; fought in the background it would be a fight the
+player never saw lost. What this stage adds: the encounter popup names
+the ship with one ship as with many ("A grey scout crosses the path of
+the Patient Heron…": owner's words), a route (point 1) stops at a
+meeting, and the queue of encounters is saved (point 7).
+
+- A rival **boarding a ship of the player's** belongs to
+  `ship_combat_plan.md` (decision 6 there was superseded by ship
+  combat); not this stage.
+- **A ship with nobody awake** cannot be boarded today, and the only
+  danger aboard is its own prisoners. Recommended: their break-out is a
+  report that stops the fast forward (point 2); they do not take the ship
+  (a faction taking a helm needs the ship-loss path, point 7). Alternative:
+  prisoners loose on a ship with nobody awake take its helm after a time,
+  and the ship is lost to their faction (an owner change, as designed in
+  "Every ship in the one list", point 7, from the player to a faction).
+
+### 4. Memory and cost with many ships (build; one point the owner's)
+
+**Measured today** (dev e2cd4ae, this machine; `newRemoteWorld` seed 42,
+the heap after two GCs; a throwaway test, not committed):
+
+- **A ship level: 3.3 MB of heap**, as stage 2 measured.
+- **Step time:** `TickBackground` 86 µs a tick with one ship (a colony and
+  an orbited world loaded), 213 µs with six ships of two awake each: **25 µs
+  a tick per ship with people awake.** One ship's `stepBackground`: 24 µs
+  with two awake, **3 µs with nobody awake.** Six ships, five with nobody
+  awake: 104 µs, **3.5 µs a tick per ship.**
+- **A world held in orbit is the real cost.** A ship arriving at a world
+  builds and keeps its level for as long as it stays in orbit, and the
+  loaded-planet cap (3) never freezes a world a ship is over
+  (`enforceLoadedCap` skips `inOrbit`). A world costs 12 to 281 MB
+  (`TestMeasureLoadedPlanet`: an asteroid field 12, a moon 88, alien worlds
+  186 to 199, an earth-like 281), against a ship's 3.3. An unstaffed world
+  in orbit is not stepped, so it costs memory, not time. Six ships over six
+  worlds hold six worlds, past the cap, up to about 1.7 GB.
+
+**Recommended:**
+
+- **Do not freeze ships.** A ship with nobody awake costs 3.3 MB and 3.5
+  µs a tick; a hundred of them would be 330 MB and a third of a
+  millisecond a tick. Freezing one and waking it (someone wakes, the
+  player looks in, prisoners, the vat, a journey's moments) is a deal of
+  code for little. Sleepers already neither eat nor age.
+- **Let a world under a ship out of sight be frozen.** A world nobody of
+  the player's is on, viewed by nobody, counts against the cap like any
+  other even with a ship over it: past the cap it is frozen (the ship
+  stays at the place, `orbitID` cleared), and built again when the ship
+  is put in view, the player looks at it, beams or lands. The ship in
+  view's world is never frozen, so play on screen is unchanged. Owner:
+  the player may notice a short load when switching to such a ship (the
+  same as arriving at a world today).
+- Alternative: freeze ships with nobody awake too (the plan's original
+  idea). It saves 3.3 MB a ship; recommended only if a run is expected to
+  hold dozens.
+
+### 5. What each ship sees, on the map (owner)
+
+The owner asked: "If you have multiple ships, can we see everything
+within range of those ships?" **Mostly yes already, but the map does not
+show it.** Checked in code:
+
+- **Systems:** every ship arriving anywhere sees everything within the
+  sight range of where it arrived (`SeeAround`); seen stays seen. A ship
+  under way sees nothing new on the way (sight is on arrival only).
+- **Rival ships, eggs and derelicts adrift:** with a scanner researched
+  (`ScannerLevel` 1+), each day every ship of the player's spots every
+  flight within the scanner's range of where it is, along its journey too
+  (`spotFleets`, `ShipXY`); a derelict adrift in range is found, with a
+  line of news. A flight once spotted stays known and is drawn where it
+  is from then on. Without a scanner nothing is spotted from any ship,
+  only met or seen landing or lifting off at a place where one of the
+  player's ships is.
+- **Who holds a world:** learnt on arriving in orbit (`RevealPresences`),
+  by any ship; and by **Scan**, which runs from the ship in view only.
+- **The Star Map draws** the faint sight ring around the ship in view's
+  place only (none while it is under way), and the scanner's range only
+  while Scan is hovered or its report open, around the ship in view.
+  Other ships have no ring.
+
+**Recommended:** a sight ring around **every** ship of the player's at a
+place, the ship in view's a little brighter, so the map shows what the
+fleet has looked at; and a faint **scanner ring** around every ship (under
+way too) while a scanner is researched, since that is the range in which
+rival ships are being watched day by day. No change to what is seen: the
+rules are per ship already. Alternative: rings for the ship in view only,
+as now, with the others' rings while the Next ship button is hovered.
+
+### 6. A pilot at regular speed (owner; its own stage)
+
+Decision 5, never built. In code it is a check in `beginJourney`: a
+regular-speed leg refused with nobody awake aboard (`awakeAboard`), the
+person awake eating through it as they already do. What it touches
+besides: the damaged opening and the tutorial both make their first trip
+at regular speed with everyone asleep (their text, their vmtest scripts
+and the tutorial's steps would need someone woken first), a route
+(point 1) whose regular leg finds nobody awake, a claimed ship with
+nobody aboard, and whether "pilot" is anyone awake or a Pilot job at the
+helm (`ship_stations_art.md` has a helm and a Pilot icon). **Recommended:
+its own small stage after this one,** because it changes the opening and
+the tutorial for a single ship, which this stage must not.
+
+### 7. What else this stage should close
+
+- **Queued encounters are saved** (stage 3's known problem):
+  `Campaign.EncounterQueue` beside `Encounter`. Build.
+- **The death line names its ship** (point 2). Build, words the owner's.
+- **Losing the last ship** (decision 4): unreachable today, since nothing
+  removes a ship, and nothing recommended here removes one either.
+  Recommended: leave it to the piece that first can lose a ship (ship
+  combat, or prisoners taking a helm if the owner picks point 3's
+  alternative), which must then build the no-ship dashboard and Star Map
+  (stage 1's "Losing the first ship"). Owner, only if point 3's
+  alternative is chosen.
+- **A save** gains the route, the reports and the encounter queue: the
+  shape changes, so `CampaignVersion` goes to 10 (older saves refused, no
+  migration).
+- **A one-ship run** keeps everything as it is, except what the owner
+  takes from points 2 and 5 for one ship too (a death line naming its
+  place? the log on the Ships tab, which shows with one ship; the sight
+  ring is already drawn for it). Recommended: the log and the stops on a
+  fast forward apply to one ship too (it is the ship's log, and a death or
+  starving should stop a fast forward whatever the fleet's size); names
+  are added only with two or more, as now.
+
+### For the owner
+
+1. **Travel orders:** a route of stops with Add stop, Return and Clear
+   route on the Star Map, stopping short with a report (recommended), or
+   no new orders and "go there and wait" as it is?
+2. **What stops a fast forward:** besides arrivals, encounters and
+   attacks, a death aboard, someone starting to starve, prisoners
+   breaking out, a route stopped short (recommended)? Any to drop or add?
+3. **Where the player reads back:** a log for each ship on the Ships tab,
+   with "(n new)" on its row and saved (recommended), or one saved message
+   log with a filter by ship?
+4. **A rival meeting a ship out of sight:** keep calling the player, as
+   today (recommended)?
+5. **Prisoners loose on a ship with nobody awake:** a report that stops
+   the fast forward and nothing more (recommended), or they take the ship
+   after a time (which brings losing a ship, and the last ship, into
+   this stage)?
+6. **Memory:** do not freeze ships; let a world under a ship out of sight
+   be frozen past the cap, with a short load when the player looks at it
+   (recommended)? Or freeze ships with nobody awake too?
+7. **The map:** a sight ring around every ship, and a scanner ring around
+   every ship while a scanner is researched (recommended), or the ship in
+   view's only, as now?
+8. **A pilot at regular speed:** its own stage after this one
+   (recommended), and is the pilot anyone awake or a Pilot at the helm?
+9. **With one ship:** the ship's log and the new fast-forward stops apply
+   to a single ship too (recommended), or only with two or more?
+
+## As built (stage 6)
+
+Built 2026-12-20 on `claude/ships-out-of-sight-8c884b` from dev e2cd4ae,
+after the design above and decisions 18 to 26. Commits: 830cb58 (the
+design), 5b325be (a world under a ship out of sight frozen; the
+decisions), then the orders, reports and rings, and this section.
+
+### What a ship out of sight does now
+
+- **It flies its route** (decision 18; `ship_route.go`,
+  `starmap_route.go`). With two or more ships the Star Map has **Add
+  stop**, **Return** and **Clear route** under Next ship, for the ship in
+  view. Add stop on a ship waiting at a place sets it off, as Travel does,
+  and its route begins there; on a ship under way it adds the selected
+  destination after the last stop, the travel window choosing the mode and
+  showing the leg planned from where the ship will then be. Return adds
+  the place the route began, in the last leg's mode. Clear route drops the
+  stops; the journey under way goes on. At each stop the ship arrives as
+  any journey does (sees around, learns who holds the world, may roll
+  contracts, logs it) and goes straight on (`nextLeg`); a gate leg is made
+  at once and the next follows. The route **stops short**, the ship waiting
+  where it is, with a report that stops a fast forward, when a leg cannot
+  begin (fuel, the drive, a refusal: the error is the reason) or when an
+  encounter it met or an attack aboard waits for the player. A stop on the
+  way keeps the player's fast forward; the last stop ends it, as an
+  arrival does. The Star Map draws each ship's stops ahead as a faint
+  dashed line from its destination, and the In transit column lists them.
+- **It reports** (decisions 19, 20, 22, 26; `ship_reports.go`). Every line
+  about a ship is posted as before and kept in **the ship's log**
+  (`Ship.Reports`, the last 50, with the star date, saved). Lines that
+  **stop a fast forward** (and hold the one that runs by itself with
+  nobody to play, `autoHeld`, until the player sets it again or no journey
+  is under way), with the alert's sound:
+  - a death aboard (any cause, from the level's death hook): "Oren has
+    died aboard the Patient Heron of infection." / "…, killed by a xeno.";
+    the wound hook no longer posts its own line for someone aboard a ship
+    (`woundDeathAboard`), so it is said once;
+  - someone starving for 750 ticks (`shipStarvingReportTicks` in
+    `data/config.json`, a draft: an hour of the day), once a bout, a bout
+    ending when they are no longer hungry: "Oren is starving aboard the
+    Patient Heron.";
+  - prisoners breaking out of a makeshift cell (decision 22: that, and
+    nothing more);
+  - a route stopped short;
+  - as before: an arrival, an encounter, an attack (the incident popup).
+  Logged without a stop: departures, arrivals, an encounter met, an attack
+  aboard, the hop's and the haunt's lines, the unguarded cell's warning,
+  the drive repaired. Every line names the ship with two or more ships
+  (`aboardWord`, or the ship's name as before).
+- **The Ships tab** (decision 20): the rows are shorter and **the log of
+  the ship in view** is below them, newest first, new lines marked "new"
+  and the title "(n new)"; it is read once shown. Another ship's row
+  starts "(n new)" while it has lines unread. **Next ship** beside the log
+  puts the next ship in view (not aboard), so its log shows. The tab
+  refreshes when any ship reports.
+- **A rival meeting it** calls the player as before (decision 21): the
+  popup stops the clock; a route stops there.
+- **What each ship sees, on the map** (decision 24): with two or more
+  ships the Star Map draws the sight ring round every ship at a place (the
+  ship in view's a little brighter) and, once a scanner is researched,
+  the scanner's ring round every ship, under way too (`drawFleetRings`).
+  What is seen did not change: it was per ship already (the design's
+  point 5). With one ship the map is as before.
+- **Memory** (decision 23; `orbit_freeze.go`): ships are not frozen. Past
+  the loaded-planet cap, once no other world can go, a world that only
+  ships out of sight are over is frozen, never one with any of the
+  player's people on it (a worker, a robot, anyone with a life), one
+  viewed, or the ship in view's; the ship stays at the place with no
+  orbit, and the world is built again when the ship comes into view (a
+  click on its marker, Next ship, its row, Tab), a short load. A load
+  leaves such a world frozen.
+- **The encounters waiting their turn are saved**
+  (`Campaign.EncounterQueue`, was `WorldManager.encQueue`).
+- **Save version 10** (`CampaignVersion`): a ship's `route`, `route_from`
+  and `reports`, and the campaign's `encounter_queue`. Version 9 saves are
+  refused.
+
+### With one ship (decision 26)
+
+What a one-ship player sees differently: the Ships tab's rows are shorter
+and the ship's log is under them ("Log", no ship named; Next ship is
+hidden); a death aboard, someone aboard starving for an hour and a
+break-out now end a fast forward, and hold the one that runs by itself;
+a death aboard is said by the ship's report rather than the wound line,
+in the same words ("Oren has died of infection."), and a death by any
+other cause aboard now has a line ("Oren has died.", "Oren has died,
+killed by a xeno."). The Star Map, its buttons, the encounter popup and
+every other line are as before: routes and the rings show only with two
+or more ships.
+
+### Measured (memory and step time)
+
+On this machine, the test campaign `newRemoteWorld` seed 42 (a colony,
+the first ship over another world), the heap after two GCs, throwaway
+tests not committed:
+
+| | dev e2cd4ae | this branch |
+|---|---|---|
+| A ship level | 3.3 MB | 3.3 MB |
+| `stepBackground` of one ship, 2 awake / nobody awake | 24 µs / 3 µs | the same |
+| Five more ships over five more worlds: worlds loaded | 6 | 3 (the cap) |
+| … heap added | +657 MB | +182 MB |
+| … `TickBackground` a tick | 172 to 177 µs | 172 µs |
+| A real world (`TestMeasureLoadedPlanet`) | 12 to 281 MB | the same |
+
+A first run of the branch's measurement read 250 µs a tick and the game
+log showed every made ship's crew idle over and over: it came from ship
+files left in the shared `saves/campaign/remote` by earlier test runs,
+which a new campaign of that name resumes its ships from
+(`buildShip`), not from the change; with the folder moved away both
+branches read 172 µs and no repeating line. The new tests give their
+campaign a folder of its own (`ownCampaignFolder`); the old tests that
+share "Remote" are as before (known problems).
+
+### Choices (drafts for the owner)
+
+- A stop on the way does not end the player's fast forward; the last
+  stop does.
+- Add stop on a ship waiting at a place sets it off at once (as Travel).
+- Return uses the mode of the route's last leg.
+- Routes and their buttons show only with two or more ships (decision 26
+  names the log and the stops for one ship, not routes).
+- The log keeps 50 lines a ship; it is read when shown on the Ships tab.
+- The starving threshold: 750 ticks (an hour); once a bout.
+- A death's line: "<name> has died[ aboard the <ship>][ of <cause> | ,
+  killed by <who>]."
+- The rings' colours: the sight ring as before, the scanner ring a faint
+  blue, both brighter for the ship in view.
+- The encounter popup's words are unchanged with one ship (the design
+  said it would name the ship with one too; decision 21 kept "as today").
+
+### What differs from the design, and why
+
+- The Ships tab's row click still goes aboard (stage 2's owner choice);
+  the log follows the ship in view, and the tab's Next ship changes it.
+- Deaths of the colony's people on worlds are as before: only ships'
+  deaths are new reports.
+
+### Known problems
+
+- Tests that make a campaign named "Remote" share `saves/campaign/remote`,
+  and a ship is resumed from a file an earlier test left there
+  (`buildShip`); a run of the game package can then leave
+  `TestTransferCargo` failing when run alone until the folder is
+  removed. Pre-existing; the new tests avoid it.
+- After a load, someone starving aboard is reported again once (the bout
+  is not saved).
+- A ship's name on the map can still sit over a world's name at a crowded
+  spot (stage 3).
+- The fast forward can only be set from a ship under way's Star Map or a
+  level; with only another ship under way the Star Map's button is Travel
+  Here (as before).
+
+### Missing art
+
+None: the log is text, the rings and route are drawn lines.
+
+### Tests
+
+- `orbit_freeze_test.go`: a world under a ship out of sight frozen past
+  the cap, and built again when it comes into view (and the first ship's,
+  once out of sight, frozen in turn); never a viewed world or one with the
+  player's people (a worker put on it keeps it; taken off, it goes); a
+  staffed world emptied by Beam Up, frozen and thawed, holds the same
+  entities, tiles and stores; frozen across a save and load.
+- `ship_route_test.go`: a route of two stops and Return flown out of
+  sight, ending where it began, the log naming the legs; a stop on the way
+  keeps the fast forward; a route stopped short for fuel, and for an
+  encounter; a route, an unread log and a queued encounter saved and
+  loaded.
+- `ship_reports_test.go`: a death aboard a ship out of sight reported once,
+  naming the ship, stopping the fast forward; starving reported once a
+  bout; a stop holds the fast forward that runs by itself until set again;
+  a break-out reported and stopping it; one ship's log and death line
+  (no ship named); the Ships tab's log, "(n new)", Next ship and refresh.
+- Changed: `ships_travel_test.go` reads the queue from the campaign.
+- vmtest `ships_route` (new, seed 4343): frames
+  `vmtest/out/ships_route/<commit>/`: `0001_route_set` (the route set, the
+  rings), `0002_out_of_sight` (the first in view, the second on its second
+  leg, scanner rings round both), `0003_ships_tab_new`, `0004_ship_log`,
+  `0005_route_cleared`. `debug arrive` now ends the journey under way only
+  (a route goes on to its next leg).
+
+### Checks
+
+On a146243 (the code; this section is docs only), logs in the main
+checkout's `.claude/checks/a146243/`. Dev's baseline: e2cd4ae's
+`vmtest-all` (`.claude/checks/e2cd4ae/vmtest-all.log`, 98 of 98, 3 min
+14 s); 39008f4's soak and history dump.
+
+- **`make test`** (`make-test.log`, 3 min 44 s): every package passes (686
+  tests in the game package, 177 in the campaign package).
+- **`make vmtest-all`** (`vmtest-all.log`, 3 min 42 s): 99 of 99 pass,
+  `ships_route` among them. Against dev's, 85 scripts' states are byte for
+  byte identical, the tutorial and the opening among them (no new stop
+  fires in either). Eleven differ only by the new `route`, `reports` and
+  `unread` fields of `player_ships` (`derelict_adrift`, the three
+  `prisoners_*`, `ship_claim`, `ships_transfer`, `ships_travel`,
+  `ships_two`, the three `shipyard*`). `lives` and `lives_ties` gain one
+  message each, "Soren has died." / "Dax has died.": a debug kill aboard
+  the one ship now has its death line (a one-ship change, above).
+- **`make vmtest-check`** (`vmtest-check.log`, `vmhook.go` changed): ok.
+- **History dump** (`history-dump.log`, 1.6 s): identical to 39008f4's.
+- **`make soak`** (`soak.log`, 8 min 57 s): every table row and PASS line
+  identical to 39008f4's. No soak flies the player's ships, and no
+  background level steps differently: freezing only applies under a ship
+  out of sight, which no soak has.
+- **The game's log** in a two-ship run with the second flying its route
+  out of sight for 6,000 ticks: no new repeating line.

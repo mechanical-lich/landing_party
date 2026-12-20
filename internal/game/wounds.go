@@ -67,7 +67,7 @@ func setWoundNews(c *campaign.Campaign) {
 		for _, m := range res.Marks {
 			noteMark(c, e, m)
 		}
-		if res.Died {
+		if res.Died && (woundDeathAboard == nil || !woundDeathAboard(e)) { // aboard a ship, its report says it (ship_reports.go)
 			message.PostMessage("Crew", fmt.Sprintf("%s has died of %s.", colonistName(e),
 				components.WoundsOf(e).DiedOf)) // DRAFT
 		}

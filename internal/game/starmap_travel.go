@@ -80,6 +80,7 @@ func (p *starMapPanel) openTravelModal(loc *campaign.Location) {
 }
 
 func (p *starMapPanel) closeTravelModal() {
+	p.addingStop = false
 	p.travelModal.SetVisible(false)
 	p.travelOpen = false
 	p.ftlArmed = false
@@ -101,8 +102,8 @@ func planDays(pl campaign.TravelPlan) string {
 // fillTravelModal writes the modes' lines and buttons for the destination
 // as things stand (fuel and who is awake change while it is open).
 func (p *starMapPanel) fillTravelModal() {
-	ftl := p.campaign.Plan(p.ship().record(), p.travelTo, campaign.ModeFTL)
-	reg := p.campaign.Plan(p.ship().record(), p.travelTo, campaign.ModeRegular)
+	ftl := p.campaign.Plan(p.legShip(), p.travelTo, campaign.ModeFTL) // a stop: from where the ship will be (stage 6)
+	reg := p.campaign.Plan(p.legShip(), p.travelTo, campaign.ModeRegular)
 	fuel := p.fuelAvailable()
 	p.tmFTL.Text = fmt.Sprintf("FTL: fuel %d / %d, %s", ftl.Fuel, fuel, planDays(ftl)) // DRAFT
 	p.tmShield.Text = ""
@@ -165,7 +166,12 @@ func (p *starMapPanel) travelRegular() { p.beginJourney(campaign.ModeRegular) }
 // beginJourney sets off in mode and closes the modal.
 func (p *starMapPanel) beginJourney(mode string) {
 	to := p.travelTo
+	stop := p.addingStop
 	p.closeTravelModal()
+	if stop {
+		p.finishStop(to, mode) // Add stop's window (stage 6)
+		return
+	}
 	if err := p.wm.BeginJourney(to, mode); err != nil {
 		p.status = "Travel failed: " + err.Error()
 		return

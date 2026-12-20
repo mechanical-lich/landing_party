@@ -110,7 +110,35 @@ docs/brainstorm/multiple_ships_plan.md, "As built (stage 1)".
   `ViewShip`). An arrival is news (named, `arrivedShip`) and ends the
   player's fast forward; the header's journey line is the ship in view's,
   else another's by name, with how many are under way. Encounters met
-  while one is pending wait their turn (`encQueue`, not saved).
+  while one is pending wait their turn (`Campaign.EncounterQueue`, saved
+  since stage 6).
+- **A ship out of sight** (stage 6). *Routes* (`ship_route.go`,
+  `starmap_route.go`): a ship's `Route` is the stops after its journey,
+  each with its mode; on arrival `finishJourney` calls `nextLeg`, which
+  begins the next leg (`beginJourney`, so fuel, the drive and refusals
+  apply) or stops the route short with a report when a leg cannot begin
+  or the ship has an encounter or an incident waiting (`routeHeld`). A
+  stop on the way keeps the player's fast forward; the last ends it.
+  `RouteFrom` is where it began, for Return. The Star Map's Add stop,
+  Return and Clear route (two or more ships) order the ship in view; the
+  travel window plans a stop from the route's end (`legShip`,
+  `Ship.LegFrom`). *Reports* (`ship_reports.go`): `report` posts a line
+  and keeps it in the ship's log (`Ship.Reports`, 50 lines, saved);
+  `stop` ends the fast forward and sets `autoHeld`, which holds the
+  fast forward that runs with nobody to play until the player sets it
+  again. Stops: a death aboard (from the death hook, `reportDeath`; the
+  wound hook leaves a ship's death line to it, `woundDeathAboard`),
+  someone starving for `shipStarvingReportTicks` (config, once a bout,
+  `watchShips`), prisoners breaking out, a route stopped short. Logged
+  without a stop: departures, arrivals, encounters, attacks, the hop's
+  and the haunt's lines, the unguarded cell. With one ship the log and the
+  stops are the same and no line names the ship (`aboardWord`). The Ships
+  tab shows the ship in view's log under the rows (read once shown),
+  "(n new)" on another ship's row, and Next ship. *Rings*: with two or
+  more ships the Star Map draws the sight ring round every ship at a place
+  and, with a scanner, the scanner ring round every ship
+  (`drawFleetRings`). *Memory*: a world under a ship out of sight may be
+  frozen past the cap (`orbit_freeze.go`; background_simulation.md).
 - **Renaming** (stage 3): the Ships tab's name field renames the ship in
   view (`RenameShip`: trimmed, at most 32 letters, none another ship has;
   `Title` only).

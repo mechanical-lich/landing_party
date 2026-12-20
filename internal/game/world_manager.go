@@ -121,12 +121,16 @@ type WorldManager struct {
 	// fastForward is the player's choice to run a journey's days quickly;
 	// arrived is set when a journey ends (journey.go).
 	fastForward bool
-	arrived     bool
+	// autoHeld holds the fast forward that runs by itself with nobody to
+	// play, after a report that stops one (ship_reports.go), until the
+	// player sets it again or no journey is under way.
+	autoHeld bool
+	// starving is how long each person aboard a ship has been starving,
+	// in ticks, -1 once told this bout (ship_reports.go).
+	starving map[*ecs.Entity]int
+	arrived  bool
 	// arrivedShip is the ship whose journey ended last (stage 3).
 	arrivedShip string
-	// encQueue is the encounters met while another awaited its answer
-	// (stage 3: several journeys at once); shown in turn. Not saved.
-	encQueue []*campaign.Encounter
 	// claims is the decks whose helm was taken this step, made the
 	// player's ships at the end of it (ship_claim.go). Not saved: a step's.
 	claims []string
@@ -306,7 +310,9 @@ func maxLoadedPlanets() int {
 }
 
 // enforceLoadedCap freezes the least recently visited planets until the count is
-// within the cap. One in a ship's orbit, or viewed, is never evicted.
+// within the cap. One viewed, or under the ship in view, is never evicted;
+// one under a ship out of sight only after every other, and only with none
+// of the player's people on it (orbit_freeze.go).
 func (wm *WorldManager) enforceLoadedCap() error {
 	for len(wm.loaded) > maxLoadedPlanets() {
 		victim := ""
@@ -316,11 +322,15 @@ func (wm *WorldManager) enforceLoadedCap() error {
 			}
 		}
 		if victim == "" {
+			victim = wm.underShipVictim() // a world under a ship out of sight (stage 6)
+		}
+		if victim == "" {
 			return nil
 		}
 		if err := wm.Freeze(wm.Campaign.Locations[victim], wm.loaded[victim]); err != nil {
 			return err
 		}
+		wm.forgetLanding(victim)
 	}
 	return nil
 }
@@ -344,6 +354,7 @@ func (wm *WorldManager) TotalColonists() int {
 
 func NewWorldManager(c *campaign.Campaign) *WorldManager {
 	observerRunActive = c != nil && c.Observer
+	woundDeathAboard = nil // set below, once the ships are built
 	spreadRunActive = c.SpreadRun()
 	systems.PlayerFaction = playerPeopleFaction(c)
 	setPlayerPocket(c)
@@ -390,6 +401,7 @@ func NewWorldManager(c *campaign.Campaign) *WorldManager {
 		wm.view.ship = wm.ships[0].rec.ID
 		wm.restoreViewShip()
 	}
+	woundDeathAboard = func(e *ecs.Entity) bool { return wm.shipOfEntity(e) != nil }
 	return wm
 }
 
@@ -491,6 +503,7 @@ func (wm *WorldManager) TickBackground(live *MainState) {
 	// One world frame is one tick of the campaign clock, wherever the player is.
 	wm.Campaign.TickStarDate()
 	wm.stepPrisoners() // the downed taken, the brig, makeshift cells (prisoners.go)
+	wm.watchShips()    // someone starving aboard (ship_reports.go)
 	for _, sh := range wm.ships {
 		wm.stepTransit(sh) // a journey under way moves on with the clock (journey.go)
 	}

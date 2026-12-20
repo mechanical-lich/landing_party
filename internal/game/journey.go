@@ -71,7 +71,11 @@ func (wm *WorldManager) journeyReason(sh *playerShip, toID string) string {
 // days (a gate jump, a jump of no distance) is made at once, as Travel.
 // Otherwise the ship leaves its orbit and is in transit.
 func (wm *WorldManager) BeginJourney(toID, mode string) error {
-	return wm.beginJourney(wm.viewedShip(), toID, mode)
+	if err := wm.beginJourney(wm.viewedShip(), toID, mode); err != nil {
+		return err
+	}
+	wm.autoHeld = false // the player's order: a journey with nobody to play runs by itself again
+	return nil
 }
 
 // beginJourney is BeginJourney for sh.
@@ -116,7 +120,7 @@ func (wm *WorldManager) beginJourney(sh *playerShip, toID, mode string) error {
 	sh.rec.Transit = t
 	sh.rec.LocationID = "" // under way: at neither end until it arrives (owner, 2026-12-13)
 	wm.fastForward = false
-	message.PostMessage("Star Map", fmt.Sprintf("Under way to %s: %s, about %s.", c.KnownName(c.Locations[toID]), modeName(plan.Mode), daysText(t.DaysLeft()))) // DRAFT
+	wm.report(sh, "Star Map", fmt.Sprintf("Under way to %s: %s, about %s.", c.KnownName(c.Locations[toID]), modeName(plan.Mode), daysText(t.DaysLeft())), false) // DRAFT
 	return nil
 }
 
@@ -172,7 +176,7 @@ func (wm *WorldManager) journeyMoment(sh *playerShip, ev campaign.TransitEvent) 
 			}
 		}
 		if n > 0 {
-			message.PostMessage(wm.shipWord(sh), fmt.Sprintf("The hop drags on. %d awake aboard feel it.", n)) // DRAFT
+			wm.report(sh, wm.shipWord(sh), fmt.Sprintf("The hop drags on. %d awake aboard feel it.", n), false) // DRAFT
 		}
 	default:
 		wm.exposureMoment(sh, ev) // stages 3 to 5
@@ -226,6 +230,7 @@ func (wm *WorldManager) finishJourney(sh *playerShip) {
 		return
 	}
 	sh.rec.Transit = nil
+	ff := wm.fastForward
 	wm.fastForward = false
 	if err := wm.arrive(sh, t.To, t.Met); err != nil {
 		message.PostMessage("Star Map", "Arrival failed: "+err.Error())
@@ -236,9 +241,17 @@ func (wm *WorldManager) finishJourney(sh *playerShip) {
 	if wm.manyShips() {
 		who = sh.title() + " arrived" // which ship (stage 2) DRAFT
 	}
-	message.PostMessage("Star Map", fmt.Sprintf("%s at %s.", who, c.KnownName(c.Locations[t.To]))) // DRAFT
+	wm.report(sh, "Star Map", fmt.Sprintf("%s at %s.", who, c.KnownName(c.Locations[t.To])), false) // DRAFT
 	wm.arrived = true
 	wm.arrivedShip = sh.rec.ID // which ship (stage 3: several journeys at once)
+	// A route goes on (stage 6, decision 18): a stop on the way keeps the
+	// fast forward; the last stop, or a route stopped short, ends it.
+	if wm.nextLeg(sh) {
+		wm.fastForward = ff && !wm.autoHeld
+	}
+	if !wm.AnyInTransit() {
+		wm.autoHeld = false
+	}
 }
 
 // TakeArrived reports (once) that a journey ended since it was last asked:
@@ -267,17 +280,26 @@ func (wm *WorldManager) nobodyToPlay() bool {
 
 // AutoForward reports a journey under way that runs by itself (nobody to
 // play with).
-func (wm *WorldManager) AutoForward() bool { return wm.AnyInTransit() && wm.nobodyToPlay() }
+// A report that stops a fast forward holds this one too (autoHeld) until
+// the player sets the fast forward again (ship_reports.go).
+func (wm *WorldManager) AutoForward() bool {
+	return wm.AnyInTransit() && wm.nobodyToPlay() && !wm.autoHeld
+}
 
 // FastForwarding reports a journey whose days are being run quickly: by
 // itself, or by the player's choice.
 func (wm *WorldManager) FastForwarding() bool {
-	return wm.AnyInTransit() && (wm.fastForward || wm.nobodyToPlay())
+	return wm.AnyInTransit() && (wm.fastForward || wm.nobodyToPlay() && !wm.autoHeld)
 }
 
 // SetFastForward is the player's choice to run the journey's days quickly
 // (true) or play on (false).
-func (wm *WorldManager) SetFastForward(on bool) { wm.fastForward = on && wm.AnyInTransit() }
+func (wm *WorldManager) SetFastForward(on bool) {
+	wm.fastForward = on && wm.AnyInTransit()
+	if on {
+		wm.autoHeld = false
+	}
+}
 
 // fastForwardWallBudget stops a frame's fast forward once the tuning's
 // frame_budget_ms of wall-clock time has passed, so the game keeps its frame
@@ -301,7 +323,7 @@ func (wm *WorldManager) fastForwardFrame(live *MainState, ran int) {
 	}
 	cfg := campaign.TravelCfg()
 	n := max(cfg.FFTicksPerFrame, 1)
-	if wm.nobodyToPlay() {
+	if wm.nobodyToPlay() && !wm.autoHeld {
 		n = max(cfg.AutoTicksPerFrame, n)
 	}
 	deadline := time.Now().Add(time.Duration(max(cfg.FrameBudgetMS, 1)) * time.Millisecond)

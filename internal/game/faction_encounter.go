@@ -36,7 +36,7 @@ func (wm *WorldManager) noteInterception(e *campaign.Encounter) {
 	}
 	if c.Encounter.Pending() {
 		if wm.manyShips() {
-			wm.encQueue = append(wm.encQueue, e) // another ship's, in turn (stage 3)
+			c.EncounterQueue = append(c.EncounterQueue, e) // another ship's, in turn (stage 3), saved (stage 6)
 		}
 		return
 	}
@@ -47,6 +47,7 @@ func (wm *WorldManager) noteInterception(e *campaign.Encounter) {
 		return
 	}
 	message.PostMessage("Alert", wm.encounterLine(e))
+	wm.logShip(wm.encounterShip(e), wm.encounterLine(e), false) // the ship's log (stage 6)
 	log.Printf("[faction] interception: %s (%s) near %s", e.FleetID, e.At, e.LocationID)
 	if shiplessRun() {
 		// An observer run has no player ship to meet one (only Travel

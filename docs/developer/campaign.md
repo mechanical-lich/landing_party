@@ -38,7 +38,9 @@ rest are paused (serialized to disk or parked in memory).
   `ShipAt(owner, locID)`, `InTransitOf`; `ShipsAt` is every owner's;
   `ShipPlace(s)`, `ShipXY(s)`, `ShipLocation(s)`, `ShipAdrift(s)`. A load
   checks the list's rules (`checkShips`: IDs unique, no fleet on the
-  player's ship, no ship among the eggs). `CampaignVersion` is 4.
+  player's ship, no ship among the eggs). A ship of the player's also
+  carries its route (`Route`, `RouteFrom`) and its log (`Reports`)
+  (`ship_orders.go`, multiple ships stage 6). `CampaignVersion` is 10.
   Research, the Encyclopedia, Legends, quests, relationships, the setup and
   the clock stay on the `Campaign`.
 - `Location` — a **descriptor**, never holds a `*world.Level`. Holds the
@@ -242,7 +244,8 @@ driven by data templates + a tuning file:
   locations in `Campaign.Locations`. `GenSeq`/`TravelSeq` number systems and
   quests and count jumps. Loading a save **replays** the persisted data and
   `BindQuests()` rebuilds runtime indices/evaluators — content is never
-  re-derived. `CampaignVersion` (`campaign.go`, 3 since the saved view of
+  re-derived. `CampaignVersion` (`campaign.go`, 10 since a ship's route and
+  log and the encounters waiting their turn, multiple ships stage 6; 3 since the saved view of
   multiple ships stage 2: `view_ship`, `view_world`; 2 since the list of
   ships) is the save's schema version,
   bumped when a save's shape changes; `campaign.CheckLoadedCampaign` (called by

@@ -232,7 +232,15 @@ As designed below, with these details:
   those through `restoreLoaded`. Only `Travel` and `EnterStartingOrbit` move
   `scenario.Active()`.
 - Past `maxLoadedPlanets`, the least recently visited planet other than the one in
-  orbit freezes.
+  orbit freezes. With several ships (multiple ships, stage 6, `orbit_freeze.go`),
+  once no other planet can go, a world that only ships out of sight are over
+  freezes too (`underShipVictim`), if none of the player's people are on it (no
+  worker, robot or anyone with a life), it is not viewed and it is not the ship in
+  view's orbit; its ship stays at the place with no orbit (`orbitID` "") and the
+  world is built again when that ship comes into view (`setViewShip` →
+  `orbitAgain`). A load leaves such a world frozen (`orbitOthers` skips a world
+  that has a file and was not loaded at the save). Six ships over six worlds hold
+  three worlds, not six (about 180 MB instead of 660 on the test campaign).
 - `TotalColonists` replaces the wipe check's stored-tally arithmetic. That also fixes
   an old bug: crew on the orbited planet went uncounted while the player was aboard.
 - Quest fixtures also spawn on arrival at a planet that stayed loaded, since no thaw

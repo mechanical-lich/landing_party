@@ -148,12 +148,20 @@ func (b *tutorialBridge) dashWidget(name string) minui.Element {
 			return sp.xfer.sendCarBtn
 		case "xferOther":
 			return sp.xfer.otherBtn
+		case "shipNextBtn": // the log's Next ship (stage 6)
+			return sp.nextBtn
 		}
 	}
 	if p := d.starMapPanel(); p != nil && b.lastCtx == "dash:starmap" {
 		switch name {
 		case "nextShipBtn":
 			return p.nextShipBtn
+		case "addStopBtn": // the route (stage 6)
+			return p.addStopBtn
+		case "returnBtn":
+			return p.returnBtn
+		case "clearRouteBtn":
+			return p.clearRouteBtn
 		case "locList":
 			return p.locList
 		case "locateBtn":

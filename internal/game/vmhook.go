@@ -1700,7 +1700,7 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 			return "", fmt.Errorf("not in transit")
 		}
 		t := wm.viewedShip().transit()
-		for wm.viewedShip().record().InTransit() {
+		for wm.viewedShip().transit() == t { // this journey only: a route goes on to its next leg (stage 6)
 			wm.Campaign.TickStarDate()
 			wm.stepTransit(wm.viewedShip())
 		}

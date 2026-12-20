@@ -16,7 +16,7 @@ import (
 // generation. Bump it when a save's shape changes in a way an older save
 // can't be read as; a campaign of any other version is refused on load
 // (CheckLoadedCampaign, game.LoadCampaign).
-const CampaignVersion = 9 // 9: a saved task records whether the player ordered it (radiation_avoidance_plan.md)
+const CampaignVersion = 10 // 10: a ship's route and log, and the encounters waiting their turn (multiple_ships_plan.md, stage 6)
 
 type Campaign struct {
 	// Version is the save-schema version (see CampaignVersion).
@@ -161,6 +161,10 @@ type Campaign struct {
 	// Encounter is a faction ship met in space awaiting the player's
 	// answer, or just answered (phase D; faction_intercept.go).
 	Encounter *Encounter `json:"encounter,omitempty"`
+	// EncounterQueue are encounters other ships of the player's met while
+	// one awaited its answer, put to the player in turn (multiple ships,
+	// stages 3 and 6).
+	EncounterQueue []*Encounter `json:"encounter_queue,omitempty"`
 	// EncounterSeq numbers boarding locations.
 	EncounterSeq int `json:"encounter_seq,omitempty"`
 

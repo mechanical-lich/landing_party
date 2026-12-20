@@ -1,0 +1,81 @@
+{"name":"ships_route","seed":4343,"config":{"rivalsByCount":true}}
+# A ship out of sight (docs/brainstorm/multiple_ships_plan.md, stage 6): a
+# second ship is given a route on the Star Map (Add stop twice, Return), the
+# route drawn ahead and a sight and scanner ring round every ship; it arrives at its
+# first stop and goes straight on; with the first ship in view the Ships
+# tab shows the second's new lines on its row; Next ship there shows its
+# log, then read; Clear route drops the stops.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"VM Route"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"4343"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"debug","cmd":"wake 6"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"row:locList:start"}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"campaign.in_orbit","eq":true}
+{"op":"debug","cmd":"journeys played"}
+{"op":"click","target":"dash:returnShipBtn"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":60}
+{"op":"debug","cmd":"cheat ship science"}
+# A scanner, so each ship's scanner ring shows.
+{"op":"debug","cmd":"cheat research ship_scanner_1"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"player_ships.#","eq":2}
+{"op":"key","key":"O"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"tab:starmap"}
+{"op":"wait","ticks":2}
+{"op":"click","target":"dash:nextShipBtn"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"player_ships.1.in_view","eq":true}
+# Add stop: the first sets it off, the second follows it, Return brings it home.
+{"op":"click","target":"row:locList:unidentified:0"}
+{"op":"click","target":"dash:addStopBtn"}
+{"op":"click","target":"dash:tmRegular"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"player_ships.1.in_transit","eq":true}
+{"op":"assert","path":"player_ships.1.route.#","eq":0}
+{"op":"click","target":"row:locList:unidentified:1"}
+{"op":"click","target":"dash:addStopBtn"}
+{"op":"click","target":"dash:tmRegular"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"player_ships.1.route.#","eq":1}
+{"op":"click","target":"dash:returnBtn"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"player_ships.1.route.#","eq":2}
+{"op":"screenshot","name":"route_set"}
+# The first stop reached: straight on to the next.
+{"op":"debug","cmd":"arrive"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"player_ships.1.in_transit","eq":true}
+{"op":"assert","path":"player_ships.1.route.#","eq":1}
+# Out of sight: the first ship in view; the second's new lines on its row.
+{"op":"click","target":"dash:nextShipBtn"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"player_ships.0.in_view","eq":true}
+{"op":"screenshot","name":"out_of_sight"}
+{"op":"click","target":"tab:ships"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"player_ships.1.unread","ne":0}
+{"op":"screenshot","name":"ships_tab_new"}
+{"op":"click","target":"dash:shipNextBtn"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"player_ships.1.in_view","eq":true}
+{"op":"assert","path":"player_ships.1.unread","eq":0}
+{"op":"screenshot","name":"ship_log"}
+# Clear route: the journey under way goes on, no stops after it.
+{"op":"click","target":"tab:starmap"}
+{"op":"wait","ticks":2}
+{"op":"click","target":"dash:clearRouteBtn"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"player_ships.1.route.#","eq":0}
+{"op":"assert","path":"player_ships.1.in_transit","eq":true}
+{"op":"screenshot","name":"route_cleared"}

@@ -33,8 +33,8 @@ import (
 type starMapPanel struct {
 	// conditions caches each site's condition line (site_condition.go).
 	conditions map[string]string
-	campaign *campaign.Campaign
-	wm       *WorldManager
+	campaign   *campaign.Campaign
+	wm         *WorldManager
 
 	// Canvas rect (content region above the bottom control strip).
 	canvasX, canvasY, canvasW, canvasH int
@@ -63,10 +63,10 @@ type starMapPanel struct {
 	// the jumps priced.
 	listLit int
 
-	locateBtn *minui.Button
-	travelBtn *minui.Button
-	viewBtn   *minui.Button
-	scanBtn   *minui.Button
+	locateBtn   *minui.Button
+	travelBtn   *minui.Button
+	viewBtn     *minui.Button
+	scanBtn     *minui.Button
 	pauseBtn    *minui.Button
 	beamDownBtn *minui.Button
 	beamUpBtn   *minui.Button
@@ -76,6 +76,10 @@ type starMapPanel struct {
 	// nextShipBtn selects the next of the player's ships, with more than
 	// one (multiple ships stage 3, starmap_ships.go).
 	nextShipBtn *minui.Button
+	// The route orders (stage 6, starmap_route.go); addingStop while the
+	// travel window chooses a stop's mode rather than a journey's.
+	addStopBtn, returnBtn, clearRouteBtn *minui.Button
+	addingStop                           bool
 
 	// The travel modal (FTL plan, stage 2): both modes for the selected
 	// destination, each with its fuel, days and warning. travelTo is the
@@ -180,7 +184,6 @@ func newStarMapPanel(c *campaign.Campaign, wm *WorldManager) *starMapPanel {
 	p.scanBtn.SetPosition(880, btnY)
 	p.scanBtn.SetSize(120, 30)
 	p.scanBtn.OnClick = p.scan
-
 
 	p.pauseBtn = minui.NewButton("sm_pause", "")
 	p.pauseBtn.SetPosition(1008, btnY)
@@ -973,7 +976,7 @@ func (p *starMapPanel) worldToScreen(wx, wy float64) (float32, float32) {
 
 func (p *starMapPanel) inCanvas(x, y int) bool {
 	return x >= p.canvasX && x < p.canvasX+p.canvasW && y >= p.canvasY && y < p.canvasY+p.canvasH &&
-		!tutorialBlocksClick(x, y)
+		!tutorialBlocksClick(x, y) && !p.overShipButtons(x, y)
 }
 
 func (p *starMapPanel) handleCanvasInput() {
@@ -1094,8 +1097,11 @@ func (p *starMapPanel) Draw(screen *ebiten.Image) {
 		}
 	}
 
-	// The ship's sight range: a faint ring (what arriving here showed).
-	if cur != nil && !spreadRun() {
+	// The ship's sight range: a faint ring (what arriving here showed);
+	// with two or more ships, every ship's, and their scanners' (stage 6).
+	if p.wm.manyShips() && !spreadRun() {
+		p.drawFleetRings(canvas)
+	} else if cur != nil && !spreadRun() {
 		if r := p.campaign.SightRange(); r > 0 {
 			cx, cy := p.worldToScreen(cur.X, cur.Y)
 			vector.StrokeCircle(canvas, cx, cy, float32(r*p.zoom), 1, color.RGBA{42, 54, 70, 95}, true)
@@ -1147,6 +1153,9 @@ func (p *starMapPanel) Draw(screen *ebiten.Image) {
 	p.drawFleets(canvas)
 	p.drawOwnerless(canvas)
 	p.drawShips(canvas) // every ship of the player's (stage 3; the one ship's journey as before)
+	if p.wm.manyShips() {
+		p.drawRoutes(canvas) // their stops ahead (stage 6)
+	}
 	// The galaxy's header: its shape and how much of it is found and identified.
 	if name := p.campaign.ShapeName(); name != "" {
 		known, total := p.campaign.IdentifiedCount()
@@ -1155,6 +1164,7 @@ func (p *starMapPanel) Draw(screen *ebiten.Image) {
 
 	if p.wm.manyShips() && !shiplessRun() {
 		p.nextShipBtn.Draw(screen)
+		p.drawRouteControls(screen)
 	}
 
 	// Bottom control strip.
@@ -1210,7 +1220,11 @@ func (p *starMapPanel) Draw(screen *ebiten.Image) {
 	if t := p.ship().transit(); t != nil {
 		// Under way: the journey, not the selection.
 		mlge_text.Draw(screen, "In transit", 16, infoX, lblY, color.RGBA{220, 230, 255, 255}) // DRAFT
-		drawWrappedClip(screen, p.wm.transitLine()+". Nothing reaches the ship until it arrives.", 12, infoX, lblY+24, infoW, 16, infoMaxY, dashBodyColor) // DRAFT
+		line := p.wm.transitLine() + ". Nothing reaches the ship until it arrives."           // DRAFT
+		if r := p.routeShown(); r != "" {
+			line += " " + r + "." // DRAFT
+		}
+		drawWrappedClip(screen, line, 12, infoX, lblY+24, infoW, 16, infoMaxY, dashBodyColor)
 	} else if sel != nil && !sel.Identified {
 		mlge_text.Draw(screen, campaign.UnidentifiedName, 16, infoX, lblY, color.RGBA{220, 230, 255, 255})
 		mlge_text.Draw(screen, fmt.Sprintf("fuel %d / %d", p.shownFuel(sel.ID), p.fuelAvailable()), 13, infoX, lblY+24, dashBodyColor)

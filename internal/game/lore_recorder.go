@@ -113,6 +113,9 @@ func (r *loreRecorder) recordDeath(e *ecs.Entity) {
 			s.leaveGrave(s.level, e, place, cause)
 			sawDeath(s.level, e)
 			s.wm.grieve(e)
+			if sh := s.wm.shipOfState(s); sh != nil {
+				s.wm.reportDeath(sh, e, r.lastHit[e]) // the ship's log; stops a fast forward (stage 6)
+			}
 		}
 		s.campaign.RecordLive(typ, loc, vars, history.Figure{Name: name, Role: "colonist", Fate: "died"})
 		if loc != nil && countLevelColonists(s.level, colony) == 0 {

@@ -14,7 +14,6 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/world"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
 	"github.com/mechanical-lich/mlge/ecs"
-	"github.com/mechanical-lich/mlge/message"
 	"github.com/mechanical-lich/mlge/task"
 )
 
@@ -67,7 +66,7 @@ func (wm *WorldManager) laterOutcome(sh *playerShip, e *ecs.Entity, id string, r
 	}
 	l.Changed = true
 	name := colonistName(e)
-	message.PostMessage(wm.shipWord(sh), fmt.Sprintf("%s came out of the hop very quiet.", name)) // DRAFT
+	wm.report(sh, wm.shipWord(sh), fmt.Sprintf("%s came out of the hop very quiet.", name), false) // DRAFT
 	wm.Campaign.RecordLive("changed_by_hop", wm.Campaign.ShipLocation(sh.rec), map[string]string{"colonist": name})
 	return true
 }
@@ -119,7 +118,7 @@ func (wm *WorldManager) robotOutcome(e *ecs.Entity, id string) {
 			}
 			wc.CurrentTask = nil
 		}
-		message.PostMessage(wm.shipWord(wm.shipOfEntity(e)), fmt.Sprintf("%s has stopped answering orders since the hop.", name)) // DRAFT
+		wm.report(wm.shipOfEntity(e), wm.shipWord(wm.shipOfEntity(e)), fmt.Sprintf("%s has stopped answering orders since the hop.", name), false) // DRAFT
 	default:
 		if wc != nil {
 			if wc.WorkMult == 0 {
@@ -127,7 +126,7 @@ func (wm *WorldManager) robotOutcome(e *ecs.Entity, id string) {
 			}
 			wc.WorkMult *= 0.5
 		}
-		message.PostMessage(wm.shipWord(wm.shipOfEntity(e)), fmt.Sprintf("%s has been working wrongly since the hop.", name)) // DRAFT
+		wm.report(wm.shipOfEntity(e), wm.shipWord(wm.shipOfEntity(e)), fmt.Sprintf("%s has been working wrongly since the hop.", name), false) // DRAFT
 	}
 }
 
@@ -207,7 +206,7 @@ func (wm *WorldManager) haunt(sh *playerShip, rng *rand.Rand) {
 		return
 	}
 	sh.level().AddEntity(e)
-	message.PostMessage(wm.shipWord(sh), "The crew say one part of the ship feels wrong since the hop.") // DRAFT
+	wm.report(sh, wm.shipWord(sh), "The crew say one part of the ship feels wrong since the hop.", false) // DRAFT
 	wm.Campaign.RecordLive("ship_unsettled", wm.Campaign.ShipLocation(sh.rec), nil)
 	wm.fastForward = false
 }
@@ -231,7 +230,7 @@ func (wm *WorldManager) incursion(sh *playerShip, rng *rand.Rand) {
 		}
 		lvl.AddEntity(e)
 	}
-	message.PostMessage("Alert", "Something is aboard "+wm.theShip(sh)+".") // DRAFT
+	wm.report(sh, "Alert", "Something is aboard "+wm.theShip(sh)+".", false) // DRAFT
 	wm.Campaign.RecordLive("came_through_hop", wm.Campaign.ShipLocation(sh.rec), nil)
 	wm.fastForward = false
 }

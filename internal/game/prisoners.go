@@ -524,7 +524,7 @@ func (wm *WorldManager) guardMakeshift(level *world.Level, loose []*ecs.Entity, 
 	}
 	if !wm.unguarded[level] {
 		wm.unguarded[level] = true
-		message.PostMessage("Alert", fmt.Sprintf("Nobody of yours is awake aboard the %s to guard %d prisoner(s) in a makeshift cell: they may break out. A Guard on the night shift aboard keeps them.", wm.shipWordOn(level), len(open))) // DRAFT
+		wm.reportOn(level, "Alert", fmt.Sprintf("Nobody of yours is awake aboard the %s to guard %d prisoner(s) in a makeshift cell: they may break out. A Guard on the night shift aboard keeps them.", wm.shipWordOn(level), len(open)), false) // DRAFT
 	}
 	if !hour {
 		return
@@ -540,7 +540,7 @@ func (wm *WorldManager) guardMakeshift(level *world.Level, loose []*ecs.Entity, 
 	}
 	if len(out) > 0 {
 		log.Printf("[prisoners] %d broke out aboard %s", len(out), wm.shipWordOn(level))
-		message.PostMessage("Alert", fmt.Sprintf("Unguarded, %s broke out aboard the %s and fight again!", strings.Join(out, ", "), wm.shipWordOn(level))) // DRAFT
+		wm.reportOn(level, "Alert", fmt.Sprintf("Unguarded, %s broke out aboard the %s and fight again!", strings.Join(out, ", "), wm.shipWordOn(level)), true) // DRAFT: stops a fast forward (stage 6)
 	}
 }
 

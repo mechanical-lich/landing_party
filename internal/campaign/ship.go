@@ -93,6 +93,14 @@ type Ship struct {
 	// hop's derelict's is what failed). A claimed rival's hull flew under
 	// its own drive and has none of this.
 	NeedsDrive bool `json:"needs_drive,omitempty"`
+
+	// Route is the stops a ship of the player's flies after the journey
+	// under way, leg after leg (ship_orders.go; multiple_ships_plan.md,
+	// decision 18); RouteFrom is where the route began, for Return.
+	Route     []RouteStop `json:"route,omitempty"`
+	RouteFrom string      `json:"route_from,omitempty"`
+	// Reports is the ship's log, oldest first (decision 20).
+	Reports []ShipReport `json:"reports,omitempty"`
 }
 
 // AddShip adds a ship of owner's at locID to the list and returns it.

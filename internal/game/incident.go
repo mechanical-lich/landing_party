@@ -82,6 +82,9 @@ func (wm *WorldManager) noteAwayDamage(s *MainState, ev eventsystem.EntityDamage
 		return
 	}
 	wm.incidents = append(wm.incidents, Incident{LocationID: s.locationID, ShipID: wm.levelShipID(s), Where: where, Victim: victim})
+	if sh := wm.shipOfState(s); sh != nil {
+		wm.logShip(sh, fmt.Sprintf("%s came under attack%s.", victim, wm.aboardWord(sh)), false) // DRAFT; the popup stops the clock
+	}
 	wm.notify(s, fmt.Sprintf("%s came under attack", victim))
 }
 

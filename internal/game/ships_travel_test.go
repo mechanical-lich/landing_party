@@ -137,12 +137,12 @@ func TestShipsEncountersInTurn(t *testing.T) {
 	b := &campaign.Encounter{FleetID: "f2", Doctrine: doctrine, LocationID: w.b, ShipID: second.rec.ID}
 	wm.noteInterception(a)
 	wm.noteInterception(b)
-	if c.Encounter != a || len(wm.encQueue) != 1 {
-		t.Fatalf("encounter %v, queue %d", c.Encounter, len(wm.encQueue))
+	if c.Encounter != a || len(c.EncounterQueue) != 1 {
+		t.Fatalf("encounter %v, queue %d", c.Encounter, len(c.EncounterQueue))
 	}
 	a.Answer, a.Outcome = campaign.AnswerEvade, "evaded"
 	wm.nextQueuedEncounter()
-	if c.Encounter != b || len(wm.encQueue) != 0 || wm.encounterShip(c.Encounter) != second {
+	if c.Encounter != b || len(c.EncounterQueue) != 0 || wm.encounterShip(c.Encounter) != second {
 		t.Errorf("the second encounter did not come up: %v", c.Encounter)
 	}
 }

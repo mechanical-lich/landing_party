@@ -38,6 +38,7 @@ func (p *starMapPanel) buildShipControls() {
 	p.nextShipBtn.SetPosition(p.canvasX+p.canvasW-124, p.canvasY+6)
 	p.nextShipBtn.SetSize(116, 22)
 	p.nextShipBtn.OnClick = p.nextShip
+	p.buildRouteControls() // stage 6
 }
 
 // updateShipControls runs the Next ship button with more than one ship.
@@ -45,6 +46,7 @@ func (p *starMapPanel) updateShipControls() {
 	if p.wm.manyShips() {
 		p.nextShipBtn.Update()
 	}
+	p.updateRouteControls()
 }
 
 // nextShip selects the ship after the one in view, in the list's order.

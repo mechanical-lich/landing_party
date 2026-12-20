@@ -10,7 +10,6 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/components"
 	"github.com/mechanical-lich/landing_party/internal/lives"
 	"github.com/mechanical-lich/mlge/ecs"
-	"github.com/mechanical-lich/mlge/message"
 )
 
 // Exposure (docs/brainstorm/ftl_travel_plan.md, stage 3): each person awake
@@ -118,7 +117,7 @@ func (wm *WorldManager) exposeOutcome(sh *playerShip, e *ecs.Entity, id string, 
 			t := free[rng.Intn(len(free))]
 			if lives.Mark(e, t.ID) {
 				lives.RecomputeMood(l, stasisNow())
-				message.PostMessage(wm.shipWord(sh), fmt.Sprintf("%s is not the same since the hop: %s.", name, lowerFirst(t.Name))) // DRAFT
+				wm.report(sh, wm.shipWord(sh), fmt.Sprintf("%s is not the same since the hop: %s.", name, lowerFirst(t.Name)), false) // DRAFT
 				if wm.Campaign != nil {
 					wm.Campaign.RecordLive("marked_by_hop", wm.Campaign.ShipLocation(sh.rec),
 						map[string]string{"colonist": name, "mark": lowerFirst(t.Name)})
@@ -131,5 +130,5 @@ func (wm *WorldManager) exposeOutcome(sh *playerShip, e *ecs.Entity, id string, 
 		return
 	}
 	lives.AddMood(l, lives.MoodFTLShaken, stasisNow())
-	message.PostMessage(wm.shipWord(sh), fmt.Sprintf("%s says they slept badly since the hop.", name)) // DRAFT
+	wm.report(sh, wm.shipWord(sh), fmt.Sprintf("%s says they slept badly since the hop.", name), false) // DRAFT
 }

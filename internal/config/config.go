@@ -55,6 +55,10 @@ type Config struct {
 	// notifications still merge. Both in the away planet's own ticks.
 	IncidentCooldownTicks  int `json:"incidentCooldownTicks"`
 	NotificationMergeTicks int `json:"notificationMergeTicks"`
+	// ShipStarvingReportTicks is how long someone aboard a ship of the
+	// player's goes starving before the ship reports it, once a bout, and
+	// stops a fast forward (multiple_ships_plan.md, stage 6). DRAFT.
+	ShipStarvingReportTicks int `json:"shipStarvingReportTicks"`
 
 	// Audio bus volumes, 0..1. Base defaults live in data/config.json; the
 	// settings screen writes player overrides to config.local.json.
