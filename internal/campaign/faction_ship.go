@@ -106,6 +106,7 @@ func (c *Campaign) stepShip(rng *rand.Rand, fd *FactionData, f *Fleet, day histo
 	if f.BoardedAt != "" {
 		return true // held while the player is aboard
 	}
+	c.stepRivalMission(d, f, int(day)) // a human rival gives up an unreached mission (stage 4)
 	if f.Mothership {
 		c.stepMothership(d, f, day)
 		return true
@@ -383,7 +384,8 @@ func (c *Campaign) shipTarget(rng *rand.Rand, d *Doctrine, f *Fleet, isLoaded fu
 
 // shipCandidates are the sites a landed ship may go to next: a site a
 // presence may be on, not the one it is leaving, holding no presence and
-// no other ship, not loaded, in range; in location order.
+// no other ship, not loaded, in range (a human rival on an open mission:
+// anywhere, its fuel decides); in location order.
 func (c *Campaign) shipCandidates(d *Doctrine, f *Fleet, isLoaded func(string) bool) []*Location {
 	if isLoaded == nil {
 		isLoaded = func(string) bool { return false }
@@ -393,6 +395,9 @@ func (c *Campaign) shipCandidates(d *Doctrine, f *Fleet, isLoaded func(string) b
 		return nil
 	}
 	rng2 := d.Mobility.BaseRange
+	if c.RivalExpeditionOf(f.Presence.Faction).Open() {
+		rng2 = 0 // on its mission: as far as its fuel reaches (stage 4)
+	}
 	var cands []*Location
 	flights := c.Flights()
 	for _, loc := range c.sortedLocations() {

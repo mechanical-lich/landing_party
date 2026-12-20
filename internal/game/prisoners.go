@@ -171,6 +171,12 @@ func (wm *WorldManager) takePrisoner(level *world.Level, e *ecs.Entity, held, ho
 		if f := wm.Campaign.FactionOf(p.Faction); f != nil {
 			p.Doctrine = f.Doctrine
 		}
+		// A human rival's people say what their ship was sent to do (stage 4).
+		if wm.Campaign.LearnRivalMission(p.Faction) {
+			if text := wm.Campaign.RivalMissionText(p.Faction); text != "" {
+				message.PostMessage("Crew", "The prisoner talks: "+text) // DRAFT
+			}
+		}
 	}
 	e.RemoveComponent(components.ScriptedAI)
 	e.AddComponent(p)
@@ -617,7 +623,13 @@ func (wm *WorldManager) decideCrew(sh *playerShip, crew []*ecs.Entity, doctrine 
 		return dec
 	}
 	dec.rolled = true
-	dec.chance = d.SurrenderChance(prisoners.Odds{Ours: ours, Theirs: max(theirs, 1), Crew: alive, Hurt: hurt, FightBack: fight / float64(len(able))})
+	fight /= float64(len(able))
+	if wm != nil && wm.Campaign != nil {
+		if dc, ok := able[0].GetComponent(rlcomponents.Description).(*rlcomponents.DescriptionComponent); ok {
+			fight *= vesselFightBack(wm.Campaign, dc.Faction)
+		}
+	}
+	dec.chance = d.SurrenderChance(prisoners.Odds{Ours: ours, Theirs: max(theirs, 1), Crew: alive, Hurt: hurt, FightBack: fight})
 	yes := rand.Float64() < dec.chance
 	switch wm.forceSurrender {
 	case "yes":
@@ -634,6 +646,17 @@ func (wm *WorldManager) decideCrew(sh *playerShip, crew []*ecs.Entity, doctrine 
 	}
 	dec.surrendered = len(able)
 	return dec
+}
+
+// vesselFightBack is how a human rival's vessel fights back as a crew
+// (expedition_setup_plan.md, stage 4; data/expeditions.json fight_back): a
+// military crew less ready to surrender, a transport's or colony ship's
+// more. 1 for any other crew.
+func vesselFightBack(c *campaign.Campaign, faction string) float64 {
+	if v := c.RivalVessel(faction); v != nil && v.Rival.FightBack > 0 {
+		return v.Rival.FightBack
+	}
+	return 1
 }
 
 // line is the claim alert's sentence on the crew (DRAFT).
@@ -729,6 +752,16 @@ func (wm *WorldManager) join(e *ecs.Entity, level *world.Level, p *components.Pr
 		person.Name, person.StatBonus = name, nil
 		if ea, ok := e.GetComponent(components.EquipmentAppearance).(*components.EquipmentAppearanceComponent); ok {
 			person.Build, person.Body, person.Hair = ea.Build, ea.Body, ea.Hair
+		}
+		if m, v := c.RivalMission(p.Faction), c.RivalVessel(p.Faction); m != nil && v != nil && len(m.Past) > 0 {
+			// Their own ship's mission first line, as the player's crew
+			// have theirs (stage 4): "Signed on to the military ship to …".
+			line := strings.ReplaceAll(m.Past[0], "{vessel}", v.Short)
+			if len(person.Life.Past) > 0 {
+				person.Life.Past[0] = line // in place of the origin's first line
+			} else {
+				person.Life.Past = []string{line}
+			}
 		}
 		person.Life.Past = append(person.Life.Past, fmt.Sprintf("%s: %s aboard the %s, and joined the crew.",
 			history.FormatDate(c.StarDate), takenWords(p), p.Ship)) // DRAFT
@@ -862,6 +895,9 @@ func (wm *WorldManager) prisonerLines(level *world.Level, e *ecs.Entity) []strin
 		when = ", " + history.FormatDate(history.StarDate(p.Day))
 	}
 	lines = append(lines, fmt.Sprintf("%s aboard the %s%s.", upperFirst(takenWords(p)), p.Ship, when)) // DRAFT
+	if text := wm.Campaign.RivalMissionText(p.Faction); text != "" {
+		lines = append(lines, text) // what their ship was sent to do (stage 4)
+	}
 	switch {
 	case wm.inCell(level, e):
 		lines = append(lines, "Held: in a cell of the brig. No guard is needed.") // DRAFT
@@ -963,7 +999,7 @@ func (wm *WorldManager) meetColonyShip(crew int) (*campaign.Fleet, error) {
 	})
 	fl.Known = true
 	c.Encounter = &campaign.Encounter{FleetID: fl.ID, Faction: faction, Doctrine: "colony", At: "orbit",
-		LocationID: at.ID, X: at.X, Y: at.Y, Day: c.StarDate, Tier: fl.ShipTier, ShipID: sh.rec.ID}
+		LocationID: at.ID, X: at.X, Y: at.Y, Day: c.StarDate, Tier: c.EncounterTier(fl), ShipID: sh.rec.ID}
 	return fl, nil
 }
 

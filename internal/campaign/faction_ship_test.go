@@ -28,7 +28,11 @@ func TestSeedingMirrorFromTwoFactions(t *testing.T) {
 		for _, f := range two.Flights() {
 			if f.Kind == FleetShip && f.Landed() && f.Presence.Doctrine == RivalColonyDoctrine {
 				ships++
-				if f.Presence.Stockpile["metal"] == 0 || f.Presence.Population != 4 {
+				crew := 4
+				if v := two.RivalVessel(f.Presence.Faction); v != nil {
+					crew = v.Rival.Crew // its vessel's crew (expedition_setup_plan.md, stage 4)
+				}
+				if f.Presence.Stockpile["metal"] == 0 || f.Presence.Population != crew {
 					t.Errorf("seed %d: ship presence %+v lacks the kit or crew", seed, f.Presence)
 				}
 				if !two.FactionSiteOK(two.Locations[f.LandedID], true) {

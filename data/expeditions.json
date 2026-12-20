@@ -2,6 +2,8 @@
   "_draft": "DRAFT: expedition_setup_plan.md stages 1 and 2 (docs/developer/expedition.md). Every name, blurb, premise and past line is placeholder text for the owner; every number is a first guess.",
   "_vessels": "A vessel sets the hull (data/hulls.json), its own small, standard and large crew (how many pods are full; decision 7), the hold (fuel, rations, materials by blueprint; algae 120 each since the day of 18,000 ticks, day_length_plan.md stage 4: raw, about what three awake eat on a 12-day journey, 3 a day each), knowledge (techs already researched), the crew's lean and, on hulls with stowage, what is stowed there. lean: stat_points is how many +1 points each sleeper draws, each from the stats' weights; traits adds weight to a trait (every trait weighs 1 without); jobs adds weight to a job's liked traits and its stat (data/lives.json jobs), so more people take it. A mission's lean is added to the vessel's.",
   "random_blurb": "Rolled from the seed when the expedition launches.",
+  "_rival": "DRAFT: expedition_setup_plan.md stage 4 (rival human expeditions). Each human rival rolls a vessel and a mission from a stream of its own. A vessel's rival block: class (the crashed_ship class its boarded deck is stamped as), make (the ship's make and the word for its class on the Star Map; never a hull id), crew at landing, kit (added to the rival block's kit in data/factions.json), fuel (0: the table's fleet_fuel), knowledge (techs it starts with; only those in the rival's research walk count), evade_index (the intercept rules' entry: what an evasion costs and how often it is caught), fight_back (the claim's surrender chance is divided by it), arms (its boarders take the weapons in its hold). A mission's: settle (stay on the target once reached) and stale (what it found, in its Legends line). target: the mission's place, distance_min..max from its arrival; per_unit the score per unit a site is nearer it, bonus the target's own, stay_penalty what staying anywhere else costs while the mission is open (the crew will not settle on the way), settle_bonus for staying there once reached, give_up_days unreached; hop_risk scales the hop risk (generation.json travel.rival_wrong_per_day) of a leg flown toward the target while the mission is open (the way back and any leg after it is reached or given up roll the ordinary rate), tuned so rivals are lost about as often as before missions (owner, 2026-12-20, option B).",
+  "rival": {"target": {"distance_min": 60, "distance_max": 140, "per_unit": 0.1, "bonus": 3, "stay_penalty": 3, "settle_bonus": 2, "give_up_days": 80, "hop_risk": 0.25}},
   "mission_target": {
     "_draft": "DRAFT. distance from the ship's arrival (inward of the rim): regular speed reaches it on every vessel's starting fuel. chart_radius is the old charts' circle, chart_offset how far its centre may sit from the true place. years is how late the ship is, rolled and never shown.",
     "distance_min": 60,
@@ -40,6 +42,7 @@
       "short": "colony ship",
       "blurb": "The most pods, a hold of building materials and seed, a balanced crew.",
       "hull": "colony",
+      "rival": {"class": "colony", "make": "colony ship", "crew": 6, "kit": {"metal": 20, "stone": 10, "algae": 24}, "evade_index": 1, "fight_back": 0.75},
       "crew": {
         "small": 18,
         "standard": 30,
@@ -84,6 +87,7 @@
       "short": "science vessel",
       "blurb": "A research lab aboard, fewer pods, little material, sharp minds.",
       "hull": "science",
+      "rival": {"class": "scout", "make": "science vessel", "crew": 4, "kit": {"crystal": 10}, "evade_index": 0, "fight_back": 1},
       "crew": {
         "small": 10,
         "standard": 16,
@@ -135,6 +139,7 @@
       "short": "military ship",
       "blurb": "An armoury aboard, fuel and arms, little else; strong, hardy guards.",
       "hull": "military",
+      "rival": {"class": "warship", "make": "warship", "crew": 5, "kit": {"marine_torso": 1}, "knowledge": ["combat_armor", "tactical_systems"], "evade_index": 2, "fight_back": 1.5, "arms": true},
       "crew": {
         "small": 12,
         "standard": 20,
@@ -192,6 +197,7 @@
       "short": "exploration ship",
       "blurb": "Small and far-ranging, the most fuel, a few people good at many things.",
       "hull": "exploration",
+      "rival": {"class": "scout", "make": "scout", "crew": 4, "fuel": 120, "evade_index": 0, "fight_back": 1},
       "crew": {
         "small": 9,
         "standard": 12,
@@ -245,6 +251,7 @@
       "short": "transport",
       "blurb": "A great hold of cargo, the fewest pods, a crew of labourers.",
       "hull": "transport",
+      "rival": {"class": "freighter", "make": "freighter", "crew": 4, "kit": {"metal": 60, "crystal": 30, "stone": 30}, "knowledge": ["basic_metallurgy"], "evade_index": 1, "fight_back": 0.75},
       "crew": {
         "small": 8,
         "standard": 10,
@@ -302,6 +309,7 @@
   "missions": [
     {
       "id": "deliver",
+      "rival": {"settle": true, "stale": "found no trace of the colony it had come to supply"},
       "name": "Deliver goods",
       "blurb": "Sent to resupply a young colony; the crew packs and carries.",
       "premise": "sent to carry supplies to a young colony",
@@ -423,6 +431,7 @@
     },
     {
       "id": "distress",
+      "rival": {"settle": false, "stale": "found nothing left of whoever had called for help"},
       "name": "Answer a distress signal",
       "blurb": "Sent to answer a call for help; the crew is hardy and kind.",
       "premise": "sent to answer a distress signal",
@@ -506,6 +515,7 @@
     },
     {
       "id": "gates",
+      "rival": {"settle": false, "stale": "found the gate world, and nobody waiting there"},
       "name": "Discover the gates",
       "blurb": "Sent after rumours of builder ruins; the crew leans to research.",
       "premise": "sent to find the builders' gates",
@@ -540,6 +550,7 @@
     },
     {
       "id": "find",
+      "rival": {"settle": false, "stale": "found nothing of what it had been sent to find"},
       "name": "Find something",
       "blurb": "Sent to find a lost expedition; the crew digs and searches.",
       "premise": "sent to find an expedition that went before",
@@ -658,6 +669,7 @@
     },
     {
       "id": "survey",
+      "rival": {"settle": true, "stale": "found the world was not the one the old surveys described"},
       "name": "Survey and settle",
       "blurb": "Sent to settle a mapped world; the crew farms and builds.",
       "premise": "sent to settle a world mapped long ago",

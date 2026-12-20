@@ -209,3 +209,98 @@ mood, the structures built, the survivors asleep and woken on the site
 `location`, `found`, `line`, `seen`, `identified`, `survivors`,
 `found_pods`), `debug mission <outcome>`, `debug reveal map`; script
 `expedition_mission`.
+
+## Rival expeditions (stage 4)
+
+Every human rival (the colony doctrine's rival view, `colony!rival`,
+faction key `mirror`, `mirror.2`, …) flies a vessel and carries a mission
+of its own. Code: `internal/campaign/rival_expedition.go`; plan:
+`docs/brainstorm/expedition_setup_plan.md`, "Stage 4".
+
+**Rolled at seeding.** `seedArrival` calls `rollRivalExpedition` for a
+human rival before its ship is made (the count path, the rival boxes and a
+spreading race's rivals all come through it). The vessel and mission are
+uniform over `expeditions.json`'s; the target is a site a presence may be
+on, `rival.target.distance_min`..`_max` from its arrival, never its arrival
+or the player's landfall system (Discover the gates: the nearest gate's
+controls world it may land on; with no site in the band, the nearest
+beyond it). The stream is the rival's own (`rivalExpeditionRNG`: the
+campaign seed and the faction key), so the galaxy, the seeding streams and
+the daily step draw nothing different. Saved on the faction row as
+`Faction.Expedition` (`RivalExpedition`: `vessel`, `mission`, `target`,
+`since`, `reached_day`, `gave_up_day`, `known`). Save version 11.
+
+**Data.** Each vessel's `rival` block (`expedition.RivalVessel`) and each
+mission's (`expedition.RivalMission`), and the top-level `rival.target`
+(`expedition.RivalTarget`); `Data.Check` refuses a make that is a hull or
+vessel id (a claimed ship whose make is a hull id would be taken for the
+player's own hull: `claimedShip`).
+
+| Vessel | Class (deck) | Make | Crew | Kit added | Fuel | Knowledge | Evade index | Fight back | Arms |
+|---|---|---|---|---|---|---|---|---|---|
+| Colony ship | colony (31 x 17) | colony ship | 6 | 20 metal, 10 stone, 24 algae | 80 | none | 1 | 0.75 | no |
+| Science vessel | scout (15 x 11, quarters named Laboratory) | science vessel | 4 | 10 crystal | 80 | none | 0 | 1 | no |
+| Military ship | warship (29 x 15) | warship | 5 | 1 marine torso | 80 | combat_armor, tactical_systems | 2 | 1.5 | yes |
+| Exploration ship | scout (15 x 11) | scout | 4 | none | 120 | none | 0 | 1 | no |
+| Transport | freighter (27 x 15) | freighter | 4 | 60 metal, 30 crystal, 30 stone | 80 | basic_metallurgy | 1 | 0.75 | no |
+
+| Mission | Settles on its target | What it found (Legends) |
+|---|---|---|
+| Deliver goods | yes | found no trace of the colony it had come to supply |
+| Answer a distress signal | no | found nothing left of whoever had called for help |
+| Discover the gates | no | found the gate world, and nobody waiting there |
+| Find something | no | found nothing of what it had been sent to find |
+| Survey and settle | yes | found the world was not the one the old surveys described |
+
+**What the vessel changes.**
+
+- Seeding: `seed_population` becomes the vessel's crew; `fitRivalVessel`
+  adds its kit to the rival block's, sets its fuel, and teaches the
+  knowledge that is in the rival's research walk.
+- The ship's make (`RefreshShipMake`) and class (`shipClass`): the boarded
+  deck (`newBoarding`, `materialiseBoarding` at `derelictHull`'s size), a
+  derelict left by a hop gone wrong, the Star Map tags (`shipTag`: "HUMAN
+  EXPEDITION WARSHIP", landed "EXPEDITION WARSHIP · NEUTRAL"), the Factions
+  tab's fleet row.
+- Meeting: `EncounterTier` is the evade index (the intercept rules' fuel and
+  catch chance); the Contact line names the vessel ("A human expedition's
+  military ship …"); the popup is 680 wide for the longest line.
+- Boarding: the hold goes into the locker item by item; a vessel that
+  `arms` its crew has each boarder put on armour from the hold it is not
+  wearing and a weapon into an empty hand (`armFromHold`; every colonist
+  already carries a pistol); the claim's surrender chance is divided by
+  `fight_back` (`vesselFightBack`).
+
+**What the mission does** (`missionPull`, read into `ExpeditionSite.Pull`
+by `fleetView` and added by `SiteScore`; zero for every other ship, the
+observer's expedition included). While open: `per_unit` for each unit a site
+is nearer the target than where the ship stands, `bonus` on the target,
+and `-stay_penalty` on staying, but only while a site nearer it, worth a
+landing, is in reach; its range is its fuel, not `base_range`
+(`shipCandidates`). Landing on the target (`LandShip` →
+`noteRivalLanding`) reaches it (`faction_mission_reached`); `give_up_days`
+after `since` unreached it gives up (`stepRivalMission`, from `stepShip`;
+`faction_mission_given_up`). Once reached, a settling mission keeps
+`settle_bonus` on staying there.
+
+**What the player learns.** The class from afar (tags, Factions tab); the
+vessel at Contact; the mission (`LearnRivalMission`, `Known`) by Parley (a
+Star Map message), the ship's log on a boarded bridge (`crashed_ship`'s
+`clue`, its event id `rival_mission:<faction>`, read by picking it up), or
+a prisoner taken (a Crew message; the prisoner's page carries the line; one
+who joins takes the mission's first Past line with the vessel). Known, the
+Factions tab shows a line under the faction's header (`rivalMissionLine`):
+what it was sent to do and how it stands (bound for, reached and what it
+found, gave up). An observer run shows it from the start.
+
+**Tests:** `internal/campaign/rival_expedition_test.go` (rolled for every
+human rival by the count and the boxes, the same every time, none for
+another faction, saved; each vessel fitted at seeding; reached or given up
+on the day, with its Legends line, and no pull on any other ship);
+`internal/game/rival_expedition_test.go` (met: the vessel named, the evade
+index; boarded: the warship deck, the log on the bridge, the armour worn;
+Parley tells the mission and the Factions tab shows it; no rival make is a
+player hull; surrender by vessel). vmtest: state
+`campaign.factions.<key>.expedition` (`vessel`, `mission`, `target`,
+`reached_day`, `gave_up_day`, `known`, `line`), `debug rival_expedition
+<faction> <vessel> <mission>`; script `rival_expedition`.

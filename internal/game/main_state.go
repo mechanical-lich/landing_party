@@ -2945,6 +2945,9 @@ func (s *MainState) collectDatapads() {
 		// belongs to becomes known all the same.
 		text, lead := datapadReading(s.campaign, dp)
 		s.campaign.RevealDatapad(dp.EventID)
+		if key, ok := strings.CutPrefix(dp.EventID, campaign.RivalMissionPad); ok {
+			s.campaign.LearnRivalMission(key) // a rival's ship's log: its mission (stage 4)
+		}
 		if text != "" {
 			message.PostMessage("Datapad", "Recovered a datapad: "+text)
 			s.campaign.RecordDatapad(s.siteName(), text)

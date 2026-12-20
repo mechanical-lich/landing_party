@@ -21,6 +21,9 @@
 {"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
 # Colonist lives: a human run opens aboard with everyone asleep; the first six pods hold the ship's crew.
 {"op":"debug","cmd":"wake 6"}
+# Expedition setup stage 4: a rival on its mission sets out for its target
+# within days; this script is about its camp, so its mission is done.
+{"op":"debug","cmd":"rival_expedition mirror reached"}
 {"op":"click","target":"btn:dashboard"}
 {"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
 {"op":"assert","path":"campaign.faction_count","eq":2}

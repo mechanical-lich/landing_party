@@ -30,7 +30,11 @@ func mirrorFlight(t *testing.T, seed int64, days int) (lines []string, moves map
 			}
 			p := &f.Presence
 			lines = append(lines, fmt.Sprintf("d%d %s landed %s to %s fuel %d pop %d move %s", day, f.ID, f.LandedID, f.ToID, p.Fuel, p.Population, f.LastMove))
-			if p.Fuel < 0 || p.Fuel > tbl.FleetFuel {
+			tank := tbl.FleetFuel
+			if v := c.RivalVessel(p.Faction); v != nil && v.Rival.Fuel > tank {
+				tank = v.Rival.Fuel // an exploration ship launches with more (stage 4)
+			}
+			if p.Fuel < 0 || p.Fuel > tank {
 				broke = append(broke, lines[len(lines)-1])
 			}
 			key := fmt.Sprintf("%s@%d", f.ID, f.LaunchDay)

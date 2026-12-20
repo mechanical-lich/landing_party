@@ -173,6 +173,8 @@ func (p *factionsPanel) rebuild() {
 				kind = "mothership"
 			} else if t := d.TierName(f.ShipTier); t != "" {
 				kind = t
+			} else if v := c.RivalVessel(f.Presence.Faction); v != nil {
+				kind = v.Rival.Make // a human rival's class (stage 4)
 			}
 			text = fmt.Sprintf("  %s  ·  crew %d  ·  cargo %d", kind, f.Presence.Population, holdUnitsOf(f.Presence.Stockpile))
 			switch {
@@ -218,6 +220,9 @@ func (p *factionsPanel) rebuild() {
 		head := fmt.Sprintf("%s  —  population %d  ·  techs %d  ·  sites %d  ·  fleets %d",
 			strings.ToUpper(b.name), b.pop, len(b.techs), sites, len(b.fleets))
 		p.rows = append(p.rows, factionRow{text: head, col: col, header: true})
+		if line := rivalMissionLine(c, b.faction); line != "" {
+			p.rows = append(p.rows, factionRow{text: "  " + line, col: dashBodyColor})
+		}
 		p.rows = append(p.rows, b.sites...)
 		p.rows = append(p.rows, b.fleets...)
 		p.rows = append(p.rows, factionRow{})
@@ -414,3 +419,23 @@ func greyShipLine(d *campaign.Doctrine, f *campaign.Fleet) string {
 
 // unseenWorld names a world the player has not seen in the Factions tab.
 const unseenWorld = "an unseen world" // DRAFT
+
+// rivalMissionLine is a human rival's mission as the player knows it
+// (expedition_setup_plan.md, stage 4): "" until it is learned (a parley,
+// its bridge's datapad, a prisoner), then what it was sent to do and how
+// that stands ("Sent to carry supplies to a young colony, aboard the
+// military ship; reached Ember Pit and found no trace …").
+func rivalMissionLine(c *campaign.Campaign, faction string) string {
+	r := c.RivalExpeditionOf(faction)
+	if r == nil || !r.Known && !observerRun() { // an observer run sees everything
+		return ""
+	}
+	text := strings.TrimSuffix(c.RivalMissionText(faction), ".")
+	if text == "" {
+		return ""
+	}
+	if st := c.RivalMissionState(faction); st != "" {
+		text += "; " + st
+	}
+	return text + "." // DRAFT
+}

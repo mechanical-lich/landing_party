@@ -31,6 +31,10 @@ type Faction struct {
 	// faction is named by its doctrine ("Hive 2").
 
 	Ordinal int `json:"ordinal,omitempty"`
+	// Expedition is a rival human expedition's vessel and mission
+	// (expedition_setup_plan.md, stage 4; rival_expedition.go), nil for
+	// any other faction.
+	Expedition *RivalExpedition `json:"expedition,omitempty"`
 }
 
 // PlayerGroup is the player's group; rivals start at 2, each its own.

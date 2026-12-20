@@ -168,6 +168,16 @@ func fleetClass(d *Doctrine, f *Fleet) string {
 	return class
 }
 
+// shipClass is f's class as its deck and wreck are stamped: a human
+// rival's vessel's crashed_ship class (expedition_setup_plan.md, stage 4),
+// else fleetClass.
+func (c *Campaign) shipClass(d *Doctrine, f *Fleet) string {
+	if v := c.rivalVessel(f); v != nil && !f.Mothership {
+		return v.Rival.Class
+	}
+	return fleetClass(d, f)
+}
+
 // RefreshShipMake sets the make of f's entry from its class: a saucer for
 // a doctrine that flies saucers (its mothership aside), else the class.
 // Called where a ship is made and where its tier rises.
@@ -178,6 +188,9 @@ func (c *Campaign) RefreshShipMake(f *Fleet) {
 	}
 	d := LoadFactionData().Doctrine(f.Presence.Doctrine)
 	mk := fleetClass(d, f)
+	if v := c.rivalVessel(f); v != nil {
+		mk = v.Rival.Make // a human rival's vessel (stage 4): "warship", "colony ship"
+	}
 	if d != nil && d.Ships != nil && d.Ships.Marker == "saucer" && !f.Mothership {
 		mk = "saucer"
 	}

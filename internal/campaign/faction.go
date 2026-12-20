@@ -1069,10 +1069,16 @@ func (c *Campaign) arrivalSite(r *rand.Rand, d *Doctrine, taken map[string]bool)
 func (c *Campaign) seedArrival(key, dkey string, d *Doctrine, loc *Location, taken map[string]bool) {
 	pop := max(d.SeedPopulation, 1)
 	if d.Mobility.Kind == MobilityFleet {
+		if HumanRival(dkey) {
+			c.rollRivalExpedition(key, loc) // its vessel and mission, from its own stream (stage 4)
+			if v := c.vesselOf(key); v != nil && v.Rival.Crew > 0 {
+				pop = v.Rival.Crew
+			}
+		}
 		if cc := d.CrewCap(0); cc > 0 {
 			pop = min(pop, cc)
 		}
-		c.newShip(key, d, loc, pop, true)
+		c.fitRivalVessel(d, c.newShip(key, d, loc, pop, true))
 		if d.Ships != nil && d.Ships.Mothership != nil && c.Mothership(key) == nil {
 			c.newMothership(key, d, loc)
 		}

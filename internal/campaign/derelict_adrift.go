@@ -405,7 +405,7 @@ func (c *Campaign) leaveAdrift(d *Doctrine, f *Fleet, occupants string, seed int
 	if s == nil || to == nil {
 		return
 	}
-	class := fleetClass(d, f)
+	class := c.shipClass(d, f)
 	if d != nil && d.Ships != nil && d.Ships.Marker == "saucer" {
 		class = "saucer"
 	}

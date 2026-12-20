@@ -41,7 +41,7 @@ func (c *Campaign) hopGoesWrong(f *Fleet) bool {
 	if !rivalHopRisk || per <= 0 || f.ViaA != "" || f.Returning || f.Mothership || days <= 0 {
 		return false
 	}
-	return c.hopRNG(f).Float64() < per*float64(days)
+	return c.hopRNG(f).Float64() < per*c.missionHopFactor(f)*float64(days)
 }
 
 // loseShip ends f's presence in a hop gone wrong and leaves its ship

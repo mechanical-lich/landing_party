@@ -4,41 +4,41 @@ seed 1
     freighter flying crew 5 hold 0 techs 2
     scout flying crew 3 hold 0 techs 2
   d100 landings 11
-    mothership crew 10 hoard crystal 30, metal 138 techs 3
+    mothership crew 10 hoard crystal 18, metal 89 techs 3
     freighter flying crew 5 hold 0 techs 3
     freighter flying crew 5 hold 0 techs 3
-    freighter returning crew 5 hold 61 techs 3
+    warship flying crew 5 hold 0 techs 3
   d200 landings 28
-    mothership crew 10 hoard crystal 227, metal 814 techs 3
-    warship returning crew 8 hold 96 techs 3
+    mothership crew 10 hoard crystal 288, metal 844 techs 3
+    warship returning crew 8 hold 58 techs 3
+    warship flying crew 8 hold 0 techs 3
+    warship returning crew 8 hold 95 techs 3
+  d300 landings 44
+    mothership crew 10 hoard crystal 787, metal 2063 techs 3
     warship flying crew 8 hold 0 techs 3
     warship flying crew 8 hold 0 techs 3
-  d300 landings 45
-    mothership crew 10 hoard crystal 668, metal 2043 techs 3
     warship flying crew 8 hold 0 techs 3
-    warship returning crew 8 hold 96 techs 3
-    warship returning crew 8 hold 97 techs 3
 seed 2
   d40 landings 6
-    mothership crew 10 hoard crystal 5, metal 27 techs 2
+    mothership crew 10 hoard crystal 17, metal 27 techs 2
     freighter flying crew 5 hold 0 techs 2
-    scout returning crew 3 hold 33 techs 2
+    scout landed crew 3 hold 0 techs 1
     scout flying crew 3 hold 0 techs 2
-  d100 landings 17
-    mothership crew 10 hoard crystal 35, metal 275 techs 3
-    freighter returning crew 5 hold 36 techs 3
-    freighter returning crew 5 hold 60 techs 3
-    freighter returning crew 5 hold 60 techs 3
-  d200 landings 36
-    mothership crew 10 hoard crystal 272, metal 1246 techs 3
+  d100 landings 18
+    mothership crew 10 hoard crystal 14, metal 179 techs 3
+    warship landed crew 5 hold 0 techs 3
+    warship returning crew 8 hold 96 techs 3
+    freighter returning crew 5 hold 62 techs 3
+  d200 landings 35
+    mothership crew 10 hoard crystal 364, metal 1402 techs 3
     warship flying crew 8 hold 0 techs 3
     warship returning crew 8 hold 96 techs 3
     warship flying crew 8 hold 0 techs 3
   d300 landings 55
-    mothership crew 10 hoard crystal 608, metal 2561 techs 3
-    warship returning crew 8 hold 58 techs 3
+    mothership crew 10 hoard crystal 778, metal 2842 techs 3
     warship flying crew 8 hold 0 techs 3
-    warship returning crew 8 hold 96 techs 3
+    warship landed crew 8 hold 0 techs 3
+    warship flying crew 8 hold 0 techs 3
 seed 3
   d40 landings 4
     mothership crew 10 hoard crystal 14, metal 107 techs 3
@@ -48,14 +48,14 @@ seed 3
     freighter returning crew 5 hold 36 techs 3
     freighter flying crew 5 hold 0 techs 3
     scout returning crew 3 hold 35 techs 3
-  d200 landings 33
-    mothership crew 10 hoard crystal 120, metal 1060 techs 3
+  d200 landings 36
+    mothership crew 10 hoard crystal 129, metal 952 techs 3
+    warship returning crew 8 hold 95 techs 3
+    warship returning crew 8 hold 97 techs 3
+    warship landed crew 8 hold 0 techs 3
+  d300 landings 54
+    mothership crew 10 hoard crystal 493, metal 2507 techs 3
     warship flying crew 8 hold 0 techs 3
-    warship flying crew 8 hold 0 techs 3
-    warship flying crew 8 hold 0 techs 3
-  d300 landings 60
-    mothership crew 10 hoard crystal 600, metal 2952 techs 3
-    warship returning crew 8 hold 96 techs 3
     warship flying crew 8 hold 0 techs 3
     warship flying crew 8 hold 0 techs 3
 seed 4
@@ -83,19 +83,19 @@ seed 5
     freighter flying crew 5 hold 0 techs 3
     freighter flying crew 3 hold 0 techs 3
     scout returning crew 3 hold 43 techs 3
-  d100 landings 26
-    mothership crew 10 hoard crystal 285, metal 827 techs 3
+  d100 landings 25
+    mothership crew 10 hoard crystal 224, metal 661 techs 3
+    warship flying crew 6 hold 0 techs 3
+    warship returning crew 8 hold 116 techs 3
     warship returning crew 8 hold 96 techs 3
-    warship landed crew 8 hold 0 techs 3
+  d200 landings 53
+    mothership crew 10 hoard crystal 954, metal 2578 techs 3
+    warship returning crew 8 hold 95 techs 3
     warship flying crew 8 hold 0 techs 3
-  d200 landings 51
-    mothership crew 10 hoard crystal 958, metal 2709 techs 3
-    warship returning crew 8 hold 115 techs 3
-    warship flying crew 8 hold 0 techs 3
-    warship returning crew 8 hold 77 techs 3
-  d300 landings 76
-    mothership crew 10 hoard crystal 1668, metal 4667 techs 3
-    warship returning crew 8 hold 115 techs 3
+    warship returning crew 8 hold 96 techs 3
+  d300 landings 77
+    mothership crew 10 hoard crystal 1578, metal 4470 techs 3
+    warship returning crew 8 hold 76 techs 3
     warship flying crew 8 hold 0 techs 3
     warship flying crew 8 hold 0 techs 3
 seed 6

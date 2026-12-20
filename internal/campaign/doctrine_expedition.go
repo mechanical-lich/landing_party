@@ -76,6 +76,9 @@ type ExpeditionSite struct {
 	Colonists int
 	// Cost is the fuel the jump there costs from where the ship is.
 	Cost int
+	// Pull is what a human rival's mission adds to its score
+	// (expedition_setup_plan.md, stage 4); 0 for every other ship.
+	Pull float64
 }
 
 // ExpeditionView is what the director reads: the star date, the site in
@@ -157,6 +160,7 @@ func (t *DoctrineExpedition) SiteScore(v ExpeditionView, s *ExpeditionSite, trav
 	if travel {
 		sc += w.PerFuel * float64(s.Cost)
 	}
+	sc += s.Pull
 	h := fnv.New64a()
 	_, _ = fmt.Fprintf(h, "%d:%s", seed, s.ID)
 	return sc + float64(h.Sum64()%1000)/1e5

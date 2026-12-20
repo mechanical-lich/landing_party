@@ -61,6 +61,31 @@ type Vessel struct {
 	// by structure blueprint, the items spread across that structure's
 	// instances aboard.
 	Stowed map[string]map[string]int `json:"stowed,omitempty"`
+	// Rival is what the vessel makes of a rival human expedition (stage 4).
+	Rival RivalVessel `json:"rival"`
+}
+
+// RivalVessel is a vessel as a rival human expedition flies it (stage 4):
+// its own numbers, never the player's.
+type RivalVessel struct {
+	// Class is the crashed_ship class its boarded deck is stamped as; Make
+	// the ship's make and the word for its class (never a hull id: a
+	// claimed ship whose make is a hull id would be taken for that hull).
+	Class string `json:"class"`
+	Make  string `json:"make"`
+	// Crew is its crew at landing; Kit what it carries on top of the rival
+	// block's kit; Fuel its fuel at launch (0: the table's fleet_fuel).
+	Crew int            `json:"crew"`
+	Kit  map[string]int `json:"kit,omitempty"`
+	Fuel int            `json:"fuel,omitempty"`
+	// Knowledge is techs it starts with (those in its research walk).
+	Knowledge []string `json:"knowledge,omitempty"`
+	// EvadeIndex is its entry in the intercept rules' lists; FightBack
+	// divides its crew's surrender chance; Arms: its boarders take the
+	// weapons in its hold.
+	EvadeIndex int     `json:"evade_index"`
+	FightBack  float64 `json:"fight_back"`
+	Arms       bool    `json:"arms,omitempty"`
 }
 
 // Mission is what the crew was sent to do. Stage 1 records it and gives
@@ -83,11 +108,13 @@ type Mission struct {
 	// ("where the colony should be"); Tag the list's tag once the place is
 	// seen ("[the colony?]"). Gate: the place is the nearest gate's
 	// controls world, already in the galaxy; otherwise a new world.
-	Line     string    `json:"line"`
-	Chart    string    `json:"chart"`
-	Tag      string    `json:"tag"`
-	Gate     bool      `json:"gate,omitempty"`
-	Outcomes []Outcome `json:"outcomes"`
+	Line string `json:"line"`
+	// Rival is what the mission makes a rival human expedition do (stage 4).
+	Rival    RivalMission `json:"rival"`
+	Chart    string       `json:"chart"`
+	Tag      string       `json:"tag"`
+	Gate     bool         `json:"gate,omitempty"`
+	Outcomes []Outcome    `json:"outcomes"`
 }
 
 // Outcome is what is at the mission's place now (stage 3): the mission is
@@ -113,6 +140,37 @@ type Outcome struct {
 	Legends string `json:"legends"`
 	Mood    Mood   `json:"mood"`
 	Memory  string `json:"memory"`
+}
+
+// RivalMission is a mission as a rival human expedition carries it
+// (stage 4): Settle, it stays on its target once there; Stale, what it
+// found there, in its Legends line.
+type RivalMission struct {
+	Settle bool   `json:"settle,omitempty"`
+	Stale  string `json:"stale"`
+}
+
+// RivalTarget places a rival's mission target and weights its way there
+// (stage 4): a site DistanceMin..Max from its arrival; PerUnit the score
+// per unit a site is nearer it than where the ship stands, Bonus the
+// target's own, StayPenalty what staying anywhere short of it costs while
+// it is open (the crew will not settle on the way), SettleBonus for staying on it once reached (a settling
+// mission); GiveUpDays unreached and it gives up.
+type RivalTarget struct {
+	DistanceMin float64 `json:"distance_min"`
+	DistanceMax float64 `json:"distance_max"`
+	PerUnit     float64 `json:"per_unit"`
+	Bonus       float64 `json:"bonus"`
+	StayPenalty float64 `json:"stay_penalty"`
+	SettleBonus float64 `json:"settle_bonus"`
+	GiveUpDays  int     `json:"give_up_days"`
+	// HopRisk scales the hop risk of a leg toward the target (0..1).
+	HopRisk float64 `json:"hop_risk"`
+}
+
+// Rival is the rival human expeditions' block (stage 4).
+type Rival struct {
+	Target RivalTarget `json:"target"`
 }
 
 // Fixture is a structure built at the mission's place.
@@ -170,6 +228,8 @@ type Data struct {
 	RandomBlurb string `json:"random_blurb"`
 	// Target places the missions' worlds (stage 3).
 	Target Target `json:"mission_target"`
+	// Rival is the rival human expeditions' block (stage 4).
+	Rival Rival `json:"rival"`
 }
 
 var (
@@ -259,6 +319,24 @@ func (d *Data) Check() error {
 	}
 	if t := d.Target; t.DistanceMin <= 0 || t.DistanceMax < t.DistanceMin || t.YearsMax < t.YearsMin {
 		return fmt.Errorf("mission_target %+v", t)
+	}
+	if t := d.Rival.Target; t.DistanceMin <= 0 || t.DistanceMax < t.DistanceMin || t.GiveUpDays <= 0 || t.HopRisk < 0 || t.HopRisk > 1 {
+		return fmt.Errorf("rival target %+v", t)
+	}
+	for _, v := range d.Vessels {
+		if r := v.Rival; r.Class == "" || r.Make == "" || r.Crew <= 0 || r.FightBack <= 0 || r.EvadeIndex < 0 {
+			return fmt.Errorf("vessel %s: rival block %+v", v.ID, r)
+		}
+		for _, o := range d.Vessels {
+			if v.Rival.Make == o.Hull || v.Rival.Make == o.ID {
+				return fmt.Errorf("vessel %s: rival make %q is a hull or vessel id", v.ID, v.Rival.Make)
+			}
+		}
+	}
+	for _, m := range d.Missions {
+		if m.Rival.Stale == "" {
+			return fmt.Errorf("mission %s: no rival stale line", m.ID)
+		}
 	}
 	if len(d.Sizes) != len(Sizes) {
 		return fmt.Errorf("crew_sizes: want %d", len(Sizes))

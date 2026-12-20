@@ -239,6 +239,7 @@ func (c *Campaign) LandShip(f *Fleet, day history.StarDate) *Location {
 	p.Beamed, p.BeamLastHold = 0, 0 // a new landing's camp starts with nothing beamed
 	if d != nil {
 		c.recordFaction("faction_landed", loc, p, d, nil)
+		c.noteRivalLanding(d, f, loc, int(day)) // a human rival on its mission's target (stage 4)
 	}
 	if c.HoldsSite(loc) {
 		c.RaceContact(p.Faction, loc) // landed on a world a race run holds
@@ -302,13 +303,26 @@ func (c *Campaign) fleetView(d *Doctrine, f *Fleet, day history.StarDate, isLoad
 			pres++ // the player's colony
 		}
 		return ExpeditionSite{ID: loc.ID, Tier: c.LocationTier(loc), Tags: loc.CapacityTags(), Visited: visited,
-			Presences: pres, Cost: c.shipRoute(from.X, from.Y, loc).Fuel}
+			Presences: pres, Cost: c.shipRoute(from.X, from.Y, loc).Fuel, Pull: c.missionPull(f, from, loc)}
 	}
 	here := site(from)
 	here.Cost = 0
 	v.Sites = append(v.Sites, here)
 	for _, loc := range c.shipCandidates(d, f, isLoaded) {
 		v.Sites = append(v.Sites, site(loc))
+	}
+	if v.Sites[0].Pull < 0 && d.Expedition != nil {
+		// Restless on its mission only while a site nearer it, worth a
+		// landing, is in reach
+		// (stage 4): with none, it stays as any ship would.
+		nearer := false
+		for i := 1; i < len(v.Sites); i++ {
+			s := &v.Sites[i]
+			nearer = nearer || s.Pull > 0 && d.Expedition.Affordable(v, s) && d.Expedition.Worth(v, s, p.Seed)
+		}
+		if !nearer {
+			v.Sites[0].Pull = 0
+		}
 	}
 	return v
 }

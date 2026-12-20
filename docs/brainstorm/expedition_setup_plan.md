@@ -1,6 +1,6 @@
 # Expedition setup plan
 
-Status: plan, decisions settled (see Decisions); stages 0 to 3 built (see the "as built" sections at the end), stage 4 not built. Written 2026-11-28
+Status: plan, decisions settled (see Decisions); stages 0 to 3 built (see the "as built" sections at the end), stage 4 built (see "Stage 4 (as built)"). Written 2026-11-28
 against `claude/lives-stage0-e581f9` at 8d15194 (colonist lives, about to be
 merged). Build after that merge.
 
@@ -880,3 +880,431 @@ observer run has no setup, so no mission. One test expectation changed:
 
 None used or needed: the old charts and tags are drawn; the sites use
 existing structures.
+
+## Stage 4: rival expeditions: design
+
+Written 2026-12-20 on `claude/rival-expeditions-d9ac03` (from `dev` at
+276861b), before any code. Section 6 of the plan says only: "Later they can
+roll a vessel and mission too, so the player meets a military ship or a
+transport that also arrived late." Every number below is a draft.
+
+### What is true today (checked in code)
+
+- **A rival human expedition** is the `colony` doctrine's rival view
+  (`colony!rival`, faction key `mirror`, a second one `mirror.2`), seeded
+  from the second rival box on (`seed_from` 2) by `seedRivals` (the New
+  Expedition boxes) or `seedFactions` (a count: the soaks, the history
+  dump, tests). It arrives on day 0, landed on a free landfall system
+  (`arrivalSite`, `seedArrival`, `newShip`), with `seed_population` 4 crew,
+  the rival block's `kit` in its hold (30 metal, 15 crystal, 12 wood, 6
+  cloth, 10 stone, 12 rations, 48 algae), 80 fuel (`fleet_fuel`) and no
+  techs.
+- **One ship per rival, for life.** It has no `ships` block, so no tiers
+  and no mothership: its class is always `scout` (`fleetClass`), its make
+  "scout", its Star Map tag "HUMAN EXPEDITION SHIP", and a boarded deck is
+  `crashed_ship` class `scout` (15 x 11: engine, quarters, bridge), named
+  "Human expedition scout", with the crew in the middle and the hold in a
+  locker. The player's five hulls (`data/hulls.json`) are not used.
+- **It flies by the colony's expedition table** (`fleetMove`,
+  `DepartShip`): after 4 days on a site it moves to a site in reach (fuel,
+  `base_range` 40) that scores better by the margin (site tier and tags,
+  unvisited, other presences), else hops after 40 days; it packs up at 1
+  crew. Landed off a loaded level it grows to the site's capacity,
+  researches its walk (basic_metallurgy, combat_armor, tactical_systems)
+  and refines 4 fuel a day. On a loaded level its camp is run by the
+  settlement director like any colony.
+- **The player meets it** by crossing its flight or arriving where it waits
+  in orbit: the Contact popup says what it is and offers Evade (fuel, caught
+  10% of the time at its tier index 0), Board, and Parley while neutral
+  (Parley only writes a Legends line). It is neutral until the player beams
+  someone onto a site it holds, then hostile everywhere. Boarded, its crew
+  fight (hostility 8); claimed, they may surrender (`data/prisoners.json`);
+  a prisoner's page says how they were taken and aboard what; one who joins
+  gets a Past line "… aboard the Human expedition scout, and joined the
+  crew."
+- **What the player can see of it:** nothing until seen from orbit, by a
+  scan, or in scanner range; then the Star Map's dart and tags, the
+  Factions tab's block (crew, cargo, landed or heading, fuel), Legends
+  (`faction_landed`, `faction_departed`, `faction_hostile`, …). A camp it
+  leaves becomes a ruin with a datapad holding its departure line.
+- **The player's own mission** (stage 3) is a new world (`Mission: true`)
+  kept out of faction sites and fleets, or for Discover the gates the
+  nearest gate's controls world. Its outcomes are built content on that
+  world.
+- **Random streams.** Seeding draws from streams of its own per rival; the
+  daily step draws from one stream per day shared by every presence and
+  ship (`Seed*31 + day*2654435761`, locations in ID order), so anything
+  that changes how many draws one rival makes moves the draws of every
+  faction after it that day.
+- **Saves:** `CampaignVersion` 10.
+
+### 1. A rival's vessel
+
+**Exists:** five vessels in `data/expeditions.json`, each a hull, crew
+sizes, hold, knowledge, lean and stowage, all built for the player's ship
+and crew. **Missing:** nothing reads a vessel for a rival.
+
+**Recommendation:** each human rival rolls one of the five vessels (uniform)
+at seeding, and the vessel sets a rival block of its own in
+`expeditions.json` (`rival`: class, crew, kit, knowledge, an encounter
+index), so the rival's numbers never touch the player's. What each part
+costs:
+
+| Part | Cheap? | How |
+|---|---|---|
+| Class and make | cheap | the vessel names a `crashed_ship` class: colony ship to `colony`, military to `warship`, transport to `freighter`, science and exploration to `scout`. The ship's make, the Star Map tag ("HUMAN EXPEDITION WARSHIP"), the Factions tab's row and the deck's name follow. One trap: a make must not be a hull id, or a claimed ship is taken for the player's own hull (`claimedShip`), so the colony's make is `colony ship`, not `colony`. |
+| The boarded deck | cheap | `crashed_ship` by that class at its own size (colony 31 x 17 with two cryo bays, warship 29 x 15 with hangar and armoury, freighter 27 x 15 with cargo); a science vessel's deck passes `room_` names for a lab. The player's hull maps are not used: they carry the drive, pods and opening rules, and a deck is placed beside the docking deck at a size the boarding code knows. **Alternative:** stamp the player's hull map for the rival's deck, so a claimed rival military ship is the player's military hull. Not recommended now: a hull level is built whole, with pods, the drive and the start room, and claiming one would have to be told it is a rival's. |
+| Its hold | cheap | the vessel's kit replaces the rival block's kit (data); the hold is what a boarding loots, so a transport is worth boarding. |
+| Crew at landing | cheap | `seed_population` per vessel. Never fewer than today's 4, so no rival starts weaker than it does now. |
+| The crew's leaning | **not cheap** | rival crews have no lives (no stats lean, traits or jobs rolled per person): the settlement makes plain colonists. Recommended: no lean for rivals in this stage. |
+| Starting knowledge | cheap | the vessel's knowledge that is in the rival's research walk goes into its known techs at seeding (military: combat_armor, tactical_systems; transport: basic_metallurgy). The player's other starting techs (scanners, fuel refining) are not in the rival's walk and would do nothing there, so they are left out. |
+| How its colony starts | follows | kit, crew and techs are what the settlement director builds from on a loaded level; nothing else changes. |
+| Arms | cheap | a military ship's boarders carry what its armoury holds (laser pistols in the kit, armed on the deck). |
+
+Draft table (all DRAFT):
+
+| Vessel | Class (make) | Crew at landing | Kit (in place of today's) | Knowledge | Evade index |
+|---|---|---|---|---|---|
+| Colony ship | colony (colony ship) | 6 | today's kit + 20 metal, 10 stone, 24 algae | none | 1 (caught 25%) |
+| Science vessel | scout (science vessel) | 4 | today's kit + 10 crystal | none in its walk | 0 (10%) |
+| Military ship | warship | 5 | today's kit + 2 laser pistols, 1 marine torso | combat_armor, tactical_systems | 2 (45%) |
+| Exploration ship | scout | 4 | today's kit, fuel 120 (not 80) | none in its walk | 0 (10%) |
+| Transport | freighter | 4 | today's kit + 60 metal, 30 crystal, 30 stone | basic_metallurgy | 1 (25%) |
+
+**Whose call:** the owner's (the player sees the class, the deck, the hold
+and the crew). Mine: the data layout and the make spelling.
+
+### 2. A rival's mission
+
+**Exists:** five missions, each with a premise, a past line, a dashboard
+line and outcomes built as content on a new world. The rival block's
+`objective` hook is empty (direction step 8, motivations). **Missing:**
+everything for rivals.
+
+**Recommendation:** a rival rolls a mission (uniform) with its vessel, and
+the mission is a **target** in the galaxy plus a **way of behaving there**,
+which is the first real use of the motivation hook:
+
+- **The target is an existing site, not a new world.** Rolled from the
+  rival's own stream among the sites a presence may be on, 60 to 140 from
+  where it arrived (as the player's distance), never the player's landfall
+  or the player's mission world. Discover the gates picks the controls
+  world of the gate nearest its arrival. **Why:** a new world per rival
+  would add systems to the galaxy whenever a human rival is seeded, which
+  moves the galaxy and the history dump, and its outcome content would be
+  built for nobody. **Alternative:** a new world per rival with a rolled
+  outcome, as the player's. Not recommended.
+- **It is stale too**, in words only: on arriving the rival records a
+  Legends line from a short list per mission that holds on any site ("…
+  found no trace of the colony it was sent to supply"). The site is what
+  the galaxy made it; nothing is built there for the rival. How late it is
+  is never shown, as for the player.
+- **The daily step:** while the target is not reached, the expedition
+  table adds a mission term to its site score: a bonus for each unit a
+  site is nearer the target than where the ship stands, and a larger one
+  for the target itself, so the ship works its way there hop by hop within
+  its fuel and range. On landing there it is reached (a day recorded, the
+  term off). Then by mission: **settle** (Deliver goods, Survey and
+  settle) keeps a bonus for staying on the target, so it settles there
+  until the 40-day hop or its crew packs up; **search** (Answer a distress
+  signal, Find something, Discover the gates) goes back to the table as
+  today. **Gives up** after `give_up_days` (draft 80) unreached: a Legends
+  line, the term off. A rival that cannot reach its target never strands
+  itself: the term only weights sites the table already allows (fuel
+  reserve, range).
+- **Sharing:** two rivals may roll the same target (each rolls on its own).
+  The player's new mission world stays the player's alone (it is kept out
+  of faction sites today, and a rival camp there would change what the
+  player finds). A gate mission may share its controls world with the
+  player's Discover the gates by chance. **Alternative, for the owner:**
+  sometimes send one rival to the player's own target, a race to the same
+  colony; that needs the mission world opened to that rival and the found
+  outcome to allow a camp.
+
+**Whose call:** the owner's (the player can watch a rival head somewhere,
+settle or give up). Mine: the term's shape.
+
+**Draft numbers:** target 60 to 140 from arrival; mission term +0.02 per
+unit nearer, +3 for the target, settle bonus +2 on the target; give up
+after 80 days.
+
+### 3. What the player learns, and how
+
+**Recommendation, in the order the player meets it:**
+
+- **Unseen:** nothing, as today.
+- **Seen** (orbit, scan, scanner range): the ship's class, because a hull is
+  seen. Star Map tags "HUMAN EXPEDITION WARSHIP", the Factions tab's fleet
+  row "warship · crew 5 · …". The vessel's name ("a military ship") is in
+  the Contact popup and on the boarded deck; the class is what shows from
+  afar.
+- **Met** (the Contact popup): the line names the vessel ("A human
+  expedition's military ship crosses your path."). **Parley tells the
+  mission:** today Parley does nothing but a Legends line; with this it is
+  how a neutral rival says what it was sent to do and that it came late
+  ("They were sent to resupply a young colony. Their clocks disagree with
+  the stars too."). The mission is then known.
+- **Boarded:** a datapad on the bridge (the `crashed_ship` bridge already
+  takes `clue` and `event`) holding the mission's premise; reading it makes
+  the mission known. The hold is the vessel's.
+- **Prisoners:** the prisoner's page adds "Of the military ship, sent to
+  resupply a young colony." (known by asking). One who joins takes the
+  mission's own Past line, as the player's crew have ("Signed on to the
+  military ship to carry supplies to a young colony."), then the joining
+  line.
+- **Known mission, shown:** the Factions tab's block gets a line under its
+  header ("A military ship, sent to resupply a young colony; reached Ember
+  Pit, found nothing."), and the old-charts style dashed circle is **not**
+  drawn for a rival (the player does not have its charts).
+- **Legends:** `faction_mission_reached` and `faction_mission_given_up`,
+  recorded beside the site as every faction event, hidden while the rival
+  is unknown, as today.
+
+**Stays unknown until met:** the vessel's name and its mission (the class
+shows from afar). **Alternative:** show the mission as soon as the ship is
+seen. Not recommended: Parley would have nothing to give.
+
+**Whose call:** the owner's, all of it.
+
+### 4. Meeting them
+
+**Exists:** the same Contact for every human rival; evading costs fuel and is
+caught by the ship's tier index; boarders fight; claimed crews may
+surrender. **No ship combat**, and none is built here.
+
+**Recommendation, by vessel (no new answers in the popup):**
+
+- **Evade:** the vessel's evade index picks the intercept rules' entry
+  (above): a military ship catches the player 45% of the time, a transport
+  or colony ship 25%, a scout 10% (today's).
+- **Parley:** offered while neutral, as today, for every vessel. A military
+  ship turns **hostile when boarded** as today; it does not refuse Parley.
+  **Alternative:** a military ship never parleys. Not recommended: the
+  mission is learned by Parley.
+- **Boarding:** the deck and hold by vessel (section 1); a military crew is
+  armed from its armoury and **surrenders less** (its surrender chance
+  divided by a vessel `fight_back`, draft 1.5, the same place the traits'
+  fight back divides it); a transport's or colony ship's crew more (draft
+  0.75).
+- **Who starts it:** still only the player. A military rival does not hunt
+  the player's ship; it raids by the raid rung on the ground as every
+  rival does once hostile, now with its pistols.
+
+**Whose call:** the owner's.
+
+### 5. How many, and when they arrive
+
+**Exists:** the rival boxes pick a doctrine (or Random) per rival; human
+rivals arrive on day 0 on a landfall.
+
+**Recommendation:** no change to the boxes: every human rival rolls its
+vessel and mission, with no pick for them on New Expedition (the rows are
+the player's own setup; the galaxy's are rolled). Every human rival still
+arrives on day 0: they all came out of FTL late together. A count-seeded
+rival (soaks, the history dump) rolls the same way, so every human rival
+has a vessel and a mission.
+
+**Alternative, for the owner:** "also arrived late" as a staggered arrival:
+each rival drops in on a rolled day (draft 0 to 60) at the rim and flies
+in. It reads well (a ship appearing out of FTL mid-run) but it moves every
+history row with a human rival far more than the rest of this stage, and
+it changes the early game (fewer rivals at the start). Not recommended for
+this stage; it fits better with direction step 1's ages.
+
+**Whose call:** the owner's.
+
+### 6. The simulated sites and the daily step
+
+- **Its own source.** A rival's vessel, mission and target are rolled at
+  seeding from a stream of their own, keyed on the campaign seed and the
+  ship's presence seed (`rand.New(rand.NewSource(p.Seed*… + salt))`), never
+  the global source, the seeding streams or the day's stream. Saved on the
+  faction's row (`Faction.Vessel`, `Mission`, `Target`, `ReachedDay`,
+  `GaveUp`, `MissionKnown`) so a loaded campaign plays on the same.
+  `CampaignVersion` 10 to 11 (new fields only; no migration).
+- **Built in two commits**, to read the checks:
+  1. **Rolled and saved, read by nothing.** Soaks and the history dump are
+     identical to the baseline; a run with no human rival is untouched.
+  2. **Used.** What is expected to move, on purpose:
+     - **The history dump**, rows with 2 and 3 factions (those with a human
+       rival): the rival's population (crew 4 to 6), its moves toward its
+       target, its settling or giving up. Because the day's stream is
+       shared, a rival that draws differently also moves the hive's and the
+       greys' draws on those rows; that is traced row by row, not
+       accepted blind. Rows with 0 and 1 factions do not move.
+     - **The expedition soak** (`make soak-expedition`,
+       `soak-full-expedition`): its observer runs have Rival factions 2, a
+       hive and a human rival. The mirror lift-off columns (`mir t/s/f`)
+       move (the mission term makes table moves). The expedition's own
+       colony moves only where it shares a site or a crossing with the
+       rival. No rival and no colony may do worse; a seed where one does
+       is a fault to trace.
+     - **No other soak** has a human rival (observer: none; hive, autonz,
+       greyish: one presence placed by hand; hive run and grey run: Rival
+       factions 1). They should be identical.
+- **The observer run's own expedition** (the colony doctrine itself,
+  `AddExpeditionFleet`) has no vessel or mission and is unchanged: the
+  mission term is zero without a target.
+
+### Questions for the owner
+
+1. **Vessel effects:** class, deck, hold, crew at landing (never under 4),
+   knowledge in its walk, the evade index and surrender, as in the draft
+   tables; no crew lean for rivals. *Recommended: yes, as drafted.*
+2. **The rival's mission target:** an existing site 60 to 140 away (gates:
+   the nearest gate's controls world), never the player's mission world;
+   two rivals may share one. *Recommended: yes.* Or should one rival
+   sometimes race the player to the player's own target?
+3. **What it does about it:** head there hop by hop, then settle
+   (Deliver goods, Survey and settle) or move on (the searches), and give
+   up after 80 days. *Recommended: yes.*
+4. **Stale for rivals:** a Legends line on arrival from a short list per
+   mission, nothing built at the site. *Recommended: yes.*
+5. **How the player learns it:** class from afar; vessel at Contact; the
+   mission by Parley, a datapad on the boarded bridge, or a prisoner;
+   then a line in the Factions tab and Legends. *Recommended: yes.*
+6. **Meeting by vessel:** military catches more and surrenders less, arms
+   its boarders; transport and colony ship surrender more; Parley for all
+   while neutral. *Recommended: yes.*
+7. **Arrival:** every human rival still on day 0 (no staggered arrival this
+   stage), no pick for a rival's vessel or mission on New Expedition.
+   *Recommended: yes.*
+
+### Stage 4 decisions (owner, 2026-12-20)
+
+The coordinating session put the seven questions above to the owner with
+this note's recommendation on each; the owner answered "Yes, all seven".
+These are the owner's decisions by approving the recommendations, not the
+owner's own wording:
+
+1. Vessel effects as drafted (class, deck, hold, crew at landing never under
+   4, knowledge in the rival's walk, the evade index, surrender); no crew
+   lean for rivals.
+2. A rival's mission target is an existing site 60 to 140 away (the gates:
+   the nearest gate's controls world), never the player's mission world;
+   two rivals may share one.
+3. It heads there hop by hop, then settles (Deliver goods, Survey and
+   settle) or moves on (the searches), and gives up after 80 days.
+4. Stale for a rival is a Legends line on arrival; nothing is built there.
+5. The player learns the class from afar, the vessel at Contact, and the
+   mission by Parley, a boarded bridge's datapad or a prisoner; then a line
+   in the Factions tab and Legends.
+6. Meeting by vessel: a military ship catches more, surrenders less and
+   arms its boarders; a transport or colony ship surrenders more; Parley
+   for every vessel while neutral.
+7. Every human rival still arrives on day 0; no pick for a rival's vessel
+   or mission on New Expedition.
+
+**Possible later addition** (not asked for): one rival sometimes sent to
+the player's own target, a race to the same colony. It needs the mission
+world opened to that rival and the found outcome to allow a camp there;
+nothing built in this stage stands in its way.
+
+### Stage 4 decisions while building (owner, 2026-12-20)
+
+Two results the brief said to bring back went to the owner as choices,
+each with this session's recommendation first; the owner picked:
+
+- **Rivals lost to hops gone wrong** (10 of 40 over 20 seeds and 200 days,
+  3 of 40 before missions): "Lower mission hop risk". A leg flown toward
+  an open mission's target rolls a reduced hop risk, a draft factor in
+  data, tuned until losses are back near today's; targets stay 60 to 140
+  away.
+- **The greys' pinned pace** (`TestGreyishPaceRivalThree`), moved only
+  because the human rival takes different free sites: "Yes, re-pin it".
+
+## Stage 4 (as built)
+
+Built on `claude/rival-expeditions-d9ac03` (2026-12-20) in two commits:
+the vessel and mission rolled and saved with nothing reading them
+(eee6807; `make test`, the history dump and `make soak-full-expedition`
+identical to `dev` at 276861b), then what uses them. Developer detail:
+`docs/developer/expedition.md`, "Rival expeditions (stage 4)". Save
+version 11. Every word and number DRAFT for the owner.
+
+### What was built
+
+- **Rolled at seeding**, for every human rival (the count, the rival boxes,
+  a spreading race's rivals), from a stream of its own (the campaign seed
+  and the faction key): a vessel and a mission, uniform, and a target, an
+  existing site 60 to 140 from its arrival (Discover the gates: the nearest
+  gate's controls world it may land on). Saved on the faction row.
+- **The vessel:** crew at landing, kit, fuel, the starting knowledge in its
+  research walk; the ship's class and make (the boarded deck by class at
+  its own size, the Star Map tags, the Factions tab's row, a derelict left
+  by a hop gone wrong); its evade index at an interception; its crew's
+  fight back at the claim; a military crew's armour from its hold.
+- **The mission:** while open, the expedition table scores sites by how
+  much nearer the target they are, the target itself highest, and the crew
+  is restless (staying costs) while a site nearer it, worth a landing, is
+  in reach; its range is its fuel. Landing there reaches it (a Legends line
+  with what it found: the stale line); 80 days unreached it gives up (a
+  Legends line). Then a settling mission (Deliver goods, Survey and settle)
+  stays on its target; the searches go back to the table.
+- **What the player learns:** the class from afar ("HUMAN EXPEDITION
+  WARSHIP"), the vessel at Contact ("A human expedition's military ship
+  crosses your path …"), the mission by Parley (a Star Map message), the
+  ship's log on a boarded bridge, or a prisoner (a message, a line on their
+  page, the mission's Past line when they join); then a line under the
+  rival's header in the Factions tab, and Legends.
+
+### Numbers (DRAFT, `data/expeditions.json`)
+
+Per vessel: see the design's table above and the developer page; as
+drafted except the military ship's kit, one marine torso and no pistols
+(below).
+
+Mission: target 60 to 140 from arrival; `per_unit` 0.1 a unit nearer;
+`bonus` 3 on the target; `stay_penalty` 3; `settle_bonus` 2;
+`give_up_days` 80; `hop_risk` 0.25.
+
+### Choices on open points
+
+- **The pull was too weak as drafted** (0.02 a unit, no stay penalty): no
+  rival in twelve seeds ever left its arrival, a rich landfall scoring
+  about 4 against the table's move margin of 1. Raised to 0.1 a unit with a
+  stay penalty of 3; the penalty applies only while a site nearer the
+  target, worth a landing, is in reach (otherwise a rival with nowhere
+  nearer wandered away from its target), and an open mission's range is
+  its fuel rather than the doctrine's 40 (otherwise most could not get
+  nearer at all). Seven of twelve seeds reach their target; the rest give
+  up (a threat world, or nothing worth landing on nearer).
+- **`hop_risk` 0.25:** over 60 seeds of Rival factions 2 and 3 and 200 days,
+  the rivals fly 3077 days toward their targets and 2126 otherwise, where
+  `dev`'s fly 2769 in all. Parity of expected losses (flight days times the
+  risk) is 0.21; 0.25 is the nearest round value not below it (2895
+  risk-weighted days, 4.5% over `dev`). The legs after the mission is
+  reached or given up, the way back, and legs away from the target roll the
+  ordinary rate. Counted losses are small numbers: 6 of 120 on `dev`, 12 of
+  120 here at 0.25 and also at 0 (all twelve after the mission ended), 14 at
+  0.5, 22 at 1; `dev`'s 6 is under the roughly 11 its own flight days
+  predict.
+- **Derelicts from play** move with the losses: each rival lost to a hop
+  leaves a derelict adrift (now of its vessel's class: a lost warship is a
+  warship derelict). Expected about 4.5% more than `dev`; in the 60-seed
+  sample 12 against 6.
+- **The Contact popup** is 680 wide (was 520): the longest line (a second
+  ship's title, "exploration ship", a long place name) is about 95
+  characters.
+
+### What differs from the design and why
+
+- **Arms:** every colonist already carries a pistol, so the military
+  ship's two pistols were dropped from its kit (they changed nothing, and
+  with them the kit was 21 items in a camp locker of 20: the wood, packed
+  last, landed on the ground where the director does not count it, and the
+  camp of `factions_mirror`'s seed never built a bed). Its kit is one
+  marine torso, worn by a boarder; a test keeps every vessel's landing kit
+  inside one locker. Pistols in a hold still go into an empty hand.
+- **The vessel's crew lean** is not built (decided: rivals have no lives).
+
+### Not built
+
+- One rival sent to the player's own target (a possible later addition,
+  above).
+- A vessel or mission icon (the plan's row y = 48 on `icons.png`): tags and
+  lines are text.
+
+### Art
+
+None needed: decks use `crashed_ship`'s classes, and the tags are text.

@@ -1835,7 +1835,7 @@ func (p *starMapPanel) drawInboundTags(screen *ebiten.Image, loc *campaign.Locat
 				continue // in orbit here: drawn by drawFactionTags
 			}
 			// A rival colony is openly a colony: its own name.
-			label = fmt.Sprintf("%s INBOUND · %s", fleetTag(d, f), when)
+			label = fmt.Sprintf("%s INBOUND · %s", shipTag(p.campaign, d, f), when)
 		}
 		y = drawTag(screen, label, factionColor(p.campaign, f.Presence.Faction, d), x, y)
 	}
@@ -1850,13 +1850,22 @@ func (p *starMapPanel) drawInboundTags(screen *ebiten.Image, loc *campaign.Locat
 			dest = strings.ToUpper(to.Name)
 		}
 		days := int(f.ArriveDay - p.campaign.StarDate)
-		label := fmt.Sprintf("%s BOUND FOR %s · %s", fleetTag(d, f), dest, plural(max(days, 0), "DAY"))
+		label := fmt.Sprintf("%s BOUND FOR %s · %s", shipTag(p.campaign, d, f), dest, plural(max(days, 0), "DAY"))
 		if f.Returning {
-			label = fmt.Sprintf("%s BOUND FOR ITS MOTHERSHIP · %s", fleetTag(d, f), plural(max(days, 0), "DAY"))
+			label = fmt.Sprintf("%s BOUND FOR ITS MOTHERSHIP · %s", shipTag(p.campaign, d, f), plural(max(days, 0), "DAY"))
 		}
 		y = drawTag(screen, label, factionColor(p.campaign, f.Presence.Faction, d), x, y)
 	}
 	return y
+}
+
+// shipTag is fleetTag with a human rival's class (expedition_setup_plan.md,
+// stage 4): "HUMAN EXPEDITION WARSHIP".
+func shipTag(c *campaign.Campaign, d *campaign.Doctrine, f *campaign.Fleet) string {
+	if v := c.RivalVessel(f.Presence.Faction); v != nil && !f.Mothership {
+		return strings.ToUpper(d.MorphAt(nil).Tag + " " + v.Rival.Make)
+	}
+	return fleetTag(d, f)
 }
 
 // fleetTag names a ship for its tags: the faction as players know it and
@@ -1902,7 +1911,7 @@ func drawFactionTags(screen *ebiten.Image, c *campaign.Campaign, loc *campaign.L
 		if d == nil || f.Kind != campaign.FleetShip || f.Landed() || f.ToID != loc.ID || !(f.Mothership || f.FromID == f.ToID) {
 			continue
 		}
-		y = drawTag(screen, fleetTag(d, f)+" IN ORBIT · "+strings.ToUpper(c.Stance(f.Presence.Faction)), factionColor(c, f.Presence.Faction, d), x, y)
+		y = drawTag(screen, shipTag(c, d, f)+" IN ORBIT · "+strings.ToUpper(c.Stance(f.Presence.Faction)), factionColor(c, f.Presence.Faction, d), x, y)
 	}
 	// A known ship landed here: the rival colony by name, with its stance
 	// (and its class, for a doctrine with tiers).
@@ -1915,6 +1924,9 @@ func drawFactionTags(screen *ebiten.Image, c *campaign.Campaign, loc *campaign.L
 		label := strings.ToUpper(d.MorphAt(loc).Tag + c.FactionSuffix(f.Presence.Faction) + " · " + c.Stance(f.Presence.Faction))
 		if len(d.ShipTiers()) > 0 {
 			label = fleetTag(d, f) + " · " + strings.ToUpper(c.Stance(f.Presence.Faction))
+		} else if v := c.RivalVessel(f.Presence.Faction); v != nil {
+			// A human rival's class, seen from afar (stage 4): "EXPEDITION WARSHIP · NEUTRAL".
+			label = strings.ToUpper(d.MorphAt(loc).Tag + c.FactionSuffix(f.Presence.Faction) + " " + v.Rival.Make + " · " + c.Stance(f.Presence.Faction))
 		}
 		const size = 12
 		w, _ := mlge_text.Measure(label, size)

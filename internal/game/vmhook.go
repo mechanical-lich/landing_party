@@ -21,6 +21,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/components"
 	"github.com/mechanical-lich/landing_party/internal/construction"
 	"github.com/mechanical-lich/landing_party/internal/derelict"
+	"github.com/mechanical-lich/landing_party/internal/expedition"
 	"github.com/mechanical-lich/landing_party/internal/factory"
 	"github.com/mechanical-lich/landing_party/internal/generation"
 	"github.com/mechanical-lich/landing_party/internal/gui"
@@ -2939,6 +2940,49 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 			}
 		}
 		return fmt.Sprintf("boarding %d,%d,%d", x, y, z), nil
+	case "rival_expedition":
+		// "rival_expedition <faction> <vessel> <mission> | <faction> reached":
+		// the human rival faction
+		// (a row of the colony's rival view, made when missing) flies that
+		// vessel on that mission, its target where seeding put it (none
+		// for a row made here), its ships' make refreshed
+		// (expedition_setup_plan.md, stage 4).
+		wm := vmWorld(cur)
+		f := strings.Fields(rest)
+		d := expedition.Get()
+		if wm != nil && len(f) == 2 && f[1] == "reached" {
+			// "rival_expedition <faction> reached": its rolled mission is
+			// done today, so it flies by the table as before missions (a
+			// script about its camp, not its journey).
+			r := wm.Campaign.RivalExpeditionOf(f[0])
+			if r == nil {
+				return "", fmt.Errorf("%s has no vessel or mission", f[0])
+			}
+			r.ReachedDay = int(wm.Campaign.StarDate) + 1
+			return fmt.Sprintf("%s: mission reached", f[0]), nil
+		}
+		if wm == nil || len(f) != 3 || d.Vessel(f[1]) == nil || d.Mission(f[2]) == nil {
+			return "", fmt.Errorf("usage: rival_expedition <faction> <vessel> <mission> | <faction> reached (needs a campaign)")
+		}
+		c := wm.Campaign
+		c.AddFactionRowFor(f[0], campaign.RivalColonyDoctrine)
+		r := c.FactionOf(f[0]).Expedition
+		if r == nil {
+			r = &campaign.RivalExpedition{}
+			c.FactionOf(f[0]).Expedition = r
+		}
+		r.Vessel, r.Mission = f[1], f[2]
+		for _, fl := range c.FactionShips() {
+			if fl.Presence.Faction == f[0] {
+				c.RefreshShipMake(fl)
+			}
+		}
+		if e := c.Encounter; e.Pending() && e.Faction == f[0] {
+			if fl := c.FleetByID(e.FleetID); fl != nil {
+				e.Tier = c.EncounterTier(fl)
+			}
+		}
+		return fmt.Sprintf("%s: %s, %s", f[0], f[1], f[2]), nil
 	case "prisoners":
 		// Surrender and the brig (getting a ship, stage 2):
 		//   "prisoners ship <crew>": a rival colony's ship with crew people
@@ -3856,7 +3900,13 @@ func rivalPresences(c *campaign.Campaign, loc *campaign.Location) []*campaign.Fa
 func vmFactionTable(c *campaign.Campaign) map[string]any {
 	out := map[string]any{}
 	for _, f := range c.Factions() {
-		out[f.Key] = map[string]any{"doctrine": f.Doctrine, "group": f.Group, "slot": f.Slot, "name": f.Name}
+		row := map[string]any{"doctrine": f.Doctrine, "group": f.Group, "slot": f.Slot, "name": f.Name}
+		if r := f.Expedition; r != nil {
+			// A human rival's vessel and mission (expedition_setup_plan.md, stage 4).
+			row["expedition"] = map[string]any{"vessel": r.Vessel, "mission": r.Mission, "target": r.TargetID,
+				"reached_day": r.ReachedDay, "gave_up_day": r.GaveUpDay, "known": r.Known, "line": rivalMissionLine(c, f.Key)}
+		}
+		out[f.Key] = row
 	}
 	return out
 }

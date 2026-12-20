@@ -138,8 +138,17 @@ func (c *Campaign) encounterWith(f *Fleet, at, toID string, x, y float64, day hi
 	return &Encounter{
 		FleetID: f.ID, Faction: f.Presence.Faction, Doctrine: f.Presence.Doctrine,
 		At: at, LocationID: toID, X: x, Y: y, Day: day,
-		Tier: f.ShipTier, Mothership: f.Mothership,
+		Tier: c.EncounterTier(f), Mothership: f.Mothership,
 	}
+}
+
+// EncounterTier is the intercept rules' entry for meeting f: a human
+// rival's vessel's evade_index (stage 4), else its tier.
+func (c *Campaign) EncounterTier(f *Fleet) int {
+	if v := c.rivalVessel(f); v != nil {
+		return v.Rival.EvadeIndex
+	}
+	return f.ShipTier
 }
 
 // encounterRNG is the draw for an encounter: the fleet's seed and the day.
@@ -243,8 +252,12 @@ func (c *Campaign) newBoarding(e *Encounter, f *Fleet, d *Doctrine) *Location {
 		}
 		return loc // boarded again: the same deck, as it was left
 	}
-	class := fleetClass(d, f)
-	name := fmt.Sprintf("%s %s", d.MorphAt(nil).Singular, class)
+	class := c.shipClass(d, f)
+	word := class
+	if v := c.rivalVessel(f); v != nil {
+		word = v.Rival.Make // "Human expedition colony ship"
+	}
+	name := fmt.Sprintf("%s %s", d.MorphAt(nil).Singular, word)
 	name = strings.ToUpper(name[:1]) + name[1:]
 	loc := &Location{
 		ID: f.ID, Name: name, Kind: EncounterKind, MapID: "boarding", ScenarioID: "boarding",

@@ -2215,10 +2215,23 @@ Phase C2 and D add `faction_landed`, `faction_departed` (with `to`),
 `faction_boarded` (with `ship`) and `faction_ship_taken`, written the same
 way and named by morph (the greyish as "grey").
 
+## Rival expeditions' vessels and missions
+
+Since expedition setup stage 4 every human rival (the colony's rival view)
+rolls a vessel and a mission at seeding, from a stream of its own, saved
+on its faction row (`Faction.Expedition`). The vessel sets its crew at
+landing, kit, fuel, starting techs, ship class and make (its deck, tags and
+Factions row), its evade index at an interception and how readily its crew
+surrenders; the mission gives its expedition table a pull toward a target
+site until it lands there or gives up (`ExpeditionSite.Pull`, zero for
+every other ship), with `faction_mission_reached` and
+`faction_mission_given_up` in Legends. See
+[expedition.md](expedition.md), "Rival expeditions (stage 4)".
+
 ## Saves
 
 The faction layer is saved with the campaign: presences, fleets, husks,
-the faction table, diplomacy, the encounter and boarding decks, ruins. A
+the faction table (a human rival's vessel and mission with its row), diplomacy, the encounter and boarding decks, ruins. A
 presence's `built` is written even when empty (no `omitempty`: `null` is
 unknown, `{}` razed). There is no migration: `campaign.CheckLoadedCampaign`
 refuses a campaign of another `CampaignVersion` (see

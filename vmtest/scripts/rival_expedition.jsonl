@@ -1,0 +1,54 @@
+{"name":"rival_expedition","seed":19,"config":{"rivalsByCount":true}}
+# Rival human expeditions with vessels and missions (expedition_setup_plan.md,
+# stage 4). The rival "mirror" is set to a military ship sent to deliver
+# goods (debug rival_expedition). Its ship meets ours (debug prisoners ship):
+# the Contact popup names the vessel ("A human expedition's military
+# ship ..."). Parley: they tell their mission, which the Factions tab then
+# shows under their header. A second ship of theirs meets ours: Board, beam
+# one aboard, and look at the deck, a warship's hull.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"Rivals"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"19"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"debug","cmd":"wake 6"}
+{"op":"debug","cmd":"rival_expedition mirror military deliver"}
+{"op":"assert","path":"campaign.factions.mirror.expedition.vessel","eq":"military"}
+{"op":"assert","path":"campaign.factions.mirror.expedition.known","eq":false}
+{"op":"debug","cmd":"prisoners ship 3"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"campaign.encounter.pending","eq":true}
+{"op":"assert","path":"modal","eq":["encounter"]}
+{"op":"screenshot","name":"contact_military"}
+{"op":"click","target":"popup:parley"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"campaign.encounter.outcome","eq":"parleyed"}
+{"op":"assert","path":"campaign.factions.mirror.expedition.known","eq":true}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":60}
+{"op":"screenshot","name":"parley_message"}
+{"op":"click","target":"tab:factions"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"factions_tab_mission"}
+{"op":"click","target":"tab:starmap"}
+{"op":"wait","ticks":3}
+{"op":"debug","cmd":"prisoners ship 3"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"campaign.encounter.pending","eq":true}
+{"op":"click","target":"popup:board"}
+{"op":"debug","cmd":"prisoners calm"}
+{"op":"wait","ticks":5}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":60}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"dash:returnSiteBtn"}
+{"op":"wait_until","path":"state","eq":"site","max_ticks":60}
+{"op":"key","key":"Space"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"warship_deck"}

@@ -4580,6 +4580,32 @@
       "text": "{date}: near {site} the colonists hailed a {singular} ship, and both went on their way."
     },
     {
+      "id": "faction_mission_reached",
+      "_text": "DRAFT: expedition_setup_plan.md stage 4. A rival human expedition lands on the place its mission named; it came late, so {stale} is what it found. {vessel} is its vessel (\"military ship\"), {premise} its mission (\"sent to carry supplies to a young colony\").",
+      "live": true,
+      "fills": [
+        "faction",
+        "singular",
+        "vessel",
+        "premise",
+        "stale"
+      ],
+      "text": "{date}: the {singular}'s {vessel}, {premise}, came down on {site} at last and {stale}."
+    },
+    {
+      "id": "faction_mission_given_up",
+      "_text": "DRAFT: expedition_setup_plan.md stage 4. A rival human expedition gives up on the place its mission named, never having reached it.",
+      "live": true,
+      "fills": [
+        "faction",
+        "singular",
+        "vessel",
+        "premise",
+        "stale"
+      ],
+      "text": "{date}: the {singular}'s {vessel}, {premise}, gave up on ever reaching {site}."
+    },
+    {
       "id": "faction_boarded",
       "live": true,
       "fills": [

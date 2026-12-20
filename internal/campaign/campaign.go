@@ -16,7 +16,7 @@ import (
 // generation. Bump it when a save's shape changes in a way an older save
 // can't be read as; a campaign of any other version is refused on load
 // (CheckLoadedCampaign, game.LoadCampaign).
-const CampaignVersion = 10 // 10: a ship's route and log, and the encounters waiting their turn (multiple_ships_plan.md, stage 6)
+const CampaignVersion = 11 // 11: a rival human expedition's vessel and mission (expedition_setup_plan.md, stage 4); 10: a ship's route and log, and the encounters waiting their turn (multiple_ships_plan.md, stage 6)
 
 type Campaign struct {
 	// Version is the save-schema version (see CampaignVersion).

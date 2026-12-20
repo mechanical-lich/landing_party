@@ -68,14 +68,23 @@ func encounterText(c *campaign.Campaign, e *campaign.Encounter) string {
 		return "A ship."
 	}
 	what := shipWord(d, e)
+	who := d.MorphAt(nil).Singular
+	if v := c.RivalVessel(e.Faction); v != nil {
+		// A human rival's vessel, named at Contact (expedition_setup_plan.md,
+		// stage 4): "A human expedition's military ship".
+		if fd := campaign.LoadFactionData().Doctrine(c.DoctrineOf(e.Faction)); fd != nil {
+			who = fd.MorphAt(nil).Singular // the faction's own word: "human expedition"
+		}
+		who, what = who+"'s", v.Short
+	}
 	where := ""
 	if loc := c.Locations[e.LocationID]; loc != nil {
 		where = loc.Name
 	}
 	if e.At == "orbit" {
-		return fmt.Sprintf("A %s %s waits in orbit of %s.", d.MorphAt(nil).Singular, what, where)
+		return fmt.Sprintf("A %s %s waits in orbit of %s.", who, what, where)
 	}
-	return fmt.Sprintf("A %s %s crosses your path on the way to %s.", d.MorphAt(nil).Singular, what, where)
+	return fmt.Sprintf("A %s %s crosses your path on the way to %s.", who, what, where)
 }
 
 // shipWord is the ship's class: its tier's name, "mothership", or "ship".
@@ -125,6 +134,11 @@ func (wm *WorldManager) answerEncounter(answer string) (bool, error) {
 		return false, nil
 	case "parleyed":
 		message.PostMessage("Star Map", "They let you pass.")
+		if text := c.RivalMissionText(e.Faction); text != "" {
+			// A human rival tells what it was sent to do (stage 4).
+			c.LearnRivalMission(e.Faction)
+			message.PostMessage("Star Map", "They hail you: "+text+" They came late, as you did.") // DRAFT
+		}
 		return false, nil
 	case "caught":
 		message.PostMessage("Alert", "They caught you: prepare to board.")
@@ -184,6 +198,19 @@ func materialiseBoarding(c *campaign.Campaign, loc *campaign.Location, level *wo
 	if b.Class == "scout" {
 		w, h = 15, 11
 	}
+	if v := c.RivalVessel(b.Faction); v != nil {
+		// A human rival's vessel (expedition_setup_plan.md, stage 4): its
+		// class at that class's size, and the ship's log on the bridge,
+		// which tells what it was sent to do.
+		w, h = derelictHull(b.Class)
+		if text := c.RivalMissionText(b.Faction); text != "" {
+			params["clue"] = "Ship's log: " + text + " The clocks disagree with the stars." // DRAFT
+			params["event"] = campaign.RivalMissionPad + b.Faction
+		}
+		if v.ID == "science" {
+			params["room_quarters"] = "Laboratory" // DRAFT
+		}
+	}
 	if d.Ships != nil && d.Ships.Marker == "saucer" && b.Class != "mothership" {
 		params["class"], w, h = "saucer", 17, 17
 	}
@@ -237,9 +264,13 @@ func materialiseBoarding(c *campaign.Campaign, loc *campaign.Location, level *wo
 			e.AddComponent(&components.KinComponent{Morph: "crew", Presence: presenceID})
 		}
 		armBoarder(e, d, b.Faction) // the ship's faction, never its doctrine (a rival colony's is "mirror")
+		if f != nil {
+			armFromHold(c, f, b.Faction, e)
+		}
 		level.AddEntity(e)
 	}
 	if f != nil && len(f.Presence.Stockpile) > 0 {
+		counted := c.RivalVessel(b.Faction) != nil // a human rival's hold, item by item
 		x, y, z := freeLandingTile(level, cx, cy, cz)
 		if locker, err := factory.Create("storage_locker", x, y, z); err == nil {
 			level.AddEntity(locker)
@@ -250,16 +281,77 @@ func materialiseBoarding(c *campaign.Campaign, loc *campaign.Location, level *wo
 			}
 			sort.Strings(keys)
 			for _, k := range keys {
-				if it, err := factory.Create(k, 0, 0, 0); err == nil {
+				n := f.Presence.Stockpile[k]
+				if !counted {
+					n = min(n, 1) // one of each, as every boarded hold before stage 4
+				}
+				for ; n > 0; n-- {
+					it, err := factory.Create(k, 0, 0, 0)
+					if err != nil {
+						break
+					}
 					if it.HasComponent(components.Material) {
 						it.GetComponent(components.Material).(*components.MaterialComponent).Quantity = f.Presence.Stockpile[k]
+						n = 1
 					}
-					sc.AddItem(it)
+					sc.AddItem(it) // a human rival's hold item by item (a military ship's pistols)
 				}
 			}
 		}
 	}
 	b.Built = true
+}
+
+// armFromHold gears boarder e from a human rival's hold when its vessel
+// arms its crew (expedition_setup_plan.md, stage 4: a military ship's
+// armoury): armour it is not already wearing, and a weapon into an empty
+// hand (every colonist carries a pistol already), each piece taken out of
+// the hold, by name.
+func armFromHold(c *campaign.Campaign, f *campaign.Fleet, faction string, e *ecs.Entity) {
+	v := c.RivalVessel(faction)
+	inv, ok := e.GetComponent(rlcomponents.Inventory).(*rlcomponents.InventoryComponent)
+	if v == nil || !v.Rival.Arms || !ok {
+		return
+	}
+	keys := make([]string, 0, len(f.Presence.Stockpile))
+	for k := range f.Presence.Stockpile {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	for _, k := range keys {
+		if f.Presence.Stockpile[k] <= 0 {
+			continue
+		}
+		it, err := factory.Create(k, 0, 0, 0)
+		if err != nil || !it.HasComponent(rlcomponents.Item) {
+			continue
+		}
+		var worn *ecs.Entity
+		switch it.GetComponent(rlcomponents.Item).(*rlcomponents.ItemComponent).Slot {
+		case rlcomponents.HandSlot:
+			if !it.HasComponent(rlcomponents.Weapon) || inv.RightHand != nil {
+				continue
+			}
+		case rlcomponents.HeadSlot:
+			worn = inv.Head
+		case rlcomponents.TorsoSlot:
+			worn = inv.Torso
+		case rlcomponents.LegsSlot:
+			worn = inv.Legs
+		case rlcomponents.FeetSlot:
+			worn = inv.Feet
+		default:
+			continue
+		}
+		if worn != nil && worn.Blueprint == k {
+			continue
+		}
+		inv.AddItem(it)
+		inv.Equip(it)
+		if f.Presence.Stockpile[k]--; f.Presence.Stockpile[k] == 0 {
+			delete(f.Presence.Stockpile, k)
+		}
+	}
 }
 
 // armBoarder gives a boarded ship's crew member with no AI of its own (the
@@ -362,7 +454,10 @@ type encounterPopup struct {
 
 func newEncounterPopup(wm *WorldManager) *encounterPopup {
 	cfg := config.Global()
-	const w, h = 520, 180
+	// 680 wide: the longest line (a second ship's title, a human rival's
+	// "exploration ship", a long place name; stage 4) is about 95
+	// characters at some 6 pixels each.
+	const w, h = 680, 180
 	p := &encounterPopup{wm: wm, modal: minui.NewModal("encounter_popup", "Contact", w, h)}
 	p.modal.SetPosition((cfg.ScreenWidth-w)/2, (cfg.ScreenHeight-h)/2)
 	p.modal.Closeable = false
@@ -433,4 +528,3 @@ func (p *encounterPopup) draw(screen *ebiten.Image) {
 	}
 	p.modal.Draw(screen)
 }
-
