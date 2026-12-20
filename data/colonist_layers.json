@@ -119,7 +119,8 @@
         "security shirt": 4,
         "combat armour": 5,
         "tactical vest": 6,
-        "marine armour": 7
+        "marine armour": 7,
+        "prisoner shirt": 32
     },
     "Pants": {
         "scrubs": 0,
@@ -127,7 +128,8 @@
         "pressed trousers": 2,
         "work trousers": 3,
         "security trousers": 4,
-        "combat trousers": 5
+        "combat trousers": 5,
+        "prisoner trousers": 18
     },
     "Shoes": {
         "scrub shoes": 0,
@@ -233,6 +235,11 @@
             "Shirt": "marine armour",
             "Pants": "combat trousers",
             "Shoes": "combat boots"
+        },
+        "prisoner": {
+            "Shirt": "prisoner shirt",
+            "Pants": "prisoner trousers",
+            "Issued": true
         }
     }
 }

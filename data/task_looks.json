@@ -35,7 +35,7 @@
     "pickup": {"family": "hauling", "name": "Pick up"},
     "relocate": {"family": "hauling", "name": "Relocate", "icon": [80, 48]},
     "carry": {"family": "hauling", "name": "Carry"},
-    "escort": {"family": "hauling", "name": "To the brig"},
+    "escort": {"family": "hauling", "name": "To the brig", "icon": [224, 48]},
     "equip": {"family": "hauling", "name": "Equip", "icon": [96, 80]},
     "unequip": {"family": "hauling", "name": "Unequip", "icon": [96, 80]},
 

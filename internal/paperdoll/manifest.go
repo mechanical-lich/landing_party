@@ -83,6 +83,25 @@ type Outfit struct {
 	Shirt string `json:",omitempty"`
 	Pants string `json:",omitempty"`
 	Shoes string `json:",omitempty"`
+	// Issued is for an outfit the game puts on someone (a prisoner's): it
+	// is never rolled for a new person.
+	Issued bool `json:",omitempty"`
+}
+
+// PrisonerOutfit is the outfit a held prisoner is drawn in.
+const PrisonerOutfit = "prisoner"
+
+// RolledOutfits are the names of the outfits a new person may be rolled
+// in, in order: every outfit but the issued ones.
+func (m *Manifest) RolledOutfits() []string {
+	names := make([]string, 0, len(m.Outfits))
+	for name, o := range m.Outfits {
+		if !o.Issued {
+			names = append(names, name)
+		}
+	}
+	sort.Strings(names)
+	return names
 }
 
 // Look names the pieces a character is drawn from. An empty name draws

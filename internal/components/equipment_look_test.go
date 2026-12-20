@@ -122,3 +122,41 @@ func TestRollLook(t *testing.T) {
 		t.Error("rolled with no manifest")
 	}
 }
+
+// A held prisoner is drawn in the prisoner's shirt and trousers: no hat,
+// and the armour they still wear is not drawn. Their shoes, hair and weapon
+// stay; let out, they look as they did. An issued outfit is never rolled.
+func TestPrisonerLook(t *testing.T) {
+	m := lookManifest()
+	m.Outfits[paperdoll.PrisonerOutfit] = paperdoll.Outfit{Shirt: "prisoner shirt", Pants: "prisoner trousers", Issued: true}
+	paperdoll.Use(m)
+	t.Cleanup(func() { paperdoll.Use(nil) })
+
+	e, ea := colonist(&rlcomponents.InventoryComponent{Head: armour("marine"), Torso: armour("scout"), Back: armour("cloak")})
+	ea.Outfit = "crew"
+	free, _ := ea.ResolveLook(e)
+	if free.Hat != "cap" || free.Head != "marine" || free.Shirt != "crew shirt" {
+		t.Fatalf("before: %+v", free)
+	}
+	e.AddComponent(&PrisonerComponent{})
+	got, ok := ea.ResolveLook(e)
+	want := paperdoll.Look{Build: "mid", Body: "pale", Hair: "short", Shirt: "prisoner shirt", Pants: "prisoner trousers", Shoes: "boots"}
+	if !ok || got != want {
+		t.Errorf("held: %+v, want %+v", got, want)
+	}
+	e.RemoveComponent(Prisoner)
+	if again, _ := ea.ResolveLook(e); again != free {
+		t.Errorf("let out: %+v, want %+v", again, free)
+	}
+
+	for i := 0; i < len(m.Outfits); i++ {
+		r := &EquipmentAppearanceComponent{Layers: true, Outfit: Random}
+		r.RollLook(func(n int) int { return i % n })
+		if r.Outfit == paperdoll.PrisonerOutfit {
+			t.Errorf("roll %d gave the prisoner's outfit", i)
+		}
+	}
+	if got := m.RolledOutfits(); len(got) != 2 || got[0] != "crew" || got[1] != "uniform" {
+		t.Errorf("rolled outfits %v", got)
+	}
+}

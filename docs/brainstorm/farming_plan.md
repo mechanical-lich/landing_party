@@ -1406,6 +1406,11 @@ content): all pass, as above. New tests: `farm_species_test.go`,
 
 **Questions for the owner.**
 
+(Answered 2026-12-20, both: "Let's leave both as is for now and see how it
+goes during play testing." So Agronomy and Husbandry keep their biomass
+cost, and directed colonies get no starting seed and no more wild crops,
+until play says otherwise. Also noted for play: grain takes five days.)
+
 1. Agronomy costs 4 biomass (Husbandry 6), and since the materials plan no
    wild plant drops biomass: a colony must build a digester and have a
    Refiner make it from algae. Keep, or cost them in something a new colony

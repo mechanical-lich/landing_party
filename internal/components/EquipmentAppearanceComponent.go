@@ -144,7 +144,7 @@ func (e *EquipmentAppearanceComponent) RollLook(intn func(int) int) {
 	roll(&e.Build, m.AdultBuilds()) // never a child's or a teen's build
 	roll(&e.Body, sortedKeys(m.Bodies))
 	roll(&e.Hair, sortedKeys(m.Hair))
-	roll(&e.Outfit, sortedKeys(m.Outfits))
+	roll(&e.Outfit, m.RolledOutfits()) // never an issued outfit (a prisoner's)
 }
 
 // SampleLook is the look of a fresh entity made from this component, for a
@@ -220,6 +220,15 @@ func (e *EquipmentAppearanceComponent) ResolveLook(entity *ecs.Entity) (look pap
 	if ws := WornSuit(entity); ws != nil && ws.Armour != "" {
 		if _, found := m.Armour[ws.Armour]; found {
 			look.Head, look.Torso, look.Legs, look.Feet, look.Back = ws.Armour, ws.Armour, ws.Armour, ws.Armour, ""
+		}
+	}
+	// A held prisoner is drawn in the prisoner's shirt and trousers, with no
+	// hat and none of the armour or suit they still wear drawn over them, so
+	// they read as a prisoner at a glance. What they wear is unchanged.
+	if PrisonerOf(entity) != nil {
+		if o, found := m.Outfits[paperdoll.PrisonerOutfit]; found {
+			look.Hat, look.Shirt, look.Pants = "", o.Shirt, o.Pants
+			look.Head, look.Torso, look.Legs, look.Feet, look.Back = "", "", "", "", ""
 		}
 	}
 	return look, true

@@ -989,6 +989,24 @@ from a scratch worktree of 32f821b and saved as `32f821b/vmtest-all.log`.
   cells for each build, as the other outfits), or a 16x16 marker
   (shackles) on `assets/interface/icons.png`, in a free cell of row y = 48, for the crew list and over their
   head. The first is the better read on the map.
+  **Both are drawn and wired** (2026-12-20; wired as below; generator
+  `scripts/art/prisoner.py`):
+  - "prisoner shirt" at column 32 (x = 1024) of `Shirt.png` and "prisoner
+    trousers" at column 18 (x = 576) of `Pants.png`, in all four builds
+    (`assets/entities/mid`, `slim`, `child`, `teen`). The Shirt sheets
+    grew from 1024 to 1056 wide and the Pants sheets from 576 to 608; every
+    older column is unchanged. A plain orange jumpsuit with a white number
+    tag, no belt. To wire: `"prisoner shirt": 32` under `Shirts`,
+    `"prisoner trousers": 18` under `Pants`, and an outfit of the two in
+    `data/colonist_layers.json`.
+  - Shackles icon at (224, 48) on `assets/interface/icons.png`, 16x16.
+  - Wired: the outfit "prisoner" in `data/colonist_layers.json` is marked
+    `Issued`, so no new person is rolled in it (`Manifest.RolledOutfits`).
+    A held prisoner is drawn in its shirt and trousers with no hat, and
+    the armour or suit they still wear is not drawn, so the jumpsuit
+    shows (`EquipmentAppearanceComponent.ResolveLook`); what they wear is
+    unchanged, and let out they look as they did. The shackles icon is the
+    "To the brig" task's (`data/task_looks.json`, `escort`).
 - The open cell door look exists (`cell_door`'s second look) and is not
   used: the door is a fixture, not a door that opens.
 
