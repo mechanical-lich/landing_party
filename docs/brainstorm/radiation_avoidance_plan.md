@@ -1,6 +1,6 @@
 # Radiation: walk round it, unless protected
 
-Status: plan, the owner's decisions below; not built. Written 2026-12-20
+Status: built (branch `claude/radiation-avoid-b35ba1`: 3b0690d, 39008f4); see As built. Written 2026-12-20
 against `dev` (3ae0bfc), after a trace on the farming stage 4 branch
 (`claude/farming-4-8f927d`) found the fault.
 
@@ -158,3 +158,75 @@ move. This is the point of the change, and it must still be read:
 
 - Sickness from radiation (`wounds_sickness_plan.md`, stage 3).
 - New protective gear, or research for it.
+
+## As built
+
+### 1. Routes (3b0690d)
+
+- `skills.RadiationProtected` (resist or heal, worn or innate) is the
+  one check; the damage, the routes and the choice of work read it.
+- A step onto a radiated tile costs an unprotected walker
+  `world.RadiationStepCost`: 16 + radiation/4 (radiation 40: 26, 80: 36,
+  255: 79), in steps of clean ground. DRAFT numbers, named constants in
+  `internal/world/tile.go`. A tile next to radiation costs nothing (the
+  damage is only on the tile).
+- The level's search uses a squared-distance heuristic, which outweighs
+  any per-tile cost over a long walk (as with walls). A route that still
+  crosses radiation is searched again with an admissible heuristic, so it
+  is the true least-cost route: round where a clean way is within the
+  cost, across the least radiated tiles where not.
+- Fliers, spacefarers, climbers and burrowers get the same cost and the
+  same second search. A face worked from beside it is approached from a
+  clean side where it has one. `GetPossiblePath` (no walker) is unchanged.
+
+### 2. The game's choices (39008f4)
+
+- `world.RadiatedTarget`: the tile's radiation, or for a solid tile the
+  least among its open sides.
+- A worker picking its own work (`pickAffordableTask` and the extraction
+  momentum) leaves a task the game chose whose target is radiated, if it
+  is unprotected: forage, mine, dig, retrieve, pickup, relocate, build,
+  convert, take apart, collect, tend, harvest, sow. A protected worker
+  takes it. Attacks, catches and station work are not covered.
+- The director orders forage, mine (surface and underground faces),
+  hauls and conversions on radiated ground only when a colonist is
+  protected. Build sites (and pens, and the store by a mine) need clean
+  ground unless every colonist is protected, since structures are used
+  long after. A relay drone deploys on clean ground unless protected.
+  The hive's moves and digs are untouched (its bodies are protected).
+
+### 3. The player's order (39008f4)
+
+- `Settlement.MarkOrdered`/`Ordered`: every task the player's input
+  queues (a click, a marquee, a drag, a key; `MainState.asPlayerOrder`
+  around them) is marked, unless the simulation ran during the handler.
+  The director's orders, through the same queue functions, are not.
+- A fetch of what an ordered mine brought out inherits the mark.
+- The mark is saved with the task (`Ordered`); save version 9.
+- On radiated ground an order's hover adds a line: "DRAFT. Radiated
+  ground (N)." and whether none, some or all of the player's people are
+  protected. No confirmation.
+- Orders given from panels and modals (research, craft) are not marked;
+  their actions are not covered by section 2.
+
+### What the soaks showed
+
+- Autonz node 10: died 7 to 0, crew at the end 3 to 8, share at 30,000
+  ticks 0.54 to 0.69 (commit 1 alone; commit 2 moves nothing more).
+- Nothing else moved, in any quick soak, the history dump or the full
+  observer and expedition soaks.
+- Why so little: a colonist starts in the full enviro suit, and any one
+  piece protects, so the player's colonists (and rivals in the same
+  gear) are immune from the start. Sections 2 and 3 matter today only
+  for the autonz, creatures, and anyone out of their gear.
+
+### The owner's answers on the build (2026-12-20)
+
+1. One protective piece stays enough "for now".
+2. People idling, sleeping or eating on radiated ground: left alone;
+   the owner will watch for it in play testing.
+3. The director fetching protective gear first: left out.
+4. Build sites: the director keeps to clean ground unless everyone is
+   protected, "but let players build on irradiated ground if they
+   order it". As built, a player's build order on radiated ground is
+   accepted and taken by the unprotected (TestPlayerBuildOnRadiation).

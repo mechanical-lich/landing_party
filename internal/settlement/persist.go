@@ -25,6 +25,8 @@ type savedTask struct {
 	Created         time.Time
 	ManuallyStopped bool `json:",omitempty"`
 	Interruptible   bool `json:",omitempty"`
+	// Ordered: the player gave it by hand (Settlement.Ordered).
+	Ordered bool `json:",omitempty"`
 }
 
 // persistableData reports whether a task's Data can be restored from JSON alone.
@@ -277,6 +279,7 @@ func (s *Settlement) MarshalJSON() ([]byte, error) {
 			Created:         t.Created,
 			ManuallyStopped: t.ManuallyStopped,
 			Interruptible:   t.Interruptible,
+			Ordered:         s.Ordered(t),
 		}
 		if data != nil {
 			raw, err := json.Marshal(data)
@@ -318,6 +321,9 @@ func (s *Settlement) UnmarshalJSON(b []byte) error {
 			Created:         st.Created,
 			ManuallyStopped: st.ManuallyStopped,
 			Interruptible:   st.Interruptible,
+		}
+		if st.Ordered {
+			s.MarkOrdered(t)
 		}
 		if len(st.Data) > 0 {
 			link, err := decodeBoundData(st.Action, st.Data)

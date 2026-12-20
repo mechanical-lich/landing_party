@@ -288,6 +288,9 @@ type snapshot struct {
 	hunted map[*ecs.Entity]bool
 	hunts  []*task.Task
 	equips int
+	// shielded: a colonist is protected from radiation; allShielded: every
+	// one is (radiation.go).
+	shielded, allShielded bool
 }
 
 // afford reports whether free covers cost, and if so promises it.
@@ -550,6 +553,7 @@ func (d *Director) look(s *Site, cfg *campaign.DoctrineDirector) *snapshot {
 		}
 	}
 	sort.Slice(snap.colonists, func(i, j int) bool { return less(snap.colonists[i], snap.colonists[j]) })
+	snap.shield()
 	snap.blocked = map[[2]int]bool{}
 	snap.free = map[string]int{}
 	for k, v := range snap.stock {
@@ -901,7 +905,7 @@ func (d *Director) haul(s *Site, cfg *campaign.DoctrineDirector, snap *snapshot,
 				}
 			}
 			x, y, z, ok := pos(e)
-			if !ok || z != s.CZ || d.avoid[[3]int{x, y, z}] {
+			if !ok || z != s.CZ || d.avoid[[3]int{x, y, z}] || snap.keepOff(s.Level, x, y, z) {
 				continue
 			}
 			if dist := cheb(x-s.CX, y-s.CY); dist <= reach && (dist > cfg.Reach || snap.reach[[2]int{x, y}]) {
@@ -1018,7 +1022,7 @@ func (d *Director) free(s *Site, snap *snapshot, kind string, entity bool, x, y 
 	}
 	var buf []*ecs.Entity
 	for _, t := range d.footprint(kind, entity, x, y) {
-		if !s.Level.InBounds(t[0], t[1], z) || !open(s.Level, t[0], t[1], z) || snap.taskAt[[3]int{t[0], t[1], z}] {
+		if !s.Level.InBounds(t[0], t[1], z) || !open(s.Level, t[0], t[1], z) || snap.taskAt[[3]int{t[0], t[1], z}] || snap.buildOff(s.Level, t[0], t[1], z) {
 			return false
 		}
 		buf = buf[:0]
@@ -1153,7 +1157,7 @@ func (d *Director) nearestSource(s *Site, cfg *campaign.DoctrineDirector, snap *
 	var best []cand
 	bestDist := 1 << 30
 	consider := func(x, y int) {
-		if snap.taskAt[[3]int{x, y, z}] || d.avoid[[3]int{x, y, z}] {
+		if snap.taskAt[[3]int{x, y, z}] || d.avoid[[3]int{x, y, z}] || snap.keepOff(s.Level, x, y, z) {
 			return
 		}
 		dist := cheb(x-s.CX, y-s.CY)
@@ -1404,7 +1408,7 @@ func (d *Director) buildNearMines(s *Site, snap *snapshot, kind string, tick int
 	}
 	best, bestD, found := [3]int{}, 1<<30, false
 	consider := func(p [3]int) {
-		if snap.taskAt[p] || entityAt(s.Level, p) || !open(s.Level, p[0], p[1], p[2]) {
+		if snap.taskAt[p] || entityAt(s.Level, p) || !open(s.Level, p[0], p[1], p[2]) || snap.buildOff(s.Level, p[0], p[1], p[2]) {
 			return
 		}
 		if up, down := stairs(s.Level, p[0], p[1], p[2]); up || down {

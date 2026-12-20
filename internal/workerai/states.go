@@ -69,6 +69,9 @@ func HandleWorkerIdleState(level *world.Level, entity *ecs.Entity) {
 			if f := lifeTaskFilter(level, entity); t != nil && f != nil && !f(t) {
 				t = nil // no longer their job
 			}
+			if radiationKeepsOff(level, entity, t, sc.Name) {
+				t = nil // left to someone protected (radiation_avoidance_plan.md)
+			}
 			if t != nil && utility.Abs(t.X-pc.GetX())+utility.Abs(t.Y-pc.GetY()) <= momentumRadius {
 				t.Start()
 				t.Interruptible = task_requests.IsInterruptibleAction(t.Action)
@@ -207,6 +210,7 @@ func pickAffordableTask(level *world.Level, entity *ecs.Entity, tasks *task.Task
 			(Unpowered == nil || !Unpowered(level, t)) &&
 			!takeApartWaits(level, t) && // its fixture in use (take_apart.go)
 			canTakeVacuum(level, entity, t, settlementName) && // suited, or a suit free (hull_breach_plan.md)
+			!radiationKeepsOff(level, entity, t, settlementName) && // the game's choice on radiated ground: the protected's (radiation_avoidance_plan.md)
 			canAffordTask(level, entity, t, settlementName, checked) {
 			t.Start()
 			return t

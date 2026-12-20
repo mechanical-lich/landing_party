@@ -8,6 +8,9 @@ type flyingGraph struct {
 	level      *world.Level
 	faction    string
 	allowSpace bool
+	// shunRadiation: the walker has no protection from radiation, so a
+	// radiated step costs it more (world.RadiationStepCost).
+	shunRadiation bool
 }
 
 func (g *flyingGraph) PathNeighborIDs(tileIdx int, buf []int) []int {
@@ -50,6 +53,14 @@ func (g *flyingGraph) PathNeighborIDs(tileIdx int, buf []int) []int {
 }
 
 func (g *flyingGraph) PathCost(fromIdx, toIdx int) float64 {
+	c := g.stepCost(fromIdx, toIdx)
+	if g.shunRadiation {
+		c += world.RadiationStepCost(g.level.GetTilePtrIndex(toIdx).Radiation)
+	}
+	return c
+}
+
+func (g *flyingGraph) stepCost(fromIdx, toIdx int) float64 {
 	from := g.level.GetTilePtrIndex(fromIdx)
 	to := g.level.GetTilePtrIndex(toIdx)
 	if to.Middle.IsEmpty() {

@@ -19,8 +19,8 @@ func (s *RadiationSystem) Requires() []ecs.ComponentType { return radiationSyste
 func (s *RadiationSystem) UpdateSystem(data interface{}) error { return nil }
 
 const (
-	RadiationResistSkill = "radiation_resist" // immunity — grantable by armor
-	RadiationHealSkill   = "radiation_heal"   // heals from radiation — innate only
+	RadiationResistSkill = skills.RadiationResist // immunity — grantable by armor
+	RadiationHealSkill   = skills.RadiationHeal   // heals from radiation — innate only
 )
 
 func (s *RadiationSystem) UpdateEntity(levelInterface interface{}, entity *ecs.Entity) error {

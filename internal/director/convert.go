@@ -46,7 +46,7 @@ func (d *Director) convert(s *Site, cfg *campaign.DoctrineDirector, snap *snapsh
 			have++
 		case "":
 		default:
-			if !snap.taskAt[[3]int{k[0], k[1], s.CZ}] && !d.avoid[[3]int{k[0], k[1], s.CZ}] {
+			if !snap.taskAt[[3]int{k[0], k[1], s.CZ}] && !d.avoid[[3]int{k[0], k[1], s.CZ}] && !snap.keepOff(s.Level, k[0], k[1], s.CZ) {
 				cands = append(cands, cand{k[0], k[1], dist})
 			}
 		}

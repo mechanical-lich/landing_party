@@ -1,0 +1,65 @@
+{"name":"radiation","seed":777,"config":{"rivalsByCount":true}}
+# Radiation (radiation_avoidance_plan.md): two colonists beamed down, out
+# of their enviro suits (any one piece protects), one given a radiation
+# helmet. A radiated strip is laid beside them: the unprotected one walks
+# round it, the suited one straight through. Then both are unprotected, a
+# lump of ore is dropped in the strip, and its Retrieve hover warns of the
+# radiation; the click is the player's order, and it is carried out.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"VM Rad"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"777"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"debug","cmd":"wake 6"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"row:locList:start"}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"wait","ticks":5}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":5}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"crew_on_site","eq":2}
+{"op":"click","target":"dash:returnSiteBtn"}
+{"op":"wait_until","path":"state","eq":"site","max_ticks":60}
+{"op":"debug","cmd":"hour 9"}
+{"op":"wait","ticks":30}
+{"op":"debug","cmd":"radiation anchor"}
+{"op":"debug","cmd":"radiation strip"}
+{"op":"debug","cmd":"radiation suit 1"}
+{"op":"assert","path":"radiation.crew.0.protected","eq":false}
+{"op":"assert","path":"radiation.crew.1.protected","eq":true}
+{"op":"debug","cmd":"radiation patch 3 -6 4 6 80"}
+{"op":"debug","cmd":"radiation walk 0 8 0"}
+{"op":"debug","cmd":"radiation walk 1 8 1"}
+{"op":"assert","path":"radiation.walks.0.radiated","eq":0}
+{"op":"assert","path":"radiation.walks.1.radiated","gte":2}
+{"op":"move","at":[110,600]}
+{"op":"wait","ticks":20}
+{"op":"screenshot","name":"walking"}
+{"op":"wait_until","path":"radiation.crew.1.dx","eq":8,"max_ticks":600}
+{"op":"screenshot","name":"suited_across"}
+{"op":"wait_until","path":"radiation.crew.0.dx","eq":8,"max_ticks":1200}
+{"op":"screenshot","name":"unsuited_round"}
+{"op":"debug","cmd":"radiation strip"}
+{"op":"debug","cmd":"radiation drop metal_ore 3 0"}
+{"op":"assert","path":"radiation.item_radiation","eq":80}
+{"op":"wait","ticks":3}
+{"op":"move","target":"focused"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"radiation.hint","contains":"Radiated ground (80)"}
+{"op":"assert","path":"radiation.hint","contains":"None of your"}
+{"op":"screenshot","name":"pickup_hover"}
+{"op":"click","target":"focused"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"radiation.ordered_fetch","eq":1}
+{"op":"move","at":[110,600]}
+{"op":"wait_until","path":"radiation.item_on_ground","eq":false,"max_ticks":1500}
+{"op":"screenshot","name":"picked_up"}

@@ -16,7 +16,7 @@ import (
 // generation. Bump it when a save's shape changes in a way an older save
 // can't be read as; a campaign of any other version is refused on load
 // (CheckLoadedCampaign, game.LoadCampaign).
-const CampaignVersion = 8
+const CampaignVersion = 9 // 9: a saved task records whether the player ordered it (radiation_avoidance_plan.md)
 
 type Campaign struct {
 	// Version is the save-schema version (see CampaignVersion).

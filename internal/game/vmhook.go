@@ -178,6 +178,7 @@ func vmState(cur state.StateInterface) map[string]any {
 			out["state"] = "site"
 		}
 		out["tick"] = s.tick
+		out["radiation"] = vmRadiationState(s) // radiation_avoidance_plan.md
 		if s.level != nil {
 			out["hour"] = s.level.Hour
 			out["level_day"] = s.level.Day
@@ -2473,6 +2474,8 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 			return "", fmt.Errorf("no person %q here", f[0])
 		}
 		return fmt.Sprintf("%d set to %s", n, f[1]), nil
+	case "radiation":
+		return vmRadiationDebug(cur, rest)
 	case "strip":
 		// "strip <blueprint> [bags]": every unit of it gone from the stores
 		// on the level on screen (the farming script's cook, with no fruit

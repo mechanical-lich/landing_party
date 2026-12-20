@@ -7,6 +7,9 @@ import "github.com/mechanical-lich/landing_party/internal/world"
 type climbingGraph struct {
 	level   *world.Level
 	faction string
+	// shunRadiation: the walker has no protection from radiation, so a
+	// radiated step costs it more (world.RadiationStepCost).
+	shunRadiation bool
 }
 
 func (g *climbingGraph) PathNeighborIDs(tileIdx int, buf []int) []int {
@@ -51,6 +54,14 @@ func (g *climbingGraph) hasAdjacentWall(x, y, z int) bool {
 }
 
 func (g *climbingGraph) PathCost(fromIdx, toIdx int) float64 {
+	c := g.stepCost(fromIdx, toIdx)
+	if g.shunRadiation {
+		c += world.RadiationStepCost(g.level.GetTilePtrIndex(toIdx).Radiation)
+	}
+	return c
+}
+
+func (g *climbingGraph) stepCost(fromIdx, toIdx int) float64 {
 	from := g.level.GetTilePtrIndex(fromIdx)
 	to := g.level.GetTilePtrIndex(toIdx)
 	if to.Middle.IsEmpty() {

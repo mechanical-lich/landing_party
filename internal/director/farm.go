@@ -261,7 +261,7 @@ func (d *Director) forageSeed(s *Site, snap *snapshot, f *campaign.DirectorFarm,
 				return
 			}
 			x, y, z, _ := pos(e)
-			if snap.taskAt[[3]int{x, y, z}] || d.avoid[[3]int{x, y, z}] || !nearReach(snap, x, y) && cheb(x-s.CX, y-s.CY) <= d.cfg(s).Reach {
+			if snap.taskAt[[3]int{x, y, z}] || d.avoid[[3]int{x, y, z}] || snap.keepOff(s.Level, x, y, z) || !nearReach(snap, x, y) && cheb(x-s.CX, y-s.CY) <= d.cfg(s).Reach {
 				continue
 			}
 			before := len(s.Tasks.GetTasks())
@@ -576,7 +576,7 @@ func (d *Director) penFits(s *Site, snap *snapshot, x0, y0, w, h int) bool {
 	}
 	for _, t := range tiles {
 		if !s.Level.InBounds(t[0], t[1], s.CZ) || !open(s.Level, t[0], t[1], s.CZ) || !snap.reach[t] ||
-			snap.taskAt[[3]int{t[0], t[1], s.CZ}] || snap.blocked[t] || d.avoid[[3]int{t[0], t[1], s.CZ}] ||
+			snap.taskAt[[3]int{t[0], t[1], s.CZ}] || snap.blocked[t] || d.avoid[[3]int{t[0], t[1], s.CZ}] || snap.buildOff(s.Level, t[0], t[1], s.CZ) ||
 			s.Farm.Ground != nil && !s.Farm.Ground(t[0], t[1]) {
 			return false
 		}

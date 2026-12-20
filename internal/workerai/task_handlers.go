@@ -156,7 +156,10 @@ func interactWithTile(level *world.Level, entity *ecs.Entity, wc *components.Wor
 	return false
 }
 
-func queueRetrieveTask(entity *ecs.Entity, item *ecs.Entity, x, y, z int) {
+// queueRetrieveTask queues the fetch of item, mined out by from: a fetch of
+// what the player's own order brought out is the player's order too
+// (radiation_avoidance_plan.md, section 3).
+func queueRetrieveTask(entity *ecs.Entity, item *ecs.Entity, x, y, z int, from *task.Task) {
 	if !entity.HasComponent(components.Settlement) {
 		return
 	}
@@ -165,12 +168,16 @@ func queueRetrieveTask(entity *ecs.Entity, item *ecs.Entity, x, y, z int) {
 	if !ok {
 		return
 	}
-	mySettlement.Tasks.AddTask(&task.Task{
+	t := &task.Task{
 		X: x, Y: y, Z: z,
 		Action:  task_requests.RetrieveAction,
 		Data:    task_requests.RetrieveRequest{Item: item},
 		Created: task.Now(),
-	})
+	}
+	if mySettlement.Ordered(from) {
+		mySettlement.MarkOrdered(t)
+	}
+	mySettlement.Tasks.AddTask(t)
 }
 
 // dismountSleeper moves the worker off the bed back to their pre-mount tile if
@@ -850,7 +857,7 @@ func handleMineTask(level *world.Level, entity *ecs.Entity, wc *components.Worke
 					ore.GetComponent(components.Material).(*components.MaterialComponent).Quantity = got
 				}
 				level.AddEntity(ore)
-				queueRetrieveTask(entity, ore, dropX, dropY, dropZ)
+				queueRetrieveTask(entity, ore, dropX, dropY, dropZ, wc.CurrentTask)
 			}
 		}
 

@@ -1,6 +1,8 @@
 package path
 
 import (
+	"sort"
+
 	"github.com/mechanical-lich/landing_party/internal/components"
 	"github.com/mechanical-lich/landing_party/internal/skills"
 	"github.com/mechanical-lich/landing_party/internal/world"
@@ -67,31 +69,72 @@ func ResetFrameCounter() {
 
 func GetPossiblePathForEntity(level *world.Level, entity *ecs.Entity, fromTile, toTile *world.Tile, reuse []int) []int {
 	faction := factionOf(entity)
+	// A walker with no protection from radiation routes round it (read now,
+	// so gear put on or taken off changes the next route found;
+	// radiation_avoidance_plan.md, section 1).
+	shun := !skills.RadiationProtected(entity)
 
 	if skills.Has(entity, SpacefaringSkill) {
-		return getCustomPath(level, &flyingGraph{level: level, faction: faction, allowSpace: true}, fromTile, toTile, reuse)
+		return getCustomPath(level, &flyingGraph{level: level, faction: faction, allowSpace: true, shunRadiation: shun}, shun, fromTile, toTile, reuse)
 	}
 	if skills.Has(entity, FlyingSkill) {
-		return getCustomPath(level, &flyingGraph{level: level, faction: faction, allowSpace: false}, fromTile, toTile, reuse)
+		return getCustomPath(level, &flyingGraph{level: level, faction: faction, allowSpace: false, shunRadiation: shun}, shun, fromTile, toTile, reuse)
 	}
 	if skills.Has(entity, ClimbingSkill) {
-		return getCustomPath(level, &climbingGraph{level: level, faction: faction}, fromTile, toTile, reuse)
+		return getCustomPath(level, &climbingGraph{level: level, faction: faction, shunRadiation: shun}, shun, fromTile, toTile, reuse)
 	}
 	if skills.Has(entity, BurrowingSkill) {
-		return getBurrowingPath(level, &burrowingGraph{level: level, faction: faction}, fromTile, toTile, reuse)
+		return getBurrowingPath(level, &burrowingGraph{level: level, faction: faction, shunRadiation: shun}, shun, fromTile, toTile, reuse)
 	}
 
 	vacuum := skills.Has(entity, VacuumResistSkill)
-	return getPossiblePath(level, faction, vacuum, fromTile, toTile, reuse)
+	return getPossiblePath(level, faction, vacuum, shun, fromTile, toTile, reuse)
 }
 
+// GetPossiblePath is a route for no one in particular: no faction's doors,
+// no vacuum, and radiation not shunned.
 func GetPossiblePath(level *world.Level, fromTile, toTile *world.Tile, reuse []int) []int {
-	return getPossiblePath(level, "", false, fromTile, toTile, reuse)
+	return getPossiblePath(level, "", false, false, fromTile, toTile, reuse)
+}
+
+// targetOffsets are the tiles a route may end on for a target: the target,
+// then its four sides (the target itself may be solid: a face to mine).
+var targetOffsets = [5][3]int{{0, 0, 0}, {-1, 0, 0}, {1, 0, 0}, {0, -1, 0}, {0, 1, 0}}
+
+// endOffsets is targetOffsets for a walker; one that shuns radiation tries
+// the target's clean sides before its radiated ones, so it works a face
+// from clean ground where it can. The target itself stays first.
+func endOffsets(level *world.Level, shun bool, x, y, z int) [5][3]int {
+	offs := targetOffsets
+	if !shun {
+		return offs
+	}
+	sides := offs[1:]
+	sort.SliceStable(sides, func(i, j int) bool {
+		return !radiatedAt(level, x+sides[i][0], y+sides[i][1], z) && radiatedAt(level, x+sides[j][0], y+sides[j][1], z)
+	})
+	return offs
+}
+
+func radiatedAt(level *world.Level, x, y, z int) bool {
+	t := level.GetTilePtr(x, y, z)
+	return t != nil && t.Radiation > 0
+}
+
+// crossesRadiation reports whether a route steps on a radiated tile between
+// its ends (where it starts and the target it goes to are not its choice).
+func crossesRadiation(level *world.Level, steps []int) bool {
+	for i := 1; i < len(steps)-1; i++ {
+		if level.Level.GetTilePtrIndex(steps[i]).Radiation > 0 {
+			return true
+		}
+	}
+	return false
 }
 
 // getCustomPath runs A* with a caller-supplied graph (flying, spacefaring, climbing).
 // Skips the stair/floating validation used by getPossiblePath.
-func getCustomPath(level *world.Level, graph path.Graph, fromTile, toTile *world.Tile, reuse []int) []int {
+func getCustomPath(level *world.Level, graph path.Graph, shun bool, fromTile, toTile *world.Tile, reuse []int) []int {
 	if pathRequestsThisFrame >= maxPathRequestsPerFrame {
 		return nil
 	}
@@ -100,7 +143,7 @@ func getCustomPath(level *world.Level, graph path.Graph, fromTile, toTile *world
 	toX, toY, toZ := toTile.Coords()
 	fromX, fromY, _ := fromTile.Coords()
 
-	for _, offset := range [][]int{{0, 0, 0}, {-1, 0, 0}, {1, 0, 0}, {0, -1, 0}, {0, 1, 0}} {
+	for _, offset := range endOffsets(level, shun, toX, toY, toZ) {
 		nx, ny, nz := toX+offset[0], toY+offset[1], toZ+offset[2]
 		fx, fy := fromX+offset[0], fromY+offset[1]
 		if fx < 0 || fx >= level.Width || fy < 0 || fy >= level.Height {
@@ -118,6 +161,15 @@ func getCustomPath(level *world.Level, graph path.Graph, fromTile, toTile *world
 		if !found {
 			continue
 		}
+		if shun && crossesRadiation(level, steps) {
+			// The graph's squared-distance heuristic outweighs a radiated
+			// step's cost over a long way, as it does a wall's: search again
+			// with a heuristic that never overestimates, for the true least
+			// cost route (round the radiation, or across its weakest tiles).
+			if again, _, ok := pathfinder.Path(steadyOf{graph, level}, fromTile.Idx, targetTile.(*world.Tile).Idx); ok {
+				steps = again
+			}
+		}
 
 		var result []int
 		if cap(reuse) >= len(steps) {
@@ -134,7 +186,7 @@ func getCustomPath(level *world.Level, graph path.Graph, fromTile, toTile *world
 // getBurrowingPath is like getCustomPath but also searches z-adjacent tiles
 // for the target, allowing a burrowing entity underground to path toward a
 // surface entity.
-func getBurrowingPath(level *world.Level, graph path.Graph, fromTile, toTile *world.Tile, reuse []int) []int {
+func getBurrowingPath(level *world.Level, graph path.Graph, shun bool, fromTile, toTile *world.Tile, reuse []int) []int {
 	if pathRequestsThisFrame >= maxPathRequestsPerFrame {
 		return nil
 	}
@@ -162,6 +214,15 @@ func getBurrowingPath(level *world.Level, graph path.Graph, fromTile, toTile *wo
 		if !found {
 			continue
 		}
+		if shun && crossesRadiation(level, steps) {
+			// The graph's squared-distance heuristic outweighs a radiated
+			// step's cost over a long way, as it does a wall's: search again
+			// with a heuristic that never overestimates, for the true least
+			// cost route (round the radiation, or across its weakest tiles).
+			if again, _, ok := pathfinder.Path(steadyOf{graph, level}, fromTile.Idx, targetTile.(*world.Tile).Idx); ok {
+				steps = again
+			}
+		}
 
 		var result []int
 		if cap(reuse) >= len(steps) {
@@ -175,7 +236,7 @@ func getBurrowingPath(level *world.Level, graph path.Graph, fromTile, toTile *wo
 	return nil
 }
 
-func getPossiblePath(level *world.Level, faction string, vacuumResist bool, fromTile, toTile *world.Tile, reuse []int) []int {
+func getPossiblePath(level *world.Level, faction string, vacuumResist, shun bool, fromTile, toTile *world.Tile, reuse []int) []int {
 	if pathRequestsThisFrame >= maxPathRequestsPerFrame {
 		return nil
 	}
@@ -183,12 +244,12 @@ func getPossiblePath(level *world.Level, faction string, vacuumResist bool, from
 
 	// Use entity-aware cost function: faction-aware doors + optional space
 	// traversal for vacuum-resistant entities (enviro suit equipped).
-	level.PathCostFunc = world.PathCostFunctionForEntity(level, faction, vacuumResist)
+	level.PathCostFunc = world.PathCostFunctionForWalker(level, faction, vacuumResist, shun)
 
 	toX, toY, toZ := toTile.Coords()
 	fromX, fromY, _ := fromTile.Coords()
 
-	for _, offset := range [][]int{{0, 0, 0}, {-1, 0, 0}, {1, 0, 0}, {0, -1, 0}, {0, 1, 0}} {
+	for _, offset := range endOffsets(level, shun, toX, toY, toZ) {
 		nx, ny, nz := toX+offset[0], toY+offset[1], toZ+offset[2]
 		fx, fy := fromX+offset[0], fromY+offset[1]
 		if fx < 0 || fx >= level.Width || fy < 0 || fy >= level.Height {
@@ -212,6 +273,13 @@ func getPossiblePath(level *world.Level, faction string, vacuumResist bool, from
 			// cannot follow that. Search again with a step cost and a
 			// heuristic that agree (phase D: a raid party walking out of its
 			// camp to a colony 300 tiles away stood at its wall).
+			if again, _, ok := pathfinder.Path(steadyGraph{level}, fromTile.Idx, targetTile.(*world.Tile).Idx); ok {
+				steps = again
+			}
+		} else if shun && crossesRadiation(level, steps) {
+			// Likewise a radiated step's cost (radiation_avoidance_plan.md):
+			// the true least cost route goes round, or crosses by the least
+			// radiated tiles.
 			if again, _, ok := pathfinder.Path(steadyGraph{level}, fromTile.Idx, targetTile.(*world.Tile).Idx); ok {
 				steps = again
 			}
@@ -313,6 +381,19 @@ func (g steadyGraph) PathEstimate(from, to int) float64 {
 	x1, y1, z1 := g.level.Level.GetTilePtrIndex(from).Coords()
 	x2, y2, z2 := g.level.Level.GetTilePtrIndex(to).Coords()
 	return float64(absInt(x2-x1) + absInt(y2-y1) + absInt(z2-z1))
+}
+
+// steadyOf is steadyGraph for a walker's own graph (a flier's, a climber's,
+// a burrower's), whose steps already cost at least 1.
+type steadyOf struct {
+	g     path.Graph
+	level *world.Level
+}
+
+func (s steadyOf) PathNeighborIDs(id int, buf []int) []int { return s.g.PathNeighborIDs(id, buf) }
+func (s steadyOf) PathCost(from, to int) float64           { return s.g.PathCost(from, to) }
+func (s steadyOf) PathEstimate(from, to int) float64 {
+	return steadyGraph{s.level}.PathEstimate(from, to)
 }
 
 func absInt(v int) int {

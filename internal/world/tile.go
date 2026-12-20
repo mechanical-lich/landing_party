@@ -25,6 +25,15 @@ func PathCostFunctionForFaction(level *Level, faction string) func(from, to *Til
 // when vacuumResist is true. Layer-aware: rejects cells with no Floor (you
 // can't stand there) and blocks based on the Middle slot.
 func PathCostFunctionForEntity(level *Level, faction string, vacuumResist bool) func(from, to *Tile) float64 {
+	return PathCostFunctionForWalker(level, faction, vacuumResist, false)
+}
+
+// PathCostFunctionForWalker is PathCostFunctionForEntity for a walker that
+// shuns radiation or not: one with no protection from it (shunRadiation)
+// pays RadiationStepCost more for a step onto a radiated tile, so its route
+// goes round radiated ground and, where it must cross, crosses by the least
+// radiated tiles (radiation_avoidance_plan.md, section 1).
+func PathCostFunctionForWalker(level *Level, faction string, vacuumResist, shunRadiation bool) func(from, to *Tile) float64 {
 	return func(from, to *Tile) float64 {
 		// Middle slot decides blocking. Empty Middle = walkable through.
 		isStairTile := false
@@ -84,9 +93,32 @@ func PathCostFunctionForEntity(level *Level, faction string, vacuumResist bool) 
 				cost += solidEntityCost
 			}
 		}
+		if shunRadiation {
+			cost += RadiationStepCost(to.Radiation)
+		}
 
 		return cost
 	}
+}
+
+// The planning cost of a step onto a radiated tile for a walker with no
+// protection from it: RadiationStepBase plus RadiationStepPerLevel for each
+// level of the tile's radiation (1 to 255), in steps of clean ground, so a
+// route walks up to that many steps further to keep off one such tile. A
+// cost, never a wall: with no other way the walker crosses. DRAFT numbers
+// (radiation_avoidance_plan.md): radiation 40 costs 26, 255 costs 79.
+const (
+	RadiationStepBase     = 16.0
+	RadiationStepPerLevel = 0.25
+)
+
+// RadiationStepCost is what a step onto a tile of radiation r adds to an
+// unprotected walker's route (0 on clean ground).
+func RadiationStepCost(r uint8) float64 {
+	if r == 0 {
+		return 0
+	}
+	return RadiationStepBase + RadiationStepPerLevel*float64(r)
 }
 
 // solidEntityCost is a solid thing in the way that is not a person: a wall's

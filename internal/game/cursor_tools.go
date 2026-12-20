@@ -56,6 +56,9 @@ type cursorToolHost interface {
 func (s *MainState) Level() *world.Level                { return s.level }
 func (s *MainState) Settlement() *settlement.Settlement { return s.MainSettlement }
 func (s *MainState) SetContext(title, body, bp string) {
+	if s.hoverNote != "" && title != "" {
+		body += "\n" + s.hoverNote // radiated ground (radiation_orders.go)
+	}
 	s.contextTitle, s.contextBody = title, body
 	s.guiManager.SetDefaultContext(title, body, bp)
 }

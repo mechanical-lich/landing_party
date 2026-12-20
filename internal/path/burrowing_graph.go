@@ -7,6 +7,9 @@ import "github.com/mechanical-lich/landing_party/internal/world"
 type burrowingGraph struct {
 	level   *world.Level
 	faction string
+	// shunRadiation: the walker has no protection from radiation, so a
+	// radiated step costs it more (world.RadiationStepCost).
+	shunRadiation bool
 }
 
 func (g *burrowingGraph) PathNeighborIDs(tileIdx int, buf []int) []int {
@@ -31,6 +34,14 @@ func (g *burrowingGraph) PathNeighborIDs(tileIdx int, buf []int) []int {
 }
 
 func (g *burrowingGraph) PathCost(fromIdx, toIdx int) float64 {
+	c := g.stepCost(fromIdx, toIdx)
+	if g.shunRadiation {
+		c += world.RadiationStepCost(g.level.GetTilePtrIndex(toIdx).Radiation)
+	}
+	return c
+}
+
+func (g *burrowingGraph) stepCost(fromIdx, toIdx int) float64 {
 	to := g.level.GetTilePtrIndex(toIdx)
 	toX, toY, toZ := to.Coords()
 	e := g.level.GetSolidEntityAt(toX, toY, toZ)

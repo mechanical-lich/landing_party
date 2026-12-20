@@ -197,6 +197,9 @@ type MainState struct {
 	// contextTitle and contextBody are the HUD context hint last set
 	// (SetContext), for the vmtest state.
 	contextTitle, contextBody string
+	// hoverNote is what the hovered tile adds to an order's hint while the
+	// hover is worked out (radiationHoverNote), "" otherwise.
+	hoverNote string
 	// cursorTools dispatches the modal cursor modes (Relocate/Store/Drop/Pickup);
 	// each tool owns its pending selection state. The named fields expose the
 	// public entry points (Begin/Request) the storage inspector and colonist
@@ -1222,17 +1225,17 @@ func (s *MainState) HandleEvent(e event.EventData) error {
 	}
 	switch ev := e.(type) {
 	case input.MouseClickEvent:
-		s.handleMouseClick(ev)
+		s.asPlayerOrder(func() { s.handleMouseClick(ev) })
 	case input.MouseReleasedEvent:
 		if ev.Button == ebiten.MouseButtonLeft {
 			s.mouseDragging = false
 			if s.marqueeActive {
-				s.commitMarquee()
+				s.asPlayerOrder(s.commitMarquee)
 				s.marqueeActive = false
 			}
 		}
 	case input.KeyPressEvent:
-		s.handleKeyPress(ev)
+		s.asPlayerOrder(func() { s.handleKeyPress(ev) })
 	case input.MouseWheelEvent:
 		s.handleMouseWheel(ev)
 	case gui.BuildOptionChangedEvent:
@@ -1709,7 +1712,7 @@ func (s *MainState) handleInput() {
 		if tX != s.lastDragTileX || tY != s.lastDragTileY {
 			switch s.CursorMode {
 			case gui.CursorModeBuild:
-				s.addBuildTask(tX, tY)
+				s.asPlayerOrder(func() { s.addBuildTask(tX, tY) })
 			}
 			s.lastDragTileX = tX
 			s.lastDragTileY = tY
@@ -2604,6 +2607,8 @@ func (s *MainState) updateHovered() {
 		}
 	}
 
+	// An order's hover on radiated ground says so (SetContext adds it).
+	s.hoverNote = s.radiationHoverNote(tX, tY, s.camera.Z)
 	if s.CursorMode == gui.CursorModeDefault {
 		s.updateDefaultContext(tX, tY)
 	} else if s.CursorMode == gui.CursorModePatch {
@@ -2611,6 +2616,7 @@ func (s *MainState) updateHovered() {
 	} else if tool, ok := s.cursorTools[s.CursorMode]; ok {
 		tool.Hover(tX, tY, s.camera.Z)
 	}
+	s.hoverNote = ""
 }
 
 // updateDefaultContext detects what a Default-mode left-click would do at (tX,tY)

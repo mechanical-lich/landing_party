@@ -63,7 +63,7 @@ func (d *Director) deploy(s *Site, cfg *campaign.DoctrineDirector, snap *snapsho
 		}
 		return d.growTyped(s, snap, campaign.DirectorGrow{Type: dp.Type, Min: 1}, tick)
 	}
-	x, y, ok := d.deploySite(s, cfg, snap, dt.Deploy.Floor, dp.Edge)
+	x, y, ok := d.deploySite(s, cfg, snap, unit, dt.Deploy.Floor, dp.Edge)
 	if !ok {
 		return false
 	}
@@ -79,14 +79,14 @@ func (d *Director) deploy(s *Site, cfg *campaign.DoctrineDirector, snap *snapsho
 // director's radius and at least edge from the centre that lies farthest
 // toward Site.SignalDir (with no direction, farthest from the centre); ties
 // by distance, then position.
-func (d *Director) deploySite(s *Site, cfg *campaign.DoctrineDirector, snap *snapshot, floors []string, edge int) (int, int, bool) {
+func (d *Director) deploySite(s *Site, cfg *campaign.DoctrineDirector, snap *snapshot, unit *ecs.Entity, floors []string, edge int) (int, int, bool) {
 	bx, by, found := 0, 0, false
 	bestA, bestB := -1e18, -1
 	dir := s.SignalDir
 	for k := range snap.reach {
 		x, y := k[0], k[1]
 		dist := cheb(x-s.CX, y-s.CY)
-		if dist < edge || dist > cfg.Radius || snap.taskAt[[3]int{x, y, s.CZ}] || d.avoid[[3]int{x, y, s.CZ}] {
+		if dist < edge || dist > cfg.Radius || snap.taskAt[[3]int{x, y, s.CZ}] || d.avoid[[3]int{x, y, s.CZ}] || unitKeepsOff(s.Level, unit, x, y, s.CZ) {
 			continue
 		}
 		f := floorName(s.Level, x, y, s.CZ)
