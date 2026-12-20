@@ -4,7 +4,7 @@
   "label": "Shipyard floor",
   "layer": "floor",
   "material": "metal",
-  "description": "DRAFT. A shipyard's yard plate (getting_a_ship_plan.md, stage 4). Variants by place in the yard: 0-1 plain, 2 keel mark, 3-6 band N E S W, 7-10 band NW NE SE SW.",
+  "description": "DRAFT. A shipyard's yard plate (getting_a_ship_plan.md, stage 4). Variants by place in the yard: 0-1 plain, 2 keel mark, 3-6 band N E S W, 7-10 band NW NE SE SW; 11-21 the same eleven as a gantry's open truss (row y = 64), for a station's yard over space.",
   "variants": [
    {
     "variant": 0,
@@ -60,6 +60,61 @@
     "variant": 10,
     "spriteX": 320,
     "spriteY": 0
+   },
+   {
+    "variant": 11,
+    "spriteX": 0,
+    "spriteY": 64
+   },
+   {
+    "variant": 12,
+    "spriteX": 32,
+    "spriteY": 64
+   },
+   {
+    "variant": 13,
+    "spriteX": 64,
+    "spriteY": 64
+   },
+   {
+    "variant": 14,
+    "spriteX": 96,
+    "spriteY": 64
+   },
+   {
+    "variant": 15,
+    "spriteX": 128,
+    "spriteY": 64
+   },
+   {
+    "variant": 16,
+    "spriteX": 160,
+    "spriteY": 64
+   },
+   {
+    "variant": 17,
+    "spriteX": 192,
+    "spriteY": 64
+   },
+   {
+    "variant": 18,
+    "spriteX": 224,
+    "spriteY": 64
+   },
+   {
+    "variant": 19,
+    "spriteX": 256,
+    "spriteY": 64
+   },
+   {
+    "variant": 20,
+    "spriteX": 288,
+    "spriteY": 64
+   },
+   {
+    "variant": 21,
+    "spriteX": 320,
+    "spriteY": 64
    }
   ],
   "resource": "tiles_shipyard"

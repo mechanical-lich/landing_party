@@ -334,3 +334,22 @@ func freeTilesNear(lv *world.Level, x, y, z, n int) [][2]int {
 
 // clampI is v held between lo and hi.
 func clampI(v, lo, hi int) int { return min(max(v, lo), hi) }
+
+// The yard floor tile has a variant for every plate a gantry can ask for:
+// a gantry's plates are the ground yard's eleven, drawn as an open truss.
+func TestGantryPlateVariantsExist(t *testing.T) {
+	def := world.TileDefinitions[world.TileNameToIndex[world.YardFloor]]
+	have := map[int]bool{}
+	for _, v := range def.Variants {
+		have[v.Variant] = true
+	}
+	for _, yd := range []world.Yard{{W: 14, H: 10}, {W: 14, H: 10, Gantry: true}} {
+		for y := 0; y < yd.H; y++ {
+			for x := 0; x < yd.W; x++ {
+				if v := yd.FloorVariant(x, y); !have[v] {
+					t.Fatalf("gantry %v: the plate at %d,%d asks for variant %d, which %s lacks", yd.Gantry, x, y, v, world.YardFloor)
+				}
+			}
+		}
+	}
+}

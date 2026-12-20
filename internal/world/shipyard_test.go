@@ -17,6 +17,14 @@ func TestYardFloorVariantByPlace(t *testing.T) {
 			t.Errorf("%v: variant %d, want %d", at, got, v)
 		}
 	}
+	// A gantry's plates are the same pieces as an open truss, eleven on.
+	g := yd
+	g.Gantry = true
+	for at, v := range want {
+		if got := g.FloorVariant(at[0], at[1]); got != v+yardGantryVariants {
+			t.Errorf("gantry %v: variant %d, want %d", at, got, v+yardGantryVariants)
+		}
+	}
 	if !yd.In(15, 24, 1) || yd.In(16, 24, 1) || yd.In(15, 24, 0) || !yd.Near(16, 25, 1, 1) || yd.Near(17, 25, 1, 1) {
 		t.Error("In or Near")
 	}

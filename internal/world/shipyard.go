@@ -84,6 +84,20 @@ func (yd Yard) Overlaps(o Yard) bool {
 // side facing out; inside, the middle row carries the keel mark and the
 // rest are the two plain plates, alternating.
 func (yd Yard) FloorVariant(x, y int) int {
+	v := yd.plateVariant(x, y)
+	if yd.Gantry {
+		return v + yardGantryVariants // the open truss, the same eleven a row down
+	}
+	return v
+}
+
+// yardGantryVariants is how far a gantry's plate variants sit past the
+// ground yard's: shipyard_floor's variants 11 to 21 are the same eleven
+// pieces drawn as an open truss over space.
+const yardGantryVariants = 11
+
+// plateVariant is the plate's piece by its place in the rectangle, 0 to 10.
+func (yd Yard) plateVariant(x, y int) int {
 	lx, ly := x-yd.X, y-yd.Y
 	n, s := ly == 0, ly == yd.H-1
 	w, e := lx == 0, lx == yd.W-1

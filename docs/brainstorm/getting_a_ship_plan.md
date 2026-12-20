@@ -398,11 +398,96 @@ to change.
   none of these may be taken by the settlement director or a faction,
   so the soaks do not move.
 
+## Decisions, eighth round (owner, 2026-12-20): surrender and the brig
+
+Stage 2. Asked to look into it, the owner added: "I also want to include
+the option that a crew may decide to not surrender and may try fighting
+to the death (or until knocked down)". The coordinating session then put
+six questions, each with a recommendation; the owner's answers, in their
+words:
+
+27. **What decides surrender or fighting on.** Recommended: a roll at
+    the claim, likelier to be surrender the worse the crew is
+    outnumbered and the more of them are hurt; the crew decides
+    together. The owner: "I think for starters this is a good way to
+    approach it. In the future I'd like it to be part of a personality
+    trait or stat that influences how much "fight back" they have."
+28. **The knocked-down are spared.** Recommended: the player's people
+    stop attacking an enemy who is down, who is then carried to the
+    brig; killing one takes an Attack order. The owner: "Similar to
+    above, I think this is a good way to start. I do in the future want
+    to have a way for some colonists to be more likely to outright kill
+    without an order during combat."
+29. **With no brig.** Recommended: prisoners are held in the room they
+    are in on the claimed ship, a makeshift cell that needs one of the
+    player's people awake aboard as a guard; unguarded, they can break
+    out and fight again. A real brig holds them with no guard and lets
+    them be moved to another ship. The owner: "I like this approach".
+30. **No breaking out of a real brig,** in the first version. The owner:
+    "Agreed".
+31. **Who joins when let out.** Recommended: a crew that surrendered
+    joins the player's crew when let out; someone taken after fighting
+    until knocked down may refuse, and can only be released or kept.
+    The owner: "Agreed for v1".
+32. **Ships only.** Recommended: boarded ships now, not rival colonists
+    on the ground. The owner: "Let's start with ships and save ground
+    for when we do the civilizations plan."
+
+### Surrender and the brig: the design (stage 2, not built)
+
+Follows decisions 8, 11, 12 and 27 to 32.
+
+- **Who it applies to:** the crew of a ship the player has boarded. Greys
+  and the hive never surrender (decision 12); today that leaves the
+  rival human expedition's crews.
+- **The moment:** the claim (decision 1: the player's people outnumber
+  the crew and one takes the helm). The crew left able to fight decide
+  together, by a roll: surrender, or fight on. The chance of surrender
+  rises with how badly they are outnumbered and with how many of them
+  are hurt or down. The numbers are data.
+- **Surrender:** they stop fighting, at once and for good, and become
+  prisoners. They are not the faction's any more and attack nobody.
+- **Fighting on:** they fight until dead or knocked down (a grave wound
+  puts a person down, as the wounds system already does for human
+  rivals). The player's people do not attack someone who is down; an
+  Attack order on them is the only way they are killed. A downed enemy
+  is a prisoner, taken alive.
+- **A prisoner** is held, eats the player's food, does no work, and can
+  be treated by a Medic like anyone hurt. Each prisoner remembers how
+  they were taken: surrendered, or taken down fighting.
+- **The brig:** a room with a cell (the brig's fixtures: the brig field
+  or cell door, a cell cot) on a ship of the player's at that place.
+  Prisoners are walked, or carried if down, to it. A prisoner in a real
+  brig needs no guard and cannot break out (decision 30), and can be
+  moved between the player's ships like cargo that walks.
+- **With no brig:** the prisoners stay in the room they are in on the
+  claimed ship, a makeshift cell. It holds while one of the player's
+  people is awake aboard. With nobody awake aboard, the prisoners may
+  break out: they are the faction's again and fight.
+- **What the player may do with each prisoner,** from the brig's console
+  or the prisoner's own panel:
+  - **Let out:** one who surrendered joins the player's crew, as one of
+    their people from then on. One taken down fighting may refuse (a
+    roll when first asked, kept); a refuser cannot be let out.
+  - **Release:** put off at the place the ship is at; gone from the
+    game, with a Legends line.
+  - **Keep:** nothing changes.
+- **What it leaves for later** (the owner's words above): a personality
+  trait or stat for how much "fight back" a crew has; colonists more
+  likely to kill without an order. And from `ship_stations_plan.md`
+  decision 7: questioning, trading back, and holding greys and other
+  creatures, which wait for the civilizations plan and the brig's other
+  stations.
+- **On the ground:** not in this stage (decision 32).
+
 ## Open for the build
 
-- The brig: which ship's or colony's brig a surrendered crew goes to,
-  and what happens when the player has none. What a prisoner is: fed,
-  guarded, able to break out. What "let out" does besides joining.
+- Surrender and the brig: the surrender roll's numbers; what makes a
+  room a brig (which fixtures, and whether it needs power); how a
+  prisoner is walked or carried there and by whom; a prisoner's food
+  and what happens when there is none; the refusal's chance; what the
+  crew list and the Ships tab show for prisoners; whether a makeshift
+  cell's prisoners count against the ship's awake limit.
 - The shipyard's sizes and their costs; the least size of a ship; how a
   ship taller than one level is built on yard tiles.
 - Launching from a station: where the new ship is put.
@@ -1466,15 +1551,16 @@ run here from a scratch worktree of c444f42 to compare states against.
 
 ### Missing art
 
-None needed. The gantry plate wished for here is drawn (2026-12-19) and
-not wired: an open truss over space on `tiles_shipyard`, row y = 64 (the
+None needed. The gantry plate wished for here is drawn and wired
+(2026-12-19): an open truss over space on `tiles_shipyard`, row y = 64 (the
 sheet grew from 512x64 to 512x96), 32 by 32, in the same eleven variants
 at the same x as the yard plates, so variant v is at (v * 32, 64): 0 a
 braced bay, 1 a grated bay, 2 a grated bay with the keel beam, 3 to 6 the
 band N E S W, 7 to 10 the band NW NE SE SW. Between the girders the tile
-is see-through, for the space under it to show. To wire it, a tile that
-is a copy of `shipyard_floor` with `spriteY` 64, laid where the yard
-record says `gantry`. The outline over the yard is drawn
+is see-through, for the space under it to show. Wired as
+`shipyard_floor`'s variants 11 to 21 (the same eleven, a row down): a
+yard whose record says `gantry` asks for its plate's variant plus 11
+(`Yard.FloorVariant`), so no second tile is needed. The outline over the yard is drawn
 by code (the hazard band's colour); the hatch is the airlock's sprite.
 
 ### Questions for the owner
