@@ -1,10 +1,108 @@
 # TODO
 
-Status audited 2026-10-29 against `dev` (d3f4e56). Items confirmed shipped
-were moved to the Done list; "Verify" items could not be confirmed from code
-alone and need a play-test or a judgment call.
+Two parts. "What is left" is a survey of every plan in this folder
+against what is built, made 2026-12-20 against `dev` (32f821b). The
+sections after it ("Older open notes", "Verify", "Done") are the earlier
+list, audited 2026-10-29 against `dev` (d3f4e56) and added to since; they
+were not re-audited for the survey, so some of their items may be done.
 
-## Open
+## What is left (2026-12-20)
+
+### In flight
+
+- Surrender and the brig: `getting_a_ship_plan.md` stage 2, on branch
+  `claude/surrender-brig-5e4f8b`. When it is merged that plan is built,
+  apart from being joined by a ship (waits for civilizations).
+
+### Ready to build, no decisions needed
+
+| Plan | Next stage |
+|---|---|
+| `multiple_ships_plan.md` | 6: orders and reports for a ship out of sight (its last stage) |
+| `hull_breach_plan.md` | 2: suits for reaching breached sections on stations and wrecks |
+| `farming_plan.md` | 4: more species per biome, special yields, rivals farming |
+| `materials_plan.md` | 5: the greys' chains |
+| `derelicts_corruption_plan.md` | the rest of 3: stations in orbit (ships adrift are built) |
+| `expedition_setup_plan.md` | 4: rival expeditions with vessels and missions |
+
+### Waiting on the owner's decisions
+
+| Plan | Next stage | What it needs |
+|---|---|---|
+| `wounds_sickness_plan.md` | 3: sickness | the kinds and which worlds carry them; the medicinal crop; a measure for long hunger; people off screen |
+| `ship_stations_plan.md` | 2: bridge and engine room | how the eighteen ship jobs sit beside the nine; bridge cover; automated stations; air |
+| `multiple_ships_plan.md` | open point | whether "pilot" is a job or anyone awake, for regular-speed travel (decision 5) |
+
+### Large plans with nothing built
+
+- `ship_combat_plan.md`: 5 stages, from guns and damage to fights between
+  several ships.
+- `civilizations_plan.md`: 7 stages, from one living settlement to trade,
+  war and taking over. Waiting on it: surrender on the ground, being
+  joined by a ship, questioning and trading prisoners.
+- `content_variety_plan.md`: new biomes, worlds, ruin styles and
+  wildlife. Planned 2026-11-14 with its art scripts, not built.
+
+### Later stages behind those
+
+- Derelicts 4 to 7: corruption in play, stories, corruption that travels
+  and claiming a station, ships that came back wrong.
+- Ship stations 3 to 6: cryo and sick bay; science bay and computing;
+  transport, shuttle bay and cargo hold; armoury and brig.
+- Wounds 4 and 5: greys, hive bodies and animals; the sick bay and
+  Surgeon and the rest tied to other plans.
+- Hull breaches 3: air.
+- Take apart 3: rivals stripping wrecks ("later, if wanted").
+
+### Small leftovers
+
+- Locked build-menu entries show the tech's key, cut off ("requires
+  ftl_driv…"), not its name.
+- "Take the helm" was built on the Move icon; its own icon is drawn at
+  (176, 48) on `icons.png`. Check whether it is wired. The Launch
+  (160, 48) and Shipyard (208, 48) icons are drawn and unused.
+- No star field shows under a gantry's truss plates.
+- Star Map labels of neighbouring worlds overlap; "Human Expedition"
+  overlaps its arrows in the New Expedition screen's rival boxes.
+- A boarded ship's info panel shows developer wording
+  (`data/scenarios/boarding.json`, "(phase D)").
+- The content build-time tests (a 100 ms limit) fail under load and pass
+  alone.
+- The New Expedition screen is full at 1152 by 800: Cancel ends 8 pixels
+  from the bottom.
+- Datapads that name a derelict adrift were left out.
+- The Medic's job icon is drawn and nothing draws job icons; a lying
+  look for a person who is down needs drawing code.
+- A ship wiped for good, a claimed ship from a save before version 6:
+  neither is carried over (saves are refused across versions by design).
+
+### Housekeeping
+
+- Branch `text-rework`: two commits not on `dev`, not reviewed.
+- Branch `claude/tutorial-locker-mining-clarity-45bb40` and its worktree
+  `.claude/worktrees/silly-chebyshev-4337f6`: judged superseded earlier;
+  the worktree was opened by another session.
+- Branches already on `dev`, safe to delete: `ai-stimuli`,
+  `campaign-overworld`, `colonist-gear-layers`, `feat/audio`,
+  `feat/concurrent_planets`, `feat/generation-improvements`,
+  `feat/ui-rework`, `restructure-and-cleanup`, `storage_overhaul`.
+- Branches that still carry commits: `docs/scenarios-and-quests`,
+  `legacy`, `ai-optimization-attempt-1`.
+- Three old stashes (one on `dev`, two from the lives branch).
+- A full soak before `dev` goes to `main`. The last, on `9106aeb`
+  (`.claude/checks/9106aeb/soak-full.log`), is from before the shipyard
+  stages.
+
+### A suggested order
+
+1. Finish surrender and the brig.
+2. Multiple ships stage 6, which closes the second of the two ship plans.
+3. One pass over the small leftovers.
+4. Then a direction: ship combat; or a colony-side stage (farming 4, hull
+   breaches 2); or the decisions that unblock wounds 3 and ship stations
+   2.
+
+## Older open notes
 
 - The living galaxy ([simulation_direction.md](simulation_direction.md)):
   step 1, the reframe (humans, major and minor defined, no exit ending), is
