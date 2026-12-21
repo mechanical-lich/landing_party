@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LANDING PARTY // PERSONAL TERMINAL</title>
+<meta name="description" content="Landing Party: an indirect-control colony RTS where you are a damaged ship's AI leading alien colonists.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="crt" id="crt">
+  <div class="screen">
+    <header class="titlebar" id="titlebar">PERSONAL TERMINAL</header>
+
+    <main class="layout" id="layout">
+      <nav class="folders" aria-label="Folders">
+        <div class="label">FOLDERS</div>
+        <ul id="folderList" role="listbox"></ul>
+      </nav>
+
+      <svg class="connector" id="connector" aria-hidden="true"></svg>
+
+      <section class="panes">
+        <div class="box message" id="message"></div>
+        <div class="box body" id="body" tabindex="0" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <div class="lightbox" id="lightbox" hidden><figure><img alt=""><figcaption></figcaption></figure></div>
+
+    <footer class="help" id="help">
+      <span class="kbd-help">UP, DOWN: select folder | LEFT, RIGHT: scroll | q: exit</span>
+      <span class="touch-help">TAP A FOLDER | SWIPE TO SCROLL</span>
+    </footer>
+  </div>
+  <div class="scanlines"></div>
+  <div class="vignette"></div>
+</div>
+
+<div class="exit" id="exit" hidden>
+  <p>SESSION TERMINATED.</p>
+  <p class="dim">PRESS ANY KEY TO RECONNECT_</p>
+</div>
+
+<script src="content.js"></script>
+<script src="terminal.js"></script>
+</body>
+</html>

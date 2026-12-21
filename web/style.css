@@ -1,0 +1,108 @@
+:root {
+  --fg: #3dff9a;
+  --fg-dim: #1f9a5c;
+  --fg-bright: #b8ffe0;
+  --bar: #29f2ff;
+  --bg: #02110a;
+  --glow: 0 0 4px rgba(61,255,154,.8), 0 0 12px rgba(61,255,154,.35);
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; background: #050806; }
+body {
+  display: grid; place-items: center; overflow: hidden;
+  font-family: "Share Tech Mono", "Lucida Console", "Courier New", ui-monospace, monospace;
+  color: var(--fg); text-shadow: var(--glow);
+  font-size: clamp(13px, 1.9vmin + .4vw, 20px);
+  letter-spacing: .06em;
+}
+
+/* CRT bezel + screen */
+.crt {
+  position: relative; width: min(100vw, 133.33vh); aspect-ratio: 4/3; max-height: 100vh;
+  background: #0b0f0d; border-radius: 4% / 5%;
+  padding: 4.5%; box-shadow: inset 0 0 40px #000, 0 0 60px #000;
+}
+.screen {
+  position: relative; height: 100%; padding: 2% 2.5% 1.5%;
+  background: radial-gradient(ellipse at center, #06231a 0%, var(--bg) 75%, #010906 100%);
+  border-radius: 3% / 4%; display: flex; flex-direction: column; gap: 1.6vmin; overflow: hidden;
+  animation: flicker 5s infinite;
+}
+.scanlines, .vignette { position: absolute; inset: 4.5%; pointer-events: none; border-radius: 3% / 4%; }
+.scanlines { background: repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0, rgba(0,0,0,0) 2px, rgba(0,0,0,.28) 3px); mix-blend-mode: multiply; }
+.vignette { box-shadow: inset 0 0 12vmin 2vmin rgba(0,0,0,.75); }
+@keyframes flicker { 0%,100%{opacity:1} 92%{opacity:1} 93%{opacity:.93} 94%{opacity:1} 97%{opacity:.96} }
+
+.titlebar {
+  background: var(--bar); color: #063a3d; text-shadow: 0 0 6px rgba(41,242,255,.9);
+  padding: .1em .5em; box-shadow: 0 0 16px rgba(41,242,255,.6);
+  text-transform: uppercase;
+}
+
+.layout { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: 31% minmax(0, 1fr); column-gap: 3%; }
+.folders { display: flex; flex-direction: column; min-height: 0; }
+.label { padding: .5em .3em .6em; }
+.folders ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1.6vmin; flex: 1; min-height: 0; }
+.folders li {
+  flex: 1; min-height: 0; max-height: 14vmin; overflow: hidden; border: 1px solid var(--fg); padding: .3em .5em; cursor: pointer;
+  box-shadow: var(--glow), inset 0 0 8px rgba(61,255,154,.12); text-transform: uppercase;
+}
+.folders li:hover { color: var(--fg-bright); }
+.folders li.active { background: rgba(61,255,154,.14); color: var(--fg-bright); border-width: 2px; }
+
+.connector { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.connector polyline { fill: none; stroke: var(--fg); stroke-width: 1.2; filter: drop-shadow(0 0 3px var(--fg)); }
+
+.panes { min-width: 0; display: flex; flex-direction: column; gap: 3.5vmin; min-height: 0; }
+.box { border: 1px solid var(--fg); box-shadow: var(--glow), inset 0 0 8px rgba(61,255,154,.12); padding: .3em .6em; }
+.message { position: relative; text-transform: uppercase; overflow-wrap: anywhere; }
+.message .ghost { visibility: hidden; }          /* reserves the final height while typing */
+.message .live { position: absolute; inset: .3em .6em; }
+.body { flex: 1; min-height: 0; min-width: 0; overflow-wrap: anywhere; overflow-y: auto; scrollbar-width: none; line-height: 1.55; padding: .5em .6em; outline: none; }
+.body::-webkit-scrollbar { display: none; }
+.body p { margin: 0 0 1.1em; white-space: pre-wrap; }
+.body h2 { margin: 0 0 .8em; font-size: 1em; font-weight: normal; color: var(--fg-bright); }
+.body ul { margin: 0 0 1.1em; padding-left: 1.4em; list-style: "> "; }
+.body a { color: var(--bar); text-shadow: 0 0 6px rgba(41,242,255,.7); }
+.body .dim { color: var(--fg-dim); }
+.body .cursor::after { content: "█"; animation: blink 1s steps(1) infinite; margin-left: .2em; }
+@keyframes blink { 50% { opacity: 0; } }
+
+/* media: phosphor-tinted until hovered */
+.media, .gallery img, .lightbox img {
+  display: block; width: 100%; background: #000; border: 1px solid var(--fg-dim);
+  image-rendering: pixelated;
+  filter: grayscale(1) sepia(1) hue-rotate(75deg) saturate(3.2) brightness(.85) contrast(1.1);
+  transition: filter .25s;
+}
+.media:hover, .gallery figure:hover img, .gallery figure:focus img, .lightbox img { filter: none; }
+.media { margin-bottom: 1.1em; }
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(11em, 1fr)); gap: .9em; }
+.gallery figure { margin: 0; cursor: pointer; outline: none; }
+.gallery figure:focus figcaption, .gallery figure:hover figcaption { color: var(--fg-bright); }
+.gallery figcaption { margin-top: .3em; text-transform: uppercase; font-size: .8em; }
+.lightbox { position: absolute; inset: 0; z-index: 5; background: rgba(2,17,10,.94); display: grid; place-items: center; padding: 3%; cursor: zoom-out; }
+.lightbox[hidden] { display: none; }
+.lightbox figure { margin: 0; max-height: 100%; display: flex; flex-direction: column; gap: .4em; align-items: center; min-height: 0; }
+.lightbox img { width: auto; max-width: 100%; max-height: calc(100% - 2em); object-fit: contain; }
+
+.help { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-top: .3em; }
+.touch-help { display: none; }
+@media (hover: none) and (pointer: coarse) { .kbd-help { display: none; } .touch-help { display: inline; } }
+
+/* narrow screens: drop the bezel, stack layout */
+@media (max-width: 700px) {
+  .crt { width: 100vw; height: 100vh; aspect-ratio: auto; border-radius: 0; padding: 2%; }
+  .scanlines, .vignette { inset: 2%; }
+  .layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; row-gap: 2vmin; }
+  .connector { display: none; }
+  .folders ul { flex-direction: row; flex-wrap: wrap; gap: 1.2vmin; flex: none; }
+  .folders li { flex: 1 1 40%; max-height: none; }
+  .label { padding: 0 .3em .4em; }
+}
+
+.exit { position: fixed; inset: 0; background: #000; display: grid; place-content: center; text-align: center; color: var(--fg); z-index: 10; }
+.exit[hidden] { display: none; }
+.exit .dim { color: var(--fg-dim); animation: blink 1s steps(1) infinite; }
+
+@media (prefers-reduced-motion: reduce) { .screen { animation: none; } .cursor::after, .exit .dim { animation: none; } }
