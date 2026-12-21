@@ -33,10 +33,13 @@ not re-audited for the survey, so some of their items may be done.
 
 ### In flight
 
-- Ship stations stage 2a, the bridge and the Engineer: session "Ship
-  stations 2a: the bridge and the Engineer", started 2026-12-20 from
-  `dev` (6d40066). Its checks compare against `.claude/checks/b33978b/`.
-  The save version is 11.
+- Ship stations stage 2a, the bridge and the Engineer: built and
+  reviewed on `claude/ship-stations-2a-bf9ccc`, ready for the owner to
+  merge. Save version 12. Checks in `.claude/checks/ed84fea/`. The owner
+  answered its seven questions (decisions 16 to 22 in the plan).
+- The enviro outfit stowed: session "Enviro outfit stowed: design note"
+  on `claude/enviro-outfit-stowed-a9657b`. Design note written, its eight
+  recommendations approved; it builds after 2a is merged.
 
 ### Ready to build, no decisions needed
 
@@ -52,7 +55,7 @@ not re-audited for the survey, so some of their items may be done.
 |---|---|---|
 | `wounds_sickness_plan.md` | 3: sickness | the kinds and which worlds carry them; the medicinal crop; a measure for long hunger; people off screen |
 | `ship_stations_plan.md` | 2b: air and Life support | the outfit stowed built (below); then a design |
-| the enviro outfit stowed | a design note | decided 2026-12-20: crews wake in uniform with the enviro outfit stowed (the owner picked it of three options; `ship_stations_plan.md`, "Open for the owner"). Its design note will bring: where it is stowed and how it is put on; whether one piece still protects; the opening's and the tutorial's breaches; rival crews, printed colonists and people on the ground |
+| the enviro outfit stowed | the build | decided 2026-12-20: crews wake in uniform with the outfit stowed, and the owner approved the design note's eight recommendations (`enviro_outfit_plan.md` on `claude/enviro-outfit-stowed-a9657b`). Its build starts once ship stations 2a is on `dev` |
 | `ship_stations_plan.md` | later | what a Captain does |
 
 ### Large plans with nothing built
@@ -84,6 +87,11 @@ not re-audited for the survey, so some of their items may be done.
   alone. Changing how they measure needs the owner's say-so.
 - The New Expedition screen is full at 1152 by 800: Cancel ends 8 pixels
   from the bottom.
+- The Ships tab's row is too long at 1152 wide since ship stations 2a
+  added "drive N": it is cut off at "14 as(leep)".
+- The tutorial's job help page (`data/tutorial.json`) should name the
+  four ship jobs, in a tutorial pass of its own (ship stations decision
+  21).
 - Datapads that name a derelict adrift were left out. They need a new
   datapad kind: a field on the datapad component naming the derelict
   (saved with the level's entities, so a change to the save), a rule for
@@ -129,10 +137,9 @@ not re-audited for the survey, so some of their items may be done.
 
 ### A suggested order
 
-1. Review and merge ship stations stage 2a when its session reports.
-2. The enviro outfit stowed (`enviro_outfit_plan.md` on its branch,
-   eight questions for the owner): it unblocks air and hull breaches 2,
-   and makes radiation gear matter. Built after 2a merges.
+1. Merge ship stations stage 2a (reviewed, ready).
+2. Build the enviro outfit stowed on top of it: it unblocks air and hull
+   breaches 2, and makes radiation gear matter.
 3. Then a direction: ship combat; or the wounds stage 3 decisions; or
    civilizations.
 

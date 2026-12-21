@@ -328,6 +328,38 @@ by approving recommendations, not their own wording.
   the question, only on that build and its own design.
 - **What a Captain does.**
 
+## Decisions on stage 2a as built (owner, 2026-12-20)
+
+The build session ended its report with seven questions, the first five
+with a recommendation. The coordinating session put them to the owner in
+a table, agreeing with 1 to 5. The owner: "Take the session
+recommendations for the ship station 2a questions." So 16 to 20 are the
+owner's by approving the build session's recommendations, not their own
+wording.
+
+16. **The opening's first crew choose other jobs** (Guard and Farmer
+    where they chose Farmer and Labourer), because the Crafter no longer
+    opens aboard a ship with no bench: accepted. The Crafter does not
+    keep the shield's repair.
+17. **The Engineer is taken up by choice** only once the drive is below
+    70 or the shield is failing, as built.
+18. **The Engineer mends the shield for free,** 5 points a day, and the
+    Repair Shield order that costs materials stays as the faster repair.
+19. **Docked, nobody becomes Navigator or Sensors by choice;** the player
+    sets one for a scan or a plotted hop.
+20. **No automated stations now.** A researched autopilot or nav computer
+    may come in a later stage.
+
+Two of the seven had no recommendation to take, and the owner answered
+them in their own words the same day:
+
+21. **The tutorial's job help page names the four ship jobs,** in a pass
+    of its own. The owner: "Yes, but we'll do this as a separate pass on
+    the tutorial."
+22. **The bridge stays behind rubble.** The owner: "Keep it rubbled so
+    players have to clear the rubble to get started." (The coordinating
+    session had suggested opening it.)
+
 ## Open for the build
 
 - Which stations have an automated version, how one is got, and how much
