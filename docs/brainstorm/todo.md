@@ -2,7 +2,7 @@
 
 Two parts. "What is left" is a survey of every plan in this folder
 against what is built, first made 2026-12-20 against `dev` (32f821b) and
-brought up to date the same evening against `dev` (d836ac9). The sections
+brought up to date the same evening against `dev` (838f9bd). The sections
 after it ("Older open notes", "Verify", "Done") are the earlier list,
 audited 2026-10-29 against `dev` (d3f4e56) and added to since; they were
 not re-audited for the survey, so some of their items may be done.
@@ -32,38 +32,34 @@ not re-audited for the survey, so some of their items may be done.
   as d836ac9, save version 12): Pilot, Navigator, Sensors and Engineer;
   cover at half; the drive's condition and its upkeep; the awake limit
   by beds. Every number and line DRAFT. The owner's decisions 16 to 22.
+- `enviro_outfit_plan.md`: built (merged as 838f9bd, save version 12
+  unchanged). Crews woken aboard wake in uniform with their outfit in a
+  suit locker; Suit up and Stow outfit; vacuum needs the full set,
+  radiation one piece; landing in the outfit, empty slots only; the
+  colony ship's rack and locker in the crew's pod room. Decisions 1 to
+  17. Not built: Suit up for a selection; rival crews and boarders stay
+  dressed.
 - A pass over the small leftovers; campaign saves in tests go to a folder
   of the test's own, with a guard; the prisoner and gantry art wired.
 
 ### In flight (as left on the night of 2026-12-20)
 
-- The enviro outfit stowed: built, reviewed and ready for the owner to
-  merge. Branch `claude/enviro-outfit-stowed-a9657b`, code at 5a0f9ef,
-  docs to a3c417e; save version stays 12. Checks in
-  `.claude/checks/5a0f9ef/` (the soak identical to `ed84fea`'s). Stages
-  1 to 3 and the colony ship's suit rack and locker moved to the crew's
-  pod room. Seven questions for the owner, in its plan's "As built" and
-  the coordinating session's review.
 - Ship stations 2b, air and Life support: stage 1 (rooms without air)
-  built on `claude/ship-stations-2b-note-2b0c6b`, code at 78cdb0f. Not
-  ready to merge: it conflicts with the outfit branch in
-  `docs/developer/the_ship.md`, `docs/developer/vmtest.md` and
-  `internal/game/hulls_test.go`; the opening's and tutorial's words were
-  left until the outfit is on `dev`; and its soak ran only on the first,
-  no-behaviour commit (ead983b, identical to `dev`).
+  built on `claude/ship-stations-2b-note-2b0c6b`. Its session was told
+  that night to merge `dev` (838f9bd, with the outfit), settle its three
+  conflicts (`docs/developer/the_ship.md`, `docs/developer/vmtest.md`,
+  `internal/game/hulls_test.go`), write the opening's and tutorial's
+  words it had left, and run `make test`, `make vmtest-all` and
+  `make soak` against `.claude/checks/5a0f9ef/`. Stage 2 is not started:
+  the owner paused it.
 
 ### Pick up here
 
-1. The owner answers the outfit's seven questions and merges the outfit
-   branch.
-2. Clean up the outfit session. Tell the 2b session `dev` moved: it
-   merges `dev`, settles the three conflicts, finishes the words it
-   left, and runs `make test`, `make vmtest-all` and `make soak` on the
-   result.
-3. Review and merge 2b stage 1.
-4. Then 2b stage 2 (life support, its condition, the Life support job,
-   the Engineer's cover), which the 2b session asked to start after the
-   outfit merges. The owner paused it for the night.
+1. Read the 2b session's report, review stage 1 and give the owner the
+   merge commands.
+2. On the owner's word, 2b stage 2 (life support, its condition, the
+   Life support job, the Engineer's cover), then stage 3 (failing, the
+   reserve, the emergency suit-up).
 
 ### Ready to build, no decisions needed
 
@@ -78,7 +74,6 @@ not re-audited for the survey, so some of their items may be done.
 | Plan | Next stage | What it needs |
 |---|---|---|
 | `wounds_sickness_plan.md` | 3: sickness | the kinds and which worlds carry them; the medicinal crop; a measure for long hunger; people off screen |
-| the enviro outfit stowed | the build | decided 2026-12-20: crews wake in uniform with the outfit stowed, and the owner approved the design note's eight recommendations (`enviro_outfit_plan.md` on `claude/enviro-outfit-stowed-a9657b`). Its build starts once ship stations 2a is on `dev` |
 | `ship_stations_plan.md` | later | what a Captain does: the owner's idea and first answers are in the plan (takes jobs, tasks and emergencies off the player, by a mix of stats); a design note of its own, after ship combat |
 
 ### Large plans with nothing built

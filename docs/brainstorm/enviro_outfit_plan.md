@@ -121,6 +121,38 @@ So, **decided by the owner approving the 2b session's recommendation:**
     unchanged. Only the colony ship had the trap: on every other hull the
     rack stands in the start room.
 
+### The build's questions (owner, 2026-12-20)
+
+How it was asked: the coordinating session put the seven items of this
+session's final report ("Questions for the owner") to the owner in a
+table (question, "Session recommends"), saying it agreed with all of
+them, and noting on the switch that resetting after every load might
+annoy in play but is cheap to change later. The owner, in full: "Take
+the outfit session suggestions".
+
+So 12 to 17 are **decided by the owner approving this session's
+recommendations**, not in the owner's own words:
+
+12. **The observer and expedition soaks' crews stay dressed:** spawned
+    aboard, they never wake from a pod, so the soaks do not move.
+13. **Older saves stay at save version 12:** in a save made before
+    stage 2 an old enviro piece keeps `vacuum_resist` on its own and that
+    ship has no locker; no clean break.
+14. **Suit up and Stow outfit take over** from what someone is doing
+    (the task re-queued, or stopped), where Equip refuses someone busy.
+15. **Stowing on beaming up and before a pod is at once**, not a walk to
+    the locker once idle.
+16. **The Star Map switch is not saved:** on at every new or loaded game
+    (the coordinating session's note: it may annoy in play; cheap to
+    change later).
+17. **Stow outfit putting bag armour back on is fine for now.**
+
+The report's seventh item had no recommendation to take: what is not
+built (Suit up for a selection; boarded rival crews and boarders dressed
+as before; a prisoner who joins on a site keeps their outfit until beamed
+up) stays a list of what is not built, not a decision that it never
+will be.
+
 ## As built (stages 1 to 3)
 
 Built 2026-12-20 on `dev` at d836ac9 (ship stations 2a merged). Every
@@ -229,11 +261,12 @@ four pieces; one piece still keeps off radiation.
 - **The orders take over** from the task in hand (re-queued, or stopped),
   as going to a pod does. Equip and Unequip still refuse someone busy; the
   first vmtest run showed Suit up doing nothing while the person tended
-  the vat.
+  the vat. Approved: decision 14.
 - **Stowing on beaming up is at once**, not a walk once idle: the beam
   lands them aboard with the outfit already in the locker. The same for a
-  pod.
+  pod. Approved: decision 15.
 - **The switch is not saved:** a new or loaded campaign starts with it on.
+  Approved: decision 16.
 - **The locker is not solid**, so it never blocks a walk in a small room.
 - **The orders and their state ride on `breach`** in the vmtest state
   (`enviro_stowed`, `outfits_whole`, `outfits_partial`), so `vmhook.go`
@@ -245,7 +278,7 @@ four pieces; one piece still keeps off radiation.
   site.** The note said the soaks' colonies are made on their site; they
   are spawned aboard (`seedShipCrew`) and beamed down. They do not wake
   from pods, so the rule, built in `wakePod`, leaves them dressed and the
-  soaks do not move. A question for the owner below.
+  soaks do not move. Answered: they stay dressed, decision 12.
 - **`colonist_look_test` did not change:** the factory still makes the
   colonist in the outfit; only waking aboard stows it.
 - **`colonist_layers` did not change:** its party beams down in the
@@ -257,6 +290,9 @@ four pieces; one piece still keeps off radiation.
   stage 2; the three stages land together.
 
 ### Not built
+
+Not decided against (the owner's answers, item 7): these are simply not
+built yet.
 
 - Suit up and Stow for a selection of colonists at once.
 - A rival's crew aboard their own ship when boarded, and boarders, are as
@@ -271,9 +307,11 @@ four pieces; one piece still keeps off radiation.
   each and one still resists vacuum; that save's ship has no locker and
   its crew stay dressed. Pieces made from now on follow the set rule.
   Nothing in the save format changed, so the save version stays 12.
+  Answered: decision 13.
 - **Stow puts bag armour on:** each freed slot takes the best gear for it
   from the bag, which returns what Suit up displaced, but would also put on
-  spare armour someone was only carrying.
+  spare armour someone was only carrying. Answered: fine for now,
+  decision 17.
 - **`TestJourneyFastForward` failed once** in a full `make test` (a
   fast-forwarded frame ran 5 ticks) and passed 5 of 5 alone: the frame runs
   to a wall-clock budget, so it fails under load. Not this change.
