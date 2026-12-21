@@ -109,6 +109,9 @@ func HandleWorkerIdleState(level *world.Level, entity *ecs.Entity) {
 				return
 			}
 		}
+		if manPost(level, entity, wc) {
+			return // at a ship's post, or on the way (ship stations, stage 2a)
+		}
 		if lifeOf(entity) != nil && mySettlement.Tasks.Count() > 0 {
 			wc.IdleTicks++ // on shift with work queued none of it theirs: they may rethink their job
 		}

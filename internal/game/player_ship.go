@@ -41,6 +41,11 @@ type playerShip struct {
 	// orbitID is the loaded location the ship is in orbit of, "" while it
 	// is adrift, in transit or not yet over a loaded level.
 	orbitID string
+	// staff is how well each post job's posts aboard were staffed at the
+	// last look, stationTicks the ticks counted toward the next
+	// (ship_posts.go). Not saved: looked at again within sample_ticks.
+	staff        map[string]float64
+	stationTicks int
 }
 
 // shipView is what the player is looking at, which is not where any ship

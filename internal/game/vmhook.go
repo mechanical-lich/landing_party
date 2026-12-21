@@ -454,6 +454,9 @@ func vmWorldState(out map[string]any, wm *WorldManager) {
 		out["transit"] = map[string]any{"from": t.From, "to": t.To, "mode": t.Mode, "ticks": t.Ticks, "done": t.Done,
 			"days_left": t.DaysLeft(), "fast_forward": wm.FastForwarding(), "auto": wm.AutoForward()}
 	}
+	if p := vmPosts(wm); p != nil {
+		out["posts"] = p // the bridge and the Engineer (ship stations, stage 2a), once there is something to say
+	}
 	out["awake"] = vmList(wm.viewedShip().awakeAboard())
 	if wm.viewedShip().hasShieldRun() {
 		out["shield"] = map[string]any{"condition": wm.viewedShip().shieldCondition(), "band": wm.viewedShip().shieldBand()}
@@ -1675,10 +1678,19 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 		return vmBreachDebug(vmWorld(cur), rest) // hull breach plan, stage 1 (hull_breach.go)
 	case "drive":
 		// "drive restore" repairs the drive now; "drive part" puts its part
-		// in the ship's hold (the damaged opening).
+		// in the ship's hold (the damaged opening); "drive wear <n>" puts the
+		// drive's condition at 100 - n (ship stations, stage 2a).
 		wm := vmWorld(cur)
 		if wm == nil {
 			return "", fmt.Errorf("no campaign")
+		}
+		if f := strings.Fields(rest); len(f) == 2 && f[0] == "wear" {
+			n, err := strconv.ParseFloat(f[1], 64)
+			if err != nil || n < 0 || n > 100 {
+				return "", fmt.Errorf("usage: drive wear <0-100>")
+			}
+			wm.viewedShip().record().DriveWear = n
+			return fmt.Sprintf("drive %.0f", wm.viewedShip().driveCondition()), nil
 		}
 		switch strings.TrimSpace(rest) {
 		case "restore":
@@ -1694,6 +1706,11 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 			return "part aboard", nil
 		}
 		return "", fmt.Errorf("usage: drive restore|part")
+	case "journey":
+		// "journey regular|ftl [location id]": the ship in view sets off
+		// as the travel window's button would, for the place given or the
+		// nearest the journey takes days to (ship stations, stage 2a).
+		return vmJourney(vmWorld(cur), rest)
 	case "arrive":
 		// "arrive" ends the journey under way now (the ship arrives).
 		wm := vmWorld(cur)
@@ -4474,4 +4491,75 @@ func vmKeptAlone(level *world.Level) int {
 		}
 	}
 	return n
+}
+
+// vmPosts is the ship in view's posts (ship stations, stage 2a): who holds
+// each post job, how staffed each is now, the drive's condition, the
+// awake limit and the journey's gained and lost ticks. nil while nobody
+// holds a post job and the drive is unworn, so a script that never meets
+// them reads as before.
+func vmPosts(wm *WorldManager) map[string]any {
+	sh := wm.viewedShip()
+	lvl := sh.level()
+	if lvl == nil {
+		return nil
+	}
+	holders := map[string]any{}
+	for _, j := range []string{jobPilot, jobNavigator, jobSensors, jobEngineer} {
+		if n := workerai.JobHolders(lvl, sh.name(), j, nil); n > 0 {
+			holders[j] = n
+		}
+	}
+	if len(holders) == 0 && sh.rec.DriveWear == 0 {
+		return nil
+	}
+	staff := map[string]any{}
+	for j, v := range workerai.PostStaff(lvl, sh.name(), stationsCfg().CoverShare) { // a look that keeps nothing: the state changes no step
+		if v > 0 {
+			staff[j] = v
+		}
+	}
+	out := map[string]any{"holders": holders, "staff": staff, "drive": math.Round(sh.driveCondition()*10) / 10,
+		"awake_limit": sh.awakeLimit()}
+	if t := sh.transit(); t != nil {
+		out["gained"], out["lost"], out["elapsed"], out["nav"] = t.Gained, t.Lost, t.Elapsed, t.Nav
+	}
+	return out
+}
+
+// vmJourney is the "journey" debug command.
+func vmJourney(wm *WorldManager, rest string) (string, error) {
+	f := strings.Fields(rest)
+	if wm == nil || len(f) == 0 || f[0] != campaign.ModeRegular && f[0] != campaign.ModeFTL {
+		return "", fmt.Errorf("usage: journey regular|ftl [location id]")
+	}
+	c, sh := wm.Campaign, wm.viewedShip()
+	to := ""
+	if len(f) > 1 {
+		to = f[1]
+	} else {
+		best := 1 << 30
+		ids := make([]string, 0, len(c.Locations))
+		for id := range c.Locations {
+			ids = append(ids, id)
+		}
+		sort.Strings(ids)
+		for _, id := range ids {
+			loc := c.Locations[id]
+			if id == sh.rec.LocationID || loc.Kind == campaign.GateKind || loc.Kind == campaign.AdriftKind || loc.Kind == campaign.DriftKind || loc.Kind == campaign.EncounterKind {
+				continue
+			}
+			p := c.Plan(sh.rec, id, f[0])
+			if p.Mode == f[0] && p.Days > 0 && p.Fuel < best {
+				to, best = id, p.Fuel
+			}
+		}
+	}
+	if to == "" {
+		return "", fmt.Errorf("no place to go")
+	}
+	if err := wm.BeginJourney(to, f[0]); err != nil {
+		return "", err
+	}
+	return fmt.Sprintf("under way to %s (%s)", to, f[0]), nil
 }

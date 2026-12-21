@@ -199,8 +199,8 @@ func (wm *WorldManager) wakeReason(pod *ecs.Entity) string {
 		return ""
 	}
 	// The awake limit is the pod's ship's.
-	if sh := wm.shipOfPod(pod); sh.rec.RosterCap > 0 && len(sh.colonists()) >= sh.rec.RosterCap {
-		return fmt.Sprintf("the ship holds %d awake; beam someone down first", sh.rec.RosterCap) // DRAFT
+	if sh := wm.shipOfPod(pod); sh.awakeLimit() > 0 && len(sh.colonists()) >= sh.awakeLimit() {
+		return fmt.Sprintf("the ship holds %d awake; beam someone down first", sh.awakeLimit()) // DRAFT
 	}
 	return ""
 }

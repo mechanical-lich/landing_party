@@ -19,8 +19,10 @@ import (
 
 // The transit shield (docs/brainstorm/ftl_travel_plan.md, stage 4): a
 // structure aboard the ship whose condition (0 to 100) is its health. Each
-// FTL hop wears it by its fuel; regular speed and gates do not. A Crafter
-// repairs it (the feed-station recipe repair_shield, OnStationFed). Sound,
+// FTL hop wears it by its fuel, never below the stations' shield_floor;
+// regular speed and gates do not. The Engineer repairs it (the
+// feed-station recipe repair_shield, OnStationFed), ordering it unasked
+// (ship_stations_plan.md, stage 2a; ship_posts.go). Sound,
 // it leaves exposure as it is; worn, exposure rises; failing (or gone),
 // exposure is at its worst and the pods start to fail: each occupied pod
 // may open mid-hop, its sleeper riding the rest awake. A sound shield with
@@ -134,7 +136,8 @@ func (sh *playerShip) wearShield(fuel int) {
 	}
 	hc := e.GetComponent(rlcomponents.Health).(*rlcomponents.HealthComponent)
 	before := sh.shieldBand()
-	hc.Health = max(0, hc.Health-shieldWear(fuel)*max(hc.MaxHealth, 1)/100)
+	floor := stationsCfg().ShieldFloor * max(hc.MaxHealth, 1) / 100 // the wear stops at the floor (ship stations, stage 2a)
+	hc.Health = max(min(hc.Health, floor), hc.Health-shieldWear(fuel)*max(hc.MaxHealth, 1)/100, 0)
 	setShieldSprite(e)
 	if after := sh.shieldBand(); after != before {
 		message.PostMessage(sh.wm.shipWord(sh), fmt.Sprintf("The transit shield is %s (%d).", after, sh.shieldCondition())) // DRAFT

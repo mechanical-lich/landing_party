@@ -349,8 +349,8 @@ func (d *DashboardState) headerText(short bool) string {
 	if sh.hasShieldRun() {
 		// The transit shield beside fuel (FTL plan, stage 4).
 		info = fmt.Sprintf("Fuel: %d      Shield: %d (%s)      Star Date: %d      %s", d.fuelAvailable(), sh.shieldCondition(), sh.shieldBand(), d.campaign.Day(), site) // DRAFT
-		if dl := driveLine(sh.record()); dl != "" {
-			// The damaged opening (opening.go).
+		if dl := sh.driveHeader(); dl != "" {
+			// The damaged opening (opening.go), a worn drive (ship_posts.go).
 			info = fmt.Sprintf("Fuel: %d      %s      Shield: %d (%s)      Star Date: %d      %s", d.fuelAvailable(), dl, sh.shieldCondition(), sh.shieldBand(), d.campaign.Day(), site) // DRAFT
 		}
 	}

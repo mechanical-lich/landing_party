@@ -1,6 +1,6 @@
 # Ship stations plan
 
-Status: plan, first decisions settled (see Decisions); stage 1 built (see "As built (stage 1)"). Written
+Status: plan, first decisions settled (see Decisions); stage 1 built (see "As built (stage 1)"); stage 2a built (see "As built (stage 2a)"). Written
 2026-12-02 against dev at 45ea2d4. It gives a design to the art recorded
 in `ship_stations_art.md`, whose intent is "parts of the ship that crew
 jobs are done at".
@@ -179,7 +179,8 @@ Every station keeps its place on the sheet and swaps texture:
    - **2a, the bridge and the Engineer:** the Pilot, Navigator, Sensors
      officer and Engineer; the helm, navigation and sensors; bridge
      cover; upkeep of the drive and shield as work; the awake limit by
-     beds. Designed below ("Stage 2a: design"); not built.
+     beds. Designed below ("Stage 2a: design"); built (see "As built
+     (stage 2a)").
    - **2b, air and Life support:** a breached room without air, the harm,
      life support and its failing, the Life support job. Not designed.
      The enviro-outfit question it waited on is decided (below): the
@@ -259,7 +260,7 @@ by approving recommendations, not their own wording.
 15. **The awake limit is the beds aboard,** never less than the twelve
     every ship has today; building quarters raises it (decision 4).
 
-### Stage 2a: design (not built)
+### Stage 2a: design (built: see "As built (stage 2a)")
 
 - **Stations.** The helm, the navigation table and the sensor console
   are bridge stations; the engine room's are the Engineer's (the power
@@ -534,3 +535,267 @@ not in the repo). No problems found.
   row is identical; the cause was not traced (no rival has a life, so most
   likely the shared random source by way of the player's ship).
 
+
+## As built (stage 2a)
+
+Built 2026-12-20 on `claude/ship-stations-2a-bf9ccc` from dev 6d40066.
+Commits: 6ee6056 (fields and tuning nothing reads, save version 12: proved
+identical to the baseline), fd6e412 (the jobs, the posts and their
+effects), ed84fea (an FTL hop's navigation plotted before the crew
+sleep), then this section. Developer docs: `the_ship.md` "The bridge and
+the Engineer", `campaign.md` "The transit shield", `lives.md` (jobs),
+`vmtest.md`; player docs: `colonists.md` "The ship's jobs", `star_map.md`
+(regular speed, the shield, the drive). Every number and line is DRAFT.
+
+### What was built
+
+- **Four post jobs** in `data/lives.json` (decision 10): Pilot (the helm
+  and the flight engineer's console), Navigator (the navigation table),
+  Sensors (the sensor console and the probe rack), Engineer (the engine
+  room's machines, the power board, damage control and the FTL drive; and
+  the transit shield's repair). A job's `posts` are its workplaces, so it
+  opens where one stands: aboard, never on the ground (decision 11).
+  `workerai/posts.go`, `game/ship_posts.go`.
+- **Taken as jobs are,** by stat and traits, but only while the game says
+  the post wants someone and the person can reach one of its posts
+  without digging. The bridge wants people while the ship is under way or
+  has a route (the helm at regular speed only); the engine room once the
+  drive has worn to where journeys slow, or the shield is failing; an
+  Engineer keeps the job while either is below full. The player can set
+  any of them at any time; set, the job holds on the ground (they labour
+  there) and comes back aboard.
+- **Staffed** while one of the job stands beside one of its posts on
+  shift, with nothing else in hand: looked at every 10 ticks, so each
+  effect counts the share of the time staffed.
+- **The helm** (decision 2's note, decision 12): a regular-speed journey
+  advances 4/3 of a tick a tick while a Pilot stands at the helm, so a
+  Pilot there the whole way makes it three times an FTL hop's days, not
+  four. Nobody there: exactly as before (the journey's ticks count one a
+  tick). FTL unchanged.
+- **Navigation:** 15% less fuel. An FTL hop: the table staffed as it
+  leaves, or within a day before (the plot holds while the crew go to
+  their pods; the hop spends it). Regular speed: by the share of the way
+  staffed, given back to the hold on arrival.
+- **Sensors:** a scan 25% cheaper with the console staffed as Scan is
+  pressed (the button shows the cut); a ship met on arrival with the
+  console staffed: the Contact popup adds the ship's crew, and with a
+  Sensors officer (not cover) what its hold carries.
+- **Cover** (decision 13): a bridge officer whose own post is staffed by
+  another of their job, or out of reach, stands at a bridge post nobody
+  staffs, for half its bonus. A person stands at one post, so one person
+  alone on the bridge gives one station's half or their own's whole.
+- **Upkeep** (decision 14): the drive has a condition (`Ship.DriveWear`)
+  that drifts down a point a day under way and settles at 50; below 70 a
+  journey runs longer, up to a fifth longer at 50; never stranded. An
+  Engineer at the engine room's stations restores 3 points a day (one
+  there the whole day holds a ship under way and recovers it docked), and
+  mends the shield 5 points a day up to full, unasked. An FTL hop's wear
+  stops at the shield's failing line (25): worn at its worst, never failing
+  by wear alone. The Repair Shield order (+25 for its materials) is the
+  Engineer's now; the shield is no longer a Crafter workplace.
+- **The awake limit** (decision 15): the beds aboard (not treatment beds),
+  never fewer than twelve; building bunks raises it. A claimed, launched or
+  made ship's floor is twelve or the people already aboard.
+- **Each ship for itself:** posts, staffing, the drive and the limit are
+  the ship's. A ship out of sight steps its people as before, so a Pilot
+  aboard flies it faster, and its log says so on arrival ("A Pilot at the
+  helm: 2.1 days sooner.").
+- **What the player sees:** the drive's condition on the Ships tab row
+  ("drive 59") and in the dashboard header ("Drive: 59") while worn; the
+  travel window's regular line with a Pilot aboard ("24 days (18 with a
+  Pilot)") and its FTL fuel after navigation; the log's lines on leaving
+  and arriving; the stations' descriptions.
+- **Save version 12:** a ship's `drive_wear`, `shield_mend`, `nav_plot`,
+  `nav_plot_at`; a journey's `carry`, `gained`, `lost`, `elapsed`, `nav`;
+  an encounter's `sensed`. Version 11 saves are refused.
+
+### Numbers (all DRAFT; `generation.json` `travel.stations` unless said)
+
+| What | Number |
+|---|---|
+| Regular-speed days with a Pilot at the helm the whole way (`pilot_days_mult`) | 3 times an FTL hop's (4 with nobody: `regular_days_mult`, as before) |
+| Cover (`cover_share`) | half the bonus: the helm 3.5 times an FTL hop's days; navigation 7.5%; a scan 12.5% off; at a meeting the crew only |
+| Navigation (`nav_fuel_cut`) | 15% of the fuel |
+| An FTL plot holds (`nav_plot_days`) | 1 day before the hop |
+| Sensors (`sensors_scan_cut`) | 25% off a scan: 40, 25, 15 fuel become 30, 19, 11 (cover 35, 22, 13) |
+| Drive drift (`drive_drift_per_day`) | 1 point a day under way (not a gate jump) |
+| Engineer on the drive (`engineer_per_day`) | 3 points a day staffed the whole day |
+| Drive floor (`drive_floor`) | 50 |
+| Journeys slow below (`drive_mark`) | 70; at the floor a fifth longer (`drive_slow_at_floor` 0.2), in proportion between |
+| Shield wear stops at (`shield_floor`) | 25 (the failing line) |
+| Engineer on the shield (`shield_per_day`) | 5 points a day staffed the whole day, up to full |
+| Awake limit floor (`min_awake`) | 12 |
+| Looked at every (`sample_ticks`) | 10 ticks |
+| A wanted post with nobody in it, in a person's choice of job (`workerai.ChooseJob`) | +6 (as six queued tasks) +5 (nobody in the job) |
+| Shifts (`data/lives.json`) | Pilot, Navigator, Sensors 6 to 18 and a night shift 18 to 6 (half each, as the guard); Engineer 8 to 18 |
+| Stats and traits | Pilot Dex, quick hands, tireless; Navigator Int, sharp, diligent; Sensors Int, sharp, loner; Engineer Int, hardy, diligent (the design's "Int and Con": one stat a job, Con through hardy) |
+| The Engineer taken up | the drive below 70 or the shield failing; kept while the drive or the shield is below full |
+| A log line on arrival | when the helm gained, or the drive lost, a tenth of a day or more |
+
+### New strings (DRAFT)
+
+- Jobs: "Pilot", "Navigator", "Sensors", "Engineer" and their
+  descriptions in `data/lives.json`.
+- Stations' descriptions (`ship_stations.json`): the helm ("The Pilot's
+  post: a journey at regular speed goes faster with a Pilot here. With
+  nobody here the ship's computer flies."), the flight engineer's
+  console, the navigation table, the sensor console, the probe rack and
+  the ten engine room posts ("An Engineer's post: an Engineer here keeps
+  the drive in condition.").
+- The ship's log: "Plotted at the navigation table: N fuel saved.",
+  "Navigation saved N fuel on the way.", "A Pilot at the helm: X days
+  sooner.", "The worn drive: X days later."
+- Contact popup: "Sensors: a crew of N." and " In the hold: 7 fuel, 3
+  metal." or " The hold is empty."
+- "Drive: N" (dashboard header), "drive N" (Ships tab row), " (N with a
+  Pilot)" (the travel window's regular line).
+- Player docs: `colonists.md` "The ship's jobs", the awake limit line;
+  `star_map.md` the Pilot and Navigator, the shield's floor and the
+  Engineer, the drive.
+
+### Choices on open points
+
+- **Automated stations:** none built. The unstaffed ship is the automated
+  version (the computer flies, navigation and sensors as before). A
+  researched autopilot or nav computer giving part of the bonus could come
+  later; nothing needs it now.
+- **How bad cover is:** half, as decision 13. At a meeting, half is the
+  crew without the hold.
+- **The awake limit for each hull:** decision 15 as written: twelve on
+  every hull today (4 to 8 beds); the thirteenth bed aboard raises it.
+- **How the jobs sit beside the nine:** separate jobs; a person holds one.
+  The Engineer takes over the shield's repair from the Crafter (the plan's
+  design); nothing else moved.
+- **When people take a post** (not in the design): only while it wants
+  someone and is in reach. Docked, nobody becomes a Navigator or Sensors
+  officer by choice; the player sets one for a scan or a plotted hop.
+
+### What differs from the design, and why
+
+- **The shield's repair "done unordered"** is a slow free mending by the
+  Engineer at the engine room (5 a day), and the Repair Shield order (+25
+  for 2 metal, 2 machine parts, 1 circuit) is the Engineer's. A first
+  build had the Engineer queue the order unasked: in the tutorial's awake
+  hop it spent the metal the player had packed for the landing
+  (`TestTutorialWalkthroughAwakeHop`: "cargo did not survive the jump").
+- **People take a post only while it is wanted** (the design: "as they
+  take any job"). With a post always open to choice, a Dex or Int person
+  aboard took the helm or the table with nothing to do there and left
+  their work, and the tutorial's ship (every hull has a helm) would play
+  differently. Wanted: the journey for the bridge, a worn drive for the
+  engine room.
+- **The Engineer is taken up late:** only once the drive slows journeys
+  (below 70, some 30 days under way) or the shield is failing, so the
+  tutorial and the opening (whose shield starts at 45 to 80) never draw
+  one; an Engineer, once there, keeps everything at full.
+- **An FTL hop's navigation holds for a day** (the design: "staffed when
+  the journey begins is enough"): staffed at the moment of the jump means
+  the Navigator rides the hop awake; a day's plot lets them go to their
+  pod with the others.
+- **The shield's floor applies always:** wear stops at 25 with or without
+  an Engineer (the design: "with none it settles at a floor"); damage still
+  takes it lower.
+- **The drive keeps a condition only while it runs:** not on the damaged
+  opening's auxiliary power, not on a launched ship with no drive built. So
+  the opening's regular-speed trip is as before.
+- **Life support's pairing with the Engineer** (decision 13) is 2b's and
+  not built.
+- **The Pilot's stats do not nudge the helm** (a coordinating draft in
+  `multiple_ships_plan.md` decision 27): a Pilot is a Pilot.
+
+### Not built
+
+- Comms, Gunner, Captain, Life support (decision 10, 2b).
+- Air and anything about the enviro outfit (2b).
+- The job icons (`assets/interface/icons.png` row y = 64: pilot (0),
+  navigator (32), sensors (64), engineer (144)) are drawn but not used: no
+  job has an icon in the game yet.
+- A tutorial step at the helm (the plan's section 7 "perhaps one step"):
+  the tutorial is unchanged.
+- The tutorial's help page listing the jobs (`data/tutorial.json`, the
+  "Everyone holds one job" body) does not name the four; the player docs
+  do.
+
+### Known problems
+
+- **Every hull's bridge is behind rubble** (stage 1), so on a new ship
+  nobody can reach the helm, the table or the console until a Labourer
+  digs the doorway: the jobs are open but nobody takes them (out of
+  reach), and a player-set Pilot passes the helm over and stands in at
+  nothing. The engine room is open from the start room on every hull.
+- **Two Pilots may share a shift** (the night shift is half by a name
+  hash): the second stands in at another bridge station instead of
+  covering the other half of the day.
+- **The staffing look is not saved:** for the first 10 ticks after a
+  load nobody counts as at a post.
+- vmtest's `debug arrive` runs the journey's ticks without the posts'
+  looks or the upkeep: the helm's last staffing counts to the end.
+- A Pilot by choice gives the job up at the next rethink after arriving
+  (dawn); a player-set one keeps it.
+
+### Art needed
+
+None for this stage. Stand-ins: the stations are stage 1's. The four job
+icons are drawn and unused (above).
+
+### Tests
+
+- `internal/game/ship_posts_test.go`: the jobs open aboard and are
+  nobody's dislike; nobody a Pilot docked, one taken up under way at
+  regular speed who stands at the helm, the journey at 4/3 a tick, the
+  log's line on arrival; a Navigator with the table out of reach stands in
+  at the helm at half and staffs nothing else; the rates (Pilot, cover, a
+  worn drive, both; unstaffed is one a tick); navigation's fuel (regular
+  given back by share; an FTL plot within a day, spent, stale after two);
+  the scan's cut and the Contact line (none, cover, full); upkeep (drift
+  to 70 in 30 days, the floor at 90, a fifth slower, an Engineer's 2 a
+  day net under way and the shield mended; no condition with the drive
+  down; who takes and keeps the job); the shield's floor; the awake limit
+  by beds.
+- `internal/workerai/posts_test.go`: a post job off the ship (held if
+  set, labouring; given up if chosen); one person staffs one post.
+- Changed: `ships_transfer_test.go` (the awake limit: the beds now set
+  it, so the test takes the second ship's beds away).
+- vmtest `ship_posts` (new, seed 914), frames in
+  `vmtest/out/ship_posts/<commit>/`: `0001_docked_nobody_at_posts`,
+  `0002_pilot_at_helm`, `0003_crew_pilot`, `0004_engineer_at_post`,
+  `0005_ships_drive_worn`, `0006_arrived_log`, `0007_travel_modal_pilot`.
+  State `posts` (absent until someone holds a post job or the drive
+  wears); `debug drive wear <n>`, `debug journey regular|ftl [id]`.
+
+### Checks
+
+On ed84fea (the code; this section is docs only), logs in the main
+checkout's `.claude/checks/ed84fea/`; the baseline is b33978b's. The first
+commit's own checks are in `.claude/checks/6ee6056/`. (A partial
+`make-test.log` in `.claude/checks/fd6e412/` was stopped when ed84fea
+superseded it; it says so.)
+
+- **6ee6056 proved identical:** `make test` passes (8 min 23 s, the
+  machine shared with a dev soak), `make vmtest-all` 100 of 100 (7 min
+  49 s), the history dump identical to the baseline's, `make soak` (16 min
+  32 s) every table row and PASS line identical to the baseline's.
+- **`make test`** (5 min 23 s): every package passes (704 tests in the
+  game package, 183 in the campaign package).
+- **`make vmtest-all`** (5 min 33 s): 101 of 101 pass, `ship_posts` and the
+  tutorial among them with no script change. **`make vmtest-check`**
+  (`vmhook.go` changed): ok.
+- **vmtest states against 6ee6056's run:** 34 scripts byte for byte
+  identical. The 66 others differ for two reasons only. (1) The Crafter no
+  longer opens aboard a ship with no bench (the shield's repair is the
+  Engineer's), so people aboard choose other jobs (crafter to miner,
+  labourer or farmer), and what follows from it: tasks, places, moods,
+  ties, messages, the vat tended, the ground's job counts after landing.
+  (2) The unit panel's job buttons list the four post jobs aboard; and a
+  `posts` block (the drive's condition) appears after FTL hops
+  (`ftl_journey`, `ftl_exposure`, `ships_route`, `ships_travel`, the
+  tutorial: 77 at the lowest, above the mark). No journey's length
+  changed in any script and nobody took a post job outside `ship_posts`.
+  The tutorial differs only in (2). The damaged opening (`expedition_opening`)
+  differs in (1): its first crew choose guard and farmer where they chose
+  farmer and labourer, and the script plays through.
+- **History dump** (3 s): identical to the baseline's.
+- **`make soak`** (16 min 49 s, beside other sessions' work): every table
+  row and PASS line identical to the baseline's. No soak has a player's
+  ship with people aboard; a directed colony has no posts.
+- **The game's log** from the `ship_posts` run: no new repeating line.

@@ -511,7 +511,6 @@
       ],
       "no_food": true,
       "workplaces": [
-        "transit_shield",
         "basic_workbench",
         "gun_bench",
         "basic_armor_bench",
@@ -685,6 +684,139 @@
       "traits": [
         "sharp",
         "warm"
+      ],
+      "shift": {
+        "start": 8,
+        "end": 18
+      },
+      "keep": true
+    },
+    {
+      "_ship": "Ship stations stage 2a (ship_stations_plan.md, decisions 10 to 14). A ship's jobs: posts are the stations each stands at on shift (and its workplaces: the job opens where one stands). Nobody takes one by their own choice unless the game says the post wants someone (a journey under way for the bridge; a worn drive or shield for the Engineer) and they can reach it; the player can set one at any time, and it holds on the ground, where they labour. cover: the bridge officers stand in at each other's posts for half their worth. The bridge works a day and a night shift (half each, as the guard), so two of a job can staff a post all day.",
+      "id": "pilot",
+      "name": "Pilot",
+      "description": "DRAFT. Flies the ship from the helm: a journey at regular speed goes faster with a Pilot at the helm. Stands in at the other bridge stations at half their worth.",
+      "actions": [],
+      "workplaces": [
+        "helm",
+        "flight_engineer_console"
+      ],
+      "posts": [
+        "helm",
+        "flight_engineer_console"
+      ],
+      "cover": "bridge",
+      "stat": "Dex",
+      "traits": [
+        "quick_hands",
+        "tireless"
+      ],
+      "shift": {
+        "start": 6,
+        "end": 18
+      },
+      "night_shift": {
+        "start": 18,
+        "end": 6
+      },
+      "keep": true
+    },
+    {
+      "id": "navigator",
+      "name": "Navigator",
+      "description": "DRAFT. Plots the ship's course at the navigation table: a journey burns less fuel. Stands in at the other bridge stations at half their worth.",
+      "actions": [],
+      "workplaces": [
+        "navigation_table"
+      ],
+      "posts": [
+        "navigation_table"
+      ],
+      "cover": "bridge",
+      "stat": "Int",
+      "traits": [
+        "sharp",
+        "diligent"
+      ],
+      "shift": {
+        "start": 6,
+        "end": 18
+      },
+      "night_shift": {
+        "start": 18,
+        "end": 6
+      },
+      "keep": true
+    },
+    {
+      "id": "sensors",
+      "name": "Sensors",
+      "description": "DRAFT. Watches the sensor console: a scan costs less fuel, and a ship met is seen closely, its crew and its hold. Stands in at the other bridge stations at half their worth.",
+      "actions": [],
+      "workplaces": [
+        "sensor_console",
+        "probe_rack"
+      ],
+      "posts": [
+        "sensor_console",
+        "probe_rack"
+      ],
+      "cover": "bridge",
+      "stat": "Int",
+      "traits": [
+        "sharp",
+        "loner"
+      ],
+      "shift": {
+        "start": 6,
+        "end": 18
+      },
+      "night_shift": {
+        "start": 18,
+        "end": 6
+      },
+      "keep": true
+    },
+    {
+      "id": "engineer",
+      "name": "Engineer",
+      "description": "DRAFT. Keeps the drive in condition from the engine room, and repairs the transit shield when it wears, without being asked. With no Engineer the drive and the shield settle worn: journeys run slower and the shield is weaker.",
+      "actions": [
+        "craft"
+      ],
+      "stations": [
+        "transit_shield"
+      ],
+      "workplaces": [
+        "engine_console",
+        "power_board",
+        "damage_control_locker",
+        "plasma_conduit",
+        "coolant_pump",
+        "fuel_injector",
+        "thruster",
+        "capacitor_bank",
+        "turbine",
+        "engineers_bench",
+        "ftl_drive"
+      ],
+      "posts": [
+        "engine_console",
+        "power_board",
+        "damage_control_locker",
+        "plasma_conduit",
+        "coolant_pump",
+        "fuel_injector",
+        "thruster",
+        "capacitor_bank",
+        "turbine",
+        "engineers_bench",
+        "ftl_drive"
+      ],
+      "stat": "Int",
+      "traits": [
+        "hardy",
+        "diligent"
       ],
       "shift": {
         "start": 8,

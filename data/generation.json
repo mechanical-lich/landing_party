@@ -96,6 +96,23 @@
       "asleep_pod_one_in": 60,
       "repair_amount": 25
     },
+    "_stations": "DRAFT, every number for the owner. Ship stations stage 2a (docs/brainstorm/ship_stations_plan.md): the bridge and the Engineer. A Pilot at the helm brings a regular-speed journey to pilot_days_mult times an FTL hop's days (regular_days_mult with nobody there), counted by the share of the journey staffed. A Navigator at the navigation table saves nav_fuel_cut of the fuel: an FTL hop's when staffed as it leaves or within nav_plot_days before (the plot holds while the crew go to their pods; the hop spends it), a regular-speed journey's by the share staffed, given back on arrival. The sensor console staffed at the press saves sensors_scan_cut of a scan's fuel, and staffed at a meeting the Contact popup tells the ship's crew and hold. A bridge officer at another's bridge station gives cover_share of its bonus. The drive loses drive_drift_per_day of its condition a day under way and an Engineer at the engine room the whole day restores engineer_per_day; it never falls below drive_floor; below drive_mark a journey runs longer, up to drive_slow_at_floor more at the floor. An FTL hop's wear stops at shield_floor; an Engineer at the engine room the whole day restores shield_per_day of the shield's condition, up to full (the Repair Shield order is the Engineer's too, and quicker). The awake limit is the beds aboard, never below min_awake. The stations' people are looked at every sample_ticks.",
+    "stations": {
+      "pilot_days_mult": 3,
+      "nav_fuel_cut": 0.15,
+      "nav_plot_days": 1,
+      "sensors_scan_cut": 0.25,
+      "cover_share": 0.5,
+      "drive_drift_per_day": 1,
+      "engineer_per_day": 3,
+      "drive_floor": 50,
+      "drive_mark": 70,
+      "drive_slow_at_floor": 0.2,
+      "shield_floor": 25,
+      "shield_per_day": 5,
+      "min_awake": 12,
+      "sample_ticks": 10
+    },
     "outcomes": [
       { "id": "shaken", "weight": 84 },
       { "id": "marked", "weight": 14 },

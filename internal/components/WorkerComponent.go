@@ -31,7 +31,19 @@ type WorkerComponent struct {
 	LifeTurns int `json:"-"`
 	// MedicDay is the star date + 1 a person last rethought their job
 	// because the hurt had no Medic (wounds stage 1): once a day.
-	MedicDay       int `json:"-"`
+	MedicDay int `json:"-"`
+	// PostDay is the star date + 1 a person last rethought their job
+	// because a ship's post wanted someone (ship_stations_plan.md, stage
+	// 2a): once a day.
+	PostDay int `json:"-"`
+	// Post is the station a person stands at on shift, its blueprint and
+	// tile (ship_stations_plan.md, stage 2a): set as they reach it, read
+	// while they still stand beside it. Not saved: they walk back.
+	Post                string `json:"-"`
+	PostX, PostY, PostZ int    `json:"-"`
+	// PostsOut are posts with no way there (behind rubble), passed over
+	// until bedtime. Not saved.
+	PostsOut       [][3]int `json:"-"`
 	LastTaskAction task.TaskAction
 	// AvailableTasks is the blueprint-level cap on what this worker is ever
 	// capable of doing — the universe of toggles shown in the colonist

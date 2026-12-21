@@ -101,6 +101,21 @@ type Ship struct {
 	RouteFrom string      `json:"route_from,omitempty"`
 	// Reports is the ship's log, oldest first (decision 20).
 	Reports []ShipReport `json:"reports,omitempty"`
+
+	// DriveWear is how far the drive's condition has drifted down from 100
+	// with days under way (ship_stations_plan.md, stage 2a: upkeep): an
+	// Engineer at the engine room holds it up; with none it settles at the
+	// tuning's floor. 0 is a drive in full condition.
+	DriveWear float64 `json:"drive_wear,omitempty"`
+	// ShieldMend is the part of a point of the shield's condition an
+	// Engineer has restored and not yet added to it.
+	ShieldMend float64 `json:"shield_mend,omitempty"`
+	// NavPlot is how well the navigation table was staffed when last
+	// looked at (1 a Navigator, the cover share another), NavPlotAt when
+	// (the lives clock): an FTL hop leaving within nav_plot_days of it is
+	// plotted, so the crew may sleep through it. Spent by the hop.
+	NavPlot   float64 `json:"nav_plot,omitempty"`
+	NavPlotAt int     `json:"nav_plot_at,omitempty"`
 }
 
 // AddShip adds a ship of owner's at locID to the list and returns it.

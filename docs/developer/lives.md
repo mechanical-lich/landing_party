@@ -194,6 +194,11 @@ player chose), `Life.JobDay`.
   (`lives.Disliked`, a name hash). It runs when someone has no job, their
   job closed, at dawn (`day.dawn`) unless the player set it, and after 60
   idle turns on shift with work queued that is not theirs.
+- **Post jobs** (ship stations stage 2a): the Pilot, Navigator, Sensors
+  and Engineer stand at stations (`posts`, `cover`); taken by choice only
+  while the game says their post wants someone, scored then as six queued
+  tasks plus five with nobody in the job; never disliked. See the_ship.md,
+  "The bridge and the Engineer".
 - `workerai.SetJob` is the player's choice ("" gives it back).
 - `pickAffordableTask` takes a filter (`lifeTaskFilter`): a person takes
   only tasks their job takes (`Job.Takes`), plus the player's own move

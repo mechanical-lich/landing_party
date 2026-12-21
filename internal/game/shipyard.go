@@ -521,7 +521,7 @@ func (wm *WorldManager) launchYard(ms *MainState, id int) (*playerShip, string) 
 		}
 		takeOver(e, colony, name)
 	}
-	rec.RosterCap = max(1, bedsOn(level), people)
+	rec.RosterCap = awakeFloor(people) // the beds aboard raise it (awakeLimit; ship stations, stage 2a)
 	clearYard(ms.level, *yd, pieces)
 	dropYardOrders(ms.MainSettlement, *yd)
 

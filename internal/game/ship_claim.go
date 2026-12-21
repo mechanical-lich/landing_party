@@ -258,7 +258,7 @@ func (wm *WorldManager) claimDeck(loc *campaign.Location, ms *MainState) (*playe
 	}
 	old, name := ms.colonyName(), freeShipName(c)
 	rec.Name = name
-	rec.RosterCap = max(1, bedsOn(ms.level), countLevelColonists(ms.level, old))
+	rec.RosterCap = awakeFloor(countLevelColonists(ms.level, old)) // the beds aboard raise it (awakeLimit; ship stations, stage 2a)
 
 	// Its settlement aboard, the boarding party's, is the ship's: the
 	// player's people aboard are its crew, what they built and the hold of
@@ -415,19 +415,6 @@ func (wm *WorldManager) unusableWork(level *world.Level, x, y, z int) bool {
 		}
 	}
 	return false
-}
-
-// bedsOn counts the beds on level.
-func bedsOn(level *world.Level) int {
-	n := 0
-	for _, list := range [][]*ecs.Entity{level.Entities, level.StaticEntities} {
-		for _, e := range list {
-			if e != nil && e.HasComponent(components.Bed) {
-				n++
-			}
-		}
-	}
-	return n
 }
 
 // freeShipName is the settlement name for the player's next ship: the next

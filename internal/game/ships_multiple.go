@@ -157,8 +157,11 @@ func (wm *WorldManager) shipLine(sh *playerShip) string {
 	if sh.hasShieldRun() {
 		s += fmt.Sprintf(" · shield %d", sh.shieldCondition())
 	}
+	if sh.driveKept() && sh.rec.DriveWear >= 1 {
+		s += fmt.Sprintf(" · drive %d", int(sh.driveCondition())) // worn only (ship stations, stage 2a) DRAFT
+	}
 	awake := fmt.Sprintf("%d awake", len(sh.colonists()))
-	if cap := sh.rec.RosterCap; cap > 0 {
+	if cap := sh.awakeLimit(); cap > 0 {
 		awake = fmt.Sprintf("%d/%d awake", len(sh.colonists()), cap)
 	}
 	s += fmt.Sprintf(" · %s, %d asleep", awake, sh.sleepersLeft())
@@ -280,7 +283,7 @@ func (wm *WorldManager) AddPlayerShip(mk string) (*playerShip, error) {
 	rec.Deck, rec.Make = true, mk
 	rec.Name = shipNameFor(c, len(c.ShipsOf(campaign.OwnerPlayer))-1)
 	rec.Title = shipTitleFor(c, len(c.ShipsOf(campaign.OwnerPlayer))-1)
-	rec.RosterCap = max(1, len(ship.HullFor(mk).BunkSpots()))
+	rec.RosterCap = awakeFloor(0) // the beds aboard raise it (awakeLimit; ship stations, stage 2a)
 	sh := &playerShip{rec: rec, wm: wm}
 	wm.ships = append(wm.ships, sh)
 	if err := wm.buildShip(sh); err != nil {

@@ -47,6 +47,10 @@ type TravelConfig struct {
 	// Shield is the transit shield's tuning (stage 4).
 	Shield ShieldConfig `json:"shield"`
 
+	// Stations is what the ship's stations and their people do to a
+	// journey and the ship's upkeep (ship_stations_plan.md, stage 2a).
+	Stations StationsConfig `json:"stations"`
+
 	// Stage 5. RobotOutcomes is a robot's table (corrupt, turned), rolled
 	// at the same chance as a person's. At each moment the ship rolls
 	// ShipChancePerAwake for everyone awake aboard (decision 3: each adds a
@@ -81,6 +85,48 @@ type ShieldConfig struct {
 	RepairAmount     int     `json:"repair_amount"`
 }
 
+// StationsConfig is generation.json travel.stations: the bridge and the
+// engine room (ship_stations_plan.md, stage 2a). Every number is a draft.
+type StationsConfig struct {
+	// PilotDaysMult is a regular-speed journey's days, as a multiple of an
+	// FTL hop's, with a Pilot at the helm the whole way (RegularDaysMult
+	// with nobody there). Cover gives half the difference.
+	PilotDaysMult float64 `json:"pilot_days_mult"`
+	// NavFuelCut is the share of a journey's fuel a Navigator at the
+	// navigation table saves: an FTL hop's when staffed as it leaves, a
+	// regular-speed journey's by the share of it staffed (given back on
+	// arrival).
+	NavFuelCut float64 `json:"nav_fuel_cut"`
+	// NavPlotDays is how long a plot at the navigation table holds for an
+	// FTL hop (the Navigator plots it before the crew sleep).
+	NavPlotDays float64 `json:"nav_plot_days"`
+	// SensorsScanCut is the share of a scan's fuel the sensor console
+	// staffed at the press saves.
+	SensorsScanCut float64 `json:"sensors_scan_cut"`
+	// CoverShare is what a bridge officer at another's bridge station
+	// gives of its bonus.
+	CoverShare float64 `json:"cover_share"`
+	// DriveDriftPerDay is the drive's condition lost a day under way;
+	// EngineerPerDay what an Engineer at the engine room the whole day
+	// restores; DriveFloor the condition it settles at with none.
+	DriveDriftPerDay float64 `json:"drive_drift_per_day"`
+	EngineerPerDay   float64 `json:"engineer_per_day"`
+	DriveFloor       float64 `json:"drive_floor"`
+	// Below DriveMark a journey takes longer, up to DriveSlowAtFloor more
+	// (0.2: a fifth longer) at the floor.
+	DriveMark        float64 `json:"drive_mark"`
+	DriveSlowAtFloor float64 `json:"drive_slow_at_floor"`
+	// ShieldFloor is the condition an FTL hop's wear stops at;
+	// ShieldPerDay what an Engineer at the engine room the whole day
+	// restores of it, up to full.
+	ShieldFloor  int     `json:"shield_floor"`
+	ShieldPerDay float64 `json:"shield_per_day"`
+	// MinAwake is the fewest a ship may have awake, whatever its beds.
+	MinAwake int `json:"min_awake"`
+	// SampleTicks is how often the stations' people are looked at.
+	SampleTicks int `json:"sample_ticks"`
+}
+
 // OutcomeWeight is one exposure outcome and its weight.
 type OutcomeWeight struct {
 	ID     string `json:"id"`
@@ -100,6 +146,9 @@ func defaultTravelConfig() TravelConfig {
 		RivalWrongPerDay: 0.004, RivalCryoPercent: 40,
 		Shield: ShieldConfig{WearPerFuel: 0.5, SoundAbove: 60, FailingBelow: 25, WornExposureMax: 2, FailingExposure: 3,
 			FailingPodChance: 0.06, AsleepPodOneIn: 60, RepairAmount: 25},
+		Stations: StationsConfig{PilotDaysMult: 3, NavFuelCut: 0.15, NavPlotDays: 1, SensorsScanCut: 0.25, CoverShare: 0.5,
+			DriveDriftPerDay: 1, EngineerPerDay: 3, DriveFloor: 50, DriveMark: 70, DriveSlowAtFloor: 0.2,
+			ShieldFloor: 25, ShieldPerDay: 5, MinAwake: 12, SampleTicks: 10},
 	}
 }
 
@@ -126,6 +175,20 @@ type Transit struct {
 	// Events are the journey's moments not yet spent, by the tick they
 	// fall on (the awake hop's mood, later the exposure rolls).
 	Events []TransitEvent `json:"events,omitempty"`
+
+	// Ship stations (ship_stations_plan.md, stage 2a). A journey's ticks of
+	// progress (Done) can run faster or slower than the clock: a Pilot at
+	// the helm speeds a regular-speed journey, a worn drive slows any.
+	// Carry is the part of a tick of progress not yet counted, in
+	// thousandths; Gained and Lost are the ticks of progress the helm gave
+	// and the worn drive took. Elapsed is the clock's ticks since leaving,
+	// and Nav the ticks the navigation table was staffed over them, a
+	// navigator's tick counting 2 and a bridge officer's cover 1.
+	Carry   int `json:"carry,omitempty"`
+	Gained  int `json:"gained,omitempty"`
+	Lost    int `json:"lost,omitempty"`
+	Elapsed int `json:"elapsed,omitempty"`
+	Nav     int `json:"nav,omitempty"`
 }
 
 // TransitEvent is one moment of a journey: what happens (Kind), to whom

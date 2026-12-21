@@ -82,7 +82,7 @@ func (wm *WorldManager) TransferPerson(e *ecs.Entity, toID string) error {
 		return fmt.Errorf("%s", r)
 	}
 	worker := components.IsColonyWorker(e, from.name())
-	if cap := to.rec.RosterCap; worker && cap > 0 && len(to.colonists()) >= cap {
+	if cap := to.awakeLimit(); worker && cap > 0 && len(to.colonists()) >= cap {
 		return fmt.Errorf("%s holds %d awake", to.title(), cap) // DRAFT
 	}
 	if wc, ok := e.GetComponent(components.Worker).(*components.WorkerComponent); ok {

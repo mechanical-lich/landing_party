@@ -32,7 +32,8 @@ rest are paused (serialized to disk or parked in memory).
   `LocationID` (where a ship flown by ticks is; "" while under way),
   `Transit` (its journey), `Fleet` (a faction's ship: its presence and
   day-based flight, never with a `Transit`), and for a ship with a level of
-  its own (`Deck`) its `RosterCap` (the awake limit), `Opening` (its damage
+  its own (`Deck`) its `RosterCap` (the awake limit's floor; the beds aboard
+  raise it), its `DriveWear` and `ShieldMend` (ship stations stage 2a), `Opening` (its damage
   from the crossing) and `PatchKits`. A faction's ship keeps its fleet ID
   (`fl<n>`); its place comes from its flight. Ask by owner: `ShipsOf`,
   `ShipAt(owner, locID)`, `InTransitOf`; `ShipsAt` is every owner's;
@@ -505,8 +506,10 @@ Code: `internal/game/shield.go`; tuning `generation.json`
   (`setShieldSprite`: (160,192), (192,192), (224,192) on
   `colony_structures`).
 - **Wear.** An FTL hop wears it by `wear_per_fuel` (0.5) of its fuel as it
-  leaves (`wearShield`, before the hop's rolls); regular speed and gates do
-  not. A band change is a message.
+  leaves (`wearShield`, before the hop's rolls), never below
+  `travel.stations.shield_floor` (25; a shield already below it wears no
+  more: ship stations stage 2a); regular speed and gates do not. A band
+  change is a message.
 - **Exposure.** `shieldExposure` multiplies stage 3's chance: 1 sound,
   rising linearly to `worn_exposure_max` (2) across worn, `failing_exposure`
   (3) failing or with no shield.
@@ -518,8 +521,11 @@ Code: `internal/game/shield.go`; tuning `generation.json`
   (`wakeSleeperForced`), posts an alert and ends the player's fast forward;
   a journey running by itself stops doing so, since someone is now awake.
 - **Repair.** The feed-station recipe `repair_shield` (2 metal, 2
-  machine parts, 1 circuit since materials stage 4; the Crafter: `transit_shield` is a Crafter workplace in
-  `data/lives.json`) at the shield; `workerai.OnStationFed` is now
+  machine parts, 1 circuit since materials stage 4; the Engineer's since
+  ship stations stage 2a: `transit_shield` is among the Engineer's
+  `stations` in `data/lives.json`, no longer a Crafter workplace) at the
+  shield; an Engineer at the engine room also mends it unasked
+  (the_ship.md, "The bridge and the Engineer"); `workerai.OnStationFed` is now
   `onStationFed`, which restores `repair_amount` (25) on a shield and passes
   anything else to the hive's `onPodFed`.
 - **Shown** beside fuel in the dashboard header ("Shield: 96 (sound)") and

@@ -446,6 +446,7 @@ type encounterPopup struct {
 	modal   *minui.Modal
 	label   *minui.Label
 	detail  *minui.Label
+	sensed  *minui.Label // what the sensors saw (ship stations, stage 2a)
 	errLine *minui.Label
 	evade   *minui.Button
 	parley  *minui.Button
@@ -467,8 +468,11 @@ func newEncounterPopup(wm *WorldManager) *encounterPopup {
 	p.detail = minui.NewLabel("encounter_detail", "")
 	p.detail.SetPosition(20, 36)
 	p.modal.AddChild(p.detail)
+	p.sensed = minui.NewLabel("encounter_sensed", "")
+	p.sensed.SetPosition(20, 58)
+	p.modal.AddChild(p.sensed)
 	p.errLine = minui.NewLabel("encounter_error", "")
-	p.errLine.SetPosition(20, 58)
+	p.errLine.SetPosition(20, 134)
 	p.modal.AddChild(p.errLine)
 	button := func(id, text string, x int, onClick func()) *minui.Button {
 		b := minui.NewButton(id, text)
@@ -508,6 +512,7 @@ func (p *encounterPopup) update() state.StateInterface {
 	}
 	p.modal.SetVisible(true)
 	p.label.Text = p.wm.encounterLine(e)
+	p.sensed.Text = sensedLine(c, e)
 	p.evade.Text = fmt.Sprintf("Evade (%d fuel)", e.EvadeFuel())
 	if c.CanParley(e) {
 		p.parley.SetVisible(true)

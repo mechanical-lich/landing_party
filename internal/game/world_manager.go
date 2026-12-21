@@ -390,6 +390,7 @@ func NewWorldManager(c *campaign.Campaign) *WorldManager {
 	wm.installStrangeHooks()              // a hop's rare outcomes (strange.go)
 	wm.installShipWordHook()              // a ship's name in a line from its level (ships_transfer.go)
 	wm.installPrisonerHooks()             // the downed spared, the brig's cells (prisoners.go)
+	wm.installPostHooks()                 // the ship's posts: the bridge, the engine room (ship_posts.go)
 	setFactionRelation(c)
 	syncFactionHostility(c)
 	setFactionDoctrines(c)
@@ -515,7 +516,8 @@ func (wm *WorldManager) TickBackground(live *MainState) {
 	wm.stepPrisoners() // the downed taken, the brig, makeshift cells (prisoners.go)
 	wm.watchShips()    // someone starving aboard (ship_reports.go)
 	for _, sh := range wm.ships {
-		wm.stepTransit(sh) // a journey under way moves on with the clock (journey.go)
+		wm.stepStations(sh) // who stands at the ship's posts, and the upkeep (ship_posts.go)
+		wm.stepTransit(sh)  // a journey under way moves on with the clock (journey.go)
 	}
 	// A race run meets the rival colony on its worlds (checked every 30
 	// ticks: a worker passing a camp is there for moments).
@@ -1734,6 +1736,7 @@ func (wm *WorldManager) arrive(sh *playerShip, locID string, met *campaign.Encou
 			if err := wm.switchOrbit(sh, s.ID); err != nil {
 				return err
 			}
+			sh.sense(met) // the sensor console as it is met (ship_posts.go)
 			wm.noteInterception(met)
 		}
 		return nil
@@ -1757,6 +1760,7 @@ func (wm *WorldManager) arrive(sh *playerShip, locID string, met *campaign.Encou
 	}
 	wm.setOrbit(sh, locID, ms)
 	orbit(ms)
+	sh.sense(met) // the sensor console as it is met (ship_posts.go)
 	wm.noteInterception(met)
 	// From orbit the crew can see what holds the planet.
 	for _, p := range c.RevealPresences(dest) {
@@ -2018,8 +2022,8 @@ func (wm *WorldManager) BeamUp(e *ecs.Entity) error {
 	if e == nil {
 		return fmt.Errorf("beam up: no colonist")
 	}
-	if s := sh.rec; s.RosterCap > 0 && len(sh.colonists()) >= s.RosterCap {
-		return fmt.Errorf("ship roster is full (%d/%d)", len(sh.colonists()), s.RosterCap)
+	if limit := sh.awakeLimit(); limit > 0 && len(sh.colonists()) >= limit {
+		return fmt.Errorf("ship roster is full (%d/%d)", len(sh.colonists()), limit)
 	}
 	// No beaming through ground.
 	if e.HasComponent(rlcomponents.Position) {

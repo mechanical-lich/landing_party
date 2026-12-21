@@ -3,11 +3,13 @@ package game
 import (
 	"fmt"
 	"image/color"
+	"math"
 	"strings"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/vector"
 	"github.com/mechanical-lich/landing_party/internal/campaign"
+	"github.com/mechanical-lich/landing_party/internal/workerai"
 	"github.com/mechanical-lich/mlge/ui/minui"
 )
 
@@ -86,6 +88,13 @@ func (p *starMapPanel) closeTravelModal() {
 	p.ftlArmed = false
 }
 
+// pilotDays is a regular-speed plan's days with a Pilot at the helm the
+// whole way.
+func pilotDays(pl campaign.TravelPlan) int {
+	mult := float64(max(campaign.TravelCfg().RegularDaysMult, 1))
+	return int(math.Ceil(float64(pl.MaxDays()) * stationsCfg().PilotDaysMult / mult))
+}
+
 // planDays is a plan's length for a line: "4 to 5 days", "16 days".
 func planDays(pl campaign.TravelPlan) string {
 	lo, hi := pl.MinDays(), pl.MaxDays()
@@ -105,15 +114,21 @@ func (p *starMapPanel) fillTravelModal() {
 	ftl := p.campaign.Plan(p.legShip(), p.travelTo, campaign.ModeFTL) // a stop: from where the ship will be (stage 6)
 	reg := p.campaign.Plan(p.legShip(), p.travelTo, campaign.ModeRegular)
 	fuel := p.fuelAvailable()
-	p.tmFTL.Text = fmt.Sprintf("FTL: fuel %d / %d, %s", ftl.Fuel, fuel, planDays(ftl)) // DRAFT
+	// The navigation table staffed now plots the hop for less (ship
+	// stations, stage 2a); a Pilot aboard flies regular speed faster.
+	ftlFuel := ftl.Fuel - int(math.Round(float64(ftl.Fuel)*navCut(p.ship().navShare(p.ship().staff))))
+	p.tmFTL.Text = fmt.Sprintf("FTL: fuel %d / %d, %s", ftlFuel, fuel, planDays(ftl)) // DRAFT
 	p.tmShield.Text = ""
 	if p.ship().hasShieldRun() {
 		// What the hop costs the shield (stage 4).
 		cond := p.ship().shieldCondition()
-		after := max(0, cond-shieldWear(ftl.Fuel))
+		after := shieldAfterWear(cond, ftl.Fuel)
 		p.tmShield.Text = fmt.Sprintf("Shield %d to %d (%s)", cond, after, shieldBand(after)) // DRAFT
 	}
 	p.tmRegular.Text = fmt.Sprintf("Regular speed: fuel %d / %d, %s", reg.Fuel, fuel, planDays(reg)) // DRAFT
+	if lvl := p.ship().level(); lvl != nil && workerai.JobHolders(lvl, p.ship().name(), jobPilot, nil) > 0 {
+		p.tmRegular.Text += fmt.Sprintf(" (%d with a Pilot)", pilotDays(reg)) // DRAFT
+	}
 	awake := p.ship().awakeAboard()
 	switch {
 	case len(awake) == 0:
@@ -126,7 +141,7 @@ func (p *starMapPanel) fillTravelModal() {
 		p.tmAwake.Text = fmt.Sprintf("Awake through the hop: %s.", strings.Join(awake, ", ")) // DRAFT
 		p.tmFTLBtn.Text = fmt.Sprintf("FTL (%d awake)", len(awake))                           // DRAFT
 	}
-	p.tmFTLBtn.SetEnabled(fuel >= ftl.Fuel)
+	p.tmFTLBtn.SetEnabled(fuel >= ftlFuel)
 	if r := ftlRefuses(p.ship(), campaign.ModeFTL); r == noDriveReason {
 		// A ship launched from a shipyard with no drive built aboard.
 		p.tmFTL.Text = "FTL: no drive" // DRAFT

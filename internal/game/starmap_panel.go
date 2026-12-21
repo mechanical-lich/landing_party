@@ -643,7 +643,8 @@ func (p *starMapPanel) scan() {
 		p.showScanResult("No ship scanner installed.", "Research Ship Scanner to identify the systems around you.") // DRAFT
 		return
 	}
-	cost := p.campaign.ScanFuelCost()
+	p.ship().staffNow() // the sensor console as Scan is pressed (ship stations, stage 2a)
+	cost := p.ship().scanFuel(p.campaign.ScanFuelCost())
 	if p.fuelAvailable() < cost {
 		p.showScanResult("Not enough fuel to scan.", fmt.Sprintf("Have %d, need %d.", p.fuelAvailable(), cost))
 		return
@@ -851,8 +852,9 @@ func (p *starMapPanel) Update() {
 		p.scanBtn.Text = "Scan (locked)"
 		p.scanBtn.SetEnabled(false)
 	} else {
-		p.scanBtn.Text = fmt.Sprintf("Scan (%d fuel)", p.scanCost)
-		p.scanBtn.SetEnabled(p.fuelAvailable() >= p.scanCost)
+		cost := p.ship().scanFuel(p.scanCost) // less with the sensor console staffed (ship stations, stage 2a)
+		p.scanBtn.Text = fmt.Sprintf("Scan (%d fuel)", cost)
+		p.scanBtn.SetEnabled(p.fuelAvailable() >= cost)
 	}
 	p.scanBtn.Update()
 	mx, my := ebiten.CursorPosition()

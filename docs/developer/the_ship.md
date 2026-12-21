@@ -20,7 +20,8 @@ docs/brainstorm/multiple_ships_plan.md, "As built (stage 1)".
   the player's asks by owner (`ShipsOf(OwnerPlayer)`). A run has the
   player's one ship in it (`Owner` `OwnerPlayer`, `Deck` true): its place
   (`LocationID`), journey
-  (`Transit`), awake limit (`RosterCap`), damage from the crossing
+  (`Transit`), awake limit (`RosterCap`, now its floor: the beds aboard
+  raise it, ship stations stage 2a), damage from the crossing
   (`Opening`), Patch kits, name (its settlement) and make (its hull id).
 - **The level.** The game holds each of the player's ships with a deck as
   a `playerShip`: the record, its `MainState` (always loaded, parked,
@@ -631,6 +632,115 @@ ship's machinery under materials stage 4's parts rule (`shipMachinery`).
 the Build menu, each hull's departments, dark on aux), `hulls_test.go`,
 `internal/ship` (the core's draws), `internal/workerai/places_test.go`.
 vmtest `ship_stations`.
+
+## The bridge and the Engineer (ship stations plan, stage 2a)
+
+[ship_stations_plan.md](../brainstorm/ship_stations_plan.md), "As built
+(stage 2a)". Every number and line DRAFT; the numbers are
+`generation.json` `travel.stations` (`campaign.StationsConfig`).
+
+**Post jobs.** Four jobs in `data/lives.json` stand at stations (`posts`):
+the Pilot (helm, flight engineer's console), the Navigator (navigation
+table), Sensors (sensor console, probe rack) and the Engineer (the engine
+room's machines and the FTL drive; also `craft` at the transit shield, its
+`stations`). Their posts are their workplaces, so a post job opens where
+one stands: aboard, never on the ground. The Pilot, Navigator and Sensors
+share the cover group `bridge` and work a day and a night shift (half each,
+as the guard); the Engineer 8 to 18. `workerai/posts.go`:
+
+- **Choosing.** `ChooseJob` passes over a post job unless the game says
+  its post wants someone (`workerai.PostWanted`, `WorldManager.postWanted`)
+  and one of its posts is in the person's reach (a path that crosses no
+  solid tile: not behind rubble). The bridge wants people while the ship
+  is under way or has a route (the helm at regular speed only); the engine
+  room while the drive runs and has worn below the mark (`drive_mark`) or
+  the shield is failing, and an Engineer keeps the job while either is
+  below full. A wanted post with nobody in it scores as six queued tasks
+  plus five (nobody in the job). `PostCall` makes people rethink once a day
+  when a post wants someone (as `MedicWanted`). A post job is nobody's
+  disliked job (`lives.Disliked` leaves them out, so every old dislike
+  stands).
+- **Standing.** On shift with no queue work of theirs, `manPost` (from the
+  idle state, before the idle count) walks the person to a post
+  (`choosePost`): their own job's nearest while no other of their job
+  stands at one; else, for a bridge officer, the nearest post of a cover
+  group's job nobody staffs; else their own job's nearest free one. A post
+  with no way there is passed over until bedtime (`WorkerComponent.PostsOut`).
+  Beside it they set `WorkerComponent.Post` (and its tile; not saved).
+- **Staffed.** `PostStaff` reads, for each post job, 1 while one of the job
+  stands at one of its posts, `cover_share` (0.5) while only another of the
+  cover group does: someone with a post set, no task in hand, beside the
+  station, on shift, not drafted or down. A person stands at one post, so
+  one person alone on the bridge gives one station's half or their own's
+  whole.
+- **Off the ship.** A post job the player set holds on the ground
+  (`jobHeld`): the person takes the default job's work there
+  (`effectiveJob`) and is that job again aboard (decision 11). One chosen
+  by the person is given up.
+
+**The game's side** (`internal/game/ship_posts.go`). `stepStations` (each
+ship, each tick, from `TickBackground`) looks at the posts every
+`sample_ticks` (10) and keeps it on the ship (`playerShip.staff`, not
+saved), then runs the upkeep:
+
+- **The helm.** `advanceJourney` (from `stepTransit`, in place of
+  `Done++`) moves a journey by `journeyRate` thousandths of a tick a tick,
+  the rest carried in `Transit.Carry`: 1000 as before with nobody at the
+  helm and a sound drive; at regular speed with the helm staffed b,
+  `regular_days_mult / (regular_days_mult - b * (regular_days_mult -
+  pilot_days_mult))` (4/3 a Pilot, 8/7 cover); divided by `driveSlow` for a
+  worn drive. `Transit.Gained` and `Lost` count the ticks ahead and behind;
+  `Elapsed` the clock's. FTL is not sped.
+- **Navigation.** An FTL hop's fuel is cut by `nav_fuel_cut` (0.15) times
+  the table's staffing as it leaves, or the plot made there within
+  `nav_plot_days` (1) before (`Ship.NavPlot`, `NavPlotAt`, saved: the
+  Navigator plots the hop and the crew go to their pods; the hop spends
+  it) (`navigatedFuel`, in `beginJourney`; the shield wears by the uncut
+  fuel). A regular journey counts the table's
+  staffing each tick (`Transit.Nav`: 2 a Navigator, 1 cover) and gives back
+  that share of the cut on arrival (`arrivalLines`).
+- **Sensors.** `scanFuel` cuts a scan by `sensors_scan_cut` (0.25) times the
+  console's staffing (the Star Map's Scan button and the scan itself,
+  looked at as it is pressed). `sense` marks the encounter a ship meets on
+  arrival (`Encounter.Sensed`: 2 a Sensors officer, 1 cover); the Contact
+  popup's third line (`sensedLine`) gives the crew (`Presence.Population`)
+  and with 2 the hold (`Presence.Stockpile`).
+- **Upkeep.** `Ship.DriveWear` (saved) is 100 less the drive's condition.
+  Under way (not a gate) it gains `drive_drift_per_day` (1); an Engineer at
+  their post takes off `engineer_per_day` (3) times the staffing; it is held
+  between 0 and 100 - `drive_floor` (50). Only a ship whose drive runs
+  keeps it (`driveKept`: a human run's, not on the opening's auxiliary
+  power, not a launched ship with no drive). Below `drive_mark` (70) a
+  journey runs up to `drive_slow_at_floor` (a fifth) longer. The Engineer
+  mends the shield too, `shield_per_day` (5) times the staffing, a whole
+  point at a time (`Ship.ShieldMend`, saved). An FTL hop's wear stops at
+  `shield_floor` (25, the failing line: worn at its worst, never failing by
+  wear alone). The Repair Shield order (`repair_shield`, +25 for its
+  materials) is the Engineer's now (the Crafter lost the shield as a
+  workplace).
+- **Lines.** "Plotted at the navigation table: N fuel saved." on leaving;
+  on arrival "Navigation saved N fuel on the way.", "A Pilot at the helm: X
+  days sooner.", "The worn drive: X days later." (a tenth of a day or more)
+  in the ship's log; the drive's condition on the Ships tab row ("drive
+  59") and the dashboard header ("Drive: 59") while worn; the travel
+  window's regular line adds "(18 with a Pilot)" with a Pilot aboard, and
+  its FTL fuel is the navigated fuel.
+- **The awake limit** (decision 15): `playerShip.awakeLimit` is the beds
+  aboard (`sleepingBeds`: not treatment beds), never fewer than
+  `Ship.RosterCap`, which is now the floor: twelve for the run's ship
+  (`roster_cap`), `min_awake` (12) or the people aboard for a ship claimed,
+  launched or made (`awakeFloor`). Waking, beaming up and moving between
+  ships read it.
+
+Rival and grey ships have no posts (no deck, or no lives); a directed
+colony has no ship. A ship out of sight steps its people, so its posts
+count as any ship's.
+
+**Tests:** `ship_posts_test.go` (the jobs open aboard and nobody's
+dislike, a Pilot taken up under way and the journey's rate, cover at half,
+the rates, navigation's fuel, the sensors, upkeep, the shield's floor, the
+awake limit), `internal/workerai/posts_test.go` (a post job off the ship,
+one post a person). vmtest `ship_posts`.
 
 ## Hull breaches and suits (hull breach plan, stage 1)
 

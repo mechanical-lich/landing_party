@@ -95,8 +95,12 @@ func (wm *WorldManager) beginJourney(sh *playerShip, toID, mode string) error {
 	}
 	hold := storage.ShipProvider{Level: sh.level()}
 	owners := []string{sh.name()}
-	if have := storage.CountResource(hold, owners, "fuel"); have < plan.Fuel {
-		return fmt.Errorf("not enough fuel: have %d, need %d", have, plan.Fuel)
+	fuel, navSaved := plan.Fuel, 0
+	if plan.Mode == campaign.ModeFTL {
+		fuel, navSaved = sh.navigatedFuel(plan.Fuel, true) // plotted at the navigation table before the crew sleep (ship_posts.go)
+	}
+	if have := storage.CountResource(hold, owners, "fuel"); have < fuel {
+		return fmt.Errorf("not enough fuel: have %d, need %d", have, fuel)
 	}
 	ticks := c.JourneyTicks(sh.rec, toID, plan.Mode)
 	days := (ticks + history.TicksPerDay - 1) / history.TicksPerDay
@@ -105,10 +109,10 @@ func (wm *WorldManager) beginJourney(sh *playerShip, toID, mode string) error {
 	if err != nil {
 		return err
 	}
-	if plan.Fuel > 0 {
-		storage.Deduct(hold, owners, map[string]int{"fuel": plan.Fuel})
+	if fuel > 0 {
+		storage.Deduct(hold, owners, map[string]int{"fuel": fuel})
 	}
-	t := &campaign.Transit{From: from, To: toID, Mode: plan.Mode, Ticks: ticks, Fuel: plan.Fuel, Seq: c.TravelSeq, Met: met}
+	t := &campaign.Transit{From: from, To: toID, Mode: plan.Mode, Ticks: ticks, Fuel: fuel, Seq: c.TravelSeq, Met: met}
 	if plan.Mode == campaign.ModeFTL {
 		// The hop's middle: whoever is awake aboard then feels it.
 		t.Events = append(t.Events, campaign.TransitEvent{At: max(1, ticks/2), Kind: eventAwakeMood})
@@ -121,6 +125,9 @@ func (wm *WorldManager) beginJourney(sh *playerShip, toID, mode string) error {
 	sh.rec.LocationID = "" // under way: at neither end until it arrives (owner, 2026-12-13)
 	wm.fastForward = false
 	wm.report(sh, "Star Map", fmt.Sprintf("Under way to %s: %s, about %s.", c.KnownName(c.Locations[toID]), modeName(plan.Mode), daysText(t.DaysLeft())), false) // DRAFT
+	if navSaved > 0 {
+		wm.report(sh, wm.shipWord(sh), fmt.Sprintf("Plotted at the navigation table: %d fuel saved.", navSaved), false) // DRAFT
+	}
 	return nil
 }
 
@@ -150,7 +157,7 @@ func (wm *WorldManager) stepTransit(sh *playerShip) {
 	if t == nil {
 		return
 	}
-	t.Done++
+	sh.advanceJourney(t) // a tick, or more with a Pilot at the helm, less with a worn drive (ship_posts.go)
 	for i := range t.Events {
 		ev := &t.Events[i]
 		if !ev.Done && ev.At <= t.Done {
@@ -237,7 +244,8 @@ func (wm *WorldManager) finishJourney(sh *playerShip) {
 		return
 	}
 	audio.PlayGlobal("notify")
-	who := "Arrived" // DRAFT
+	wm.arrivalLines(sh, t) // navigation's fuel, the helm's days (ship_posts.go)
+	who := "Arrived"       // DRAFT
 	if wm.manyShips() {
 		who = sh.title() + " arrived" // which ship (stage 2) DRAFT
 	}

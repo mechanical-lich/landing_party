@@ -12,7 +12,7 @@
         "Description": {
             "Name": "Helm",
             "Faction": "",
-            "LongDescription": "DRAFT. Part of the bridge. Nobody works it yet: the ship flies itself."
+            "LongDescription": "DRAFT. Part of the bridge. The Pilot's post: a journey at regular speed goes faster with a Pilot here. With nobody here the ship's computer flies."
         },
         "Inanimate": {},
         "ShipStation": {
@@ -56,7 +56,7 @@
         "Description": {
             "Name": "Navigation Table",
             "Faction": "",
-            "LongDescription": "DRAFT. Part of the bridge. Nobody works it yet: the ship flies itself."
+            "LongDescription": "DRAFT. Part of the bridge. The Navigator's post: a journey burns less fuel with a Navigator here."
         },
         "Inanimate": {},
         "ShipStation": {
@@ -100,7 +100,7 @@
         "Description": {
             "Name": "Sensor Console",
             "Faction": "",
-            "LongDescription": "DRAFT. Part of the bridge. Nobody works it yet: the ship flies itself."
+            "LongDescription": "DRAFT. Part of the bridge. The Sensors post: a scan costs less fuel, and a ship met is seen closely, with someone here."
         },
         "Inanimate": {},
         "ShipStation": {
@@ -144,7 +144,7 @@
         "Description": {
             "Name": "Flight Engineer's Console",
             "Faction": "",
-            "LongDescription": "DRAFT. Part of the bridge. Nobody works it yet: the ship flies itself."
+            "LongDescription": "DRAFT. Part of the bridge. A Pilot's post, as the helm: a journey at regular speed goes faster with a Pilot here."
         },
         "Inanimate": {},
         "ShipStation": {
@@ -535,7 +535,7 @@
         "Description": {
             "Name": "Power Board",
             "Faction": "",
-            "LongDescription": "DRAFT. Part of the engine room. Nobody works it yet: the drive keeps itself."
+            "LongDescription": "DRAFT. Part of the engine room. An Engineer's post: an Engineer here keeps the drive in condition."
         },
         "Inanimate": {},
         "ShipStation": {
@@ -598,7 +598,7 @@
         "Description": {
             "Name": "Damage Control Locker",
             "Faction": "",
-            "LongDescription": "DRAFT. Part of the engine room. Nobody works it yet: the drive keeps itself."
+            "LongDescription": "DRAFT. Part of the engine room. An Engineer's post: an Engineer here keeps the drive in condition."
         },
         "Inanimate": {},
         "ShipStation": {
@@ -859,7 +859,7 @@
         "Description": {
             "Name": "Probe Rack",
             "Faction": "",
-            "LongDescription": "DRAFT. Part of the science bay. Nobody works it yet: research is done at a lab."
+            "LongDescription": "DRAFT. Part of the science bay. A Sensors post, as the sensor console."
         },
         "Inanimate": {},
         "ShipStation": {
@@ -1197,7 +1197,7 @@
         "Description": {
             "Name": "Engine Console",
             "Faction": "",
-            "LongDescription": "DRAFT. Part of the engine room. Nobody works it yet: the drive keeps itself."
+            "LongDescription": "DRAFT. Part of the engine room. An Engineer's post: an Engineer here keeps the drive in condition."
         },
         "Inanimate": {},
         "ShipStation": {
@@ -1219,7 +1219,7 @@
         "Description": {
             "Name": "Plasma Conduit",
             "Faction": "",
-            "LongDescription": "DRAFT. Part of the engine room. Nobody works it yet: the drive keeps itself."
+            "LongDescription": "DRAFT. Part of the engine room. An Engineer's post: an Engineer here keeps the drive in condition."
         },
         "Inanimate": {},
         "ShipStation": {
@@ -1241,7 +1241,7 @@
         "Description": {
             "Name": "Coolant Pump",
             "Faction": "",
-            "LongDescription": "DRAFT. Part of the engine room. Nobody works it yet: the drive keeps itself."
+            "LongDescription": "DRAFT. Part of the engine room. An Engineer's post: an Engineer here keeps the drive in condition."
         },
         "Inanimate": {},
         "ShipStation": {
@@ -1263,7 +1263,7 @@
         "Description": {
             "Name": "Fuel Injector",
             "Faction": "",
-            "LongDescription": "DRAFT. Part of the engine room. Nobody works it yet: the drive keeps itself."
+            "LongDescription": "DRAFT. Part of the engine room. An Engineer's post: an Engineer here keeps the drive in condition."
         },
         "Inanimate": {},
         "ShipStation": {
@@ -1285,7 +1285,7 @@
         "Description": {
             "Name": "Thruster",
             "Faction": "",
-            "LongDescription": "DRAFT. Part of the engine room. Nobody works it yet: the drive keeps itself."
+            "LongDescription": "DRAFT. Part of the engine room. An Engineer's post: an Engineer here keeps the drive in condition."
         },
         "Inanimate": {},
         "ShipStation": {
@@ -1307,7 +1307,7 @@
         "Description": {
             "Name": "Capacitor Bank",
             "Faction": "",
-            "LongDescription": "DRAFT. Part of the engine room. Nobody works it yet: the drive keeps itself."
+            "LongDescription": "DRAFT. Part of the engine room. An Engineer's post: an Engineer here keeps the drive in condition."
         },
         "Inanimate": {},
         "ShipStation": {
@@ -1329,7 +1329,7 @@
         "Description": {
             "Name": "Turbine",
             "Faction": "",
-            "LongDescription": "DRAFT. Part of the engine room. Nobody works it yet: the drive keeps itself."
+            "LongDescription": "DRAFT. Part of the engine room. An Engineer's post: an Engineer here keeps the drive in condition."
         },
         "Inanimate": {},
         "ShipStation": {
@@ -1351,7 +1351,7 @@
         "Description": {
             "Name": "Engineer's Bench",
             "Faction": "",
-            "LongDescription": "DRAFT. Part of the engine room. Nobody works it yet: the drive keeps itself."
+            "LongDescription": "DRAFT. Part of the engine room. An Engineer's post: an Engineer here keeps the drive in condition."
         },
         "Inanimate": {},
         "ShipStation": {

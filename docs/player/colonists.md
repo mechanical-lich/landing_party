@@ -45,6 +45,19 @@ workbench, a stove, a research lab, an algae vat, a farm plot or grow tray, any 
 machines, a treatment bed). See [Farming](farming.md), [Materials](materials.md)
 and [Wounds](#wounds-and-the-medic).
 
+<!-- DRAFT: ship stations, stage 2a. -->
+**The ship's jobs.** Aboard there are four more: the **Pilot** (the helm:
+a journey at regular speed goes faster), the **Navigator** (the navigation
+table: journeys burn less fuel), **Sensors** (the sensor console: scans
+cost less, and a ship met is seen closely, its crew and its hold) and the
+**Engineer** (the engine room: keeps the drive and the transit shield in
+condition, unasked). Each stands at their station on shift; the bridge
+officers stand in at each other's stations for half the effect. People
+take them by themselves only when there is something to do (a journey
+under way, a worn drive) and they can reach the station: a new ship's
+bridge is behind rubble. You can set them at any time; on the ground they
+labour, and are that job again aboard.
+
 People choose their own jobs from what they are good at, their traits and
 the work waiting. You can set someone's job in their panel, give them back
 the choice, and set how many places a job has. **Work waits for its
@@ -114,8 +127,9 @@ opens aboard, among the pods, and you choose who to wake first. Click a pod
 to see who is inside (their age, origin, traits, past, their strength,
 dexterity, intelligence and health, and the job they would lean to), and
 **Wake** them: they step out into the room with the hold and the bunks. A pod cannot be destroyed while someone sleeps in it.
-The ship holds only so many people awake at once; beam someone down to make
-room. When the pods are empty, there is no one else.
+The ship holds only so many people awake at once: one for each bed aboard,
+and never fewer than twelve, so building bunks raises it (DRAFT). Beam
+someone down to make room. When the pods are empty, there is no one else.
 
 <!-- DRAFT: the damaged opening (expedition_setup_plan.md, stage 0). -->
 **After the crossing.** A new run starts with one to three pods failed:

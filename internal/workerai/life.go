@@ -142,14 +142,18 @@ func JobsTaking(t *task.Task) []string {
 // jobTakes reports whether a person with l takes queue task t now: the
 // player's own clicks always; a drafted person attacks; else only what the
 // job takes.
-func jobTakes(l *components.LifeComponent, t *task.Task) bool {
+func jobTakes(level *world.Level, l *components.LifeComponent, t *task.Task) bool {
+	return jobTakesAs(effectiveJob(level, l), l, t)
+}
+
+// jobTakesAs is jobTakes with the person's job on the level given (j).
+func jobTakesAs(j *lives.Job, l *components.LifeComponent, t *task.Task) bool {
 	if task_requests.PlayerSent(t.Action) {
 		return true
 	}
 	if l.Drafted {
 		return t.Action == task_requests.AttackAction
 	}
-	j := lives.Get().Job(l.Job)
 	if j == nil {
 		return false
 	}
@@ -169,8 +173,9 @@ func lifeTaskFilter(level *world.Level, entity *ecs.Entity) func(*task.Task) boo
 	}
 	foes := feudPositions(level, entity, l)
 	reach := lives.Get().Friction.FeudReach
+	j := effectiveJob(level, l) // a post job off its ship labours (ship stations, stage 2a)
 	return func(t *task.Task) bool {
-		if !jobTakes(l, t) {
+		if !jobTakesAs(j, l, t) {
 			return false
 		}
 		if Shunned != nil && Shunned(level, t.X, t.Y, t.Z) { // a room nobody will work in (FTL plan, stage 5)
@@ -439,12 +444,16 @@ func TickLife(level *world.Level, entity *ecs.Entity) {
 
 	// The job.
 	busy := wc.CurrentTask != nil && !wc.CurrentTask.Completed // not mid-task: finish it in this job first
-	if l.Job == "" || d.Job(l.Job) == nil || !jobOpen(level, d.Job(l.Job)) ||
+	if l.Job == "" || !jobHeld(level, l) ||
 		(!busy && l.JobSetBy == "" && hour >= d.Day.Dawn && l.JobDay < day) ||
 		(!busy && l.JobSetBy == "" && wc.IdleTicks >= lifeIdleReconsider) ||
-		(!busy && l.JobSetBy == "" && chore && wc.MedicDay != day+1 && !IsDown(entity) && MedicWanted(level, sname)) {
+		(!busy && l.JobSetBy == "" && chore && wc.MedicDay != day+1 && !IsDown(entity) && MedicWanted(level, sname)) ||
+		(!busy && l.JobSetBy == "" && chore && wc.PostDay != day+1 && !IsDown(entity) && PostCall(level, sname)) {
 		if MedicWanted(level, sname) {
 			wc.MedicDay = day + 1 // the hurt want a Medic: rethink once today
+		}
+		if chore && PostCall(level, sname) {
+			wc.PostDay = day + 1 // a ship's post wants someone: rethink once today (ship stations, stage 2a)
 		}
 		ChooseJob(level, entity, l, sname, day)
 		wc.IdleTicks = 0
@@ -471,6 +480,9 @@ func TickLife(level *world.Level, entity *ecs.Entity) {
 			lives.AddMood(l, lives.MoodNoFreeTime, now)
 		}
 		l.FreeDay, l.FreeTicks, l.SeatsOut = 0, 0, nil // weighed
+	}
+	if phase == lives.PhaseSleep {
+		wc.Post, wc.PostsOut = "", nil // off their post; tomorrow every post is tried again
 	}
 	t := wc.CurrentTask
 	resting := t != nil && !t.Completed && (t.Action == task_requests.SleepAction || t.Action == task_requests.PassoutAction)
@@ -579,7 +591,7 @@ func ChooseJob(level *world.Level, entity *ecs.Entity, l *components.LifeCompone
 		l.Job, l.JobSetBy = d.DefaultJob(), ""
 		return
 	}
-	if l.JobSetBy != "" && d.Job(l.Job) != nil && jobOpen(level, d.Job(l.Job)) {
+	if l.JobSetBy != "" && jobHeld(level, l) {
 		return
 	}
 	l.JobSetBy = ""
@@ -596,6 +608,9 @@ func ChooseJob(level *world.Level, entity *ecs.Entity, l *components.LifeCompone
 				continue
 			}
 		}
+		if postJob(j) && !postWanted(level, entity, j) {
+			continue // a ship's post draws nobody while it wants nobody, or out of reach (ship stations, stage 2a)
+		}
 		if j.ID == "minder" { // minding needs someone to mind (stage 4)
 			n := youngOn(level)
 			if n == 0 {
@@ -605,6 +620,11 @@ func ChooseJob(level *world.Level, entity *ecs.Entity, l *components.LifeCompone
 		score := aptitude(entity, j.Stat)
 		if j.ID == "minder" {
 			score += float64(min(youngOn(level), 6))
+		}
+		if postJob(j) && holders == 0 {
+			// A post that wants someone and has nobody counts as work
+			// waiting, as much as a job's queue can (ship stations, stage 2a).
+			score += 6 + 5
 		}
 		if j.ID == MedicJob { // wounds stage 1: the hurt are the Medic's work
 			if n := woundedOn(level, sname); n > 0 {

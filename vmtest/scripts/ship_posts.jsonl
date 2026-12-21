@@ -1,0 +1,90 @@
+{"name":"ship_posts","seed":914,"config":{"rivalsByCount":true}}
+# Ship stations, stage 2a (docs/brainstorm/ship_stations_plan.md): the
+# bridge and the Engineer. The military ship, six awake. Its bridge is
+# behind rubble, so a helm, a navigation table and a sensor console are
+# placed in the engine room, open from the start room. Docked, nobody takes
+# a post. Under way at regular speed someone takes the helm as Pilot: the
+# journey runs faster while they stand there. A worn drive (debug) draws an
+# Engineer to the engine room's stations. Arrived, the log says what the
+# helm gained; the travel window offers a Pilot's days.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"VM Posts"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"914"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:vessel_next"}
+{"op":"click","target":"title:vessel_next"}
+{"op":"click","target":"title:vessel_next"}
+{"op":"assert","path":"title_fields.setup.0","eq":"Military ship"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"setup.hull","eq":"military"}
+{"op":"debug","cmd":"wake 6"}
+{"op":"debug","cmd":"place helm -6 2"}
+{"op":"debug","cmd":"place navigation_table -11 2"}
+{"op":"debug","cmd":"place sensor_console -11 -2"}
+{"op":"debug","cmd":"journeys played"}
+{"op":"wait","ticks":300}
+{"op":"assert","path":"posts","eq":null}
+{"op":"debug","cmd":"focus helm"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"docked_nobody_at_posts"}
+# Under way at regular speed: a Pilot.
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"row:locList:start"}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"wait","ticks":2}
+{"op":"click","target":"dash:tmRegular"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"transit.mode","eq":"regular"}
+{"op":"click","target":"dash:returnShipBtn"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":60}
+{"op":"wait_until","path":"posts.holders.pilot","gte":1,"max_ticks":3000}
+{"op":"wait_until","path":"posts.staff.pilot","gte":1,"max_ticks":20000}
+{"op":"debug","cmd":"focus helm"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"pilot_at_helm"}
+{"op":"wait_until","path":"posts.gained","gte":200,"max_ticks":3000}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"tab:crew"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"crew_pilot"}
+# A worn drive: an Engineer.
+{"op":"click","target":"dash:returnShipBtn"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":60}
+{"op":"debug","cmd":"drive wear 40"}
+{"op":"wait_until","path":"posts.holders.engineer","gte":1,"max_ticks":20000}
+{"op":"wait_until","path":"posts.staff.engineer","gte":1,"max_ticks":20000}
+{"op":"debug","cmd":"focus engine_console"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"engineer_at_post"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"tab:ships"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"ships_drive_worn"}
+# Arrived: the log; the travel window with a Pilot aboard (the Engineer
+# made Pilot by the player: the journey's Pilot gave the job up on arrival).
+{"op":"debug","cmd":"arrive"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"transit","eq":null}
+{"op":"click","target":"tab:ships"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"arrived_log"}
+{"op":"click","target":"dash:returnShipBtn"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":60}
+{"op":"debug","cmd":"setjob @engineer pilot"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"tab:starmap"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"row:locList:unidentified:0"}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"travel_modal.regular","contains":"(18 with a Pilot)"}
+{"op":"screenshot","name":"travel_modal_pilot"}

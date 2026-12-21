@@ -64,6 +64,11 @@ type Encounter struct {
 	// stage 2): the ship that answers, pays an evasion's fuel and is
 	// boarded. "" for none recorded (the ship in view answers).
 	ShipID string `json:"ship_id,omitempty"`
+	// Sensed is how well the sensor console of the ship that met it was
+	// staffed then (ship_stations_plan.md, stage 2a): 2 by a Sensors
+	// officer (the Contact popup tells its crew and what it carries), 1 by
+	// another bridge officer standing in (its crew), 0 nobody.
+	Sensed int `json:"sensed,omitempty"`
 }
 
 // Pending reports an encounter awaiting an answer.

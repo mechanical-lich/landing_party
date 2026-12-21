@@ -8,6 +8,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/components"
 	"github.com/mechanical-lich/landing_party/internal/storage"
 	"github.com/mechanical-lich/landing_party/internal/world"
+	"github.com/mechanical-lich/mlge/ecs"
 )
 
 // Multiple ships, stage 4 (docs/brainstorm/multiple_ships_plan.md): people,
@@ -35,8 +36,17 @@ func TestTransferPerson(t *testing.T) {
 	if wc := e.GetComponent(components.Worker).(*components.WorkerComponent); wc.CurrentTask != nil {
 		t.Error("the person kept a task of the other ship's")
 	}
-	// The awake limit.
+	// The awake limit: its floor at those awake, and no beds to raise it
+	// (the beds aboard set it: ship stations, stage 2a).
 	second.rec.RosterCap = len(second.colonists())
+	for _, list := range [][]*ecs.Entity{second.level().Entities, second.level().StaticEntities} {
+		for _, b := range list {
+			b.RemoveComponent(components.Bed)
+		}
+	}
+	if second.awakeLimit() != len(second.colonists()) {
+		t.Fatalf("awake limit %d, want %d", second.awakeLimit(), len(second.colonists()))
+	}
 	if err := wm.TransferPerson(first.colonists()[0], second.rec.ID); err == nil || !strings.Contains(err.Error(), "awake") {
 		t.Errorf("moved past the awake limit: %v", err)
 	}

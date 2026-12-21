@@ -100,6 +100,12 @@ type Job struct {
 	NightShift *Shift `json:"night_shift,omitempty"`
 	// Default: the job of anyone without one, and always some draw.
 	Default bool `json:"default,omitempty"`
+	// Posts are the ship stations a ship's job stands at on shift
+	// (ship_stations_plan.md, stage 2a: the Pilot's helm); a job with posts
+	// is a post job. Cover names a group whose jobs stand in at each
+	// other's posts ("bridge").
+	Posts []string `json:"posts,omitempty"`
+	Cover string   `json:"cover,omitempty"`
 }
 
 // DayRules is data/lives.json's day block.
@@ -260,7 +266,7 @@ func Disliked(name string, age int) string {
 	}
 	ids := make([]string, 0, len(d.Jobs))
 	for _, j := range d.Jobs {
-		if !j.Default {
+		if !j.Default && len(j.Posts) == 0 { // a ship's post is nobody's dislike (ship stations, stage 2a: so the old jobs' dislikes stand)
 			ids = append(ids, j.ID)
 		}
 	}

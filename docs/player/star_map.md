@@ -194,7 +194,13 @@ days:
   as a warning ("FTL (3 awake)") and asks you to click once more. It never
   forbids the hop.
 - **Regular speed** costs half the fuel and takes four times as long, and
-  is safe with people awake.
+  is safe with people awake. With a **Pilot** at the helm it takes three
+  times as long, for the share of the journey they are there; the travel
+  window says how long with a Pilot aboard. A **Navigator** at the
+  navigation table saves some fuel: on an FTL hop when they have been at
+  the table within the day before it leaves (they plot it, then go to their
+  pod with the others), at regular speed by the share of the way they are there (given
+  back on arrival). (DRAFT)
 - A jump between two lit gates is still instant and safe either way.
 
 **In transit.** A journey that takes days is played: the ship leaves its
@@ -218,9 +224,16 @@ FTL hop wears it by its distance; regular speed and the gates do not.
 While it is **sound** an asleep crew is safe (almost always); **worn**, it
 lets more through to anyone awake; **failing** (or destroyed), the pods
 start to fail: a sleeper's pod can open mid-hop, and they ride the rest
-awake. A Crafter repairs it: click the shield aboard (in the crew's pod
-room) and queue **Repair Shield** (2 metal, 2 machine parts, 1 circuit). Another can be
-built aboard (Structures).
+awake. Wear alone never takes it below a quarter: worn at its worst, not
+failing. An **Engineer** at the engine room mends it slowly, unasked; for a
+quicker repair click the shield aboard (in the crew's pod room) and queue
+**Repair Shield** (2 metal, 2 machine parts, 1 circuit), which the Engineer
+does. Another can be built aboard (Structures).
+
+**The drive** wears too, a little each day under way, and once worn enough
+journeys run slower (up to a fifth). An Engineer at the engine room keeps
+it up; with none it settles there and goes no worse. Its condition shows
+beside fuel while it is worn. (DRAFT)
 
 **Other ships take the risk too.** A rival's ship that crosses by FTL can
 come out wrong: it is lost with its crew, Legends records that it came out
