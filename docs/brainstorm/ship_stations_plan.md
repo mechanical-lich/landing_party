@@ -327,7 +327,38 @@ by approving recommendations, not their own wording.
   rival crews, printed colonists and people on the ground start the same
   way. Not built; it needs a design note first. 2b no longer waits on
   the question, only on that build and its own design.
-- **What a Captain does.**
+- **What a Captain does.** Not decided. An idea from the owner,
+  2026-12-20, as a thought and not yet a decision: "I wonder if a captain
+  could also be used to optionally offload some of the player's need to
+  assign jobs, tasks, handle emergencies, etc. May be useful when
+  multiple ships are involved. How good they are at it could be based on
+  a skill level or stat." From the coordinating session, not the owner:
+  the settlement director already runs a colony by rungs, and the
+  playable races have it "in assist" with groups the player switches on
+  and off (`playable_races_plan.md`), so a Captain could be that, aboard
+  one ship, with the Captain's stat setting how quickly or how well it
+  acts. To design before it is built.
+
+  The coordinating session then asked three things, and the owner
+  answered the same day in their own words:
+  - Which stat or skill it runs on: "I think a mixture of stats.
+    Charisma can help improve crew moral, intelligence improves decision
+    making, perception helps them notice things sooner."
+  - What happens when the Captain is asleep, hurt or dead (and whether a
+    bridge officer covers at half): "For V1, if the captain is asleep the
+    ship should function like it does without one. But emergencies could
+    trigger waking them. Ideally the ship shouldn't need so much
+    intervention that a captain sleeping puts it in disarray unless
+    there's an emergency or everyone is incompetent." Cover by a bridge
+    officer was not answered.
+  - Whether the Captain's orders show in the log: "Yes they should."
+  - When: "Let's make it its own note that we do after ship combat."
+
+  Found by the coordinating session (`internal/lives/lives.go`,
+  `validStat`): people have four stats today, Str, Dex, Int and Con.
+  There is no Charisma and no Perception, so the Captain's note must say
+  whether they become new stats for everyone, traits, or something the
+  existing stats and traits stand in for.
 
 ## Decisions on stage 2a as built (owner, 2026-12-20)
 

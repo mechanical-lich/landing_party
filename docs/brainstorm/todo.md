@@ -35,21 +35,35 @@ not re-audited for the survey, so some of their items may be done.
 - A pass over the small leftovers; campaign saves in tests go to a folder
   of the test's own, with a guard; the prisoner and gantry art wired.
 
-### In flight
+### In flight (as left on the night of 2026-12-20)
 
-- The enviro outfit stowed: session "Enviro outfit stowed: design note"
-  on `claude/enviro-outfit-stowed-a9657b`, building stages 1 to 3 of
-  `enviro_outfit_plan.md` (on its branch) from `dev` (d836ac9). Its
-  checks compare against `.claude/checks/ed84fea/`. It also moves the
-  colony ship's suit rack and the suit locker to the crew's pod room
-  (the owner's 2b decision).
-- Ship stations 2b, air and Life support: session "Ship stations 2b: air
-  and Life support, design note" on `claude/ship-stations-2b-note-2b0c6b`.
-  Design note written; the owner approved its nine recommendations with
-  the alternative on question 7 (an idle Engineer tends life support at
-  half). Building stage 1 alongside the outfit build, on the owner's word
-  to that session. Its final commit's soak was not run; its first commit
-  (the air map, nothing reading it) soaked identical to `dev`.
+- The enviro outfit stowed: built, reviewed and ready for the owner to
+  merge. Branch `claude/enviro-outfit-stowed-a9657b`, code at 5a0f9ef,
+  docs to a3c417e; save version stays 12. Checks in
+  `.claude/checks/5a0f9ef/` (the soak identical to `ed84fea`'s). Stages
+  1 to 3 and the colony ship's suit rack and locker moved to the crew's
+  pod room. Seven questions for the owner, in its plan's "As built" and
+  the coordinating session's review.
+- Ship stations 2b, air and Life support: stage 1 (rooms without air)
+  built on `claude/ship-stations-2b-note-2b0c6b`, code at 78cdb0f. Not
+  ready to merge: it conflicts with the outfit branch in
+  `docs/developer/the_ship.md`, `docs/developer/vmtest.md` and
+  `internal/game/hulls_test.go`; the opening's and tutorial's words were
+  left until the outfit is on `dev`; and its soak ran only on the first,
+  no-behaviour commit (ead983b, identical to `dev`).
+
+### Pick up here
+
+1. The owner answers the outfit's seven questions and merges the outfit
+   branch.
+2. Clean up the outfit session. Tell the 2b session `dev` moved: it
+   merges `dev`, settles the three conflicts, finishes the words it
+   left, and runs `make test`, `make vmtest-all` and `make soak` on the
+   result.
+3. Review and merge 2b stage 1.
+4. Then 2b stage 2 (life support, its condition, the Life support job,
+   the Engineer's cover), which the 2b session asked to start after the
+   outfit merges. The owner paused it for the night.
 
 ### Ready to build, no decisions needed
 
@@ -65,7 +79,7 @@ not re-audited for the survey, so some of their items may be done.
 |---|---|---|
 | `wounds_sickness_plan.md` | 3: sickness | the kinds and which worlds carry them; the medicinal crop; a measure for long hunger; people off screen |
 | the enviro outfit stowed | the build | decided 2026-12-20: crews wake in uniform with the outfit stowed, and the owner approved the design note's eight recommendations (`enviro_outfit_plan.md` on `claude/enviro-outfit-stowed-a9657b`). Its build starts once ship stations 2a is on `dev` |
-| `ship_stations_plan.md` | later | what a Captain does |
+| `ship_stations_plan.md` | later | what a Captain does: the owner's idea and first answers are in the plan (takes jobs, tasks and emergencies off the player, by a mix of stats); a design note of its own, after ship combat |
 
 ### Large plans with nothing built
 
@@ -96,6 +110,10 @@ not re-audited for the survey, so some of their items may be done.
   alone. Changing how they measure needs the owner's say-so.
 - The New Expedition screen is full at 1152 by 800: Cancel ends 8 pixels
   from the bottom.
+- `TestJourneyFastForward` runs to a wall-clock budget and fails under
+  load (seen by both build sessions on 2026-12-20; passes alone).
+- A 32 by 32 Suit Locker is needed on `ship_stations.png`; the armoury
+  locker stands in.
 - The Ships tab's row is too long at 1152 wide since ship stations 2a
   added "drive N": it is cut off at "14 as(leep)".
 - The tutorial's job help page (`data/tutorial.json`) should name the
@@ -147,12 +165,15 @@ not re-audited for the survey, so some of their items may be done.
 
 ### A suggested order
 
-1. Review and merge the enviro outfit stowed when its session reports:
-   it unblocks air and hull breaches 2, and makes radiation gear matter.
-2. Review and merge ship stations 2b stage 1 after it; its later stages
-   follow.
-3. Then a direction: ship combat; or the wounds stage 3 decisions; or
-   civilizations.
+1. "Pick up here", above: the outfit, then 2b stage 1, then 2b stages 2
+   and 3.
+2. Planning, in this order: ship combat re-read against what is built,
+   and a design note for its first stage; the owner's four answers for
+   wounds stage 3 (sickness); a design note for ship stations stage 3
+   (cryo and sick bay); the Captain's own design note, after ship combat
+   (and before it, whether Charisma and Perception become stats); a
+   re-read of hull breaches 2 now that the outfit and air exist.
+3. Civilizations and content variety after those.
 
 ## Older open notes
 
