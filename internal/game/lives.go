@@ -113,6 +113,7 @@ func seedShipLives(c *campaign.Campaign, h *ship.Hull, lvl *world.Level, crew []
 		setPodSprite(pod)
 		lvl.AddEntity(pod)
 	}
+	seedEnviroLocker(lvl, h) // the suit locker, beside the rack (enviro outfit plan)
 }
 
 // setPodSprite draws the pod full or empty.
@@ -257,6 +258,12 @@ func (wm *WorldManager) wakePod(pod *ecs.Entity) (*ecs.Entity, error) {
 		}
 		tagColonistSettlement(e, sh.name())
 		lives.Apply(e, *sp.Sleeper)
+		// Made aboard, they wake in uniform: the outfit they were made in
+		// goes straight into the ship's suit locker (enviro_outfit_plan.md,
+		// decision 5). A ship with no locker (an older save's) leaves it on.
+		if sc := sh.enviroLocker(); sc != nil {
+			workerai.StowOutfit(e, sc)
+		}
 	}
 	if sp.Unpowered {
 		message.PostMessage(wm.shipWord(sh), "With no one else awake, the pod is opened by its manual release.") // DRAFT

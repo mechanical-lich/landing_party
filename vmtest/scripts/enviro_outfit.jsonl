@@ -1,0 +1,92 @@
+{"name":"enviro_outfit","seed":21,"config":{"rivalsByCount":true}}
+# The enviro outfit stowed (docs/brainstorm/enviro_outfit_plan.md): the
+# crew wake in uniform, their outfits in the suit locker beside the suit
+# rack; one suits up from the Gear tab and stows it again; a breach is
+# patched in a space suit from the rack; a party beams down in the outfit,
+# one more with "Beam down in enviro gear" off, and both beam back up, the
+# outfit going back in the locker by itself.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"VM Outfit"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"21"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"wait","ticks":20}
+{"op":"debug","cmd":"wake 3"}
+{"op":"debug","cmd":"hour 9"}
+{"op":"debug","cmd":"focus suit_rack"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"breach.enviro_stowed","eq":12}
+{"op":"assert","path":"breach.outfits_whole","eq":0}
+{"op":"assert","path":"breach.outfits_partial","eq":0}
+{"op":"screenshot","name":"woken_in_uniform"}
+{"op":"debug","cmd":"focus person"}
+{"op":"click","target":"focused"}
+{"op":"assert","path":"modal","contains":"colonistModal"}
+{"op":"click","target":"unittab:gear"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"gear_suit_up"}
+{"op":"click","target":"modal:colonistModal:outfit_on"}
+{"op":"wait_until","path":"breach.outfits_whole","eq":1,"max_ticks":3000}
+{"op":"assert","path":"breach.enviro_stowed","eq":8}
+{"op":"wait","ticks":10}
+{"op":"screenshot","name":"suited_up"}
+{"op":"debug","cmd":"focus person"}
+{"op":"click","target":"focused"}
+{"op":"click","target":"unittab:gear"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"gear_stow"}
+{"op":"click","target":"modal:colonistModal:outfit_off"}
+{"op":"wait_until","path":"breach.enviro_stowed","eq":12,"max_ticks":3000}
+{"op":"assert","path":"breach.outfits_whole","eq":0}
+# A breach, patched by a Labourer in a space suit from the rack.
+{"op":"debug","cmd":"breach 1"}
+{"op":"debug","cmd":"setjob @all labourer"}
+{"op":"debug","cmd":"focus suit_rack"}
+{"op":"wait","ticks":5}
+{"op":"click","target":"hud:cat_orders"}
+{"op":"click","target":"hud:order_patch"}
+{"op":"click","target":"tile:54,50,0"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"breach.patch_tasks","eq":1}
+{"op":"wait_until","path":"breach.suits_worn","eq":1,"max_ticks":3000}
+{"op":"wait","ticks":10}
+{"op":"screenshot","name":"patching_suited"}
+{"op":"wait_until","path":"breach.count","eq":0,"max_ticks":6000}
+{"op":"wait_until","path":"breach.suits_worn","eq":0,"max_ticks":3000}
+{"op":"assert","path":"breach.enviro_stowed","eq":12}
+# Beam down in the outfit, then one with the switch off.
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"row:locList:start"}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"wait","ticks":5}
+{"op":"screenshot","name":"starmap_switch_on"}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"breach.enviro_stowed","eq":8}
+{"op":"screenshot","name":"starmap_beamed_suited"}
+{"op":"click","target":"dash:enviroToggle"}
+{"op":"wait","ticks":2}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"breach.enviro_stowed","eq":8}
+{"op":"screenshot","name":"starmap_switch_off"}
+{"op":"click","target":"dash:returnSiteBtn"}
+{"op":"wait","ticks":10}
+{"op":"screenshot","name":"landed_one_suited"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"row:planList:0"}
+{"op":"click","target":"dash:beamUpBtn"}
+{"op":"click","target":"row:planList:0"}
+{"op":"click","target":"dash:beamUpBtn"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"breach.enviro_stowed","eq":12}
+{"op":"assert","path":"breach.outfits_whole","eq":0}
+{"op":"screenshot","name":"beamed_up"}

@@ -206,11 +206,17 @@ const (
 	CraftAction    task.TaskAction = "craft"
 	EquipAction    task.TaskAction = "equip"
 	UnequipAction  task.TaskAction = "unequip"
-	RetrieveAction task.TaskAction = "retrieve"
-	SleepAction    task.TaskAction = "sleep"
-	PassoutAction  task.TaskAction = "passout"
-	RelocateAction task.TaskAction = "relocate"
-	ConvertAction  task.TaskAction = "convert"
+	// OutfitOnAction and OutfitOffAction are the player's Suit up and Stow
+	// outfit (enviro_outfit_plan.md): a person walks to the suit locker and
+	// puts on, or hangs up, the whole enviro outfit. Assigned directly as
+	// equip is, never queued or saved; no Data.
+	OutfitOnAction  task.TaskAction = "outfit_on"
+	OutfitOffAction task.TaskAction = "outfit_off"
+	RetrieveAction  task.TaskAction = "retrieve"
+	SleepAction     task.TaskAction = "sleep"
+	PassoutAction   task.TaskAction = "passout"
+	RelocateAction  task.TaskAction = "relocate"
+	ConvertAction   task.TaskAction = "convert"
 	// DeployAction: a unit becomes a structure where it stands
 	// (DeployRequest).
 	DeployAction task.TaskAction = "deploy"

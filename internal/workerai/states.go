@@ -295,6 +295,8 @@ func HandleTaskState(level *world.Level, entity *ecs.Entity) {
 		handleEquipTask(level, entity, wc, aiMemory)
 	case task_requests.UnequipAction:
 		handleUnequipTask(level, entity, wc, aiMemory)
+	case task_requests.OutfitOnAction, task_requests.OutfitOffAction:
+		handleOutfitTask(level, entity, wc, aiMemory, wc.CurrentTask.Action == task_requests.OutfitOnAction)
 	case task_requests.RetrieveAction:
 		handleRetrieveTask(level, entity, wc, aiMemory)
 	case task_requests.RelocateAction:

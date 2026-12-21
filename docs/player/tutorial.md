@@ -20,7 +20,7 @@ every human run does (see [the damaged opening](star_map.md#the-damaged-opening)
    down: click it to order its repair, which waits for a part the hold does
    not carry. One tile in the engine room is open to space, a hull breach:
    choose Orders, then **Patch**, and click it; a Labourer patches it once
-   someone is awake (in enviro gear, or suited from the suit rack). Press Dashboard for the Star Map. The Training Ground, where
+   someone is awake (the crew wake in uniform, so in a space suit from the suit rack). Press Dashboard for the Star Map. The Training Ground, where
    an old wreck lies, is marked in magenta and already selected. Press
    Travel Here, then **Regular speed** (FTL is down): the crew travel
    asleep, because in the pods nobody eats or grows older, and the days pass

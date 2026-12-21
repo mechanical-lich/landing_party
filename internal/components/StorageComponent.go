@@ -1,6 +1,7 @@
 package components
 
 import (
+	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
 	"github.com/mechanical-lich/mlge/ecs"
 )
 
@@ -61,7 +62,12 @@ func (s *StorageComponent) Accepts(item *ecs.Entity) bool {
 		return true
 	}
 	if !item.HasComponent(Material) {
-		// Non-material items can only go in unrestricted containers.
+		// Non-material items go in unrestricted containers, or in one that
+		// names their armour's tag (the suit locker takes the enviro pieces:
+		// enviro_outfit_plan.md). No other container names an armour tag.
+		if item.HasComponent(rlcomponents.Armor) {
+			return s.AcceptsTags(item.GetComponent(rlcomponents.Armor).(*rlcomponents.ArmorComponent).Tags)
+		}
 		return false
 	}
 	mc := item.GetComponent(Material).(*MaterialComponent)

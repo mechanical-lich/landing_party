@@ -35,7 +35,7 @@
       "context": "ship",
       "_text": "DRAFT: hull_breach_plan.md, stage 1 (decision 5): one breached tile and its Patch order, which also teaches the suit rack. The step passes on the order: nobody is awake to do it yet, so it waits. Its 2 metal are set by for it, not the hold's (day_length_plan.md, after the owner's review).",
       "title": "A hull breach",
-      "text": "One tile in the corner of the engine room is open to space: a hull breach. Nobody can stand there without enviro gear or a space suit. Choose Orders, then Patch, and click the breach. A Labourer will patch the hole with the 2 metal set by for it: the enviro gear the crew wake in lets them work in vacuum, and anyone without it takes a space suit from the suit rack beside the drive and hangs it back after, all by themselves. Nobody is awake yet, so the order waits until someone is.",
+      "text": "One tile in the corner of the engine room is open to space: a hull breach. Nobody can stand there without enviro gear or a space suit. Choose Orders, then Patch, and click the breach. A Labourer will patch the hole with the 2 metal set by for it: the crew wake in uniform, so whoever takes it puts on a space suit from the suit rack in the crew's pod room and hangs it back after, all by themselves. Their enviro outfits hang in the suit locker beside the rack, for going ashore. Nobody is awake yet, so the order waits until someone is.",
       "highlight": [
         "hud:cat_orders",
         "hud:order_patch",
@@ -119,7 +119,7 @@
       "at": "tutorial",
       "context": "dash:starmap",
       "title": "Beam your three down",
-      "text": "Select a colonist in the On Ship list and press Beam Down. Do it for all three: they make the landing together.",
+      "text": "Select a colonist in the On Ship list and press Beam Down. Do it for all three: they make the landing together. They beam down in enviro gear from the suit locker, unless the switch under the list is off.",
       "highlight": [
         "dash:shipList",
         "dash:beamDownBtn"
@@ -713,7 +713,13 @@
       "id": "suits",
       "_text": "DRAFT: hull_breach_plan.md, stage 1.",
       "title": "Suits and breaches",
-      "body": "A hull breach is a tile open to space. Nobody stands there without enviro gear or a space suit, and nothing is stored there. Choose Orders, then Patch, and click or drag over breaches: a Labourer patches each tile with 2 metal, and it is hull again, floor where it was floor. Work in vacuum needs protection. The enviro gear the crew wake in is enough; anyone without it walks to a suit rack, puts a space suit on over their gear, does the work and hangs the suit back once no work in vacuum is left, all without an order. A suit's air does not run out, but the wearer works slower and carries less. Every ship starts with a rack and a few suits; without enviro gear, how many people work in vacuum at once is how many suits there are. Hover over a waiting Patch to see why it waits: no suit free, no rack, or nobody to do it. A breach never grows."
+      "body": "A hull breach is a tile open to space. Nobody stands there without enviro gear or a space suit, and nothing is stored there. Choose Orders, then Patch, and click or drag over breaches: a Labourer patches each tile with 2 metal, and it is hull again, floor where it was floor. Work in vacuum needs protection: a full enviro outfit, or a space suit. The crew wake in uniform, their outfits in the suit locker; anyone without a full outfit walks to a suit rack, puts a space suit on over their gear, does the work and hangs the suit back once no work in vacuum is left, all without an order. A suit's air does not run out, but the wearer works slower and carries less. Every ship starts with a rack and a few suits; without full outfits, how many people work in vacuum at once is how many suits there are. Hover over a waiting Patch to see why it waits: no suit free, no rack, or nobody to do it. A breach never grows."
+    },
+    {
+      "id": "outfit",
+      "_text": "DRAFT: enviro_outfit_plan.md.",
+      "title": "The enviro outfit",
+      "body": "The crew wake in uniform. Each one's enviro outfit, helmet, suit, pants and boots, hangs in the suit locker beside the suit rack. Any one piece keeps off radiation; only the whole outfit lets someone stand in vacuum. On a colonist's Gear tab, Suit up sends them to the locker to put the whole outfit on, and what it covers goes into their bag; Stow outfit hangs it back up and puts their own gear on again. A landing party beams down in enviro gear unless you turn that off on the Star Map: each piece goes on only where nothing is worn, so armour someone chose stays on, and someone short of a piece is kept off radiation but not out of vacuum. Back aboard, the outfit goes back in the locker by itself. More outfits are made at an armour bench."
     },
     {
       "id": "wounds",

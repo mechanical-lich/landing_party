@@ -284,6 +284,7 @@ func (s *MainState) registerListeners() {
 	eq.RegisterListener(s, gui.ColonistSelectedEventType)
 	eq.RegisterListener(s, gui.EquipItemRequestedEventType)
 	eq.RegisterListener(s, gui.UnequipItemRequestedEventType)
+	eq.RegisterListener(s, gui.OutfitRequestedEventType)
 	eq.RegisterListener(s, gui.SetTaskFilterEventType)
 	eq.RegisterListener(s, gui.DropOffRequestedEventType)
 	eq.RegisterListener(s, gui.PickupRequestedEventType)
@@ -1388,6 +1389,8 @@ func (s *MainState) HandleEvent(e event.EventData) error {
 		s.equipItem(ev.ColonistEntity, ev.ItemBlueprint)
 	case gui.UnequipItemRequestedEvent:
 		s.addUnequipTask(ev.ColonistEntity, ev.Slot)
+	case gui.OutfitRequestedEvent:
+		s.addOutfitTask(ev.ColonistEntity, ev.On)
 	case gui.SetTaskFilterEvent:
 		s.applyTaskFilter(ev.Colonist, ev.Action, ev.Enabled)
 	case gui.DropOffRequestedEvent:
@@ -1636,6 +1639,33 @@ func (s *MainState) addUnequipTask(colonist *ecs.Entity, slot string) {
 		Data:      task_requests.UnequipRequest{Slot: slot},
 	}
 	wc.CurrentTask = t
+}
+
+// addOutfitTask gives colonist the Gear tab's Suit up (on) or Stow outfit:
+// a walk to the suit locker and the whole enviro outfit on or off there
+// (enviro_outfit_plan.md). It takes over from what they were doing, as
+// going to a pod does: that task goes back to the queue (or stops, when it
+// cannot be put back).
+func (s *MainState) addOutfitTask(colonist *ecs.Entity, on bool) {
+	if !components.IsColonyWorker(colonist, s.colonyName()) {
+		return
+	}
+	wc := colonist.GetComponent(components.Worker).(*components.WorkerComponent)
+	if t := wc.CurrentTask; t != nil && !t.Completed {
+		if t.Interruptible {
+			t.ReQueue()
+		} else {
+			t.Stop()
+		}
+	}
+	if am, ok := colonist.GetComponent(rlcomponents.AIMemory).(*rlcomponents.AIMemoryComponent); ok {
+		am.State = "idle"
+	}
+	action := task_requests.OutfitOffAction
+	if on {
+		action = task_requests.OutfitOnAction
+	}
+	wc.CurrentTask = &task.Task{Action: action, Escalated: true}
 }
 
 func (s *MainState) applySelfDefend(colonist *ecs.Entity, enabled bool) {

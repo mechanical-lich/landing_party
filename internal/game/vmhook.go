@@ -1174,6 +1174,7 @@ func vmDashRow(d *DashboardState, rest string) (guest.Rect, bool) {
 			}
 		}
 		if nerr == nil && n >= 0 && n < rows {
+			lb.ScrollTo(n) // a row scrolled out of view does not resolve (the hold lists the suit locker's outfits too)
 			return minuitarget.ListRow(lb, n)
 		}
 		return guest.Rect{}, false

@@ -253,7 +253,7 @@ func placeDebris(lvl *world.Level, h *ship.Hull, rng *rand.Rand, n int) {
 		for y := r.Y; y < r.Y+r.H; y++ {
 			for x := r.X; x < r.X+r.W; x++ {
 				t := lvl.GetTilePtr(x, y, ship.HullDeck)
-				if e := lvl.GetEntityAt(x, y, ship.HullDeck); t == nil || !t.Middle.IsEmpty() || e != nil && components.ShipStationOf(e) == nil {
+				if e := lvl.GetEntityAt(x, y, ship.HullDeck); t == nil || !t.Middle.IsEmpty() || e != nil && components.ShipStationOf(e) == nil && e.Blueprint != workerai.EnviroLockerBlueprint {
 					continue
 				}
 				free = append(free, [2]int{x, y})
@@ -261,7 +261,8 @@ func placeDebris(lvl *world.Level, h *ship.Hull, rng *rand.Rand, n int) {
 		}
 	}
 	// A ship station's tile is in the shuffle and passed over, so the
-	// stations (ship stations stage 1) leave a seed's opening as it was.
+	// stations (ship stations stage 1) leave a seed's opening as it was;
+	// so is the suit locker's (enviro_outfit_plan.md).
 	for _, i := range rng.Perm(len(free)) {
 		if n <= 0 {
 			break
@@ -472,7 +473,7 @@ func openingFirstRunBreach(c *campaign.Campaign, s *campaign.Ship, breached int)
 		dead = fmt.Sprintf(" %d of the pods failed in the crossing.", len(op.Dead)) // DRAFT
 	}
 	if breached > 0 {
-		dead += " A section of the engine room is open to space: a Labourer in enviro gear, or suited from the rack, can patch it." // DRAFT
+		dead += " A section of the engine room is open to space: a Labourer suited from the rack can patch it. The crew wake in uniform; their enviro outfits are in the suit locker beside the rack." // DRAFT
 	}
 	return "Out of the crossing, and something is wrong. The ship's clocks disagree with each other and with the stars. The FTL drive is down and the ship runs on auxiliary power; systems are failing." + dead + // DRAFT
 		" Before the long scanner died it caught an older ship of ours wrecked on " + where + ", in reach at regular speed. Its drive may give up the part ours needs. Everyone aboard is still in stasis: wake the people you need." // DRAFT

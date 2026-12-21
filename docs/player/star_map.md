@@ -107,8 +107,8 @@ clocks disagree. Then:
   stove works).
 - **Some damage is different every run:** fallen plating to clear with
   Mine (it gives metal ore), one run in two a few corners of the engine room
-  open to space (patch them with Orders → Patch: a Labourer in enviro
-  gear, or suited from the ship's suit rack; the first message says when
+  open to space (patch them with Orders → Patch: a Labourer suited from
+  the ship's suit rack; the first message says when
   there is a breach), and
   the transit shield worn.
 - **One to three sleepers died in the crossing.** Their pods failed; graves
@@ -357,7 +357,11 @@ off the risk.
 Colonists move between the ship and the loaded location on the Star Map:
 
 - Select a colonist in **On Ship** and click **Beam Down >** to send them to
-  the location's landing zone.
+  the location's landing zone. They go in enviro gear from the suit locker
+  unless **Beam down in enviro gear**, under the list, is off; a piece goes
+  on only where nothing is worn (see
+  [Colonists → The enviro outfit](colonists.md#the-enviro-outfit)). Beamed
+  back up, the outfit goes back into the locker by itself. <!-- DRAFT -->
 - Select a colonist in **On `<location>`** and click **< Beam Up** to bring
   them back to the roster.
 - While playing on a planet, select a colonist and press **B** to beam them up

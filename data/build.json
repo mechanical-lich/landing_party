@@ -295,7 +295,7 @@
     "hull_patch": {
         "name": "Hull Patch",
         "type": "hull_floor",
-        "description": "DRAFT. Patches a hull breach: plating welded over a tile open to space, by a Labourer in enviro gear or suited from a rack (hull_breach_plan.md, stage 1). Ordered with the Patch order; the tile is hull again.",
+        "description": "DRAFT. Patches a hull breach: plating welded over a tile open to space, by a Labourer in a full enviro outfit or suited from a rack (hull_breach_plan.md, stage 1). Ordered with the Patch order; the tile is hull again.",
         "build_time": 40,
         "hidden": true,
         "patch": true,
@@ -401,6 +401,15 @@
         "cost": { "metal": 4 },
         "category": "structures",
         "order": 30
+    },
+    "enviro_locker": {
+        "name": "Suit Locker",
+        "description": "DRAFT. Holds enviro outfits, and nothing else, as many as are put in. People Suit up from it, and hang their outfits back in it.",
+        "build_time": 15,
+        "is_entity": true,
+        "cost": { "metal": 4 },
+        "category": "structures",
+        "order": 31
     },
     "biomass_pool": {
         "name": "Biomass Pool",

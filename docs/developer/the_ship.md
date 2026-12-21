@@ -769,9 +769,10 @@ container holding a `space_suit`, `PutOnSuit`), and the task runs as
 usual. Idle and suited with no vacuum work left open, they hand it back
 (`returnSuit`: the nearest rack with room, else any container that takes
 it; with none reachable it comes off into the bag, where the ordinary
-return stores it). The enviro pieces give `vacuum_resist` (decision 7) and
-count (the owner, 2026-12-04); every colonist starts wearing them
-(`colonists.json`), so a rack's suits are for anyone out of them.
+return stores it). The whole enviro outfit gives `vacuum_resist` (decision
+7, and the enviro outfit's decision 3: the full set); a crew woken aboard
+wear uniform, their outfits in the suit locker, so the rack's suits are
+what a patch is done in (see "The enviro outfit stowed" below).
 
 **The suit** (`space_suit`, `data/blueprints/items/expedition.json`): a
 material (tag `space_suit`, `MaxStack` 1, so haulers store it and a rack
@@ -806,9 +807,66 @@ which left the opening's breach invisible since stage 0; the tile def's
 one, suiting up (out of their enviro gear) and hanging the suit back; the patch floor or wall; the
 waiting reasons and nobody unsuited working in vacuum; one suit, two
 Labourers; an enviro wearer needs no suit; the worn suit's numbers, look, save
-and death), `hulls_test.go` (the rack in the start or engine room, off any
+and death), `hulls_test.go` (the rack in the start room or the crew's pod room, never the engine room (the outfit's decision 11), off any
 doorway, reached without digging; the engine room's corners reached and
 cutting nothing off), the tutorial walkthroughs. vmtest `hull_breach`.
+
+### The enviro outfit stowed
+
+<!-- DRAFT: docs/brainstorm/enviro_outfit_plan.md, stages 1 to 3. -->
+**The locker** (`enviro_locker`, "Suit Locker",
+`data/blueprints/structures/expedition.json`): storage with no limit,
+`AllowedTags` `enviro`, not solid; buildable (4 metal, Structures, in the
+colony doctrine's list); the armoury locker's sprite on `ship_stations.png`
+(224, 96) stands in. `StorageComponent.Accepts` takes a non-material item
+whose armour tags name an allowed tag (no other container names an armour
+tag). `seedEnviroLocker` (`enviro_outfit.go`) places one on every new
+human ship (`seedShipLives`, `seedSecondCrew`), after the pods, on the
+first free floor beside the suit rack in its room (left, right, above,
+below, then the corners; never a doorway, a bed's head or a fixture),
+owned as the rack is. The opening's debris shuffle keeps the locker's
+tile in and passes it over, as it does the stations', so a seed's opening
+is as before. `playerShip.enviroLocker` finds it; a ship without one (an
+older save, a claimed hull) leaves everything as it was.
+
+**Waking:** `wakePod` makes a sleeper from the `colonist` blueprint as
+before (the same items, the same draws), then `workerai.StowOutfit` moves
+the four pieces into the locker. A body woken from a stasis of its own
+(`wakeBody`) is as it went under, and `PutInPod` stows the outfit first.
+Anyone made elsewhere (an observer run's crew, rival and directed
+colonies, a sleeper found on a site, boarders) wears it as before.
+
+**The set** (`internal/skills`): `SetSkills` maps a skill to a piece
+skill; `Has` and `All` hold the skill when head, torso, legs and feet each
+hold the piece skill (`FullSet`). `vacuum_resist` wants `vacuum_seal`,
+which each enviro piece holds (`armor.json`); `radiation_resist` stays on
+each piece. Pathing, the step and the suit rule all read `skills.Has`.
+
+**The orders** (`workerai/enviro.go`): `OutfitOnAction` (Suit up) and
+`OutfitOffAction` (Stow outfit), set as a worker's current task as Equip
+is, never queued or saved (a current task is cleared on load), taking
+over from the task in hand (re-queued, or stopped). Suit up walks to the
+nearest container holding a piece the person lacks and puts on a piece for
+every slot without one (`SuitUpFrom`; what it covers goes to the bag);
+Stow walks to the nearest suit locker (else any container that takes a
+piece) and hangs every worn piece up, each freed slot taking back the best
+gear for it from the bag (`StowOutfit`). The Gear tab shows `[Suit up]`
+while a piece is missing and `[Stow outfit]` while one is worn
+(`OutfitRequestedEvent`).
+
+**Beaming:** `BeamDown`, unless `WorldManager.beamBare` (the Star Map's
+"Beam down in enviro gear" toggle, `enviroToggle`, shown on a ship with a
+locker; not saved), fills only empty outfit slots from the locker
+(`FillEmptyFrom`: the owner, decision 9); the Star Map's line says what
+they landed in (`beamedDownLine`). `BeamUp` stows the outfit into the
+locker. **Teens** (`becomeTeen`) lose the pieces the new body was made in.
+
+**Tests:** `enviro_outfit_test.go` (the locker on every vessel and what it
+takes; Suit up and Stow, the displaced helmet back on; the full set; woken
+in uniform, the random source unmoved; vacuum wants the whole outfit,
+radiation one piece; beaming in the outfit and back, bare, over other
+armour and with every slot full; a pod stows it), `lives_family_test.go`
+(a teen in uniform), `hull_breach_test.go`. vmtest `enviro_outfit`.
 
 ## Shipyards (getting a ship, stages 4 and 5)
 

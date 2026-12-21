@@ -223,5 +223,26 @@
                 "space_suit"
             ]
         }
+    },
+    "enviro_locker": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_stations",
+            "SpriteX": 224,
+            "SpriteY": 96
+        },
+        "Description": {
+            "Name": "Suit Locker",
+            "Faction": "",
+            "LongDescription": "DRAFT. The crew's enviro outfits are kept here, helmet, suit, pants and boots, as many as are put in. Order someone to Suit up from their Gear tab, or beam a party down in enviro gear."
+        },
+        "Storage": {
+            "AllowedTags": [
+                "enviro"
+            ]
+        }
     }
 }

@@ -340,6 +340,7 @@ func (wm *WorldManager) seedSecondCrew(sh *playerShip, awake, asleep int) {
 		setPodSprite(pod)
 		lvl.AddEntity(pod)
 	}
+	seedEnviroLocker(lvl, h)
 	for _, p := range sh.pods() {
 		if awake <= 0 {
 			break

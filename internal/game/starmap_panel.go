@@ -19,6 +19,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/history"
 	"github.com/mechanical-lich/landing_party/internal/scenario"
 	"github.com/mechanical-lich/landing_party/internal/storage"
+	"github.com/mechanical-lich/landing_party/internal/workerai"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
 	"github.com/mechanical-lich/mlge/ecs"
 	"github.com/mechanical-lich/mlge/state"
@@ -69,7 +70,10 @@ type starMapPanel struct {
 	scanBtn     *minui.Button
 	pauseBtn    *minui.Button
 	beamDownBtn *minui.Button
-	beamUpBtn   *minui.Button
+	// enviroToggle is "Beam down in enviro gear" (enviro_outfit_plan.md,
+	// decision 4), under the On Ship list, on a ship with a suit locker.
+	enviroToggle *minui.Toggle
+	beamUpBtn    *minui.Button
 	// podsBtn is All to pods (FTL plan, stage 1): everyone aboard to a free
 	// stasis pod. Shown on a run with pods.
 	podsBtn *minui.Button
@@ -141,8 +145,17 @@ func newStarMapPanel(c *campaign.Campaign, wm *WorldManager) *starMapPanel {
 	p.locList.OnSelect = func(idx int, _ string) {} // selection read via SelectedIndex
 
 	p.shipList = minui.NewListBox("sm_ship", nil)
-	p.shipList.SetBounds(minui.Rect{X: 340, Y: listY, Width: 250, Height: 116})
+	p.shipList.SetBounds(minui.Rect{X: 340, Y: listY, Width: 250, Height: 94})
 	p.shipList.Layout()
+
+	p.enviroToggle = minui.NewToggle("sm_enviro", "Beam down in enviro gear") // DRAFT
+	tw, th, fs := 250, 20, 12
+	p.enviroToggle.GetStyle().Width, p.enviroToggle.GetStyle().Height, p.enviroToggle.GetStyle().FontSize = &tw, &th, &fs
+	p.enviroToggle.GetStyle().Padding = minui.NewEdgeInsets(2)
+	p.enviroToggle.SetPosition(340, listY+96)
+	p.enviroToggle.Layout()
+	p.enviroToggle.On = !wm.beamBare
+	p.enviroToggle.OnChange = func(on bool) { p.wm.beamBare = !on }
 
 	p.planList = minui.NewListBox("sm_plan", nil)
 	p.planList.SetBounds(minui.Rect{X: 610, Y: listY, Width: 250, Height: 116})
@@ -727,11 +740,12 @@ func (p *starMapPanel) beamDown() {
 		p.status = "Select a colonist on the ship."
 		return
 	}
-	if err := p.wm.BeamDown(p.shipEnts[idx]); err != nil {
+	e := p.shipEnts[idx]
+	if err := p.wm.BeamDown(e); err != nil {
 		p.status = err.Error()
 		return
 	}
-	p.status = "Colonist beamed down."
+	p.status = beamedDownLine(e)
 	p.refreshCrew()
 }
 
@@ -874,6 +888,28 @@ func (p *starMapPanel) Update() {
 	p.planList.Update()
 	p.beamDownBtn.Update()
 	p.beamUpBtn.Update()
+	if p.enviroShown() {
+		p.enviroToggle.On = !p.wm.beamBare
+		p.enviroToggle.Update()
+	}
+}
+
+// enviroShown reports whether the Star Map shows "Beam down in enviro
+// gear": the ship in view has a suit locker.
+func (p *starMapPanel) enviroShown() bool {
+	return !spreadRun() && !observerRun() && p.ship().enviroLocker() != nil
+}
+
+// beamedDownLine is the Star Map's line for e just beamed down: what of the
+// enviro outfit they wear and what it keeps off (decisions 3 and 9).
+func beamedDownLine(e *ecs.Entity) string {
+	switch n := workerai.WornEnviro(e); {
+	case n == 4:
+		return "Colonist beamed down in the enviro outfit." // DRAFT
+	case n > 0:
+		return fmt.Sprintf("Colonist beamed down with %d of 4 enviro pieces: kept off radiation, not out of vacuum.", n) // DRAFT
+	}
+	return "Colonist beamed down without enviro gear." // DRAFT
 }
 
 func (p *starMapPanel) Transition() state.StateInterface {
@@ -1211,6 +1247,9 @@ func (p *starMapPanel) Draw(screen *ebiten.Image) {
 		p.scanBtn.Draw(screen)
 		p.beamDownBtn.Draw(screen)
 		p.beamUpBtn.Draw(screen)
+		if p.enviroShown() {
+			p.enviroToggle.Draw(screen)
+		}
 	}
 
 	// Selected-destination info (right of the crew columns).

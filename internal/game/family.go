@@ -374,6 +374,10 @@ func (s *MainState) becomeTeen(e *ecs.Entity, l *components.LifeComponent) {
 	if n == nil {
 		return
 	}
+	// A teen grows into uniform, with no outfit from nowhere (decision 5):
+	// the pieces the new body was made in are taken away. The pistol and
+	// ration it was made with stay, as before.
+	stripVacuumGear(n)
 	if ea, ok := n.GetComponent(components.EquipmentAppearance).(*components.EquipmentAppearanceComponent); ok {
 		ea.Build = "teen"
 		if look.Body != "" {

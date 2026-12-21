@@ -1,6 +1,7 @@
 {"name":"unit_tab_tooltips","seed":777,"config":{"rivalsByCount":true}}
 # The colonist panel's tabs: a Gear row's tooltip shows on the Gear tab and
-# not on another tab with the cursor on the same spot.
+# not on another tab with the cursor on the same spot. The crew wake in
+# uniform (enviro_outfit_plan.md), so the row is the Right Hand's pistol.
 {"op":"wait","ticks":10}
 {"op":"click","target":"title:new"}
 {"op":"click","target":"title:name"}
@@ -24,12 +25,12 @@
 {"op":"click","target":"unittab:gear"}
 {"op":"wait","ticks":2}
 {"op":"screenshot","name":"gear_tab"}
-{"op":"move","at":[360,348]}
+{"op":"move","at":[360,274]}
 {"op":"wait","ticks":45}
-{"op":"assert","path":"hud.unit_tooltip","eq":"Enviro Suit"}
+{"op":"assert","path":"hud.unit_tooltip","eq":"Laser Pistol"}
 {"op":"screenshot","name":"gear_hovered"}
 {"op":"click","target":"unittab:who"}
-{"op":"move","at":[360,348]}
+{"op":"move","at":[360,274]}
 {"op":"wait","ticks":45}
 {"op":"assert","path":"hud.unit_tab","eq":"who"}
 {"op":"assert","path":"hud.unit_tooltip","eq":""}

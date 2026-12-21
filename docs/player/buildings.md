@@ -79,8 +79,15 @@ see [Materials and Foraging](materials.md).
 
 <!-- DRAFT: hull breach stage 1. -->
 Holds up to 4 space suits and nothing else (4 metal). Every ship
-starts with one, stocked. Anyone sent to work in vacuum without enviro
-gear suits up from a rack by themselves; see [Colonists → Space suits](colonists.md#space-suits).
+starts with one, stocked. Anyone sent to work in vacuum without the whole
+enviro outfit suits up from a rack by themselves; see [Colonists → Space suits](colonists.md#space-suits).
+
+### Suit Locker
+
+<!-- DRAFT: enviro_outfit_plan.md. -->
+Holds enviro outfits and nothing else, as many as are put in (4 metal).
+Every new ship has one beside its suit rack, holding the crew's outfits;
+see [Colonists → The enviro outfit](colonists.md#the-enviro-outfit).
 
 ### Crib, Toy Chest
 

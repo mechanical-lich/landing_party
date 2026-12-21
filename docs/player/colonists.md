@@ -287,17 +287,40 @@ Equipped items fill body slots — right/left hand, head, torso, legs, feet — 
 
 Gear drives a colonist's **ATK** and **DEF** modifiers (shown in the panel). Since their base combat stats are weak, weapons and armor are the main way to make colonists survivable.
 
+### The enviro outfit
+
+<!-- DRAFT: enviro_outfit_plan.md. -->
+The crew wake in uniform. Each person's enviro outfit (helmet, suit, pants
+and boots) is put in the **suit locker** beside the suit rack as they wake.
+Any one piece keeps off radiation; only the whole outfit lets someone stand
+in vacuum. The outfit is armour too (DEF +5 in all), so someone out of it
+fights worse.
+
+- **Suit up** on the Gear tab sends the person to the locker to put the
+  whole outfit on; what it covers goes into their bag. **Stow outfit** hangs
+  it back up and puts their own gear on again. Either order takes over from
+  what they were doing.
+- **Beaming down**, a person goes in enviro gear unless you turn off
+  **Beam down in enviro gear** under the Star Map's On Ship list: a piece
+  goes on only where nothing is worn, so armour someone already wears stays
+  on. The Star Map's line says what they landed in: the whole outfit, some
+  pieces (kept off radiation, not out of vacuum), or none.
+- **Back aboard**, the outfit goes back into the locker by itself; other
+  armour stays as it was. Someone going into a stasis pod stows it first.
+- A teen grows into uniform, with no outfit of their own: give them one
+  from the locker or an armour bench.
+
 ### Space suits
 
 <!-- DRAFT: hull breach stage 1 (hull_breach_plan.md). -->
 Work on a tile open to space (a hull breach's Patch) needs protection
-from vacuum. The enviro gear everyone wakes in is enough, and its wearer
-works as they are. Anyone without it uses a space suit, which you never
+from vacuum. The whole enviro outfit is enough, and its wearer works as
+they are. Anyone without it (the crew wake in uniform) uses a space suit, which you never
 hand out: whoever takes the work walks to a suit rack,
 puts a suit on over their gear, does the work and hangs the suit back once
 no work in vacuum is left. A suit's air does not run out, but its wearer
 works at three quarters of their speed and carries half as much. How many
-people without enviro gear work in vacuum at once is how many suits there
+people without the whole outfit work in vacuum at once is how many suits there
 are on the racks.
 Every ship starts with a rack: two suits on a colony ship, science vessel
 or transport, four on a military or exploration ship. A suited person who dies drops the

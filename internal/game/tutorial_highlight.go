@@ -186,6 +186,8 @@ func (b *tutorialBridge) dashWidget(name string) minui.Element {
 			}
 		case "podsBtn":
 			return p.podsBtn
+		case "enviroToggle": // Beam down in enviro gear (enviro_outfit_plan.md)
+			return p.enviroToggle
 		case "tmFTL":
 			if p.travelOpen {
 				return p.tmFTLBtn

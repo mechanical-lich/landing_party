@@ -28,7 +28,7 @@
         "Skills": {
             "Skills": [
                 "radiation_resist",
-                "vacuum_resist"
+                "vacuum_seal"
             ]
         }
     },
@@ -61,7 +61,7 @@
         "Skills": {
             "Skills": [
                 "radiation_resist",
-                "vacuum_resist"
+                "vacuum_seal"
             ]
         }
     },
@@ -94,7 +94,7 @@
         "Skills": {
             "Skills": [
                 "radiation_resist",
-                "vacuum_resist"
+                "vacuum_seal"
             ]
         }
     },
@@ -127,7 +127,7 @@
         "Skills": {
             "Skills": [
                 "radiation_resist",
-                "vacuum_resist"
+                "vacuum_seal"
             ]
         }
     },

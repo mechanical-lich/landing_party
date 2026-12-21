@@ -140,6 +140,9 @@ func TestLivesFamily(t *testing.T) {
 		teen.GetComponent(components.EquipmentAppearance).(*components.EquipmentAppearanceComponent).Build != "teen" {
 		t.Fatalf("child did not become a teen worker: %+v", teen)
 	}
+	if n := workerai.WornEnviro(teen); n != 0 {
+		t.Errorf("a teen grew into %d enviro pieces; want uniform, no outfit from nowhere", n)
+	}
 	tl := components.LifeOf(teen)
 	if tl.Job != "labourer" {
 		t.Errorf("teen job %q", tl.Job)

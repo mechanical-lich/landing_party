@@ -96,6 +96,18 @@ type UnequipItemRequestedEvent struct {
 
 func (e UnequipItemRequestedEvent) GetType() event.EventType { return UnequipItemRequestedEventType }
 
+const OutfitRequestedEventType event.EventType = "outfit_requested"
+
+// OutfitRequestedEvent is the Gear tab's Suit up (On) or Stow outfit: the
+// person puts on, or hangs up, the whole enviro outfit at the suit locker
+// (enviro_outfit_plan.md).
+type OutfitRequestedEvent struct {
+	ColonistEntity *ecs.Entity
+	On             bool
+}
+
+func (e OutfitRequestedEvent) GetType() event.EventType { return OutfitRequestedEventType }
+
 const SetTaskFilterEventType event.EventType = "set_task_filter"
 
 // SetTaskFilterEvent is fired when the player toggles a task type on/off for a colonist.

@@ -139,14 +139,18 @@ func TestHullsEveryVessel(t *testing.T) {
 				in(shieldBlueprint, shieldRoom),
 				in(lives.Get().Farm.Vat, vatRoom),
 			}
-			// The suit rack (hull_breach_plan.md, decision 4): in the start
-			// or engine room, reached without digging, off any doorway.
+			// The suit rack (hull_breach_plan.md, decision 4): reached
+			// without digging, off any doorway; in the start room or the
+			// crew's own pod room, never the engine room the opening
+			// breaches (enviro_outfit_plan.md, decision 11: the colony
+			// ship's moved to its pod room), and so its suit locker.
 			if len(st[suitRackBlueprint]) != 1 {
 				t.Fatalf("%d suit racks", len(st[suitRackBlueprint]))
 			}
 			rack := st[suitRackBlueprint][0]
-			if pc, _ := entityPos(rack); !start.In(pc.GetX(), pc.GetY()) && !engine.In(pc.GetX(), pc.GetY()) {
-				t.Fatalf("the suit rack at (%d,%d) is not in the start or engine room", pc.GetX(), pc.GetY())
+			crew := h.PodRooms()[0]
+			if pc, _ := entityPos(rack); !start.In(pc.GetX(), pc.GetY()) && !crew.In(pc.GetX(), pc.GetY()) || engine.In(pc.GetX(), pc.GetY()) {
+				t.Fatalf("the suit rack at (%d,%d) is not in the start room or the crew's pod room", pc.GetX(), pc.GetY())
 			} else {
 				for _, d := range h.Doorways() {
 					if absI(d.X-pc.GetX())+absI(d.Y-pc.GetY()) <= 1 {

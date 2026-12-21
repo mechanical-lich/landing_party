@@ -38,6 +38,8 @@
     "escort": {"family": "hauling", "name": "To the brig", "icon": [224, 48]},
     "equip": {"family": "hauling", "name": "Equip", "icon": [96, 80]},
     "unequip": {"family": "hauling", "name": "Unequip", "icon": [96, 80]},
+    "outfit_on": {"family": "hauling", "name": "Suit up", "icon": [96, 80]},
+    "outfit_off": {"family": "hauling", "name": "Stow outfit", "icon": [96, 80]},
 
     "attack": {"family": "combat", "name": "Attack", "icon": [80, 64]},
 

@@ -60,6 +60,10 @@ func campaignRoot(name string) string {
 // current location to disk and activating (resuming or generating) another.
 type WorldManager struct {
 	Campaign *campaign.Campaign
+	// beamBare is the Star Map's "Beam down in enviro gear" turned off
+	// (enviro_outfit_plan.md, decision 4: on by default). Not saved: a
+	// new WorldManager (a new or loaded campaign) starts with it on.
+	beamBare bool
 	// end is a spreading race's end screen, waiting for the state that is up
 	// (race_run.go).
 	end *CampaignEndState
@@ -1987,6 +1991,14 @@ func (wm *WorldManager) BeamDown(colonist *ecs.Entity) error {
 	if colonist == nil || !sh.has(colonist) {
 		return fmt.Errorf("no colonist selected")
 	}
+	// In enviro gear (enviro_outfit_plan.md, decision 4, on unless the
+	// player turned it off): a piece from the suit locker in each empty
+	// slot; armour worn stays on (decision 9).
+	if !wm.beamBare {
+		if sc := sh.enviroLocker(); sc != nil {
+			workerai.FillEmptyFrom(colonist, sc)
+		}
+	}
 	// Remove from the ship BEFORE repositioning: RemoveEntity clears the spatial
 	// index at the entity's current position, so moving it first would leave a
 	// stale occupant on the old ship tile.
@@ -2049,6 +2061,11 @@ func (wm *WorldManager) BeamUp(e *ecs.Entity) error {
 	}
 	tagColonistSettlement(e, sh.name()) // now a ship-settlement member
 	shipLvl.AddEntity(e)
+	// Back aboard, the enviro outfit goes into the suit locker by itself
+	// (decision 2); other armour stays as it was.
+	if sc := sh.enviroLocker(); sc != nil {
+		workerai.StowOutfit(e, sc)
+	}
 	if countLevelColonists(wm.Current().level, wm.currentColonyName()) == 0 {
 		wm.Campaign.RecordLive("colony_left", wm.orbitOf(sh), map[string]string{"colony": wm.Campaign.ColonyDisplayName()})
 	}

@@ -227,15 +227,18 @@ func TestSuitsLimitVacuumWork(t *testing.T) {
 	}
 }
 
-// Someone in enviro gear (decision 7; the owner: it counts) takes vacuum
-// work as they are, with no suit from the rack.
+// Someone in the whole enviro outfit (decision 7; the enviro outfit's
+// decision 3: the full set) takes vacuum work as they are, with no suit
+// from the rack.
 func TestEnviroWearerNeedsNoSuit(t *testing.T) {
 	_, wm, ms, e := breachRun(t, "colony", 1)
-	piece, err := factory.Create("enviro_suit", 0, 0, 0)
-	if err != nil {
-		t.Fatal(err)
+	for _, bp := range []string{"enviro_helmet", "enviro_suit", "enviro_legs", "enviro_boots"} {
+		piece, err := factory.Create(bp, 0, 0, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		e.GetComponent(rlcomponents.Inventory).(*rlcomponents.InventoryComponent).Equip(piece)
 	}
-	e.GetComponent(rlcomponents.Inventory).(*rlcomponents.InventoryComponent).Equip(piece)
 	if !workerai.VacuumReady(e) {
 		t.Fatal("enviro gear is not ready for vacuum work")
 	}

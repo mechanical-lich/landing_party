@@ -54,6 +54,8 @@ var (
 			"suit_rack",
 			// Materials stage 3: the reactor (order 31).
 			"reactor",
+			// The enviro outfit stowed: the suit locker (order 31, after the reactor by name).
+			"enviro_locker",
 			// Wounds stage 1: the treatment bed (order 32).
 			"treatment_bed",
 			// Farming stage 3: the trough (order 33).

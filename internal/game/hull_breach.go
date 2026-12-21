@@ -91,7 +91,7 @@ func (s *MainState) patchContext(x, y, z int) {
 		s.SetContext("Patch", "Click or drag over hull breaches to patch them.", "") // DRAFT
 		return
 	}
-	body := fmt.Sprintf("Patch this breach: %s. A Labourer does it, in enviro gear or suited from a rack.", repairCostText(construction.GetBuildable(patchBuild).Cost)) // DRAFT
+	body := fmt.Sprintf("Patch this breach: %s. A Labourer does it, in a full enviro outfit or suited from a rack.", repairCostText(construction.GetBuildable(patchBuild).Cost)) // DRAFT
 	if why := vacuumWaiting(s.level, s.colonyName()); why != "" {
 		body += " Waiting: " + why + "."
 	}
@@ -262,7 +262,32 @@ func vmBreachState(wm *WorldManager) map[string]any {
 		"racks":        workerai.SuitRacks(lvl, owner),
 		"suits_racked": workerai.SuitsStored(lvl, owner),
 		"suits_worn":   workerai.SuitsWorn(lvl, owner),
+		// The enviro outfit stowed (enviro_outfit_plan.md): pieces in the
+		// suit locker, and people aboard in the whole outfit or in part.
+		"enviro_stowed":   enviroStowed(sh),
+		"outfits_whole":   outfitsWorn(sh, true),
+		"outfits_partial": outfitsWorn(sh, false),
 	}
+}
+
+// enviroStowed counts the enviro pieces in sh's suit locker (-1: none).
+func enviroStowed(sh *playerShip) int {
+	if sc := sh.enviroLocker(); sc != nil {
+		return len(sc.Items)
+	}
+	return -1
+}
+
+// outfitsWorn counts sh's people aboard in the whole enviro outfit (whole)
+// or in one to three pieces of it.
+func outfitsWorn(sh *playerShip, whole bool) int {
+	n := 0
+	for _, e := range sh.colonists() {
+		if w := workerai.WornEnviro(e); whole && w == 4 || !whole && w > 0 && w < 4 {
+			n++
+		}
+	}
+	return n
 }
 
 // vmBreachDebug is `debug breach <n>`: n corners of the ship's engine room
@@ -293,8 +318,8 @@ func vmBreachDebug(wm *WorldManager, rest string) (string, error) {
 	return fmt.Sprintf("breach tiles %v", sh.breaches()), nil
 }
 
-// stripVacuumGear takes off and discards every worn item of e's that gives
-// vacuum_resist (the enviro pieces), returning how many: a test's and a
+// stripVacuumGear takes off and discards every worn enviro piece of e's
+// (and any item giving vacuum_resist), returning how many: a test's and a
 // vmtest's way to a person who must suit up.
 func stripVacuumGear(e *ecs.Entity) int {
 	if e == nil || !e.HasComponent(rlcomponents.Inventory) {
@@ -303,7 +328,7 @@ func stripVacuumGear(e *ecs.Entity) int {
 	inv := e.GetComponent(rlcomponents.Inventory).(*rlcomponents.InventoryComponent)
 	n := 0
 	for _, it := range wornGear(inv) {
-		if it.HasComponent(components.Skills) && it.GetComponent(components.Skills).(*components.SkillsComponent).Has("vacuum_resist") {
+		if workerai.IsEnviroPiece(it) || it.HasComponent(components.Skills) && it.GetComponent(components.Skills).(*components.SkillsComponent).Has("vacuum_resist") {
 			unslot(inv, it)
 			n++
 		}

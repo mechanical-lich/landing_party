@@ -374,6 +374,10 @@ func (wm *WorldManager) PutInPod(e *ecs.Entity, pod *ecs.Entity) error {
 	if am, ok := e.GetComponent(rlcomponents.AIMemory).(*rlcomponents.AIMemoryComponent); ok {
 		am.State = "idle"
 	}
+	// The outfit is stowed first: a sleeper sleeps in uniform (decision 2).
+	if sc := sh.enviroLocker(); sc != nil {
+		workerai.StowOutfit(e, sc)
+	}
 	body, err := json.Marshal(world.EntityToSaveEntity(e))
 	if err != nil {
 		return err

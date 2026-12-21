@@ -462,7 +462,7 @@ var buildOrderItems = []hudBuildOrderItem{
 	// DRAFT: the Catch order (farming_plan.md, stage 3).
 	{id: "catch", label: "Catch", description: "Click an animal to catch it alive: a Farmer carries it to a pen with room for it. Needs Husbandry and a pen.", mode: CursorModeCatch},
 	// DRAFT: the Patch order (hull_breach_plan.md, stage 1).
-	{id: "patch", label: "Patch", description: "Click or drag over hull breaches to patch them. A Labourer does it, in enviro gear or in a space suit taken from a suit rack. 2 metal ore a tile.", mode: CursorModePatch},
+	{id: "patch", label: "Patch", description: "Click or drag over hull breaches to patch them. A Labourer does it, in a full enviro outfit or in a space suit taken from a suit rack. 2 metal ore a tile.", mode: CursorModePatch},
 	// DRAFT: the Take apart order (dismantling_plan.md, stage 1).
 	{id: "take_apart", label: "Take apart", description: "Click one of your fixtures, or drag over several, to take it apart: a Labourer does it, in half the time it took to build, and some of what it cost comes back on the ground.", mode: CursorModeTakeApart},
 	// DRAFT: the Take the helm order (getting_a_ship_plan.md, stage 1).
@@ -1370,6 +1370,28 @@ func (h *HUDScreen) ShowUnitModal(colonist *ecs.Entity, storageItems []StorageIt
 				lbl.SetSize(rowW, rowH)
 				page.AddContent(lbl)
 			}
+		}
+		// The enviro outfit as one order each way (enviro_outfit_plan.md):
+		// Suit up while a piece is missing, Stow outfit while one is worn.
+		wornN := enviroWorn(inv)
+		for _, o := range []struct {
+			id, text string
+			on, show bool
+		}{
+			{"outfit_on", "[Suit up]", true, wornN < 4},       // DRAFT
+			{"outfit_off", "[Stow outfit]", false, wornN > 0}, // DRAFT
+		} {
+			if !o.show {
+				continue
+			}
+			captured := o
+			mi := minui.NewMenuItem(o.id, o.text)
+			mi.SetBounds(minui.Rect{X: 0, Y: 0, Width: rowW, Height: rowH})
+			mi.OnClick = func() {
+				event.GetQueuedInstance().QueueEvent(OutfitRequestedEvent{ColonistEntity: colonist, On: captured.on})
+				h.colonistModal.SetVisible(false)
+			}
+			page.AddContent(mi)
 		}
 	}
 
@@ -2540,4 +2562,16 @@ func (h *HUDScreen) ForgetStations(gone func(*ecs.Entity) bool) {
 	if gone(h.hoveredEntity) {
 		h.hoveredEntity = nil
 	}
+}
+
+// enviroWorn is how many enviro outfit pieces inv wears on head, torso,
+// legs and feet.
+func enviroWorn(inv *rlcomponents.InventoryComponent) int {
+	n := 0
+	for _, item := range []*ecs.Entity{inv.Head, inv.Torso, inv.Legs, inv.Feet} {
+		if item != nil && item.HasComponent(rlcomponents.Armor) && slices.Contains(item.GetComponent(rlcomponents.Armor).(*rlcomponents.ArmorComponent).Tags, "enviro") {
+			n++
+		}
+	}
+	return n
 }

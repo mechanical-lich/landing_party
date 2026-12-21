@@ -14,9 +14,24 @@ import (
 	"github.com/mechanical-lich/mlge/ecs"
 )
 
-// Has returns true if the entity has the named skill, either innate or via
-// equipped gear.
+// SetSkills are the skills only a whole set gives (enviro_outfit_plan.md,
+// decision 3): a skill held when the head, torso, legs and feet worn each
+// hold its piece skill. vacuum_resist needs the whole enviro outfit (each
+// piece holds vacuum_seal); radiation_resist stays one piece.
+var SetSkills = map[string]string{"vacuum_resist": "vacuum_seal"}
+
+// Has returns true if the entity has the named skill, either innate, via
+// equipped gear, or via a whole set (SetSkills).
 func Has(entity *ecs.Entity, skill string) bool {
+	if has(entity, skill) {
+		return true
+	}
+	piece, ok := SetSkills[skill]
+	return ok && FullSet(entity, piece)
+}
+
+// has is Has without the sets.
+func has(entity *ecs.Entity, skill string) bool {
 	if entity == nil {
 		return false
 	}
@@ -78,5 +93,27 @@ func All(entity *ecs.Entity) []string {
 			add(item.GetComponent(components.Skills).(*components.SkillsComponent).Skills)
 		}
 	}
+	for skill, piece := range SetSkills {
+		if FullSet(entity, piece) {
+			add([]string{skill})
+		}
+	}
 	return out
+}
+
+// FullSet reports whether entity wears, on each of head, torso, legs and
+// feet, an item that holds the piece skill: a whole set
+// (enviro_outfit_plan.md, open point 3). A space suit or a body does not
+// count; only the worn pieces do.
+func FullSet(entity *ecs.Entity, piece string) bool {
+	if entity == nil || !entity.HasComponent(rlcomponents.Inventory) {
+		return false
+	}
+	inv := entity.GetComponent(rlcomponents.Inventory).(*rlcomponents.InventoryComponent)
+	for _, item := range []*ecs.Entity{inv.Head, inv.Torso, inv.Legs, inv.Feet} {
+		if item == nil || !item.HasComponent(components.Skills) || !item.GetComponent(components.Skills).(*components.SkillsComponent).Has(piece) {
+			return false
+		}
+	}
+	return true
 }
