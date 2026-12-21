@@ -718,7 +718,8 @@ the Engineer", `campaign.md` "The transit shield", `lives.md` (jobs),
 
 ### Known problems
 
-- **Every hull's bridge is behind rubble** (stage 1), so on a new ship
+- **Every hull's bridge is behind rubble** (stage 1; kept by the owner,
+  decision 22, so this is how a ship starts and not a fault), so on a new ship
   nobody can reach the helm, the table or the console until a Labourer
   digs the doorway: the jobs are open but nobody takes them (out of
   reach), and a player-set Pilot passes the helm over and stands in at

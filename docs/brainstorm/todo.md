@@ -2,7 +2,7 @@
 
 Two parts. "What is left" is a survey of every plan in this folder
 against what is built, first made 2026-12-20 against `dev` (32f821b) and
-brought up to date the same evening against `dev` (fae8a7f). The sections
+brought up to date the same evening against `dev` (d836ac9). The sections
 after it ("Older open notes", "Verify", "Done") are the earlier list,
 audited 2026-10-29 against `dev` (d3f4e56) and added to since; they were
 not re-audited for the survey, so some of their items may be done.
@@ -28,18 +28,28 @@ not re-audited for the survey, so some of their items may be done.
   the hop risk, and the player learns both at Contact, by Parley, from a
   boarded ship's log or a prisoner). Its words and numbers are DRAFT for
   the owner. Left for later: one rival sent to the player's own target.
+- `ship_stations_plan.md` stage 2a, the bridge and the Engineer (merged
+  as d836ac9, save version 12): Pilot, Navigator, Sensors and Engineer;
+  cover at half; the drive's condition and its upkeep; the awake limit
+  by beds. Every number and line DRAFT. The owner's decisions 16 to 22.
 - A pass over the small leftovers; campaign saves in tests go to a folder
   of the test's own, with a guard; the prisoner and gantry art wired.
 
 ### In flight
 
-- Ship stations stage 2a, the bridge and the Engineer: built and
-  reviewed on `claude/ship-stations-2a-bf9ccc`, ready for the owner to
-  merge. Save version 12. Checks in `.claude/checks/ed84fea/`. The owner
-  answered its seven questions (decisions 16 to 22 in the plan).
 - The enviro outfit stowed: session "Enviro outfit stowed: design note"
-  on `claude/enviro-outfit-stowed-a9657b`. Design note written, its eight
-  recommendations approved; it builds after 2a is merged.
+  on `claude/enviro-outfit-stowed-a9657b`, building stages 1 to 3 of
+  `enviro_outfit_plan.md` (on its branch) from `dev` (d836ac9). Its
+  checks compare against `.claude/checks/ed84fea/`. It also moves the
+  colony ship's suit rack and the suit locker to the crew's pod room
+  (the owner's 2b decision).
+- Ship stations 2b, air and Life support: session "Ship stations 2b: air
+  and Life support, design note" on `claude/ship-stations-2b-note-2b0c6b`.
+  Design note written; the owner approved its nine recommendations with
+  the alternative on question 7 (an idle Engineer tends life support at
+  half). Building stage 1 alongside the outfit build, on the owner's word
+  to that session. Its final commit's soak was not run; its first commit
+  (the air map, nothing reading it) soaked identical to `dev`.
 
 ### Ready to build, no decisions needed
 
@@ -54,7 +64,6 @@ not re-audited for the survey, so some of their items may be done.
 | Plan | Next stage | What it needs |
 |---|---|---|
 | `wounds_sickness_plan.md` | 3: sickness | the kinds and which worlds carry them; the medicinal crop; a measure for long hunger; people off screen |
-| `ship_stations_plan.md` | 2b: air and Life support | the outfit stowed built (below); then a design |
 | the enviro outfit stowed | the build | decided 2026-12-20: crews wake in uniform with the outfit stowed, and the owner approved the design note's eight recommendations (`enviro_outfit_plan.md` on `claude/enviro-outfit-stowed-a9657b`). Its build starts once ship stations 2a is on `dev` |
 | `ship_stations_plan.md` | later | what a Captain does |
 
@@ -118,7 +127,8 @@ not re-audited for the survey, so some of their items may be done.
   had not left by the end of the run (it left at tick 75000 before),
   with more research and weapons made. The hive, autonz and run tables
   moved by their usual small amounts. `dev` needs another before it goes
-  to `main` only if code merges after `fae8a7f`.
+  to `main`: ship stations 2a merged after `fae8a7f` (its quick soaks
+  were identical to the baseline's).
 - Test-made campaign folders left in `saves/campaign` beside the owner's
   saves by runs before the save-folder fix: `contact`, `expedition_11`,
   `hive`, `mirror`, `mirror_ship`, `observer_777`, `remote`, `walk`. Not
@@ -137,9 +147,10 @@ not re-audited for the survey, so some of their items may be done.
 
 ### A suggested order
 
-1. Merge ship stations stage 2a (reviewed, ready).
-2. Build the enviro outfit stowed on top of it: it unblocks air and hull
-   breaches 2, and makes radiation gear matter.
+1. Review and merge the enviro outfit stowed when its session reports:
+   it unblocks air and hull breaches 2, and makes radiation gear matter.
+2. Review and merge ship stations 2b stage 1 after it; its later stages
+   follow.
 3. Then a direction: ship combat; or the wounds stage 3 decisions; or
    civilizations.
 
