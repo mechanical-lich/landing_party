@@ -513,6 +513,24 @@ at once), and offered it here or next, the owner: "Add it to this branch".
     This replaces decision 31's "not rival decks, derelicts before
     claiming".
 
+Told on 2026-12-21 that a boarded rival ship is built with holes in its
+hull (so its own crew stand in a ship without air, and a military crew
+wear a space suit over their marine armour to live), and offered two
+changes, the owner: "Yah, I think there was a misunderstanding. Rival
+ships should start sealed and have a sealed airlock for boarding. Combat
+would later introduce the idea of shooting holes into those ships as
+well."
+
+36. **A rival ship starts sealed, with a sealed airlock for boarding.**
+    Holes in a rival's hull come later, from ship combat. This replaces
+    decision 34's "the holes a party boards by are hull breaches, so a
+    claimed ship has no air until the player patches them". Not built
+    yet. Open for its build (the coordinator's reading, not the owner's
+    words): how the party gets in (today it beams aboard; "for boarding"
+    may mean entering by the airlock), that a claimed ship then has air
+    from the start, that the military crew's space suit over armour is
+    no longer needed, and that derelicts keep their holes.
+
 ## Stage 2b: air and Life support: design
 
 Decided: see "Decisions on stage 2b" (23 to 31) above; question 7

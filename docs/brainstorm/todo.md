@@ -42,24 +42,31 @@ not re-audited for the survey, so some of their items may be done.
 - A pass over the small leftovers; campaign saves in tests go to a folder
   of the test's own, with a guard; the prisoner and gantry art wired.
 
-### In flight (2026-12-21, morning)
+### In flight (2026-12-21)
 
-- Ship stations 2b, air and Life support: stage 1 (rooms without air)
-  built and reviewed on `claude/ship-stations-2b-note-2b0c6b`, ready for
-  the owner to merge. Code at c312a52; save version stays 12. It carries
-  the merge of `dev` with the outfit, the words on air, a fix to an
-  outfit test that depended on test order, and a new tutorial step,
-  "Patch the breach", before the landing (the owner's decision 32, given
-  to that session). Checks: the soak on e8f52ba identical to the
-  baseline (only tutorial files and tests changed after it);
-  `make test` and `vmtest-all` (103 of 103) on c312a52.
+- Ship stations 2b, air and Life support: stage 1 is on `dev` (3a843d6,
+  "Air and airlocks"), code as 583329e, save version 12. Beyond rooms
+  without air it carries a tutorial step, "Patch the breach" (decision
+  32); an airlock on every ship, and a boarded ship's holes as breaches
+  to patch once claimed (decision 34); air aboard boarded ships and
+  derelicts from boarding (decision 35). Reviewed after the merge: the
+  soak on 583329e identical to the baseline, `make test` and
+  `vmtest-all` (103 of 103) pass. Its session is archived and its branch
+  deleted.
+- Ship stations 2b, stage 2 (life support, its condition, the Life
+  support job, the Engineer's cover): building in a new session, from
+  `dev` at 3a843d6. It raises the save version. Baseline logs:
+  `.claude/checks/583329e/`.
 
 ### Pick up here
 
-1. The owner merges 2b stage 1.
-2. On the owner's word, 2b stage 2 (life support, its condition, the
-   Life support job, the Engineer's cover), then stage 3 (failing, the
-   reserve, the emergency suit-up).
+1. Review 2b stage 2 when its session reports.
+1a. Review the sealed rival ships build (decision 36 of the stations
+   plan, 2026-12-21: a rival ship starts sealed with a sealed airlock;
+   the party still beams in) when its session reports. Building in its
+   own session from `dev` at 3a843d6, beside stage 2.
+2. On the owner's word, 2b stage 3 (failing, the reserve, the emergency
+   suit-up).
 
 ### Ready to build, no decisions needed
 
