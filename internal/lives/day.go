@@ -106,6 +106,10 @@ type Job struct {
 	// other's posts ("bridge").
 	Posts []string `json:"posts,omitempty"`
 	Cover string   `json:"cover,omitempty"`
+	// CoverIdle is the engine room's looser cover (decision 29): one of the
+	// job stands in at another's post of the group whenever their own has
+	// nothing to do, not only when another of their job staffs it.
+	CoverIdle bool `json:"cover_idle,omitempty"`
 }
 
 // DayRules is data/lives.json's day block.
@@ -371,6 +375,10 @@ const (
 	MoodFTLAwake = "ftl_awake"
 	// MoodFTLShaken: shaken by an awake hop (stage 3).
 	MoodFTLShaken = "ftl_shaken"
+	// MoodStaleAir: life support worn below its mark (ship_stations_plan.md,
+	// stage 2b); renewed while it lasts, so it runs out within the hour off
+	// the ship.
+	MoodStaleAir = "stale_air"
 	// MoodShipWrong: a thing a hop left is aboard (stage 5).
 	MoodShipWrong    = "ship_wrong"
 	MoodHungry       = "hungry"

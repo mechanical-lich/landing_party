@@ -1,0 +1,66 @@
+{"name":"life_support","seed":915,"config":{"rivalsByCount":true}}
+# Ship stations, stage 2b, build stage 2 (docs/brainstorm/ship_stations_plan.md,
+# decisions 27 and 29): life support. The military ship, six awake, its life
+# support unit in the engine room beside the console and the power board.
+# Fresh, nobody takes the job and the header says nothing. Worn below 70
+# (debug) the air is stale: the header reads "Air: N" beside "Drive: N",
+# everyone feels it, someone takes the Life support job and stands at the
+# unit. Made an Engineer with the drive full, the same person tends the
+# unit at half; the drive worn calls them back.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"VM Life Support"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"915"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:vessel_next"}
+{"op":"click","target":"title:vessel_next"}
+{"op":"click","target":"title:vessel_next"}
+{"op":"assert","path":"title_fields.setup.0","eq":"Military ship"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"wait","ticks":5}
+{"op":"debug","cmd":"wake 6"}
+{"op":"debug","cmd":"hour 10"}
+{"op":"wait","ticks":300}
+{"op":"assert","path":"posts","eq":null}
+{"op":"debug","cmd":"focus life_support_unit"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"fresh_nobody_at_unit"}
+# Stale: someone takes the job.
+{"op":"debug","cmd":"air wear 38"}
+{"op":"wait_until","path":"posts.holders.life_support","gte":1,"max_ticks":3000}
+{"op":"wait_until","path":"posts.staff.life_support","gte":1,"max_ticks":20000}
+{"op":"assert","path":"posts.stale","eq":true}
+{"op":"debug","cmd":"focus life_support_unit"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"life_support_at_unit"}
+{"op":"debug","cmd":"drive wear 41"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"header_air_and_drive"}
+{"op":"click","target":"tab:crew"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"crew_life_support"}
+{"op":"click","target":"tab:ships"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"ships_tab"}
+{"op":"click","target":"dash:returnShipBtn"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":60}
+# An idle Engineer, the drive full: the unit at half.
+{"op":"debug","cmd":"drive wear 0"}
+{"op":"debug","cmd":"air wear 20"}
+{"op":"debug","cmd":"setjob @life_support engineer"}
+{"op":"wait_until","path":"posts.staff.life_support","eq":0.5,"max_ticks":20000}
+{"op":"assert","path":"posts.staff.engineer","eq":null}
+{"op":"debug","cmd":"focus life_support_unit"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"engineer_covers_unit"}
+# The drive worn: back to the engine room.
+{"op":"debug","cmd":"drive wear 15"}
+{"op":"wait_until","path":"posts.staff.engineer","gte":1,"max_ticks":20000}
+{"op":"assert","path":"posts.staff.life_support","eq":null}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"engineer_back_at_drive"}

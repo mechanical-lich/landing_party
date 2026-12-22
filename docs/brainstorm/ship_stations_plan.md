@@ -1,6 +1,6 @@
 # Ship stations plan
 
-Status: plan, first decisions settled (see Decisions); stage 1 built (see "As built (stage 1)"); stage 2a built (see "As built (stage 2a)"); stage 2b designed and decided (see "Decisions on stage 2b"), its build stage 1 built (see "As built (stage 2b, build stage 1: air in breached rooms)"). Written
+Status: plan, first decisions settled (see Decisions); stage 1 built (see "As built (stage 1)"); stage 2a built (see "As built (stage 2a)"); stage 2b designed and decided (see "Decisions on stage 2b"), its build stages 1 and 2 built (see "As built (stage 2b, build stage 1: air in breached rooms)" and "As built (stage 2b, build stage 2: life support and its job)"). Written
 2026-12-02 against dev at 45ea2d4. It gives a design to the art recorded
 in `ship_stations_art.md`, whose intent is "parts of the ship that crew
 jobs are done at".
@@ -187,7 +187,8 @@ Every station keeps its place on the sheet and swaps texture:
      stowed is built first. Designed below ("Stage 2b: air and Life
      support: design") and decided ("Decisions on stage 2b"); build
      stage 1 (air in breached rooms) built (see "As built (stage 2b,
-     build stage 1)").
+     build stage 1)"); build stage 2 (life support and its job) built (see
+     "As built (stage 2b, build stage 2)").
 3. **Cryo and sick bay:** the Cryo tech and Surgeon; waking as work;
    wounds, sickness and their treatment.
 4. **Science bay and computing:** research by kind, surveying.
@@ -1757,6 +1758,188 @@ superseded it; it says so.)
   ship with people aboard; a directed colony has no posts.
 - **The game's log** from the `ship_posts` run: no new repeating line.
 
+
+## As built (stage 2b, build stage 2: life support and its job)
+
+Built 2026-12-21 on `claude/ship-stations-2b-stage2-8b48eb` from dev
+3a843d6. Commits: 85f9ca2 (the saved condition, the units, the job and the
+tuning, none of it acting; save version 13), ec7ed9e (the behaviour),
+b2fb7ab (the night shift), 7f112b2 (the empty shift filled first), then
+this section. Developer docs: `the_ship.md` "Life support", `lives.md`
+(jobs), `vmtest.md`; player docs: `colonists.md` "The ship's jobs" and "Air
+aboard", `star_map.md`. Every number and line is DRAFT.
+
+### What was built
+
+- **A life support unit in every hull's engine room** (decision 27). Only
+  the colony ship had one; the science vessel, military ship, exploration
+  ship and transport gained theirs in `data/hulls.json`.
+- **A condition** (`Ship.AirWear`, saved), worn by the people awake aboard,
+  docked or under way and on auxiliary power, settling at 50 unstaffed. The
+  dashboard's header shows "Air: N" beside "Drive: N" while a point or more
+  is worn; the Ships tab's row does not.
+- **Stale air** below 70: a mood of -2 on everyone awake aboard, and a
+  patched room takes twice as long to refill (from the look at which the air
+  is stale, so a refill under way slows or quickens with it).
+- **The Life support job** (decision 29): posts the unit and the water
+  reclaimer; Con, diligent and tireless; a day and a night shift as the
+  bridge (6 to 18, 18 to 6); taken by choice only while
+  the air is stale and a post is in reach; nobody's dislike; set by the
+  player at any time, labouring on the ground.
+- **The looser cover** (decision 29, the owner's by approval): an idle
+  Engineer stands at the unit at half, no second Engineer needed.
+- **The mirror** (the design's reading of decision 13, not the owner's
+  words): an idle Life support officer stands in the engine room at half (1.5
+  a day on the drive, 2.5 on the shield).
+- **The keep:** life support below full counts in the Engineer's, the drive
+  or the shield below full in Life support's.
+- **A ship with no unit** (claimed, launched without one, the unit taken
+  apart) has no condition: its air is as on dev at 3a843d6. Every room with
+  no breach has air, a patched one refills in 750 ticks, no stale air, no
+  "Air: N", nobody drawn to the job.
+- **Save version 13:** a ship's `air_wear`. As at every version before, an
+  older save (12) is refused on load, with the line that it is from an older
+  version.
+
+### Numbers (all DRAFT; `generation.json` `travel.stations.life_support` unless said)
+
+| What | Number |
+|---|---|
+| Wear (`wear_per_awake`) | 0.25 a day for each person awake (1 for every 4) |
+| Life support at the unit the whole day (`per_day`) | 4 a day; cover (`cover_share`) 2 |
+| Floor (`floor`) | 50 |
+| Stale below, and the job taken up (`mark`) | 70 |
+| A refill on stale air (`stale_refill_mult`) | 2 times `refill_ticks`: 1,500 ticks |
+| Stale air's mood (`data/lives.json` `stale_air`) | -2, 750 ticks, renewed while it lasts |
+| An idle person goes to a post (`workPoint`, in code: the header's first point, not a tuning) | at 1 point worn, stays until full |
+| Shift; stat; traits (`data/lives.json`) | 6 to 18 and a night shift 18 to 6 (half each, as the bridge); Con; diligent, tireless |
+
+### New strings (DRAFT)
+
+- The job "Life support" and its description; the Engineer's description
+  gains "With both at full, tends life support at half a Life support
+  officer's worth."
+- The unit's and the water reclaimer's descriptions
+  (`ship_stations.json`, `build.json`).
+- "Air: N" (the header), "Stale air" (the mood).
+- Player docs: `colonists.md` (the ship's jobs; Life support under Air
+  aboard), `star_map.md` (a clause on "Air").
+
+### Choices on build details
+
+- **Who wears it:** everyone aboard not in a pod: the crew, children,
+  prisoners, and sleepers in beds. Not robots, nor animals.
+- **The exploration ship's engine room** (4 by 5) had no free tile that kept
+  its corners in reach (the opening breaches them), so its auxiliary
+  generator and power board moved down a tile and the unit took the
+  generator's side. Nothing else on any hull moved, and no random draw did.
+- **No walking to and fro:** the drive under way always wears a sliver, so
+  an idle person is called at a whole point and stays until full. An
+  Engineer on a ship under way so shares their shifts between the drive and
+  the unit.
+- **Someone standing in gives way** when one of the post's own job stands
+  there. (The bridge's rule, unchanged, sends the officer elsewhere.)
+- **The mood is timed,** renewed at each look, so it ends within the hour for
+  someone who beams down.
+- **A unit in a room without air** works; nobody unprotected can stand at it.
+- **A reclaimer with no unit aboard** opens the job and holds up nothing.
+- **A unit taken apart** freezes the condition; a new one takes it up there.
+
+### What differs from the design, and why
+
+- **"Holds sixteen awake" takes two officers.** The rate, 4 a day, counts a
+  post staffed all day. On the design's one shift (8 to 18) one officer
+  staffed it 41% of the day and a full crew always ended on stale air.
+  Put to the owner as built in ec7ed9e; their answer, 2026-12-21: "Add a
+  night shift". Now, over simulated days with nobody hungry: one officer
+  49% (about eight awake), two on opposite shifts 98% (about sixteen), two
+  on one shift 57% (about nine). Twelve awake from stale air, jobs left to
+  them: a second took it up within a day on each of four seeds, and on
+  three the two were on opposite shifts by the second day and the air
+  recovered; on the fourth both worked days and it kept wearing.
+- **The empty shift is filled first.** Asked whether people choosing these
+  jobs should, the owner, 2026-12-21: "Fill the empty shift". For Life
+  support and the three bridge jobs: nobody chooses the job while someone
+  of their own shift holds it and the other shift has nobody; of two on one
+  shift, one gives it up at the next dawn. It draws no more people to the
+  job than before, and does not bind the player. The same four crews of
+  twelve all had both shifts by the third day and recovered; crews of six
+  still settle on one officer. This eases stage 2a's known problem of two
+  Pilots on one shift, but for a pair the player sets.
+- **Below 100 the job is for good.** Someone awake is always wearing it, so
+  a chosen Engineer or Life support officer who keeps the job "while below
+  full" seldom gives it up. Built as the design says; left for later, below.
+
+### Left for later
+
+The owner, 2026-12-22: "Let's add that as a todo for later." It is in
+`todo.md`, "Small leftovers"; until then it stays as built.
+
+1. **When an Engineer or Life support officer lets the job go.**
+   Recommended: the Engineer's keep counts life support only while nobody
+   holds the Life support job, and the reverse, so one of the two is kept and
+   the other goes back to work. Main alternative: as built, both kept while
+   anything is below full.
+
+### Not built
+
+- Failing, the reserve, its alert, the emergency suit-up, the claim and yard
+  warnings, reports out of sight (build stage 3, decision 28).
+- The tutorial's help page naming the ship's jobs (decision 21, a pass of
+  its own). The tutorial is unchanged.
+
+### Art needed
+
+None. The unit's and the reclaimer's sprites are stage 1's; the Life support
+job's icon is drawn (`icons.png` (160, 64)) and unused, as the other jobs'.
+
+### Tests
+
+- `internal/game/life_support_test.go`: the wear on auxiliary power, the
+  floor, staffed and covered; 12 days at 3 awake leaves 91 and wants nobody;
+  the mood and its end; the refill's time fresh and stale; no unit, no
+  condition; the job taken up on stale air and worked; an idle Engineer at
+  the unit at half, called back by the drive, relieved by an officer; the
+  mirror; the day and the night officer each at the unit; the empty
+  shift filled first; the header and the Ships row.
+- Changed: `hulls_test.go` (a unit in every engine room), `ship_posts_test.go`
+  (five jobs open aboard, nobody's dislike), `ships_save_test.go` (the
+  condition comes back from a save).
+- vmtest `life_support` (new, seed 915); state `posts` gains `air` and
+  `stale`; `debug air wear <n>`.
+
+### Checks
+
+Logs in `.claude/checks/<commit>/` of the main checkout.
+
+- **On ec7ed9e, once each:** `make test` passes (737 game tests, 183
+  campaign tests; 7m 22s on a busy machine), `make vmtest-all` 104 of 104
+  (4m 30s), `make vmtest-check` ok, `make soak` passes (8m 51s) with
+  every table identical to 583329e's.
+- **On b2fb7ab (the night shift):** `make test` passes (738 game tests, 183
+  campaign tests; 3m 52s), vmtests `life_support` and `ship_posts` pass. No
+  soak: it changes only the hours of a job worked aboard a ship, and no soak
+  has a life support unit.
+- **On 7f112b2 (the empty shift first):** `make test` passes (739 game
+  tests, 183 campaign tests; 3m 15s), vmtests `life_support`, `ship_posts`,
+  `ftl_journey` and `ships_travel` pass, `make soak-expedition` passes, its
+  table identical to 583329e's (the quick soak wakes nobody, so it does not
+  play the rule; the tests and simulated crews do). The other soaks not run:
+  the rule asks only aboard a ship whose post wants someone.
+- **On 85f9ca2 (none of it acting):** `make test` passes, `make vmtest-all`
+  103 of 103. Its soak was stopped part-way: `CLAUDE.md` asks for the long
+  checks once, on the final commit. That commit's rows did not move, so it
+  was not needed.
+- **vmtest states, 3a843d6 to 85f9ca2:** 84 scripts identical. In 18 only
+  the new job's button in the Lives tab's list or the new unit among the
+  stations in view. `ship_posts`'s first journey is 30 ticks longer at its
+  frames, and people stand elsewhere: the script puts its helm in the
+  military ship's engine room, where the unit now stands (the likely cause,
+  not traced step by step).
+- **vmtest states, 85f9ca2 to ec7ed9e:** 95 identical; in 8 only the `posts`
+  readout (`air`, `stale`, and the drive and awake limit listed with them in
+  two). `life_support` is new.
+- **The tutorial and the opening** never draw a Life support person.
 
 ## As built (stage 2b, build stage 1: air in breached rooms)
 

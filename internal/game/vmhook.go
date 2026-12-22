@@ -1680,6 +1680,20 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 		return fmt.Sprintf("%s %dx%d tile %d", h.ID, h.W(), h.H(), tw), nil
 	case "breach":
 		return vmBreachDebug(vmWorld(cur), rest) // hull breach plan, stage 1 (hull_breach.go)
+	case "air":
+		// "air wear <n>" puts life support's condition at 100 - n (ship
+		// stations, stage 2b).
+		wm := vmWorld(cur)
+		f := strings.Fields(rest)
+		if wm == nil || len(f) != 2 || f[0] != "wear" {
+			return "", fmt.Errorf("usage: air wear <0-100>, in a campaign")
+		}
+		n, err := strconv.ParseFloat(f[1], 64)
+		if err != nil || n < 0 || n > 100 {
+			return "", fmt.Errorf("usage: air wear <0-100>")
+		}
+		wm.viewedShip().record().AirWear = n
+		return fmt.Sprintf("air %.0f", wm.viewedShip().airCondition()), nil
 	case "drive":
 		// "drive restore" repairs the drive now; "drive part" puts its part
 		// in the ship's hold (the damaged opening); "drive wear <n>" puts the
@@ -4500,7 +4514,7 @@ func vmKeptAlone(level *world.Level) int {
 // vmPosts is the ship in view's posts (ship stations, stage 2a): who holds
 // each post job, how staffed each is now, the drive's condition, the
 // awake limit and the journey's gained and lost ticks. nil while nobody
-// holds a post job and the drive is unworn, so a script that never meets
+// holds a post job and the drive and life support are unworn (a point), so a script that never meets
 // them reads as before.
 func vmPosts(wm *WorldManager) map[string]any {
 	sh := wm.viewedShip()
@@ -4509,12 +4523,12 @@ func vmPosts(wm *WorldManager) map[string]any {
 		return nil
 	}
 	holders := map[string]any{}
-	for _, j := range []string{jobPilot, jobNavigator, jobSensors, jobEngineer} {
+	for _, j := range []string{jobPilot, jobNavigator, jobSensors, jobEngineer, jobLifeSupport} {
 		if n := workerai.JobHolders(lvl, sh.name(), j, nil); n > 0 {
 			holders[j] = n
 		}
 	}
-	if len(holders) == 0 && sh.rec.DriveWear == 0 {
+	if len(holders) == 0 && sh.rec.DriveWear == 0 && sh.airHeader() == "" {
 		return nil
 	}
 	staff := map[string]any{}
@@ -4524,6 +4538,7 @@ func vmPosts(wm *WorldManager) map[string]any {
 		}
 	}
 	out := map[string]any{"holders": holders, "staff": staff, "drive": math.Round(sh.driveCondition()*10) / 10,
+		"air": math.Round(sh.airCondition()*10) / 10, "stale": sh.airStale(),
 		"awake_limit": sh.awakeLimit()}
 	if t := sh.transit(); t != nil {
 		out["gained"], out["lost"], out["elapsed"], out["nav"] = t.Gained, t.Lost, t.Elapsed, t.Nav

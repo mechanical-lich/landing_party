@@ -1162,7 +1162,7 @@
     },
     "life_support_unit": {
         "name": "Life Support Unit",
-        "description": "DRAFT. Part of the engine room. Nobody works it yet: the drive keeps itself.",
+        "description": "DRAFT. Part of the engine room. Keeps the air aboard fresh, on auxiliary power too. The people awake aboard wear it; someone of the Life support job here holds it up, or an idle Engineer at half.",
         "build_time": 25,
         "is_entity": true,
         "allow_multiple": true,
@@ -1173,7 +1173,7 @@
     },
     "water_reclaimer": {
         "name": "Water Reclaimer",
-        "description": "DRAFT. Part of the engine room. Nobody works it yet: the drive keeps itself.",
+        "description": "DRAFT. Part of the engine room. A second post for Life support: someone of the job here holds up the air as at the life support unit.",
         "build_time": 25,
         "is_entity": true,
         "allow_multiple": true,

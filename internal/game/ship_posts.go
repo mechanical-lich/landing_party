@@ -45,6 +45,10 @@ func stationsCfg() campaign.StationsConfig { return campaign.TravelCfg().Station
 // installPostHooks gives the workers the game's say on the posts.
 func (wm *WorldManager) installPostHooks() {
 	workerai.PostWanted = wm.postWanted
+	workerai.PostHasWork = func(level *world.Level, job string, at bool) bool {
+		sh := wm.shipOfLevel(level)
+		return sh != nil && sh.rec != nil && sh.postHasWork(job, at)
+	}
 	workerai.OutsideHull = onGantryDeck // a patch beside a gantry is hull wall (ship_airlocks.go)
 }
 
@@ -66,6 +70,8 @@ func (wm *WorldManager) postWanted(level *world.Level, job string, holding bool)
 		return t != nil || len(sh.rec.Route) > 0
 	case jobEngineer:
 		return sh.engineerWanted(holding)
+	case jobLifeSupport:
+		return sh.lifeSupportWanted(holding)
 	}
 	return false
 }
@@ -73,20 +79,22 @@ func (wm *WorldManager) postWanted(level *world.Level, job string, holding bool)
 // engineerWanted reports an engine room with work, on a ship whose drive
 // runs. Someone takes the Engineer's job up when the drive has worn below
 // the mark where journeys slow, or the shield is failing; an Engineer
-// keeps it while the drive or the shield is below full.
+// keeps it while the drive or the shield is below full, or life support is
+// (they tend it when their own are full: life_support.go).
 func (sh *playerShip) engineerWanted(holding bool) bool {
+	if holding {
+		return sh.engineWorn() || sh.airKept() && sh.rec.AirWear > 0
+	}
 	if !sh.driveKept() {
 		return false
 	}
-	cfg := stationsCfg()
-	shield := 100
-	if sh.shield() != nil {
-		shield = sh.shieldCondition()
-	}
-	if holding {
-		return sh.rec.DriveWear > 0 || shield < 100
-	}
-	return sh.driveCondition() < cfg.DriveMark || shield < campaign.TravelCfg().Shield.FailingBelow
+	return sh.driveCondition() < stationsCfg().DriveMark ||
+		sh.shield() != nil && sh.shieldCondition() < campaign.TravelCfg().Shield.FailingBelow
+}
+
+// engineWorn reports the drive (one that runs) or the shield below full.
+func (sh *playerShip) engineWorn() bool {
+	return sh.driveKept() && (sh.rec.DriveWear > 0 || sh.shield() != nil && sh.shieldCondition() < 100)
 }
 
 // staffOf is how well job's posts aboard sh were staffed at the last look
@@ -128,6 +136,7 @@ func (wm *WorldManager) stepStations(sh *playerShip) {
 		sh.rec.NavPlot, sh.rec.NavPlotAt = max(sh.rec.NavPlot, b), stasisNow()
 	}
 	wm.upkeep(sh, n)
+	wm.upkeepAir(sh, n) // life_support.go
 }
 
 // plotHolds reports a plot at the navigation table recent enough for an

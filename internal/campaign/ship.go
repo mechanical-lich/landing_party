@@ -107,6 +107,11 @@ type Ship struct {
 	// Engineer at the engine room holds it up; with none it settles at the
 	// tuning's floor. 0 is a drive in full condition.
 	DriveWear float64 `json:"drive_wear,omitempty"`
+	// AirWear is how far life support's condition has worn down from 100 with
+	// the people awake aboard (ship_stations_plan.md, stage 2b): Life support
+	// at the unit holds it up; with none it settles at the tuning's floor. 0
+	// is life support in full condition.
+	AirWear float64 `json:"air_wear,omitempty"`
 	// ShieldMend is the part of a point of the shield's condition an
 	// Engineer has restored and not yet added to it.
 	ShieldMend float64 `json:"shield_mend,omitempty"`

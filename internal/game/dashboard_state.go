@@ -345,15 +345,23 @@ func (d *DashboardState) headerText(short bool) string {
 	} else if place := d.campaign.ShipLocation(sh.record()); d.campaign.ShipAdrift(sh.record()) {
 		site = "ADRIFT: " + place.Name + " — choose a destination"
 	}
-	info := fmt.Sprintf("Fuel: %d      Star Date: %d      %s", d.fuelAvailable(), d.campaign.Day(), site)
+	// Fuel, then the damaged opening's drive (opening.go) or a worn one
+	// (ship_posts.go), life support while worn (life_support.go), the
+	// transit shield (FTL plan, stage 4).
+	parts := []string{fmt.Sprintf("Fuel: %d", d.fuelAvailable())}
 	if sh.hasShieldRun() {
-		// The transit shield beside fuel (FTL plan, stage 4).
-		info = fmt.Sprintf("Fuel: %d      Shield: %d (%s)      Star Date: %d      %s", d.fuelAvailable(), sh.shieldCondition(), sh.shieldBand(), d.campaign.Day(), site) // DRAFT
 		if dl := sh.driveHeader(); dl != "" {
-			// The damaged opening (opening.go), a worn drive (ship_posts.go).
-			info = fmt.Sprintf("Fuel: %d      %s      Shield: %d (%s)      Star Date: %d      %s", d.fuelAvailable(), dl, sh.shieldCondition(), sh.shieldBand(), d.campaign.Day(), site) // DRAFT
+			parts = append(parts, dl)
 		}
 	}
+	if al := sh.airHeader(); al != "" {
+		parts = append(parts, al)
+	}
+	if sh.hasShieldRun() {
+		parts = append(parts, fmt.Sprintf("Shield: %d (%s)", sh.shieldCondition(), sh.shieldBand())) // DRAFT
+	}
+	parts = append(parts, fmt.Sprintf("Star Date: %d", d.campaign.Day()), site)
+	info := strings.Join(parts, "      ")
 	if d.wm.manyShips() {
 		info = sh.title() + "      " + info // which ship the header is (stage 2) DRAFT
 	}

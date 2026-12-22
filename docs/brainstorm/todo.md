@@ -121,6 +121,13 @@ not re-audited for the survey, so some of their items may be done.
 - The tutorial's job help page (`data/tutorial.json`) should name the
   four ship jobs, in a tutorial pass of its own (ship stations decision
   21).
+- An Engineer or Life support officer who chose the job seldom gives it
+  up: each keeps it while the drive, the shield or the air is below full,
+  and someone awake is always wearing the air. Suggested: each job counts
+  the other's condition only while nobody holds the other job
+  (`engineerWanted`, `lifeSupportWanted`). Put off by the owner,
+  2026-12-22; see `ship_stations_plan.md`, "As built (stage 2b, build
+  stage 2)".
 - Datapads that name a derelict adrift were left out. They need a new
   datapad kind: a field on the datapad component naming the derelict
   (saved with the level's entities, so a change to the save), a rule for

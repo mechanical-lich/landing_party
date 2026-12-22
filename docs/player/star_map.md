@@ -233,7 +233,8 @@ does. Another can be built aboard (Structures).
 **The drive** wears too, a little each day under way, and once worn enough
 journeys run slower (up to a fifth). An Engineer at the engine room keeps
 it up; with none it settles there and goes no worse. Its condition shows
-beside fuel while it is worn. (DRAFT)
+beside fuel while it is worn, and life support's beside it as "Air" (see
+[Air aboard](colonists.md#air-aboard)). (DRAFT)
 
 **Other ships take the risk too.** A rival's ship that crosses by FTL can
 come out wrong: it is lost with its crew, Legends records that it came out

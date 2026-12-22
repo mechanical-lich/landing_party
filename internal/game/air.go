@@ -1,6 +1,8 @@
 package game
 
 import (
+	"math"
+
 	"github.com/mechanical-lich/landing_party/internal/campaign"
 	"github.com/mechanical-lich/landing_party/internal/ship"
 	"github.com/mechanical-lich/landing_party/internal/world"
@@ -31,6 +33,9 @@ type deckAir struct {
 	// patched compartment's tiles have air again, by tile index.
 	ticks  int
 	refill map[int]int
+	// slow is how many times as long a refill takes (life support worn:
+	// life_support.go); 0 is 1.
+	slow float64
 	// in is a tile of each compartment inside the hull without air.
 	in [][3]int
 	// box bounds the compartments, sig a hash of what parts them there at
@@ -66,6 +71,9 @@ func (wm *WorldManager) stepAir(sh *playerShip) {
 		return
 	}
 	sh.fitClaimedAirlocks(lvl) // ship_airlocks.go
+	if len(sh.air.refill) > 0 {
+		sh.air.slow = sh.refillSlow()
+	}
 	sh.air.step(lvl, sh.mapHull(lvl))
 }
 
@@ -180,7 +188,7 @@ func (a *deckAir) update(lvl *world.Level, hull *ship.Hull, elapsed int) {
 				if left < 0 {
 					left = cfg.RefillTicks
 				} else {
-					left -= elapsed
+					left -= a.refilled(elapsed)
 				}
 				if left > 0 {
 					none = true
@@ -218,6 +226,14 @@ func (a *deckAir) update(lvl *world.Level, hull *ship.Hull, elapsed int) {
 	lvl.Air = next
 	a.box = airBounds(lvl, comps)
 	a.sig = airSignature(lvl, a.box)
+}
+
+// refilled is how far a refill gets in elapsed ticks.
+func (a *deckAir) refilled(elapsed int) int {
+	if a.slow <= 1 {
+		return elapsed
+	}
+	return max(int(math.Round(float64(elapsed)/a.slow)), 1)
 }
 
 // compartment is one closed-in space: its tiles, and whether it is open

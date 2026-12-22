@@ -46,15 +46,21 @@ machines, a treatment bed). See [Farming](farming.md), [Materials](materials.md)
 and [Wounds](#wounds-and-the-medic).
 
 <!-- DRAFT: ship stations, stage 2a. -->
-**The ship's jobs.** Aboard there are four more: the **Pilot** (the helm:
+**The ship's jobs.** Aboard there are five more: the **Pilot** (the helm:
 a journey at regular speed goes faster), the **Navigator** (the navigation
 table: journeys burn less fuel), **Sensors** (the sensor console: scans
-cost less, and a ship met is seen closely, its crew and its hold) and the
+cost less, and a ship met is seen closely, its crew and its hold), the
 **Engineer** (the engine room: keeps the drive and the transit shield in
-condition, unasked). Each stands at their station on shift; the bridge
-officers stand in at each other's stations for half the effect. People
-take them by themselves only when there is something to do (a journey
-under way, a worn drive) and they can reach the station: a new ship's
+condition, unasked) and **Life support** (the life support unit, also in the
+engine room: keeps the air fresh; see [Air aboard](#air-aboard)). The bridge
+and Life support work a day and a night shift, so a big crew awake wants a
+Life support officer on each; people choosing one of these jobs fill the
+empty shift first. Each
+stands at their station on shift; the bridge
+officers stand in at each other's stations for half the effect, and so do
+the Engineer and Life support, each whenever their own station needs
+nothing. People take them by themselves only when there is something to do (a journey
+under way, a worn drive, stale air) and they can reach the station: a new ship's
 bridge is behind rubble. You can set them at any time; on the ground they
 labour, and are that job again aboard.
 
@@ -344,6 +350,17 @@ until it is yours and you patch every one. Board in full enviro gear.
 Anyone going aboard without it (bare, or in other armour) takes a space suit
 from your rack; with none left they stay behind. It has few doors inside, so one breach can empty most
 of it until you build some.
+
+**Life support.** The unit in the ship's engine room keeps the air fresh, on
+auxiliary power too. Everyone awake aboard wears it, a point a day for every
+four of them, docked or under way; sleepers in pods do not. Its condition
+shows as "Air" beside fuel while it is worn. Below 70 the air is **stale**:
+a small weight on the mood of everyone awake aboard, and a patched room
+takes twice as long to refill. With nobody at the unit it settles at 50 and
+goes no worse. Someone in the **Life support** job at the unit, or at a
+**water reclaimer** you build, holds it up; an Engineer with nothing else to
+do holds it up half as well. A ship with no unit (one you claim or build) has
+no condition to keep.
 
 ---
 

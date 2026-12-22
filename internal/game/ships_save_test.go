@@ -109,9 +109,13 @@ func TestShipsSaveAwakeInOrbit(t *testing.T) {
 	if len(soleShip(w.wm).colonists()) == 0 || soleShip(w.wm).orbitID != w.b {
 		t.Fatalf("setup: %d awake, orbit %q", len(soleShip(w.wm).colonists()), soleShip(w.wm).orbitID)
 	}
+	soleShip(w.wm).rec.AirWear = 12.5 // life support's condition is saved
 	loaded := checkRoundTrip(t, w.wm)
 	if loaded.Current() == nil || loaded.Current().locationID != w.b {
 		t.Error("the ship in view is not back in orbit of b")
+	}
+	if got := soleShip(loaded).rec.AirWear; got != 12.5 {
+		t.Errorf("life support worn %v after a load, want 12.5", got)
 	}
 }
 

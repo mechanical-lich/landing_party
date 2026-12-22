@@ -611,6 +611,9 @@ func ChooseJob(level *world.Level, entity *ecs.Entity, l *components.LifeCompone
 		if postJob(j) && !postWanted(level, entity, j) {
 			continue // a ship's post draws nobody while it wants nobody, or out of reach (ship stations, stage 2a)
 		}
+		if otherShiftEmpty(level, sname, j, entity) {
+			continue // the empty shift is filled first (ship stations, stage 2b)
+		}
 		if j.ID == "minder" { // minding needs someone to mind (stage 4)
 			n := youngOn(level)
 			if n == 0 {

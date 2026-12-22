@@ -599,11 +599,12 @@ Nothing is stored: building or removing a station renames the room.
 | Hull | Departments it starts with (core stations) |
 |---|---|
 | colony | bridge (helm, captain's chair, navigation, comms, sensors, viewscreen), cryo (cryo console in the crew's pod room), engine room (engine console, power board, life support), sick bay (diagnostic arch, surgery table, pharmacy), hydroponics (hydro console, grow racks), mess (galley unit, ship's range; no tables) |
-| science | science bay (the lab, microscope, sample fridge, telescope, holo globe), bridge, computing (terminal, databank), sick bay, engine room (engine console, power board), mess hall (galley, range, two mess tables, bench seats) |
+| science | science bay (the lab, microscope, sample fridge, telescope, holo globe), bridge, computing (terminal, databank), sick bay, engine room (engine console, power board, life support), mess hall (galley, range, two mess tables, bench seats) |
 | military | bridge (with the tactical console), armoury (the racks, gun rack, armour stand, weapons bench), crew quarters (the start room's bunks, two clothes lockers and keepsake shelves), engine room, mess hall |
 | exploration | bridge, mess hall, science bay (telescope, microscope, sample fridge), sick bay, engine room |
 | transport | bridge, mess hall, cargo hold (the bay: manifest terminal, cargo lift, containers, teleporter console and pad), engine room |
 
+Every hull's engine room has a life support unit (stage 2b, decision 27).
 Every new room is behind rubble (the owner, 2026-12-12); free time passes
 over a seat it cannot reach (lives.md). Mess tables stand at least three tiles from a
 doorway: a person in free time beside a seat is not moved on, and one
@@ -742,6 +743,59 @@ the rates, navigation's fuel, the sensors, upkeep, the shield's floor, the
 awake limit), `internal/workerai/posts_test.go` (a post job off the ship,
 one post a person). vmtest `ship_posts`.
 
+## Life support (ship stations plan, stage 2b, stage 2 of its build)
+
+[ship_stations_plan.md](../brainstorm/ship_stations_plan.md), decisions 27
+and 29 and "As built (stage 2b, build stage 2)". Code:
+`internal/game/life_support.go`, `workerai/posts.go` (`chooseIdlePost`).
+Numbers: `generation.json` `travel.stations.life_support`
+(`campaign.LifeSupportConfig`). Every number and line DRAFT.
+
+**The condition.** `Ship.AirWear` (saved) is 100 less life support's
+condition, kept while a `life_support_unit` stands aboard (`airKept`; every
+hull of `data/hulls.json` starts with one in its engine room). `upkeepAir`
+(each look at the posts, after the engine room's `upkeep`) adds
+`wear_per_awake` (0.25) a day for each person awake aboard
+(`breathersAwake`: anyone not in a pod, prisoners and sleepers in beds too;
+not robots or animals), docked or under way and on auxiliary power, takes off
+`per_day` (4) times the staffing, and holds it between 0 and 100 - `floor`
+(50). **A ship with no unit** (claimed, launched without one, the unit taken
+apart) has no condition: nothing wears, the air is never stale, a room
+refills in `refill_ticks`; what it had worn to waits for a new unit. Failing
+is build stage 3.
+
+**Stale** (`airStale`, below `mark`, 70): each look renews the `stale_air`
+mood (`data/lives.json`: -2, 750 ticks, so it runs out within the hour of the
+air clearing or the person leaving) on everyone awake aboard, and a refill
+takes `stale_refill_mult` (2) times as long.
+
+**The job** `life_support`: posts the unit and the `water_reclaimer` (built,
+not placed); Con, diligent and tireless; a day and a night shift as the bridge
+(6 to 18 and 18 to 6, half each by name). One officer staffs about half the
+day, two on opposite shifts all of it. Of any post job with a night shift
+(the bridge's too), nobody chooses it while another holds it on their own
+shift and the other shift is empty (`otherShiftEmpty`, in `ChooseJob`); the
+player's choice is not held to that. Wanted (`lifeSupportWanted`)
+when the air is stale; one who has it keeps it while life support, the drive
+or the shield is below full. The Engineer's keep counts life support too. A
+reclaimer on a ship with no unit opens the job but holds nothing up.
+
+**Cover when idle** (decision 29; the mirror is the design's reading). The
+two share the cover group `engine` with `cover_idle`, a looser rule than the
+bridge's, which is unchanged. Each turn `chooseIdlePost` asks where they
+should stand: their own post while it has work and no other of their job is
+at one; else one of the other's, if it has work and nobody is there, for
+`cover_share`; else their own. `workerai.PostHasWork` (`postHasWork`) is the
+work: a condition a whole point down (`workPoint`), then until it is full
+once they stand there, so nobody walks to and fro over a sliver; the shield
+below full. One standing in leaves when someone of the post's own job stands
+there.
+
+**Seen:** the dashboard header's "Air: N" (`airHeader`) after "Drive: N",
+while a point or more is worn; not the Ships tab's row. vmtest: `posts.air`,
+`posts.stale`, `posts.holders.life_support`, `posts.staff.life_support`;
+`debug air wear <n>`; script `life_support`. Tests: `life_support_test.go`.
+
 ## Hull breaches and suits (hull breach plan, stage 1)
 
 [hull_breach_plan.md](../brainstorm/hull_breach_plan.md), "Stage 1 (as
@@ -876,8 +930,8 @@ air and Life support: design" and decisions 23 to 31. Code:
 `internal/game/air_view.go` (the tint, the Room line, the alert, pods,
 the vmtest state), `internal/world/air.go` (`Level.Air`, `Airless`),
 `internal/workerai/air.go` (kept out, walking out), `internal/systems/AirSystem.go`
-(the harm). Life support (no unit does anything yet) is the build's
-stage 2. Every number and line DRAFT.
+(the harm). What keeps it: "Life support" below (the build's stage 2).
+Every number and line DRAFT.
 
 **Compartments** (decision 23): on each of the player's ships
 (`wm.ships`) and each deck they board (below; never a site or station), the walkable
@@ -919,8 +973,9 @@ tint and alert show only while someone who breathes is aboard
 
 **The refill**: a compartment that had no air and is closed again (its
 last breach patched) stays without air for `refill_ticks` (750), then has
-air. The countdown (`playerShip.airRefill`) is not saved: a load starts
-it again.
+air. The countdown (`deckAir.refill`) is not saved: a load starts
+it again. On stale air it runs at half speed (`deckAir.slow`, from
+`refillSlow`: "Life support").
 
 **Kept out** (decision 25): a body that breathes
 (`components.Breathes`: a person or a kept animal, alive) and is not

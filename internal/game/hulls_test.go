@@ -136,6 +136,7 @@ func TestHullsEveryVessel(t *testing.T) {
 				in("teleporter", start),
 				in(driveBlueprint, engine),
 				in(auxBlueprint, engine),
+				in("life_support_unit", engine), // stage 2b, decision 27: a unit in every hull's engine room
 				in(shieldBlueprint, shieldRoom),
 				in(lives.Get().Farm.Vat, vatRoom),
 			}

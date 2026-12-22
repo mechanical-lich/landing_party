@@ -52,7 +52,7 @@ func nearStation(e *ecs.Entity, st []*ecs.Entity) bool {
 	return false
 }
 
-// The four jobs open aboard, where their stations stand, and are nobody's
+// The ship's jobs open aboard, where their stations stand, and are nobody's
 // dislike.
 func TestShipJobsOpenAboard(t *testing.T) {
 	_, wm := livesExpedition(t, 5)
@@ -60,14 +60,14 @@ func TestShipJobsOpenAboard(t *testing.T) {
 	for _, j := range workerai.OpenJobs(soleShip(wm).level()) {
 		open = append(open, j.ID)
 	}
-	for _, id := range []string{jobPilot, jobNavigator, jobSensors, jobEngineer} {
+	for _, id := range []string{jobPilot, jobNavigator, jobSensors, jobEngineer, jobLifeSupport} {
 		if !slices.Contains(open, id) {
 			t.Errorf("%s not open aboard: %v", id, open)
 		}
 	}
 	for _, name := range []string{"Oren", "Kira", "Dax", "Soren", "Elsi", "Mara", "Tolu", "Brin"} {
 		for age := 20; age < 60; age += 7 {
-			if d := lives.Disliked(name, age); slices.Contains([]string{jobPilot, jobNavigator, jobSensors, jobEngineer}, d) {
+			if d := lives.Disliked(name, age); slices.Contains([]string{jobPilot, jobNavigator, jobSensors, jobEngineer, jobLifeSupport}, d) {
 				t.Fatalf("%s %d dislikes the post %s", name, age, d)
 			}
 		}

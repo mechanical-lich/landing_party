@@ -128,6 +128,23 @@ type StationsConfig struct {
 	SampleTicks int `json:"sample_ticks"`
 	// Air is the ship's air (ship_stations_plan.md, stage 2b).
 	Air AirConfig `json:"air"`
+	// LifeSupport is what keeps it (stage 2b, build stage 2).
+	LifeSupport LifeSupportConfig `json:"life_support"`
+}
+
+// LifeSupportConfig is generation.json travel.stations.life_support (DRAFT
+// numbers): life support's condition, worn by the people awake aboard.
+type LifeSupportConfig struct {
+	// WearPerAwake is the condition lost a day for each person awake
+	// aboard; PerDay what Life support at the unit the whole day restores;
+	// Floor the condition it settles at with nobody there.
+	WearPerAwake float64 `json:"wear_per_awake"`
+	PerDay       float64 `json:"per_day"`
+	Floor        float64 `json:"floor"`
+	// Below Mark the air is stale: a mood on everyone awake aboard, and a
+	// patched room takes StaleRefillMult times as long to refill.
+	Mark            float64 `json:"mark"`
+	StaleRefillMult float64 `json:"stale_refill_mult"`
 }
 
 // AirConfig is generation.json travel.stations.air (DRAFT numbers).
@@ -162,7 +179,8 @@ func defaultTravelConfig() TravelConfig {
 		Stations: StationsConfig{PilotDaysMult: 3, NavFuelCut: 0.15, NavPlotDays: 1, SensorsScanCut: 0.25, CoverShare: 0.5,
 			DriveDriftPerDay: 1, EngineerPerDay: 3, DriveFloor: 50, DriveMark: 70, DriveSlowAtFloor: 0.2,
 			ShieldFloor: 25, ShieldPerDay: 5, MinAwake: 12, SampleTicks: 10,
-			Air: AirConfig{HarmTurns: 4, RefillTicks: 750}},
+			Air:         AirConfig{HarmTurns: 4, RefillTicks: 750},
+			LifeSupport: LifeSupportConfig{WearPerAwake: 0.25, PerDay: 4, Floor: 50, Mark: 70, StaleRefillMult: 2}},
 	}
 }
 

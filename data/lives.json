@@ -780,7 +780,7 @@
     {
       "id": "engineer",
       "name": "Engineer",
-      "description": "DRAFT. Keeps the drive in condition from the engine room, and repairs the transit shield when it wears, without being asked. With no Engineer the drive and the shield settle worn: journeys run slower and the shield is weaker.",
+      "description": "DRAFT. Keeps the drive in condition from the engine room, and repairs the transit shield when it wears, without being asked. With no Engineer the drive and the shield settle worn: journeys run slower and the shield is weaker. With both at full, tends life support at half a Life support officer's worth.",
       "actions": [
         "craft"
       ],
@@ -813,6 +813,8 @@
         "engineers_bench",
         "ftl_drive"
       ],
+      "cover": "engine",
+      "cover_idle": true,
       "stat": "Int",
       "traits": [
         "hardy",
@@ -821,6 +823,37 @@
       "shift": {
         "start": 8,
         "end": 18
+      },
+      "keep": true
+    },
+    {
+      "_life_support": "Ship stations stage 2b, build stage 2 (ship_stations_plan.md, decision 29): posts are where the job stands, as the four above; taken by choice only while the air is stale. cover engine with cover_idle: the Engineer and Life support stand in at each other's posts, for half, whenever their own have nothing to do, with no second of their job needed. A day and a night shift, as the bridge (owner, 2026-12-21).",
+      "id": "life_support",
+      "name": "Life support",
+      "description": "DRAFT. Keeps the ship's air fresh from the life support unit. The more people awake aboard, the faster it wears; with nobody here the air goes stale, a small weight on everyone's mood. With the air at full, tends the drive and the shield at half an Engineer's worth.",
+      "actions": [],
+      "workplaces": [
+        "life_support_unit",
+        "water_reclaimer"
+      ],
+      "posts": [
+        "life_support_unit",
+        "water_reclaimer"
+      ],
+      "cover": "engine",
+      "cover_idle": true,
+      "stat": "Con",
+      "traits": [
+        "diligent",
+        "tireless"
+      ],
+      "shift": {
+        "start": 6,
+        "end": 18
+      },
+      "night_shift": {
+        "start": 18,
+        "end": 6
       },
       "keep": true
     }
@@ -941,6 +974,11 @@
         "label": "Awake through the hop",
         "value": -8,
         "ticks": 54000
+      },
+      "stale_air": {
+        "label": "Stale air",
+        "value": -2,
+        "ticks": 750
       },
       "ship_wrong": {
         "label": "Something is wrong aboard",
