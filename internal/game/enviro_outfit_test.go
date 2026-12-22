@@ -237,9 +237,12 @@ func TestVacuumWantsTheWholeOutfit(t *testing.T) {
 }
 
 // beamRun is a new colony-ship run in orbit of its start, n woken in
-// uniform, their outfits in the locker.
+// uniform, their outfits in the locker. It loads the maps and scenarios
+// the start's site is built from (withSites): without them the test passed
+// only after another test in its process had loaded them.
 func beamRun(t *testing.T, n int) (*WorldManager, []*ecs.Entity) {
 	t.Helper()
+	withSites(t)
 	c, wm := newSetupRun(t, 21, expedition.Picks{Vessel: "colony", Crew: "standard"})
 	wakeCrew(t, wm, n)
 	if err := wm.Travel(c.StartID); err != nil {

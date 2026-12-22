@@ -197,17 +197,25 @@ func seedSuitRack(lvl *world.Level, h *ship.Hull) {
 	lvl.AddEntity(e)
 }
 
-// breaches is every hull breach on the ship's deck, in reading order.
+// breaches is every hull breach aboard, on any deck (a claimed ship's is
+// not HullDeck), in reading order, within the bounds of its compartments
+// once they are found (air.go).
 func (sh *playerShip) breaches() [][3]int {
 	lvl := sh.level()
 	if lvl == nil {
 		return nil
 	}
 	var out [][3]int
-	for y := 0; y < lvl.Height; y++ {
-		for x := 0; x < lvl.Width; x++ {
-			if workerai.IsBreach(lvl, x, y, ship.HullDeck) {
-				out = append(out, [3]int{x, y, ship.HullDeck})
+	b := sh.air.box
+	if b == ([6]int{}) {
+		b = [6]int{0, 0, 0, lvl.Width - 1, lvl.Height - 1, lvl.GetDepth() - 1}
+	}
+	for z := b[2]; z <= b[5]; z++ {
+		for y := b[1]; y <= b[4]; y++ {
+			for x := b[0]; x <= b[3]; x++ {
+				if workerai.IsBreach(lvl, x, y, z) {
+					out = append(out, [3]int{x, y, z})
+				}
 			}
 		}
 	}

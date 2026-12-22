@@ -135,3 +135,21 @@ func (s *MainState) roomName(x, y, z int) string {
 	}
 	return s.level.RoomAt(x, y, z)
 }
+
+// roomLine is the hover panel's Room line at (x, y, z): the room's name,
+// and aboard a ship, "(no air)" or "(refilling)" while it has none (stage 2b).
+func (s *MainState) roomLine(x, y, z int) string {
+	name := s.roomName(x, y, z)
+	air := &s.deckAir
+	if sh := s.wm.shipOfState(s); sh != nil {
+		air = &sh.air
+	}
+	switch st := airStateOn(s.level, air, x, y, z); {
+	case st == "":
+		return name
+	case name == "":
+		return "(" + st + ")"
+	default:
+		return name + " (" + st + ")"
+	}
+}

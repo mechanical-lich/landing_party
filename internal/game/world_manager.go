@@ -521,8 +521,10 @@ func (wm *WorldManager) TickBackground(live *MainState) {
 	wm.watchShips()    // someone starving aboard (ship_reports.go)
 	for _, sh := range wm.ships {
 		wm.stepStations(sh) // who stands at the ship's posts, and the upkeep (ship_posts.go)
+		wm.stepAir(sh)      // which compartments aboard have air (air.go)
 		wm.stepTransit(sh)  // a journey under way moves on with the clock (journey.go)
 	}
+	wm.stepDeckAirs() // the ships boarded and the derelicts (air.go)
 	// A race run meets the rival colony on its worlds (checked every 30
 	// ticks: a worker passing a camp is there for moments).
 	if wm.contactTick++; wm.contactTick%30 == 0 {
@@ -1999,13 +2001,21 @@ func (wm *WorldManager) BeamDown(colonist *ecs.Entity) error {
 			workerai.FillEmptyFrom(colonist, sc)
 		}
 	}
+	level := wm.Current().level
+	bx, by, bz := wm.landingZone()
+	x, y, z := freeLandingTile(level, bx, by, bz)
+	if loc := wm.Campaign.Locations[sh.orbitID]; wm.Campaign.DeckShip(loc) != nil {
+		if level.Air == nil {
+			wm.Current().deckAir.update(level, nil, 0) // not looked at yet
+		}
+		if err := sh.protectForDeck(colonist, level, x, y, z, loc.Name); err != nil {
+			return err
+		}
+	}
 	// Remove from the ship BEFORE repositioning: RemoveEntity clears the spatial
 	// index at the entity's current position, so moving it first would leave a
 	// stale occupant on the old ship tile.
 	sh.level().RemoveEntity(colonist)
-	level := wm.Current().level
-	bx, by, bz := wm.landingZone()
-	x, y, z := freeLandingTile(level, bx, by, bz)
 	if colonist.HasComponent(rlcomponents.Position) {
 		colonist.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent).SetPosition(x, y, z)
 	}

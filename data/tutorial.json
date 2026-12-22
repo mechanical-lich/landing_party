@@ -35,7 +35,7 @@
       "context": "ship",
       "_text": "DRAFT: hull_breach_plan.md, stage 1 (decision 5): one breached tile and its Patch order, which also teaches the suit rack. The step passes on the order: nobody is awake to do it yet, so it waits. Its 2 metal are set by for it, not the hold's (day_length_plan.md, after the owner's review).",
       "title": "A hull breach",
-      "text": "One tile in the corner of the engine room is open to space: a hull breach. Nobody can stand there without enviro gear or a space suit. Choose Orders, then Patch, and click the breach. A Labourer will patch the hole with the 2 metal set by for it: the crew wake in uniform, so whoever takes it puts on a space suit from the suit rack in the crew's pod room and hangs it back after, all by themselves. Their enviro outfits hang in the suit locker beside the rack, for going ashore. Nobody is awake yet, so the order waits until someone is.",
+      "text": "One tile in the corner of the engine room is open to space: a hull breach, and until it is patched the whole room has no air (it shows blue). Nobody goes in without a full enviro outfit or a space suit, and work there is done suited. Choose Orders, then Patch, and click the breach. A Labourer will patch the hole with the 2 metal set by for it: the crew wake in uniform, so whoever takes it puts on a space suit from the suit rack in the crew's pod room and hangs it back after, all by themselves. Their enviro outfits hang in the suit locker beside the rack, for going ashore. Patched, the room fills with air again within the hour. Nobody is awake yet, so the order waits until someone is.",
       "highlight": [
         "hud:cat_orders",
         "hud:order_patch",
@@ -112,6 +112,22 @@
       "done": {
         "trigger": "flag_set",
         "flag": "ui.vat_inspected"
+      }
+    },
+    {
+      "id": "patched",
+      "at": "tutorial",
+      "context": "ship",
+      "_text": "DRAFT: ship stations stage 2b. The owner, 2026-12-21, choosing where the tutorial asks for the patch: \"Before beaming down\". The step passes once the breach is patched.",
+      "title": "Patch the breach",
+      "text": "Before anyone goes down, the breach is patched and the suit is back on its rack: the engine room has no air until it is, and the drive's repair is in there. Your Labourer does it in a space suit from the rack, once their sleeping hours are over: they woke in the middle of the ship's night. Hover the breach to see why it waits. If nobody awake is a Labourer, make one: click a colonist and, on their Work tab, make them a Labourer. Time runs on while you wait; the room shows blue until its air is back.",
+      "highlight": [
+        "ship:breach"
+      ],
+      "topic": "suits",
+      "done": {
+        "trigger": "flag_set",
+        "flag": "ui.breach_patched"
       }
     },
     {
@@ -713,7 +729,7 @@
       "id": "suits",
       "_text": "DRAFT: hull_breach_plan.md, stage 1.",
       "title": "Suits and breaches",
-      "body": "A hull breach is a tile open to space. Nobody stands there without enviro gear or a space suit, and nothing is stored there. Choose Orders, then Patch, and click or drag over breaches: a Labourer patches each tile with 2 metal, and it is hull again, floor where it was floor. Work in vacuum needs protection: a full enviro outfit, or a space suit. The crew wake in uniform, their outfits in the suit locker; anyone without a full outfit walks to a suit rack, puts a space suit on over their gear, does the work and hangs the suit back once no work in vacuum is left, all without an order. A suit's air does not run out, but the wearer works slower and carries less. Every ship starts with a rack and a few suits; without full outfits, how many people work in vacuum at once is how many suits there are. Hover over a waiting Patch to see why it waits: no suit free, no rack, or nobody to do it. A breach never grows."
+      "body": "A hull breach is a tile open to space. Nobody stands there without enviro gear or a space suit, and nothing is stored there. Choose Orders, then Patch, and click or drag over breaches: a Labourer patches each tile with 2 metal, and it is hull again, floor where it was floor. Work in vacuum needs protection: a full enviro outfit, or a space suit. The crew wake in uniform, their outfits in the suit locker; anyone without a full outfit walks to a suit rack, puts a space suit on over their gear, does the work and hangs the suit back once no work in vacuum is left, all without an order. A suit's air does not run out, but the wearer works slower and carries less. Every ship starts with a rack and a few suits; without full outfits, how many people work in vacuum at once is how many suits there are. Hover over a waiting Patch to see why it waits: no suit free, no rack, or nobody to do it. A breach never grows. Aboard, a room with a breach has no air until every breach in it is patched: it shows blue, a red NO AIR line names it, and nobody goes in unprotected. Anyone caught without air walks out; time without it takes health and leaves a vacuum wound. Patched, the room refills within the hour."
     },
     {
       "id": "outfit",

@@ -98,6 +98,8 @@
 {"op":"assert","path":"player_ships.1.make","eq":"warship"}
 {"op":"assert","path":"campaign.derelicts","eq":null}
 {"op":"wait","ticks":5}
+{"op":"assert","path":"air.count","eq":0}
+{"op":"assert","path":"alerts","eq":[]}
 {"op":"screenshot","name":"claimed_aboard"}
 {"op":"click","target":"btn:dashboard"}
 {"op":"wait_until","path":"state","eq":"dashboard","max_ticks":60}

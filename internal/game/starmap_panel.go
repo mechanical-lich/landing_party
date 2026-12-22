@@ -903,6 +903,9 @@ func (p *starMapPanel) enviroShown() bool {
 // beamedDownLine is the Star Map's line for e just beamed down: what of the
 // enviro outfit they wear and what it keeps off (decisions 3 and 9).
 func beamedDownLine(e *ecs.Entity) string {
+	if components.WornSuit(e) != nil {
+		return "No air there: colonist beamed down in a space suit from the rack." // DRAFT
+	}
 	switch n := workerai.WornEnviro(e); {
 	case n == 4:
 		return "Colonist beamed down in the enviro outfit." // DRAFT

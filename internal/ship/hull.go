@@ -13,6 +13,8 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/components"
 	"github.com/mechanical-lich/landing_party/internal/factory"
 	"github.com/mechanical-lich/landing_party/internal/world"
+	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
+	"github.com/mechanical-lich/mlge/ecs"
 )
 
 // Hulls (expedition_setup_plan.md, stage 2): each vessel's starting hull is
@@ -69,6 +71,9 @@ var colonyMap = []string{
 // shared random source as it did (HullDef.Core).
 var colonyCore = []int{7, 0, 22, 15}
 
+// colonyAirlock is the colony hull's airlock: the engine room's outer wall.
+var colonyAirlock = []int{25, 14}
+
 // HullDef is one hull in data/hulls.json.
 type HullDef struct {
 	ID   string   `json:"id"`
@@ -80,6 +85,9 @@ type HullDef struct {
 	// (ship stations stage 1: the colony ship gained its flanks and still
 	// builds and leaves the source as it did). None: the whole map draws.
 	Core []int `json:"core,omitempty"`
+	// Airlock is the map's outer wall tile (x, y) the ship's airlock stands
+	// in (ship_stations_plan.md, decision 34); none: no airlock.
+	Airlock []int `json:"airlock,omitempty"`
 }
 
 // HullsFile is data/hulls.json.
@@ -152,6 +160,7 @@ type Hull struct {
 	shield   [3]int
 	vat      [3]int
 	suitRack *[3]int // nil: no rack spot
+	airlock  *[3]int // nil: no airlock
 	core     []int   // HullDef.Core
 	fixtures []Fixture
 	doorways []Doorway
@@ -244,7 +253,7 @@ func loadHullsLocked() {
 		yardRules = *f.Shipyard
 	}
 	if hullsByID[ColonyID] == nil {
-		h, err := ParseHull(HullDef{ID: ColonyID, Name: "Colony ship", Map: colonyMap, Core: colonyCore}, nil)
+		h, err := ParseHull(HullDef{ID: ColonyID, Name: "Colony ship", Map: colonyMap, Core: colonyCore, Airlock: colonyAirlock}, nil)
 		if err != nil {
 			panic("ship: built-in colony hull: " + err.Error())
 		}
@@ -465,7 +474,57 @@ func ParseHull(d HullDef, fixtures map[string]string) (*Hull, error) {
 	for _, r := range h.podRooms {
 		h.pods = append(h.pods, podsByRoom[r]...)
 	}
+	if len(d.Airlock) != 0 {
+		if len(d.Airlock) != 2 || !h.outerWall(d.Airlock[0], d.Airlock[1]) {
+			return nil, fmt.Errorf("airlock %v is not an outer wall with floor straight inside it", d.Airlock)
+		}
+		h.airlock = &[3]int{h.OX + d.Airlock[0], h.OY + d.Airlock[1], HullDeck}
+	}
 	return h, nil
+}
+
+// outerWall reports a wall of the map at (x, y) with open space on one side
+// and floor straight across from it.
+func (h *Hull) outerWall(x, y int) bool {
+	at := func(x, y int) byte {
+		if x < 0 || y < 0 || y >= len(h.grid) || x >= len(h.grid[0]) {
+			return glyphVoid
+		}
+		return h.grid[y][x]
+	}
+	if at(x, y) != glyphWall {
+		return false
+	}
+	for _, d := range [4][2]int{{1, 0}, {-1, 0}, {0, 1}, {0, -1}} {
+		if at(x+d[0], y+d[1]) == glyphVoid && isFloorish(at(x-d[0], y-d[1])) {
+			return true
+		}
+	}
+	return false
+}
+
+// AirlockSpot is where the ship's airlock stands; ok false with none.
+func (h *Hull) AirlockSpot() (at [3]int, ok bool) {
+	if h.airlock == nil {
+		return at, false
+	}
+	return *h.airlock, true
+}
+
+// SealedAirlock puts a shut, locked airlock in the wall at (x, y, z): it
+// holds the air and nobody goes out by it.
+func SealedAirlock(level *world.Level, x, y, z int) *ecs.Entity {
+	e, err := factory.Create("airlock", x, y, z)
+	if err != nil {
+		log.Printf("[ship] airlock: %v", err)
+		return nil
+	}
+	if d, ok := e.GetComponent(rlcomponents.Door).(*rlcomponents.DoorComponent); ok {
+		d.Locked = true
+	}
+	level.ClearMiddle(x, y, z)
+	level.AddEntity(e)
+	return e
 }
 
 func (h *Hull) roomAt(p [3]int) int {
@@ -684,6 +743,9 @@ func (h *Hull) Build(owner string) *world.Level {
 			e.GetComponent(components.Storage).(*components.StorageComponent).OwnedBy = owner
 		}
 		level.AddEntity(e)
+	}
+	if at, ok := h.AirlockSpot(); ok {
+		SealedAirlock(level, at[0], at[1], at[2])
 	}
 	return level
 }

@@ -239,6 +239,9 @@ func (wm *WorldManager) settleClaims(live *MainState) {
 		if l := dec.line(); l != "" {
 			line += " " + l
 		}
+		if l := sh.claimedAirLine(); l != "" {
+			line += " " + l
+		}
 		if dec.rolled {
 			log.Printf("[claim] %s: surrender chance %.2f, %d surrendered, %d fight on, %d down taken", sh.rec.ID, dec.chance, dec.surrendered, dec.fightOn, dec.downed)
 		}

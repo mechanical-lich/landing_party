@@ -16,7 +16,7 @@
 {"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
 {"op":"wait","ticks":5}
 {"op":"assert","path":"tutorial.step","eq":"sleepers"}
-{"op":"assert","path":"tutorial.count","eq":38}
+{"op":"assert","path":"tutorial.count","eq":39}
 {"op":"assert","path":"crew","eq":[]}
 {"op":"assert","path":"opening.drive_down","eq":true}
 {"op":"assert","path":"opening.part_at","eq":"tutorial"}
@@ -84,7 +84,16 @@
 {"op":"assert","path":"entity_inspector.text","contains":"Grown"}
 {"op":"screenshot","name":"s04b_vat"}
 {"op":"click","target":"inspect:close"}
-{"op":"wait_until","path":"tutorial.step","eq":"beam_party","max_ticks":90}
+# patched (ship stations 2b): the landing waits for the breach to be
+# patched: the engine room has no air until it is. The crew woke in their
+# sleeping hours; a Labourer suits up at the rack and patches it after.
+{"op":"wait_until","path":"tutorial.step","eq":"patched","max_ticks":90}
+{"op":"assert","path":"breach.count","eq":1}
+{"op":"assert","path":"air.rooms.0","eq":"Engine room"}
+{"op":"screenshot","name":"s04c_patched_waits"}
+{"op":"wait_until","path":"breach.count","eq":0,"max_ticks":12000}
+{"op":"wait_until","path":"tutorial.step","eq":"beam_party","max_ticks":3000}
+{"op":"assert","path":"breach.suits_worn","eq":0}
 {"op":"assert","path":"crew_at.ship","eq":3}
 {"op":"click","target":"btn:dashboard"}
 {"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}

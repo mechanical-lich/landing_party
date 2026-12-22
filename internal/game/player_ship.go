@@ -46,6 +46,8 @@ type playerShip struct {
 	// (ship_posts.go). Not saved: looked at again within sample_ticks.
 	staff        map[string]float64
 	stationTicks int
+	// air is what is kept of the ship's air between looks (air.go).
+	air deckAir
 }
 
 // shipView is what the player is looking at, which is not where any ship

@@ -70,8 +70,16 @@ func TestBuildShipLevel_OuterHullIntact(t *testing.T) {
 	gridW, gridH := Colony().W, Colony().H
 	// The outer perimeter of the hull must be solid hull_wall (never damaged),
 	// so digging never breaches the ship into space.
+	// Its one airlock stands in it, sealed (ship stations 2b).
+	lock, _ := Colony().AirlockSpot()
+	if e := lvl.GetSolidEntityAt(lock[0], lock[1], lock[2]); e == nil || e.Blueprint != "airlock" {
+		t.Errorf("no airlock at %v", lock)
+	}
 	for lx := 0; lx < gridW(); lx++ {
 		for _, ly := range []int{0, gridH() - 1} {
+			if gx+lx == lock[0] && gy+ly == lock[1] {
+				continue
+			}
 			if got := midName(lvl.GetTilePtr(gx+lx, gy+ly, HullDeck)); got != "hull_wall" {
 				t.Errorf("outer hull (%d,%d) = %q, want hull_wall", gx+lx, gy+ly, got)
 			}
@@ -436,6 +444,20 @@ func TestHullsFile(t *testing.T) {
 		if hulls[id] == nil {
 			t.Errorf("no %s hull", id)
 		}
+	}
+	// An airlock each, in the engine room's outer wall (ship stations 2b).
+	for id, h := range hulls {
+		at, ok := h.AirlockSpot()
+		r := h.EngineRoom()
+		if !ok || at[0] < r.X-1 || at[0] > r.X+r.W || at[1] < r.Y-1 || at[1] > r.Y+r.H {
+			t.Errorf("%s: airlock %v (%v), want one in the engine room's wall", id, at, ok)
+		}
+	}
+	if a, _ := c.AirlockSpot(); a != [3]int{c.OX + colonyAirlock[0], c.OY + colonyAirlock[1], HullDeck} {
+		t.Errorf("the file's colony airlock %v, built in %v", a, colonyAirlock)
+	}
+	if _, err := ParseHull(HullDef{ID: "x", Map: colonyMap, Airlock: []int{8, 7}}, nil); err == nil {
+		t.Error("an airlock in an inner wall parsed")
 	}
 }
 

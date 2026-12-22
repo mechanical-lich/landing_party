@@ -329,6 +329,9 @@ func canMoveTo(level *world.Level, entity *ecs.Entity, tile *world.Tile) bool {
 		}
 	}
 	tX, tY, tZ := tile.Coords()
+	if !airStepOK(level, entity, tX, tY, tZ) {
+		return false
+	}
 	solid := level.GetSolidEntityAt(tX, tY, tZ)
 	return solid == nil || solid == entity
 }

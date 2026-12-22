@@ -326,6 +326,25 @@ Every ship starts with a rack: two suits on a colony ship, science vessel
 or transport, four on a military or exploration ship. A suited person who dies drops the
 suit with the rest of their things.
 
+### Air aboard
+
+<!-- DRAFT: ship stations stage 2b (ship_stations_plan.md). -->
+The ship has air. A room with a hull breach has none: it is tinted blue,
+its name on the hover reads "(no air)", and a red NO AIR line names it.
+Nobody walks into it without protection (a space suit or the enviro
+gear); work there is done suited, from the rack, as a Patch is. Anyone
+caught in it drops what they are doing and walks out; someone asleep
+there wakes. Without air a person loses health steadily (from full, in
+about an hour of the day), and a long time without it leaves a vacuum
+wound that slows them while it heals. Once every breach in a room is
+patched it refills (about an hour; "(refilling)") and is safe again. A pod
+in a room without air will not open; its sleeper is safe inside.
+A ship you board has the holes your party came in by, so it has no air
+until it is yours and you patch every one. Board in full enviro gear.
+Anyone going aboard without it (bare, or in other armour) takes a space suit
+from your rack; with none left they stay behind. It has few doors inside, so one breach can empty most
+of it until you build some.
+
 ---
 
 ## Wounds and the Medic

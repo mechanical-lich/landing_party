@@ -45,6 +45,7 @@ func stationsCfg() campaign.StationsConfig { return campaign.TravelCfg().Station
 // installPostHooks gives the workers the game's say on the posts.
 func (wm *WorldManager) installPostHooks() {
 	workerai.PostWanted = wm.postWanted
+	workerai.OutsideHull = onGantryDeck // a patch beside a gantry is hull wall (ship_airlocks.go)
 }
 
 // postWanted is workerai.PostWanted: whether job's post aboard the ship

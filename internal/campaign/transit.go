@@ -123,8 +123,21 @@ type StationsConfig struct {
 	ShieldPerDay float64 `json:"shield_per_day"`
 	// MinAwake is the fewest a ship may have awake, whatever its beds.
 	MinAwake int `json:"min_awake"`
-	// SampleTicks is how often the stations' people are looked at.
+	// SampleTicks is how often the stations' people are looked at (and the
+	// ship's air, stage 2b).
 	SampleTicks int `json:"sample_ticks"`
+	// Air is the ship's air (ship_stations_plan.md, stage 2b).
+	Air AirConfig `json:"air"`
+}
+
+// AirConfig is generation.json travel.stations.air (DRAFT numbers).
+type AirConfig struct {
+	// HarmTurns is how many of a person's turns without air take one
+	// health.
+	HarmTurns int `json:"harm_turns"`
+	// RefillTicks is how long a compartment takes to have air again once
+	// its last breach is patched.
+	RefillTicks int `json:"refill_ticks"`
 }
 
 // OutcomeWeight is one exposure outcome and its weight.
@@ -148,7 +161,8 @@ func defaultTravelConfig() TravelConfig {
 			FailingPodChance: 0.06, AsleepPodOneIn: 60, RepairAmount: 25},
 		Stations: StationsConfig{PilotDaysMult: 3, NavFuelCut: 0.15, NavPlotDays: 1, SensorsScanCut: 0.25, CoverShare: 0.5,
 			DriveDriftPerDay: 1, EngineerPerDay: 3, DriveFloor: 50, DriveMark: 70, DriveSlowAtFloor: 0.2,
-			ShieldFloor: 25, ShieldPerDay: 5, MinAwake: 12, SampleTicks: 10},
+			ShieldFloor: 25, ShieldPerDay: 5, MinAwake: 12, SampleTicks: 10,
+			Air: AirConfig{HarmTurns: 4, RefillTicks: 750}},
 	}
 }
 

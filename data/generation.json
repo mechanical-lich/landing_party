@@ -111,7 +111,9 @@
       "shield_floor": 25,
       "shield_per_day": 5,
       "min_awake": 12,
-      "sample_ticks": 10
+      "sample_ticks": 10,
+      "_air": "Ship stations stage 2b (DRAFT): a compartment open to space has no air; harm_turns of a person's turns without air (and unprotected) take one health; refill_ticks after its last breach is patched it has air again.",
+      "air": { "harm_turns": 4, "refill_ticks": 750 }
     },
     "outcomes": [
       { "id": "shaken", "weight": 84 },

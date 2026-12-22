@@ -190,6 +190,8 @@ func (wm *WorldManager) wakeReason(pod *ecs.Entity) string {
 		return "an observer run commands no one" // DRAFT
 	case sp.Unpowered && !wm.emergencyRelease(wm.shipOfPod(pod)):
 		return noPowerPod // DRAFT
+	case wm.podAirless(pod):
+		return noAirPod // DRAFT
 	}
 	if wm.isFoundPod(pod) {
 		// Woken into the landing party, where it stands: someone of the

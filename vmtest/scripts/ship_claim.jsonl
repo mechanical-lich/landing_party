@@ -76,6 +76,9 @@
 {"op":"assert","path":"player_ships.1.deck","eq":"100x100x4"}
 {"op":"assert","path":"campaign.ship_fleets.fl2","eq":null}
 {"op":"wait","ticks":5}
+{"op":"assert","path":"alerts.0.key","eq":"breach"}
+{"op":"assert","path":"alerts.1.text","eq":"NO AIR ABOARD"}
+{"op":"assert","path":"air.caught","eq":[]}
 {"op":"screenshot","name":"claimed_aboard"}
 {"op":"click","target":"btn:dashboard"}
 {"op":"wait_until","path":"state","eq":"dashboard","max_ticks":60}

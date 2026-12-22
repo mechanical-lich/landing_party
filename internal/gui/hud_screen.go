@@ -462,7 +462,7 @@ var buildOrderItems = []hudBuildOrderItem{
 	// DRAFT: the Catch order (farming_plan.md, stage 3).
 	{id: "catch", label: "Catch", description: "Click an animal to catch it alive: a Farmer carries it to a pen with room for it. Needs Husbandry and a pen.", mode: CursorModeCatch},
 	// DRAFT: the Patch order (hull_breach_plan.md, stage 1).
-	{id: "patch", label: "Patch", description: "Click or drag over hull breaches to patch them. A Labourer does it, in a full enviro outfit or in a space suit taken from a suit rack. 2 metal ore a tile.", mode: CursorModePatch},
+	{id: "patch", label: "Patch", description: "Click or drag over hull breaches to patch them. A Labourer does it, in a full enviro outfit or in a space suit taken from a suit rack. 2 metal ore a tile. A room has no air until every breach in it is patched.", mode: CursorModePatch},
 	// DRAFT: the Take apart order (dismantling_plan.md, stage 1).
 	{id: "take_apart", label: "Take apart", description: "Click one of your fixtures, or drag over several, to take it apart: a Labourer does it, in half the time it took to build, and some of what it cost comes back on the ground.", mode: CursorModeTakeApart},
 	// DRAFT: the Take the helm order (getting_a_ship_plan.md, stage 1).

@@ -432,6 +432,9 @@ func (b *tutorialBridge) evalWithFlags(ctx string, s *MainState, d *DashboardSta
 	// A hull breach aboard (hull_breach_plan.md, stage 1): every breach
 	// tile has its Patch ordered, or there is none left.
 	flags["ui.patch_ordered"] = b.ship().breachesPatchOrdered()
+	// ...and patched, its suit hung back (ship stations 2b: the room has no
+	// air until it is; a party beamed down at once took the suit with it).
+	flags["ui.breach_patched"] = len(b.ship().breaches()) == 0 && workerai.SuitsWorn(b.ship().level(), b.ship().name()) == 0
 	if cur := b.wm.Current(); cur != nil && cur.level != nil {
 		// Someone on the site holds a job the player set (colonist lives:
 		// ui.job_set:miner).

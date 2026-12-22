@@ -34,7 +34,23 @@ func PathCostFunctionForEntity(level *Level, faction string, vacuumResist bool) 
 // goes round radiated ground and, where it must cross, crosses by the least
 // radiated tiles (radiation_avoidance_plan.md, section 1).
 func PathCostFunctionForWalker(level *Level, faction string, vacuumResist, shunRadiation bool) func(from, to *Tile) float64 {
+	return PathCostFunctionForBreather(level, faction, vacuumResist, shunRadiation, vacuumResist)
+}
+
+// PathCostFunctionForBreather is PathCostFunctionForWalker with the air
+// aboard a ship (air.go): a walker that needs air and is not protected
+// (airOK false) never steps from a tile with air onto one without; one
+// already without air may walk on, to get out.
+func PathCostFunctionForBreather(level *Level, faction string, vacuumResist, shunRadiation, airOK bool) func(from, to *Tile) float64 {
 	return func(from, to *Tile) float64 {
+		if !airOK && level.Air != nil {
+			tx, ty, tz := to.Coords()
+			if level.Air.None(tx, ty, tz) {
+				if fx, fy, fz := from.Coords(); !level.Air.None(fx, fy, fz) {
+					return 5000.0
+				}
+			}
+		}
 		// Middle slot decides blocking. Empty Middle = walkable through.
 		isStairTile := false
 		if !to.Middle.IsEmpty() {

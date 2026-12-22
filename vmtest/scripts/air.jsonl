@@ -1,0 +1,49 @@
+{"name":"air","seed":21,"config":{"rivalsByCount":true}}
+# Air aboard, ship stations stage 2b (docs/brainstorm/ship_stations_plan.md,
+# decisions 23 to 31): a breach in the engine room leaves the room without
+# air: tinted, the NO AIR alert, "(no air)" on the hover's Room line. The
+# crew are out of their enviro gear (`debug breach strip all`), so the
+# Labourer suits up at the rack (now in the crew's pod room) to patch it;
+# patched, the room is "(refilling)" until refill_ticks pass, then has air.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"VM Air"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"21"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"wait","ticks":20}
+{"op":"assert","path":"air","eq":null}
+{"op":"debug","cmd":"breach 1"}
+{"op":"debug","cmd":"wake 6"}
+{"op":"debug","cmd":"hour 9"}
+{"op":"debug","cmd":"setjob Cael labourer"}
+{"op":"debug","cmd":"breach strip all"}
+{"op":"wait","ticks":15}
+{"op":"assert","path":"air.count","eq":1}
+{"op":"assert","path":"air.rooms.0","eq":"Engine room"}
+{"op":"assert","path":"air.refilling","eq":0}
+{"op":"assert","path":"alerts.1.text","eq":"NO AIR: ENGINE ROOM"}
+{"op":"debug","cmd":"focus suit_rack"}
+{"op":"wait","ticks":5}
+{"op":"screenshot","name":"no_air"}
+{"op":"move","target":"tile:56,52,0"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"no_air_hover"}
+{"op":"click","target":"hud:cat_orders"}
+{"op":"click","target":"hud:order_patch"}
+{"op":"click","target":"tile:54,50,0"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"breach.patch_tasks","eq":1}
+{"op":"wait_until","path":"breach.suits_worn","eq":1,"max_ticks":3000}
+{"op":"wait","ticks":10}
+{"op":"screenshot","name":"suited"}
+{"op":"wait_until","path":"breach.count","eq":0,"max_ticks":6000}
+{"op":"wait","ticks":15}
+{"op":"assert","path":"air.refilling","gte":1}
+{"op":"screenshot","name":"refilling"}
+{"op":"wait_until","path":"air","eq":null,"max_ticks":1500}
+{"op":"wait","ticks":5}
+{"op":"screenshot","name":"air_again"}

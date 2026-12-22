@@ -539,7 +539,8 @@ func (b *tutorialBridge) shipDriveHighlight() (highlight, bool) {
 }
 
 // shipBreachHighlight frames the first hull breach aboard on screen with no
-// Patch ordered (hull_breach_plan.md, stage 1), while no inspector is open.
+// Patch ordered (hull_breach_plan.md, stage 1), else the first on screen
+// (the patched step, which waits for it), while no inspector is open.
 func (b *tutorialBridge) shipBreachHighlight() (highlight, bool) {
 	s := b.lastSite
 	if s == nil || s != b.ship().state() || b.openInspector() != nil || s.inspectorUp() {
@@ -547,6 +548,13 @@ func (b *tutorialBridge) shipBreachHighlight() (highlight, bool) {
 	}
 	for _, at := range b.ship().breaches() {
 		if s.camera.Contains(at[0], at[1], at[2]) && !patchOrderedAt(s.MainSettlement, at[0], at[1], at[2]) {
+			return b.tileHighlight(s, at[0], at[1], at[2], 0)
+		}
+	}
+	// Every breach in view ordered: the one waiting to be patched (the
+	// patched step, ship stations 2b).
+	for _, at := range b.ship().breaches() {
+		if s.camera.Contains(at[0], at[1], at[2]) {
 			return b.tileHighlight(s, at[0], at[1], at[2], 0)
 		}
 	}

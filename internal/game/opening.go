@@ -473,7 +473,7 @@ func openingFirstRunBreach(c *campaign.Campaign, s *campaign.Ship, breached int)
 		dead = fmt.Sprintf(" %d of the pods failed in the crossing.", len(op.Dead)) // DRAFT
 	}
 	if breached > 0 {
-		dead += " A section of the engine room is open to space: a Labourer suited from the rack can patch it. The crew wake in uniform; their enviro outfits are in the suit locker beside the rack." // DRAFT
+		dead += " A section of the engine room is open to space, and the room has no air until it is patched: nobody goes in unprotected. A Labourer suited from the rack can patch it. The crew wake in uniform; their enviro outfits are in the suit locker beside the rack." // DRAFT
 	}
 	return "Out of the crossing, and something is wrong. The ship's clocks disagree with each other and with the stars. The FTL drive is down and the ship runs on auxiliary power; systems are failing." + dead + // DRAFT
 		" Before the long scanner died it caught an older ship of ours wrecked on " + where + ", in reach at regular speed. Its drive may give up the part ours needs. Everyone aboard is still in stasis: wake the people you need." // DRAFT

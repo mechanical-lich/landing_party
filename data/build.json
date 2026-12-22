@@ -295,7 +295,7 @@
     "hull_patch": {
         "name": "Hull Patch",
         "type": "hull_floor",
-        "description": "DRAFT. Patches a hull breach: plating welded over a tile open to space, by a Labourer in a full enviro outfit or suited from a rack (hull_breach_plan.md, stage 1). Ordered with the Patch order; the tile is hull again.",
+        "description": "DRAFT. Patches a hull breach: plating welded over a tile open to space, by a Labourer in a full enviro outfit or suited from a rack (hull_breach_plan.md, stage 1). Ordered with the Patch order; the tile is hull again, and the room has air again about an hour after its last breach is patched (ship_stations_plan.md, stage 2b).",
         "build_time": 40,
         "hidden": true,
         "patch": true,

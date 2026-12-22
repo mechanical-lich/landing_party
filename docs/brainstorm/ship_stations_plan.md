@@ -1,6 +1,6 @@
 # Ship stations plan
 
-Status: plan, first decisions settled (see Decisions); stage 1 built (see "As built (stage 1)"); stage 2a built (see "As built (stage 2a)"). Written
+Status: plan, first decisions settled (see Decisions); stage 1 built (see "As built (stage 1)"); stage 2a built (see "As built (stage 2a)"); stage 2b designed and decided (see "Decisions on stage 2b"), its build stage 1 built (see "As built (stage 2b, build stage 1: air in breached rooms)"). Written
 2026-12-02 against dev at 45ea2d4. It gives a design to the art recorded
 in `ship_stations_art.md`, whose intent is "parts of the ship that crew
 jobs are done at".
@@ -182,9 +182,12 @@ Every station keeps its place on the sheet and swaps texture:
      beds. Designed below ("Stage 2a: design"); built (see "As built
      (stage 2a)").
    - **2b, air and Life support:** a breached room without air, the harm,
-     life support and its failing, the Life support job. Not designed.
-     The enviro-outfit question it waited on is decided (below): the
-     outfit stowed is built first.
+     life support and its failing, the Life support job. The
+     enviro-outfit question it waited on is decided (below): the outfit
+     stowed is built first. Designed below ("Stage 2b: air and Life
+     support: design") and decided ("Decisions on stage 2b"); build
+     stage 1 (air in breached rooms) built (see "As built (stage 2b,
+     build stage 1)").
 3. **Cryo and sick bay:** the Cryo tech and Surgeon; waking as work;
    wounds, sickness and their treatment.
 4. **Science bay and computing:** research by kind, surveying.
@@ -391,6 +394,910 @@ them in their own words the same day:
 22. **The bridge stays behind rubble.** The owner: "Keep it rubbled so
     players have to clear the rubble to get started." (The coordinating
     session had suggested opening it.)
+
+## Decisions on stage 2b (owner, 2026-12-20)
+
+How it was asked: the coordinating session put the nine questions at the
+end of "Stage 2b: air and Life support: design" to the owner in a table
+(question, recommended, alternative). It said it agreed with all but 7,
+and on 7 wrote: "The session says cover under the bridge's rule 'would
+rarely happen': a person covers only when someone else of their own job
+holds their post. With one Engineer aboard, they would never tend life
+support. Your decision 13 says the two cover each other, so I'd take the
+alternative there: an idle Engineer tends the unit at half." It asked:
+"Are the recommendations approved with the alternative on 7, or do you
+want any changed?" The owner, in full: "Approve with 7 alt".
+
+So 23 to 28, 30 and 31 are the owner's by approving the design's
+recommendations, and 29 by approving the coordinating session's
+suggestion to take the design's alternative. None is the owner's own
+wording. Each names the question it answers.
+
+23. **What a room is** (question 1): a compartment, the floor closed in
+    by walls, rubble, doors and the hull map's doorways, which hold air
+    as seals people walk through; on a hull map, its rooms. A breach
+    empties its compartment at once; it refills an hour of the day after
+    its last breach is patched, with life support working.
+24. **The harm** (question 2): 1 health every 4 turns without air and
+    unprotected (death in about an hour of the day), and on getting out
+    a vacuum wound named by the share of health lost, by the wounds
+    system's thresholds.
+25. **What people do** (question 3): nobody unprotected walks into a
+    room without air; work there is suited work from the rack; anyone
+    caught walks out and sleepers in beds wake; the downed are carried
+    out by the suited. Nobody suits up in the outfit unordered, except
+    when no room with air is in reach.
+26. **Who** (question 4): pods keep their sleepers safe and will not open
+    into a room without air; prisoners walk out to air and are held
+    where they stand; animals and captives are harmed; robots and bodies
+    that resist vacuum are not.
+27. **Life support** (question 5): a unit in every hull's engine room; a
+    condition worn by people awake aboard, settling at 50 unstaffed;
+    stale air (a small mood, slower refill) below 70; it runs on
+    auxiliary power.
+28. **Failing** (question 6): only with no working unit aboard (a claimed
+    or launched ship without one, the unit taken apart) and, later,
+    damage; a day's reserve, then no air anywhere until a unit stands.
+29. **The Life support job** (question 7, the alternative): the unit and
+    the water reclaimer as posts, taken when the air wears below 70,
+    Constitution with diligent and tireless (DRAFT), and **the looser
+    cover rule: an idle Engineer tends the life support unit at half
+    without a second Engineer.** The mirror case (a Life support officer
+    with nothing to do tends the engine room's posts at half) is the
+    design's reading of decision 13's "each other", not the owner's: see
+    "7. The Life support job" below for what was done and why.
+30. **The opening and the tutorial** (question 8): the colony ship's suit
+    rack (and the outfit's suit locker) move out of the engine room to
+    the crew's pod room; breaches unchanged; taught in words, no new
+    tutorial step.
+31. **Where air applies** (question 9): the player's own ships only, in
+    view or out of sight; not rival decks, derelicts before claiming,
+    stations or gantry yards; failing life support and someone caught
+    without air stop a fast forward.
+
+Not decided by this: the DRAFT numbers and words, and the build details
+the design names as the build's.
+
+### The tutorial patches before the landing (owner, 2026-12-21)
+
+How it was asked: after stage 1's checks the owner asked whether the
+tutorial's slow drive repair was an issue (with the breach still open
+when the part comes aboard, the repair is suited work), then asked why the
+patch is not done first. The trace: the crew are woken in orbit in their
+sleeping hours and beamed down within about 100 ticks, so nobody patches
+before the landing; back aboard, the drive's repair, ordered first, takes
+both of the colony ship's suits and outlasts the shift, and the tutorial
+then sends everyone to the pods. Offered "patch before travel" or words
+only, the owner chose "Patch before travel"; asked where, since the first
+journey is made asleep (before beaming down, before the drive's repair,
+or a Patch outranking other work in its room), the owner chose "Before
+beaming down".
+
+32. **The tutorial asks for the patch before the landing:** a step after
+    the crew are woken in orbit holds the landing until the breach is
+    patched. The owner's own choice of the options put, in their words
+    above. It sets aside decision 30's "no new tutorial step" for this
+    one step.
+
+### Airlocks on claimed ships (owner, 2026-12-21)
+
+Told that a claimed ship had no air inside, and offered sealing its
+openings or leaving them to the player, the owner asked: "Should docking
+openings have an airlock? That's how they'd work in real life.", then:
+"Yes, build it with the airlocks". The build found the openings are holes
+torn for boarding, not docking ports (see "As built").
+
+33. **When a ship is claimed, each opening in its outer walls gets an
+    airlock,** the player's (hull wall in the rest of a wide one). Hull
+    breaches stay for the player to patch. (Replaced the same day by 34.)
+
+Then the owner asked: "Why don't ships generate with an airlock as part of
+the design?" No reason was found recorded. Offered as later work, or in
+this branch: one airlock on each boarded ship with its boarding holes made
+real breaches, and one on each of the five hulls; told that a claimed ship
+would then start without air until patched. The owner: "Change this branch
+before merging."
+
+34. **Every ship is built with an airlock:** one on each of the five hulls
+    and one on each boarded ship. The holes a party boards by are hull
+    breaches, so a claimed ship has no air until the player patches them.
+
+Then: "Why do the air rules only apply when the ship is mine?" The reason
+given with decision 31, that a rival's crew wake in uniform and would die at
+the holes, no longer held: the outfit build left them dressed. Told so, with
+the oddity (safe in uniform aboard until the helm is taken, then in danger
+at once), and offered it here or next, the owner: "Add it to this branch".
+
+35. **Air applies aboard a boarded ship and a derelict from the moment the
+    party boards,** not from the claim. Stations and gantry yards stay out.
+    This replaces decision 31's "not rival decks, derelicts before
+    claiming".
+
+## Stage 2b: air and Life support: design
+
+Decided: see "Decisions on stage 2b" (23 to 31) above; question 7
+took the alternative.
+
+Written 2026-12-20 against `dev` at d836ac9 (stage 2a built, save
+version 12), before any code. The enviro outfit build
+(`claude/enviro-outfit-stowed-a9657b`, plan `enviro_outfit_plan.md` on
+that branch) is not on `dev`; where this design leans on it, it says so.
+Every number and line here is DRAFT. Each open point says whose it is:
+**owner** for what the player would notice, **build** for the rest. The
+questions are gathered at the end.
+
+### What is decided
+
+- **Decision 6** (recorded in this plan as the owner's, 2026-12-02; the
+  plan does not mark it as a quotation): "The ship has air, simply. A
+  breached room has no air until it is patched, and people there are
+  harmed without a suit. Life support keeps the rest breathable and can
+  fail. No gas simulation."
+- **Decision 13** (the owner's by approving a recommendation,
+  2026-12-20): "Cover is half effect. … The Engineer and Life support
+  cover each other the same way. No other pairs." 2a left the pair for
+  2b.
+- **Decision 10** (approval, 2026-12-20): Life support is one of the
+  jobs left "for 2b".
+- **Decision 11** (approval, 2026-12-20): one job per person; a ship job
+  opens where its station stands on the ship the person is aboard.
+- **Decision 2** (the owner's, 2026-12-02): staffing is mostly a bonus;
+  the ship works at a basic level unstaffed. **Decision 14** (approval):
+  upkeep is light and never strands the ship (said of the drive and the
+  shield).
+- **Hull breaches** (the owner's, 2026-12-04, `hull_breach_plan.md`):
+  suiting up for vacuum work is automatic, from a rack, and the suits on
+  the racks limit how many work in vacuum at once (1); a suit's air never
+  runs out (3); a breach never grows (6). The plan's stage 3 is "with air":
+  "A breach empties its room. Everyone in it without a suit is harmed
+  until they get out. Patching every breach in a room lets it fill
+  again."
+- **The enviro outfit** (2026-12-20): the owner picked an option, "Go
+  with the third option, outfit stowed": crews wake in uniform. Then
+  approved all eight recommendations ("Take recommendations for the
+  enviro outfit."), among them: one set per person in a suit locker
+  beside the suit rack; Suit up and Stow outfit by order aboard, nobody
+  suiting up aboard by themselves; vacuum needs the full set, radiation
+  one piece; anyone made aboard a ship wakes in uniform, anyone made on a
+  site wears it as today. And, approving the coordinating session's
+  suggestion ("Yes, fill only empty slots and leave equipped armour
+  on"), beaming down fills only empty slots. Not built.
+- **Wounds** (the owner's, 2026-12-05, `wounds_sickness_plan.md`): the
+  plan lists a **vacuum** wound kind ("a room without air, unsuited",
+  slowing "everything, for a short time") and leaves "vacuum wounds with
+  air" to its stage 5. Not built.
+
+Nothing else about air is decided: not what a room is, the harm's speed,
+what people do, how life support fails, or the job's shape.
+
+### What is true today (checked in code at d836ac9)
+
+**Breaches and vacuum.**
+
+- A breach is a middle tile, `hull_breach`, whose definition has
+  `space: true` (`data/tiledefinitions/hull.json`); `world.IsSpaceTile`
+  reads the flag. `workerai.InVacuum` is that tile check and nothing more
+  (`internal/workerai/suit.go`). Vacuum is a property of the one tile:
+  the floor beside a breach is ordinary floor.
+- A space tile is impassable to a walker without `vacuum_resist` or
+  `spacefaring` (`internal/path/path.go`, `getPossiblePath`;
+  `workerai/movement.go`). `ResistsVacuum` reads `skills.Has`, true for a
+  worn space suit, any one equipped item with the skill, or the body.
+  Nothing harms anyone for being near a breach.
+- The suit rule: a task whose tile is in vacuum (`TaskInVacuum`) is
+  taken only by someone who resists vacuum or can fetch a free suit; they
+  wear it at 0.75 work and 0.5 carry and hang it back when no vacuum work
+  is left. Its comment and the hull breach plan say a later stage "only
+  has to give its tasks a tile in vacuum, or widen `TaskInVacuum`".
+- `sh.breaches()` (`internal/game/hull_breach.go`) scans the deck for
+  `hull_breach` tiles; the ship alert "HULL BREACH xN - NO PATCH / PATCH
+  ORDERED" (`ship_alerts.go`, `breachAlert`) is the only alert beside
+  "AUX POWER - FTL DRIVE DOWN". Alerts are read-only sources; adding one
+  is a function in `shipAlertSources`.
+- Derelict decay lays the same `hull_breach` tile (`internal/derelict/
+  decay.go`), so a claimed derelict's holes are patchable.
+
+**Rooms.** There is no general notion of an enclosed space.
+
+- The five hulls of `data/hulls.json` are text maps whose rooms are
+  rectangles of floor between walls (`ship.Hull.Rooms`, `RoomOf`,
+  `Doorways`); a room is named at draw time by the department most of its
+  stations belong to (`game/looks.go`, `departmentOf`). Nothing is
+  stored.
+- A **claimed** ship's hull (`ship.Claimed`) names no rooms: a 1x1
+  placeholder. A **launched** ship from a gantry yard has no hull map
+  either; the yard check (`game/shipyard.go`, `checkYard`) finds whether
+  the hull is closed (its `Open` list) and its size, by deck, joined by
+  stairs, but keeps no rooms.
+- `world.Level.Rooms` is a list of named rectangles for sites (the hover
+  panel's Room line), unrelated to air.
+
+**Doors and airlocks.**
+
+- A hull map's doorway (`/` open, `+` rubble) is a gap in a wall: floor,
+  or a `rubble_pile` middle. **No hull doorway has a door.** The only
+  doors the hull places are the damaged opening's `sealed_door` on the
+  dark pod rooms (`opening.go`, `sealDoorway`), removed when the drive
+  runs.
+- Doors exist as entities (`data/blueprints/structures/doors.json`:
+  `airlock`, `blast_door`, `pen_gate`; derelicts' own doors), buildable
+  (`build.json`). `FactionDoorSystem` opens a door while one of its
+  faction stands beside or in it and shuts it after. A derelict's dead
+  door, once forced, stays open for good.
+
+**Life support and the engine room.**
+
+- **Only the colony ship has a life support unit** (glyph `l`, its engine
+  room). The science vessel, military ship, exploration ship and
+  transport have none, and no hull has a water reclaimer. Both are
+  blueprints in `ship_stations.json` (department Engine room, not
+  `AuxDark`, so not dark on auxiliary power), buildable aboard (`build.json`,
+  4 metal and 1 machine part), described "Nobody works it yet: the drive
+  keeps itself." There is also an `airlock_console`, unused. There are no
+  "atmosphere stations" beyond these.
+- Claimed and boarded hulls (the crashed-ship stamp by class) carry no
+  life support unit; `claimed_usable` does not list one.
+- The Engineer's posts (2a, `data/lives.json`) are the engine console,
+  power board, damage control locker, the engine room machines, the
+  engineer's bench and the FTL drive. The life support unit and the water
+  reclaimer are nobody's post.
+- **Power aboard** is one switch: the drive down means auxiliary power
+  (`unpoweredEntity`, `opening.go`): pods in dark rooms, powered
+  workstations and `AuxDark` stations stop. Ships have no other power
+  model; `StationPowerSystem` is for stations' grids.
+
+**The colony ship's engine room** (the opening's breach room, and the
+tutorial's): it holds the FTL drive, the auxiliary generator, the life
+support unit, the engine console and power board, **and the suit rack**
+(`S` at the hull's (26, 10), beside the drive). Its doorway to the start
+room is open (`/`); to the mess, rubble. On the other four hulls the rack
+stands in the start room. The outfit plan places the suit locker "where
+the rack is placed (the start room, or the colony ship's engine room)".
+
+**Harm over time today.**
+
+- A person acts about every 10 ticks (`data/wounds.json`
+  `turns_per_day` 1800 of a day's 18,000), and needs and radiation work
+  on those turns.
+- **Radiation** (`systems/RadiationSystem.go`): 1 to 4 health a turn on a
+  radiated tile unless protected. A colonist has 20 health, so a few
+  seconds at default speed. Since the radiation fix an unprotected walker
+  routes round radiated tiles by a step cost, and workers leave radiated
+  targets to the protected (`radiation_avoidance_plan.md`).
+- **Starving** (`systems/NeedsSystem.go`): 1 health a turn while
+  starving.
+- **Wounds** (`internal/wounds`, stages 1 and 2): `wounds.Add` gives a
+  named wound of a kind and severity; kinds are data (`data/wounds.json`:
+  cut, break, burn, each with `work`, `walk`, `carry` and `mood` flags);
+  `SeverityFor(damage, maxHealth)` names minor at 20% of max health,
+  serious 35%, grave 50%. A grave wound puts a person down; the downed
+  are carried to a bed; untreated wounds can turn infected and kill. The
+  vacuum kind does not exist. Hunger wakes a resting worker
+  (`NeedsSystem`); nothing else does.
+
+**The 2a posts** (`workerai/posts.go`, `game/ship_posts.go`). A post job
+opens where one of its posts stands; it is taken by choice only while
+`PostWanted` says so and a post is reachable without digging. Cover is a
+job's `cover` group in `data/lives.json`: only the three bridge jobs have
+one ("bridge"); the **Engineer has none yet**. A person covers only when
+their own job's post is staffed by another of their job, or out of reach
+(`choosePost`), so with one Engineer and one Life support person each
+stands at their own post and nobody covers. The Engineer's upkeep is
+`Ship.DriveWear` (saved) drifting a point a day under way to a floor of
+50, restored 3 a day by an Engineer. The four post jobs are nobody's
+dislike, which kept 2a from moving the disliked-job hash (the Medic's
+arrival moved it, and every job held with it).
+
+**Ships out of sight** step their levels every frame (`TickBackground`);
+ships are never frozen (`multiple_ships_plan.md`, decision 23). A death
+aboard is reported to the ship's log and stops a fast forward, as does
+someone starving for 750 ticks.
+
+**Where the plans or the brief are wrong or out of date.**
+
+- The brief asks after "the life support and atmosphere stations stage 1
+  placed and what each hull has": there is one life support unit, on the
+  colony ship only, and no atmosphere station. A Life support job opened
+  by its station (decision 11) would open on one hull of five.
+- The game has rooms only on the five hull maps; claimed and launched
+  ships have none, so "the room" of decision 6 is not defined there.
+- Decision 6's "a breached room" assumes doors: hull doorways are open
+  gaps. If air followed open floor, the opening's engine room breach
+  would empty the colony ship's start room too, through its open
+  doorway, where the crew wake.
+- The real trap in the opening and the tutorial is not the drive (whose
+  repair waits days for the part from the first landing, by which time
+  the patch is normally done) but the **suit rack inside the breached
+  engine room** on the colony ship: the only way to suit up would be to
+  walk unsuited into the room without air. The outfit plan's locker would
+  stand there too.
+- The wounds plan's vacuum wound "for a short time": wounds heal by
+  severity days (minor 3, serious 6, grave 6), the same for every kind;
+  a kind cannot heal faster without new code.
+- Decision 13's pairing, read with 2a's cover rule, almost never acts:
+  an Engineer covers Life support only when a second Engineer holds the
+  Engineer's post or the Engineer's posts are out of reach.
+- `hull_breach_plan.md` stage 1's "Older defects" still says the outfit
+  is "Not built"; true, and the 2b design below assumes the outfit's
+  full-set rule for vacuum (and so for air).
+
+### 1. What a room without air is
+
+**Exists:** breaches as single space tiles; hull rooms as rectangles;
+doors as entities; the yard's closed-hull check.
+
+**Missing:** any area that shares air; any state of "no air".
+
+**Recommendation: compartments, and air by compartment.**
+
+- A **compartment** is the walkable floor reached from a tile without
+  crossing a wall, a solid middle (rubble), a door entity (open or shut:
+  a door holds its seal), or **a doorway of the hull map**. Hull doorways
+  count as pressure seals that hold air and let people pass, as the
+  airlock does for its faction; nothing is drawn or added on them. On a
+  hull map this gives exactly the hull's rooms; on a claimed or launched
+  ship it gives the spaces its walls and doors close in; stairs inside a
+  hull join decks. One rule for every ship.
+- A compartment that holds a breach, or any space tile (a derelict's
+  forced airlock open onto its gantry), has **no air**. Every other
+  compartment aboard has air while life support works (point 5).
+- **It empties at once.** No gas, no spreading: a breach that opens (a
+  hit later, debug now) makes its compartment airless that tick.
+- **It refills an hour of the day (750 ticks) after its last breach is
+  patched,** with life support working; two hours while life support is
+  worn below its mark; not while it is failing. Until then the patched
+  room is still without air.
+- A doorway tile has air while either side has; a person standing in it
+  is safe.
+- Computed from the tiles (on load, when a breach opens or is patched,
+  when a door or wall is built or removed), not saved; only the refill
+  clocks are.
+
+*Why:* decision 6 says "room"; the hull rooms are rooms already, and a
+door rule makes the same answer on ships that have no map. Treating hull
+doorways as seals keeps the opening's breach in the engine room and out
+of the start room, with no new entities and no change to how anyone
+walks.
+
+**Main alternative:** air follows open floor and stops only at doors;
+every hull doorway gets a pressure door (a new fixture, drawn or the
+airlock standing in) so the hull's rooms still part. Closer to how the
+claimed ships work, but it puts 25 to 30 doors on the hulls, changes
+every route aboard by a door's opening, and moves every frame.
+
+**Whose:** the owner's (what a room is and how fast it refills); the
+compartment search and when it reruns are the build's.
+
+### 2. The harm
+
+**Exists:** health loss a turn (radiation, starving); named wounds with
+kinds in data and `wounds.Add`; the down, carried, infected path.
+
+**Missing:** any harm from air; the vacuum wound kind.
+
+**Recommendation: health lost slowly while exposed, and a vacuum wound
+by how much was lost.**
+
+- A person (point 4 says who) on a tile without air, not protected
+  against vacuum, loses **1 health every 4 turns** (about 40 ticks). From
+  full health (20) that is about 80 turns, **some 800 ticks: an hour of
+  the day, about 13 seconds at default speed.** Long enough to walk out
+  of a hull room (most are about 6 by 6, a walk of three or four; the
+  transport's cargo bay, 28 wide, about fourteen), short enough to be
+  dangerous.
+- **On getting out** (or at death) the health lost in that exposure
+  names a **vacuum wound** by the wounds system's own thresholds: under a
+  fifth of max health, nothing (a short dash out costs a health or two
+  and no wound); a fifth, minor; 35%, serious; half, grave (down: carried
+  to a bed, as any grave wound). A death in a room without air is a
+  death with a cause: "Oren has died aboard the Patient Heron, without
+  air."
+- **The vacuum kind** in `data/wounds.json`: slows work, walking and
+  carrying (the plan's "everything"), heals by the usual severity days,
+  no extra mood. It can turn infected as any serious or grave wound does
+  (a build choice: or mark the kind as never infecting, which is new code).
+- Protection is `ResistsVacuum`: a space suit, the **full** enviro set
+  once the outfit build makes vacuum need all four pieces, or a body made
+  for vacuum. The same check the breach tiles use, so "with air, either
+  keeps a person alive in a breached room" (the outfit plan) holds.
+
+*Why:* the existing harm is health a turn, so this is the smallest new
+thing; the wound gives the exposure a cost that lasts, through the
+system built for it, and the plan already names the kind.
+
+**Main alternative:** a breath clock (a need, or a timer on the person):
+no harm until it runs out, then death or down. Easier to read ("air for
+20 seconds") but all or nothing, and a third way of being harmed beside
+health and wounds.
+
+**Whose:** the owner's (the speed, wound or clock). The numbers are
+DRAFT for play.
+
+### 3. What people do by themselves
+
+**Exists:** routing round radiation for the unprotected, by step cost;
+leaving radiated work to the protected; the suit rule for vacuum work;
+hunger waking a sleeper; the outfit's decision that nobody suits up
+aboard unordered.
+
+**Recommendation:**
+
+- **Nobody unprotected walks into a compartment without air.** Its
+  tiles are impassable to them, as a breach tile is; a route never
+  crosses it. (A hard rule, not radiation's cost: an airless room on
+  the only way somewhere should stop people, not be walked through.)
+- **Work there is suited work.** `TaskInVacuum` widens to "a tile without
+  air": a task in an airless room (the drive's repair, a haul to a
+  machine there, the Patch from inside) is taken only by someone
+  protected or able to fetch a free suit from a rack, as vacuum work is
+  today. Nobody stands at a post in an airless room (the post is out of
+  reach, 2a's rule), so a breached engine room stops the Engineer's and
+  Life support's upkeep until it is patched.
+- **Anyone caught without air walks out.** A person standing on a tile
+  without air and not protected drops their task (as hunger interrupts
+  one) and walks to the nearest tile with air by the shortest way (they
+  may cross airless tiles to leave). A sleeper in a bed is woken by it,
+  as hunger wakes one, and walks out.
+- **The downed are carried out** as suited work: the carry's tile is
+  without air, so only someone protected or suited goes in. With no free
+  suit and nobody protected, they die there. The player sees why (point
+  9).
+- **No suiting up in the outfit unordered** (the outfit's decision 2
+  stands) **except when no compartment with air is in reach**: when life
+  support has failed (point 6), or someone is shut in with no way out, a
+  person suits up by themselves from the suit locker, else takes a suit
+  from a rack. Otherwise a ship out of sight with nobody watching would
+  lose its crew standing still.
+
+*Why:* every part reuses a rule that exists (the breach's impassability,
+the suit rule, hunger's interrupt and waking, the carry); the one
+exception to "by order only" is the case where an order cannot come in
+time.
+
+**Main alternative:** no exception: the outfit only by order, always;
+with life support failed, people suffer until the player orders Suit up
+or sends them to the pods. Or (for the routing) radiation's step cost,
+which lets people cross a short airless stretch when it is far shorter.
+
+**Whose:** the owner's (the exception to the outfit's "by order", and
+whether an airless room is never entered). The task interrupt and the
+flee route are the build's.
+
+### 4. Sleepers, sleepers in beds, prisoners, animals and captives
+
+**Recommendation:**
+
+- **Sleepers in pods** are never harmed: a pod is its own seal, as it
+  already pauses a wound. A pod room without air keeps its sleepers; one
+  is woken only with air in the room (a woken sleeper would step out
+  unprotected: the pod refuses, "no air in this room", as a dark pod
+  refuses today).
+- **People asleep in beds** wake and walk out (point 3).
+- **Prisoners** are harmed as anyone and walk out to air as anyone; a
+  prisoner held in a real brig cell walks out of a cell without air and
+  is then held where they stand, as a makeshift cell (`prisoners.go`),
+  until the player's people take them back to a cell with air (the
+  existing work of taking a prisoner to the brig).
+- **Animals aboard** (pens kept aboard) and **captives** are harmed by
+  the same rule; they do not flee by reason, only as they wander. The
+  player keeps pens out of breached rooms.
+- **Not harmed:** robots and constructs (they do not breathe), bodies
+  that resist vacuum (hive drones, anything `spacefaring`), and the dead.
+  Who breathes is a list in data, as `data/wounds.json` `bodies` lists
+  who takes wounds.
+
+*Why:* pods are sealed and the wounds plan already treats them as a
+pause; the rest is one rule for every living body.
+
+**Main alternative:** prisoners in a real cell stay in it and must be
+moved as suited work, never walking out of a cell by themselves.
+
+**Whose:** the owner's (pods refusing to open, prisoners walking out);
+the breathing list is the build's.
+
+### 5. Life support: what it is and what it does
+
+**Exists:** the life support unit (colony only) and the water reclaimer,
+fixtures that do nothing; 2a's drive condition, drift, floor and the
+Engineer's restoring; the header's "Drive: N" while worn.
+
+**Recommendation:**
+
+- **The station is the life support unit,** one in every hull's engine
+  room: added to the four hull maps that lack one (decision 3, core
+  stations come with the hull). The water reclaimer is its second post,
+  built, not placed.
+- **"Keeps the rest breathable"** means: while life support works, every
+  compartment without a breach has air, and a patched room refills
+  (point 1).
+- **A condition, as the drive's:** `life support` 0 to 100, saved on the
+  ship. It **wears with the people awake aboard**, not with travel:
+  draft 1 point a day for every 4 awake (12 awake: 3 a day), docked or
+  under way, so it matters wherever people live aboard. **Unstaffed it
+  settles at a floor of 50** (decision 2, decision 14's spirit). Below
+  **70** the air is **stale**: a small mood reason aboard ("Stale air",
+  -2, DRAFT) and refilling takes twice as long. Nothing worse comes from
+  wear alone.
+- **It runs on auxiliary power** (it is not `AuxDark`; that is what
+  auxiliary power is for), so the opening's crew breathe.
+- **What recovers it:** a Life support person at the unit, 4 points a
+  day staffed the whole day (holds sixteen awake); an Engineer covering,
+  half.
+- **The dashboard header** shows "Air: N" while it is below full, beside
+  "Drive: N". Nothing on the Ships tab row, which is already cut off at
+  1152 wide.
+
+*Why:* it is the 2a shape the player has just learnt (a condition,
+drift, a floor, a job that holds it up), worn by the thing life support
+is for: breathing.
+
+**Main alternative:** no floor: unstaffed, life support wears through
+and fails (point 6) in a few weeks of a full crew awake, making the job
+essential on any ship people live in. Stronger, against decision 2's
+"mostly a bonus".
+
+**Whose:** the owner's (one unit on every hull, wear by people, the
+floor, stale air). The numbers are DRAFT.
+
+### 6. How life support fails, and what failing does
+
+**Recommendation:**
+
+- **Failing comes from outside wear:** no working life support unit
+  aboard (a claimed ship, which has none; a launched ship built without
+  one; the unit taken apart), and later damage (ship combat: a hit on the
+  unit). In 2b nothing damages the unit, so a player's own hull never
+  fails unless they take its unit apart.
+- **What failing does:** the ship has **a day's reserve** (draft 18,000
+  ticks; a red alert counting it down); then every compartment aboard
+  is without air, as a breach makes one, until a unit stands and works.
+  Pods keep their sleepers. People suit up by themselves (point 3's
+  exception) or go to the pods.
+- **What recovers it:** building a life support unit (or the repair
+  order ship combat will bring); the reserve refills over a day once
+  one runs, and rooms refill as after a patch.
+- **A claimed or launched ship** without a unit warns on taking it ("No
+  life support aboard: the air lasts a day.") and the gantry yard's
+  readout lists it as a line, not as a bar to launching.
+
+*Why:* decision 6 says it "can fail"; failing by wear would strand the
+light-upkeep ship decision 14 asked for. Failing by having no unit gives
+claiming and building a ship a real step, and gives ship combat its hook.
+
+**Main alternative:** a ship with no unit has the air its hull holds and
+nothing more: stale always, a patched room never refilling, never
+failing. Gentler on claimed ships; "can fail" then waits for ship
+combat.
+
+**Whose:** the owner's.
+
+### 7. The Life support job
+
+**Recommendation:**
+
+- **Posts:** the life support unit and the water reclaimer. It opens
+  where one stands, aboard (decision 11); with a unit on every hull it
+  opens on every ship.
+- **Taken by choice** (2a's rule): only while the post wants someone and
+  one is in reach without digging: wanted while the condition is below
+  70 or life support is failing; kept while below full. As with the
+  Engineer, the tutorial and the opening never draw one (12 days at 3
+  awake wears about 9 points).
+- **Shift** 8 to 18; **leanings** Constitution, diligent and tireless
+  (DRAFT; the Engineer is Int, hardy and diligent). Nobody's dislike, so
+  the disliked-job hash does not move.
+- **Cover** (decision 13; **decided, decision 29: the looser rule**).
+  The Engineer and Life support share a cover group ("engine") with a
+  rule of its own, beside the bridge's (which is unchanged):
+  - **An idle Engineer tends the life support unit at half:** an
+    Engineer on shift with nothing to do at their own posts (the drive
+    and the shield at full), or whose posts are staffed by another
+    Engineer or out of reach, stands at the life support unit when it is
+    below full and nobody stands there: 2 points a day staffed the whole
+    day, half a Life support officer's 4. No second Engineer is needed.
+  - **The mirror, done the same way** (the design's reading of "each
+    other", not the owner's words): a Life support officer on shift with
+    nothing to do at the unit (life support at full), or whose post is
+    staffed by another of their job or out of reach, stands at an engine
+    room post nobody stands at when the drive or the shield is below
+    full: half the Engineer's upkeep (1.5 points a day on the drive, 2.5
+    on the shield). It is symmetric: each job's "idle" is its own
+    condition at full, and each gives half the other's rate; so it is
+    not brought back as a question.
+  - **The bridge's cases still hold for the pair:** an Engineer whose own
+    posts another Engineer staffs covers the unit as before. A person
+    stands at one post, so one person gives one job's half or their own
+    job's whole, never both.
+  - **A wrinkle for the build:** 2a keeps a chosen Engineer only while
+    the drive or the shield is below full, and so would let an idle one
+    give the job up at the next rethink before ever tending the unit.
+    The build should count "life support below full" in the Engineer's
+    keep (and "the drive or the shield below full" in Life support's),
+    so the cover has someone to do it. Taking the job up by choice is
+    unchanged: only for the job's own condition below its mark.
+- **On the ground,** as 2a: a player-set Life support person labours.
+
+*Why:* the rest is 2a's rule with a new job in it. The bridge's rule
+would almost never let a lone Engineer tend the unit, against decision
+13's "each other"; the owner took the looser rule.
+
+**Whose:** decided (decision 29). The leanings and rates are DRAFT; the
+keep wrinkle is the build's.
+
+### 8. The damaged opening and the tutorial
+
+**Exists:** both breach the engine room (the opening one run in two, 2
+to 4 corners; the tutorial one tile, top left); the colony ship's rack,
+two suits, stands in that room beside the drive; the outfit build will
+put the crew in uniform, so the first patch is done in a rack's suit.
+
+**What air changes:** the colony ship's engine room has no air from the
+first tick. Its rack (and the outfit's locker beside it) would be
+reachable only by walking in unsuited. The start room, where the crew
+wake, keeps its air (point 1's seals). The drive's repair, days later,
+is suited work if the patch has not been done; it is normally done long
+before.
+
+**Recommendation:**
+
+- **Move the colony ship's suit rack** (and so the outfit's locker) out
+  of the engine room, to the crew's own pod room beside the start room
+  (a tile clear of its doorways, the hull test's rule), the colony hull
+  only. Then nobody need enter an airless room to suit up, on any hull.
+- **The breaches stay** as built: same rooms, odds and sizes.
+- **Nobody is stuck:** the Patch is suited work from the rack, as now;
+  the drive's repair in an airless engine room is suited work too; the
+  start room and the pod rooms keep their air. **Nobody is killed:**
+  nobody unprotected walks into the engine room, and nothing in the
+  first hour sends anyone there.
+- **Taught in words, no new step:** the tutorial's `patch` text says the
+  engine room has no air until the breach is patched and that work there
+  is done suited; the first-run message, the Field Manual's `suits`
+  topic and the Patch order's description say the same. The alert line
+  (point 9) shows it.
+
+*Why:* moving one fixture on one hull removes the only trap; the
+outfit's decision 6 ("breaches unchanged, … only the words changed, no
+new tutorial step") carries over.
+
+**Main alternative:** leave the rack in the engine room and let a person
+fetching a suit walk in unsuited for it, taking the harm (a dash of five
+tiles each way costs a health or two and no wound). No hull change, but
+it breaks point 3's "never walks in" for one case and the tutorial would
+show a crew member gasping in its first minutes.
+
+**Whose:** the owner's (moving the rack, the words); where on the hull
+is the build's.
+
+### 9. Where air applies
+
+**Recommendation: on the player's own ships only,** each for itself:
+the five hulls, a claimed ship once it is the player's, a launched ship,
+in view or out of sight (their levels step anyway).
+
+**Not:** a rival's deck while boarded (its humans now wake in uniform,
+per the outfit's decision 5, and would die at the breaches the party
+boards through), a derelict before it is claimed, stations and their
+breached modules, gantry yards and a ship still being built on one, and
+anything in the daily step. There the breach tiles stay what they are
+today: impassable vacuum, and a suit to cross.
+
+**Ships out of sight:** the harm, the flight from it, wear and the
+reserve run as on screen. Reported to the ship's log: a death (as now,
+with "without air" as its cause); "Life support failing aboard the
+<ship>: air for a day." and someone caught without air stop a fast
+forward, as starving does.
+
+*Why:* air is the ship's system; elsewhere the decks belong to other
+plans (ship combat will decide what air means on the other ship's deck).
+
+**Main alternative:** air on every ship deck, rivals' included, with
+their crews suiting up by director rule: a much larger change for
+boarding and the soaks.
+
+**Whose:** the owner's.
+
+### 10. What the player sees
+
+- **An airless room:** a cold tint over its floor (drawn in code, no
+  art), the hover panel's Room line "Engine room (no air)", and a
+  refilling room "(refilling)".
+- **Alerts:** "NO AIR: ENGINE ROOM" (one line for all airless rooms,
+  "NO AIR: 2 ROOMS"; a click centres on one), under the breach line;
+  "LIFE SUPPORT FAILING - AIR FOR 14H" at the top when failing; the
+  breach line as now.
+- **A person:** "No air" in their hover and Who tab while exposed, the
+  hurt emote, then the vacuum wound as any wound ("Vacuum, minor: the
+  engine room, star date 12").
+- **Life support:** "Air: 62" in the dashboard header while below full;
+  the unit's description ("Life support: keeps the ship's air. Air 62.
+  A Life support officer here keeps it.") and the stale-air mood.
+- **News and the log:** a death without air; "The engine room has air
+  again."
+
+All text DRAFT. **Whose:** the owner's (the words, the look).
+
+### 11. Ship combat later
+
+Nothing built now. What 2b leaves ready: a breach anywhere empties its
+compartment at once and its people walk out or are harmed, so a hit that
+opens a room needs only to lay the breach tiles; life support's failing
+and its day's reserve are written to be reached by damage to the unit;
+the Patch order, the suit rule and the carry of the downed already work
+in a room without air. What a hit does to the unit (condition lost, a
+repair order) is ship combat's.
+
+### What else is open (build details)
+
+- **What a breach does to a room's fixtures** (this plan's "Open for the
+  build"): nothing; fixtures work without air, and work at them is
+  suited work.
+- How often the compartments are recomputed, and the flee route's search.
+- Whether the vacuum kind can turn infected.
+- The suit locker's and the moved rack's exact tiles.
+
+### What it would move
+
+- **Go tests:**
+  - `hull_breach_test.go`: vacuum work widens to airless rooms; tests
+    that walk an unsuited worker beside a breach may now find the room
+    without air. New tests for the compartments, the harm and the wound,
+    the flight, the refill, pods refusing.
+  - `hulls_test.go`: the colony rack's new spot; a life support unit on
+    every hull; no seeded draw moved (stage 1's check on the colony's
+    old random draws).
+  - `opening_test.go`, `tutorial_walkthrough_test.go`: the engine room
+    without air from the start; the patch suited; the walkthrough's
+    timings.
+  - `ship_posts_test.go`: the new job and the engine cover group; the
+    Engineer's tests where an Engineer stood in a breached engine room.
+  - `ship_claim_test.go`, `derelict_adrift_test.go`, shipyard tests: a
+    claimed or launched ship with no unit (the reserve) and a forced
+    airlock.
+  - New: life support wear, floor, staffing, cover, failing and the
+    reserve; ships out of sight's reports.
+- **vmtest:** `hull_breach`, `tutorial`, `expedition_opening` (the
+  airless engine room, the tint, the alert, the rack on the colony
+  ship), `ship_posts` and `unit_tab_tooltips` (a fifth post job's
+  button aboard), `ship_stations` (descriptions), `ship_claim`,
+  `derelict_adrift`, `shipyard` (the warning line), `ships_*` (the header
+  while worn). A new script `air`.
+- **Soaks:** none should move. No soak has a player's ship with people
+  aboard; directed colonies have no posts; rivals have no air; the new
+  job is nobody's dislike. Any move is a fault to trace.
+- **History dump:** nothing in the daily step changes.
+- **Save version:** the ship's life support condition, the failing
+  reserve and the rooms' refill clocks are saved: the next campaign
+  version, **13** if the outfit build saves nothing (its note expects
+  not), else 14.
+
+### Shared with the outfit build
+
+Files both would change: `internal/workerai/suit.go` (`ResistsVacuum`,
+`TaskInVacuum`, the suit rule), `internal/skills/skills.go` (the
+full-set check), `internal/game/hull_breach.go` and `data/hulls.json`
+(where the rack, and the locker beside it, stand), `internal/game/
+opening.go` (the first-run message), `data/tutorial.json` (the `patch`
+step, the `suits` topic), `internal/gui/hud_screen.go` and
+`data/build.json` (the Patch order's and `hull_patch`'s words), the
+`hull_breach` and `tutorial` vmtest scripts, `docs/developer/
+the_ship.md` and the player docs on suits, and `internal/campaign/
+campaign.go` if either saves.
+
+What this design depends on in how the outfit is built:
+
+- **Protection is the outfit's vacuum check.** If vacuum needs the full
+  set, a person in a partial set beamed down over other armour is not
+  protected against air either; the player-facing line on partial sets
+  should say so.
+- **The locker stands beside the rack**, so moving the colony rack moves
+  the locker; best settled in whichever build lands second.
+- **Point 3's exception** uses the outfit's Suit up task, unordered.
+- **Stowing on coming aboard:** a claimed ship's party is already aboard
+  when it becomes a ship; whether they stow (and so lose protection
+  before life support runs) depends on when the outfit's stow triggers.
+- **Who wakes in uniform** (made aboard) decides who is at risk on the
+  player's ships; people made on sites in the outfit are protected when
+  they first come aboard until they stow.
+
+### A proposed build
+
+Each stage playable; each starts with a part proved to change nothing.
+Built after the outfit build is merged into `dev`, from that `dev`.
+
+1. **Air in breached rooms.**
+   - *Inert first:* the compartment search and the air map, computed and
+     read by nothing; the vacuum wound kind in data, given to no one; the
+     colony rack (and locker) moved and a life support unit placed on
+     the four hulls that lack one. Proof: `make test`, the quick soaks'
+     rows identical to `dev`, vmtest frames identical but for the moved
+     rack and the new units, no seeded draw moved.
+   - *Then the behaviour:* airless rooms impassable to the unprotected;
+     work there suited; the caught walk out, sleepers wake, the downed
+     carried by the suited; the harm and the vacuum wound; pods refusing;
+     the refill (life support taken as always working); the tint, the
+     hover line, the alert, the words in the opening and the tutorial.
+     Proof: soaks identical; the tutorial and `expedition_opening` play
+     through; new tests and the `air` script.
+2. **Life support and its job.**
+   - *Inert first:* the condition saved on the ship (save version), at
+     full and never worn; the Life support job in data with nobody able
+     to take it (not wanted). Proof: as above.
+   - *Then:* wear by people awake, the floor, stale air and slower refill,
+     the job taken and kept, the engine cover group, "Air: N" in the
+     header, the descriptions. Proof: soaks identical; posts tests.
+3. **Failing.** No unit aboard (claimed, launched, taken apart): the
+   reserve, its alert, every room without air after it, the emergency
+   suit-up, the claim and yard warnings, ships out of sight's reports.
+   Proof: soaks identical; claim and yard tests.
+4. **Later, with ship combat:** hits that open breaches and damage the
+   unit; the unit's repair order.
+
+### Art
+
+No new art is needed to build it. Would help (sessions draw none;
+stand-ins named, `ship_stations_art.md`):
+
+- **A "no air" emote** (16x16, `emotes`): stand-in the existing
+  red-cross hurt emote.
+- **An airless floor overlay** (optional, 32x32 on `tiles_hull`): stand-in
+  a tint drawn in code.
+- **A failing life support unit:** stand-in the unit's dark look
+  (`ship_stations_dark`, row 96).
+- **The Life support job icon** is drawn (`assets/interface/icons.png`,
+  row y = 64, x = 160) and, like 2a's, unused: no job has an icon in the
+  game yet.
+
+### Questions for the owner
+
+Answered 2026-12-20: "Approve with 7 alt" (decisions 23 to 31).
+
+
+1. **What a room is:** the hull's rooms, its doorways holding air as
+   seals people walk through, and on other ships the spaces walls and
+   doors close in; a breach empties its room at once, and it refills an
+   hour after its last breach is patched? *Recommended.* (Alternative:
+   air follows open floor, with a pressure door added on every hull
+   doorway.)
+2. **The harm:** a health every 4 turns (death in about an hour of the
+   day), and on getting out a vacuum wound by the share of health lost?
+   *Recommended.* (Alternative: a breath clock, then death or down, no
+   wound.)
+3. **What people do:** never walk into an airless room unprotected; work
+   there suited from the rack; anyone caught walks out, sleepers wake;
+   nobody suits up in the outfit unordered except when no room with air
+   is in reach? *Recommended.* (Alternative: no exception: the outfit by
+   order only, even when the whole ship's air is gone.)
+4. **Who:** pods keep their sleepers safe and will not open into a room
+   without air; prisoners walk out to air and are held where they stand;
+   animals are harmed; robots and vacuum-proof bodies are not?
+   *Recommended.* (Alternative: prisoners in a real cell stay put until
+   moved as suited work.)
+5. **Life support:** a unit in every hull's engine room; a condition worn
+   by people awake aboard, settling at 50 unstaffed, stale air (a small
+   mood, slower refill) below 70; it runs on auxiliary power?
+   *Recommended.* (Alternative: no floor, so an unstaffed ship's life
+   support fails in a few weeks.)
+6. **Failing:** only with no working unit aboard (a claimed or launched
+   ship without one, the unit taken apart) and, later, damage; a day's
+   reserve, then no air anywhere until a unit stands? *Recommended.*
+   (Alternative: a ship without a unit keeps stale air and never fails;
+   failing waits for ship combat.)
+7. **The Life support job:** the unit and the water reclaimer as posts,
+   taken when the air wears below 70, Con with diligent and tireless,
+   covering with the Engineer at half by the bridge's rule?
+   *Recommended.* (Alternative: a looser rule where an idle Engineer
+   tends the unit at half without a second Engineer.) **Decided: the
+   alternative** (decision 29).
+8. **The opening and the tutorial:** move the colony ship's suit rack
+   (and the outfit's locker) out of the engine room to the crew's pod
+   room; breaches unchanged; taught in words, no new step?
+   *Recommended.* (Alternative: leave the rack, and let the first person
+   dash in unsuited for a suit.)
+9. **Where:** the player's own ships only, in view or out of sight; not
+   rival decks, derelicts before claiming, stations or yards; a failing
+   life support and someone caught without air stop a fast forward?
+   *Recommended.* (Alternative: air on every ship deck, rivals' too.)
 
 ## Open for the build
 
@@ -831,3 +1738,311 @@ superseded it; it says so.)
   row and PASS line identical to the baseline's. No soak has a player's
   ship with people aboard; a directed colony has no posts.
 - **The game's log** from the `ship_posts` run: no new repeating line.
+
+
+## As built (stage 2b, build stage 1: air in breached rooms)
+
+Built 2026-12-20 on `claude/ship-stations-2b-note-2b0c6b` from dev d836ac9,
+alongside the enviro outfit build (the owner: "I was under the impression
+this can be worked on in tandem", then "Start now"). Commits: ead983b (the
+compartments and the air map, read by nothing; the vacuum wound kind,
+given to no one), c61408a (the behaviour), 7476d3c (finding compartments
+only when something changes), 0baddbb (vmtest), df1f9bf (docs), 78cdb0f
+(air asks a suit only of one who breathes). Developer
+docs: `the_ship.md` "Air aboard", `vmtest.md`; player docs:
+`colonists.md` "Air aboard". Every number and line is DRAFT.
+
+### What was built
+
+- **Compartments** (decision 23): on the player's ships only (decision
+  31), the walkable floor parts by walls, rubble, door entities (open or
+  shut) and the hull map's doorways (seals people walk through); stairs
+  join decks. One open to space (a breach), onto a tile with nothing to
+  stand on, or to the level's edge has no air, and empties at once.
+  Patched, it refills after `refill_ticks`. A doorway or door has air
+  while a room beside it has. `internal/game/air.go`; the map is
+  `world.Level.Air`, not saved.
+- **Kept out, suited work** (decision 25): one who breathes (a person or
+  a kept animal) and does not resist vacuum never steps from air onto a
+  tile without it (the route and the step); work on a tile without air is
+  suited work (`TaskInVacuum` widened, as hull breach stage 1 foresaw);
+  posts in such a room are out of reach.
+- **Walking out** (decision 25): caught without air, a worker drops their
+  task (a sleep ends) and walks to the nearest tile with air; a prisoner
+  walks out and is held where they stand.
+- **The harm** (decision 24): a health every `harm_turns` of a body's
+  turns without air; getting out, a **vacuum** wound named by the share of
+  health lost (the wounds system's thresholds); a death "of lack of air".
+- **Pods** (decision 26): a pod without air will not open or take a
+  sleeper ("no air in this room"); its sleeper is safe.
+- **The colony ship's suit rack** (decision 30) stands in the crew's own
+  pod room, not the engine room the opening breaches.
+- **What the player sees:** a blue tint over tiles without air; the
+  hover's Room line "Engine room (no air)", "(refilling)"; the alert "NO
+  AIR: ENGINE ROOM" (or "NO AIR: 2 ROOMS") under the breach line.
+
+### Numbers (all DRAFT; `generation.json` `travel.stations.air`)
+
+| What | Number |
+|---|---|
+| Health lost without air (`harm_turns`) | 1 every 4 of a body's turns (a turn about 10 ticks): from 20, about 800 ticks |
+| Refill after the last patch (`refill_ticks`) | 750 ticks (an hour of the day) |
+| Vacuum wound | by health lost in the exposure: under a fifth none, a fifth minor, 35% serious, half grave (`data/wounds.json`); slows work, walking and carrying; its mark, weak lungs |
+| Compartments looked at | every `sample_ticks` (10), found again only when a tile in the ship's bounds or a door changes, or while a room refills |
+
+### What differs from the design, and why
+
+- **Life support units on the four hulls** (design stage 1's inert part)
+  moved to build stage 2, with the rest of life support: here a unit would
+  do nothing, and stage 1's rooms refill as if life support works.
+- **The opening's and the tutorial's words** (decision 30) waited for the
+  outfit build and were written after `dev` (838f9bd) was merged, on top
+  of its texts (DRAFT): the first-run message ("…open to space, and the
+  room has no air until it is patched: nobody goes in unprotected."), the
+  tutorial's `patch` step (the room shows blue, work there is suited, it
+  refills within the hour), the Field Manual's `suits` topic (a paragraph
+  on air), the Patch order's description and `hull_patch`'s.
+- **The colony rack's tile** (the hull's (20, 6), the crew's pod room's
+  bottom right, off its doorway) was agreed with the outfit session, which
+  moves the rack to the same tile and puts its suit locker beside it at
+  (19, 6); the two builds' edits to `data/hulls.json`,
+  `internal/ship/hull.go` and `hulls_test.go` should then match or merge
+  trivially.
+- **Who breathes** is a rule in code (`components.Breathes`: a person or a
+  kept animal), not a data list.
+- **A forced airlock holds air** like any door (the design had a
+  derelict's forced airlock open to its gantry): a door entity always
+  seals. Simpler, and a claimed derelict is not stage 1's.
+- **The refill and an exposure under way are not saved:** a load starts
+  a refill again, and a person's count of health lost restarts (so a long
+  exposure across a load names a smaller wound). No save version change.
+- **Air asks a suit only of one who breathes** (78cdb0f): with
+  `TaskInVacuum` widened alone, the grey saucer's crew (who do not
+  breathe) could no longer take their own work laying hull out into
+  space, and `TestGreyHull*` failed on df1f9bf. The suit rule now asks for
+  a suit on a tile without air only of one who breathes and is not
+  protected; a tile open to space is as before.
+- **Finding compartments every look** slowed a fast-forwarded journey
+  (`TestJourneyFastForward` failed on ead983b under `make test`'s load);
+  7476d3c finds them only when a hash of the ship's tiles and doors
+  changes.
+
+### Not built (later stages, or open)
+
+- Life support, its condition, the Life support job and the Engineer's
+  cover (build stage 2); failing, the reserve and the emergency suit-up
+  (build stage 3); reports from a ship out of sight beyond the death line
+  (stage 3).
+- **Carrying the downed out by someone suited:** a carry is not a queued
+  task with a tile, so the suit rule does not reach it; an unprotected
+  carrier cannot route into the room, and the downed person dies there.
+- A person's own "No air" line in the Who tab (the hover's Room line and
+  the emote stand in).
+
+### Known problems
+
+- **Going to the pods takes a little longer** on the colony ship: the
+  rack now stands in the crew's pod room, and in `ftl_pods` and the
+  tutorial the crew reach their pods 30 ticks later (two of them in the
+  other order). The outfit's suit locker beside it will crowd that corner
+  more.
+- **The drive's repair is suited work while the breach is open** (see
+  Checks), and slow; in the tutorial no longer (decision 32): the new
+  `patched` step has the breach patched before the landing, and the
+  repair is done in air (1,495 ticks in the vmtest, against 11,545 with
+  the breach open and about 1,950 on dev before air). Outside the
+  tutorial a player who repairs before patching pays the same cost.
+- The order's "Waiting" line for a task on a tile without air reads the
+  suit rule's reasons (no suit free, nobody can wear one) even for a
+  taker that does not breathe.
+
+### Tests
+
+- `internal/game/air_test.go`: every hull's compartments (a sound ship
+  has air; a breach empties the engine room alone, its doorways and the
+  rooms beside keep air; patched, it refills after `refill_ticks`); a
+  door seals, a room open onto space has none; the unprotected have no
+  route in and a suited person has; work at the drive there is suited
+  work; one caught walks out with no wound; held there, health is lost, a
+  serious vacuum wound on getting out, a death of lack of air; a pod
+  without air will not open.
+- Changed: `hulls_test.go` (the rack in the start room or the crew's pod
+  room, never the engine room); `internal/ship` (the built-in colony map).
+- vmtest `air` (new, seed 21): frames `no_air`, `no_air_hover`, `suited`,
+  `refilling`, `air_again`; state `air`. `ship_alerts` asserts the NO AIR
+  line between the breach and auxiliary power lines.
+
+### The merge of the enviro outfit (dev 838f9bd)
+
+Merged in 737ff1b. Conflicts only in docs and `hulls_test.go`, whose two
+rules for the rack were one rule (the outfit's kept: the start room or the
+crew's pod room, never the engine room). The colony ship's rack and
+locker were already on the same tiles. What the outfit changes for air,
+checked against its "As built":
+- **Crews woken aboard are in uniform,** so they are unprotected: air
+  harms the player's crew from the first minute, as designed. A party
+  beamed down in the outfit, and anyone ordered to Suit up, is protected.
+- **Protection is the full set:** `ResistsVacuum` reads the outfit's set
+  skill, so a partial set (beamed down over other armour) does not keep
+  out a room without air. Air needed no change.
+- **The soaks' crews are spawned aboard dressed** (the outfit's finding),
+  and their ships have no breach, so air should not reach them.
+- **Nothing else in the design moves.** Point 3's emergency exception
+  (stage 3) can use the outfit's Suit up order as written.
+
+### The tutorial's `patched` step (decision 32)
+
+A step `patched` between `vat` and `beam_party` (39 steps): "Patch the
+breach" (DRAFT text: the breach is patched and the suit back on its rack
+before anyone goes down, the Labourer does it suited once their sleeping
+hours are over, hover the breach to see why it waits, make a Labourer if
+there is none). It passes on `ui.breach_patched`: no breach aboard and no
+suit worn. Waiting for the suit too was found in the vmtest: without it
+the patcher was beamed down at once in the ship's suit, which ended up in
+the site's store, and the run's later steps went off course (the research
+lab never built). `ship:breach` frames the breach when its Patch is
+already ordered. Tests: `TestTutorialWalkthrough` (a Labourer patches and
+hangs the suit back before the landing), `tutorial_data_test.go` (39
+steps); vmtest `tutorial` (frame `s04c_patched_waits`, the breach patched
+by tick 917 and the suit back before `beam_party`).
+Checks on c312a52 (logs in `.claude/checks/c312a52/`): `make test` passes
+(08:20 to 08:23); `make vmtest-all` 103 of 103 (08:23 to 08:27). No soak:
+the tutorial is off in every soak, and nothing else changed. vmtest states
+against e8f52ba: `tutorial` differs in play; `incident` (a tutorial run)
+only in its state's `tutorial.count` (38 to 39); every other script is
+identical.
+
+### Airlocks, a claimed ship's breaches, and the saucer (decision 34)
+
+Found when the owner asked if the branch was ready to merge: a claimed ship
+had no air anywhere inside, with nothing listed to patch, and the grey
+saucer was read by the colony hull's rooms.
+
+- **The holes in a boarded hull** are torn by its script (`crashed_ship`,
+  damage 1), as plain floor. `finishBoardedHull` (`ship_airlocks.go`) makes
+  each tile of them a `hull_breach` as the deck is built, and puts one
+  sealed airlock in the outer wall (aft first, as a derelict's). It draws
+  nothing from the random source. At most 18 breach tiles in 240 hulls
+  tried, 2 metal each to patch.
+- **Claimed,** the ship has no air until patched. The claim's line says so,
+  with how many breaches and who of the player's aboard has neither a full
+  outfit nor a suit; the HULL BREACH and NO AIR ABOARD lines show. All words
+  DRAFT.
+- **Aboard before the claim** (decision 35): every loaded deck of a ship
+  that is not the player's has an air map (`MainState.deckAir`,
+  `stepDeckAirs`), so the holes, the tint and the hover's "(no air)" are
+  there from boarding.
+- **Going aboard without protection:** the outfit fills only empty slots, so
+  someone in other armour lands unprotected. Anyone beaming down to, or
+  moving across to, a deck without air who is not protected takes a space
+  suit from the racks over what they wear; with none left they stay, and
+  are told why. A suit is never taken off where there is no air.
+- **A rival's crew** wear the outfit. A military ship's wear marine armour
+  from the hold in place of a piece, which would have suffocated them (and,
+  before decision 35, killed them as prisoners once the ship was claimed):
+  they wear a space suit over it.
+- **The five hulls:** one each in the engine room's outer wall
+  (`airlock` in `data/hulls.json`; the built-in colony map's too). For the
+  look: it is locked, nobody goes out by it, and it holds the air. No random
+  draw moved; entity IDs given after it are one further along.
+- **A ship from an older save** whose deck has plain gaps gets airlocks in
+  them on its first tick (`fitClaimedAirlocks`, decision 33's), so nobody
+  living aboard loses their air to a load.
+- **A derelict's gantry** is outside the hull: without air and tinted, but
+  no alert. A breach beside it is patched as wall (`workerai.OutsideHull`).
+- **Breaches are listed on any deck** (a claimed ship's is not deck 0), and
+  drawn lit: above the lowest deck the hole was drawn black.
+- **The saucer** is read by its own walls. It loses its air while its hull
+  stands open to grow; the tint and the alert show only while someone who
+  breathes is aboard, since the greys do not.
+- A claimed ship has few inner doors, so one breach can empty most of it;
+  doors the player builds part it.
+- The tint was far brighter than meant (a colour given in the wrong form);
+  softened.
+- **Watch in play:** two suits on a colony ship's rack is how many can
+  board in other armour at once.
+- Tests: `ship_airlocks_test.go` (every boarded class over 40 seeds, 420
+  derelicts, a claimed ship end to end, an older one, the five hulls, the
+  saucer, a party boarding dressed, bare and with the racks empty, each
+  rival vessel's crew), `ship_test.go`; vmtest `ship_claim` and `derelict_adrift`.
+
+### Checks
+
+**On 583329e, the final code** (2026-12-21; logs in
+`.claude/checks/583329e/`): `make test` passes (19:10 to 19:13; the game
+package 729 tests, campaign 183); `make vmtest-all` 103 of 103 (19:13 to
+19:17); `make vmtest-check` ok; `make soak` passes (19:17 to 19:25), every
+row and PASS line identical to 5a0f9ef's. vmtest states against c312a52's
+(before the airlocks): 62 scripts identical; the rest show the new airlock
+in view, or the air of a boarded or claimed ship. The three `prisoners_*`
+play slightly differently (where people stand, who is taken first: the
+holes are breaches now). In `lives_ties` a grief names another ID for the
+same person: IDs are given in order and the airlock takes one.
+
+**After the merge, on e8f52ba** (2026-12-21, the machine otherwise
+quiet; held the night before on the owner's word, run on "run checks"),
+logs in `.claude/checks/e8f52ba/`; the baseline is the outfit's
+`.claude/checks/5a0f9ef/` (dev's code) and a `vmtest-all` of dev 7fec143
+(docs only after 838f9bd) in `.claude/checks/7fec143/`:
+
+- **`make soak`** (07:28 to 07:36): passes; every table row and PASS line
+  identical to 5a0f9ef's. Stage 1's behaviour moves no soak: no soak's
+  ship has a breach, and nothing on a site has an air map.
+- **`make vmtest-all`** (07:25 to 07:28): 103 of 103. **`make
+  vmtest-check`**: ok.
+- **`make test`** (07:23 to 07:25): every package passes but one test,
+  `TestBeamDownInTheOutfitAndBack` (the outfit's), which panics in
+  `newGame` with no map definitions loaded. It fails the same way run alone
+  on dev, so it is an order dependence of that test (it passes only when a
+  test before it in its shard has loaded the maps), not this build's.
+  **Fixed in 36047b0** (the owner: "Fix it here"): its `beamRun` loads the
+  maps and scenarios (`withSites`). On 36047b0 `make test` passes in full
+  (07:51 to 07:54, the game package 720 tests, campaign 183); the change is
+  a test file only, so the vmtest and soak logs of e8f52ba stand.
+- **vmtest states against dev:** 90 scripts identical (`ftl_pods` among
+  them now: the outfit moved the rack too). Thirteen differ: ten only by
+  the `air` state and the NO AIR line, some also by the first-run message's
+  new words (`derelict_adrift`, `enviro_outfit`, `expedition_setup`,
+  `hull_breach`, the three `prisoners_*`, `race_greyish`, `ship_alerts`,
+  `ship_claim`), `air` is new, and two play differently:
+  `expedition_opening` and `tutorial`. In both the breach is still open
+  when the drive's part comes aboard, so fitting it in the engine room
+  without air is suited work: two people suit up from the rack.
+  `expedition_opening` restores the drive 993 ticks after the order
+  instead of 273. **The tutorial's `repair_drive` takes about 11,500
+  ticks instead of about 1,950** (the drive restored at star tick 16,801
+  for 7,201); the crew go on to sleep rough that night, and every clock
+  after differs, the script still passing. Most likely the suited work
+  (three quarters the rate, half the carry) ran into the end of the
+  shift; not traced further.
+
+Before the merge:
+
+Logs in the main checkout's `.claude/checks/<commit>/`; the baseline is
+dev d836ac9 (its code is ed84fea's: soak and test logs in
+`.claude/checks/ed84fea/`, a `vmtest-all` run in `.claude/checks/d836ac9/`).
+
+- **ead983b proved identical** (the air map read by nothing): `make soak`
+  every table row and PASS line identical to the baseline's; `make
+  vmtest-all` 101 of 101, every state of every script byte for byte the
+  same as dev's. `make test` failed one test, `TestJourneyFastForward`
+  (finding compartments every look slowed fast forward under load); 7476d3c
+  fixed it.
+- **On 78cdb0f** (the code; this section is docs only): **`make test`**
+  passes (the game package 710 tests, campaign 183); **`make vmtest-all`**
+  102 of 102 (the new `air` among them); **`make vmtest-check`** ok.
+- **The soak was not run past ead983b,** on the owner's word ("Hold off on
+  the soak portion"). No soak has a player's ship with people aboard, and
+  the only change that reaches a rival's site is the suit rule's, which
+  asks nothing new of anyone on a site (no level there has an air map).
+- **vmtest states against dev:** 89 scripts identical. Thirteen differ:
+  ten only by the new `air` state and the NO AIR alert line
+  (`derelict_adrift`, `expedition_opening`, `expedition_setup`, the three
+  `prisoners_*`, `race_greyish`, `ship_claim`, `ship_alerts`, which also
+  looks at the moved rack, and `air` itself is new); `hull_breach` (the
+  camera on the moved rack, and the Labourer's longer walk to it moving
+  every clock after); `ftl_pods` and `tutorial` (the crew reach their pods
+  30 ticks later past the rack; two go in the other order). **Corrected
+  2026-12-21:** this said a claimed ship's tiles without air were a docking
+  deck outside its hull. They were the whole inside of the ship, and the
+  grey saucer's too, seen when the frames were opened; fixed (above). Every script plays through.

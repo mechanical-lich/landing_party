@@ -52,6 +52,14 @@ func TickPrisoner(level *world.Level, e *ecs.Entity) {
 	if TickWounds(level, e) {
 		return // died of a wound
 	}
+	if CaughtWithoutAir(level, e) && !IsDown(e) {
+		// Held, but not without air (ship stations stage 2b, decision 26):
+		// they walk out to air and are held where they stand.
+		x, y, z, _ := posOf(e)
+		if tx, ty, tz, ok := nearestAir(level, x, y, z); ok {
+			MoveTowardsTarget(level, e, tx, ty, tz)
+		}
+	}
 	nc, ok := e.GetComponent(components.Needs).(*components.NeedsComponent)
 	if !ok {
 		return

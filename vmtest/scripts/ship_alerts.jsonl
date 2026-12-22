@@ -2,6 +2,7 @@
 # Ship alerts (ship_alerts.go) and the breach found and patched outside
 # the tutorial: the damaged opening with a breach open shows two red lines
 # (two breaches at this seed, not ordered; auxiliary power) and an outline on the breach;
+# since ship stations 2b a third, the engine room without air;
 # a click on the breach line brings the camera to it; a plain click on the
 # breach (default cursor) orders the Patch, the hover saying Patch, and the
 # line says it is ordered; the hovered order's Waiting line names why it
@@ -21,7 +22,9 @@
 {"op":"assert","path":"breach.patch_tasks","eq":0}
 {"op":"assert","path":"alerts.0.key","eq":"breach"}
 {"op":"assert","path":"alerts.0.text","eq":"HULL BREACH x2 - NO PATCH"}
-{"op":"assert","path":"alerts.1.key","eq":"aux_power"}
+{"op":"assert","path":"alerts.1.key","eq":"no_air"}
+{"op":"assert","path":"alerts.1.text","eq":"NO AIR: ENGINE ROOM"}
+{"op":"assert","path":"alerts.2.key","eq":"aux_power"}
 {"op":"screenshot","name":"alerts"}
 {"op":"debug","cmd":"focus suit_rack"}
 {"op":"wait","ticks":2}

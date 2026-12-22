@@ -272,8 +272,47 @@ func walkTutorial(t *testing.T, awake bool) {
 		ship.inspector.Close()
 		w.b.step(tutorial.ContextShip, ship, nil)
 	}
+
+	// patched (ship stations 2b): the landing waits for the breach to be
+	// patched (it may be already, by a crew awake through the hop). A
+	// Labourer awake aboard suits up at the rack and patches it, once their
+	// sleeping hours are over.
+	if w.stepID() == "patched" {
+		ship, err := wm.EnterShip()
+		if err != nil {
+			t.Fatal(err)
+		}
+		w.b.step(tutorial.ContextShip, ship, nil)
+		if _, ok := w.b.shipBreachHighlight(); !ok && len(soleShip(wm).breaches()) > 0 {
+			ship.camera.X, ship.camera.Y = soleShip(wm).breaches()[0][0]-4, soleShip(wm).breaches()[0][1]-4
+			w.b.step(tutorial.ContextShip, ship, nil)
+			if _, ok := w.b.shipBreachHighlight(); !ok {
+				t.Fatal("the breach is not framed")
+			}
+		}
+		labourer := false
+		for _, e := range soleShip(wm).colonists() {
+			if l := components.LifeOf(e); l != nil && l.Job == "labourer" {
+				labourer = true
+			}
+		}
+		if !labourer {
+			workerai.SetJob(soleShip(wm).colonists()[0], "labourer")
+		}
+		tick := tickClock(t)
+		for i := 0; i < 20000 && (len(soleShip(wm).breaches()) > 0 || workerai.SuitsWorn(soleShip(wm).level(), soleShip(wm).name()) > 0); i++ {
+			tick()
+			wm.TickBackground(nil)
+		}
+		if n := len(soleShip(wm).breaches()); n > 0 {
+			t.Fatalf("the breach not patched in 20000 ticks: %s", taskWaitingOf(wm))
+		}
+		for i := 0; i < tutorialScanEvery+5 && w.stepID() == "patched"; i++ {
+			w.b.step(tutorial.ContextShip, ship, nil)
+		}
+	}
 	if w.stepID() != "beam_party" {
-		t.Fatalf("after the vat: %s", w.stepID())
+		t.Fatalf("after the vat and the patch: %s", w.stepID())
 	}
 
 	// 5 beam_party: all three land (decision 2).
@@ -1014,4 +1053,16 @@ func TestTutorialSecondPlanetPad(t *testing.T) {
 			}
 		})
 	}
+}
+
+// taskWaitingOf is why the ship's open Patch waits (the walkthrough's
+// failure line).
+func taskWaitingOf(wm *WorldManager) string {
+	sh := soleShip(wm)
+	for _, tk := range sh.ms.MainSettlement.Tasks.GetTasks() {
+		if isPatchTask(tk) && !tk.Completed {
+			return taskWaiting(sh.level(), sh.name(), "", tk)
+		}
+	}
+	return "no Patch order"
 }

@@ -114,6 +114,12 @@ func DrawLevel(level *Level, screen *ebiten.Image, cam view.Camera) {
 						}
 					} else {
 						lightLevel = tile.LightLevel
+						if !tile.Middle.IsEmpty() && TileDefinitions[tile.Middle.Type].Space && TileDefinitions[tile.Middle.Type].Drawn {
+							// A hull breach is open to space, so no surface the
+							// light pass writes: lit as open sky, or its hole
+							// was drawn black.
+							lightLevel = max(lightLevel, level.EffectiveSunIntensity())
+						}
 					}
 				}
 				brightness = float32(lightLevel) / 100.0

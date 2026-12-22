@@ -463,7 +463,10 @@ func vmWorldState(out map[string]any, wm *WorldManager) {
 	}
 	out["opening"] = vmOpeningState(wm) // the damaged opening (expedition plan, stage 0)
 	out["breach"] = vmBreachState(wm)   // hull breaches and suits (hull breach plan, stage 1)
-	out["setup"] = nil                  // the vessel, mission and crew size (expedition plan, stages 1 and 2)
+	if a := vmAirState(wm); a != nil {
+		out["air"] = a // rooms without air aboard (ship stations, stage 2b), while there are any
+	}
+	out["setup"] = nil // the vessel, mission and crew size (expedition plan, stages 1 and 2)
 	if st := c.Setup; st != nil {
 		out["setup"] = map[string]any{"vessel": st.Vessel, "mission": st.Mission, "crew": st.Crew, "sleepers": st.Sleepers,
 			"asleep": wm.SleepersLeft(), "pods": len(wm.viewedShip().pods()), "hull": wm.viewedShip().hull().ID}

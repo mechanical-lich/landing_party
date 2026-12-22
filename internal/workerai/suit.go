@@ -46,9 +46,11 @@ func InVacuum(level *world.Level, x, y, z int) bool {
 	return t != nil && world.IsSpaceTile(t)
 }
 
-// TaskInVacuum reports whether t's tile is open to space.
+// TaskInVacuum reports whether t's tile is open to space, or aboard a
+// ship without air (ship_stations_plan.md, stage 2b, decision 25: work in
+// a room without air is suited work).
 func TaskInVacuum(level *world.Level, t *task.Task) bool {
-	return t != nil && InVacuum(level, t.X, t.Y, t.Z)
+	return t != nil && (InVacuum(level, t.X, t.Y, t.Z) || level.Airless(t.X, t.Y, t.Z))
 }
 
 // ResistsVacuum reports whether e may stand in vacuum as it is: a worn suit,
@@ -70,9 +72,18 @@ func CanWearSuit(e *ecs.Entity) bool {
 // vacuum, by a worn suit, its gear (the enviro pieces) or its body.
 func VacuumReady(e *ecs.Entity) bool { return ResistsVacuum(e) }
 
-// needsSuit reports whether e must suit up before working t.
+// needsSuit reports whether e must suit up before working t: on a tile
+// open to space, unless e resists vacuum; on a tile aboard without air,
+// unless e is safe without it (does not breathe, or resists vacuum: the
+// grey saucer's crew building its hull out into space need none).
 func needsSuit(level *world.Level, e *ecs.Entity, t *task.Task) bool {
-	return TaskInVacuum(level, t) && !VacuumReady(e)
+	if t == nil {
+		return false
+	}
+	if InVacuum(level, t.X, t.Y, t.Z) {
+		return !VacuumReady(e)
+	}
+	return level.Airless(t.X, t.Y, t.Z) && !AirProtected(e)
 }
 
 // IsSuitRack reports whether a container is a suit rack: it accepts suits
@@ -250,6 +261,29 @@ func TakeOffSuit(e *ecs.Entity) *ecs.Entity {
 	return item
 }
 
+// SuitFromStores has e put on a space suit from settlement's containers on
+// level (the racks, or wherever one was put), at once. false with none that
+// nobody is on their way to, or for one who cannot wear it.
+func SuitFromStores(level *world.Level, settlement string, e *ecs.Entity) bool {
+	if !CanWearSuit(e) || components.WornSuit(e) != nil || SuitsFree(level, settlement) <= 0 {
+		return false
+	}
+	x, y, z, _ := posOf(e)
+	store := closestSuitStore(level, settlement, x, y, z)
+	if store == nil {
+		return false
+	}
+	sc := store.GetComponent(components.Storage).(*components.StorageComponent)
+	item := sc.TakeOne(SuitBlueprint)
+	if item == nil || !PutOnSuit(e, item) {
+		if item != nil {
+			sc.AddItem(item)
+		}
+		return false
+	}
+	return true
+}
+
 // handleSuitUp walks a worker holding vacuum work to the nearest suit and
 // puts it on; the task carries on from the next turn. With no suit left
 // (another took the last), or none reachable, the task goes back to the
@@ -316,7 +350,15 @@ func returnSuit(level *world.Level, entity *ecs.Entity, wc *components.WorkerCom
 		return false
 	}
 	dest := closestSuitReturn(level, settlement, probe, pc.GetX(), pc.GetY(), pc.GetZ())
+	// Never off where there is no air (a boarded ship, which may have no
+	// rack): they keep it on.
+	if level.Airless(pc.GetX(), pc.GetY(), pc.GetZ()) && dest == nil {
+		return false
+	}
 	toBag := func() bool {
+		if level.Airless(pc.GetX(), pc.GetY(), pc.GetZ()) {
+			return false
+		}
 		if item := TakeOffSuit(entity); item != nil {
 			entity.GetComponent(rlcomponents.Inventory).(*rlcomponents.InventoryComponent).AddItem(item)
 		}
@@ -328,6 +370,9 @@ func returnSuit(level *world.Level, entity *ecs.Entity, wc *components.WorkerCom
 	spc := dest.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent)
 	if rlai.WithinRange(pc.GetX(), pc.GetY(), pc.GetZ(), spc.GetX(), spc.GetY(), spc.GetZ(), 1, 1, 0) {
 		wc.ApproachFailTicks = 0
+		if level.Airless(pc.GetX(), pc.GetY(), pc.GetZ()) {
+			return false
+		}
 		if item := TakeOffSuit(entity); item != nil {
 			if !dest.GetComponent(components.Storage).(*components.StorageComponent).AddItem(item) {
 				entity.GetComponent(rlcomponents.Inventory).(*rlcomponents.InventoryComponent).AddItem(item)
@@ -360,6 +405,11 @@ func IsBreach(level *world.Level, x, y, z int) bool {
 	return t != nil && !t.Middle.IsEmpty() && world.TileDefinitions[t.Middle.Type].Name == BreachTile
 }
 
+// OutsideHull is the game's say whether floor at (x, y, z) lies outside a
+// ship's hull (a gantry by its airlock), so a breach beside it was wall
+// (nil: never).
+var OutsideHull func(level *world.Level, x, y, z int) bool
+
 // patchWall is what a patch at the hull's edge becomes.
 const patchWall = "hull_wall"
 
@@ -383,7 +433,8 @@ func PatchBreach(level *world.Level, x, y, z int) {
 		if IsBreach(level, nx, ny, z) {
 			continue
 		}
-		if t.Floor.IsEmpty() && t.Middle.IsEmpty() || world.IsSpaceTile(t) {
+		if t.Floor.IsEmpty() && t.Middle.IsEmpty() || world.IsSpaceTile(t) ||
+			OutsideHull != nil && OutsideHull(level, nx, ny, z) {
 			edge = true
 			break
 		}

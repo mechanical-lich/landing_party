@@ -101,6 +101,8 @@ type MainState struct {
 	matureInto string
 
 	level *world.Level
+	// deckAir is the air kept of a deck the player boarded (air.go).
+	deckAir deckAir
 	// lore records live history for this level (see loreRecorder).
 	lore *loreRecorder
 	// camera is the single source of truth for the on-screen world view: the
@@ -489,6 +491,7 @@ func newMainStateBase(cfg SettlementConfig) (*MainState, error) {
 	addLogic(&systems.WorkerSystem{})
 	addLogic(&systems.PrisonerSystem{})
 	addLogic(&systems.RadiationSystem{})
+	addLogic(&systems.AirSystem{}) // the harm of a room without air aboard (ship stations stage 2b)
 	addRender(&systems.LightingSystem{})
 	// FOVSystem is a light AI dependency, not purely render: findBed picks the
 	// nearest *visible* bed, so background colonists need FOV to discover beds.
@@ -1185,6 +1188,7 @@ func (s *MainState) Draw(screen *ebiten.Image) {
 	s.drawTasks(s.worldImage)
 	s.drawBreachMarkers(s.worldImage) // hull breaches aboard, outlined (ship_alerts.go)
 	drawStackLabels(s.worldImage, s.level, s.camera)
+	s.drawAir(s.worldImage)     // rooms without air aboard (air_view.go)
 	s.drawOpening(s.worldImage) // the damaged opening's dark structures aboard
 	effect.GetEffectManager().Draw(s.worldImage, s.camera)
 	screen.DrawImage(s.worldImage, nil)
@@ -2614,7 +2618,7 @@ func (s *MainState) updateHovered() {
 			Air:            def.Air,
 			Space:          def.Space,
 			Smells:         smells,
-			Room:           s.roomName(tX, tY, s.camera.Z),
+			Room:           s.roomLine(tX, tY, s.camera.Z),
 		})
 	}
 

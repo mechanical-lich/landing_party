@@ -6,11 +6,12 @@
   "wound_at": 0.2,
   "serious_at": 0.35,
   "grave_at": 0.5,
-  "_kinds": "work: slows work; walk: slows walking; carry: lessens what they carry on a gather trip; mood: an extra mood reason value while held (a burn hurts more). name is the word shown on the person.",
+  "_kinds": "work: slows work; walk: slows walking; carry: lessens what they carry on a gather trip; mood: an extra mood reason value while held (a burn hurts more). name is the word shown on the person. vacuum: time without air aboard, unprotected (ship_stations_plan.md, stage 2b), named by the health it took, as a hit is.",
   "kinds": [
     { "id": "cut", "name": "Cut", "work": true },
     { "id": "break", "name": "Break", "walk": true, "carry": true },
-    { "id": "burn", "name": "Burn", "work": true, "mood": -3 }
+    { "id": "burn", "name": "Burn", "work": true, "mood": -3 },
+    { "id": "vacuum", "name": "Vacuum", "work": true, "walk": true, "carry": true }
   ],
   "_damage_kinds": "The kind a hit leaves, by its damage type (the weapon's, else the attacker's own). bludgeoning is a creature's natural attack (claws, bites, blows): a cut, since every creature in the game is clawed or toothed. A person's bare hands (unarmed_kind) and a brawl (brawl_kind) leave a break: blunt blows.",
   "damage_kinds": {
@@ -37,7 +38,8 @@
     "by_kind": {
       "cut": { "weak_arm": 1, "scar": 2 },
       "break": { "limp": 2, "scar": 1 },
-      "burn": { "scar": 2, "weak_lungs": 1 }
+      "burn": { "scar": 2, "weak_lungs": 1 },
+      "vacuum": { "weak_lungs": 1 }
     }
   },
   "min_mult": 0.4,

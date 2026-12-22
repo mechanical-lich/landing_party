@@ -227,6 +227,8 @@ func (wm *WorldManager) SendToPod(e, pod *ecs.Entity) error {
 		return fmt.Errorf("the pod is taken") // DRAFT
 	case sp.Unpowered:
 		return fmt.Errorf("%s", noPowerPod) // DRAFT
+	case wm.podAirless(pod):
+		return fmt.Errorf("%s", noAirPod) // DRAFT
 	}
 	wc, ok := e.GetComponent(components.Worker).(*components.WorkerComponent)
 	if !ok || !e.HasComponent(rlcomponents.AIMemory) {
@@ -360,6 +362,8 @@ func (wm *WorldManager) PutInPod(e *ecs.Entity, pod *ecs.Entity) error {
 		return fmt.Errorf("the pod is taken") // DRAFT
 	case sp.Unpowered:
 		return fmt.Errorf("%s", noPowerPod) // DRAFT
+	case wm.podAirless(pod):
+		return fmt.Errorf("%s", noAirPod) // DRAFT
 	}
 	if wc, ok := e.GetComponent(components.Worker).(*components.WorkerComponent); ok {
 		if wc.CurrentTask != nil && !wc.CurrentTask.Completed && wc.CurrentTask.Action != task_requests.StasisAction {

@@ -85,6 +85,11 @@ func (wm *WorldManager) TransferPerson(e *ecs.Entity, toID string) error {
 	if cap := to.awakeLimit(); worker && cap > 0 && len(to.colonists()) >= cap {
 		return fmt.Errorf("%s holds %d awake", to.title(), cap) // DRAFT
 	}
+	cx, cy, cz := to.hull().Center()
+	x, y, z := freeLandingTile(to.level(), cx, cy, cz)
+	if err := from.protectForDeck(e, to.level(), x, y, z, to.title()); err != nil {
+		return err
+	}
 	if wc, ok := e.GetComponent(components.Worker).(*components.WorkerComponent); ok {
 		if wc.CurrentTask != nil && !wc.CurrentTask.Completed {
 			wc.CurrentTask.Stop()
@@ -95,8 +100,6 @@ func (wm *WorldManager) TransferPerson(e *ecs.Entity, toID string) error {
 	// Off the old level before moving: RemoveEntity clears the spatial index
 	// where the entity stands (as BeamDown).
 	from.level().RemoveEntity(e)
-	cx, cy, cz := to.hull().Center()
-	x, y, z := freeLandingTile(to.level(), cx, cy, cz)
 	if pc, ok := entityPos(e); ok {
 		pc.SetPosition(x, y, z)
 	}

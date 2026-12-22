@@ -165,6 +165,17 @@ func IsPerson(e *ecs.Entity) bool {
 	return e.GetComponent(rlcomponents.Description).(*rlcomponents.DescriptionComponent).Species == PersonSpecies
 }
 
+// Breathes reports whether e needs air (ship_stations_plan.md, stage 2b,
+// decision 26): a person (the crew, prisoners) or a kept animal or captive,
+// alive. Robots and other creatures do not; a body that resists vacuum is
+// protected (workerai.ResistsVacuum), not breathless.
+func Breathes(e *ecs.Entity) bool {
+	if e == nil || e.HasComponent(rlcomponents.Dead) || !e.HasComponent(rlcomponents.Health) {
+		return false
+	}
+	return IsPerson(e) || KeptOf(e) != nil
+}
+
 // Person is a whole human as data, for one who is not an entity: a sleeper
 // in a pod, the dead under a grave marker. Waking makes an entity from it.
 type Person struct {

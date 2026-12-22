@@ -41,6 +41,11 @@ func (s *WorkerSystem) UpdateEntity(levelInterface interface{}, entity *ecs.Enti
 		return nil
 	}
 
+	// Caught without air aboard (ship stations stage 2b): out first.
+	if workerai.FleeAir(level, entity) {
+		return nil
+	}
+
 	// Player-controlled colonists run no autonomous AI; they act only on
 	// direct player input handled in the game state.
 	if wc := entity.GetComponent(components.Worker); wc != nil {

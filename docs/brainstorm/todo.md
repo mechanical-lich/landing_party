@@ -42,21 +42,21 @@ not re-audited for the survey, so some of their items may be done.
 - A pass over the small leftovers; campaign saves in tests go to a folder
   of the test's own, with a guard; the prisoner and gantry art wired.
 
-### In flight (as left on the night of 2026-12-20)
+### In flight (2026-12-21, morning)
 
 - Ship stations 2b, air and Life support: stage 1 (rooms without air)
-  built on `claude/ship-stations-2b-note-2b0c6b`. Its session was told
-  that night to merge `dev` (838f9bd, with the outfit), settle its three
-  conflicts (`docs/developer/the_ship.md`, `docs/developer/vmtest.md`,
-  `internal/game/hulls_test.go`), write the opening's and tutorial's
-  words it had left, and run `make test`, `make vmtest-all` and
-  `make soak` against `.claude/checks/5a0f9ef/`. Stage 2 is not started:
-  the owner paused it.
+  built and reviewed on `claude/ship-stations-2b-note-2b0c6b`, ready for
+  the owner to merge. Code at c312a52; save version stays 12. It carries
+  the merge of `dev` with the outfit, the words on air, a fix to an
+  outfit test that depended on test order, and a new tutorial step,
+  "Patch the breach", before the landing (the owner's decision 32, given
+  to that session). Checks: the soak on e8f52ba identical to the
+  baseline (only tutorial files and tests changed after it);
+  `make test` and `vmtest-all` (103 of 103) on c312a52.
 
 ### Pick up here
 
-1. Read the 2b session's report, review stage 1 and give the owner the
-   merge commands.
+1. The owner merges 2b stage 1.
 2. On the owner's word, 2b stage 2 (life support, its condition, the
    Life support job, the Engineer's cover), then stage 3 (failing, the
    reserve, the emergency suit-up).

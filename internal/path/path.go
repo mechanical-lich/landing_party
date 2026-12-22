@@ -88,7 +88,10 @@ func GetPossiblePathForEntity(level *world.Level, entity *ecs.Entity, fromTile, 
 	}
 
 	vacuum := skills.Has(entity, VacuumResistSkill)
-	return getPossiblePath(level, faction, vacuum, shun, fromTile, toTile, reuse)
+	// Air aboard (ship_stations_plan.md, stage 2b): one who breathes and is
+	// not protected keeps out of a room without air.
+	airOK := vacuum || !components.Breathes(entity)
+	return getPossiblePathAir(level, faction, vacuum, shun, airOK, fromTile, toTile, reuse)
 }
 
 // GetPossiblePath is a route for no one in particular: no faction's doors,
@@ -237,6 +240,27 @@ func getBurrowingPath(level *world.Level, graph path.Graph, shun bool, fromTile,
 }
 
 func getPossiblePath(level *world.Level, faction string, vacuumResist, shun bool, fromTile, toTile *world.Tile, reuse []int) []int {
+	return getPossiblePathAir(level, faction, vacuumResist, shun, true, fromTile, toTile, reuse)
+}
+
+// entersAirless reports whether a route steps from a tile with air onto
+// one without (the air aboard a ship, stage 2b).
+func entersAirless(level *world.Level, steps []int) bool {
+	if level.Air == nil {
+		return false
+	}
+	for i := 1; i < len(steps); i++ {
+		a, b := level.Level.GetTilePtrIndex(steps[i-1]), level.Level.GetTilePtrIndex(steps[i])
+		ax, ay, az := a.Coords()
+		bx, by, bz := b.Coords()
+		if level.Air.None(bx, by, bz) && !level.Air.None(ax, ay, az) {
+			return true
+		}
+	}
+	return false
+}
+
+func getPossiblePathAir(level *world.Level, faction string, vacuumResist, shun, airOK bool, fromTile, toTile *world.Tile, reuse []int) []int {
 	if pathRequestsThisFrame >= maxPathRequestsPerFrame {
 		return nil
 	}
@@ -244,7 +268,7 @@ func getPossiblePath(level *world.Level, faction string, vacuumResist, shun bool
 
 	// Use entity-aware cost function: faction-aware doors + optional space
 	// traversal for vacuum-resistant entities (enviro suit equipped).
-	level.PathCostFunc = world.PathCostFunctionForWalker(level, faction, vacuumResist, shun)
+	level.PathCostFunc = world.PathCostFunctionForBreather(level, faction, vacuumResist, shun, airOK)
 
 	toX, toY, toZ := toTile.Coords()
 	fromX, fromY, _ := fromTile.Coords()
@@ -273,6 +297,12 @@ func getPossiblePath(level *world.Level, faction string, vacuumResist, shun bool
 			// cannot follow that. Search again with a step cost and a
 			// heuristic that agree (phase D: a raid party walking out of its
 			// camp to a colony 300 tiles away stood at its wall).
+			if again, _, ok := pathfinder.Path(steadyGraph{level}, fromTile.Idx, targetTile.(*world.Tile).Idx); ok {
+				steps = again
+			}
+		} else if !airOK && entersAirless(level, steps) {
+			// A room without air costs what a wall does: the same search
+			// again, and refused if it still goes in.
 			if again, _, ok := pathfinder.Path(steadyGraph{level}, fromTile.Idx, targetTile.(*world.Tile).Idx); ok {
 				steps = again
 			}
@@ -319,6 +349,9 @@ func getPossiblePath(level *world.Level, faction string, vacuumResist, shun bool
 					blocked = true
 				}
 			}
+		}
+		if !airOK && entersAirless(level, steps) {
+			continue
 		}
 		if zDiff > stairCount || floating || blocked {
 			continue

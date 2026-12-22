@@ -868,6 +868,103 @@ radiation one piece; beaming in the outfit and back, bare, over other
 armour and with every slot full; a pod stows it), `lives_family_test.go`
 (a teen in uniform), `hull_breach_test.go`. vmtest `enviro_outfit`.
 
+## Air aboard (ship stations plan, stage 2b, stage 1 of its build)
+
+[ship_stations_plan.md](../brainstorm/ship_stations_plan.md), "Stage 2b:
+air and Life support: design" and decisions 23 to 31. Code:
+`internal/game/air.go` (compartments, the air map, the refill),
+`internal/game/air_view.go` (the tint, the Room line, the alert, pods,
+the vmtest state), `internal/world/air.go` (`Level.Air`, `Airless`),
+`internal/workerai/air.go` (kept out, walking out), `internal/systems/AirSystem.go`
+(the harm). Life support (no unit does anything yet) is the build's
+stage 2. Every number and line DRAFT.
+
+**Compartments** (decision 23): on each of the player's ships
+(`wm.ships`) and each deck they board (below; never a site or station), the walkable
+floor parts into compartments, closed in by walls, solid middles
+(rubble), door entities (open or shut) and the hull map's doorways
+(`ship.Hull.Doorways`: seals people walk through). Stairs join decks. A
+compartment touching a space tile (a breach), a tile with nothing to
+stand on, or the level's edge has no air; so do the breaches beside it.
+A doorway or door has air while a compartment beside it has.
+`findCompartments` floods the level; `stepAir` (every `sample_ticks`)
+finds them again only when a hash of the tiles in the ship's bounds and
+its doors' places changes, or while a room refills (finding them every
+look slowed a fast-forwarded journey). The map is `world.Level.Air`, not
+saved.
+
+**Airlocks and boarding holes** (decision 34, `ship_airlocks.go`): each hull
+of `data/hulls.json` names an `airlock`, an outer wall tile, where `Build`
+stands a locked one (`ship.SealedAirlock`). A boarded ship's deck gets one
+as it is built, and the gaps its script tore (`hullGaps`: floor beside open
+space) become `hull_breach` tiles (`finishBoardedHull`), so once claimed it
+has no air until patched (`claimedAirLine` tells of it). A deck built before that, without the level flag
+`airlocks_fitted`, has its gaps closed with airlocks on its first tick as
+the player's (`fitClaimedAirlocks`).
+
+**Boarded decks** (decision 35): `stepDeckAirs` keeps the air of every
+loaded deck of a ship not the player's (`MainState.deckAir`; the player's
+own is `playerShip.air`, both a `deckAir`). `BeamDown` and `TransferPerson`
+see people safe (`protectForDeck`): one not `AirProtected` going where there
+is no air puts on a space suit from the racks (`SuitFromStores`), or is
+refused. `returnSuit` never takes a suit off without air. A boarded crew
+member left unprotected by armour from the hold gets a suit over it.
+
+**Ships with no hull map** (`mapHull` nil: claimed, launched, the greys'
+saucer): a room is what walls and doors close in. A gantry (`gantryTiles`:
+nine tiles or more closed in on one side at most) is outside: no alert, and
+a breach beside it patches as wall (`workerai.OutsideHull`). The saucer's
+tint and alert show only while someone who breathes is aboard
+(`airMatters`).
+
+**The refill**: a compartment that had no air and is closed again (its
+last breach patched) stays without air for `refill_ticks` (750), then has
+air. The countdown (`playerShip.airRefill`) is not saved: a load starts
+it again.
+
+**Kept out** (decision 25): a body that breathes
+(`components.Breathes`: a person or a kept animal, alive) and is not
+`ResistsVacuum` never steps from a tile with air onto one without: the
+route (`world.PathCostFunctionForBreather`, refused after the search by
+`entersAirless`) and the step (`canMoveTo`, `airStepOK`). One already
+without air may walk on, to get out. **Work there is suited work:**
+`TaskInVacuum` is true for a task on a tile without air, so the suit
+rule applies as to a breach (a Labourer suits up at the rack to repair
+the drive in an engine room without air). A post in such a room is out
+of reach.
+
+**Walking out**: `FleeAir`, at the top of a worker's turn after the
+wounds: caught without air and unprotected (and not down, not under the
+player's direct control), they drop their task (a sleep ends), and step
+toward `nearestAir` (by steps a walker takes; round furniture, through
+doors that open, never a sealed door). A prisoner walks out the same way
+and is held where they stand (`TickPrisoner`).
+
+**The harm** (decision 24): `AirSystem`, on a body's turn without air and
+unprotected, takes 1 health every `harm_turns` (4) of its turns: from 20
+health about 800 ticks. On getting out, the health lost names a
+**vacuum** wound by the wounds system's thresholds (`wounds.SeverityFor`:
+a fifth of max health minor, 35% serious, half grave), cause "no air".
+Dying of it sets `WoundsComponent.DiedOf` "lack of air" (the grave, the
+news, the ship's report). The exposure under way is not saved.
+
+**Pods** (decision 26): a pod standing without air will not open or take
+a sleeper (`noAirPod`, "no air in this room"); its sleeper is safe.
+
+**What the player sees**: a blue tint over tiles without air
+(`drawAir`), the hover's Room line "Engine room (no air)" or
+"(refilling)" (`roomLine`), and the alert "NO AIR: ENGINE ROOM" (or "NO
+AIR: 2 ROOMS"; `airAlert`, under the breach line), a click going to the
+room.
+
+**The colony ship's suit rack** stands in the crew's own pod room
+(decision 30), not the engine room the opening breaches, so suiting up
+never means walking in without air (`hulls_test.go` checks the rack is in
+the start room or the crew's pod room).
+
+**Debug and vmtest**: state `air` (absent with air everywhere): `rooms`,
+`count`, `tiles`, `refilling`, `caught`. Script `air`.
+
 ## Shipyards (getting a ship, stages 4 and 5)
 
 `internal/game/shipyard.go`, `deck_move.go`, `internal/world/shipyard.go`;

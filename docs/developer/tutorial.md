@@ -344,6 +344,15 @@ of the 10 the beam step asks for (`tutorialPatchMetal`, from `hull_patch`'s
 cost), so `pack_cargo` and `crew_up` see 2 more aboard until it is patched.
 37 steps; every existing id kept. Topic `suits` in the Field Manual.
 
+**Ship stations 2b (air)** adds a step, **`patched`**, between `vat` and
+`beam_party` (39 steps; the owner, 2026-12-21: "Before beaming down"): the
+engine room has no air until the breach is patched, so the landing waits
+for it. It passes on `ui.breach_patched`: no breach left aboard and no
+space suit worn (else the patcher beamed down in the ship's suit).
+`ship:breach` frames the breach even with its Patch ordered. The crew wake
+in their sleeping hours, so the step lasts about 1,600 ticks in the vmtest;
+the drive's repair later is done in air, at full speed.
+
 ## Materials stage 3 (as built)
 
 Costs ask for metal, which a Refiner smelts from metal ore

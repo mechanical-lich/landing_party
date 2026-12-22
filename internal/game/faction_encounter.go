@@ -12,6 +12,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/config"
 	"github.com/mechanical-lich/landing_party/internal/factory"
 	"github.com/mechanical-lich/landing_party/internal/storage"
+	"github.com/mechanical-lich/landing_party/internal/workerai"
 	"github.com/mechanical-lich/landing_party/internal/world"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
 	"github.com/mechanical-lich/mlge/ecs"
@@ -230,6 +231,9 @@ func materialiseBoarding(c *campaign.Campaign, loc *campaign.Location, level *wo
 		}
 	}
 	stampAt(level, "crashed_ship", cx, cy, w, h, params, loc.Seed)
+	if !docked {
+		finishBoardedHull(level, cx-w/2, cy-h/2, w, h, cz) // its holes are breaches; its airlock
+	}
 	// The boarding party beams in at the hull's west end, through its
 	// breaches, away from the crew at its middle.
 	if !docked {
@@ -266,6 +270,13 @@ func materialiseBoarding(c *campaign.Campaign, loc *campaign.Location, level *wo
 		armBoarder(e, d, b.Faction) // the ship's faction, never its doctrine (a rival colony's is "mirror")
 		if f != nil {
 			armFromHold(c, f, b.Faction, e)
+		}
+		if !workerai.AirProtected(e) {
+			// Armour from the hold in place of a piece of the outfit, aboard
+			// a hull full of holes: a space suit over it (decision 35).
+			if suit, err := factory.Create(workerai.SuitBlueprint, 0, 0, 0); err == nil {
+				workerai.PutOnSuit(e, suit)
+			}
 		}
 		level.AddEntity(e)
 	}

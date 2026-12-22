@@ -155,6 +155,10 @@ type Level struct {
 	// Yards are the shipyards laid out on this level (shipyard.go; saved).
 	Yards []Yard
 
+	// Air is the level's air map (air.go): set on the player's ships only,
+	// nil elsewhere. Not saved.
+	Air *AirMap
+
 	// Background is true while this level ticks as a background level. Anything
 	// that presents to the player (effects, music) must skip it: those are global
 	// and belong to the level in view.
