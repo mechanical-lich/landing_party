@@ -42,6 +42,13 @@ func PathCostFunctionForWalker(level *Level, faction string, vacuumResist, shunR
 // (airOK false) never steps from a tile with air onto one without; one
 // already without air may walk on, to get out.
 func PathCostFunctionForBreather(level *Level, faction string, vacuumResist, shunRadiation, airOK bool) func(from, to *Tile) float64 {
+	return PathCostFunctionThrough(level, faction, vacuumResist, shunRadiation, airOK, nil)
+}
+
+// PathCostFunctionThrough is PathCostFunctionForBreather for a walker who
+// works some solid things out of their way (a shut airlock door): through is
+// what one costs them, false for any other. nil: none.
+func PathCostFunctionThrough(level *Level, faction string, vacuumResist, shunRadiation, airOK bool, through func(e *ecs.Entity) (float64, bool)) func(from, to *Tile) float64 {
 	return func(from, to *Tile) float64 {
 		if !airOK && level.Air != nil {
 			tx, ty, tz := to.Coords()
@@ -98,6 +105,8 @@ func PathCostFunctionForBreather(level *Level, faction string, vacuumResist, shu
 			if faction != "" && IsDoorPassableByFaction(e, faction) {
 				cost += 10
 			} else if c, person := personCost(e, faction); person {
+				cost += c
+			} else if c, ok := throughCost(through, e); ok {
 				cost += c
 			} else {
 				// Furniture, a closed door, a creature: a route through it
@@ -161,6 +170,13 @@ func personCost(e *ecs.Entity, faction string) (float64, bool) {
 
 // StrangerPathCost is what a person of another faction costs on a route.
 func StrangerPathCost() float64 { return strangerCost }
+
+func throughCost(through func(e *ecs.Entity) (float64, bool), e *ecs.Entity) (float64, bool) {
+	if through == nil {
+		return 0, false
+	}
+	return through(e)
+}
 
 // invalidZStep is the cost of a z step with no stair for it.
 const invalidZStep = 1e7

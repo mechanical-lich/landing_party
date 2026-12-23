@@ -16,6 +16,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/emotes"
 	"github.com/mechanical-lich/landing_party/internal/eventsystem"
 	"github.com/mechanical-lich/landing_party/internal/factory"
+	fspath "github.com/mechanical-lich/landing_party/internal/path"
 	"github.com/mechanical-lich/landing_party/internal/progression"
 	"github.com/mechanical-lich/landing_party/internal/research"
 	"github.com/mechanical-lich/landing_party/internal/settlement"
@@ -1036,7 +1037,19 @@ func handleAttackTask(level *world.Level, entity *ecs.Entity, wc *components.Wor
 		wc.CurrentTask.X = targetPC.GetX()
 		wc.CurrentTask.Y = targetPC.GetY()
 		wc.CurrentTask.Z = targetPC.GetZ()
-		MoveTowardsTarget(level, entity, targetPC.GetX(), targetPC.GetY(), targetPC.GetZ())
+		_, found := MoveTowardsTarget(level, entity, targetPC.GetX(), targetPC.GetY(), targetPC.GetZ())
+		if found {
+			wc.ApproachFailTicks = 0
+		} else if fspath.AirlocksFor(level, entity) != nil {
+			// Behind a locked airlock, or one that never came free: the
+			// order waits, and they are free to force the door.
+			if wc.ApproachFailTicks++; wc.ApproachFailTicks >= noWayTurns {
+				wc.ApproachFailTicks = 0
+				releaseTaskAfterFailedMove(wc, false)
+				aiMemory.State = "idle"
+				return
+			}
+		}
 		rlentity.Face(entity, targetPC.GetX()-pc.GetX(), targetPC.GetY()-pc.GetY())
 	}
 }
@@ -1044,6 +1057,11 @@ func handleAttackTask(level *world.Level, entity *ecs.Entity, wc *components.Wor
 // moveHereGiveUp is how many of a person's turns their Move Here waits on
 // somebody in the way.
 const moveHereGiveUp = 40
+
+// noWayTurns is how many turns running a person aboard a ship with an airlock
+// finds no way there before their order waits. More than one: a turn with too
+// many routes asked for finds none either.
+const noWayTurns = 3
 
 // walkHeldUp reports entity short of (x, y, z), a tile clear to stand on,
 // with somebody beside them who may be in the way.
@@ -1067,15 +1085,34 @@ func walkHeldUp(level *world.Level, entity *ecs.Entity, x, y, z int) bool {
 
 func handleMoveTask(level *world.Level, entity *ecs.Entity, wc *components.WorkerComponent, aiMemory *rlcomponents.AIMemoryComponent) {
 	tx, ty, tz := wc.CurrentTask.X, wc.CurrentTask.Y, wc.CurrentTask.Z
-	if moved, _ := MoveTowardsTarget(level, entity, tx, ty, tz); moved {
+	moved, found := MoveTowardsTarget(level, entity, tx, ty, tz)
+	if moved {
 		wc.ApproachFailTicks = 0
 		return
 	}
+	noWay := !found && fspath.AirlocksFor(level, entity) != nil
 	// The player's Move Here waits a while for somebody in the way, as a
 	// party going in by one door is.
-	if wc.CurrentTask.Action == task_requests.MoveHereAction && walkHeldUp(level, entity, tx, ty, tz) && wc.ApproachFailTicks < moveHereGiveUp {
+	if !noWay && wc.CurrentTask.Action == task_requests.MoveHereAction && walkHeldUp(level, entity, tx, ty, tz) && wc.ApproachFailTicks < moveHereGiveUp {
 		wc.ApproachFailTicks++
 		return
+	}
+	// Short of it aboard a ship with an airlock (no way there, or they gave
+	// up waiting): the order waits.
+	if wc.CurrentTask.Action == task_requests.MoveHereAction && fspath.AirlocksFor(level, entity) != nil {
+		if x, y, z, ok := posOf(entity); ok && (z != tz || abs(x-tx)+abs(y-ty) > 1) {
+			limit := moveHereGiveUp // somebody was in the way and has gone
+			if noWay {
+				limit = noWayTurns
+			}
+			if wc.ApproachFailTicks++; wc.ApproachFailTicks < limit {
+				return
+			}
+			wc.ApproachFailTicks = 0
+			releaseTaskAfterFailedMove(wc, false)
+			aiMemory.State = "idle"
+			return
+		}
 	}
 	wc.ApproachFailTicks = 0
 	// Arrived. A hold (a director's: the hive's shot waiting by its spire)

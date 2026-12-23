@@ -61,6 +61,18 @@ func TryStep(level *world.Level, entity *ecs.Entity, dx, dy, dz int) bool {
 }
 
 func MoveTowardsTarget(level *world.Level, entity *ecs.Entity, targetX, targetY, targetZ int) (moved bool, pathFound bool) {
+	if level.Airlocks == nil {
+		return moveTowards(level, entity, targetX, targetY, targetZ)
+	}
+	x, y, z, _ := posOf(entity)
+	moved, pathFound = moveTowards(level, entity, targetX, targetY, targetZ)
+	shutBehind(level, entity, [3]int{x, y, z})
+	return moved, pathFound
+}
+
+// moveTowards is MoveTowardsTarget, less the door shut behind them on the way
+// out of an airlock.
+func moveTowards(level *world.Level, entity *ecs.Entity, targetX, targetY, targetZ int) (moved bool, pathFound bool) {
 	if IsRooted(entity) {
 		return false, false // a rooted body has no path anywhere
 	}
@@ -96,6 +108,15 @@ func MoveTowardsTarget(level *world.Level, entity *ecs.Entity, targetX, targetY,
 		aiMemory.TargetZ = targetZ
 		if len(aiMemory.CurrentSteps) == 0 {
 			log.Printf("[PATH] %s no path from (%d,%d,%d) to (%d,%d,%d)", rlentity.GetName(entity), pc.GetX(), pc.GetY(), pc.GetZ(), targetX, targetY, targetZ)
+			return false, false
+		}
+	}
+
+	// At an airlock: its doors, and its air (airlock_use.go).
+	if level.Airlocks != nil {
+		if spent, gaveUp := airlockTurn(level, entity, aiMemory); spent {
+			return true, true
+		} else if gaveUp {
 			return false, false
 		}
 	}

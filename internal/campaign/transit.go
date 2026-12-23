@@ -158,6 +158,11 @@ type AirConfig struct {
 	// RefillPerTile is how long it takes for each tile of a small one, up
 	// to RefillTicks (0: RefillTicks whatever its size).
 	RefillPerTile int `json:"refill_ticks_per_tile"`
+	// AirlockSteps is what going through an airlock counts for on a route,
+	// in steps; AirlockGiveUp how many of a person's turns they wait at one
+	// for the same thing before their order goes back in the queue.
+	AirlockSteps  int `json:"airlock_steps"`
+	AirlockGiveUp int `json:"airlock_give_up_turns"`
 }
 
 // OutcomeWeight is one exposure outcome and its weight.
@@ -182,7 +187,7 @@ func defaultTravelConfig() TravelConfig {
 		Stations: StationsConfig{PilotDaysMult: 3, NavFuelCut: 0.15, NavPlotDays: 1, SensorsScanCut: 0.25, CoverShare: 0.5,
 			DriveDriftPerDay: 1, EngineerPerDay: 3, DriveFloor: 50, DriveMark: 70, DriveSlowAtFloor: 0.2,
 			ShieldFloor: 25, ShieldPerDay: 5, MinAwake: 12, SampleTicks: 10,
-			Air:         AirConfig{HarmTurns: 4, RefillTicks: 750},
+			Air:         AirConfig{HarmTurns: 4, RefillTicks: 750, AirlockSteps: 25, AirlockGiveUp: 60},
 			LifeSupport: LifeSupportConfig{WearPerAwake: 0.25, PerDay: 4, Floor: 50, Mark: 70, StaleRefillMult: 2}},
 	}
 }

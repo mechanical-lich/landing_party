@@ -955,10 +955,25 @@ func vmTarget(cur state.StateInterface, name string) (guest.Rect, bool) {
 			return vmTileTarget(s, fmt.Sprintf("%d,%d,%d", p[0], p[1], p[2]))
 		})
 		// airlock:<n> is the nth tile of the floor between the airlock's
-		// doors, in reading order.
+		// doors, in reading order; airlock:in<n> and airlock:out<n> of the
+		// free floor on the ship's side of it and outside it, nearest
+		// first; airlock:waiting the first person waiting at it.
 		r.Handle("airlock", func(rest string) (guest.Rect, bool) {
-			n, err := strconv.Atoi(rest)
 			_, _, ch := airlockDoorsOf(s.level)
+			if rest == "waiting" {
+				ch = nil
+				for _, e := range colonyWorkersOn(s.level, s.colonyName()) {
+					if x, y, z, ok := entityXYZ(e); ok && workerai.AirlockLine(e) != "" {
+						ch = append(ch, [3]int{x, y, z})
+					}
+				}
+				rest = "0"
+			} else if n, ok := strings.CutPrefix(rest, "in"); ok {
+				ch, rest = airlockSide(s.level, false), n
+			} else if n, ok := strings.CutPrefix(rest, "out"); ok {
+				ch, rest = airlockSide(s.level, true), n
+			}
+			n, err := strconv.Atoi(rest)
 			if err != nil || n < 0 || n >= len(ch) {
 				return guest.Rect{}, false
 			}
@@ -1466,7 +1481,7 @@ func vmCandidates(cur state.StateInterface) []string {
 		"inspector:beam", "inspector:list", "inspector:amount", "inspector:all", "inspector:close",
 		"menu:save", "menu:load", "menu:newgame", "menu:quit",
 		"modal:colonistModal:close", "modal:craftingModal:close", "modal:researchModal:close",
-		"inspect:close", "inspect:wake", "inspect:sleep", "inspect:pick", "inspect:crop", "inspect:sow", "inspect:slaughter", "inspect:launch", "yard:gap", "yard:helm", "yard:helm_up", "yard:stairs", "yard:spot", "airlock:0", "airlock:1", "airlock:2", "airlock:3", "airlock:4", "airlock:5", "dash:podsBtn", "dash:tmFTL", "dash:tmRegular", "dash:tmCancel", "btn:ff", "unittab:who", "unittab:work", "unittab:status", "unittab:gear", "focused",
+		"inspect:close", "inspect:wake", "inspect:sleep", "inspect:pick", "inspect:crop", "inspect:sow", "inspect:slaughter", "inspect:launch", "yard:gap", "yard:helm", "yard:helm_up", "yard:stairs", "yard:spot", "airlock:0", "airlock:1", "airlock:2", "airlock:3", "airlock:4", "airlock:5", "airlock:in0", "airlock:out0", "airlock:waiting", "dash:podsBtn", "dash:tmFTL", "dash:tmRegular", "dash:tmCancel", "btn:ff", "unittab:who", "unittab:work", "unittab:status", "unittab:gear", "focused",
 		"tutorial:skip", "tutorial:manual", "tutorial:close", "tutorial:collapse",
 		"popup:pause", "popup:travel", "popup:ignore", "popup:evade", "popup:board", "popup:parley",
 		"hud:cat_orders", "hud:cat_walls", "hud:cat_floors", "hud:cat_stairs", "hud:cat_structures", "hud:cat_doors",

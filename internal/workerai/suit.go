@@ -343,6 +343,11 @@ func returnSuit(level *world.Level, entity *ecs.Entity, wc *components.WorkerCom
 	if components.WornSuit(entity) == nil || vacuumWorkOpen(level, tasks) {
 		return false
 	}
+	// Aboard another's ship with no rack it stays on, air or none: they can go
+	// back out by the airlock, and live if the ship loses its air.
+	if level.Air != nil && level.Air.Boarded && SuitRacks(level, settlement) == 0 {
+		return false
+	}
 	pc := entity.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent)
 	probe, err := factory.Create(components.WornSuit(entity).Blueprint, 0, 0, 0)
 	if err != nil {

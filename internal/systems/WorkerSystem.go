@@ -35,6 +35,13 @@ func (s *WorkerSystem) UpdateEntity(levelInterface interface{}, entity *ecs.Enti
 		return nil
 	}
 
+	// A wait at an airlock that did not go on this turn is over.
+	if level.Airlocks != nil {
+		if wc, ok := entity.GetComponent(components.Worker).(*components.WorkerComponent); ok {
+			defer workerai.AirlockTurn(wc)
+		}
+	}
+
 	// Wounds (stage 1): they heal or worsen; a body that is down lies there
 	// (or rests in the bed it was carried to) and does nothing else.
 	if workerai.TickWounds(level, entity) {

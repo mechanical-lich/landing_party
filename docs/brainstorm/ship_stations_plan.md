@@ -2499,3 +2499,421 @@ build. The owner, 2026-12-22, after reading the build's report:
 
 Asked whether to merge the branch as the base first, or hold it until people
 can work the airlock themselves: "Merge as base".
+
+## People work the airlock themselves: design note
+
+2026-12-22. Note only, nothing built. The owner's words are quoted in the
+section above. Everything here is the build session's reading and proposals;
+the five rules it starts from are the coordinator's proposal, which the owner
+has not answered. Numbers and in-game words are DRAFT.
+
+**In short.** The airlock stays a room with two dumb doors. A person whose
+way goes through it opens a door, goes in, shuts it behind them, waits for
+the air if they are coming in, and opens the next. The player orders the
+work, not the doors. This pays at once when boarding a rival. **At home it
+has nothing to act on yet:** nothing stands outside the player's hulls.
+
+### What is true today (checked in code at 87b27ad)
+
+Lines marked * were also run in a throwaway test, not kept.
+
+- **A shut airlock door is locked, so no route goes through it**
+  (`world.IsDoorPassableByFaction`); an open one is plain floor to everyone.
+- **But the failure is not reported.** The planner can still return a way
+  that ends at the door or cuts through the wall beside it, so the walker
+  reads it as "somebody is in the way", not "no way there". A Move Here past
+  a shut airlock door is marked done with the person still outside it.*
+- **One function moves every worker:** `workerai.MoveTowardsTarget`, called
+  by every task, meal, bed and errand. All it keeps is the planned steps.
+- **The unprotected already keep out.** The planner and the step both refuse
+  to go from air to no air (`path.entersAirless`, `airStepOK`). An unprotected
+  person in the chamber may still open the outer door to an order.
+- **There are two ways of suiting up.** By themselves: work on a tile without
+  air has whoever takes it fetch a space suit from a rack and hand it back
+  after (`needsSuit`, `returnSuit`). By order only: Suit up, on the Gear tab,
+  for the enviro outfit from the suit locker. Decision 25 keeps them so.
+- **Aboard a rival, a suit comes off for good.** Someone idle in a room with
+  air, on a deck with no rack, puts it in their bag.* Nothing puts it back on
+  from there, so they cannot go out again.
+- **Opening the inner door early costs the ship nothing.** With the outer
+  door shut, a chamber still refilling takes its air from the ship at once.*
+  Only both doors open together empties the ship.
+- **The air is looked at every 10 ticks**, about one turn of a person. A door
+  opened and shut between two looks is not noticed: the chamber keeps its
+  air.* People working doors quickly would hit this.
+- **Outside the player's five hulls there is no floor.** Nobody can step out
+  of the outer door, though a suited person is planned a way over the void
+  and then stands still.* Hull Floor can be ordered there*, but the void
+  beside the player's own ship is not counted as without air until the outer
+  door opens*, so the order would not ask for a suit.
+- **A rival's lock is not cleared by a claim** (`Held`); the game ignores it
+  on the player's ships, but the worker code cannot tell whose ship it is.
+
+### 1. Finding a way through
+
+**Missing:** a planner that may go through a shut airlock door, and a record
+of which doors make an airlock.
+
+**Recommendation:** the air code already finds the rooms, so it also notes on
+the level each room with two or more airlock doors, and its doors. For one of
+the player's people the planner may then go through such a door at a price:
+about 25 steps for the pair (DRAFT; roughly the wait), so any shorter way
+round is taken. Never through:
+
+- a rival's door not yet forced;
+- a lone airlock door between a room and space, which has no chamber;
+- a tile with no floor, for a walker who cannot fly.
+
+The special case stays out of `IsDoorPassableByFaction`, which rivals and
+directors share. A route that uses an airlock is searched again with the
+planner's exact search, as one through a wall is now, so nobody cycles an
+airlock the quick search only blundered into. A Move Here that cannot get
+there says so instead of counting as done.
+
+**Alternative:** plan in legs, a task to the door, one to the chamber, one
+beyond. Every kind of task would need to know about legs.
+
+**Whose:** the build's.
+
+### 2. Going through
+
+**Recommendation:** the work goes inside `MoveTowardsTarget`, so every task
+gets it. When the next step is a shut airlock door, the turn goes on the door
+instead of a step, and the task sees a person still on their way, as it does
+for someone limping. **Nothing is remembered about where they are in the
+cycle:** each turn it is read from the doors, the air and where they stand.
+
+| Where they are | What they do |
+|---|---|
+| At a shut door, the other shut, the way clear | Open it |
+| In the chamber, the door behind still open | Shut it, once nobody is in the doorway |
+| Outside the chamber, its far door open | Wait |
+| In the chamber, coming in, no air yet | Wait |
+| Stepping out of the chamber, either side | Shut the door behind them in the same turn |
+
+Somebody whose errand ends in the chamber leaves the door behind them as it
+is, so the player can still gather people there by hand.
+
+One rule covers the coordinator's 1, 2 and 4: **a person opens an airlock
+door only if nothing but the chamber can lose its air by it, and nobody in
+the chamber would be hurt.** Someone going out still waits if the chamber is
+refilling from the last person.
+
+**Interrupted halfway**
+
+| What happens | What follows |
+|---|---|
+| Order cancelled, shift over, hungry | The next errand's way leads out of the chamber by the same rules |
+| Nothing to do next | Aboard the player's own ship they walk back in, out of the chamber or from outside. A boarding party stays where it is |
+| Knocked down in the chamber | Carried out by whoever carries the downed today, by the same rules |
+| Dies or falls in a doorway | A body does not hold a door; someone downed does, until carried off |
+| Game saved and loaded | The doors are saved; a refill starts again, as now |
+
+**Also needed:** moving an airlock door makes the air look again at once.
+
+**Alternative:** a stored "using the airlock" state with numbered steps. It
+reads more simply, but each interruption above then needs its own mending.
+
+**Whose:** the build's, except what a player sees: questions 1 to 3.
+
+### 3. The coordinator's five rules, tested
+
+1. **Never one door while the other is open: keep.** One gap: if the far door
+   stands open and nobody can reach it, people inside wait. They say why, and
+   an order on the near door gets past it, at the price of the air.
+2. **Wait for the refill: keep, for another reason.** It does not save the
+   ship's air (see above). It is what the owner described: "Closing the outer
+   door lets the airlock refill with air, then they can safely open the inner
+   door." It has a cost, worked out in point 6.
+3. **Close the door behind them: keep, with one exception.** A door the
+   *player* ordered open stays open until ordered shut; otherwise the first
+   person through undoes the order. That is one saved mark on the door.
+4. **The unprotected never go out: keep.** Mostly true already. New: nobody
+   opens the outer door on an unprotected person in the chamber.
+5. **Force and orders can still break these: keep for orders, change for
+   forcing.** A forced door should not count as ordered open, or the party
+   that forced it would wait for ever at the inner door. It stands open until
+   someone in the chamber, going on in, shuts it.
+
+**Whose:** the owner's: questions 1 to 3.
+
+### 4. Who may use it
+
+**Recommendation:** any of the player's people or robots, whatever their job.
+Work outside is suited work by the existing rule: whoever takes it suits up
+first and hands the suit back after. With no suit free it waits and says so
+("every suit is in use"). Two mends:
+
+- the void beside the player's own ship counts as without air, for those who
+  breathe. The greys build their hull out into it and must not need suits;
+- aboard a ship with no rack for it, a space suit stays on.
+
+**Alternative** on the second: it comes off as now and goes back on from the
+bag. They would work at full speed inside (a suit is 0.75 of it), but have
+nothing on if the ship loses its air.
+
+**Whose:** the owner's: question 4. The first mend is the build's.
+
+### 5. A rival's locked door
+
+**Exists:** Force, as an order; the crew react on sight only.
+
+**Recommendation:** nobody goes through a locked door by themselves, and an
+order beyond it waits: "the airlock is locked: force it". Once it is forced,
+those with orders inside go in by themselves. **So forcing is the signal to
+go:** drafted people and guards on shift go for enemies within 12 tiles of
+where the party landed, and would now do it through the airlock. Until then
+the party stands on the gantry.
+
+**Alternative:** an attack or a move beyond the door forces it unasked. More
+indirect, but a stray click would start the fight.
+
+**Whose:** the owner's: question 5.
+
+### 6. Several people at once
+
+**What falls out of the rules, with nothing added:**
+
+- **Following close:** the first in shuts the door on their next turn, not at
+  once, so someone right behind is in the doorway by then and holds it open.
+  A file of people can share one cycle, up to a full chamber. Not tried: it
+  depends on whose turn falls when.
+- **A queue:** anyone further back finds the door shut, waits beside it, and
+  goes when the airlock is free.
+- **From opposite sides:** whoever opens first goes. The other waits, and may
+  change places with them in the doorway, as people do in corridors.
+- **Someone suited standing in the chamber** is cycled along with. Someone
+  unprotected holds the outer door shut, and the wait names them.
+- **A full chamber:** nobody steps into a doorway without a free tile beyond
+  it, or they would hold the door open on everyone.
+
+**The cost.** The six-tile chamber refills in 180 ticks, 18 turns; with the
+walk, about 240 ticks for a person coming in alone. At worst, five in strict
+turn take 1,200 ticks, over an hour and a half of the day, arriving **one at
+a time** before a crew that hunts boarders. The player can still bring
+everyone in at once by hand, as today: order the door open, Move Here into
+the chamber, order it shut.
+
+**Room for grouping later:** shutting the door behind is one decision in one
+place. Grouping is one more reason there not to shut it yet ("somebody beside
+the door is coming my way, and there is a free tile"). It needs no other
+change, so it is left out here, as the owner put it.
+
+**Whose:** the build's; when grouping comes is question 6.
+
+### 7. Work outside
+
+**Exists:**
+
+- **A breach** is patched from any tile beside it, inside or out; beside a
+  gantry it becomes wall (`workerai.OutsideHull`). The breaches on the
+  player's own hulls are in the engine room's corners, reached from inside.
+- **A boarded ship or derelict** has a gantry of 5 by 5 outside its door, and
+  nothing to do there but stand.
+- **A station's gantry yard** is built in suits, through a hatch that opens
+  by itself. Stations have no air rules, so nothing changes there.
+- **Damage to the outside of a hull** does not exist; the plan leaves holes
+  in hulls to ship combat.
+
+**What this makes possible with no new kind of task:** boarding, and going
+back out, by ordinary orders; and at home, laying Hull Floor out from the
+outer door, tile by tile, then walking, building or patching from it. The
+worker takes the shorter way, inside or out; the player does not choose.
+
+**Whose:** the owner's, whether that is enough for now: question 7.
+
+### 8. Everyone else
+
+- **Rivals' crews: not for now.** Aboard their ships they are run by a script
+  and take no tasks. They still walk through a door left open where there is
+  air. So a door shut behind the party stops them. Alternative: they use it
+  too, best settled with ship combat. Question 8.
+- **Prisoners** never work a door.
+- **The greys and other peoples as the player's crew** use it as anyone does;
+  those who do not breathe need no suit. A grey saucer has no airlock unless
+  one is built. A rival's saucer, boarded, has one, which its crew leave be.
+- **Derelicts** have one door, dead or forced, not an airlock door. Forced, it
+  stands open for good and still holds the air in, so people walk through and
+  nothing changes.
+- **Old saves** keep their single doors. One that opens by itself is walked
+  through as now; a locked one stays shut.
+- **Ships launched from a yard** have doors that open by themselves. Whether
+  those in the outer wall become airlock doors at launch is still the open
+  point 3 of "As built (using the airlock)"; nothing here needs it.
+
+### 9. What the player sees
+
+- **On the person:** "Airlock: waiting for air", "Airlock: waiting, the outer
+  door is open", "Airlock: waiting for Mara, who has no suit".
+- **On the order's tile**, the "Waiting:" line it has now, when nobody can go:
+  "the airlock is locked: force it", "no suit on the racks".
+- **On a door:** what it does now, and "Held open by your order".
+- **Alerts:** none for ordinary use. An emptied ship raises NO AIR as now.
+  Recommended: one line in the log when somebody gives up waiting, after
+  about 60 turns (DRAFT), and their order goes back in the queue.
+
+**Whose:** the build's, words DRAFT.
+
+### 10. What it would move
+
+- **Code:** `internal/path` (the way through), `internal/workerai` (the step,
+  the suit), `internal/game/air.go` (the airlocks noted, the quick look),
+  `internal/airlock` and its component (the mark), hover lines.
+- **Soaks:** all of them run the shared planner and `MoveTowardsTarget`, but
+  the new code does nothing on a level with no airlock noted, and the ground
+  has none. No soak boards a ship or has the player's people aboard one, so
+  every table should come out identical. One `make soak`, on each stage's
+  final commit, to show it.
+- **Tests:** orders on the doors reach as far as they do now, so the airlock's
+  tests should mostly stand. Those saying no door moves without an order are
+  to be read again, since people will now move them.
+
+### Questions for the owner
+
+1. **Do people keep the airlock safe by themselves:** one door at a time,
+   waiting for the air to return before they open the inner door?
+   *Recommended:* yes; it is the airlock as you described it.
+   *Alternative:* no wait for the air. The ship would lose nothing, and
+   coming in would take about 60 ticks, not 240, but the airlock would hardly
+   show.
+2. **Do they shut a door behind them, except one you ordered open?**
+   *Recommended:* yes; your order stands until you order it shut.
+   *Alternative:* they shut every door. Tidier, but your order lasts only
+   until the next person passes.
+3. **Can only your orders break the rules?** People never open both doors or
+   open the outer one on somebody unprotected; an order still can.
+   *Recommended:* yes. *Alternative:* such an order is refused, or asks first.
+4. **Do boarders keep their space suits on inside a rival ship?**
+   *Recommended:* yes, so they can go back out and live if the ship loses its
+   air; they work more slowly. *Alternative:* off inside, and on again from
+   the bag when needed.
+5. **Does forcing a rival's door stay your order, and act as the signal to go
+   in?** *Recommended:* yes to both. *Alternative:* an attack ordered past the
+   door forces it unasked.
+6. **When does grouping come?** Without it people walking close together
+   share a cycle and stragglers wait their turn; at worst five people take an
+   hour and a half to come in. *Recommended:* decide once you have watched a
+   boarding after stage 1. *Alternative:* build it into stage 1.
+7. **Is Hull Floor laid by the player enough to stand on outside your own ship
+   for now?** *Recommended:* yes, until ship combat gives the outside
+   something to repair. *Alternative:* each hull gets a small gantry outside
+   its airlock, as a rival's has.
+8. **Do only your people work airlocks for now?** *Recommended:* yes; a
+   rival's crew wait for ship combat. *Alternative:* crews use them too, and
+   can follow a party out.
+
+### A proposed build
+
+Each stage can be played and merged by itself.
+
+1. **Through the airlock.** Finding the way, working the doors, all the rules
+   for several people, the quick look at the air, suits kept on aboard a
+   rival, the person's and the order's lines. *To play:* board a rival, force
+   the door, order an attack or a move inside, and watch the party come in;
+   order them back to the gantry.
+2. **Outside at home.** The void counts as without air, nobody is sent over
+   it, idle people come back in, the line when someone gives up. *To play:*
+   order Hull Floor outside the airlock; someone suits up, goes out, lays it,
+   comes home and hangs the suit up.
+3. **Grouping,** if and when question 6 says so: its own short note first.
+
+**Approved.** The owner, 2026-12-22, shown the eight questions with their
+recommendations and alternatives, and asked "Do you approve all eight
+recommendations and want stage 1 built?": "Approve, build stage 1". That
+approves the recommendations; their wording is the note's, not the owner's.
+
+## As built (people work the airlock, stage 1: through the airlock)
+
+2026-12-22. Stage 1 of the note above, nothing of stages 2 and 3. All in-game
+words and numbers are DRAFT.
+
+**How a boarding plays.** The party lands on the gantry. Orders given inside
+the ship wait, and say "the airlock is locked: force it". A click on the door
+has it forced, and those with orders inside go in by themselves: into the
+chamber, the door shut behind them, a wait for the air, the inner door, and
+that shut behind them too. Ordered back to the gantry, they come out the same
+way. The ship never loses its air by it.
+
+**How long it takes,** from the door forced to the last one aboard, and from
+the order back to the last one out (`TestPartyWalksThroughTheAirlock`):
+
+| Party | In | Out |
+|---|---|---|
+| 1 | 240 ticks | 110 ticks |
+| 3 | 510 | 200 |
+| 5 | 560 | 220 |
+
+The first goes in alone and the rest, by then waiting at the door, share the
+second cycle. So five take little longer than three, and the note's worst
+case (five in strict turn, 1,200 ticks) did not come up. Going out there is
+no air to wait for.
+
+**What was built**
+
+- **The airlocks are noted** on the level by the air code (`world.Airlocks`):
+  a whole room with two airlock doors or more, none onto a smaller room.
+- **The route** (`internal/path/airlock.go`): one of the player's people may
+  plan through a shut airlock door for `airlock_steps` (25) the pair, never
+  through a rival's lock, a lone door, or over a void.
+- **The doors** (`internal/workerai/airlock_use.go`), inside
+  `MoveTowardsTarget`, read afresh each turn; nothing is saved of it.
+- **A door ordered open** carries a saved mark (`ByOrder`) until ordered shut.
+  A forced door does not. The save version is not raised: an old save has no
+  mark, which is right.
+- **A space suit stays on** aboard a deck that is not the player's and has no
+  suit rack. That takes in derelicts, as the note's point 4 has it; question 4
+  spoke of rivals.
+- **Two faults mended.** Moving an airlock door has the air looked at again at
+  once. A Move Here that ends short of its tile, aboard a ship with an
+  airlock, waits in the queue and is not marked done.
+
+**Found while building**
+
+- People at an open door kept changing places with whoever was first, who then
+  never went through. Within three steps of an airlock's door they now wait
+  behind one another; those coming the other way still change places.
+- Forcing the door puts orders that were waiting to be tried again back at
+  once, instead of up to five seconds later.
+- Someone caught without air in the chamber does not wait for the refill: they
+  open the inner door, and the ship's air fills it.
+- An attack that finds no way for three turns running, aboard a ship with an
+  airlock, goes back in the queue. Held, it kept the whole party from the
+  order to force the door.
+
+**Words.** On a person: "Airlock: waiting for air", "waiting, the outer door
+is open", "waiting, the inner door is open", "waiting, someone is using it",
+"waiting, someone is ahead", "waiting, someone is in the doorway", "waiting,
+there is no room in it", "waiting for Mara, who has no suit" ("someone" for
+one with no name). On an order: "the airlock is locked: force it". On a door:
+"Held open by your order."
+
+**Numbers,** in `data/generation.json` `travel.stations.air`: `airlock_steps`
+25, `airlock_give_up_turns` 60 (for the same reason: a new reason starts the
+count again, so a queue that moves does not give up).
+
+**Where there is no airlock** nothing changes: `Level.Airlocks` is nil on the
+ground, on stations and on derelicts, and each piece of the new code asks it
+first. Rivals' people and prisoners get the route they had. The exceptions are
+the space suit on derelicts, above, and forcing, which only an airlock has.
+
+**Three questions the eight answers did not cover**
+
+The owner, 2026-12-22, asked "Is stage 1 right as built, with the
+recommendation on question 1, so I can run the full set?": "Yes, run full
+set". That is an approval of the build and of the recommendation on question
+1, not the owner's own wording for them.
+
+1. **Somebody left idle in the chamber** shuts its open door once somebody
+   waits outside another of its doors: approved as recommended, and built
+   (`shutForOthers`). Not a door the player ordered open, and not while
+   somebody is within three steps of coming in by it: shut on whoever had
+   just opened it, it was opened again, and the chamber never filled.
+   Somebody idle in the doorway itself still holds the door open until they
+   are sent on.
+2. **A space suit also stays on aboard a derelict.** Left as built, on the
+   coordinator's recommendation; not answered by the owner in their own words.
+3. **Shots pass through shut doors and walls,** as they do everywhere in the
+   game. Left for ship combat, on the coordinator's recommendation; not
+   answered by the owner in their own words.
+
+No art needed.

@@ -1,12 +1,12 @@
 // Package airlock is a ship's airlock door (docs/brainstorm/
 // ship_stations_plan.md, "Using the airlock"). There is one kind: opened and
-// shut by order, letting the air through while open. Two of them round a
+// shut by order or by the player's people on their way through, letting the air through while open. Two of them round a
 // room make an airlock, of whatever size; nothing ties one to the other.
 // The air is internal/game/air.go's, the orders
 // internal/workerai/door_orders.go's.
 //
-// A shut airlock door is Locked, so no route goes through it and no walking
-// up to it opens it; an open one is neither locked nor solid, and anyone
+// A shut airlock door is Locked, so no walking up to it opens it and no route
+// goes through it but those of people who can work it (internal/path); an open one is neither locked nor solid, and anyone
 // passes.
 package airlock
 
@@ -81,16 +81,17 @@ func Open(e *ecs.Entity) {
 		return
 	}
 	d.Open, d.Locked, d.AutoOpened = true, false, false
-	ad.Held = false
+	ad.Held, ad.ByOrder = false, false
 	e.RemoveComponent(rlcomponents.Solid)
 }
 
 // Shut shuts an airlock door, locked.
 func Shut(e *ecs.Entity) {
-	d := doorOf(e)
-	if d == nil || components.AirlockDoorOf(e) == nil {
+	d, ad := doorOf(e), components.AirlockDoorOf(e)
+	if d == nil || ad == nil {
 		return
 	}
+	ad.ByOrder = false
 	d.Open, d.Locked, d.AutoOpened = false, true, false
 	if !e.HasComponent(rlcomponents.Solid) {
 		e.AddComponent(&rlcomponents.SolidComponent{})

@@ -413,6 +413,7 @@ func TestAirlockSaved(t *testing.T) {
 	sh := soleShip(wm)
 	inner, outer := lockDoors(t, sh.level())
 	airlock.Open(outer)
+	components.AirlockDoorOf(outer).ByOrder = true
 	components.AirlockDoorOf(inner).Held = true
 	sh.ms.orderDoor(inner, task_requests.ForceDoorAction)
 	tasks := sh.ms.MainSettlement.Tasks.GetTasks()
@@ -423,7 +424,7 @@ func TestAirlockSaved(t *testing.T) {
 
 	sh = soleShip(reloadCampaign(t, wm))
 	inner, outer = lockDoors(t, sh.level())
-	if !airlock.IsOpen(outer) || outer.HasComponent(rlcomponents.Solid) {
+	if !airlock.IsOpen(outer) || outer.HasComponent(rlcomponents.Solid) || !components.AirlockDoorOf(outer).ByOrder {
 		t.Errorf("the open outer door came back %+v", components.AirlockDoorOf(outer))
 	}
 	if airlock.IsOpen(inner) || !components.AirlockDoorOf(inner).Held {

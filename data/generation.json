@@ -112,8 +112,8 @@
       "shield_per_day": 5,
       "min_awake": 12,
       "sample_ticks": 10,
-      "_air": "Ship stations stage 2b (DRAFT): a compartment open to space has no air; harm_turns of a person's turns without air (and unprotected) take one health; closed up again it has air after refill_ticks_per_tile for each of its tiles, refill_ticks at most.",
-      "air": { "harm_turns": 4, "refill_ticks": 750, "refill_ticks_per_tile": 30 },
+      "_air": "Ship stations stage 2b (DRAFT): a compartment open to space has no air; harm_turns of a person's turns without air (and unprotected) take one health; closed up again it has air after refill_ticks_per_tile for each of its tiles, refill_ticks at most. airlock_steps is what going through an airlock counts for when someone picks their way, in steps; someone waiting at one airlock_give_up_turns of their turns for the same thing puts their order back in the queue.",
+      "air": { "harm_turns": 4, "refill_ticks": 750, "refill_ticks_per_tile": 30, "airlock_steps": 25, "airlock_give_up_turns": 60 },
       "_life_support": "Ship stations stage 2b, build stage 2 (DRAFT): life support's condition loses wear_per_awake a day for each person awake aboard (0.25: a point a day for every four), docked or under way, and settles at floor. Someone of the Life support job at the unit the whole day restores per_day. Below mark the air is stale: a mood on everyone awake aboard (data/lives.json stale_air), and a patched room takes stale_refill_mult times refill_ticks to have air again.",
       "life_support": { "wear_per_awake": 0.25, "per_day": 4, "floor": 50, "mark": 70, "stale_refill_mult": 2 }
     },

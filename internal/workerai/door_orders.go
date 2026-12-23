@@ -3,6 +3,7 @@ package workerai
 import (
 	"github.com/mechanical-lich/landing_party/internal/airlock"
 	"github.com/mechanical-lich/landing_party/internal/components"
+	"github.com/mechanical-lich/landing_party/internal/settlement"
 	"github.com/mechanical-lich/landing_party/internal/task_requests"
 	"github.com/mechanical-lich/landing_party/internal/world"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlai"
@@ -145,6 +146,9 @@ func handleDoorTask(level *world.Level, entity *ecs.Entity, wc *components.Worke
 	}
 	e := airlock.At(level, t.X, t.Y, t.Z)
 	if e == nil || airlock.IsOpen(e) != (t.Action == task_requests.CloseDoorAction) {
+		if e != nil && t.Action == task_requests.OpenDoorAction {
+			components.AirlockDoorOf(e).ByOrder = true // open for somebody on their way: open by order now
+		}
 		done() // gone, or as it was wanted already
 		return
 	}
@@ -171,7 +175,7 @@ func handleDoorTask(level *world.Level, entity *ecs.Entity, wc *components.Worke
 	}
 	switch t.Action {
 	case task_requests.CloseDoorAction:
-		airlock.Shut(e)
+		moveDoor(level, e, false)
 	case task_requests.ForceDoorAction:
 		req, _ := t.Data.(task_requests.DoorRequest)
 		req.Progress += multStep(wc, entity, 1)
@@ -179,11 +183,32 @@ func handleDoorTask(level *world.Level, entity *ecs.Entity, wc *components.Worke
 		if req.Progress < req.Required {
 			return
 		}
-		airlock.Open(e)
+		moveDoor(level, e, true) // not held open: whoever goes on in shuts it behind them
+		wakeOrders(entity)
 	default:
-		airlock.Open(e)
+		moveDoor(level, e, true)
+		components.AirlockDoorOf(e).ByOrder = true // open until an order shuts it
 	}
 	done()
+}
+
+// wakeOrders puts entity's settlement's orders that were waiting to be tried
+// again back in the queue now: a forced door is the way in for those beyond
+// it.
+func wakeOrders(entity *ecs.Entity) {
+	sc, ok := entity.GetComponent(components.Settlement).(*components.SettlementComponent)
+	if !ok {
+		return
+	}
+	s := settlement.Settlements[sc.Name]
+	if s == nil {
+		return
+	}
+	for _, t := range s.Tasks.GetTasks() {
+		if t.ManuallyStopped && !t.InProgress && !t.Completed {
+			t.ManuallyStopped = false
+		}
+	}
 }
 
 // Blocking reports entity standing in the doorway of t's door.

@@ -76,7 +76,7 @@ func FleeAir(level *world.Level, entity *ecs.Entity) bool {
 	aiMemory.State = "idle"
 	emotes.Set(entity, emotes.Exclamation, 3, 3)
 	x, y, z, _ := posOf(entity)
-	tx, ty, tz, found := nearestAir(level, x, y, z)
+	tx, ty, tz, found := nearestAir(level, entity, x, y, z)
 	if !found {
 		return true
 	}
@@ -88,9 +88,9 @@ func FleeAir(level *world.Level, entity *ecs.Entity) bool {
 const nearestAirReach = 2000
 
 // nearestAir is the nearest tile with air a person could stand on, by
-// steps a walker can take (round furniture, through doors that open), from
-// (x, y, z).
-func nearestAir(level *world.Level, x, y, z int) (int, int, int, bool) {
+// steps entity can take (round furniture, through doors that open and an
+// airlock's they can work), from (x, y, z).
+func nearestAir(level *world.Level, entity *ecs.Entity, x, y, z int) (int, int, int, bool) {
 	type p struct{ x, y, z int }
 	seen := map[p]bool{{x, y, z}: true}
 	queue := []p{{x, y, z}}
@@ -102,7 +102,7 @@ func nearestAir(level *world.Level, x, y, z int) (int, int, int, bool) {
 		}
 		for _, d := range [4][2]int{{1, 0}, {-1, 0}, {0, 1}, {0, -1}} {
 			n := p{c.x + d[0], c.y + d[1], c.z}
-			if seen[n] || !standable(level, n.x, n.y, n.z) || blockedAt(level, n.x, n.y, n.z) {
+			if seen[n] || !standable(level, n.x, n.y, n.z) || blockedAt(level, n.x, n.y, n.z) && !airlockTile(level, entity, n.x, n.y, n.z) {
 				continue
 			}
 			seen[n] = true

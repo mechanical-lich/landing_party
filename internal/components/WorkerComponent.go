@@ -43,7 +43,13 @@ type WorkerComponent struct {
 	PostX, PostY, PostZ int    `json:"-"`
 	// PostsOut are posts with no way there (behind rubble), passed over
 	// until bedtime. Not saved.
-	PostsOut       [][3]int `json:"-"`
+	PostsOut [][3]int `json:"-"`
+	// AirlockWait counts a person's turns waiting at an airlock for
+	// AirlockWhy; Airlocked is that they did this turn
+	// (workerai/airlock_use.go). Not saved: they look again.
+	AirlockWait    int    `json:"-"`
+	AirlockWhy     string `json:"-"`
+	Airlocked      bool   `json:"-"`
 	LastTaskAction task.TaskAction
 	// AvailableTasks is the blueprint-level cap on what this worker is ever
 	// capable of doing — the universe of toggles shown in the colonist

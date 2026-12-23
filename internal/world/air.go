@@ -16,6 +16,9 @@ type AirMap struct {
 	// HarmTurns is how many of a person's turns without air take one
 	// health (0: no harm).
 	HarmTurns int
+	// Boarded is a deck the player is aboard that is not theirs (a rival's
+	// ship, a derelict).
+	Boarded bool
 }
 
 // NewAirMap is a map of a w x h x d level, air everywhere.

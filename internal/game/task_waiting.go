@@ -84,6 +84,9 @@ func taskWaiting(level *world.Level, owner, where string, t *task.Task) string {
 		if len(takers) == 0 {
 			return nobodyTakes(level, owner, where, t)
 		}
+		if why := workerai.AirlockHolds(level, takers, t); why != "" {
+			return why // behind a rival's locked door (airlock_use.go)
+		}
 		if workerai.Unpowered != nil && workerai.Unpowered(level, t) {
 			return "the station has no power while the FTL drive is down" // DRAFT
 		}

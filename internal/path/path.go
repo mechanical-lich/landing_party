@@ -91,7 +91,7 @@ func GetPossiblePathForEntity(level *world.Level, entity *ecs.Entity, fromTile, 
 	// Air aboard (ship_stations_plan.md, stage 2b): one who breathes and is
 	// not protected keeps out of a room without air.
 	airOK := vacuum || !components.Breathes(entity)
-	return getPossiblePathAir(level, faction, vacuum, shun, airOK, fromTile, toTile, reuse)
+	return getPossiblePathAir(level, faction, vacuum, shun, airOK, AirlocksFor(level, entity), fromTile, toTile, reuse)
 }
 
 // GetPossiblePath is a route for no one in particular: no faction's doors,
@@ -240,7 +240,7 @@ func getBurrowingPath(level *world.Level, graph path.Graph, shun bool, fromTile,
 }
 
 func getPossiblePath(level *world.Level, faction string, vacuumResist, shun bool, fromTile, toTile *world.Tile, reuse []int) []int {
-	return getPossiblePathAir(level, faction, vacuumResist, shun, true, fromTile, toTile, reuse)
+	return getPossiblePathAir(level, faction, vacuumResist, shun, true, nil, fromTile, toTile, reuse)
 }
 
 // entersAirless reports whether a route steps from a tile with air onto
@@ -260,7 +260,9 @@ func entersAirless(level *world.Level, steps []int) bool {
 	return false
 }
 
-func getPossiblePathAir(level *world.Level, faction string, vacuumResist, shun, airOK bool, fromTile, toTile *world.Tile, reuse []int) []int {
+// getPossiblePathAir is a walker's route. locks is the airlocks they can work
+// (airlock.go), nil for none.
+func getPossiblePathAir(level *world.Level, faction string, vacuumResist, shun, airOK bool, locks *world.Airlocks, fromTile, toTile *world.Tile, reuse []int) []int {
 	if pathRequestsThisFrame >= maxPathRequestsPerFrame {
 		return nil
 	}
@@ -268,7 +270,7 @@ func getPossiblePathAir(level *world.Level, faction string, vacuumResist, shun, 
 
 	// Use entity-aware cost function: faction-aware doors + optional space
 	// traversal for vacuum-resistant entities (enviro suit equipped).
-	level.PathCostFunc = world.PathCostFunctionForBreather(level, faction, vacuumResist, shun, airOK)
+	level.PathCostFunc = world.PathCostFunctionThrough(level, faction, vacuumResist, shun, airOK, airlockPrice(locks))
 
 	toX, toY, toZ := toTile.Coords()
 	fromX, fromY, _ := fromTile.Coords()
@@ -291,7 +293,7 @@ func getPossiblePathAir(level *world.Level, faction string, vacuumResist, shun, 
 		if !found {
 			continue
 		}
-		if crossesSolid(level, steps) || crossesSolidEntity(level, faction, steps) {
+		if crossesSolid(level, steps) || crossesSolidEntity(level, faction, locks, steps) || needsSteady(level, locks, steps) {
 			// The level's heuristic (squared distance) outweighs a wall's cost
 			// over a long walk, so the search went through one: a worker
 			// cannot follow that. Search again with a step cost and a
@@ -324,6 +326,7 @@ func getPossiblePathAir(level *world.Level, faction string, vacuumResist, shun, 
 		zDiff *= 2 // each z transition needs an up and a down stair tile
 
 		stairCount, floating, blocked := 0, false, false
+		locked := lockedOut(locks)
 		for i, stepID := range steps {
 			st := level.Level.GetTilePtrIndex(stepID)
 			// Stair semantics live on the Middle slot. Missing Middle = the
@@ -345,7 +348,13 @@ func getPossiblePathAir(level *world.Level, faction string, vacuumResist, shun, 
 			if i != 0 && i != len(steps)-1 {
 				sx, sy, sz := st.Coords()
 				e := level.GetSolidEntityAt(sx, sy, sz)
-				if e != nil && !world.IsDoorPassableByFaction(e, faction) && !e.HasComponent(components.Worker) {
+				if e != nil && !world.IsDoorPassableByFaction(e, faction) && !e.HasComponent(components.Worker) && !AirlockDoorWorks(locks, e) {
+					blocked = true
+				}
+				// For those who work airlocks a void to stand before is no
+				// way; nor is a wall to walk up to, while a rival's lock keeps
+				// them out: the order waits for the door.
+				if locks != nil && (noFooting(st) || locked && midDef.Solid) {
 					blocked = true
 				}
 			}
@@ -387,13 +396,13 @@ func crossesSolid(level *world.Level, steps []int) bool {
 
 // crossesSolidEntity reports whether a path steps through a solid entity
 // a walker cannot pass on the way (a bed, a pod, a machine; not a door its
-// faction opens, not a worker): the search's heuristic can outweigh such a
+// faction opens or an airlock's they work, not a worker): the search's heuristic can outweigh such a
 // step's cost as it can a wall's, and the path is then refused (a Labourer
 // at the start room's far side found no way round the bunks to the drive).
-func crossesSolidEntity(level *world.Level, faction string, steps []int) bool {
+func crossesSolidEntity(level *world.Level, faction string, locks *world.Airlocks, steps []int) bool {
 	for i := 1; i < len(steps)-1; i++ {
 		sx, sy, sz := level.Level.GetTilePtrIndex(steps[i]).Coords()
-		if e := level.GetSolidEntityAt(sx, sy, sz); e != nil && !world.IsDoorPassableByFaction(e, faction) && !e.HasComponent(components.Worker) {
+		if e := level.GetSolidEntityAt(sx, sy, sz); e != nil && !world.IsDoorPassableByFaction(e, faction) && !e.HasComponent(components.Worker) && !AirlockDoorWorks(locks, e) {
 			return true
 		}
 	}

@@ -1,11 +1,14 @@
 package game
 
 import (
+	"strings"
+
 	"github.com/mechanical-lich/landing_party/internal/airlock"
 	"github.com/mechanical-lich/landing_party/internal/components"
 	"github.com/mechanical-lich/landing_party/internal/derelict"
 	"github.com/mechanical-lich/landing_party/internal/gui"
 	"github.com/mechanical-lich/landing_party/internal/task_requests"
+	"github.com/mechanical-lich/landing_party/internal/workerai"
 	"github.com/mechanical-lich/landing_party/internal/world"
 	"github.com/mechanical-lich/mlge/ecs"
 	"github.com/mechanical-lich/mlge/message"
@@ -15,7 +18,8 @@ import (
 // The player's orders on an airlock's doors (ship_stations_plan.md, "Using
 // the airlock"). A click on a shut door orders it opened, or forced where
 // its lock is another ship's; a click on an open one orders it closed.
-// Nothing opens or shuts by itself, and no door waits for another. The work
+// An order waits for no other door. The player's people also work the doors
+// themselves on their way through (workerai/airlock_use.go). The orders' work
 // is workerai/door_orders.go's, the air's coming and going air.go's.
 
 // airlockHeld reports the airlock door e locked against the player: a
@@ -79,6 +83,9 @@ func (s *MainState) airlockHover(e *ecs.Entity) []string {
 	}
 	switch {
 	case airlock.IsOpen(e):
+		if components.AirlockDoorOf(e).ByOrder {
+			out = append(out, "Held open by your order.")
+		}
 		return append(out, "Click to have it closed.")
 	case s.airlockHeld(e):
 		return append(out, "Locked against you. Click to have it forced open.")
@@ -210,6 +217,38 @@ func airlockDoorsOf(lvl *world.Level) (inner, outer *ecs.Entity, room [][3]int) 
 	return inner, outer, nil
 }
 
+// airlockSide is the free floor on the ship's side of the airlock on lvl
+// (out: outside it), nearest its door first, from three steps off. For vmtest.
+func airlockSide(lvl *world.Level, out bool) [][3]int {
+	inner, outer, room := airlockDoorsOf(lvl)
+	if len(room) == 0 {
+		return nil
+	}
+	door := inner
+	if out {
+		door = outer
+	}
+	x, y, z, _ := entityXYZ(door)
+	doors := doorPlaces(lvl)
+	far := map[[3]int]int{{x, y, z}: 0}
+	var tiles [][3]int
+	for queue := [][3]int{{x, y, z}}; len(queue) > 0; queue = queue[1:] {
+		t := queue[0]
+		for _, d := range fourSides {
+			n := [3]int{t[0] + d[0], t[1] + d[1], z}
+			if _, seen := far[n]; seen || doors[n] || containsTile(room, n) || classifyAir(lvl, n[0], n[1], n[2]) != airFloor {
+				continue
+			}
+			far[n] = far[t] + 1
+			queue = append(queue, n)
+			if far[n] >= 3 && lvl.GetEntityAt(n[0], n[1], n[2]) == nil {
+				tiles = append(tiles, n)
+			}
+		}
+	}
+	return tiles
+}
+
 // vmAirlockState is the vmtest sidecar's "airlock": the doors of the
 // airlock on the level in view, "inner" and "outer", and the room between
 // ("chamber"); nil with none.
@@ -224,15 +263,24 @@ func (s *MainState) vmAirlockState() map[string]any {
 			out = map[string]any{}
 		}
 		x, y, z, _ := entityXYZ(e)
-		out[name] = map[string]any{"open": airlock.IsOpen(e), "held": s.airlockHeld(e), "at": []int{x, y, z}, "waiting": s.taskWaitingAt(x, y, z)}
+		out[name] = map[string]any{"open": airlock.IsOpen(e), "held": s.airlockHeld(e), "by_order": components.AirlockDoorOf(e).ByOrder, "at": []int{x, y, z}, "waiting": s.taskWaitingAt(x, y, z)}
 	}
 	if len(room) > 0 {
-		n := 0
+		n, outside := 0, 0
+		gantry := gantryTiles(s.level, doorPlaces(s.level), findCompartments(s.level, nil))
+		waits := []string{} // what anyone waits for at it
 		for _, c := range colonyWorkersOn(s.level, s.colonyName()) {
-			if x, y, z, ok := entityXYZ(c); ok && containsTile(room, [3]int{x, y, z}) {
+			x, y, z, _ := entityXYZ(c)
+			if containsTile(room, [3]int{x, y, z}) {
 				n++
+			} else if gantry[[3]int{x, y, z}] {
+				outside++
+			}
+			if l := workerai.AirlockLine(c); l != "" {
+				waits = append(waits, l)
 			}
 		}
+		out["outside"], out["waits"] = outside, strings.Join(waits, "; ")
 		out["chamber"] = map[string]any{"air": !s.level.Airless(room[0][0], room[0][1], room[0][2]), "people": n, "tiles": len(room)}
 	}
 	return out

@@ -1,117 +1,152 @@
 # TODO
 
 Two parts. "What is left" is a survey of every plan in this folder
-against what is built, first made 2026-12-20 against `dev` (32f821b) and
-brought up to date the same evening against `dev` (838f9bd). The sections
+against what is built, made 2026-12-22 against `dev` (c42141b). The sections
 after it ("Older open notes", "Verify", "Done") are the earlier list,
 audited 2026-10-29 against `dev` (d3f4e56) and added to since; they were
 not re-audited for the survey, so some of their items may be done.
 
-## What is left (2026-12-20, evening)
+## What is left (2026-12-22)
 
-### Finished since the survey was first made
+A survey of every plan in this folder against what is built, made
+2026-12-22 against `dev` (c42141b) by reading all 45 files and checking
+stages against the code. It replaces the survey of 2026-12-20. Where a
+plan's own status line disagrees with its "As built" sections or the code,
+the code was taken; those plans are listed under "Plan text that is out of
+date".
 
-- `getting_a_ship_plan.md`: all five stages (claiming, surrender and the
-  brig, derelicts adrift, the shipyard and its second pass). Being joined
-  by a ship waits for civilizations.
-- `multiple_ships_plan.md`: all six stages and the one-list follow-up
-  (stage 6: routes, a log per ship, more fast-forward stops, every ship's
-  rings, worlds under ships out of sight frozen).
-- `farming_plan.md`: all four stages (stage 4: more species per biome,
-  special yields, directed colonies farm). Its two questions (Agronomy's
-  biomass cost; seed for colonies with no wild crop in reach) were left
-  as built "for now", to judge in play testing.
-- `radiation_avoidance_plan.md`: built. Walkers go round radiation unless
-  protected; the player's order stands.
-- `expedition_setup_plan.md`: all five stages (stage 4: a human rival
-  rolls a vessel and a mission, flies toward its target at a quarter of
-  the hop risk, and the player learns both at Contact, by Parley, from a
-  boarded ship's log or a prisoner). Its words and numbers are DRAFT for
-  the owner. Left for later: one rival sent to the player's own target.
-- `ship_stations_plan.md` stage 2a, the bridge and the Engineer (merged
-  as d836ac9, save version 12): Pilot, Navigator, Sensors and Engineer;
-  cover at half; the drive's condition and its upkeep; the awake limit
-  by beds. Every number and line DRAFT. The owner's decisions 16 to 22.
-- `enviro_outfit_plan.md`: built (merged as 838f9bd, save version 12
-  unchanged). Crews woken aboard wake in uniform with their outfit in a
-  suit locker; Suit up and Stow outfit; vacuum needs the full set,
-  radiation one piece; landing in the outfit, empty slots only; the
-  colony ship's rack and locker in the crew's pod room. Decisions 1 to
-  17. Not built: Suit up for a selection; rival crews and boarders stay
-  dressed.
-- A pass over the small leftovers; campaign saves in tests go to a folder
-  of the test's own, with a guard; the prisoner and gantry art wired.
+### In flight (2026-12-22)
 
-### In flight (2026-12-21)
-
-- Ship stations 2b, air and Life support: stage 1 is on `dev` (3a843d6,
-  "Air and airlocks"), code as 583329e, save version 12. Beyond rooms
-  without air it carries a tutorial step, "Patch the breach" (decision
-  32); an airlock on every ship, and a boarded ship's holes as breaches
-  to patch once claimed (decision 34); air aboard boarded ships and
-  derelicts from boarding (decision 35). Reviewed after the merge: the
-  soak on 583329e identical to the baseline, `make test` and
-  `vmtest-all` (103 of 103) pass. Its session is archived and its branch
-  deleted.
-- Ship stations 2b, stage 2 (life support, its condition, the Life
-  support job, the Engineer's cover): on `dev` (e43a382), save version
-  13. Not reviewed by the coordinator; its session's checks are under
-  `.claude/checks/ec7ed9e/` and `7f112b2/`. Session archived.
-- Sealed rival ships and airlocks: on `dev` (87b27ad), code as a146359,
-  full set under `.claude/checks/a146359/`. Rival ships start sealed
-  (decision 36); airlock chambers on the five hulls and boarded ships;
-  one airlock door kind, worked only by order; boarding from a gantry
-  outside. Open, in the plan: refill time by room size and only airlock
-  doors passing air (built on the coordinator's recommendation, not
+- People work the airlock themselves, stage 1, "Through the airlock":
+  built on `claude/airlock-use-note-933e99`, save version 13 unchanged.
+  Ordered past an airlock, the player's people open a door, wait for the
+  air and shut it behind them; a rival's locked door still waits for the
+  player to have it forced. The owner approved the design note's eight
+  recommendations, 2026-12-22: "Approve, build stage 1"; and the build,
+  the same day: "Yes, run full set". The coordinator runs the full set and
+  the soak on the final commit. See `ship_stations_plan.md`, "As built
+  (people work the airlock, stage 1: through the airlock)".
+- Still open from the airlocks before it (`ship_stations_plan.md`, "As
+  built (using the airlock)"): refill time by room size, and only airlock
+  doors passing air (both built on the coordinator's recommendation, not
   answered); a yard-built door becoming an airlock door at launch (not
-  built). Session archived.
-- People work the airlock themselves: a design note is being written in
-  its own session, from `dev` at 87b27ad. Note only, no code.
+  built).
+
 ### Pick up here
 
-1. The airlock note's questions, when its session reports; then its
-   build on the owner's word. Until then, boarding means drafting the
-   party and a click each.
-3. On the owner's word, 2b stage 3 (failing, the reserve, the emergency
+1. On the owner's word, 2b stage 3 (failing, the reserve, the emergency
    suit-up).
+2. On the owner's word: people work the airlock, stage 2 (outside at
+   home), and grouping.
 
-### Ready to build, no decisions needed
+### Finished
 
-| Plan | Next stage |
-|---|---|
-| `materials_plan.md` | 5: the greys' chains |
-| `derelicts_corruption_plan.md` | the rest of 3: stations in orbit (ships adrift are built) |
-| `hull_breach_plan.md` | 2: suits for reaching things. Small as it stands, and nearly invisible in play until the enviro outfit is decided (below) |
+Every stage built; only small leftovers or balance notes remain, listed in
+each plan.
+
+- Ships and travel: `getting_a_ship_plan.md` (five stages),
+  `multiple_ships_plan.md` (six stages and the one-list follow-up; see
+  below for its decisions with no stage), `ftl_travel_plan.md` (six),
+  `remote_command_plan.md`, `expedition_setup_plan.md` (five),
+  `enviro_outfit_plan.md`, `radiation_avoidance_plan.md`.
+- Galaxy and lore: `pregenerated_galaxy_plan.md`, `gate_network_plan.md`
+  (seven steps), `lore_plan.md` (steps 1 to 5; step 6 went to the factions
+  work), `lore_content_plan.md` (eight steps), `station_plan.md` (nine).
+- Factions: `enemy_factions_plan.md` (phases A to F; B+ dropped),
+  `hive_plan.md` and `hive_rework_plan.md`, `autonz_plan.md` and
+  `autonz_materials_plan.md`, `greyish_plan.md`,
+  `playable_races_plan.md` (six steps), `rival_selection_plan.md`.
+- Colony: `farming_plan.md` (four stages), `day_length_plan.md` (four),
+  `physical_storage_plan.md` (seven steps), `tutorial_plan.md`,
+  `tutorial_lives_plan.md`.
+- Tools and early work: `vmtest_plan.md`, `vmtest_mlge_plan.md`,
+  `conversion_plan.md`, `audio.md`.
+- Superseded, not to be built: `campaign_objectives_plan.md` (its content
+  was to carry over as the direction's Aims).
+- Notes, not plans: `faction_rules.md`, `setting_lore.md`,
+  `design_decisions.md`, `ship_stations_art.md`.
+
+### Started, with stages left
+
+| Plan | Built | Left |
+|---|---|---|
+| `ship_stations_plan.md` | 1 (departments and beds); 2a (the bridge and the Engineer); 2b build stages 1 and 2 (air, life support); rival ships sealed and airlocks (decision 36); people work the airlock, stage 1 (see "In flight") | 2b build stage 3 (failing, the reserve, the emergency suit-up); airlock stage 2 (outside at home) and grouping; stages 3 to 6 (cryo and sick bay; science bay and computing; transport, shuttle bay and cargo hold; armoury and brig); the Captain (a design note of its own, after ship combat) |
+| `wounds_sickness_plan.md` | 1 (wounds and the Medic), 2 (infection, marks, death); a vacuum wound kind, from ship stations 2b | 3 (sickness); 4 (greys, hive bodies, animals); 5 (sick bay and Surgeon, wounds from a ship hit, the rest tied to other plans) |
+| `materials_plan.md` | 1 to 4 | 5 (the greys' chains); the reactor's power role; smelting loss |
+| `derelicts_corruption_plan.md` | 1 (looks), 2 (decay in play), ships adrift (built under getting a ship) | the rest of 3 (stations in orbit as places to board); 4 (corruption in play); 5 (stories); 6 (corruption that travels, claiming a station); 7 (ships that came back wrong) |
+| `hull_breach_plan.md` | 1 (patch and suit up); 3 (air), built under ship stations 2b | 2 (suits for reaching things), partly covered since air applies on boarded and derelict decks; a recipe for space suits |
+| `dismantling_plan.md` | 1 and 2 | 3 (rivals stripping wrecks, breaking up a whole ship: "later, if wanted") |
+| `colonist_lives_plan.md` | 0 to 4 and the after-play changes | found humans (wait on outposts) |
+| `multiple_ships_plan.md` | all stages | decisions with no stage: a ship can be lost and the run goes on (4); a run with no ship left (7, partly); scrap or ground a ship (8); a ship changing owner from the player to a faction; a ship the player abandons becoming a derelict; being joined by a ship (waits on civilizations) |
+| `simulation_direction.md` | step 1 (the reframe), 7 (the gate network), "later: Lives" | 0 (content variety), 2 (resource geography), 3 (minor factions), 4 (relations by nature), 5 (powers with an age), 6 (human outposts), 8 (motivations: the hook and a rival expedition's mission only), 9 (Aims), 10 (more minor kinds) |
+| `content_variety_plan.md` | a few harmless animals (by farming stage 4) and the gate vault (by the gate network) | nearly all of it: the content net test, biomes, ground edges, look-only and new worlds, ruin styles, structures, hunters and guardians, station palettes, distribution |
+
+### Not started
+
+- `ship_combat_plan.md`: 5 stages (guns and damage; crew at stations;
+  endings; enemies that open fire and fights out of sight; more than one
+  ship a side). The gun and munitions fixtures have blueprints that nothing
+  uses. Its "What exists today" is out of date: written before multiple
+  ships, derelicts adrift, air, life support and airlocks.
+- `civilizations_plan.md`: 7 stages, art only. Waiting on it: being joined
+  by a ship, surrender and prisoners on the ground, questioning and trading
+  prisoners, a rival racing the player to their mission's target, trade
+  with rivals, faction against faction on the campaign tier.
+- No plan file yet: resource geography (direction step 2), human outposts
+  (step 6; found humans and claiming a station wait on it), Aims (step 9).
+- `brainstorms.md`: one idea, colonists soft-claiming nearby tasks of the
+  same kind.
+
+### What ship combat would unblock
+
+- Losing a ship, and a run that goes on with none.
+- A rival boarding the player's ship.
+- Anything that opens a breach in play: today nothing does outside the
+  opening.
+- Damage to the life support unit, the reason "failing" (2b build stage 3)
+  exists; holes in rival ships; something to repair outside the player's
+  own hull (airlock stage 2).
+- The Gunner, the gun fixtures, `ship_damage.png` and the fight panel.
 
 ### Waiting on the owner's decisions
 
-| Plan | Next stage | What it needs |
-|---|---|---|
-| `wounds_sickness_plan.md` | 3: sickness | the kinds and which worlds carry them; the medicinal crop; a measure for long hunger; people off screen |
-| `ship_stations_plan.md` | later | what a Captain does: the owner's idea and first answers are in the plan (takes jobs, tasks and emergencies off the player, by a mix of stats); a design note of its own, after ship combat |
+| What | Needs |
+|---|---|
+| Wounds 3, sickness | the kinds and which worlds carry them; the medicinal crop; a measure for long hunger; people off screen |
+| Airlocks | refill time by room size and only airlock doors passing air (both built on the coordinator's recommendation); a yard-built door becoming an airlock door at launch (not built) |
+| The Captain | whether Charisma and Perception become stats; cover; what a hurt or dead Captain means |
+| Content variety | all 14 of its questions have a default and no answer |
+| Balance calls recorded and not answered | autonz (live conversion pace, slow research, relay pylon timing, the ore reserve and start kits); greys (ore scarcity and the beam, research pace with plastic); hive (spawn cost, the cap, start numbers); farming's three questions, put off to play testing |
+| Small design points | what a stations stage 5 shipyard's upper deck stands on; a rival's saucer size by tier; `settlement_from` / `expedition_from` kept or removed |
 
-### Large plans with nothing built
+### Plan text that is out of date
 
-- `ship_combat_plan.md`: 5 stages, from guns and damage to fights between
-  several ships.
-- `civilizations_plan.md`: 7 stages, from one living settlement to trade,
-  war and taking over. Waiting on it: surrender on the ground, being
-  joined by a ship, questioning and trading prisoners, a rival racing the
-  player to their mission's target.
-- `content_variety_plan.md`: new biomes, worlds, ruin styles and
-  wildlife. Planned 2026-11-14 with its art scripts, not built.
+Status lines or sections that contradict their own "As built" or the code.
+A planning session should not take them on trust.
 
-### Later stages behind those
+- `ship_combat_plan.md`: "What exists today".
+- `hull_breach_plan.md`: says air and the stowed outfit are not built.
+- `derelicts_corruption_plan.md`: says ships adrift are not built.
+- `multiple_ships_plan.md` (stage 6 "designed") and
+  `getting_a_ship_plan.md` (stage 2 "planned", no stage 5): both built.
+- `lore_plan.md`, `lore_content_plan.md`, `enemy_factions_plan.md`,
+  `physical_storage_plan.md`: "not yet merged"; all are on `dev`.
+- `pregenerated_galaxy_plan.md`, `simulation_direction.md`,
+  `setting_lore.md`, `ship_stations_art.md`, `content_variety_plan.md`:
+  "nothing built" or "nothing wired" at the top.
+- `hive_plan.md` has no note that the rework superseded it;
+  `conversion_plan.md` still says the ship is an abstract hub.
+- Save version numbers in older plans (up to 21) predate a renumbering;
+  the code's `CampaignVersion` is 13.
 
-- Derelicts 4 to 7: corruption in play, stories, corruption that travels
-  and claiming a station, ships that came back wrong.
-- Ship stations 3 to 6: cryo and sick bay; science bay and computing;
-  transport, shuttle bay and cargo hold; armoury and brig (prisoners and
-  cells exist since the brig stage).
-- Wounds 4 and 5: greys, hive bodies and animals; the sick bay and
-  Surgeon and the rest tied to other plans.
-- Hull breaches 3: air (with ship stations 2b).
-- Take apart 3: rivals stripping wrecks ("later, if wanted").
+### Not settled by the survey
+
+- Whether the two expedition seeds that never land in the full soak
+  (`day_length_plan.md`: "Not yet looked into") were ever looked into.
+- Whether the legacy single-level save path (`SaveSettlement`, `LoadSave`)
+  can still be reached from the UI.
+- Whether `stepHiveLarvae` and `DoctrineLarvae` are live or left over from
+  before the hive rework.
 
 ### Small leftovers
 
@@ -149,6 +184,15 @@ not re-audited for the survey, so some of their items may be done.
   never reported after the load.
 - A ship wiped for good, a claimed ship from an older save: neither is
   carried over (saves are refused across versions by design).
+- Fetching an item from a tile somebody stands on can put the person in
+  the fetcher's bag, and they are gone from the level
+  (`PickupItemFromTile` takes the first item or worker there). Older than
+  the airlock work, which found it; not mended.
+- People work the airlock, stage 1 (no art needed): somebody left idle in
+  the doorway itself, not the chamber, holds the door open until they are
+  sent on; flying robots work the doors, but their routes do not count the wait;
+  shots pass through shut doors and walls, as everywhere in the game, and
+  it shows more from the chamber.
 
 ### Housekeeping
 
@@ -181,14 +225,11 @@ not re-audited for the survey, so some of their items may be done.
 
 ### A suggested order
 
-1. "Pick up here", above: the outfit, then 2b stage 1, then 2b stages 2
-   and 3.
-2. Planning, in this order: ship combat re-read against what is built,
-   and a design note for its first stage; the owner's four answers for
-   wounds stage 3 (sickness); a design note for ship stations stage 3
-   (cryo and sick bay); the Captain's own design note, after ship combat
-   (and before it, whether Charisma and Perception become stats); a
-   re-read of hull breaches 2 now that the outfit and air exist.
+1. "Pick up here", above.
+2. Planning: ship combat re-read against what is built, with a design note
+   for its first stage; the owner's four answers for sickness; a design
+   note for ship stations stage 3 (cryo and sick bay); the Captain's note
+   after ship combat.
 3. Civilizations and content variety after those.
 
 ## Older open notes

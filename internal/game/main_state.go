@@ -2559,6 +2559,9 @@ func (s *MainState) updateHovered() {
 		if l := s.airlockHover(e); l != nil {
 			return l
 		}
+		if l := workerai.AirlockLine(e); l != "" {
+			return []string{l} // what they wait for at an airlock
+		}
 		return penHover(s.level, e)
 	}
 	tX, tY := s.camera.ScreenToWorld(cX, cY)

@@ -45,6 +45,10 @@ type deckAir struct {
 	// the last finding: unchanged, they are not found again.
 	box [6]int
 	sig uint64
+	// own is a ship of the player's; early how many ticks of the wait for
+	// the next look a look between two (an airlock's door moved) took.
+	own   bool
+	early int
 }
 
 // step is one tick of lvl's air: every sample_ticks a look at whether
@@ -58,10 +62,12 @@ func (a *deckAir) step(lvl *world.Level, hull *ship.Hull) {
 	if lvl.Air != nil && a.ticks%n != 0 {
 		return
 	}
+	elapsed := n - a.early
+	a.early = 0
 	if lvl.Air != nil && len(a.refill) == 0 && airSignature(lvl, a.box) == a.sig {
 		return
 	}
-	a.update(lvl, hull, n)
+	a.update(lvl, hull, elapsed)
 }
 
 // refillTicks is how long a room of n tiles takes to have air again.
@@ -85,6 +91,7 @@ func (wm *WorldManager) stepAir(sh *playerShip) {
 	if len(sh.air.refill) > 0 {
 		sh.air.slow = sh.refillSlow()
 	}
+	sh.air.own = true
 	sh.air.step(lvl, sh.mapHull(lvl))
 }
 
@@ -172,6 +179,7 @@ func airBounds(lvl *world.Level, comps *compartments) [6]int {
 
 // updateAir finds sh's compartments on lvl and sets its air map now.
 func (sh *playerShip) updateAir(lvl *world.Level, elapsed int) {
+	sh.air.own = true
 	sh.air.update(lvl, sh.mapHull(lvl), elapsed)
 }
 
@@ -184,7 +192,7 @@ func (a *deckAir) update(lvl *world.Level, hull *ship.Hull, elapsed int) {
 	doors := doorPlaces(lvl)
 	a.in = nil
 	next := world.NewAirMap(lvl.Width, lvl.Height, lvl.GetDepth())
-	next.HarmTurns = cfg.HarmTurns
+	next.HarmTurns, next.Boarded = cfg.HarmTurns, !a.own
 	refill := map[int]int{}
 	var bare []int // the compartments inside the hull without air
 	for i := range comps.list {
@@ -250,11 +258,71 @@ func (a *deckAir) update(lvl *world.Level, hull *ship.Hull, elapsed int) {
 	lvl.Air = next
 	a.box = airBounds(lvl, comps)
 	a.sig = airSignature(lvl, a.box)
+	a.noteAirlocks(lvl, hull, comps)
+}
+
+// noteAirlocks notes lvl's airlocks for the people who walk through them
+// (world.Airlocks); nil with no airlock door. comps is the rooms as the air
+// has them.
+func (a *deckAir) noteAirlocks(lvl *world.Level, hull *ship.Hull, comps *compartments) {
+	lvl.Airlocks = nil
+	doors := airlock.Doors(lvl)
+	if len(doors) == 0 {
+		return
+	}
+	cfg := airCfg()
+	locks := &world.Airlocks{Own: a.own, Steps: cfg.AirlockSteps, GiveUp: cfg.AirlockGiveUp}
+	locks.Look = func() {
+		n := max(stationsCfg().SampleTicks, 1)
+		since := a.ticks%n - a.early
+		a.early += since
+		a.update(lvl, hull, since)
+	}
+	// An open door is part of the rooms to the air, and still a door here.
+	for _, e := range doors {
+		if airlock.IsOpen(e) {
+			comps = compartmentsBetween(lvl, hull, true)
+			break
+		}
+	}
+	at := make([][3]int, len(doors))
+	sides := make([][]int, len(doors))
+	of := map[int][]int{} // the doors on each room
+	for i, e := range doors {
+		x, y, z, _ := entityXYZ(e)
+		at[i] = [3]int{x, y, z}
+		sides[i] = comps.beside(at[i])
+		for _, c := range sides[i] {
+			of[c] = append(of[c], i)
+		}
+	}
+	for c := range comps.list {
+		room := &comps.list[c]
+		if len(of[c]) < 2 || room.vented {
+			continue
+		}
+		least := true
+		for _, i := range of[c] {
+			for _, o := range sides[i] {
+				least = least && (o == c || comps.list[o].vented || len(comps.list[o].tiles) > len(room.tiles))
+			}
+		}
+		if !least {
+			continue // the ship's side of two airlocks
+		}
+		r := &world.AirlockRoom{Tiles: room.tiles}
+		var where [][3]int
+		for _, i := range of[c] {
+			r.Doors, where = append(r.Doors, doors[i]), append(where, at[i])
+		}
+		locks.Add(r, where)
+	}
+	lvl.Airlocks = locks
 }
 
 // refilled is how far a refill gets in elapsed ticks.
 func (a *deckAir) refilled(elapsed int) int {
-	if a.slow <= 1 {
+	if a.slow <= 1 || elapsed <= 0 {
 		return elapsed
 	}
 	return max(int(math.Round(float64(elapsed)/a.slow)), 1)
@@ -397,6 +465,12 @@ func classifyAir(lvl *world.Level, x, y, z int) airTile {
 // findCompartments parts lvl's floor into compartments. hull's doorways
 // (none on a claimed or launched ship) and every door seal them.
 func findCompartments(lvl *world.Level, hull *ship.Hull) *compartments {
+	return compartmentsBetween(lvl, hull, false)
+}
+
+// compartmentsBetween is findCompartments, with allDoors an open airlock door
+// parting its rooms as a shut one does.
+func compartmentsBetween(lvl *world.Level, hull *ship.Hull, allDoors bool) *compartments {
 	w, h, d := lvl.Width, lvl.Height, lvl.GetDepth()
 	c := &compartments{w: w, h: h, d: d, of: make([]int, w*h*d)}
 	for i := range c.of {
@@ -410,7 +484,7 @@ func findCompartments(lvl *world.Level, hull *ship.Hull) *compartments {
 	}
 	for _, list := range [][]*ecs.Entity{lvl.Entities, lvl.StaticEntities} {
 		for _, e := range list {
-			if e == nil || !e.HasComponent(rlcomponents.Door) || e.HasComponent(rlcomponents.Dead) || airlock.LetsAirThrough(e) {
+			if e == nil || !e.HasComponent(rlcomponents.Door) || e.HasComponent(rlcomponents.Dead) || !allDoors && airlock.LetsAirThrough(e) {
 				continue
 			}
 			if x, y, z, ok := entityXYZ(e); ok {

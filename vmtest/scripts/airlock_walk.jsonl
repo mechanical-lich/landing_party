@@ -1,0 +1,106 @@
+{"name":"airlock_walk","seed":55,"config":{"rivalsByCount":true}}
+# People working an airlock themselves (docs/brainstorm/ship_stations_plan.md,
+# "People work the airlock themselves"): board the greys' mothership as
+# airlock_use does, but order the party in by three clicks on her floor. The
+# orders wait: her door is locked. Click it: once it is forced they go in by
+# themselves, a door at a time, each shut behind them, waiting for the air.
+# Three clicks on the gantry bring them back out.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"Claim"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"55"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:factions_plus"}
+{"op":"click","target":"title:factions_plus"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"debug","cmd":"wake 6"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"debug","cmd":"see sys_26"}
+{"op":"click","target":"row:locList:sys_26"}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"campaign.encounter.pending","eq":true}
+{"op":"click","target":"popup:board"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"campaign.ship_fleets.fl2.boarded","eq":"sys_26"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":60}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"dash:returnSiteBtn"}
+{"op":"wait_until","path":"state","eq":"site","max_ticks":60}
+{"op":"key","key":"Space"}
+{"op":"assert","path":"paused","eq":true}
+{"op":"debug","cmd":"hour 9"}
+{"op":"debug","cmd":"boarding kill"}
+{"op":"debug","cmd":"boarding draft"}
+{"op":"debug","cmd":"focus airlock_inner"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"airlock.outer.held","eq":true}
+{"op":"assert","path":"airlock.outside","eq":3}
+{"op":"click","target":"airlock:in0"}
+{"op":"click","target":"airlock:in1"}
+{"op":"click","target":"airlock:in2"}
+{"op":"key","key":"Space"}
+{"op":"wait","ticks":120}
+{"op":"key","key":"Space"}
+{"op":"assert","path":"airlock.outside","eq":3}
+{"op":"assert","path":"airlock.outer.open","eq":false}
+{"op":"move","target":"airlock:in0"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"hover_waiting","eq":"the airlock is locked: force it"}
+{"op":"screenshot","name":"order_waits_for_the_lock"}
+{"op":"debug","cmd":"focus airlock_outer"}
+{"op":"wait","ticks":2}
+{"op":"click","target":"focused"}
+{"op":"key","key":"Space"}
+{"op":"wait_until","path":"airlock.outer.open","eq":true,"max_ticks":3000}
+{"op":"wait_until","path":"airlock.waits","contains":"waiting for air","max_ticks":600}
+{"op":"key","key":"Space"}
+{"op":"assert","path":"airlock.outer.open","eq":false}
+{"op":"assert","path":"airlock.inner.open","eq":false}
+{"op":"assert","path":"airlock.chamber.air","eq":false}
+{"op":"move","target":"airlock:waiting"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"hover_pen","contains":"Airlock: waiting"}
+{"op":"screenshot","name":"waiting_at_the_airlock"}
+{"op":"key","key":"Space"}
+{"op":"wait_until","path":"airlock.inner.open","eq":true,"max_ticks":600}
+{"op":"key","key":"Space"}
+{"op":"assert","path":"airlock.outer.open","eq":false}
+{"op":"screenshot","name":"inner_door_opened"}
+{"op":"key","key":"Space"}
+{"op":"wait_until","path":"airlock.outside","eq":0,"max_ticks":1500}
+{"op":"wait_until","path":"airlock.chamber.people","eq":0,"max_ticks":1500}
+{"op":"wait","ticks":100}
+{"op":"key","key":"Space"}
+{"op":"assert","path":"airlock.outside","eq":0}
+{"op":"assert","path":"airlock.outer.open","eq":false}
+{"op":"assert","path":"airlock.inner.open","eq":false}
+{"op":"screenshot","name":"party_aboard"}
+{"op":"click","target":"airlock:out0"}
+{"op":"click","target":"airlock:out1"}
+{"op":"click","target":"airlock:out2"}
+{"op":"key","key":"Space"}
+{"op":"wait_until","path":"airlock.outer.open","eq":true,"max_ticks":1500}
+{"op":"key","key":"Space"}
+{"op":"assert","path":"airlock.inner.open","eq":false}
+{"op":"screenshot","name":"on_the_way_out"}
+{"op":"key","key":"Space"}
+{"op":"wait_until","path":"airlock.outside","eq":3,"max_ticks":1500}
+{"op":"wait","ticks":60}
+{"op":"key","key":"Space"}
+{"op":"assert","path":"airlock.outer.open","eq":false}
+{"op":"assert","path":"airlock.inner.open","eq":false}
+{"op":"screenshot","name":"back_on_the_gantry"}

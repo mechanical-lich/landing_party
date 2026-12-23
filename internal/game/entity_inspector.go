@@ -14,6 +14,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/research"
 	"github.com/mechanical-lich/landing_party/internal/settlement"
 	"github.com/mechanical-lich/landing_party/internal/task_requests"
+	"github.com/mechanical-lich/landing_party/internal/workerai"
 	"github.com/mechanical-lich/landing_party/internal/world"
 	"github.com/mechanical-lich/landing_party/internal/wounds"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
@@ -616,6 +617,9 @@ func inspectActivity(e *ecs.Entity, add func(string, ...any), section func(strin
 			add("Task: %s at %d,%d (z %d)", action, t.X, t.Y, t.Z)
 		} else {
 			add("Task: none")
+		}
+		if l := workerai.AirlockLine(e); l != "" {
+			add("%s", l)
 		}
 	}
 	if ai != nil && ai.BehaviorKey != "" {

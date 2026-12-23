@@ -38,6 +38,11 @@ func HandleWorkerIdleState(level *world.Level, entity *ecs.Entity) {
 		return
 	}
 
+	// In an airlock others are waiting for: shut its door for them.
+	if level.Airlocks != nil && shutForOthers(level, entity) {
+		return
+	}
+
 	if wc.ReturnRetryTicks > 0 {
 		wc.ReturnRetryTicks--
 	}

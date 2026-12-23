@@ -159,6 +159,10 @@ type Level struct {
 	// nil elsewhere. Not saved.
 	Air *AirMap
 
+	// Airlocks is the airlocks aboard (airlocks.go): nil on a level with no
+	// airlock door aboard a ship. Not saved.
+	Airlocks *Airlocks
+
 	// Background is true while this level ticks as a background level. Anything
 	// that presents to the player (effects, music) must skip it: those are global
 	// and belong to the level in view.

@@ -56,7 +56,7 @@ func TickPrisoner(level *world.Level, e *ecs.Entity) {
 		// Held, but not without air (ship stations stage 2b, decision 26):
 		// they walk out to air and are held where they stand.
 		x, y, z, _ := posOf(e)
-		if tx, ty, tz, ok := nearestAir(level, x, y, z); ok {
+		if tx, ty, tz, ok := nearestAir(level, e, x, y, z); ok {
 			MoveTowardsTarget(level, e, tx, ty, tz)
 		}
 	}
