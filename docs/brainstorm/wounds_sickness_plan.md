@@ -1,6 +1,6 @@
 # Wounds and sickness plan
 
-Status: plan, first decisions settled (see Decisions); stages 1 and 2 built (see "Stage 1 (as built)" and "Stage 2 (as built)" at the end). Written
+Status: plan, first decisions settled (see Decisions); stages 1 and 2 built (see "Stage 1 (as built)" and "Stage 2 (as built)" at the end); stage 3 is designed and its questions answered, not built (see "Stage 3: sickness (design note)" and "The owner's answers (2026-12-23)" under it). Written
 2026-12-05 against dev at 80a5579. `ship_stations_plan.md` (decision 5)
 decided wounds and sickness exist and left them to a plan of their own.
 The notes in "What exists today" come from searching the code, not from
@@ -713,3 +713,571 @@ icon.
   infection check, changes nothing for a body with no mark or infection).
   The new traits are never rolled, so no one's traits moved. The soaks
   still do not exercise wounds.
+
+## Stage 3: sickness (design note)
+
+Written 2026-12-23 on `claude/sickness-note-0eaf1c` against dev 2f53462
+(`CampaignVersion` 15). Docs only: nothing here is built. It was made by
+reading the code, not by playing it. **Every number and every name here is a
+DRAFT.** Only what is quoted or cited as a decision is the owner's; every
+recommendation, and every reading of the code, is this note's own. The odds
+given come from a throwaway simulation of the draft numbers (20,000 runs
+each, for people who are fed and get no health back from sleep), not from
+the game.
+
+### In short
+
+- **Five sicknesses and one condition.** Landing fever, Spore lung, Blood
+  fever, Radiation sickness and Gut rot, each with one cause; and Underfed,
+  for long hunger, which food cures and not the Medic.
+- **About one world in six is sick.** A scan warns of it. The full enviro
+  outfit keeps it out.
+- **One of the five passes between people:** Landing fever.
+- **Medicine is made at the workbench from feverwort,** a plant that grows
+  wild in forests and in a grow tray aboard.
+- **People off screen need nothing new:** they are either played in full or
+  they stand still.
+- **One thing should be mended first.** Someone who is down is fed by
+  nobody, and hunger now kills them in about a day.
+
+### What is true today, and where the plan or the brief is wrong
+
+1. **Hunger is not slow any more.** "Open for the build" says about 3.75 a
+   day; stage 1's known problems say 18 days from fed to hungry. Both date
+   from the 750-tick day. Hunger still rises a point every 200 ticks, so
+   with the 18,000-tick day (`day_length_plan.md`) it is **90 a day**, on a
+   scale of 100. From full:
+
+   | Point | Hunger | Time from full | At default speed |
+   |---|---|---|---|
+   | Hungry | over 70 | 0.8 of a day | 4 minutes |
+   | Starving | over 90 | 1 day | 5 minutes |
+   | Dead | starving takes 1 health a turn | 200 ticks later | about 3 seconds |
+
+   So nobody is ever hungry for days on end: they eat within a quarter of a
+   day of getting hungry, or they die. "Long hunger" has to be added up
+   over many meals (point 5).
+2. **Someone who is down starves.** They eat only from their own bag
+   (`lieDown`, `eatFromBag` in `internal/workerai/wounds.go`). Nobody brings
+   them food, though prisoners and children are both fed from the stores. A
+   grave wound with no Medic keeps a person down for more than five days
+   even in a bed, so with an empty bag hunger kills them before the wound
+   does. Stage 2's odds for a colony with no Medic (21% dead in a bed) leave
+   hunger out, so they read better than play would be. A sickness that puts
+   people down makes this matter more.
+3. **Long exposure to radiation cannot happen.** The plan's cause is "long
+   exposure". A radiated tile takes 1 to 3 health a turn from anyone
+   unprotected, so a full-health person dies in 7 to 20 turns: one to three
+   seconds. Radiation sickness has to be about a crossing survived.
+4. **The outfit is worn by default and costs nothing.** Landing parties
+   beam down in it (`enviro_outfit_plan.md`, decision 4), wearing it has no
+   cost "for now" (decision 7), and nobody takes it off on the ground by
+   themselves. With "sickness needs the full set" (decision 3), a party the
+   player leaves alone never catches a world's sickness. Point 3 says who
+   does, and question 5 asks about it.
+5. **There is no water need,** so bad water cannot be a cause.
+6. **Smaller things out of date in this plan:** stage 1's table gives wound
+   days of 3, 6 and 6, and a day of 75 turns (`data/wounds.json` has 1, 2
+   and 2, and 1,800); a wound kind, vacuum, was added since.
+   `starvingReportTicks` (750) is longer than a full-health person takes to
+   starve (200), so by the numbers the ship's "X is starving" alert may come
+   too late or never. That is not this stage's work, and it was not run.
+
+Facts that help:
+
+- **Infection already behaves like a sickness:** daily rolls, health lost on
+  an untreated day, a cure by treatment, no health back from sleep, a death
+  with a named cause. All its clocks count the person's own turns.
+- **Being short of air already names a wound by the health lost**
+  (`AirSystem`). Radiation can do the same.
+- **A crop is data:** a row in `farm.crops` with its climate, a wild plant,
+  a seed and an item. Farming's stage 4 says a medicinal one can be added so.
+- **The game already hints at one:** the `toxic_bloom` event puts spore pods
+  on alien, ocean and temperate worlds, and its text says "anything that
+  brushes them sickens". Today a pod only hits for health.
+- **A site can be described from its seed, before it is built or saved**
+  (`internal/game/site_condition.go`, the Star Map's "From orbit" line).
+
+### 1. What a sickness is
+
+**Exists:** the wound: a severity, clocks in the person's turns, treatment
+that lasts a day, the odds raised by hunger, tiredness and age, being down,
+the Medic, the bed, the pod's pause, worry, marks, a named death.
+
+**Missing:** anything that belongs to the whole body, that starts mild and
+gets worse before it gets better, that can be caught, or that a person is
+safe from afterwards.
+
+**Recommendation: a sickness is its own thing beside a wound, run by the
+same rules where they fit.**
+
+| | A wound | A sickness |
+|---|---|---|
+| Starts | at its worst, by a hit | mild, by a cause (radiation: by the dose) |
+| Runs | eases a step at a time | each untreated day it may climb a step; otherwise it eases |
+| Acts on | what its kind slows | the whole person |
+| Treated with | a medkit | medicine |
+| Afterwards | perhaps a mark | perhaps a mark; Landing fever and Spore lung are never caught twice |
+| How many | several | one of each kind |
+
+- **Severities are the wound's words:** minor, serious, grave.
+  - *Minor:* works at 0.9. Up and about.
+  - *Serious:* works at 0.75 when they work at all, and keeps to a bed
+    (point 7).
+  - *Grave:* down, as with a grave wound: carried, laid in a bed, fed. Each
+    untreated day either takes 3 health or, 15 times in 100, breaks and
+    eases to serious. That is stage 2's infection, number for number.
+- **No health back from sleep while it is serious or grave,** for stage 2's
+  reason: otherwise a bed cancels any daily loss.
+- **Hungry, tired and old** raise an untreated day's chance of getting
+  worse, by the multipliers wounds have (1.5 each).
+- **Mood:** a reason of its own, "Sick" (-3, -6, -10). Friends and kin worry
+  when someone is down with it, by the worry that exists.
+- **Death** reads "of Landing fever" in the news, on the grave and in the
+  Legends.
+- **On the person's page:** a "Sickness" section above Wounds, a line each:
+  "Landing fever, serious: Kestrel, star date 12, treated with medicine".
+  "Has had: Landing fever" goes under Old wounds.
+- **On the crew list:** the row tag `[sick]`, or `[down, sick]`; the footer
+  gains "sick 2" and "medicine 4". Rows with tags already run past the
+  list's width (stage 2's known problem), so one tag carries both words.
+- **Above them:** the drawn green germ (`emotes.Infected`) stands in.
+
+*Why its own thing:* a sickness put in the list of wounds would use up
+medkits, slow by wound kind and show under Wounds, and every reader of that
+list would need an exception. *Main alternative:* a new wound kind; less
+code, and it reads wrong to the player.
+
+**Whose:** how it runs and reads, the owner's. Where it lives in the code,
+the build's (suggested: a `Sickness` component and `data/sickness.json`,
+with one "is this person a patient" question asked by the Medic, the beds
+and the carrying).
+
+### 2. The kinds
+
+**Recommendation: five.** Decision 6 names the causes; each has one or two.
+
+| Name | Cause | What it does | Worst | Passes on | Player's line (DRAFT) |
+|---|---|---|---|---|---|
+| **Landing fever** | the air of some temperate worlds | slow work; the one that can sweep a crew | grave | yes | "Every crew brings home a story about it. Not every crew brings home everyone." |
+| **Spore lung** | the air of some alien and ocean worlds; a spore pod's burst | slow work, tires sooner; untreated, can leave weak lungs | serious | no | "A cough that starts under strange trees and stays." |
+| **Blood fever** | an infected wound left untreated | slow work, health lost daily | grave | no | "The wound is not the trouble now. The blood is." |
+| **Radiation sickness** | crossing radiated ground unprotected | slow work, set by the dose | grave | no | "They walked out. It walked out with them." |
+| **Gut rot** | raw algae, raw beans or raw lichen | gets hungry half again as fast, slow work | serious | no | "Eat it cooked." |
+
+How each runs:
+
+- **Landing fever.** Three days a step. Each untreated day it climbs from
+  minor 25% of the time and from serious 15%. It shows half a day after it
+  is caught, and passes on only once it shows. By the simulation:
+
+  | From the first day | Turns serious | Turns grave | Dies | Ends in |
+  |---|---|---|---|---|
+  | Nothing, on the floor | 44% | 30% | 21% | 9 days |
+  | Nothing, in a bed | 25% | 11% | 6% | 4 days |
+  | Medic, no medicine, in a bed | 25% | 3% | 0% | 2.7 days |
+  | Medic and medicine, in a bed | 25% | 0% | 0% | 1.9 days |
+
+  Treatment starts a day after it shows in these runs. A day is five minutes
+  at default speed.
+- **Spore lung.** Three days a step, 20% a day to turn serious, never grave.
+  About seven days untreated, two with medicine. A serious case never
+  treated leaves weak lungs 15 times in 100.
+- **Blood fever.** An infected wound's first bad day starts it, at serious.
+  From then on **it takes the infection's 3 health a day instead of the
+  infection, not as well,** so stage 2's death rates stay where the owner
+  kept them. For the same reason any treatment at all stops the loss, as it
+  does for an infection now (not the halving of point 4). What is new is that
+  they work slowly and keep to bed. It ends when the infection clears. A
+  medkit still cures it through the wound; medicine does as well as a medkit.
+- **Radiation sickness.** The health one crossing takes sets it, by the
+  wounds' own shares: a fifth, minor; 35%, serious; half, grave. Two days a
+  step. A grave one left untreated on the floor kills about 6 in 10; with
+  medicine in a bed, none, in two days.
+- **Gut rot.** Each such meal is a chance: 2% for raw algae, 5% for raw
+  beans or lichen. Fruit, grain, tuber, gourd, milk and bloompods are safe
+  raw. A day and a half a step; it passes by itself in about two days.
+  Cooking always makes food safe.
+
+**Left out, and why:**
+
+- **Stale air and crowding aboard.** Stale air is already a mood and a slow
+  refill, and a crew cannot help being crowded in the opening, so a sickness from it
+  would punish every run's first days.
+- **A desert, frozen or moon sickness.** The moon has no air and plenty of
+  radiation. The other two can have one with content variety's new worlds.
+- **A sickness in an animal's bite:** wounds stage 4.
+- **The growth's sickness:** with `derelicts_corruption_plan.md`, stage 5.
+- **Anything from FTL.** Its marks are deliberately not explained away as
+  illness (`setting_lore.md`).
+
+*Main alternative:* three kinds (Landing fever, Blood fever, Radiation
+sickness), leaving Spore lung and Gut rot for later. Each is a row of data
+once the rest works, so little is saved, and alien worlds and raw food would
+have no sickness.
+
+**Whose:** the owner's.
+
+### 3. Which worlds, how the player learns, what protects
+
+**Exists:** a site's map type and biomes, its archetype's tags, its story
+event, its seed. There is no "sick" tag, and none of the tags (`biomass`,
+`hostile`, `radioactive`, ...) means it.
+
+**Recommendation: the map type gives the chance, the site's seed decides.**
+
+| Map type | Sickness | Chance |
+|---|---|---|
+| Earth-like | Landing fever | 30% |
+| Alien | Spore lung | 50% |
+| Ocean | Spore lung | 35% |
+| Any of these with the `toxic_bloom` story | Spore lung | always |
+| Desert, frozen, moon, asteroids, stations | none | 0 |
+
+By the archetypes' weights that is about one site in six: some 14 of a
+medium galaxy's 80 systems, before the exceptions. **Never sick:** worlds within the safe start
+radius of a landfall (the rule that already keeps threats off a first
+landing), the Training Ground, and a mission's own world.
+
+*Why the seed:* nothing new is saved, a scan can know before anyone lands,
+and the odds are one table to tune. *Main alternative:* by biome under the
+person's feet, so the forest is sick and the plains beside it are not; finer,
+but the player cannot see biome edges as a health risk, and the Star Map
+could not say it in a line.
+
+**How the player learns:**
+
+1. **The scan.** An identified world's pane on the Star Map gets a line with
+   "Grows:" and "From orbit:": "Air: carries a sickness. Enviro gear
+   advised." It does not name it.
+2. **The landing.** Beaming down someone without the full set there says so
+   on the Star Map: "Down without the full enviro outfit: the air here
+   carries a sickness."
+3. **The first case.** News: "Ryn has Landing fever, the first on Kestrel."
+   From then on the world's line names it.
+
+*Main alternative:* the scan says nothing and the first case is the news. A
+better story once; after that it is a trap the player could not have seen.
+
+**What protects:**
+
+- **The full enviro outfit, or a space suit,** completely: the vacuum check
+  (`ResistsVacuum`) is the full-set rule decision 3 asks for.
+- **Having had it.** Never caught again.
+- **Staying aboard,** and a pod.
+- **Nothing built, in this stage.**
+
+**Who catches it.** Each day on the ground without the full set is a 10%
+chance, so half an unsuited party has it within a week. Because the outfit
+is on by default, that means: people wearing armour in place of a piece;
+teens, who grow into a uniform with no outfit; people joined or found; and
+anyone the player sends down in uniform. That is a small group on purpose:
+the outfit is how you live on a sick world, and a colony that means to stay
+must make outfits for its children or let them have the fever once.
+
+*Main alternative:* a cost to living in the outfit (a mood of -3 for a day
+sealed in it on the ground), so that a settled colony wants to take it off.
+It makes sickness matter more, and it reopens decision 7 ("no cost for now,
+watched in play"), so it is question 5.
+
+**Whose:** the owner's.
+
+### 4. Treatment, the crop and medicine
+
+**Exists:** the Medic, the treatment bed, one treatment a day, medkits from
+cloth and biomass at the workbench (a Crafter's work), and a farm that
+takes a new crop as data. No medicinal item. The hold starts with
+no medkits, and with the cloth and biomass to make them.
+
+**Recommendation: feverwort.**
+
+- **The plant:** feverwort, a bitter grey-green herb. Wild in forest and
+  alien forest, a few to a map, so the cure grows where the sickness does.
+- **Growing it:** a farm plot on temperate soil in the light (forest,
+  plains, alien forest), or **a grow tray aboard,** whose climate it suits.
+  Four days, 20 leaves a harvest, 2 seed back. Not food.
+- **Medicine:** 2 feverwort at the **workbench, by the Crafter,** as a
+  medkit is. One harvest is ten medicine; a crew of six who all caught
+  Landing fever would use most of that. No research needed.
+- **Found:** in the `medical` lockers of old stations beside the medkits (1
+  to 3, half the time), and **4 in the hold at the start,** so the first
+  case can be treated before there is a crop.
+- **The Medic** treats a sickness as a wound: fetches medicine as they fetch
+  medkits, works beside the patient, once a day, one medicine each. Gut
+  rot gets none unless it turns serious, to save it.
+- **What medicine changes.** With it a day neither gets worse nor takes
+  health, and healing runs at 2. **Without it the Medic halves the harm:**
+  half the chance of getting worse, 1 health a day and not 3 at grave,
+  healing at 1.25.
+
+*Why the workbench and not a Refiner's machine:* the materials plan's rule
+is that the Refiner turns raw things into materials and a bench makes the
+thing itself. The sick bay's pharmacy cabinet can take it over later.
+
+*Why plain treatment is weaker here than for a wound:* a Medic without a
+medkit already stops a wound from worsening. If that held here, medicine
+would save a third of the time and nothing else, and nobody would plant the
+crop. Decision 8's "still helps, slowly" holds.
+
+*Main alternative:* no crop: medicine from biomass, as the medkit is. Two
+rows of data fewer, and no reason to look for a plant or give a tray to it.
+
+**The medkit stays cloth and biomass.** The materials plan leaves "something
+medicinal" open. Feverwort in it would take treatment for wounds away from
+every crew until they find a forest. *Alternative:* 1 cloth and 1 feverwort,
+once medicine has been played with.
+
+**Art wanted (stand-ins until drawn):** a wild feverwort plant, its leaf and
+seed, a medicine item, a row on `crops.png`, an emote for sick.
+
+**Whose:** the owner's; the wild plant's counts, the build's.
+
+### 5. Long hunger
+
+**Exists:** hungry and starving as thresholds, the hungry mood (-10 while it
+lasts), hunger raising a wound's odds.
+
+**Missing:** any memory of it. Someone fed just enough to live, day after
+day, is as strong as anyone the moment they eat.
+
+**Recommendation: Underfed, a condition and not a sickness.** Every turn
+spent hungry adds one; every four turns fed takes one off.
+
+- **Underfed at half a day's worth** (900): works at 0.9, "Underfed" -5.
+- **Badly underfed at a day's worth** (1,800): works at 0.75, -10, no health
+  back from sleep, and a sickness or wound worsens as for the hungry even
+  when they have just eaten.
+- **It never kills.** Starving does that already.
+- **Food cures it,** over a day or more; the Medic cannot.
+
+By the draft numbers, a crew that eats when hungry never reaches it. One
+living on a single raw mouthful each time they are about to starve is
+underfed in a day and a half and badly so in two and a half.
+
+It reads on the person's page beside Hunger ("Hunger: 40 / 100, underfed")
+and on the crew row as `[underfed]`.
+
+*Why not a sickness:* its cure is food, so a Medic at its bedside would do
+nothing. *Main alternative:* a sixth sickness, "Wasting", that medicine
+slows: it gives decision 6's "bad food and hunger" one name, and tells the
+player to do the wrong thing about it.
+
+**Whose:** the owner's.
+
+### 6. People off screen
+
+**What each does today:**
+
+| Who | What runs |
+|---|---|
+| A ship of the player's, seen or not | every step, in full |
+| A loaded world with the player's people, not in view | every step, a little behind when several are loaded |
+| A frozen world (past the 3 kept loaded) | nothing; the Star Map says it "stands still until you open it" |
+| A sleeper in a pod | nothing; decision 7 pauses them |
+| A long journey, fast-forwarded | every step, faster |
+| Rivals' crews off screen | a head count a day; no bodies |
+
+**Recommendation: build nothing for it.** Sickness counts the person's own
+turns, as wounds do. Where people are played they sicken and mend in full;
+where they stand still, so does the sickness. The daily step makes and
+changes none. What they have, have had and are owed in hunger goes with them
+into a pod or a frozen world's file.
+
+**Rivals and an observer run's people** catch nothing, by stage 2's rule for
+their wounds ("their camp tends them"), until stage 4 gives them Medics.
+**Prisoners** can fall sick and are the Medic's patients, as with wounds.
+
+*Why:* it is true to what the player sees, and costs nothing. *Main
+alternative:* a daily roll for frozen worlds and rival camps, so that a
+colony left alone can come back smaller. That is a death the player could
+not see or prevent, on a world where hunger and wounds stand still.
+
+**Whose:** the owner's.
+
+### 7. Quarantine and the ship
+
+**Exists:** Beam Up takes anyone open to the sky and asks nothing about their
+health. Coming aboard stows the outfit. Pods, treatment beds, rooms with
+doors, Suit up. No order keeps a person in one room.
+
+**Recommendation:**
+
+- **Yes, a sick person brought aboard can sicken the crew.** Landing fever
+  passes to someone who spent an hour (75 turns) of the day within 2 tiles
+  of a person who has it and shows it: a 15% chance that day. Walls stop it.
+  The full outfit stops it. Sleepers in pods are safe.
+- **The serious keep to bed by themselves.** They go to a treatment bed
+  (today only the hurt may use one), or their own with none free, get up to eat, and go back to work when it eases
+  to minor. This is the quarantine: where the treatment beds stand is where
+  the sick are.
+- **Beam Up warns and does not refuse:** "Ryn has Landing fever. It passes
+  to people nearby." The half day before it shows is the risk that is left.
+- **What the player can do:** put treatment beds in a room off the way; leave
+  the sick below; put them on ice; suit up the Medic; hold a party on the
+  ground for a day before bringing them home.
+
+*Main alternative:* nobody lies down unless ordered. It keeps more hands at
+work, and leaves the player to hunt for whoever is coughing at the stove.
+
+**What waits, and what this stage leaves for it:**
+
+- **Ship stations stage 3 (sick bay, Surgeon):** the Surgeon is the Medic's
+  work with better rates, so rates stay in data by who treats and with what;
+  the quarantine tube is a bed that nothing passes out of; the pharmacy
+  cabinet, a store for medicine and perhaps where it is made; the diagnostic
+  arch could show a fever in the half day before it shows.
+- **Wounds stage 4 (greys, hive, animals, rivals):** each kind lists the
+  bodies it takes; a bite can start one.
+- **Wounds stage 5 (the growth):** one more row, its cause a tile or a plant.
+
+**Whose:** the owner's; how the hour near someone is counted, the build's.
+
+### 8. Feeding someone who is down
+
+**Exists:** see "What is true today", 2.
+
+**Recommendation: mend it first, as a piece of its own.** Whoever would
+carry the downed brings food: the Medic on shift, else anyone idle, takes a
+meal from the stores to a person who is down and hungry. It helps wounds as
+they are now, whatever is decided about sickness.
+
+*Main alternative:* food reaches a person in a bed from the stores by
+itself, as it reaches a prisoner. Less work and less to see.
+
+**Whose:** the owner's, as a player notices it.
+
+### 9. What it would move
+
+- **The save version: no change needed, by my reading.** Everything new is an
+  added field or component that reads as empty from an older save, the case
+  in which the owner kept the version in stage 2. One effect to accept: in a
+  campaign under way, a world already settled may turn out to be sick.
+  *Alternative:* raise it. Ship combat is changing the number on its own
+  branch, so the build would take the next one free when it merges.
+- **The soaks** (`make soak`, eight):
+  - *A world's sickness reaches none of them, by my reading.* The observer
+    soak lands at the campaign's start system, inside the safe radius, and
+    its people beam down in the full set. The other soaks' people are rivals,
+    an observer run's or other races, with at most one colonist of the
+    player's beamed down to watch, in the full set.
+  - *Hunger and raw food do reach the observer soak:* its people have lives
+    and eat what they find. Underfed is counted only for people with a life,
+    so the hive's and the rivals' bodies skip it.
+  - *A new wild plant reaches any soak on a forest map.* It is placed from
+    its own random stream, as farming's stage 4 plants are, so nothing else
+    on the map moves. But if the hive, the autonz and the greys may forage it
+    for biomass, as they do farming's wild plants, their rows can.
+  - *No new job,* so nobody's job moves (the cause of every moved row in
+    stage 1).
+  - *Every sickness roll draws from its own source,* seeded by the person
+    and the day, and never the shared one. Then a run in which nobody falls
+    sick or goes hungry is the same run, row for row, and any row that moves
+    has a cause that can be named.
+  - *To show it:* the observer table gains three columns (sick, underfed,
+    died of it). The thresholds stay as they are. If a seed loses people to
+    Gut rot or Underfed, the draft numbers are wrong and they change, not
+    the thresholds.
+- **Work speed, needs and beds** are code every colony runs. Each reads
+  nothing for a body with no sickness.
+- **The tutorial:** no step. The Field Manual's Wounds article gets a sister
+  page.
+
+### Build order, in pieces
+
+The stage's build order (see "The owner's answers (2026-12-23)"). Each can be played and merged alone. Long checks once per piece, on its last
+commit.
+
+1. **Feeding the downed.** Small. Play: wound someone gravely with an empty
+   bag and watch them be fed.
+2. **Sickness, with the causes already in the game:** the component, how it
+   runs, the page, the crew list, news and Legends; Radiation sickness and
+   Blood fever; the Medic treating without medicine; the serious keeping to
+   bed; the pod's pause. Play: order someone unsuited across radiated
+   ground.
+3. **Medicine:** feverwort wild, in plots and in trays; the recipe; the
+   Medic using it; the four in the hold and the old stations' lockers. Moves
+   the map content, so its soaks are read alone. Needs the art, or
+   stand-ins.
+4. **Sick worlds:** Landing fever and Spore lung, the scan's line, the
+   outfit, having had it, passing it on, the Beam Up warning, spore pods.
+   Play: land on a sick world in uniform and bring someone home.
+5. **Food:** Gut rot and Underfed. Last, because it touches needs and the
+   observer soak.
+
+Pieces 1 and 2 do not touch ship combat's files, as far as I can tell. Its
+2b may wound people through `internal/wounds`, so whichever is second should
+merge `dev` first.
+
+### Questions for the owner
+
+All twelve are answered: see "The owner's answers (2026-12-23)" below.
+
+The four the plan has waited on:
+
+1. **The sicknesses and their worlds.** Five: Landing fever (3 in 10
+   temperate worlds, the only one that passes between people), Spore lung
+   (half of alien worlds, a third of ocean ones), Blood fever (an infected
+   wound left alone), Radiation sickness (crossing radiated ground) and Gut
+   rot (raw algae, beans or lichen). Never on a first landing.
+   *Recommended:* yes, with these names. *Alternative:* only Landing fever,
+   Blood fever and Radiation sickness for now.
+2. **The crop and medicine.** Feverwort, wild in forests, grown in plots and
+   in trays aboard; two leaves make one medicine at the workbench; four
+   medicine in the hold at the start. The medkit stays as it is.
+   *Recommended:* yes. *Alternative:* no crop; medicine from biomass.
+3. **Long hunger.** Time spent hungry adds up and good meals pay it off. At
+   half a day's worth a person is Underfed: slower and unhappy; at a day's
+   worth, much slower, and sleep gives no health back. Food cures it, and it
+   never kills by itself. *Recommended:* yes. *Alternative:* a sickness,
+   Wasting, that the Medic treats.
+4. **People off screen.** Nothing new: sleepers and frozen worlds stand
+   still, ships and loaded worlds run in full, and rivals catch nothing
+   until stage 4. *Recommended:* yes. *Alternative:* a daily roll for them,
+   so a colony left alone can sicken.
+
+Others a player would notice:
+
+5. **The outfit makes a sick world safe, and it is on by default.** Keep
+   that, so only the unsuited (armour in place of a piece, grown children,
+   people who joined, anyone sent down in uniform) are at risk?
+   *Recommended:* yes, and watch it in play. *Alternative:* a small mood
+   cost for a day sealed in it on the ground, so colonies want to take it
+   off.
+6. **Feeding the downed,** first and on its own: the Medic, or anyone idle,
+   brings a meal. *Recommended:* yes. *Alternative:* food reaches them in a
+   bed by itself, as it does a prisoner.
+7. **Do the seriously sick go to bed by themselves,** and stay off work until
+   it eases? *Recommended:* yes. *Alternative:* they work on, slowly, until
+   ordered.
+8. **Does the scan warn that a world is sick,** without naming the sickness
+   until the first case? *Recommended:* yes. *Alternative:* no warning.
+9. **Does Beam Up warn about a catching case and still allow it?**
+   *Recommended:* yes. *Alternative:* it refuses until the case has passed.
+10. **The Medic without medicine only halves the harm** (without a medkit
+    they stop a wound getting worse). *Recommended:* yes, or medicine is
+    hardly worth growing. *Alternative:* the same as for wounds.
+11. **Do babies and children fall sick?** They take no wounds today, and have
+    8 and 12 health. *Recommended:* no, for now; teens do. *Alternative:*
+    they catch it and cannot die of it.
+12. **The save version stays,** so a campaign under way goes on, and a world
+    already settled may turn out to be sick. *Recommended:* yes.
+    *Alternative:* raise it, and start fresh.
+
+### The owner's answers (2026-12-23)
+
+Shown the twelve questions with their recommendations and alternatives, and
+asked by the coordinating session "Do you approve the twelve
+recommendations, or want the outfit to carry a cost on question 5?", the
+owner answered: "Approve all twelve".
+
+So questions 1 to 12 are decided as recommended above. This is the owner's
+approval of the recommendations, not their own wording for any of them. The
+names and numbers stay DRAFT. The build order is the five pieces above;
+nothing is built, and piece 1 (feeding the downed) starts on the owner's
+word.
+
+**On question 5, a note of the coordinator's, not the owner's:** with the
+outfit on by default, free, and keeping a sick world out completely, the two
+world sicknesses (Landing fever and Spore lung) do nothing unless the player
+lands in uniform. The owner was offered a cost on the outfit and kept the
+recommendation, which says to watch it in play.

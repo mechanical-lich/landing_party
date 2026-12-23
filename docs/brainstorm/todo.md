@@ -34,6 +34,11 @@ date".
   doors passing air (both built on the coordinator's recommendation, not
   answered); a yard-built door becoming an airlock door at launch (not
   built).
+- Wounds stage 3 (sickness), on `claude/sickness-note-0eaf1c`: the design
+  note is written (`wounds_sickness_plan.md`, "Stage 3: sickness (design
+  note)") and the owner approved its twelve recommendations (2026-12-23).
+  Docs only, ready for the owner to merge; nothing is built. Next: piece 1,
+  feeding the downed, on the owner's word.
 
 ### Pick up here
 
@@ -75,7 +80,7 @@ each plan.
 |---|---|---|
 | `ship_stations_plan.md` | 1 (departments and beds); 2a (the bridge and the Engineer); 2b build stages 1 and 2 (air, life support); rival ships sealed and airlocks (decision 36); people work the airlock, stage 1 (6bd98d5) | 2b build stage 3 (failing, the reserve, the emergency suit-up); airlock stage 2 (outside at home) and grouping; stages 3 to 6 (cryo and sick bay; science bay and computing; transport, shuttle bay and cargo hold; armoury and brig); the Captain (a design note of its own, after ship combat) |
 | `ship_combat_plan.md` | stage 1, piece 1 (49c3a4f): Ship Gunnery, the autocannon, munitions, the Gunner, firing on an empty ship | stage 1, piece 2 (2a, the fight, built and approved, not merged: see "In flight"; 2b, what breaks aboard, with the warning and two faults added 2026-12-23) and piece 3 (aiming, and the rest of the crew); stages 2 to 5 (they open fire; losing; they work their ship and come aboard; more than one ship a side) |
-| `wounds_sickness_plan.md` | 1 (wounds and the Medic), 2 (infection, marks, death); a vacuum wound kind, from ship stations 2b | 3 (sickness); 4 (greys, hive bodies, animals); 5 (sick bay and Surgeon, wounds from a ship hit, the rest tied to other plans) |
+| `wounds_sickness_plan.md` | 1 (wounds and the Medic), 2 (infection, marks, death); a vacuum wound kind, from ship stations 2b | 3 (sickness: designed and answered 2026-12-23, not built; piece 1 of 5, feeding the downed, next on the owner's word); 4 (greys, hive bodies, animals); 5 (sick bay and Surgeon, wounds from a ship hit, the rest tied to other plans) |
 | `materials_plan.md` | 1 to 4 | 5 (the greys' chains); the reactor's power role; smelting loss |
 | `derelicts_corruption_plan.md` | 1 (looks), 2 (decay in play), ships adrift (built under getting a ship) | the rest of 3 (stations in orbit as places to board); 4 (corruption in play); 5 (stories); 6 (corruption that travels, claiming a station); 7 (ships that came back wrong) |
 | `hull_breach_plan.md` | 1 (patch and suit up); 3 (air), built under ship stations 2b | 2 (suits for reaching things), partly covered since air applies on boarded and derelict decks; a recipe for space suits |
@@ -112,7 +117,6 @@ each plan.
 
 | What | Needs |
 |---|---|
-| Wounds 3, sickness | the kinds and which worlds carry them; the medicinal crop; a measure for long hunger; people off screen |
 | Airlocks | refill time by room size and only airlock doors passing air (both built on the coordinator's recommendation); a yard-built door becoming an airlock door at launch (not built) |
 | The Captain | whether Charisma and Perception become stats; cover; what a hurt or dead Captain means |
 | Content variety | all 14 of its questions have a default and no answer |
