@@ -67,15 +67,11 @@ not re-audited for the survey, so some of their items may be done.
   built). Session archived.
 - People work the airlock themselves: a design note is being written in
   its own session, from `dev` at 87b27ad. Note only, no code.
-- `docs/brainstorm/dev_cycle_draft.md`: a draft of a faster check cycle
-  for `CLAUDE.md`, with three questions for the owner. Not in force.
-
 ### Pick up here
 
 1. The airlock note's questions, when its session reports; then its
    build on the owner's word. Until then, boarding means drafting the
    party and a click each.
-2. The owner's answers on the dev cycle draft.
 3. On the owner's word, 2b stage 3 (failing, the reserve, the emergency
    suit-up).
 
