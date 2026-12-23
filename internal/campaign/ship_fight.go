@@ -99,6 +99,20 @@ type FightConfig struct {
 	ClearTicks int `json:"clear_ticks"`
 	// RepairHull is the hull one Repair Hull order mends.
 	RepairHull int `json:"repair_hull"`
+	// A hit damages one station of the room it lands in by its number (of
+	// 100): a gun, the drive, life support, the transit shield. A gun fires
+	// from GunWorksFrom up.
+	GunHurt      float64 `json:"gun_hurt"`
+	DriveHurt    float64 `json:"drive_hurt"`
+	AirHurt      float64 `json:"air_hurt"`
+	ShieldHurt   float64 `json:"shield_hurt"`
+	GunWorksFrom float64 `json:"gun_works_from"`
+	// DriveCatch is what a drive damaged to nothing adds to the chance a try
+	// to break off fails, less as it is damaged less; no more than CatchMost.
+	DriveCatch float64 `json:"drive_catch"`
+	CatchMost  float64 `json:"catch_most"`
+	// MendPerTick is the condition an Engineer at their post mends a tick.
+	MendPerTick float64 `json:"mend_per_tick"`
 }
 
 // FullHull is the ship's whole hull: her class's once she has been met with

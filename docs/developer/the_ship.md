@@ -836,6 +836,10 @@ names the blueprints that are guns, with each one's `reload_ticks` and
   its hits so far), never the shared one.
 - **After a load** `resumeAlongside` puts a firing ship back alongside its
   target, and the ship in view alongside the derelict it lies at.
+- **What is drawn** (`ship_damage.png`): a gun's `firing` cells over it, and
+  `hitFrames` where a hit lands (`showHit`), as `effect.TileFlash`. A wrecked
+  fixture leaves `wreckage_of` by its name (`wreckageOf`), else `wreckage`.
+  Test: `ship_damage_art_test.go`.
 - **The scorches** are `hit_scorch` and `hit_scorch_wide`
   (`data/blueprints/structures/ship_damage.json`, sheet `ship_damage.png`).
 
@@ -864,12 +868,25 @@ the numbers (`GunsConfig.Rivals`, `.Fight`); `game/ship_fight.go` runs it.
   by `workerai.HullMended`. `repairKind` picks `hull_repair`, or
   `hull_repair_bare` with no hull left and too little metal `aboard`;
   `stepRepair` changes an open order as that changes. `cleanScorches`.
+- **Damage** (`station_damage.go`, piece 2b): `damageStation` has a hit
+  damage one `hittable` station of its compartment. `Ship.DriveHurt`,
+  `AirHurt`, `ShieldHurt` and `GunHurt` (by place) are beside the wear and
+  part of `driveCondition` and `airCondition`; the shield's is a part of its
+  health. `mendDamage` (from `stepStations`) spends the Engineer's and Life
+  support's staffing on it; `postHasWork` sends the Engineer to life support
+  when that is next. `callMender` calls someone (`workerai.CallToPost`).
+- **Outfits** (`sendForOutfits`): `suitQueue` at a time, the nearest to the
+  locker first; more jam before it.
+- **Turning a neutral:** `Campaign.FightTurns`, `TurnedByFight` (its own
+  Legends event), `markHostile` (every loaded level at once).
 - **The deck plan:** `deck_plan.go` in `game` (what is shown) and `gui`
   (the `deck_plan` panel row).
 
-**Tests:** `ship_fight_test.go`, `hull_repair_test.go`, and `TestFightTable` prints fights by
-vessel with `LP_FIGHTS`. vmtest `ship_fight`, `ship_fight_lost`: state
-`guns.fight`, target `popup:fight`.
+**Tests:** `ship_fight_test.go`, `station_damage_test.go`,
+`fight_neutral_test.go`, `hull_repair_test.go`, and `TestFightTable` prints fights by
+vessel with `LP_FIGHTS`. vmtest `ship_fight`, `ship_fight_lost`,
+`ship_fight_damage`: state `guns.fight` and `guns.damage`, target
+`popup:fight`, `debug shiphit gun|drive|air|shield|land`, `debug focus hit`.
 
 ## Hull breaches and suits (hull breach plan, stage 1)
 

@@ -451,6 +451,7 @@ type encounterPopup struct {
 	detail  *minui.Label
 	sensed  *minui.Label // what the sensors saw (ship stations, stage 2a)
 	errLine *minui.Label
+	turns   *minui.Label // that fighting them turns them hostile for good
 	fightAt *minui.Label // what Fight would do, or why it is shut (ship_fight.go)
 	evade   *minui.Button
 	fight   *minui.Button
@@ -467,7 +468,7 @@ func newEncounterPopup(wm *WorldManager) *encounterPopup {
 	// 680 wide: the longest line (a second ship's title, a human rival's
 	// "exploration ship", a long place name; stage 4) is about 95
 	// characters at some 6 pixels each.
-	const w, h = 680, 200
+	const w, h = 680, 220
 	p := &encounterPopup{wm: wm, modal: minui.NewModal("encounter_popup", "Contact", w, h)}
 	p.modal.SetPosition((cfg.ScreenWidth-w)/2, (cfg.ScreenHeight-h)/2)
 	p.modal.Closeable = false
@@ -481,8 +482,11 @@ func newEncounterPopup(wm *WorldManager) *encounterPopup {
 	p.sensed.SetPosition(20, 58)
 	p.modal.AddChild(p.sensed)
 	p.errLine = minui.NewLabel("encounter_error", "")
-	p.errLine.SetPosition(20, 150)
+	p.errLine.SetPosition(20, 170)
 	p.modal.AddChild(p.errLine)
+	p.turns = minui.NewLabel("encounter_fight_turns", "")
+	p.turns.SetPosition(20, 150)
+	p.modal.AddChild(p.turns)
 	p.fightAt = minui.NewLabel("encounter_fight_note", "")
 	p.fightAt.SetPosition(20, 130)
 	p.modal.AddChild(p.fightAt)
@@ -532,6 +536,10 @@ func (p *encounterPopup) update() state.StateInterface {
 	}
 	p.fight.Text, p.fightAt.Text = p.offer.lines()
 	p.fight.SetEnabled(p.offer.why == "")
+	p.turns.Text = ""
+	if p.offer.why == "" && c.FightTurns(e) {
+		p.turns.Text = "Fight them and they are hostile to you for good." // DRAFT
+	}
 	if c.CanParley(e) {
 		p.parley.SetVisible(true)
 		p.detail.Text = fmt.Sprintf("They are %s.", c.Stance(e.Faction))

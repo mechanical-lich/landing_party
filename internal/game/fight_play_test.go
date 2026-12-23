@@ -63,8 +63,29 @@ func TestFightTable(t *testing.T) {
 			mustFight(t, wm)
 			crew := sh.colonists()
 			f := wm.Campaign.Fight
+			hits, r := map[string]int{}, sh.rec
+			was, wasHits, outTicks := [4]float64{}, 0, 0
 			for i := 0; i < 30000 && f.On(); i++ {
 				shipTicks(wm, 1)
+				if r.Hits != wasHits { // at most one station a hit
+					wasHits = r.Hits
+					guns := 0.0
+					for _, v := range r.GunHurt {
+						guns += v
+					}
+					for k, v := range [4]float64{guns, r.DriveHurt, r.AirHurt, r.ShieldHurt} {
+						if v > was[k] {
+							hits[[4]string{"gun", "drive", "air", "shield"}[k]]++
+						}
+					}
+				}
+				was = [4]float64{0, r.DriveHurt, r.AirHurt, r.ShieldHurt}
+				for _, v := range r.GunHurt {
+					was[0] += v
+				}
+				if out, of := sh.gunsOut(); out == of {
+					outTicks++
+				}
 			}
 			ticks := f.Ticks
 			shipTicks(wm, 6000)
@@ -85,8 +106,8 @@ func TestFightTable(t *testing.T) {
 					suits++
 				}
 			}
-			t.Logf("%-9s class %-9s seed %d: %-9s %5d ticks, their shots %2d, hull %d, holes %d (open %d), theirs %s; hurt %d down %d dead %d of %d; suited after %d, day %.1f",
-				vessel, f.Class, seed, f.Ended, ticks, f.Shots, sh.rec.HullLeft(), sh.rec.Holes, breachesOn(sh.level()), hullText(wm.Campaign.ShipByID(f.EnemyID)), hurt, down, dead, len(crew), suits, float64(wm.Campaign.StarDate))
+			t.Logf("%-9s class %-9s seed %d: %-9s %5d ticks, their shots %2d, hull %d, holes %d (open %d), theirs %s; hurt %d down %d dead %d of %d; suited after %d, day %.1f; stations hit %v, no gun %d ticks, unmended %v",
+				vessel, f.Class, seed, f.Ended, ticks, f.Shots, sh.rec.HullLeft(), sh.rec.Holes, breachesOn(sh.level()), hullText(wm.Campaign.ShipByID(f.EnemyID)), hurt, down, dead, len(crew), suits, float64(wm.Campaign.StarDate), hits, outTicks, sh.damaged())
 		}
 	}
 }

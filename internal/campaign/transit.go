@@ -148,7 +148,10 @@ type GunsConfig struct {
 	// left of any other; Marks are what a hit leaves on the bare deck.
 	NeverWrecked []string `json:"never_wrecked"`
 	Wreckage     string   `json:"wreckage"`
-	Marks        []string `json:"marks"`
+	// WreckageOf is what is left of some kinds of fixture instead, the first
+	// that names a word of its blueprint.
+	WreckageOf []WreckKind `json:"wreckage_of"`
+	Marks      []string    `json:"marks"`
 	// Kinds is each gun, by its blueprint.
 	Kinds map[string]GunKind `json:"kinds"`
 	// Rivals is what a ship that is not the player's fights with, by class;
@@ -163,6 +166,16 @@ type GunsConfig struct {
 type GunKind struct {
 	ReloadTicks int `json:"reload_ticks"`
 	Hull        int `json:"hull"`
+	// Firing is the cells of ship_damage.png (x, y) drawn over the gun as it
+	// fires, one after another.
+	Firing [][2]int `json:"firing"`
+}
+
+// WreckKind is the wreckage left of fixtures whose blueprint holds one of
+// Words.
+type WreckKind struct {
+	Blueprint string   `json:"blueprint"`
+	Words     []string `json:"words"`
 }
 
 // LifeSupportConfig is generation.json travel.stations.life_support (DRAFT
@@ -223,8 +236,8 @@ func defaultTravelConfig() TravelConfig {
 			Air:         AirConfig{HarmTurns: 4, RefillTicks: 750, AirlockSteps: 25, AirlockGiveUp: 60},
 			LifeSupport: LifeSupportConfig{WearPerAwake: 0.25, PerDay: 4, Floor: 50, Mark: 70, StaleRefillMult: 2},
 			Guns: GunsConfig{Munition: "munitions", HullFull: 100, HoleOneIn: 3, HoleTiles: 2, NeverWrecked: []string{"helm"},
-				Wreckage: "ship_debris", Marks: []string{"hit_scorch", "hit_scorch_wide"},
-				Kinds: map[string]GunKind{"autocannon": {ReloadTicks: 300, Hull: 8}},
+				Wreckage: "wrecked_machine", Marks: []string{"hit_scorch", "hit_scorch_wide"},
+				Kinds: map[string]GunKind{"autocannon": {ReloadTicks: 300, Hull: 8, Firing: [][2]int{{0, 64}, {32, 64}}}},
 				Rivals: map[string]ShipClassGuns{
 					"scout":     {Hull: 60, Guns: 1, ReloadTicks: 600, HullPerHit: 8},
 					"freighter": {Hull: 100, Guns: 1, ReloadTicks: 300, HullPerHit: 8},
@@ -233,7 +246,9 @@ func defaultTravelConfig() TravelConfig {
 				},
 				Fight: FightConfig{ReadyTicks: 500, BreakTicks: 300, FleeBelow: 0.25, FleeTicks: 600, FleeChance: 0.25,
 					HurtReach: 1, HurtKinds: []string{"cut", "burn", "break"}, HurtSeverity: map[string]int{"minor": 70, "serious": 25, "grave": 5},
-					HurtHealth: 6, ClearTicks: 4500, RepairHull: 10}}},
+					HurtHealth: 6, ClearTicks: 4500, RepairHull: 10,
+					GunHurt: 60, DriveHurt: 40, AirHurt: 25, ShieldHurt: 25, GunWorksFrom: 50,
+					DriveCatch: 0.4, CatchMost: 0.9, MendPerTick: 0.06}}},
 	}
 }
 

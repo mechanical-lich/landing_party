@@ -1725,6 +1725,21 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 		}
 		wm.viewedShip().record().AirWear = n
 		return fmt.Sprintf("air %.0f", wm.viewedShip().airCondition()), nil
+	case "shiphit":
+		// "shiphit gun|drive|air|shield": damage one station of the ship in
+		// view as a hit in its room does (ship combat, piece 2b), the first
+		// of its kind; "shiphit land": a whole hit lands on her now, as one of
+		// the other ship's does.
+		wm := vmWorld(cur)
+		if wm == nil {
+			return "", fmt.Errorf("no campaign")
+		}
+		if strings.TrimSpace(rest) == "land" {
+			live, _ := cur.(*MainState)
+			wm.strikeOurs(wm.viewedShip(), 8, live)
+			return "hit", nil
+		}
+		return wm.viewedShip().hitStation(strings.TrimSpace(rest))
 	case "drive":
 		// "drive restore" repairs the drive now; "drive part" puts its part
 		// in the ship's hold (the damaged opening); "drive wear <n>" puts the
@@ -2339,6 +2354,18 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 		s, ok := cur.(*MainState)
 		if !ok || s.level == nil || rest == "" {
 			return "", fmt.Errorf("usage: focus <blueprint|kin:<type>|datapad|storage|structure|breach> (needs a level on screen)")
+		}
+		if rest == "hit" {
+			// "focus hit": where the last hit landed on the ship in view (ship
+			// combat, stage 1).
+			at := s.wm.viewedShip().record().HitAt
+			if len(at) == 0 {
+				return "", fmt.Errorf("no hit on the ship in view")
+			}
+			vmFocused = nil
+			h := at[len(at)-1]
+			s.camera.CenterOn(h[0], h[1], h[2])
+			return fmt.Sprintf("hit %d,%d,%d", h[0], h[1], h[2]), nil
 		}
 		if rest == "breach" {
 			// "focus breach": the first hull breach on the camera's deck
@@ -4644,6 +4671,11 @@ func vmGuns(wm *WorldManager) map[string]any {
 		}
 		out["fight"] = map[string]any{"on": f.On(), "ended": f.Ended, "ticks": f.Ticks, "shots": f.Shots, "class": f.Class,
 			"breaking": f.Breaking > 0, "clearing": f.Clearing, "suited": suited, "own_hull": sh.rec.HullLeft(), "own_holes": len(sh.breaches())}
+	}
+	if sh.damaged() {
+		n, _ := sh.gunsOut()
+		out["damage"] = map[string]any{"drive": sh.rec.DriveHurt, "air": sh.rec.AirHurt, "shield": sh.rec.ShieldHurt,
+			"guns": len(sh.rec.GunHurt), "guns_out": n, "mending": sh.mendCalled != nil || sh.staffOf(jobEngineer) > 0}
 	}
 	return out
 }

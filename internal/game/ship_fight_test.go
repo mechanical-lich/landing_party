@@ -7,6 +7,7 @@ import (
 
 	"github.com/mechanical-lich/landing_party/internal/campaign"
 	"github.com/mechanical-lich/landing_party/internal/components"
+	"github.com/mechanical-lich/landing_party/internal/expedition"
 	"github.com/mechanical-lich/landing_party/internal/gui"
 	"github.com/mechanical-lich/landing_party/internal/ship"
 	"github.com/mechanical-lich/landing_party/internal/storage"
@@ -86,6 +87,39 @@ func TestFightWakesAndReadiesTheCrew(t *testing.T) {
 	}
 	if len(sh.colonists()) != 2 {
 		t.Error("those woken went back to their pods by themselves")
+	}
+}
+
+// However many are awake, everyone who can walk to the suit locker gets
+// their outfit on in a fight: a crowd before it once kept swapping places,
+// and those behind were given up on. The military ship's locker has one tile
+// to stand at.
+func TestEveryoneSuitsUp(t *testing.T) {
+	useContentTables(t)
+	for _, c := range []struct {
+		vessel string
+		seed   int64
+		awake  int
+	}{{"military", 101, 6}, {"military", 104, 6}, {"colony", 100, 12}} {
+		_, wm := newSetupRun(t, c.seed, expedition.Picks{Vessel: c.vessel, Crew: "standard"})
+		sh := soleShip(wm)
+		wakeCrew(t, wm, c.awake)
+		shipTicks(wm, 100)
+		without := func() (n int) {
+			for _, e := range sh.colonists() {
+				if workerai.WornEnviro(e) != 4 {
+					n++
+				}
+			}
+			return n
+		}
+		for i := 0; i < 1000 && without() > 0; i += 10 {
+			wm.lookAfterCrew(sh)
+			shipTicks(wm, 10)
+		}
+		if n := without(); n > 0 {
+			t.Errorf("%s, seed %d: %d of %d without an outfit after 1000 ticks", c.vessel, c.seed, n, c.awake)
+		}
 	}
 }
 
@@ -333,7 +367,7 @@ func TestNoFightNothingHappens(t *testing.T) {
 		t.Fatal(err)
 	}
 	shipTicks(wm, 3000)
-	if wm.Campaign.Fight != nil || sh.rec.HullLost != 0 || sh.firing() || sh.patchesOpen() || sh.repairTask() != nil || sh.suitTries != nil {
+	if wm.Campaign.Fight != nil || sh.rec.HullLost != 0 || sh.firing() || sh.patchesOpen() || sh.repairTask() != nil || sh.suitWait != nil {
 		t.Errorf("without a fight: %+v, hull lost %d", wm.Campaign.Fight, sh.rec.HullLost)
 	}
 	for _, e := range sh.colonists() {

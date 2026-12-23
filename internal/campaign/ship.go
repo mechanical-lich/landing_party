@@ -112,6 +112,15 @@ type Ship struct {
 	// at the unit holds it up; with none it settles at the tuning's floor. 0
 	// is life support in full condition.
 	AirWear float64 `json:"air_wear,omitempty"`
+	// DriveHurt, AirHurt and ShieldHurt are what hits in a fight have taken
+	// off the drive's, life support's and the shield's condition and nobody
+	// has mended (ship_combat_plan.md, stage 1, piece 2b): the first two
+	// beside their wear, the last a part of what the shield is short of.
+	// GunHurt is the guns', by their place ("x,y,z").
+	DriveHurt  float64            `json:"drive_hurt,omitempty"`
+	AirHurt    float64            `json:"air_hurt,omitempty"`
+	ShieldHurt float64            `json:"shield_hurt,omitempty"`
+	GunHurt    map[string]float64 `json:"gun_hurt,omitempty"`
 	// ShieldMend is the part of a point of the shield's condition an
 	// Engineer has restored and not yet added to it.
 	ShieldMend float64 `json:"shield_mend,omitempty"`

@@ -112,6 +112,7 @@ func (s *MainState) gunPanelView() gui.PanelView {
 	for _, g := range guns {
 		own = append(own, g.Name+": "+g.State)
 	}
+	own = append(own, sh.damageLines()...)
 	lines(append(own, sh.gunnerLine(), fmt.Sprintf("Munitions aboard: %d", sh.munitions()))) // DRAFT
 
 	switch _, _, _, why := wm.gunTarget(sh); {
@@ -187,13 +188,22 @@ func gunsAlert(s *MainState) (shipAlert, bool) {
 	if !sh.firing() || len(guns) == 0 {
 		return shipAlert{}, false
 	}
+	shares, works := sh.gunShares(), 0
+	for _, g := range guns {
+		if shares[placeOf(g)] > 0 && !sh.gunOut(g) {
+			works++
+		}
+	}
+	out, of := sh.gunsOut()
 	state := "FIRING" // DRAFT
 	switch {
 	case sh.rec.DriveDown():
 		state = "NO POWER" // DRAFT
 	case sh.munitions() < 1:
 		state = "NO MUNITIONS" // DRAFT
-	case len(sh.gunShares()) == 0:
+	case out == of || len(shares) > 0 && works == 0:
+		state = "KNOCKED OUT" // DRAFT
+	case len(shares) == 0:
 		state = "NOBODY AT THEM" // DRAFT
 	}
 	x, y, z, _ := entityXYZ(guns[0])

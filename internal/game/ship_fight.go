@@ -5,11 +5,11 @@ import (
 	"hash/fnv"
 	"log"
 	"math/rand"
+	"sort"
 	"strings"
 
 	"github.com/mechanical-lich/landing_party/internal/campaign"
 	"github.com/mechanical-lich/landing_party/internal/components"
-	"github.com/mechanical-lich/landing_party/internal/effect"
 	"github.com/mechanical-lich/landing_party/internal/factory"
 	"github.com/mechanical-lich/landing_party/internal/lives"
 	fspath "github.com/mechanical-lich/landing_party/internal/path"
@@ -111,6 +111,9 @@ func (wm *WorldManager) fightOffer(e *campaign.Encounter) fightOffer {
 	case sh.munitions() < 1:
 		return no("no munitions aboard") // DRAFT
 	}
+	if out, of := sh.gunsOut(); out == of {
+		return no("every gun is knocked out: the Engineer mends them") // DRAFT
+	}
 	guns, patch := 0, 0
 	for _, p := range sh.colonists() {
 		if workerai.CanAnswer(sh.level(), p, jobGunner) {
@@ -196,8 +199,12 @@ func (wm *WorldManager) startFight() (*MainState, error) {
 	if e.ShipID == "" {
 		e.ShipID = sh.rec.ID
 	}
+	turns := c.FightTurns(e)
 	if _, err := c.AnswerEncounter(campaign.AnswerFight); err != nil {
 		return nil, err
+	}
+	if turns {
+		wm.markHostile(e.Faction)
 	}
 	wm.view.ship = sh.rec.ID
 	if err := wm.travel(sh, e.BoardingID); err != nil {
@@ -303,7 +310,7 @@ func (wm *WorldManager) stepFight(sh *playerShip, live *MainState) {
 	if f.Breaking > 0 {
 		if f.Breaking -= n; f.Breaking <= 0 {
 			f.Breaking = 0
-			if wm.fightRoll("break", f.Tries) >= f.Catch {
+			if wm.fightRoll("break", f.Tries) >= sh.breakFails(f) {
 				wm.endFight(sh, campaign.FightBrokeOff, fmt.Sprintf("You broke off: the %s is behind you.", loc.Name)) // DRAFT
 				return
 			}
@@ -407,7 +414,7 @@ func (wm *WorldManager) strikeOurs(sh *playerShip, hull int, live *MainState) {
 	}
 	if live != nil && live == sh.ms {
 		lvl.EmitSound(at[0], at[1], at[2], 1, world.SoundTagGunshot, nil)
-		effect.GetEffectManager().AddEffect(effect.NewTileFlash(at[0], at[1], at[2], damageSheet, sparkFrames...))
+		showHit(at)
 	}
 	where := "A hit" // DRAFT
 	if r := sh.ms.roomName(at[0], at[1], at[2]); r != "" {
@@ -427,6 +434,9 @@ func (wm *WorldManager) strikeOurs(sh *playerShip, hull int, live *MainState) {
 		if len(holes) > 0 {
 			line += " The hull is open there." // DRAFT
 		}
+	}
+	if d := sh.damageStation(at, rng); d != "" {
+		line += " " + d
 	}
 	wm.report(sh, wm.shipWord(sh), line, false)
 }
@@ -507,32 +517,103 @@ var hurtSeverities = []string{"minor", "serious", "grave"}
 // the enviro outfit on, and someone is called to patch.
 func (wm *WorldManager) lookAfterCrew(sh *playerShip) {
 	wm.callPatcher(sh)
+	wm.callMender(sh)
+	sh.sendForOutfits(true)
+}
+
+// suitQueue is how many of the crew are on their way to the suit locker at
+// once. More jam before it: each swaps places with the one ahead in turn
+// and nobody gets past whoever stands at it.
+const suitQueue = 3
+
+// A try for the outfit that came to nothing is made again after
+// suitWaitLooks looks, or suitFarLooks with no way to the locker (rubble,
+// which may be dug out).
+const (
+	suitWaitLooks = 6
+	suitFarLooks  = 60
+)
+
+// sendForOutfits sends the crew for the enviro outfit (on), or those a fight
+// had put it on to stow it, a few at a time, the nearest to the locker first.
+func (sh *playerShip) sendForOutfits(on bool) {
 	lvl := sh.level()
+	at, ok := sh.enviroLockerAt()
+	if !ok {
+		return
+	}
+	for e, n := range sh.suitWait {
+		if n--; n <= 0 || !sh.has(e) {
+			delete(sh.suitWait, e)
+		} else {
+			sh.suitWait[e] = n
+		}
+	}
+	going := 0
+	var send []*ecs.Entity
 	for _, e := range sh.colonists() {
 		l := components.LifeOf(e)
 		wc := e.GetComponent(components.Worker).(*components.WorkerComponent)
-		if l == nil || wc.RogueControlled || workerai.IsDown(e) || workerai.WornEnviro(e) == 4 || sh.suitTries[e] >= suitTriesMost {
+		t := wc.CurrentTask
+		busy := t != nil && !t.Completed
+		if busy && outfitTask(t.Action) {
+			going++
 			continue
 		}
-		if t := wc.CurrentTask; t != nil && !t.Completed && (outfitTask(t.Action) || task_requests.PlayerSent(t.Action)) {
+		if l == nil || wc.RogueControlled || workerai.IsDown(e) || sh.suitWait[e] > 0 || busy && task_requests.PlayerSent(t.Action) {
 			continue
 		}
-		if sh.suitTries == nil {
-			sh.suitTries = map[*ecs.Entity]int{}
-		}
-		sh.suitTries[e]++
-		if !workerai.OutfitToHand(lvl, sh.name(), e) {
+		if on {
+			if workerai.WornEnviro(e) < 4 && workerai.OutfitToHand(lvl, sh.name(), e) {
+				send = append(send, e)
+			}
 			continue
 		}
-		l.FightSuit = true
-		workerai.GetUp(lvl, e) // out of bed first
-		giveOutfitTask(e, true)
+		switch p := placeOf(e); {
+		case !l.FightSuit:
+		case workerai.WornEnviro(e) == 0:
+			l.FightSuit = false
+		case lvl.Airless(p[0], p[1], p[2]) || busy && !t.Interruptible: // asleep, or at something: once they are free
+		default:
+			send = append(send, e)
+		}
+	}
+	far := func(e *ecs.Entity) int {
+		p := placeOf(e)
+		return max(abs(p[0]-at[0]), abs(p[1]-at[1]))
+	}
+	sort.SliceStable(send, func(i, j int) bool { return far(send[i]) < far(send[j]) })
+	for _, e := range send {
+		if going >= suitQueue {
+			return
+		}
+		if sh.suitWait == nil {
+			sh.suitWait = map[*ecs.Entity]int{}
+		}
+		if !sh.canReach(e, at) {
+			sh.suitWait[e] = suitFarLooks
+			continue
+		}
+		going++
+		sh.suitWait[e] = suitWaitLooks
+		if on {
+			components.LifeOf(e).FightSuit = true
+			workerai.GetUp(lvl, e) // out of bed first
+		}
+		giveOutfitTask(e, on)
 	}
 }
 
-// suitTriesMost is how many times someone is sent for their outfit in a
-// fight: one who cannot reach it is let be.
-const suitTriesMost = 4
+// canReach reports whether e could walk to stand beside at.
+func (sh *playerShip) canReach(e *ecs.Entity, at [3]int) bool {
+	p := placeOf(e)
+	for t := range workerai.Walkable(sh.level(), p[0], p[1], p[2], nil) {
+		if max(abs(t[0]-at[0]), abs(t[1]-at[1])) <= 1 {
+			return true
+		}
+	}
+	return false
+}
 
 func outfitTask(a any) bool {
 	return a == any(task_requests.OutfitOnAction) || a == any(task_requests.OutfitOffAction)
@@ -542,7 +623,7 @@ func outfitTask(a any) bool {
 // fight goes on or its holes are open.
 func (wm *WorldManager) callPatcher(sh *playerShip) {
 	if p := sh.patchCalled; p != nil {
-		if l := components.LifeOf(p); sh.has(p) && !p.HasComponent(rlcomponents.Dead) && !workerai.IsDown(p) && l.Called == jobPatcher {
+		if sh.answers(p, jobPatcher) {
 			return
 		}
 		sh.endPatchCall()
@@ -552,7 +633,12 @@ func (wm *WorldManager) callPatcher(sh *playerShip) {
 		return
 	}
 	sh.patchCallWait = gunCallLooks - 1
-	if sh.patchCalled = workerai.CallToWork(sh.level(), sh.name(), jobPatcher); sh.patchCalled != nil {
+	sh.patchCalled = workerai.CallToWork(sh.level(), sh.name(), jobPatcher)
+	if m := sh.mendCalled; sh.patchCalled == nil && m != nil && sh.holeInReach(m) {
+		sh.endMendCall() // air before the rest, with nobody else free
+		sh.patchCalled = workerai.CallToWork(sh.level(), sh.name(), jobPatcher)
+	}
+	if sh.patchCalled != nil {
 		wm.report(sh, wm.shipWord(sh), fmt.Sprintf("%s stands by to patch.", colonistName(sh.patchCalled)), false) // DRAFT
 	}
 }
@@ -568,49 +654,29 @@ func (sh *playerShip) endPatchCall() {
 // clearUp is a look, n ticks after the last, once sh's fight is over: the
 // holes are patched first, for as long as f.Clearing; then the one called
 // goes back to their job, and everyone who suited up for the fight stows
-// their outfit.
+// their outfit. Damage is mended for as long too, and does not keep anyone
+// in an outfit.
 func (wm *WorldManager) clearUp(sh *playerShip, f *campaign.Fight, n int) {
 	lvl := sh.level()
 	if f.Clearing > 0 {
 		f.Clearing = max(f.Clearing-n, 0)
-		if sh.patchesOpen() || len(sh.air.in) > 0 {
-			if f.Clearing > 0 {
-				wm.callPatcher(sh)
-				return
-			}
+		if f.Clearing > 0 && (sh.patchesOpen() || len(sh.air.in) > 0) {
+			wm.callPatcher(sh)
+			wm.callMender(sh)
+			return
 		}
-		f.Clearing = 0
-		sh.suitTries = nil
+		if f.Clearing > 0 && sh.damaged() {
+			wm.callMender(sh) // the damage is mended while the rest stow
+		} else {
+			f.Clearing = 0
+		}
+	}
+	if f.Clearing == 0 {
+		sh.endMendCall()
 	}
 	sh.endPatchCall()
-	at, ok := sh.enviroLockerAt()
-	if !ok || lvl.Airless(at[0], at[1], at[2]) {
-		return
-	}
-	for _, e := range sh.colonists() {
-		l := components.LifeOf(e)
-		if l == nil || !l.FightSuit {
-			continue
-		}
-		if workerai.WornEnviro(e) == 0 {
-			l.FightSuit = false
-			continue
-		}
-		wc := e.GetComponent(components.Worker).(*components.WorkerComponent)
-		if x, y, z, _ := entityXYZ(e); lvl.Airless(x, y, z) || workerai.IsDown(e) || wc.RogueControlled {
-			continue
-		}
-		if t := wc.CurrentTask; t != nil && !t.Completed && (!t.Interruptible || outfitTask(t.Action) || task_requests.PlayerSent(t.Action)) {
-			continue // asleep, or at something: once they are free
-		}
-		if sh.suitTries == nil {
-			sh.suitTries = map[*ecs.Entity]int{}
-		}
-		if sh.suitTries[e]++; sh.suitTries[e] > suitTriesMost {
-			l.FightSuit = false // no way to the locker: theirs to keep
-			continue
-		}
-		giveOutfitTask(e, false)
+	if at, ok := sh.enviroLockerAt(); ok && !lvl.Airless(at[0], at[1], at[2]) {
+		sh.sendForOutfits(false)
 	}
 }
 

@@ -6,6 +6,7 @@ import (
 	"math/rand"
 	"slices"
 	"sort"
+	"strings"
 
 	"github.com/mechanical-lich/landing_party/internal/campaign"
 	"github.com/mechanical-lich/landing_party/internal/components"
@@ -273,7 +274,7 @@ func (wm *WorldManager) stepGuns(sh *playerShip, live *MainState) {
 		x, y, z, _ := entityXYZ(g)
 		at := [3]int{x, y, z}
 		kind := cfg.Kinds[g.Blueprint]
-		if shares[at] <= 0 {
+		if shares[at] <= 0 || sh.gunOut(g) {
 			continue
 		}
 		if sh.gunLoad == nil {
@@ -296,9 +297,13 @@ func (wm *WorldManager) stepGuns(sh *playerShip, live *MainState) {
 		sh.gunLoad[at] = 0
 		if live != nil && live == sh.ms {
 			sh.level().EmitSound(x, y, z, 1, world.SoundTagGunshot, nil)
-			effect.GetEffectManager().AddEffect(effect.NewTileFlash(x, y, z, damageSheet, sparkFrames...))
+			effect.GetEffectManager().AddEffect(effect.NewTileFlash(x, y, z, damageSheet, kind.Firing...))
 		}
-		if holes := wm.strike(rec, ms, kind); holes > 0 {
+		holes := wm.strike(rec, ms, kind)
+		if live != nil && live == ms && len(rec.HitAt) > 0 {
+			showHit(rec.HitAt[len(rec.HitAt)-1]) // her deck is the one on screen
+		}
+		if holes > 0 {
 			wm.logShip(sh, fmt.Sprintf("A hit opened the hull of the %s.", loc.Name), false) // DRAFT
 		}
 		if rec.HullLeft() <= 0 {
@@ -311,11 +316,34 @@ func (wm *WorldManager) stepGuns(sh *playerShip, live *MainState) {
 	}
 }
 
-// damageSheet is the damage tiles' sheet; sparkFrames its sparks, shown for
-// a gun firing until there is art of its own.
+// damageSheet is the damage tiles' sheet (GunKind.Firing's cells too).
 const damageSheet = "ship_damage"
 
-var sparkFrames = [][2]int{{192, 0}, {224, 0}}
+// hitFrames is a hit landing: the blast, then the hit glowing and going
+// cold, each held for three. It is drawn over the tile; what the hit leaves
+// there (a scorch, wreckage) is under it and stays.
+var hitFrames = [][2]int{{192, 64}, {224, 64}, {128, 0}, {128, 0}, {128, 0}, {160, 0}, {160, 0}, {160, 0}}
+
+// showHit draws a hit landing at at, on the level on screen.
+func showHit(at [3]int) {
+	effect.GetEffectManager().AddEffect(effect.NewTileFlash(at[0], at[1], at[2], damageSheet, hitFrames...))
+}
+
+// wreckageOf is what a hit leaves of a fixture of blueprint bp.
+func wreckageOf(bp string, cfg campaign.GunsConfig) string {
+	for _, k := range cfg.WreckageOf {
+		for _, w := range k.Words {
+			if strings.Contains(bp, w) {
+				return k.Blueprint
+			}
+		}
+	}
+	return cfg.Wreckage
+}
+
+func isWreckage(bp string, cfg campaign.GunsConfig) bool {
+	return bp == cfg.Wreckage || slices.ContainsFunc(cfg.WreckageOf, func(k campaign.WreckKind) bool { return k.Blueprint == bp })
+}
 
 // gunShares is how well each gun aboard sh is worked now, by its place.
 func (sh *playerShip) gunShares() map[[3]int]float64 {
@@ -378,7 +406,7 @@ func hullDeck(lvl *world.Level) [][3]int {
 func damageTile(lvl *world.Level, t [3]int, rng *rand.Rand, cfg campaign.GunsConfig) {
 	marked := false
 	for _, e := range entitiesOn(lvl, t) {
-		if slices.Contains(cfg.Marks, e.Blueprint) || e.Blueprint == cfg.Wreckage {
+		if slices.Contains(cfg.Marks, e.Blueprint) || isWreckage(e.Blueprint, cfg) {
 			marked = true
 			continue
 		}
@@ -386,7 +414,7 @@ func damageTile(lvl *world.Level, t [3]int, rng *rand.Rand, cfg campaign.GunsCon
 			continue
 		}
 		lvl.RemoveEntity(e)
-		addAt(lvl, cfg.Wreckage, t)
+		addAt(lvl, wreckageOf(e.Blueprint, cfg), t)
 		return
 	}
 	if !marked && len(cfg.Marks) > 0 && len(entitiesOn(lvl, t)) == 0 {
@@ -515,17 +543,15 @@ type gunState struct{ Name, State string }
 func (wm *WorldManager) gunStates(sh *playerShip) []gunState {
 	shares := sh.gunShares()
 	var out []gunState
-	for i, g := range sh.guns() {
+	for _, g := range sh.guns() {
 		x, y, z, _ := entityXYZ(g)
-		desc, _ := g.GetComponent(rlcomponents.Description).(*rlcomponents.DescriptionComponent)
-		name := displayName(g.Blueprint, desc)
-		if len(sh.guns()) > 1 {
-			name = fmt.Sprintf("%s %d", name, i+1)
-		}
+		name := sh.gunName(g)
 		share, st := shares[[3]int{x, y, z}], ""
 		switch {
 		case sh.rec.DriveDown():
 			st = "no power" // DRAFT
+		case sh.gunOut(g):
+			st = fmt.Sprintf("knocked out (%d of 100)", int(sh.gunCondition(g))) // DRAFT
 		case share <= 0:
 			st = "nobody at it" // DRAFT
 		case !sh.firing():
@@ -540,6 +566,16 @@ func (wm *WorldManager) gunStates(sh *playerShip) []gunState {
 		out = append(out, gunState{name, st})
 	}
 	return out
+}
+
+// gunName is gun g's name aboard sh, numbered with more than one.
+func (sh *playerShip) gunName(g *ecs.Entity) string {
+	desc, _ := g.GetComponent(rlcomponents.Description).(*rlcomponents.DescriptionComponent)
+	name, guns := displayName(g.Blueprint, desc), sh.guns()
+	if i := slices.Index(guns, g); len(guns) > 1 && i >= 0 {
+		name = fmt.Sprintf("%s %d", name, i+1)
+	}
+	return name
 }
 
 // gunnerLine is who works sh's guns, for the panel (DRAFT).

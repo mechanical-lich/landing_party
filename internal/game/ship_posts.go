@@ -86,7 +86,7 @@ func (wm *WorldManager) postWanted(level *world.Level, job string, holding bool)
 // (they tend it when their own are full: life_support.go).
 func (sh *playerShip) engineerWanted(holding bool) bool {
 	if holding {
-		return sh.engineWorn() || sh.airKept() && sh.rec.AirWear > 0
+		return sh.damaged() || sh.engineWorn() || sh.airKept() && sh.rec.AirWear > 0
 	}
 	if !sh.driveKept() {
 		return false
@@ -138,6 +138,7 @@ func (wm *WorldManager) stepStations(sh *playerShip) {
 		}
 		sh.rec.NavPlot, sh.rec.NavPlotAt = max(sh.rec.NavPlot, b), stasisNow()
 	}
+	wm.mendDamage(sh, n) // a fight's (station_damage.go)
 	wm.upkeep(sh, n)
 	wm.upkeepAir(sh, n) // life_support.go
 }
@@ -176,7 +177,7 @@ func (sh *playerShip) driveCondition() float64 {
 	if sh == nil || sh.rec == nil {
 		return 100
 	}
-	return 100 - sh.rec.DriveWear
+	return max(100-sh.rec.DriveWear-sh.rec.DriveHurt, 0)
 }
 
 // driveSlow is how much longer a journey runs for a worn drive: 1 at the
@@ -419,7 +420,7 @@ func (sh *playerShip) driveHeader() string {
 	if dl := driveLine(sh.record()); dl != "" {
 		return dl
 	}
-	if sh.driveKept() && sh.rec.DriveWear >= 1 {
+	if sh.driveKept() && sh.driveCondition() <= 99 {
 		return fmt.Sprintf("Drive: %d", int(sh.driveCondition())) // DRAFT
 	}
 	return ""

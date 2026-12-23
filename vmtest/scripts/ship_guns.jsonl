@@ -125,3 +125,10 @@
 {"op":"debug","cmd":"focus breach"}
 {"op":"wait","ticks":5}
 {"op":"screenshot","name":"hole_from_inside"}
+# The three kinds of wreckage, side by side.
+{"op":"debug","cmd":"place wrecked_console -2 0"}
+{"op":"debug","cmd":"place wrecked_machine 0 0"}
+{"op":"debug","cmd":"place wrecked_rack 2 0"}
+{"op":"debug","cmd":"focus near:wrecked_console"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"wreckage_kinds"}

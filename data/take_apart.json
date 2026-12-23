@@ -51,6 +51,24 @@
         "metal": 2
       },
       "build_time": 4
+    },
+    "wrecked_console": {
+      "cost": {
+        "metal": 2
+      },
+      "build_time": 4
+    },
+    "wrecked_machine": {
+      "cost": {
+        "metal": 2
+      },
+      "build_time": 4
+    },
+    "wrecked_rack": {
+      "cost": {
+        "metal": 2
+      },
+      "build_time": 4
     }
   }
 }

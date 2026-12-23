@@ -52,6 +52,8 @@
 {"op":"wait","ticks":12}
 {"op":"screenshot","name":"repair_ordered"}
 {"op":"click","target":"modal:structurePanel:close"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"repair_square"}
 {"op":"click","target":"btn:dashboard"}
 {"op":"wait_until","path":"state","eq":"dashboard","max_ticks":60}
 {"op":"click","target":"tab:ships"}
@@ -68,3 +70,6 @@
 {"op":"debug","cmd":"reveal map"}
 {"op":"wait","ticks":3}
 {"op":"screenshot","name":"crippled_ship_boarded"}
+{"op":"debug","cmd":"focus near:wrecked_machine"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"wreckage"}

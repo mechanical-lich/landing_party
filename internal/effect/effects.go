@@ -37,6 +37,9 @@ func (em *EffectManager) RemoveEffect(e Effect) {
 	}
 }
 
+// Count is how many effects are being shown.
+func (em *EffectManager) Count() int { return len(em.effects) }
+
 func (em *EffectManager) Update() {
 	for _, e := range em.effects {
 		e.Update()

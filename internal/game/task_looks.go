@@ -20,7 +20,7 @@ import (
 )
 
 // taskLookID is the task looks entry of t (data/task_looks.json): its
-// action, except a Patch (a build of hull_patch) and the player's ground
+// action, except a Patch (a build of hull_patch), a Repair Hull and the player's ground
 // click (no action).
 func taskLookID(t *task.Task) string {
 	switch {
@@ -28,6 +28,8 @@ func taskLookID(t *task.Task) string {
 		return "patch"
 	case isForceTask(t):
 		return "force"
+	case isRepairTask(t):
+		return "repair_hull"
 	case t.Action == task_requests.MoveHereAction:
 		return "move_here"
 	}
@@ -43,6 +45,15 @@ func isForceTask(t *task.Task) bool {
 	return ok && construction.GetBuildable(br.Type).Force
 }
 
+// isRepairTask reports whether t is a Repair Hull order (hull_repair.go).
+func isRepairTask(t *task.Task) bool {
+	if t == nil || t.Action != task_requests.BuildAction {
+		return false
+	}
+	br, ok := t.Data.(task_requests.BuildRequest)
+	return ok && construction.GetBuildable(br.Type).Mend
+}
+
 // taskLook is how t's square is drawn.
 func taskLook(t *task.Task) tasklook.Look {
 	return tasklook.Get().Task(taskLookID(t))
@@ -52,7 +63,7 @@ func taskLook(t *task.Task) tasklook.Look {
 // builds ("Build: Bed").
 func taskLabel(t *task.Task) string {
 	l := taskLook(t)
-	if t.Action == task_requests.BuildAction && !isPatchTask(t) && !isForceTask(t) {
+	if t.Action == task_requests.BuildAction && !isPatchTask(t) && !isForceTask(t) && !isRepairTask(t) {
 		if br, ok := t.Data.(task_requests.BuildRequest); ok {
 			if name := buildableName(br.Type); name != "" {
 				return l.Name + ": " + name

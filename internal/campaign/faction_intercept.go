@@ -94,6 +94,12 @@ func (e *Encounter) EvadeFuel() int {
 	return r.EvadeFuel[e.ruleIndex(len(r.EvadeFuel))]
 }
 
+// FightTurns reports that fighting e would turn a neutral faction hostile
+// for good: not one of the player's own group, which never turns.
+func (c *Campaign) FightTurns(e *Encounter) bool {
+	return e != nil && c.Stance(e.Faction) == StanceNeutral && !(c.Player != nil && c.SameGroup(e.Faction, c.Player.Faction))
+}
+
 // CanParley reports whether parley is offered: the faction is neutral.
 func (c *Campaign) CanParley(e *Encounter) bool {
 	return e != nil && c.Stance(e.Faction) == StanceNeutral
@@ -216,7 +222,7 @@ func (c *Campaign) AnswerEncounter(answer string) (*Encounter, error) {
 		e.Answer, e.Outcome = answer, "fought"
 		e.BoardingID = c.newBoarding(e, f, d).ID // her deck, for the hits to land on
 		c.beginFight(e, f, class)
-		c.SetStance(e.Faction, StanceHostile, loc) // fired on, a neutral people is one no more
+		c.TurnedByFight(e.Faction, loc) // fired on, a neutral people is one no more
 		return e, nil
 	default:
 		return nil, fmt.Errorf("unknown answer %q", answer)

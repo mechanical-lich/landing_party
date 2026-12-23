@@ -27,7 +27,7 @@ func CallToPost(level *world.Level, sname, job string) *ecs.Entity {
 	var best *ecs.Entity
 	bestRank := -1.0
 	for _, e := range level.Entities {
-		if !components.IsColonyWorker(e, sname) || !free(e) {
+		if !components.IsColonyWorker(e, sname) || !free(e) || lifeOf(e).Called != "" {
 			continue
 		}
 		l := lifeOf(e)

@@ -36,21 +36,29 @@ func (sh *playerShip) airKept() bool {
 	if sh == nil || sh.rec == nil || !sh.rec.Deck || sh.level() == nil {
 		return false
 	}
+	return len(sh.airUnits()) > 0
+}
+
+// airUnits is the life support units standing aboard sh.
+func (sh *playerShip) airUnits() (out []*ecs.Entity) {
 	lvl := sh.level()
 	for _, list := range [][]*ecs.Entity{lvl.StaticEntities, lvl.Entities} {
 		for _, e := range list {
 			if e != nil && e.Blueprint == lifeSupportUnit && !e.HasComponent(rlcomponents.Dead) {
-				return true
+				out = append(out, e)
 			}
 		}
 	}
-	return false
+	return out
 }
 
 // airCondition is life support's condition, 0 to 100 (100 with no unit).
 func (sh *playerShip) airCondition() float64 {
 	if !sh.airKept() {
 		return 100
+	}
+	if sh.rec.AirHurt > 0 { // a fight's damage, no lower than wear goes
+		return max(100-sh.rec.AirWear-sh.rec.AirHurt, min(100-sh.rec.AirWear, lifeSupportCfg().Floor))
 	}
 	return 100 - sh.rec.AirWear
 }
@@ -117,9 +125,17 @@ func worn(wear float64, at bool) bool { return at && wear > 0 || wear >= workPoi
 func (sh *playerShip) postHasWork(job string, at bool) bool {
 	switch job {
 	case jobEngineer:
+		if sh.damaged() {
+			if sh.damageForEngineer() {
+				return true
+			}
+			if sh.airFirst() {
+				return false // to life support first
+			}
+		}
 		return sh.driveKept() && (worn(sh.rec.DriveWear, at) || sh.shield() != nil && sh.shieldCondition() < 100)
 	case jobLifeSupport:
-		return sh.airKept() && worn(sh.rec.AirWear, at)
+		return sh.airKept() && (sh.rec.AirHurt > 0 || worn(sh.rec.AirWear, at))
 	case jobGunner:
 		return sh.gunnersWanted() // a bridge officer stands in only while the guns fire
 	}
@@ -135,14 +151,14 @@ func (sh *playerShip) lifeSupportWanted(holding bool) bool {
 		return false
 	}
 	if holding {
-		return sh.rec.AirWear > 0 || sh.engineWorn()
+		return sh.damaged() || sh.rec.AirWear > 0 || sh.engineWorn()
 	}
 	return sh.airStale()
 }
 
 // airHeader is life support for the dashboard's header while worn, else "".
 func (sh *playerShip) airHeader() string {
-	if sh.airKept() && sh.rec.AirWear >= 1 {
+	if sh.airKept() && sh.airCondition() <= 99 {
 		return fmt.Sprintf("Air: %d", int(sh.airCondition())) // DRAFT
 	}
 	return ""

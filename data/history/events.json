@@ -4725,6 +4725,16 @@
         "singular"
       ],
       "text": "{date}: the {singular} on {site} took the colonists' landing as a threat and turned hostile."
+    },
+    {
+      "id": "faction_hostile_fight",
+      "_text": "DRAFT: ship_combat_plan.md stage 1, piece 2b.",
+      "live": true,
+      "fills": [
+        "faction",
+        "singular"
+      ],
+      "text": "{date}: near {site} the colonists fired on a {singular} ship that had done them no harm, and its people turned hostile."
     }
   ]
 }

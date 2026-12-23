@@ -4,7 +4,9 @@ Status: stage 1, piece 1 (guns, and something to shoot at) built and
 approved 2026-12-23, see "As built (stage 1, piece 1)", and merged on `dev`
 (49c3a4f). Piece 2 has a build note, its seven recommendations approved by
 the owner 2026-12-23, see "Piece 2: the fight (build note)"; its part 2a
-(the fight) is built and approved 2026-12-23, see "As built (stage 1, piece 2a)". The rest a plan. Written
+(the fight) is built, approved and merged on `dev` 2026-12-23 (2f53462), see "As built
+(stage 1, piece 2a)"; part 2b (what breaks aboard) is built and approved
+2026-12-23, see "As built (stage 1, piece 2b)". The rest a plan. Written
 2026-12-02 against dev at 45ea2d4. Brought up to date 2026-12-22 against
 dev at 6bd98d5: "What exists today" rewritten, notes on the decisions, a
 new cut of the stages, and a design note for stage 1. The owner approved
@@ -644,9 +646,9 @@ written before it, or with it.
 | Hit, scorch, cracked plating, sparks | drawn (`ship_damage.png`) |
 | Fire and smoke | drawn, not used in this stage |
 | The fight panel | **not drawn.** Stand-in: the game's plain panel with the drawn icons |
-| A gun firing, a hit landing | drawn 2026-12-23, not wired (below) |
-| Wreckage of a fixture | drawn 2026-12-23, not wired (below) |
-| Icons: the fight's alert, Repair Hull | drawn 2026-12-23, not wired (below) |
+| A gun firing, a hit landing | drawn and wired 2026-12-23 (below); the beam lance and the torpedo tube firing: drawn, not wired, for piece 3 |
+| Wreckage of a fixture | drawn and wired 2026-12-23 (below); the loose debris: drawn, not wired |
+| Icons: the fight's alert, Repair Hull | Repair Hull drawn and wired 2026-12-23; the alert's drawn, not wired: no alert has an icon |
 | Sounds: guns, a hit, an alarm | **missing.** Stand-ins: the sounds the game has |
 
 The rack's and the magazine's descriptions both say "A ship's gun" and
@@ -889,7 +891,7 @@ was sent there again).
 
 **Checks.** `internal/game/ship_guns_test.go`; vmtest `ship_guns`, `ship_gunnery` (locked and open).
 
-**Art still wanted.** The fight panel; a gun firing and a hit landing (the
+**Art still wanted** (firing, hits and wreckage since drawn and wired, section 9). The fight panel; a gun firing and a hit landing (the
 sparks of `ship_damage.png` stand in for the first); gun, hit and alarm
 sounds (the rifle shot stands in for the gun); wreckage of a fixture
 (Fallen Plating stands in).
@@ -1083,7 +1085,7 @@ Question 6.
 Asked by the coordinator "Do you want the warning on Fight against a
 neutral, and the two small faults, added to 2b's scope?", the owner
 answered: "Add to 2b". That is the owner's approval of the coordinator's
-proposal; the wording is the coordinator's. Not built. 2b also takes:
+proposal; the wording is the coordinator's. Built with 2b. 2b also takes:
 
 1. **A warning at Contact** when Fight is chosen against a neutral ship:
    one line saying that faction turns hostile for good (wording DRAFT).
@@ -1279,7 +1281,7 @@ dfe0820, 2026-12-23: `make test` passes (793 game tests, 183 campaign),
 `make vmtest-all` 110 of 110, `make vmtest-check` ok, and all eight of
 `make soak` pass with every row as in the baseline (8de033e).
 
-**Art still wanted.** As piece 1, and an icon each for the fight's alert
+**Art still wanted** (both icons since drawn, section 9). As piece 1, and an icon each for the fight's alert
 and Repair Hull. The deck plan needs none.
 
 ### The owner's answers (piece 2a, 2026-12-23)
@@ -1314,7 +1316,7 @@ Nothing was changed for them in 2a. The first is partly answered, the
 second is open.
 
 1. (Partly answered 2026-12-23: a warning, and the two gaps below mended,
-   are in 2b, see "2b: added scope". What attacking a neutral should cost
+   are built in 2b, see "2b: added scope". What attacking a neutral should cost
    beyond turning that faction hostile still waits on civilizations.)
    **Fight is offered against a neutral ship,** one that would let the
    player pass. What it does today, from the code:
@@ -1339,6 +1341,123 @@ second is open.
 2. **The slower autocannon** (300 ticks, was 100) is also the one that
    fires on an empty ship, so piece 1's derelict takes three times as long
    to shoot to nothing: about 3,900 ticks, or 65 seconds.
+
+## As built (stage 1, piece 2b)
+
+Built 2026-12-23 on `claude/ship-combat-piece2-605a33`, after the owner's
+"Merged, start 2b": what breaks aboard, who mends it, and the three
+additions of "2b: added scope". Every number and line is DRAFT; the numbers
+are in `generation.json` `travel.stations.guns.fight`.
+
+**What a hit damages.** Besides what 2a gives it, a hit damages one of the
+stations in the room it lands in, if there are any. The damage is a number
+beside the ordinary wear, so wear and its upkeep are as they were.
+
+| Station | A hit takes | What it means |
+| --- | --- | --- |
+| A gun | 60 of 100 | Below 50 it is knocked out: it does not fire until mended to 50 |
+| The drive | 40 | Breaking off fails more often: up to 0.4 more at nothing, 0.9 at the most. At nothing no FTL hop; regular speed still goes |
+| Life support | 25 | Stale air below its mark, as when worn: a mood, and patched rooms refill slower. Never below its floor of 50 |
+| The transit shield | 25 | Nothing in the fight. The harm comes at the next hop, which can now find it failing |
+
+**Who mends it.** Unasked and at no cost, from the Engineer's posts: 6
+points in 100 ticks. First a gun that is out (the one someone is at; one
+nobody can come to waits), then the drive, then life support, then the
+shield and what is left of the guns. Life support is mended at its own unit:
+by whoever has that job, or by the Engineer going over to stand in for half,
+which is the cover rule they have already. If nobody with either job can
+come, someone awake is called to it as to the guns. With only two awake, the
+one standing by to patch mends too, and goes back to patching when a hole
+they can reach opens: air comes first. The call lasts through the clearing
+up (4,500 ticks at most); what is left waits for an Engineer, at the same
+pace. The player has no order for any of it.
+
+**The rival's guns and engines** cannot be knocked out in this part. Her
+fire already slows as her crew are hurt, and with no aiming a gun of hers
+lost would be luck the player had no hand in. Question 1.
+
+**A neutral ship.** Contact says "Fight them and they are hostile to you for
+good." It does not for one already hostile, for a rival in the player's own
+group (which never turns), or with Fight shut. Everyone on a loaded world
+knows at once. Legends has a line of its own for it.
+
+**How fights go now** (`TestFightTable`, as in 2a: seeds 12 to 21 but two,
+one gun, doorways clear, no player orders, 6 and 12 awake; 16 fights each):
+
+| Against | Ticks | Ended | Hurt | Dead | Guns hit | Drive | Life support | Shield |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| scout | 2,740 to 4,930 | crippled 16 | 0 to 3 | 0 | 6 | 2 | 2 | 10 |
+| freighter | 4,030 to 4,400 | beaten 8, she left 6, crippled 2 | 0 to 7 | 0 | 20 | 8 | 12 | 22 |
+| warship | 2,450 | beaten 16 | 0 to 7 | 0 | 20 | 12 | 10 | 22 |
+
+The station columns are hits over all 16. About one hit in three damages something.
+The only gun was out for 170 to 320 ticks in most fights that lost it, and
+1,200 to 2,000 in one seed whose gun was hit three or four times. All damage
+was mended and every hole patched within 6,000 ticks of the end. An equal
+fight has turned against the player: in 2a it was crippled 6, she left 6,
+beaten 4. Question 2.
+
+**Kept out of everything else.** Only a hit in a fight makes damage, and
+with none nothing here acts. `TestDamageLeavesWearAlone` runs the drive's
+and life support's wear with damage and without, to the same figure, and
+2,000 ticks of a ship at rest with nobody called. The hostility and Legends
+changes act only when a fight turns someone.
+
+**Saved.** `Ship.DriveHurt`, `AirHurt`, `ShieldHurt`, `GunHurt`.
+`CampaignVersion` is 16; a save of 15 is refused.
+
+**Checks.** `station_damage_test.go`, `fight_neutral_test.go`; vmtest
+`ship_fight_damage` (the warning, guns knocked out, the mending), and
+`ship_fight`, `ship_fight_lost`, `ship_guns`, `rival_expedition` again.
+
+**Art still wanted.** A gun knocked out, and a damaged drive and life support
+unit. Today only the shield looks worn.
+
+### The owner's answers (piece 2b, 2026-12-23)
+
+Asked by the coordinator "Is 2b right as built, and which answers do you want
+on the four questions?", the owner answered: "Take the reccomendations for
+the combat thread. I also committed art for the plans to dev." The
+coordinator reads "the recommendations" as this build's, below; the
+coordinator had suggested the alternatives on questions 2 and 4, and those
+are not taken. That is the owner's approval of the recommendations; their
+wording is the build session's. All four stand as built.
+
+1. *Can her guns or engines be knocked out before there is aiming?* No. It
+   waits for piece 3, where the player chooses it.
+2. *An equal fight is now lost more often than won,* with one gun and no
+   orders given. Left for piece 3, which evens it by aiming; breaking off and
+   a second gun answer it till then.
+3. *What does a hit on life support do once "failing" is built*
+   (`ship_stations_plan.md`, decision 28)? A hit may then take the unit below
+   its floor and start the same day's reserve, and mending it stops that. A
+   note for that later build; nothing is built for it now.
+4. *Someone called to mend does it as well as an Engineer.* Kept.
+
+### After the approval (2026-12-23)
+
+**The art is wired** (section 9 has the cells). A gun firing shows its two
+frames over its own tile (`firing` in `generation.json`, so the other guns
+bring theirs). A hit shows the blast, then glows and goes cold over about a
+second, on the player's ship and on the other ship's deck when that is on
+screen. It is drawn over the tile; the scorch or the wreckage under it is
+what stays, as before. A fixture wrecked on another ship leaves a wrecked
+console, rack or machine by its name (`wreckage_of`; anything else, a
+machine), cleared for metal as Fallen Plating is. Repair Hull has a task
+square of its own with its icon. The "under fire" icon is not wired: the
+ship's alerts are lines of text and none has an icon.
+
+**A fault in 2a: not everyone got their outfit on.** The log line "Can't
+reach the suit locker" at the start of a fight was not the rubble. Everyone
+was sent to the one locker at once. With four or more before it each swapped
+places with the one ahead in turn, so nobody got past the person at the
+front, and whoever failed four times went without for the whole fight. On
+the military ship with six awake it could leave five without; on the colony
+ship with twelve, one to three. Now three go at a time, the nearest first,
+and one who fails is sent again. Measured on the military, colony and science
+ships, 8 seeds, with 2, 6 and 12 awake: all suited in all 72, in 60 to 570
+ticks. Someone with no way at all to the locker goes without and is tried
+again every 600 ticks. Until then a holed room is survived by leaving it.
 
 ## Open question for piece 2 (2026-12-23)
 

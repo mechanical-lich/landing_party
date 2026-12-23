@@ -157,7 +157,7 @@ func (wm *WorldManager) shipLine(sh *playerShip) string {
 	if sh.hasShieldRun() {
 		s += fmt.Sprintf(" · shield %d", sh.shieldCondition())
 	}
-	if sh.driveKept() && sh.rec.DriveWear >= 1 {
+	if sh.driveKept() && sh.driveCondition() <= 99 {
 		s += fmt.Sprintf(" · drive %d", int(sh.driveCondition())) // worn only (ship stations, stage 2a) DRAFT
 	}
 	if sh.rec.HullLost > 0 {

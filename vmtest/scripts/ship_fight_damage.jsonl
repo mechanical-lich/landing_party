@@ -1,0 +1,69 @@
+{"name":"ship_fight_damage","seed":101,"config":{"rivalsByCount":true}}
+# Ship combat, stage 1, piece 2b (docs/brainstorm/ship_combat_plan.md): what
+# breaks aboard, and who mends it. Contact with a neutral ship warns that
+# fighting it turns its people hostile for good. In the fight the guns are
+# knocked out and the drive and life support damaged (debug shiphit: a hit's
+# damage, without waiting for one to land in the right room): someone is
+# called to the engine room, a gun works again, and in the end all is whole.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"Fight"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"101"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:vessel_next"}
+{"op":"click","target":"title:vessel_next"}
+{"op":"click","target":"title:vessel_next"}
+{"op":"assert","path":"title_fields.setup.0","eq":"Military ship"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"wait","ticks":5}
+{"op":"debug","cmd":"wake 6"}
+{"op":"debug","cmd":"hour 9"}
+{"op":"debug","cmd":"place autocannon -6 2"}
+{"op":"debug","cmd":"rival_expedition mirror transport survey"}
+{"op":"debug","cmd":"prisoners ship 4"}
+{"op":"wait","ticks":5}
+{"op":"screenshot","name":"contact_neutral_warning"}
+{"op":"click","target":"popup:fight"}
+{"op":"wait_until","path":"guns.hits","gte":1,"max_ticks":3000}
+{"op":"debug","cmd":"shiphit gun"}
+{"op":"debug","cmd":"shiphit gun"}
+{"op":"debug","cmd":"shiphit gun"}
+{"op":"debug","cmd":"shiphit gun"}
+{"op":"debug","cmd":"shiphit drive"}
+{"op":"debug","cmd":"shiphit air"}
+{"op":"wait","ticks":12}
+{"op":"assert","path":"guns.damage.guns_out","eq":2}
+{"op":"screenshot","name":"guns_knocked_out"}
+{"op":"wait_until","path":"guns.damage.mending","eq":true,"max_ticks":600}
+{"op":"wait","ticks":100}
+{"op":"screenshot","name":"being_mended"}
+{"op":"click","target":"modal:structurePanel:close"}
+{"op":"debug","cmd":"focus engine_console"}
+{"op":"wait","ticks":5}
+{"op":"screenshot","name":"engineer_at_work"}
+# A hit landing on our own deck: the blast, glowing, going cold, what stays.
+{"op":"debug","cmd":"shiphit land"}
+{"op":"debug","cmd":"focus hit"}
+{"op":"wait","ticks":1}
+{"op":"screenshot","name":"hit_blast_1"}
+{"op":"wait","ticks":8}
+{"op":"screenshot","name":"hit_blast_2"}
+{"op":"wait","ticks":12}
+{"op":"screenshot","name":"hit_glowing"}
+{"op":"wait","ticks":24}
+{"op":"screenshot","name":"hit_cold"}
+{"op":"wait","ticks":30}
+{"op":"screenshot","name":"hit_after"}
+{"op":"wait_until","path":"guns.damage.guns_out","lte":1,"max_ticks":4000}
+{"op":"debug","cmd":"focus near:autocannon"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"focused"}
+{"op":"wait","ticks":12}
+{"op":"wait_until","path":"guns.hits","gte":2,"max_ticks":2000}
+{"op":"screenshot","name":"a_gun_works_again"}
+{"op":"wait_until","path":"guns.fight.on","eq":false,"max_ticks":12000}
+{"op":"wait","ticks":4600}
+{"op":"screenshot","name":"after_the_fight"}

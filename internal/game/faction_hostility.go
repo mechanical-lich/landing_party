@@ -98,25 +98,34 @@ func (wm *WorldManager) contactFactions(loc *campaign.Location) {
 			continue
 		}
 		c.SetStance(f, campaign.StanceHostile, loc)
-		components.SetFactionHostile(f, true)
-		d := campaign.LoadFactionData().Doctrine(c.DoctrineOf(f))
+		wm.markHostile(f)
 		name := f
-		if d != nil {
+		if d := campaign.LoadFactionData().Doctrine(c.DoctrineOf(f)); d != nil {
 			name = d.MorphAt(loc).Singular
-			for _, ms := range wm.loaded {
-				if ms == nil || ms.level == nil {
-					continue
-				}
-				for _, e := range ms.level.Entities {
-					if e != nil && e.HasComponent(rlcomponents.Description) &&
-						e.GetComponent(rlcomponents.Description).(*rlcomponents.DescriptionComponent).Faction == f {
-						seedHostility(e, d, true)
-					}
-				}
-			}
 		}
 		log.Printf("[faction] %s turned hostile: the player landed on %s", f, loc.Name)
 		message.PostMessage("Alert", fmt.Sprintf("The %s on %s takes your landing as a threat. It is hostile now.", name, loc.Name))
+	}
+}
+
+// markHostile has everyone on every loaded level know faction f for hostile,
+// its own people there too: at once, not at the next load.
+func (wm *WorldManager) markHostile(f string) {
+	components.SetFactionHostile(f, true)
+	d := campaign.LoadFactionData().Doctrine(wm.Campaign.DoctrineOf(f))
+	if d == nil {
+		return
+	}
+	for _, ms := range wm.loaded {
+		if ms == nil || ms.level == nil {
+			continue
+		}
+		for _, e := range ms.level.Entities {
+			if e != nil && e.HasComponent(rlcomponents.Description) &&
+				e.GetComponent(rlcomponents.Description).(*rlcomponents.DescriptionComponent).Faction == f {
+				seedHostility(e, d, true)
+			}
+		}
 	}
 }
 

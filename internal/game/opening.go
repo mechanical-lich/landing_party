@@ -416,6 +416,9 @@ func ftlRefuses(sh *playerShip, mode string) string {
 	if mode == campaign.ModeFTL && noDriveAboard(sh) {
 		return noDriveReason
 	}
+	if mode == campaign.ModeFTL && sh.rec.DriveHurt > 0 && sh.driveCondition() <= 0 {
+		return "the FTL drive is wrecked: regular speed only until the Engineer mends it" // DRAFT
+	}
 	return ""
 }
 

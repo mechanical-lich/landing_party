@@ -578,6 +578,16 @@ func (c *Campaign) Stance(faction string) string {
 // SetStance records faction's stance toward the player; it reports whether
 // it changed. Turning hostile is a Legends event at loc.
 func (c *Campaign) SetStance(faction, stance string, loc *Location) bool {
+	return c.setStance(faction, stance, loc, "faction_hostile")
+}
+
+// TurnedByFight has faction turn hostile over a fight near loc: SetStance,
+// told as what it was. It reports whether the stance changed.
+func (c *Campaign) TurnedByFight(faction string, loc *Location) bool {
+	return c.setStance(faction, StanceHostile, loc, "faction_hostile_fight")
+}
+
+func (c *Campaign) setStance(faction, stance string, loc *Location, event string) bool {
 	if c.Stance(faction) == stance {
 		return false
 	}
@@ -589,7 +599,7 @@ func (c *Campaign) SetStance(faction, stance string, loc *Location) bool {
 	}
 	c.Diplomacy[faction] = stance
 	if d := LoadFactionData().Doctrine(c.DoctrineOf(faction)); d != nil && stance == StanceHostile {
-		c.recordFaction("faction_hostile", loc, nil, d, nil)
+		c.recordFaction(event, loc, nil, d, nil)
 	}
 	return true
 }
