@@ -92,6 +92,7 @@ func (s *MainState) initCursorTools() {
 		gui.CursorModeCatch:     s.catchTool,
 		gui.CursorModeTakeApart: &takeApartTool{host: s},
 		gui.CursorModeHelm:      &helmTool{host: s},
+		gui.CursorModeForceDoor: &forceDoorTool{host: s},
 	}
 }
 

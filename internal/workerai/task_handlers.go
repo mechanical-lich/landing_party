@@ -1,6 +1,7 @@
 package workerai
 
 import (
+	"github.com/mechanical-lich/landing_party/internal/airlock"
 	"github.com/mechanical-lich/landing_party/internal/chatter"
 	"log"
 	"sort"
@@ -1040,11 +1041,43 @@ func handleAttackTask(level *world.Level, entity *ecs.Entity, wc *components.Wor
 	}
 }
 
+// moveHereGiveUp is how many of a person's turns their Move Here waits on
+// somebody in the way.
+const moveHereGiveUp = 40
+
+// walkHeldUp reports entity short of (x, y, z), a tile clear to stand on,
+// with somebody beside them who may be in the way.
+func walkHeldUp(level *world.Level, entity *ecs.Entity, x, y, z int) bool {
+	px, py, pz, ok := posOf(entity)
+	if !ok || px == x && py == y && pz == z || level.GetSolidEntityAt(x, y, z) != nil {
+		return false
+	}
+	var buf []*ecs.Entity
+	for _, d := range airlock.Sides {
+		buf = buf[:0]
+		level.GetEntitiesAt(px+d[0], py+d[1], pz, &buf)
+		for _, b := range buf {
+			if b.HasComponent(components.Worker) && !b.HasComponent(rlcomponents.Dead) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 func handleMoveTask(level *world.Level, entity *ecs.Entity, wc *components.WorkerComponent, aiMemory *rlcomponents.AIMemoryComponent) {
 	tx, ty, tz := wc.CurrentTask.X, wc.CurrentTask.Y, wc.CurrentTask.Z
 	if moved, _ := MoveTowardsTarget(level, entity, tx, ty, tz); moved {
+		wc.ApproachFailTicks = 0
 		return
 	}
+	// The player's Move Here waits a while for somebody in the way, as a
+	// party going in by one door is.
+	if wc.CurrentTask.Action == task_requests.MoveHereAction && walkHeldUp(level, entity, tx, ty, tz) && wc.ApproachFailTicks < moveHereGiveUp {
+		wc.ApproachFailTicks++
+		return
+	}
+	wc.ApproachFailTicks = 0
 	// Arrived. A hold (a director's: the hive's shot waiting by its spire)
 	// stands there until it is released.
 	if wc.CurrentTask.Data == task_requests.HoldHere {
@@ -1189,6 +1222,9 @@ func handleBuildTask(level *world.Level, entity *ecs.Entity, wc *components.Work
 								}
 							}
 							door.OwnedBy = faction
+							if buildRequest.Type == airlockBuild && level.Air != nil {
+								airlock.Fit(newEntity) // aboard a ship: opened and shut by order, as its own are
+							}
 						}
 						components.MarkBuilt(newEntity, sc.Name) // its builder's own (take_apart.go)
 						level.AddEntity(newEntity)

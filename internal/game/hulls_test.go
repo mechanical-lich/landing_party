@@ -1,6 +1,7 @@
 package game
 
 import (
+	"slices"
 	"strings"
 	"testing"
 
@@ -116,6 +117,15 @@ func TestHullsEveryVessel(t *testing.T) {
 				t.Fatalf("the run's hull is %s", got.ID)
 			}
 			st := shipStructures(lvl)
+			// The airlock's outer door is beyond its locked inner one: nobody
+			// reaches it.
+			st["airlock"] = slices.DeleteFunc(st["airlock"], func(e *ecs.Entity) bool {
+				pc, _ := entityPos(e)
+				return h.Glyph(pc.GetX(), pc.GetY()) == ' '
+			})
+			if len(st["airlock"]) != 1 {
+				t.Errorf("%d airlock doors in the hull's own walls, want 1", len(st["airlock"]))
+			}
 			start, engine := h.StartRoom(), h.EngineRoom()
 			in := func(bp string, r ship.Room) *ecs.Entity {
 				t.Helper()

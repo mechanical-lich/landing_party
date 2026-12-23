@@ -12,7 +12,6 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/config"
 	"github.com/mechanical-lich/landing_party/internal/factory"
 	"github.com/mechanical-lich/landing_party/internal/storage"
-	"github.com/mechanical-lich/landing_party/internal/workerai"
 	"github.com/mechanical-lich/landing_party/internal/world"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
 	"github.com/mechanical-lich/mlge/ecs"
@@ -170,10 +169,9 @@ func boardingCrew(d *campaign.Doctrine, n int) []string {
 }
 
 // materialiseBoarding builds a boarded ship's deck, once: the ship's hull
-// (crashed_ship by its class, docked: no furrow, with breaches to board
-// through) beside the docking deck, its crew armed with their own AI and
-// tagged as the fleet's, and its hold (a mothership's hoard) in a locker
-// aboard as loot.
+// (crashed_ship by its class, docked: no furrow) sealed, with one airlock,
+// its crew armed with their own AI and tagged as the fleet's, and its hold
+// (a mothership's hoard) in a locker aboard as loot.
 func materialiseBoarding(c *campaign.Campaign, loc *campaign.Location, level *world.Level) {
 	b := loc.Boarding
 	if b == nil || b.Built || level == nil {
@@ -231,12 +229,10 @@ func materialiseBoarding(c *campaign.Campaign, loc *campaign.Location, level *wo
 		}
 	}
 	stampAt(level, "crashed_ship", cx, cy, w, h, params, loc.Seed)
-	if !docked {
-		finishBoardedHull(level, cx-w/2, cy-h/2, w, h, cz) // its holes are breaches; its airlock
-	}
-	// The boarding party beams in at the hull's west end, through its
-	// breaches, away from the crew at its middle.
-	if !docked {
+	// Sealed, with its airlock and the gantry outside it the party beams
+	// onto. With no room for one, it beams in at the hull's west end, away
+	// from the crew at its middle.
+	if !docked && !finishBoardedHull(level, cx-w/2, cy-h/2, w, h, cz) {
 		x0 := cx - w/2
 		for _, dx := range []int{2, 3, 4} {
 			if x, y, z := freeLandingTile(level, x0+dx, cy, cz); x >= 0 {
@@ -270,13 +266,6 @@ func materialiseBoarding(c *campaign.Campaign, loc *campaign.Location, level *wo
 		armBoarder(e, d, b.Faction) // the ship's faction, never its doctrine (a rival colony's is "mirror")
 		if f != nil {
 			armFromHold(c, f, b.Faction, e)
-		}
-		if !workerai.AirProtected(e) {
-			// Armour from the hold in place of a piece of the outfit, aboard
-			// a hull full of holes: a space suit over it (decision 35).
-			if suit, err := factory.Create(workerai.SuitBlueprint, 0, 0, 0); err == nil {
-				workerai.PutOnSuit(e, suit)
-			}
 		}
 		level.AddEntity(e)
 	}

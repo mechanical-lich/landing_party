@@ -178,7 +178,7 @@
     "airlock": {
         "name": "Airlock",
         "type": "airlock",
-        "description": "Auto-opens for authorized factions. Keeps others out.",
+        "description": "DRAFT. On the ground: opens by itself for your people and keeps others out. Aboard a ship: opened and closed by order, and lets the air through while open. Two of them round a room make an airlock.",
         "build_time": 10,
         "is_entity": true,
         "cost": { "metal": 3, "crystal": 1 },

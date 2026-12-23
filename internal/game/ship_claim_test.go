@@ -30,6 +30,19 @@ import (
 // its level's state, the party and the helm.
 func claimDeckScene(t *testing.T, n int) (*campaign.Campaign, *WorldManager, *campaign.Location, *MainState, []*ecs.Entity, *ecs.Entity) {
 	t.Helper()
+	c, wm, loc, ms, party, helm := gantryScene(t, n)
+	at := ms.level.Regions["boarding_ship"][0]
+	for _, e := range party { // through the airlock already
+		x, y, z := freeLandingTile(ms.level, at[0]-4, at[1], at[2])
+		ms.level.PlaceEntity(x, y, z, e)
+	}
+	return c, wm, loc, ms, party, helm
+}
+
+// gantryScene is claimDeckScene with the party where it lands: on the
+// gantry outside the ship's airlock.
+func gantryScene(t *testing.T, n int) (*campaign.Campaign, *WorldManager, *campaign.Location, *MainState, []*ecs.Entity, *ecs.Entity) {
+	t.Helper()
 	saveInTempDir(t)
 	c, wm, to := interceptTrip(t, 12, 0)
 	if err := wm.Travel(to.ID); err != nil {

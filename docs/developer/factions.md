@@ -1705,8 +1705,9 @@ crew lists, the beam and the colony name go by what it orbits
 under the hull's box and stamps the hull, `crashed_ship` by the ship's
 class (scout, freighter, warship from the tier's name; the greyish saucer;
 a mothership the warship hull at 31×21), docked (`frame: station`, no
-furrow) with breaches, at `damage` 1, and tags `starting_floor` inside its
-west end; the crew in their fighting forms (`greenish_crew` fights as
+furrow), at `damage` 1, closes the gaps that tears in its outer wall and
+puts in one sealed airlock (`finishBoardedHull`, `the_ship.md`), with a
+gantry outside it tagged `starting_floor`, where the party beams in; the crew in their fighting forms (`greenish_crew` fights as
 `greenish`, scripted AI and all; a crew member whose form has no script of
 its own, the mirror's colonists, gets the humanoid fighting script under the
 ship's faction at hostility 8 and loses its idle `Worker`: `armBoarder`,

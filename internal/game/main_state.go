@@ -2060,6 +2060,8 @@ func (s *MainState) handleMouseClick(e input.MouseClickEvent) {
 				s.queueRetrieve(ent, tX, tY, s.camera.Z)
 			} else if orders && ent != nil && ent.HasComponent(components.Bed) && s.MainSettlement != nil {
 				s.addSleepTask(tX, tY)
+			} else if orders && components.AirlockDoorOf(ent) != nil && s.MainSettlement != nil {
+				s.clickAirlock(ent) // open, shut or force it (airlock_orders.go)
 			} else if orders && ent != nil && ent.HasComponent(components.Repairable) && s.MainSettlement != nil {
 				s.addRepairTask(ent)
 			} else if orders && s.clickPatches(ent, tX, tY) {
@@ -2201,7 +2203,7 @@ func (s *MainState) handleMouseClick(e input.MouseClickEvent) {
 						}
 					}
 				}
-			case gui.CursorModeRelocate, gui.CursorModeStore, gui.CursorModeDrop, gui.CursorModePickup, gui.CursorModeCatch, gui.CursorModeHelm:
+			case gui.CursorModeRelocate, gui.CursorModeStore, gui.CursorModeDrop, gui.CursorModePickup, gui.CursorModeCatch, gui.CursorModeHelm, gui.CursorModeForceDoor:
 				s.cursorTools[s.CursorMode].Click(tX, tY, s.camera.Z)
 			}
 		}
@@ -2553,6 +2555,9 @@ func (s *MainState) updateHovered() {
 		if derelict.IsDeadDoor(e) {
 			// Derelicts stage 2: a dead door, and what opens it. DRAFT.
 			return []string{"Dead: no power, jammed shut.", "Click to have a Labourer force it open."}
+		}
+		if l := s.airlockHover(e); l != nil {
+			return l
 		}
 		return penHover(s.level, e)
 	}

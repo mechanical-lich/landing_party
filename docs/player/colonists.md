@@ -343,13 +343,36 @@ caught in it drops what they are doing and walks out; someone asleep
 there wakes. Without air a person loses health steadily (from full, in
 about an hour of the day), and a long time without it leaves a vacuum
 wound that slows them while it heals. Once every breach in a room is
-patched it refills (about an hour; "(refilling)") and is safe again. A pod
+patched it refills (up to an hour, less in a small room; "(refilling)") and is safe again. A pod
 in a room without air will not open; its sleeper is safe inside.
-A ship you board has the holes your party came in by, so it has no air
-until it is yours and you patch every one. Board in full enviro gear.
+A rival's ship you board is sealed and has air, before you claim it and
+after, but you land outside it, in space: see [Airlocks](#airlocks). A derelict is torn open: it has no air until it is yours and you
+patch every breach. Board one in full enviro gear.
 Anyone going aboard without it (bare, or in other armour) takes a space suit
 from your rack; with none left they stay behind. It has few doors inside, so one breach can empty most
 of it until you build some.
+
+### Airlocks
+
+<!-- DRAFT: using the airlock (ship_stations_plan.md). -->
+A ship's airlock is a room between two airlock doors, one onto space and one
+into the ship. Click a shut door to have it opened, an open one to have it
+closed; anyone who can reach it does it. They do nothing by themselves. An
+open airlock door lets the air through. So with the outer door open the room
+between has none, and some time after you close it the air is back, sooner in
+a small room. Open the inner one then. **With both open, the ship loses its
+air:** nothing stops you.
+
+You can build your own aboard a ship: a room of any size with two airlock
+doors (**Doors > Airlock**).
+
+To board a rival's ship: your party lands on a platform outside. **Draft**
+them first, so that nobody is off shift. Click the outer door to have it
+forced (**Orders > Force a door** does the same), click a tile of the airlock
+for each person, close the door behind them, wait for the air, and open the
+inner door.
+
+### Life support aboard
 
 **Life support.** The unit in the ship's engine room keeps the air fresh, on
 auxiliary power too. Everyone awake aboard wears it, a point a day for every

@@ -169,7 +169,8 @@ crosses your path on the way to Ember Pit."). Answer it:
 Grey ships that have researched **Tractor Lock** catch you 10% more often,
 and those with **Cloak** have to pass closer to your line to meet you.
 
-**Boarding.** Beam a party onto the deck. The crew are aboard in their
+**Boarding.** Beam a party over: they land outside the ship, in space, and
+go in by its airlock (see [Airlocks](colonists.md#airlocks)). The crew are aboard in their
 fighting forms and the ship's hold is in a locker. Kill the whole crew and
 the ship is yours: the faction loses it, and the hold is your loot. Leave
 the deck with any of the crew still alive and the ship flies on with them.

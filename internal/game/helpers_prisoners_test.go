@@ -88,6 +88,11 @@ func colonyDeckScene(t *testing.T, crew, n int) (*campaign.Campaign, *WorldManag
 	if len(party) != n {
 		t.Fatalf("a party of %d, want %d", len(party), n)
 	}
+	at := ms.level.Regions["boarding_ship"][0]
+	for _, e := range party { // through the airlock already
+		x, y, z := freeLandingTile(ms.level, at[0]-4, at[1], at[2])
+		ms.level.PlaceEntity(x, y, z, e)
+	}
 	t.Cleanup(func() { wm.forceSurrender, wm.forceRefuse, wm.forceBreakOut = "", "", "" })
 	return c, wm, loc, ms, party
 }

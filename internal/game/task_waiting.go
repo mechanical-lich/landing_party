@@ -7,6 +7,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/components"
 	"github.com/mechanical-lich/landing_party/internal/lives"
 	"github.com/mechanical-lich/landing_party/internal/storage"
+	"github.com/mechanical-lich/landing_party/internal/task_requests"
 	"github.com/mechanical-lich/landing_party/internal/workerai"
 	"github.com/mechanical-lich/landing_party/internal/world"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
@@ -73,6 +74,9 @@ func taskWaiting(level *world.Level, owner, where string, t *task.Task) string {
 	}
 	if why := workerai.TakeApartWaiting(level, t); why != "" {
 		return why // its fixture in use (take_apart.go)
+	}
+	if task_requests.IsDoorAction(t.Action) {
+		return workerai.DoorWaiting(level, colonyWorkersOn(level, owner), t) // an airlock's door (door_orders.go)
 	}
 	var takers []*ecs.Entity
 	if !t.InProgress {

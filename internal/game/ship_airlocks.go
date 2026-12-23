@@ -5,6 +5,7 @@ import (
 	"log"
 	"strings"
 
+	"github.com/mechanical-lich/landing_party/internal/components"
 	"github.com/mechanical-lich/landing_party/internal/derelict"
 	"github.com/mechanical-lich/landing_party/internal/factory"
 	"github.com/mechanical-lich/landing_party/internal/ship"
@@ -15,14 +16,15 @@ import (
 	"github.com/mechanical-lich/mlge/ecs"
 )
 
-// The airlock and the holes of a ship not of data/hulls.json
-// (ship_stations_plan.md, decision 34). A boarded ship's hull is stamped
-// with gaps in its outer walls, plain floor open to space, for the party to
-// board by: finishBoardedHull makes each tile of them a hull breach and puts
-// one sealed airlock in the hull. Claimed, the ship has no air until the
-// player patches it. A deck built before this (an older save's) has its
-// gaps closed with airlocks once it is the player's (fitClaimedAirlocks),
-// so nobody living aboard loses their air to a load.
+// The airlock and the outer wall of a ship not of data/hulls.json
+// (ship_stations_plan.md, decisions 34 and 36). A boarded ship's hull is
+// stamped with gaps in its outer walls, plain floor open to space:
+// finishBoardedHull closes them with hull wall and puts one sealed airlock
+// in the hull, so the ship has its air from boarding on. A deck built before
+// decision 36 may keep the breaches made of its gaps then; one built before
+// 34 (no airlocks_fitted flag) has its gaps closed with airlocks once it is
+// the player's (fitClaimedAirlocks), so nobody living aboard loses their air
+// to a load.
 
 // airlocksFitted is the level flag of a deck whose gaps have been seen to,
 // as it was built or once claimed: once only, so a wall the player opens
@@ -188,19 +190,60 @@ func hullGaps(lvl *world.Level) [][][3]int {
 	return groups
 }
 
-// finishBoardedHull makes the gaps in a boarded ship's hull (footprint x0,
-// y0, w, h on deck z) hull breaches, and puts its airlock in: the outer wall
-// aft first, as a derelict's. It draws nothing from any random source.
-func finishBoardedHull(lvl *world.Level, x0, y0, w, h, z int) {
+// finishBoardedHull seals a boarded ship's hull (footprint x0, y0, w, h on
+// deck z): its gaps, and the rubble in its outer wall (a gap once dug out),
+// become hull wall, and its one airlock goes on: a chamber out from the
+// outer wall, aft first, as a derelict's door. Its outer door is the crew's
+// (Held), and outside it is the gantry the party beams onto; landing is
+// false with no room for one. It draws nothing from any random source.
+func finishBoardedHull(lvl *world.Level, x0, y0, w, h, z int) (landing bool) {
 	for _, g := range hullGaps(lvl) {
 		for _, t := range g {
-			lvl.SetMiddle(t[0], t[1], t[2], workerai.BreachTile, 0)
+			lvl.SetMiddle(t[0], t[1], t[2], derelict.HullWall, 0)
 		}
 	}
-	if x, y, _, _, ok := airlockCell(lvl, x0, y0, w, h, z); ok {
-		ship.SealedAirlock(lvl, x, y, z)
+	for y := y0; y < y0+h; y++ {
+		for x := x0; x < x0+w; x++ {
+			if outerRubble(lvl, x, y, z) {
+				lvl.SetMiddle(x, y, z, derelict.HullWall, 0)
+			}
+		}
+	}
+	x, y, dx, dy, ok := airlockCell(lvl, x0, y0, w, h, z, ship.ChamberReach+gantryLen)
+	landing = ok
+	if !ok {
+		x, y, dx, dy, ok = airlockCell(lvl, x0, y0, w, h, z, ship.ChamberReach)
+	}
+	if ok {
+		for k := 1; k <= ship.ChamberReach; k++ {
+			for side := -ship.ChamberSide; side <= ship.ChamberSide; side++ {
+				lvl.SetSurfaceZ(x+dx*k+dy*side, y+dy*k+dx*side, z)
+			}
+		}
+		_, outer := ship.SealedAirlock(lvl, x, y, z, dx, dy)
+		if ad := components.AirlockDoorOf(outer); ad != nil {
+			ad.Held = landing // with no way to it from outside, the party beams in and may use it
+		}
+		if landing {
+			layGantry(lvl, x+dx*ship.ChamberReach, y+dy*ship.ChamberReach, z, dx, dy)
+		}
 	}
 	markAirlocks(lvl)
+	return landing
+}
+
+// outerRubble reports rubble at (x, y, z) with open space beside it.
+func outerRubble(lvl *world.Level, x, y, z int) bool {
+	t := lvl.GetTilePtr(x, y, z)
+	if t == nil || t.Middle.IsEmpty() || world.TileDefinitions[t.Middle.Type].Name != "rubble_pile" {
+		return false
+	}
+	for _, d := range fourSides {
+		if openVoid(lvl, x+d[0], y+d[1], z) {
+			return true
+		}
+	}
+	return false
 }
 
 func markAirlocks(lvl *world.Level) {
@@ -248,7 +291,7 @@ func moveOff(lvl *world.Level, t [3]int) {
 }
 
 // fitClaimedAirlocks closes the gaps of a claimed ship whose deck was built
-// before finishBoardedHull, once. A ship launched from a yard is closed
+// before boarded hulls were finished (decision 34), once. A ship launched from a yard is closed
 // already.
 func (sh *playerShip) fitClaimedAirlocks(lvl *world.Level) {
 	if !claimedShip(sh.rec) || sh.rec.Make == yardBuiltMake || lvl.Flags[airlocksFitted] != nil {
@@ -259,7 +302,8 @@ func (sh *playerShip) fitClaimedAirlocks(lvl *world.Level) {
 }
 
 // claimedAirLine tells what a ship just claimed is like to breathe in: ""
-// when it holds its air, else how many holes it has and who of the player's
+// when it holds its air (a rival's ship, sealed), else (a derelict, a deck
+// built before decision 36) how many holes it has and who of the player's
 // aboard has nothing against it.
 func (sh *playerShip) claimedAirLine() string {
 	lvl := sh.level()
@@ -272,6 +316,9 @@ func (sh *playerShip) claimedAirLine() string {
 		return ""
 	}
 	line := fmt.Sprintf("Her hull is open to space in %d places: she has no air until they are patched.", len(sh.breaches())) // DRAFT
+	if len(sh.breaches()) == 0 {
+		line = "She has no air: something stands open to space. Look to her airlock." // DRAFT
+	}
 	var bare []string
 	for _, e := range sh.colonists() {
 		if workerai.CaughtWithoutAir(lvl, e) {

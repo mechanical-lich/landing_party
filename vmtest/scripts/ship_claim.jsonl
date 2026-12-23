@@ -46,6 +46,7 @@
 {"op":"key","key":"Space"}
 {"op":"assert","path":"paused","eq":true}
 {"op":"debug","cmd":"hour 9"}
+{"op":"debug","cmd":"boarding aboard"}
 # Outnumbered: the hover over the helm says by how many.
 {"op":"debug","cmd":"focus helm"}
 {"op":"wait","ticks":3}
@@ -76,9 +77,11 @@
 {"op":"assert","path":"player_ships.1.deck","eq":"100x100x4"}
 {"op":"assert","path":"campaign.ship_fleets.fl2","eq":null}
 {"op":"wait","ticks":5}
-{"op":"assert","path":"alerts.0.key","eq":"breach"}
-{"op":"assert","path":"alerts.1.text","eq":"NO AIR ABOARD"}
-{"op":"assert","path":"air.caught","eq":[]}
+# Sealed (ship stations, decision 36): no breach, air in
+# every room (none on the gantry outside, where the party lands), no alert.
+{"op":"assert","path":"alerts","eq":[]}
+{"op":"assert","path":"breach.count","eq":0}
+{"op":"assert","path":"air.count","eq":0}
 {"op":"screenshot","name":"claimed_aboard"}
 {"op":"click","target":"btn:dashboard"}
 {"op":"wait_until","path":"state","eq":"dashboard","max_ticks":60}

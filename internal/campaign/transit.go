@@ -153,8 +153,11 @@ type AirConfig struct {
 	// health.
 	HarmTurns int `json:"harm_turns"`
 	// RefillTicks is how long a compartment takes to have air again once
-	// its last breach is patched.
+	// its last breach is patched, at most.
 	RefillTicks int `json:"refill_ticks"`
+	// RefillPerTile is how long it takes for each tile of a small one, up
+	// to RefillTicks (0: RefillTicks whatever its size).
+	RefillPerTile int `json:"refill_ticks_per_tile"`
 }
 
 // OutcomeWeight is one exposure outcome and its weight.

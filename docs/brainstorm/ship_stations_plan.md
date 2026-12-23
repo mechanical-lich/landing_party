@@ -2247,3 +2247,255 @@ dev d836ac9 (its code is ed84fea's: soak and test logs in
   2026-12-21:** this said a claimed ship's tiles without air were a docking
   deck outside its hull. They were the whole inside of the ship, and the
   grey saucer's too, seen when the frames were opened; fixed (above). Every script plays through.
+
+## As built (decision 36: rival ships start sealed)
+
+Decision 36 replaces the part of 34 that made a boarded ship's holes hull
+breaches. Everything 34 and 35 say of derelicts, the five hulls and the
+player's saucer stands.
+
+- **The hull:** its script (`crashed_ship`) is unchanged and still tears
+  gaps. `finishBoardedHull` (`ship_airlocks.go`) now closes each with hull
+  wall, then puts in the one sealed airlock, aft first. So a rival ship has
+  air from boarding, before the claim and after it.
+- **Rubble in the outer wall** (some 4 tiles a hull) becomes wall too. It
+  held the air, but dug out it left floor open to space that is no breach:
+  no alert, and nothing to patch. Rubble inside the ship stays.
+- **Seeded generation:** no random draw and no entity ID moves (one airlock
+  as before; the suits taken out were never placed on the level, so had no
+  ID). The airlock itself stands elsewhere on some hulls (39 of 240 tried):
+  the closed wall can offer a better place aft.
+- **The claim's line** says nothing of the air on a sealed ship, and no HULL
+  BREACH or NO AIR line shows. No words were changed: the same line still
+  tells of a claimed derelict, or of a ship holed in an older save.
+- **A military ship's crew** no longer wear a space suit over their marine
+  armour. A party member in other armour, or bare, takes no suit aboard a
+  ship with air, and is not refused (`protectForDeck`, unchanged).
+- **The party** beams aboard at the west end as before; the airlock is no
+  way in or out.
+- **Older saves:** a deck already built keeps what it has. Built between
+  decisions 34 and 36, it keeps its breaches (and its crew their suits) and
+  is patched as before. Built before 34, its gaps are closed with airlocks
+  once it is claimed. A ship boarded from now on, in any save, is sealed.
+- **Tests:** `ship_airlocks_test.go`: every boarded class over 40 seeds (one
+  airlock, no gap, breach or outer rubble, one closed compartment, so every
+  room is reached from every other), a claimed ship with air, a party
+  boarding bare and in marine armour, each rival vessel. The tests of a
+  ship without air hole the hull themselves (`holeHull`). vmtest
+  `ship_claim` asserts no alert, no breach and air everywhere.
+
+Checks on 7504941 (2026-12-21; logs in `.claude/checks/7504941/`; another
+session's checks running beside them): `make vmtest-all` 103 of 103 (23:11 to
+23:17); `make test` passes (23:17 to 23:26; the game package 731 tests,
+campaign 183). States against a run of dev 3a843d6: 99 scripts identical;
+`ship_claim` and the three `prisoners_*` differ only in the air, the breaches,
+the alerts and the claim's line. No soak: only `materialiseBoarding` calls
+what changed, and no soak boards a ship. No `vmtest-check`: `vmhook.go` is
+untouched.
+
+**The airlock is still one locked door.** Shown it, the owner said an airlock
+is the space between an outer and an inner door, and to wait for the life
+support build before fixing it. Built after that: see the next section.
+
+**The owner's answers** (2026-12-21): "keep the hangar doors, leave the crew
+suits for ship combat". So a warship hull keeps the three blast doors in its
+hangar's outer wall, and whether a military crew needs protection when its
+hull is opened is settled when ship combat is designed.
+
+## As built (airlocks are chambers)
+
+The owner, 2026-12-21, shown the single door: "That's not an airlock though.
+If that door opens anyone in the bed would suffocate. An airlock is the space
+between the outer door and the inner ship. Like a pressurization chamber in an
+underwater research station." On 2026-12-22, shown the chamber on a rival scout
+and the colony ship: "Yes, finish it".
+
+- **What it is** (`ship.SealedAirlock`): an inner door in the hull's outer
+  wall, a chamber of 3 by 2 tiles built out from the hull, and an outer door
+  across from the inner one. No room loses floor. The hover names it
+  "Airlock" (DRAFT).
+- **Where:** the five hulls, off the engine room, at the same wall tile as
+  before; and every boarded ship, aft first.
+- **Air:** the chamber is a compartment of its own. With the outer door gone
+  the chamber alone is open to space; the ship is only with both gone.
+- **Both doors are locked.** Nobody goes in or out, the party still beams
+  aboard, and the air does not cycle. Using it is a later step.
+- **Not changed:** derelicts (one door, with the gantry outside it: the
+  party's way in) and ships already in a save, which keep their single door.
+- **Seeded generation:** no random draw moves; an ID given after the airlock
+  is one further along, for the second door.
+- **Tests:** `ship_airlocks_test.go` (`checkChamber`: every boarded class over
+  40 seeds, the five hulls), `hulls_test.go`, `ship_test.go`.
+- **Checks:** on the owner's word ("Don't run the full suite of tests that
+  take 25 minutes"), only the ship package's tests, the game tests on
+  airlocks, hulls, air and claims, and the vmtest scripts that show a hull. No
+  full `make test`, `vmtest-all` or soak.
+
+## Using the airlock: design note
+
+The owner's thought, 2026-12-22, in their words:
+
+> 1. order outer door opened (or forced open)
+> 2. airlock chamber depressurizes and loses air
+> 3. close outer door
+> 4. airlock chamber repressurizes and air is restored
+> 5. open inner door and enter ship.
+
+Everything below is the build's reading and proposals, not the owner's words.
+
+**What each step has to build on** (checked in code at 685f3b8):
+
+| Step | There today | Missing |
+|---|---|---|
+| 1. Open the outer door | A dead door is forced open by a click, as repair work (`derelict.ForceDoor`), on derelicts. A door opens by itself for its own faction unless locked. | An order to open one door; forcing a locked, working door that is another's |
+| 2. The chamber loses air | A compartment open to space has no air, at once; the harm, the tint and "(no air)" follow. The chamber is a compartment of its own. | An open door does not count: `findCompartments` seals at every door, open or shut, and `airSignature` does not see one open |
+| 3. Close the outer door | A door its own faction opened shuts when nobody of theirs is beside it | An order to close it; a forced door stays open for good, so could never cycle |
+| 4. The chamber refills | A closed compartment refills after `refill_ticks` (750, about an hour) | A shorter time of its own for six tiles (DRAFT number) |
+| 5. Open the inner door | As step 1 | The rule that one door opens only with the other shut and, for the inner one, with air in the chamber |
+
+Leaving the ship is the same in reverse.
+
+**The change to take care with** is an open door joining the air on its two
+sides. Kept to an airlock's two doors, no other door in the game changes.
+Every door would mean a breach empties the next room whenever someone walks
+through.
+
+**Forcing both doors** would open the ship to space: the danger the owner
+named ("anyone in the bed would suffocate"). It falls out of the same rule
+and needs nothing more built.
+
+**Questions for the owner**
+
+1. **Answered** (2026-12-22): "Through the airlock". Asked whether the party
+   should board through the airlock or keep beaming inside. So they beam onto
+   a gantry outside the outer door, as on a derelict, and come in by the
+   airlock. This replaces the party beaming inside a rival ship (decision
+   36's build). What follows from it: the gantry is open to space, so anyone
+   boarding needs the full outfit or a space suit again (`protectForDeck`
+   sees to it already), and the party can be held outside until the outer
+   door is open.
+2. **Answered** (2026-12-22), in the owner's words: "I think cycling an
+   airlock should be automatic. If you open the outerdoor and close it the
+   process of losing and air and refilling with air should happen
+   automatically. Opening the inner door is an order that can be given to
+   anyone. An order closes the inner door. It autocloses after awhile if no
+   one is standing in or next to it."
+
+   So there is no cycle order: the doors are ordered, and the air follows
+   them. The build's reading, for the owner to correct:
+   - **Orders:** Open and Close, on either door, done by anyone (no job
+     needed). The owner names the inner door; the outer is taken to work the
+     same way.
+   - **Closing by itself:** either door, after a while (DRAFT number) with
+     nobody in it or beside it.
+   - **One at a time:** an Open order on one door waits until the other is
+     shut, and the inner one also until the chamber has air again. Only
+     forcing a door gets round this, and that can empty the ship.
+   **Replaced** later on 2026-12-22, by the owner: "I'm thinking the airlock
+   stuff is too automatic and we might be over engineering it. I just want a
+   room with two doors. One that goes to space and one to the ship. It
+   doesn't need any extra mechanic or automatic opening/closing other than
+   the force commands. Ideally with the way things are designed already it
+   should provide a buffer to allow things from outside the ship to enter
+   safely. Closing the outer door lets the airlock refill with air, then they
+   can safely open the inner door. I don't want something that makes it a one
+   at a time with a command. The airlock should fit as many people as there
+   are tiles in the airlock room (big or small, up to whoever builds or
+   designs it) and then the player can order the door closed."
+
+   Then, asked whether there would be inner and outer doors: "Ok, so it's one
+   airlock door buildable and I use two of them to create the airlock
+   itself?" (told yes) "Send it".
+
+   So "It autocloses after awhile if no one is standing in or next to it" and
+   the one-at-a-time reading above no longer hold. The air still follows the
+   doors by itself.
+3. **Answered** (2026-12-22): "Build, no alarm". Asked whether forcing the
+   outer door should alert the rival's crew. So they notice only on sight,
+   as before.
+
+Left for the build unless the owner wants a say: whether it needs power, the
+unused `airlock_console`, derelicts getting a chamber, the refill's length.
+
+## As built (using the airlock)
+
+2026-12-22, on the design note above and the owner's words that replaced its
+answer 2.
+
+- **One airlock door.** Opened and closed by order only; it never moves by
+  itself and waits for no other door. It lets the air through while open; no
+  other door does. Two of them round a room, of any size, make an airlock.
+  Which one is onto space is read from what is beside it, not stored.
+- **Orders.** A click on a shut one has it opened, on an open one closed,
+  by anyone who can reach it, of any job. A close waits for the doorway to be
+  clear. A rival's door onto space is locked against the player: the click
+  has it forced (the work of a dead door, `force_work`), and after that it
+  opens and closes to orders. Orders > Force a door does the same, and forces
+  a dead door.
+- **The player's risk.** With both doors open a boarded or claimed ship loses
+  its air. Aboard the player's own hulls the doorways hold their seals, so
+  only the engine room does. Nothing stops an order that does this.
+- **Refill by size.** A closed room takes `refill_ticks_per_tile` (30) for
+  each of its tiles, `refill_ticks` (750) at most: 180 ticks, about fifteen
+  minutes of the day, for the hulls' six-tile chambers. Rooms of 25 tiles and
+  up take 750 as before; the smaller rooms of the player's hulls take 600
+  (20 tiles) to 720 (24), and one of 9 tiles 270.
+- **Landing.** The party beams onto a gantry of 5 by 5 outside the outer door
+  (`layGantry`, a derelict's), in space: anyone without the full outfit takes
+  a space suit from the racks, or stays home. A hull with no room for one
+  would land them inside as before; none of the hulls tried needs it.
+- **No alarm**: the crew react on sight.
+- **Building one.** The Airlock of the Doors menu, built aboard a ship, is
+  this door. Built on the ground it opens by itself for its owners as it
+  always has: bases, rival colonies and stations use it as a plain door. One
+  built into a hull on a yard is a ground door too, and stays one once the
+  ship is launched.
+- **Going in together.** A ground click sends one person, anywhere in the
+  game: it queues one order, which the first person free takes. Someone off
+  shift (asleep, or in free time) takes none, so in a party with one person
+  on shift that one walked to every tile clicked. Drafted people answer at
+  any hour, one to a click. There is no order that sends several people at
+  once, and none was invented (set aside, below). One fault was mended: a
+  Move Here held up by somebody in the way counted as arrived, so whoever
+  stood second at a door lost theirs; it now waits up to 40 of their turns.
+
+**Open: not answered by the owner**
+
+1. Refill time by the room's size, for every room: built so on the
+   coordinator's recommendation. The alternative is a separate short time for
+   airlocks.
+2. Only airlock doors let the air through while open; ordinary doors keep
+   their seal: built so on the coordinator's recommendation. The alternative
+   is every door.
+3. Whether a door built into a hull on a yard should become this one at the
+   launch: not built. The build recommends yes, for those in the outer wall.
+
+Set aside: an order to send a party (the build had recommended dragging a box
+with Move Here). People walking themselves through replaces it, in the
+coordinator's reading, not the owner's words; see the next section.
+
+Not built: power, the `airlock_console`, a derelict's chamber. Ships already
+in a save are as they were: single doors, and a deck boarded earlier keeps
+its landing inside.
+
+All new in-game text is marked DRAFT in the code. No art was needed; the
+Open, Close and Force door orders have no icon of their own.
+
+## People work the airlock themselves (not built)
+
+The next piece after the airlock above: its own design note first, then a
+build. The owner, 2026-12-22, after reading the build's report:
+
+> This actually raises a question I hadn't thought about. In general this is
+> a very indirect control style game and this is a more hands on feature. In
+> general if this was being used because someone was exiting the ship to
+> repair the outer hull or some structure outside the ship or station they
+> should know how to navigate an airlock. For combat maybe this should be
+> something similar. They know how to navigate the airlock, which itself
+> functions as I described. It would be nice if they could group each other
+> into the airlock if they have paths that require it but that could be a
+> future feature. Think of it like people knowing how to operate an elevator
+> in real life
+
+Asked whether to merge the branch as the base first, or hold it until people
+can work the airlock themselves: "Merge as base".

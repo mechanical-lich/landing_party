@@ -39,6 +39,7 @@
 {"op":"key","key":"Space"}
 {"op":"assert","path":"paused","eq":true}
 {"op":"debug","cmd":"hour 9"}
+{"op":"debug","cmd":"boarding aboard"}
 {"op":"debug","cmd":"prisoners surrender yes"}
 {"op":"assert","path":"crew_fighting","eq":2}
 {"op":"debug","cmd":"focus helm"}

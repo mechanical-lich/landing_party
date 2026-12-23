@@ -18,8 +18,8 @@ import (
 	"github.com/mechanical-lich/mlge/ecs"
 )
 
-// A ship's airlock, a boarded ship's holes, and the air aboard once it is
-// claimed (ship_stations_plan.md, decision 34).
+// A ship's airlock, a boarded ship's sealed hull, and the air aboard before
+// and after it is claimed (ship_stations_plan.md, decisions 34 to 36).
 
 // boardedHull is a boarded ship's hull of a class alone in open space, as
 // materialiseBoarding stamps it.
@@ -56,17 +56,89 @@ func insideVented(lvl *world.Level) (vented, all int) {
 	return vented, all
 }
 
-// lockedAirlocks counts the sealed airlocks on lvl.
-func lockedAirlocks(lvl *world.Level) int {
-	n := 0
+// airlockDoors is the sealed airlock doors on lvl.
+func airlockDoors(lvl *world.Level) []*ecs.Entity {
+	var out []*ecs.Entity
 	for _, list := range [][]*ecs.Entity{lvl.Entities, lvl.StaticEntities} {
 		for _, e := range list {
 			if e != nil && e.Blueprint == "airlock" && e.GetComponent(rlcomponents.Door).(*rlcomponents.DoorComponent).Locked {
-				n++
+				out = append(out, e)
+			}
+		}
+	}
+	return out
+}
+
+// airlessInside counts lvl's floor without air but for the gantry's.
+func airlessInside(lvl *world.Level) int {
+	gantry := gantryTiles(lvl, doorPlaces(lvl), findCompartments(lvl, nil))
+	n := 0
+	for z := 0; z < lvl.GetDepth(); z++ {
+		for y := 0; y < lvl.Height; y++ {
+			for x := 0; x < lvl.Width; x++ {
+				if lvl.Airless(x, y, z) && classifyAir(lvl, x, y, z) == airFloor && !gantry[[3]int{x, y, z}] {
+					n++
+				}
 			}
 		}
 	}
 	return n
+}
+
+// checkChamber fails unless lvl has one airlock: two sealed doors, and
+// between them a chamber named for it, a compartment of its own that holds
+// air. With the outer door gone the chamber alone is open to space, and with
+// the inner one gone too the ship is. The doors are put back.
+func checkChamber(t *testing.T, what string, lvl *world.Level) {
+	t.Helper()
+	doors := airlockDoors(lvl)
+	if len(doors) != 2 {
+		t.Errorf("%s: %d sealed airlock doors, want 2", what, len(doors))
+		return
+	}
+	var room *world.Room
+	for i := range lvl.Rooms {
+		if lvl.Rooms[i].Name == "Airlock" {
+			room = &lvl.Rooms[i]
+		}
+	}
+	if room == nil {
+		t.Errorf("%s: no room named Airlock", what)
+		return
+	}
+	vented := func() (chamber, ship bool) {
+		c := findCompartments(lvl, nil)
+		in := c.at(room.X, room.Y, room.Z)
+		doors := doorPlaces(lvl)
+		for i := range c.list {
+			if i == in {
+				chamber = c.list[i].vented
+			} else {
+				ship = ship || c.list[i].vented && c.list[i].inside(lvl, doors) // not the gantry
+			}
+		}
+		if in < 0 || len(c.list[in].tiles) < room.W*room.H {
+			t.Errorf("%s: the chamber's floor is not one compartment", what)
+		}
+		return chamber, ship
+	}
+	inner, outer := doors[0], doors[1] // built in that order
+	if ch, sh := vented(); ch || sh {
+		t.Errorf("%s: shut, the chamber open to space %v, the ship %v", what, ch, sh)
+	}
+	for _, e := range []*ecs.Entity{outer, inner} {
+		e.AddComponent(&rlcomponents.DeadComponent{})
+		ch, sh := vented()
+		if !ch || e == outer && sh {
+			t.Errorf("%s: outer door gone, inner gone %v: the chamber open to space %v, the ship %v", what, e == inner, ch, sh)
+		}
+		if c := findCompartments(lvl, nil); e == inner && !c.list[c.at(room.X, room.Y, room.Z)].vented {
+			t.Errorf("%s: both doors gone and the ship holds its air", what)
+		}
+	}
+	for _, e := range doors {
+		e.RemoveComponent(rlcomponents.Dead)
+	}
 }
 
 // patchAll patches every breach on lvl, a ship of the player's.
@@ -93,17 +165,59 @@ var boardedClasses = []struct {
 	w, h  int
 }{{"scout", 15, 11}, {"freighter", 29, 17}, {"warship", 29, 17}, {"warship", 31, 21}, {"colony", 31, 17}, {"saucer", 17, 17}}
 
-// Every class of boarded hull, over many seeds: one sealed airlock, its
-// holes breaches the player can patch, and patched, closed. The shared
+// holeHull tears n breaches in the outer wall of the hull on lvl, each with
+// floor straight in from it: a deck built before decision 36.
+func holeHull(t *testing.T, lvl *world.Level, n int) {
+	t.Helper()
+	z := lvl.Regions["boarding_ship"][0][2]
+	var spots [][3]int
+	for y := 1; y < lvl.Height-1; y++ {
+		for x := 1; x < lvl.Width-1; x++ {
+			if classifyAir(lvl, x, y, z) != airWall || doorAt(lvl, x, y, z) {
+				continue
+			}
+			for _, d := range fourSides {
+				if openVoid(lvl, x+d[0], y+d[1], z) && classifyAir(lvl, x-d[0], y-d[1], z) == airFloor && !doorAt(lvl, x-d[0], y-d[1], z) {
+					spots = append(spots, [3]int{x, y, z})
+					break
+				}
+			}
+		}
+	}
+	if len(spots) < n {
+		t.Fatalf("%d places to hole the hull, want %d", len(spots), n)
+	}
+	for i := 0; i < n; i++ {
+		s := spots[i*len(spots)/n]
+		lvl.SetMiddle(s[0], s[1], s[2], workerai.BreachTile, 0)
+	}
+}
+
+// Every class of boarded hull, over many seeds: closed all round but for one
+// sealed airlock, a chamber between two doors (no breach, no gap, no rubble in the outer wall), with air
+// everywhere inside and every room reached from every other. The shared
 // random source is where it was.
-func TestBoardedHullsBreachesAndAirlock(t *testing.T) {
+func TestBoardedHullsSealedWithAirlock(t *testing.T) {
 	useContentTables(t)
-	most := 0
+	open, rubble := 0, 0
 	for _, k := range boardedClasses {
 		for seed := int64(1); seed <= 40; seed++ {
 			lvl := boardedHull(t, k.class, k.w, k.h, seed)
 			at := lvl.Regions["boarding_ship"][0]
 			what := fmt.Sprintf("%s seed %d", k.class, seed)
+			countRubble := func() int {
+				n := 0
+				for y := 0; y < lvl.Height; y++ {
+					for x := 0; x < lvl.Width; x++ {
+						if outerRubble(lvl, x, y, at[2]) {
+							n++
+						}
+					}
+				}
+				return n
+			}
+			open += len(hullGaps(lvl))
+			rubble += countRubble()
 			seedGlobalRand(t, 5)
 			want := rand.Int63()
 			seedGlobalRand(t, 5)
@@ -111,32 +225,33 @@ func TestBoardedHullsBreachesAndAirlock(t *testing.T) {
 			if rand.Int63() != want {
 				t.Fatalf("%s: drew from the shared random source", what)
 			}
-			if n := lockedAirlocks(lvl); n != 1 {
-				t.Errorf("%s: %d sealed airlocks, want 1", what, n)
+			checkChamber(t, what, lvl)
+			if g, b, r := len(hullGaps(lvl)), adriftBreaches(lvl, at[2]), countRubble(); g != 0 || b != 0 || r != 0 {
+				t.Errorf("%s: %d gaps, %d breaches, %d rubble in the outer wall", what, g, b, r)
 			}
-			if g := hullGaps(lvl); len(g) != 0 {
-				t.Errorf("%s: %d gaps that are no breach", what, len(g))
+			if v, all := insideVented(lvl); all != 2 || v != 0 {
+				t.Errorf("%s: %d compartments inside, %d open to space, want the ship and its airlock, shut", what, all, v)
 			}
-			most = max(most, adriftBreaches(lvl, at[2]))
-			patchAll(t, lvl)
-			if v, all := insideVented(lvl); v != 0 || all == 0 {
-				t.Errorf("%s: patched, %d of %d compartments open to space", what, v, all)
+			for _, e := range lvl.Entities {
+				if x, y, z, ok := entityXYZ(e); ok && e.Blueprint != "airlock" && classifyAir(lvl, x, y, z) == airWall {
+					t.Errorf("%s: %s walled in at %d,%d", what, e.Blueprint, x, y)
+				}
 			}
 		}
 	}
-	t.Logf("at most %d breach tiles in a hull", most)
+	if open == 0 || rubble == 0 {
+		t.Fatalf("%d gaps and %d rubble before: nothing was tried", open, rubble)
+	}
 }
 
-// Each of the five hulls stands with its one sealed airlock, reached from
-// inside, and holds its air.
+// Each of the five hulls stands with its one sealed airlock, inner door,
+// chamber and outer door, and holds its air.
 func TestHullsHaveAnAirlock(t *testing.T) {
 	for _, v := range expedition.Get().Vessels {
 		_, wm := newSetupRun(t, 21, expedition.Picks{Vessel: v.ID, Crew: "standard"})
 		sh := soleShip(wm)
 		lvl := sh.level()
-		if n := lockedAirlocks(lvl); n != 1 {
-			t.Errorf("%s: %d sealed airlocks, want 1", v.ID, n)
-		}
+		checkChamber(t, v.ID, lvl)
 		at, _ := sh.hull().AirlockSpot()
 		if !doorAt(lvl, at[0], at[1], at[2]) {
 			t.Errorf("%s: no airlock at %v", v.ID, at)
@@ -178,7 +293,69 @@ func TestAirlocksCloseEveryHull(t *testing.T) {
 	t.Logf("%d compartments were open, %d airlocks fitted", open, fitted)
 }
 
-// A claimed ship has no air until its breaches are patched: they are listed
+// A boarded rival ship has its air before the claim and after it (decision
+// 36): no HULL BREACH or NO AIR alert, nothing of the air in the claim's
+// line, and people move across in uniform, taking no suit.
+func TestClaimedRivalShipHasAir(t *testing.T) {
+	_, wm, loc, ms, party, _ := claimDeckScene(t, 2)
+	wm.TickBackground(nil)
+	if ms.level.Air == nil || airlessInside(ms.level) != 0 {
+		t.Fatal("a boarded ship with no air map, or tiles without air")
+	}
+	for _, e := range presenceBodies(ms.level, "fp777") {
+		e.AddComponent(&rlcomponents.DeadComponent{})
+	}
+	home := wm.ships[0]
+	wakeCrew(t, wm, 1)
+	sh, err := wm.claimDeck(loc, ms)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if l := sh.claimedAirLine(); l != "" {
+		t.Errorf("the claim's line tells of the air: %q", l)
+	}
+	stripVacuumGear(party[1])
+	hc := party[1].GetComponent(rlcomponents.Health).(*rlcomponents.HealthComponent)
+	before := hc.Health
+	tick := tickClock(t)
+	for i := 0; i < 1000; i++ {
+		tick()
+		wm.TickBackground(nil)
+	}
+	if hc.Health < before {
+		t.Errorf("lost %d health in uniform aboard a claimed ship", before-hc.Health)
+	}
+	if n := len(sh.breaches()); n != 0 || airlessInside(sh.level()) != 0 || len(airlockDoors(sh.level())) != 2 {
+		t.Errorf("claimed: %d breaches, %d tiles without air, %d airlock doors", n, airlessInside(sh.level()), len(airlockDoors(sh.level())))
+	}
+	if a, ok := airAlert(sh.ms); ok {
+		t.Errorf("air alert %q", a.Text)
+	}
+	if a, ok := breachAlert(sh.ms); ok {
+		t.Errorf("breach alert %q", a.Text)
+	}
+	moved := 0
+	suits := workerai.SuitsStored(home.level(), home.name())
+	for _, e := range home.colonists() {
+		if workerai.AirProtected(e) {
+			continue
+		}
+		if err := wm.TransferPerson(e, sh.rec.ID); err != nil {
+			t.Error(err)
+			continue
+		}
+		moved++
+		if components.WornSuit(e) != nil {
+			t.Error("took a suit to a ship with air")
+		}
+	}
+	if moved == 0 || workerai.SuitsStored(home.level(), home.name()) != suits {
+		t.Errorf("%d moved across; %d suits on the racks, want %d", moved, workerai.SuitsStored(home.level(), home.name()), suits)
+	}
+}
+
+// A ship claimed with holes in it (boarded in a save from before decision
+// 36) has no air until its breaches are patched: they are listed
 // on its own deck, NO AIR ABOARD, and the claim's line tells of them and of
 // anyone unprotected. One in uniform moves across in a suit from the rack,
 // or not at all. Patched and
@@ -190,14 +367,15 @@ func TestClaimedShipPatchedHasAir(t *testing.T) {
 	}
 	home := wm.ships[0]
 	wakeCrew(t, wm, 1)
+	holeHull(t, ms.level, 4)
 	sh, err := wm.claimDeck(loc, ms)
 	if err != nil {
 		t.Fatal(err)
 	}
 	lvl := sh.level()
 	holes := len(sh.breaches())
-	if holes == 0 || lockedAirlocks(lvl) != 1 {
-		t.Fatalf("%d breaches and %d airlocks aboard a claimed ship", holes, lockedAirlocks(lvl))
+	if holes == 0 || len(airlockDoors(lvl)) != 2 {
+		t.Fatalf("%d breaches and %d airlock doors aboard a claimed ship", holes, len(airlockDoors(lvl)))
 	}
 	if z := sh.breaches()[0][2]; z == ship.HullDeck {
 		t.Fatal("the claimed deck is HullDeck: listing breaches on other decks is not tried")
@@ -255,10 +433,11 @@ func TestClaimedShipPatchedHasAir(t *testing.T) {
 	}
 }
 
-// A ship whose deck was built before (an older save's: gaps, no flag) gets
+// A ship whose deck was built before airlocks (an older save's: gaps, no flag) gets
 // airlocks in its gaps on its first tick, once.
 func TestOldClaimedShipGetsAirlocks(t *testing.T) {
 	_, wm, loc, ms, _, _ := claimDeckScene(t, 1)
+	holeHull(t, ms.level, 4)
 	for _, e := range presenceBodies(ms.level, "fp777") {
 		e.AddComponent(&rlcomponents.DeadComponent{})
 	}
@@ -378,13 +557,15 @@ func TestAirlocksOnDerelictsAdrift(t *testing.T) {
 	}
 }
 
-// A boarded ship has no air from the first (decision 35): a party in the
+// A boarded ship open to space has no air from the first (decision 35): a party in the
 // full outfit is safe, one with armour in place of a piece or bare takes a
 // space suit from the rack, and with none left stays home and is told why.
 // Idle aboard, nobody takes the suit off; the ship's crew are unharmed.
-func TestBoardedShipHasNoAir(t *testing.T) {
+func TestBoardedShipWithHolesHasNoAir(t *testing.T) {
 	_, wm, _, ms, party, _ := claimDeckScene(t, 1)
 	lvl := ms.level
+	holeHull(t, lvl, 4)
+	ms.deckAir.update(lvl, nil, 0)
 	home := soleShip(wm)
 	if lvl.Air == nil {
 		t.Fatal("no air map on a boarded deck")
@@ -450,9 +631,9 @@ func TestBoardedShipHasNoAir(t *testing.T) {
 	}
 }
 
-// Every human rival's crew is safe aboard their own holed ship, a military
-// one's too, in marine armour from the hold over the outfit.
-func TestRivalCrewsSafeAboard(t *testing.T) {
+// Every human rival's ship has air from boarding, and nobody of its crew
+// wears a space suit, a military one's in marine armour from the hold.
+func TestRivalShipsHaveAir(t *testing.T) {
 	for _, v := range expedition.Get().Vessels {
 		_, wm, to := rivalTrip(t, 12, v.ID, "deliver")
 		if err := wm.Travel(to.ID); err != nil {
@@ -463,8 +644,8 @@ func TestRivalCrewsSafeAboard(t *testing.T) {
 			t.Fatalf("board: %v", err)
 		}
 		wm.TickBackground(nil)
-		if ms.level.Air == nil || !ms.level.Air.Any() {
-			t.Errorf("%s: a boarded ship with air everywhere", v.ID)
+		if ms.level.Air == nil || airlessInside(ms.level) != 0 {
+			t.Errorf("%s: a boarded ship with tiles without air", v.ID)
 		}
 		n, armoured := 0, 0
 		for _, e := range ms.level.Entities {
@@ -472,8 +653,8 @@ func TestRivalCrewsSafeAboard(t *testing.T) {
 				continue
 			}
 			n++
-			if !workerai.AirProtected(e) {
-				t.Errorf("%s: a crew member has nothing against the vacuum", v.ID)
+			if components.WornSuit(e) != nil {
+				t.Errorf("%s: a crew member in a space suit", v.ID)
 			}
 			if inv := e.GetComponent(rlcomponents.Inventory).(*rlcomponents.InventoryComponent); inv.Torso != nil && inv.Torso.Blueprint == "marine_torso" {
 				armoured++

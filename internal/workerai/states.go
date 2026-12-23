@@ -92,7 +92,7 @@ func HandleWorkerIdleState(level *world.Level, entity *ecs.Entity) {
 			// An explicit list (a type's tasks, the player's filters) limits
 			// the work a worker takes on its own, never where the player sends
 			// it: the ground click's task (no action) is always taken.
-			allowed := append(append([]task.TaskAction(nil), wc.AllowedTasks...), task_requests.MoveHereAction, task_requests.HelmAction)
+			allowed := append(append([]task.TaskAction(nil), wc.AllowedTasks...), task_requests.PlayerSentActions...)
 			t = pickAffordableTask(level, entity, &mySettlement.Tasks, sc.Name, allowed...)
 		}
 		// else: AllowedTasks is non-nil empty — all tasks blocked, t stays nil
@@ -212,6 +212,7 @@ func pickAffordableTask(level *world.Level, entity *ecs.Entity, tasks *task.Task
 		if (takes == nil && (!task_requests.IsFarmAction(t.Action) || components.IsPerson(entity)) || takes != nil && takes(t)) &&
 			(Unpowered == nil || !Unpowered(level, t)) &&
 			!takeApartWaits(level, t) && // its fixture in use (take_apart.go)
+			doorTaskReady(level, entity, t) && // an airlock's door: it may move, and they can reach it (door_orders.go)
 			canTakeVacuum(level, entity, t, settlementName) && // suited, or a suit free (hull_breach_plan.md)
 			!radiationKeepsOff(level, entity, t, settlementName) && // the game's choice on radiated ground: the protected's (radiation_avoidance_plan.md)
 			canAffordTask(level, entity, t, settlementName, checked) {
@@ -309,6 +310,8 @@ func HandleTaskState(level *world.Level, entity *ecs.Entity) {
 		handleStasisTask(level, entity, wc, aiMemory)
 	case task_requests.HelmAction:
 		handleHelmTask(level, entity, wc, aiMemory)
+	case task_requests.OpenDoorAction, task_requests.CloseDoorAction, task_requests.ForceDoorAction:
+		handleDoorTask(level, entity, wc, aiMemory)
 	case task_requests.CarryAction:
 		handleCarryTask(level, entity, wc, aiMemory)
 	case task_requests.TreatAction:

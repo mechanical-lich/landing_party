@@ -12,6 +12,7 @@ const (
 	CursorModePatch                 CursorModeType = "patch"
 	CursorModeTakeApart             CursorModeType = "take_apart"
 	CursorModeHelm                  CursorModeType = "helm"
+	CursorModeForceDoor             CursorModeType = "force_door"
 	CursorModeAttack                CursorModeType = "attack"
 	CursorModeSleep                 CursorModeType = "sleep"
 	CursorModeCancel                CursorModeType = "cancel"

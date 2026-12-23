@@ -235,6 +235,12 @@ const (
 	// order, taken by anyone as a ground click is; its Data is a
 	// HelmRequest.
 	HelmAction task.TaskAction = "helm"
+	// The player's orders on an airlock's door (ship_stations_plan.md,
+	// "Using the airlock"), taken by anyone who can reach it; the Data of
+	// each is a DoorRequest.
+	OpenDoorAction  task.TaskAction = "open_door"
+	CloseDoorAction task.TaskAction = "close_door"
+	ForceDoorAction task.TaskAction = "force_door"
 	// MoveHereAction is the player's ground click (no action: the worker
 	// walks there and does what the tile offers). A worker with an explicit
 	// task list (a type's, the player's filters) still takes it
@@ -325,10 +331,26 @@ type HelmRequest struct {
 	AX, AY  int
 }
 
-// PlayerSent reports a task the player sends someone to do, which anyone
-// takes whatever their job or task list: the ground click, the helm.
+// DoorRequest is a door order's Data: the work done on a forcing, of
+// Required.
+type DoorRequest struct {
+	Progress int `json:",omitempty"`
+	Required int `json:",omitempty"`
+}
+
+// IsDoorAction reports an order on an airlock's door.
+func IsDoorAction(action task.TaskAction) bool {
+	return action == OpenDoorAction || action == CloseDoorAction || action == ForceDoorAction
+}
+
+// PlayerSentActions is what the player sends someone to do, which anyone
+// takes whatever their job or task list: the ground click, the helm, an
+// airlock's doors.
+var PlayerSentActions = []task.TaskAction{MoveHereAction, HelmAction, OpenDoorAction, CloseDoorAction, ForceDoorAction}
+
+// PlayerSent reports one of PlayerSentActions.
 func PlayerSent(action task.TaskAction) bool {
-	return action == MoveHereAction || action == HelmAction
+	return action == MoveHereAction || action == HelmAction || IsDoorAction(action)
 }
 
 // HoldHere as a move task's Data: the worker stays on arrival until the task

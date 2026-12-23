@@ -467,6 +467,8 @@ var buildOrderItems = []hudBuildOrderItem{
 	{id: "take_apart", label: "Take apart", description: "Click one of your fixtures, or drag over several, to take it apart: a Labourer does it, in half the time it took to build, and some of what it cost comes back on the ground.", mode: CursorModeTakeApart},
 	// DRAFT: the Take the helm order (getting_a_ship_plan.md, stage 1).
 	{id: "helm", label: "Take the helm", description: "Click the helm of a ship you have boarded: one of your people goes to take it. The ship is yours if, when they reach it, your people able to fight aboard outnumber its crew able to fight, or none of its crew is left.", mode: CursorModeHelm},
+	// DRAFT: the Force a door order (ship_stations_plan.md, "Using the airlock").
+	{id: "force_door", label: "Force a door", description: "Click a dead door, or an airlock door locked against you, to have it forced open.", mode: CursorModeForceDoor},
 	{id: "store", label: "Store", description: "Pick an item, then choose a storage container to put it in.", mode: CursorModeStore},
 	{id: "drop", label: "Drop", description: "Open a colonist, pick something from their bag, then click a destination (ground or storage).", mode: CursorModeDrop},
 	{id: "cancel", label: "Cancel Task", description: "Cancel a pending construction or mining order.", mode: CursorModeCancel},

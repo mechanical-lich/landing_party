@@ -10,10 +10,10 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/mechanical-lich/landing_party/internal/airlock"
 	"github.com/mechanical-lich/landing_party/internal/components"
 	"github.com/mechanical-lich/landing_party/internal/factory"
 	"github.com/mechanical-lich/landing_party/internal/world"
-	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
 	"github.com/mechanical-lich/mlge/ecs"
 )
 
@@ -85,8 +85,9 @@ type HullDef struct {
 	// (ship stations stage 1: the colony ship gained its flanks and still
 	// builds and leaves the source as it did). None: the whole map draws.
 	Core []int `json:"core,omitempty"`
-	// Airlock is the map's outer wall tile (x, y) the ship's airlock stands
-	// in (ship_stations_plan.md, decision 34); none: no airlock.
+	// Airlock is the map's outer wall tile (x, y) the inner door of the
+	// ship's airlock stands in, its chamber built out from there
+	// (SealedAirlock; ship_stations_plan.md, decision 34); none: no airlock.
 	Airlock []int `json:"airlock,omitempty"`
 }
 
@@ -160,7 +161,8 @@ type Hull struct {
 	shield   [3]int
 	vat      [3]int
 	suitRack *[3]int // nil: no rack spot
-	airlock  *[3]int // nil: no airlock
+	airlock  *[3]int // its inner door; nil: no airlock
+	airOut   [2]int  // the way out of it
 	core     []int   // HullDef.Core
 	fixtures []Fixture
 	doorways []Doorway
@@ -475,17 +477,22 @@ func ParseHull(d HullDef, fixtures map[string]string) (*Hull, error) {
 		h.pods = append(h.pods, podsByRoom[r]...)
 	}
 	if len(d.Airlock) != 0 {
-		if len(d.Airlock) != 2 || !h.outerWall(d.Airlock[0], d.Airlock[1]) {
-			return nil, fmt.Errorf("airlock %v is not an outer wall with floor straight inside it", d.Airlock)
+		ok := len(d.Airlock) == 2
+		if ok {
+			h.airOut, ok = h.wayOut(d.Airlock[0], d.Airlock[1])
+		}
+		if !ok {
+			return nil, fmt.Errorf("airlock %v is not an outer wall with floor straight inside it and room for its chamber outside", d.Airlock)
 		}
 		h.airlock = &[3]int{h.OX + d.Airlock[0], h.OY + d.Airlock[1], HullDeck}
 	}
 	return h, nil
 }
 
-// outerWall reports a wall of the map at (x, y) with open space on one side
-// and floor straight across from it.
-func (h *Hull) outerWall(x, y int) bool {
+// wayOut is the way out to space through the map's wall at (x, y): floor
+// straight inside it, and open space outside with room for an airlock's
+// chamber. ok false when there is none.
+func (h *Hull) wayOut(x, y int) (out [2]int, ok bool) {
 	at := func(x, y int) byte {
 		if x < 0 || y < 0 || y >= len(h.grid) || x >= len(h.grid[0]) {
 			return glyphVoid
@@ -493,17 +500,24 @@ func (h *Hull) outerWall(x, y int) bool {
 		return h.grid[y][x]
 	}
 	if at(x, y) != glyphWall {
-		return false
+		return out, false
 	}
 	for _, d := range [4][2]int{{1, 0}, {-1, 0}, {0, 1}, {0, -1}} {
-		if at(x+d[0], y+d[1]) == glyphVoid && isFloorish(at(x-d[0], y-d[1])) {
-			return true
+		clear := isFloorish(at(x-d[0], y-d[1]))
+		for k := 1; k <= chamberDeep+1; k++ {
+			for side := -chamberHalf - 1; side <= chamberHalf+1; side++ {
+				clear = clear && at(x+d[0]*k+d[1]*side, y+d[1]*k+d[0]*side) == glyphVoid
+			}
+		}
+		if clear {
+			return d, true
 		}
 	}
-	return false
+	return out, false
 }
 
-// AirlockSpot is where the ship's airlock stands; ok false with none.
+// AirlockSpot is where the inner door of the ship's airlock stands; ok false
+// with none.
 func (h *Hull) AirlockSpot() (at [3]int, ok bool) {
 	if h.airlock == nil {
 		return at, false
@@ -511,17 +525,57 @@ func (h *Hull) AirlockSpot() (at [3]int, ok bool) {
 	return *h.airlock, true
 }
 
-// SealedAirlock puts a shut, locked airlock in the wall at (x, y, z): it
-// holds the air and nobody goes out by it.
-func SealedAirlock(level *world.Level, x, y, z int) *ecs.Entity {
+// The airlock chamber's floor: chamberDeep tiles out from the hull, and
+// chamberHalf either side of its doors.
+const (
+	chamberDeep = 2
+	chamberHalf = 1
+
+	// ChamberReach is how far the chamber and its outer wall stand out from
+	// the hull, ChamberSide how far either side of the doors.
+	ChamberReach = chamberDeep + 1
+	ChamberSide  = chamberHalf + 1
+)
+
+// SealedAirlock builds an airlock on the hull, out from its wall tile at
+// (x, y, z) in the direction (dx, dy): the inner door in that wall, a small
+// chamber outside it closed in by hull wall, and the outer door across from
+// the inner one. Both doors are shut and locked: they move by order
+// (package airlock), and with either open the other still holds the ship's
+// air. It needs open
+// space 2*chamberHalf+3 wide and chamberDeep+1 deep, and draws nothing from
+// any random source. It returns the two doors.
+func SealedAirlock(level *world.Level, x, y, z, dx, dy int) (inner, outer *ecs.Entity) {
+	for k := 1; k <= chamberDeep+1; k++ {
+		for side := -chamberHalf - 1; side <= chamberHalf+1; side++ {
+			tx, ty := x+dx*k+dy*side, y+dy*k+dx*side
+			level.ClearMiddle(tx, ty, z) // out of the vacuum
+			level.SetFloor(tx, ty, z, "hull_floor", world.TileVariantAt("hull_floor", tx, ty, z))
+			if k > chamberDeep || side < -chamberHalf || side > chamberHalf {
+				level.SetMiddle(tx, ty, z, "hull_wall", world.TileVariantAt("hull_wall", tx, ty, z))
+			}
+		}
+	}
+	ax, ay := x+dx-absInt(dy)*chamberHalf, y+dy-absInt(dx)*chamberHalf // the chamber's floor, its top left
+	w, h := 2*chamberHalf+1, chamberDeep
+	if dx != 0 {
+		w, h = chamberDeep, 2*chamberHalf+1
+	}
+	ax, ay = ax+min(dx, 0)*(chamberDeep-1), ay+min(dy, 0)*(chamberDeep-1)
+	level.AddRoom(ax, ay, z, w, h, "Airlock") // DRAFT
+	return airlockDoor(level, x, y, z), airlockDoor(level, x+dx*(chamberDeep+1), y+dy*(chamberDeep+1), z)
+}
+
+func absInt(n int) int { return max(n, -n) }
+
+// airlockDoor stands a shut airlock door in the wall at (x, y, z).
+func airlockDoor(level *world.Level, x, y, z int) *ecs.Entity {
 	e, err := factory.Create("airlock", x, y, z)
 	if err != nil {
 		log.Printf("[ship] airlock: %v", err)
 		return nil
 	}
-	if d, ok := e.GetComponent(rlcomponents.Door).(*rlcomponents.DoorComponent); ok {
-		d.Locked = true
-	}
+	airlock.Fit(e)
 	level.ClearMiddle(x, y, z)
 	level.AddEntity(e)
 	return e
@@ -745,7 +799,7 @@ func (h *Hull) Build(owner string) *world.Level {
 		level.AddEntity(e)
 	}
 	if at, ok := h.AirlockSpot(); ok {
-		SealedAirlock(level, at[0], at[1], at[2])
+		SealedAirlock(level, at[0], at[1], at[2], h.airOut[0], h.airOut[1])
 	}
 	return level
 }

@@ -4,6 +4,7 @@ import (
 	"math/rand"
 	"os"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/mechanical-lich/landing_party/internal/components"
@@ -458,6 +459,10 @@ func TestHullsFile(t *testing.T) {
 	}
 	if _, err := ParseHull(HullDef{ID: "x", Map: colonyMap, Airlock: []int{8, 7}}, nil); err == nil {
 		t.Error("an airlock in an inner wall parsed")
+	}
+	boxed := append(append([]string{}, colonyMap...), strings.Repeat(" ", 25)+"#")
+	if _, err := ParseHull(HullDef{ID: "x", Map: boxed, Airlock: colonyAirlock}, nil); err == nil {
+		t.Error("an airlock with no room outside for its chamber parsed")
 	}
 }
 

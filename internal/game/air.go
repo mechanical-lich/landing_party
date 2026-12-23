@@ -3,8 +3,10 @@ package game
 import (
 	"math"
 
+	"github.com/mechanical-lich/landing_party/internal/airlock"
 	"github.com/mechanical-lich/landing_party/internal/campaign"
 	"github.com/mechanical-lich/landing_party/internal/ship"
+	"github.com/mechanical-lich/landing_party/internal/workerai"
 	"github.com/mechanical-lich/landing_party/internal/world"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
 	"github.com/mechanical-lich/mlge/ecs"
@@ -14,9 +16,10 @@ import (
 // stage 2b; decisions 23 and 31). No gas: a ship's walkable floor parts
 // into compartments, closed in by walls, rubble, doors (open or shut: a
 // door holds its seal) and the hull map's doorways (seals people walk
-// through). A compartment that holds a tile open to space, or touches
+// through). An airlock door alone holds none while open (package airlock). A compartment that holds a tile open to space, or touches
 // nothing at all (the edge of a deck with no hull), has no air; it empties
-// at once. Once its last breach is patched it refills after refill_ticks.
+// at once. Closed up again it refills in a time by its size, refill_ticks at
+// most.
 // A doorway or door has air while a compartment beside it has. The map is
 // the level's (world.Level.Air), set on the player's ships and on the decks
 // they board (a rival's ship, a derelict: decision 35), looked at
@@ -61,6 +64,14 @@ func (a *deckAir) step(lvl *world.Level, hull *ship.Hull) {
 	a.update(lvl, hull, n)
 }
 
+// refillTicks is how long a room of n tiles takes to have air again.
+func refillTicks(cfg campaign.AirConfig, n int) int {
+	if cfg.RefillPerTile <= 0 {
+		return cfg.RefillTicks
+	}
+	return min(n*cfg.RefillPerTile, cfg.RefillTicks)
+}
+
 // stepAir is one tick of sh's air.
 func (wm *WorldManager) stepAir(sh *playerShip) {
 	if sh == nil || sh.rec == nil || !sh.rec.Deck {
@@ -89,7 +100,7 @@ func (wm *WorldManager) stepDeckAirs() {
 
 // airSignature is a hash of what parts compartments within box (x0, y0,
 // z0, x1, y1, z1 inclusive) of lvl: each tile's middle and whether it has a
-// floor, and every door's place. 0 for no box.
+// floor, and every door's place and whether it holds its seal. 0 for no box.
 func airSignature(lvl *world.Level, box [6]int) uint64 {
 	if box == ([6]int{}) {
 		return 0
@@ -119,7 +130,11 @@ func airSignature(lvl *world.Level, box [6]int) uint64 {
 				continue
 			}
 			if x, y, z, ok := entityXYZ(e); ok {
-				mix(uint64(x)<<40 | uint64(y)<<20 | uint64(z))
+				v := uint64(x)<<40 | uint64(y)<<20 | uint64(z)<<1
+				if airlock.LetsAirThrough(e) {
+					v |= 1 // the low bit: two high ones cancel out in the hash
+				}
+				mix(v)
 			}
 		}
 	}
@@ -171,22 +186,26 @@ func (a *deckAir) update(lvl *world.Level, hull *ship.Hull, elapsed int) {
 	next := world.NewAirMap(lvl.Width, lvl.Height, lvl.GetDepth())
 	next.HarmTurns = cfg.HarmTurns
 	refill := map[int]int{}
-	for _, c := range comps.list {
+	var bare []int // the compartments inside the hull without air
+	for i := range comps.list {
+		c := &comps.list[i]
 		none := c.vented
 		if !none {
 			left := -1
-			was := false
+			was := 0
 			for _, t := range c.tiles {
 				if prev.None(t[0], t[1], t[2]) {
-					was = true
+					was++
 				}
 				if r, ok := a.refill[comps.key(t)]; ok && r > left {
 					left = r
 				}
 			}
-			if was {
+			// A room opened to a bigger one that has air shares it (an
+			// airlock not yet refilled, opened into the ship).
+			if 2*was > len(c.tiles) {
 				if left < 0 {
-					left = cfg.RefillTicks
+					left = refillTicks(cfg, len(c.tiles))
 				} else {
 					left -= a.refilled(elapsed)
 				}
@@ -200,7 +219,7 @@ func (a *deckAir) update(lvl *world.Level, hull *ship.Hull, elapsed int) {
 		}
 		if none {
 			if c.inside(lvl, doors) {
-				a.in = append(a.in, c.tiles[len(c.tiles)/2])
+				bare = append(bare, i)
 			}
 			for _, t := range c.tiles {
 				next.SetNone(t[0], t[1], t[2], true)
@@ -220,6 +239,11 @@ func (a *deckAir) update(lvl *world.Level, hull *ship.Hull, elapsed int) {
 		}
 		if any && all {
 			next.SetNone(b[0], b[1], b[2], true)
+		}
+	}
+	for _, i := range bare {
+		if !comps.isAirlock(lvl, i, next) {
+			a.in = append(a.in, comps.list[i].tiles[len(comps.list[i].tiles)/2])
 		}
 	}
 	a.refill = refill
@@ -256,6 +280,38 @@ func (c *compartment) inside(lvl *world.Level, doors map[[3]int]bool) bool {
 		}
 	}
 	return 2*n > len(c.tiles)
+}
+
+// isAirlock reports compartment i at work as an airlock, whoever built it:
+// whole, with two airlock doors or more, one of them shut on a bigger room
+// that has its air. It being without air is no news.
+func (c *compartments) isAirlock(lvl *world.Level, i int, air *world.AirMap) bool {
+	for _, t := range c.list[i].open {
+		if workerai.IsBreach(lvl, t[0], t[1], t[2]) {
+			return false
+		}
+	}
+	n, holds := 0, false
+	for _, e := range airlock.Doors(lvl) {
+		x, y, z, ok := entityXYZ(e)
+		if !ok {
+			continue
+		}
+		if c.at(x, y, z) == i {
+			n++ // open
+			continue
+		}
+		sides := c.beside([3]int{x, y, z})
+		if !containsInt(sides, i) {
+			continue
+		}
+		n++
+		for _, o := range sides {
+			t := c.list[o].tiles[0]
+			holds = holds || len(c.list[o].tiles) > len(c.list[i].tiles) && !air.None(t[0], t[1], t[2])
+		}
+	}
+	return n >= 2 && holds
 }
 
 // mapHull is sh's hull when it is one of data/hulls.json's, whose rooms and
@@ -354,7 +410,7 @@ func findCompartments(lvl *world.Level, hull *ship.Hull) *compartments {
 	}
 	for _, list := range [][]*ecs.Entity{lvl.Entities, lvl.StaticEntities} {
 		for _, e := range list {
-			if e == nil || !e.HasComponent(rlcomponents.Door) || e.HasComponent(rlcomponents.Dead) {
+			if e == nil || !e.HasComponent(rlcomponents.Door) || e.HasComponent(rlcomponents.Dead) || airlock.LetsAirThrough(e) {
 				continue
 			}
 			if x, y, z, ok := entityXYZ(e); ok {

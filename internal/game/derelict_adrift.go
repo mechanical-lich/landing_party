@@ -181,7 +181,7 @@ func sealHull(level *world.Level, x0, y0, w, h, z int) {
 // hull's middle. With none (a hull of another shape), the party beams in
 // at the hull's west end, as onto a boarded ship.
 func derelictAirlock(level *world.Level, d *campaign.Derelict, x0, y0, w, h, z int) {
-	bx, by, dx, dy, ok := airlockCell(level, x0, y0, w, h, z)
+	bx, by, dx, dy, ok := airlockCell(level, x0, y0, w, h, z, gantryLen)
 	if !ok {
 		for _, ox := range []int{2, 3, 4} {
 			if x, y, zz := freeLandingTile(level, x0+ox, y0+h/2, z); x >= 0 {
@@ -203,8 +203,13 @@ func derelictAirlock(level *world.Level, d *campaign.Derelict, x0, y0, w, h, z i
 		outcome = derelict.Rules().RollDoorway(rand.New(rand.NewSource(d.Seed^airlockSalt)), d.Decay)
 	}
 	derelict.HullAirlock(level, d.Look(), bx, by, z, outcome)
-	// The gantry: gantryLen tiles out, gantryHalf either side; the party
-	// beams onto its middle.
+	layGantry(level, bx, by, z, dx, dy)
+}
+
+// layGantry lays the gantry outside the airlock door at (bx, by, z), out
+// from it by (dx, dy): gantryLen tiles out, gantryHalf either side. The
+// party beams onto its middle.
+func layGantry(level *world.Level, bx, by, z, dx, dy int) {
 	for k := gantryLen; k >= 1; k-- {
 		for side := -gantryHalf; side <= gantryHalf; side++ {
 			x, y := bx+dx*k+dy*side, by+dy*k+dx*side
@@ -226,8 +231,8 @@ func workerAtBreach(level *world.Level, x, y, z int) bool {
 }
 
 // airlockCell is the wall cell (x, y) of the airlock and the way out of it
-// (dx, dy); ok false with none.
-func airlockCell(level *world.Level, x0, y0, w, h, z int) (x, y, dx, dy int, ok bool) {
+// (dx, dy), with open space for deep tiles out from it; ok false with none.
+func airlockCell(level *world.Level, x0, y0, w, h, z, deep int) (x, y, dx, dy int, ok bool) {
 	wall := func(x, y int) bool {
 		t := level.GetTilePtr(x, y, z)
 		return t != nil && !t.Middle.IsEmpty() && world.TileBase(world.TileDefinitions[t.Middle.Type].Name) == derelict.HullWall
@@ -251,7 +256,7 @@ func airlockCell(level *world.Level, x0, y0, w, h, z int) (x, y, dx, dy int, ok 
 					continue
 				}
 				clear := true
-				for k := 1; k <= gantryLen && clear; k++ {
+				for k := 1; k <= deep && clear; k++ {
 					for side := -gantryHalf; side <= gantryHalf; side++ {
 						if !space(cx+dir[0]*k+dir[1]*side, cy+dir[1]*k+dir[0]*side) {
 							clear = false

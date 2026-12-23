@@ -215,6 +215,9 @@ func vmState(cur state.StateInterface) map[string]any {
 			}
 		}
 		out["alerts"] = vmShipAlerts(s) // the ship alerts on screen (ship_alerts.go)
+		if a := s.vmAirlockState(); a != nil {
+			out["airlock"] = a // the doors of the airlock on screen (airlock_orders.go)
+		}
 		out["camera"] = map[string]any{"x": s.camera.X, "y": s.camera.Y, "z": s.camera.Z, "tile_w": s.camera.TileW}
 		if s.level != nil {
 			// What the view is centred on: its named room and station
@@ -951,6 +954,16 @@ func vmTarget(cur state.StateInterface, name string) (guest.Rect, bool) {
 			}
 			return vmTileTarget(s, fmt.Sprintf("%d,%d,%d", p[0], p[1], p[2]))
 		})
+		// airlock:<n> is the nth tile of the floor between the airlock's
+		// doors, in reading order.
+		r.Handle("airlock", func(rest string) (guest.Rect, bool) {
+			n, err := strconv.Atoi(rest)
+			_, _, ch := airlockDoorsOf(s.level)
+			if err != nil || n < 0 || n >= len(ch) {
+				return guest.Rect{}, false
+			}
+			return vmTileTarget(s, fmt.Sprintf("%d,%d,%d", ch[n][0], ch[n][1], ch[n][2]))
+		})
 		// focused is the tile of the entity the last "focus" debug command
 		// centred the camera on, where it stands now.
 		r.Handle("focused", func(string) (guest.Rect, bool) {
@@ -1453,7 +1466,7 @@ func vmCandidates(cur state.StateInterface) []string {
 		"inspector:beam", "inspector:list", "inspector:amount", "inspector:all", "inspector:close",
 		"menu:save", "menu:load", "menu:newgame", "menu:quit",
 		"modal:colonistModal:close", "modal:craftingModal:close", "modal:researchModal:close",
-		"inspect:close", "inspect:wake", "inspect:sleep", "inspect:pick", "inspect:crop", "inspect:sow", "inspect:slaughter", "inspect:launch", "yard:gap", "yard:helm", "yard:helm_up", "yard:stairs", "yard:spot", "dash:podsBtn", "dash:tmFTL", "dash:tmRegular", "dash:tmCancel", "btn:ff", "unittab:who", "unittab:work", "unittab:status", "unittab:gear", "focused",
+		"inspect:close", "inspect:wake", "inspect:sleep", "inspect:pick", "inspect:crop", "inspect:sow", "inspect:slaughter", "inspect:launch", "yard:gap", "yard:helm", "yard:helm_up", "yard:stairs", "yard:spot", "airlock:0", "airlock:1", "airlock:2", "airlock:3", "airlock:4", "airlock:5", "dash:podsBtn", "dash:tmFTL", "dash:tmRegular", "dash:tmCancel", "btn:ff", "unittab:who", "unittab:work", "unittab:status", "unittab:gear", "focused",
 		"tutorial:skip", "tutorial:manual", "tutorial:close", "tutorial:collapse",
 		"popup:pause", "popup:travel", "popup:ignore", "popup:evade", "popup:board", "popup:parley",
 		"hud:cat_orders", "hud:cat_walls", "hud:cat_floors", "hud:cat_stairs", "hud:cat_structures", "hud:cat_doors",
@@ -2933,10 +2946,34 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 		// colonist beside it, so its field of view shows the hull and the
 		// crew (phase D). "boarding kill" kills the crew aboard and checks
 		// the deck at once: the ship is taken (multiple_ships_plan.md,
-		// decision 16).
+		// decision 16). "boarding aboard" and "boarding draft" are below.
 		s, ok := cur.(*MainState)
 		if !ok || s.level == nil || s.location() == nil || s.location().Boarding == nil {
 			return "", fmt.Errorf("boarding needs a boarded ship's deck on screen")
+		}
+		if rest == "draft" {
+			// "boarding draft" drafts the whole party, as their Work tab
+			// does: off shift they would answer no order.
+			n := 0
+			for _, e := range colonyWorkersOn(s.level, s.colonyName()) {
+				setDrafted(e, true)
+				n++
+			}
+			return fmt.Sprintf("boarding: %d drafted", n), nil
+		}
+		if rest == "aboard" {
+			// "boarding aboard" puts the whole party inside the hull, past
+			// its airlock (a script about something else).
+			at, n := s.level.Regions["boarding_ship"], 0
+			if len(at) == 0 {
+				return "", fmt.Errorf("no boarding_ship region")
+			}
+			for _, e := range colonyWorkersOn(s.level, s.colonyName()) {
+				x, y, z := freeLandingTile(s.level, at[0][0]-4, at[0][1], at[0][2])
+				s.level.PlaceEntity(x, y, z, e)
+				n++
+			}
+			return fmt.Sprintf("boarding: %d aboard", n), nil
 		}
 		if rest == "kill" {
 			wm := vmWorld(cur)
@@ -3864,6 +3901,8 @@ func vmFind(level *world.Level, spec string) *ecs.Entity {
 			return e.HasComponent(components.Datapad)
 		case spec == "dead_door": // a door decay left dead, to force (derelicts stage 2)
 			return derelict.IsDeadDoor(e)
+		case spec == "airlock_inner" || spec == "airlock_outer": // a door of an airlock's chamber
+			return components.AirlockDoorOf(e) != nil && ontoSpace(level, e) == (spec == "airlock_outer")
 		case spec == "storage":
 			return e.HasComponent(components.Storage)
 		case spec == "structure":

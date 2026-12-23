@@ -33,7 +33,7 @@ type savedTask struct {
 func persistableData(data any) bool {
 	switch d := data.(type) {
 	case nil, task_requests.BuildRequest, task_requests.DigRequest, task_requests.ConvertRequest, task_requests.CraftRequest, task_requests.FarmRequest, task_requests.CollectRequest,
-		*task_requests.ResearchRequest, *task_requests.SleepRequest, task_requests.TakeApartRequest, task_requests.HelmRequest:
+		*task_requests.ResearchRequest, *task_requests.SleepRequest, task_requests.TakeApartRequest, task_requests.HelmRequest, task_requests.DoorRequest:
 		return true
 	case task_requests.MineRequest:
 		return d.Target == nil
@@ -240,6 +240,9 @@ func decodeTaskData(action task.TaskAction, raw json.RawMessage) (any, error) {
 		return d, json.Unmarshal(raw, &d)
 	case task_requests.HelmAction:
 		var d task_requests.HelmRequest
+		return d, json.Unmarshal(raw, &d)
+	case task_requests.OpenDoorAction, task_requests.CloseDoorAction, task_requests.ForceDoorAction:
+		var d task_requests.DoorRequest
 		return d, json.Unmarshal(raw, &d)
 	case task_requests.ResearchAction:
 		d := &task_requests.ResearchRequest{}

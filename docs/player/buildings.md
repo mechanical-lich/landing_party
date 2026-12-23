@@ -138,7 +138,7 @@ Provides illumination at night. Place these throughout your colony to maintain v
 
 ### Airlock
 
-A two-stage door that cycles air between sections. The airlock system recognizes faction membership — your colonists pass through freely; hostile entities are blocked. Useful for maintaining a secure perimeter with controlled access.
+On the ground, a door that opens by itself for your people. Aboard a ship, one you open and close by order: see [Airlocks](colonists.md#airlocks). On the ground it recognizes faction membership — your colonists pass through freely; hostile entities are blocked. Useful for maintaining a secure perimeter with controlled access.
 
 ### Blast Door
 

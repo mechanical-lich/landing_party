@@ -34,7 +34,7 @@ func roomTilesAirless(lvl *world.Level, r ship.Room) (none, all int) {
 
 // Every hull: with no breach, air everywhere; a breach in the engine room
 // empties the engine room alone (its doorways keep air, the rooms beside
-// it keep theirs); patched, it refills after refill_ticks.
+// it keep theirs); patched, it refills in the time for its size.
 func TestAirByCompartmentEveryHull(t *testing.T) {
 	for _, v := range expedition.Get().Vessels {
 		t.Run(v.ID, func(t *testing.T) {
@@ -71,7 +71,8 @@ func TestAirByCompartmentEveryHull(t *testing.T) {
 				}
 			}
 			workerai.PatchBreach(lvl, at[0][0], at[0][1], at[0][2])
-			refill := airCfg().RefillTicks
+			comps := findCompartments(lvl, h)
+			refill := refillTicks(airCfg(), len(comps.list[comps.at(eng.X+1, eng.Y+1, ship.HullDeck)].tiles)) // by its size
 			for done := 0; done < refill; done += n {
 				sh.updateAir(lvl, n)
 				if done+n < refill && !lvl.Airless(eng.X+1, eng.Y+1, ship.HullDeck) {

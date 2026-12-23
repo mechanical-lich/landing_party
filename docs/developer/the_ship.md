@@ -943,26 +943,51 @@ stand on, or the level's edge has no air; so do the breaches beside it.
 A doorway or door has air while a compartment beside it has.
 `findCompartments` floods the level; `stepAir` (every `sample_ticks`)
 finds them again only when a hash of the tiles in the ship's bounds and
-its doors' places changes, or while a room refills (finding them every
+its doors' places (and whether an airlock's stands open) changes, or while a room refills (finding them every
 look slowed a fast-forwarded journey). The map is `world.Level.Air`, not
 saved.
 
-**Airlocks and boarding holes** (decision 34, `ship_airlocks.go`): each hull
+**Airlocks and boarded hulls** (decisions 34 and 36, `ship_airlocks.go`): each hull
 of `data/hulls.json` names an `airlock`, an outer wall tile, where `Build`
-stands a locked one (`ship.SealedAirlock`). A boarded ship's deck gets one
+puts the inner door of a sealed one (`ship.SealedAirlock`): a chamber of
+3 by 2 tiles built out from the hull, closed in by hull wall, and an outer
+door across from the inner. Both are shut and locked; each seals on its own, so the
+chamber is a compartment apart, named "Airlock" on the level (it is outside
+the hull's map, so not one of its `Rooms`). A map with no room for the
+chamber outside that wall is refused. A boarded ship's deck gets one
 as it is built, and the gaps its script tore (`hullGaps`: floor beside open
-space) become `hull_breach` tiles (`finishBoardedHull`), so once claimed it
-has no air until patched (`claimedAirLine` tells of it). A deck built before that, without the level flag
+space) and the rubble in its outer wall (`outerRubble`) become hull wall
+(`finishBoardedHull`), so it has air from boarding on. A deck built
+between decisions 34 and 36 keeps the `hull_breach` tiles its gaps became,
+and once claimed has no air until patched (`claimedAirLine` tells of it, as
+of a claimed derelict). A deck built before that, without the level flag
 `airlocks_fitted`, has its gaps closed with airlocks on its first tick as
 the player's (`fitClaimedAirlocks`).
+
+**Using an airlock** (`internal/airlock`, `airlock_orders.go`,
+`workerai/door_orders.go`): there is one kind of airlock door, marked by
+`AirlockDoor` (`Held`: another's lock, forced before it opens to an order).
+It opens and shuts by order only and knows nothing of any other door; two
+round a room make an airlock. Shut is `Locked`, so no route goes through and
+`FactionDoorSystem` leaves it alone; open is neither locked nor solid. The
+orders are `open_door`, `close_door` and `force_door`, taken by anyone who
+can reach the door from their side (`PlayerSent`, `doorSide`); one nobody can
+reach, or a close with somebody in the doorway, stays queued with its reason
+(`DoorWaiting`). An open one holds no seal (`LetsAirThrough`): the one kind
+of door `findCompartments` floods through. A room between two of them with
+the ship's air held behind one is not told of as a room without air
+(`isAirlock`). `ontoSpace` reads which door is the outer one, for the hover.
+A boarded ship's party beams onto a gantry outside the outer door
+(`layGantry`). An `airlock` built where the level has an air map (aboard a
+ship) is fitted as one (`airlock.Fit`); one without `AirlockDoor` (on the
+ground, an older save's) does as any door.
 
 **Boarded decks** (decision 35): `stepDeckAirs` keeps the air of every
 loaded deck of a ship not the player's (`MainState.deckAir`; the player's
 own is `playerShip.air`, both a `deckAir`). `BeamDown` and `TransferPerson`
 see people safe (`protectForDeck`): one not `AirProtected` going where there
 is no air puts on a space suit from the racks (`SuitFromStores`), or is
-refused. `returnSuit` never takes a suit off without air. A boarded crew
-member left unprotected by armour from the hold gets a suit over it.
+refused. `returnSuit` never takes a suit off without air.
 
 **Ships with no hull map** (`mapHull` nil: claimed, launched, the greys'
 saucer): a room is what walls and doors close in. A gantry (`gantryTiles`:
@@ -972,8 +997,9 @@ tint and alert show only while someone who breathes is aboard
 (`airMatters`).
 
 **The refill**: a compartment that had no air and is closed again (its
-last breach patched) stays without air for `refill_ticks` (750), then has
-air. The countdown (`deckAir.refill`) is not saved: a load starts
+last breach patched, its airlock door shut) stays without air for
+`refill_ticks_per_tile` (30) for each of its tiles, `refill_ticks` (750) at
+most, then has air (`refillTicks`). The countdown (`deckAir.refill`) is not saved: a load starts
 it again. On stale air it runs at half speed (`deckAir.slow`, from
 `refillSlow`: "Life support").
 
