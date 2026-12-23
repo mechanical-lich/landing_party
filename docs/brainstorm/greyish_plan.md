@@ -1331,6 +1331,9 @@ flies a ship (`CampaignMode` `ship`), `SeedShipCrew` spawns
 `CrewBlueprints(n)` by the doctrine's crew split, and the ship's door
 faction follows the player's doctrine. The data above is shaped for it.
 
+> **Note, 2026-12-23:** built: `playable_races_plan.md`, "Step 6: the greys,
+> a ship race (2026-11-13)".
+
 **The owner's direction (2026-11-09): a grey player's ship works like the
 colonists' ship, as a saucer you upgrade.** The greys lean toward a fancy
 ship rather than bases on planets. The colonists sit in the middle,
@@ -1988,6 +1991,9 @@ Built on `claude/greyish-build-571417` (from `dev` plus this plan), step by
 step. Rival greys only: the Phase F parts (a grey player, the growing
 saucer, the player's side of linked lockers) are not built.
 
+> **Note, 2026-12-23:** all three are built, by `playable_races_plan.md`
+> step 6 (6a, 6b and 6d).
+
 ### Step 0: the greyish pace, pinned
 
 - `internal/campaign/faction_pace.go` (read-only helpers): `ShipState`
@@ -2401,6 +2407,9 @@ saucer, the player's side of linked lockers) are not built.
   enemy_factions_plan.md phasing entry and the Phase F plan's pointer here
   (Phase F's plan lives on its own branch, not merged).
 
+> **Note, 2026-12-23:** Phase F's plan is merged (153293b, 2026-11-14):
+> `playable_races_plan.md`.
+
 ### The owner's decisions on the soak (2026-11-12)
 
 1. **Motherships beam materials down** ("like what colonists do: stock on
@@ -2483,6 +2492,10 @@ the armory by default.
   - The door-by-the-mine rung took surface plants chopped for biomass for
     far mines and built lockers out by them, using the open-order slots the
     array needed: it now looks only at ore faces.
+
+> **Note, 2026-12-23:** people press plastic from resin now
+> (`press_plastic`, `materials_plan.md` stage 2), and one colony recipe
+> takes it: `mould_seals` (that plan's stage 4).
 
 The soak after it (no seed got nowhere; every ship stayed its full stay):
 

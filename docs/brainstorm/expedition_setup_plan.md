@@ -1,8 +1,8 @@
 # Expedition setup plan
 
-Status: plan, decisions settled (see Decisions); stages 0 to 3 built (see the "as built" sections at the end), stage 4 built (see "Stage 4 (as built)"). Written 2026-11-28
-against `claude/lives-stage0-e581f9` at 8d15194 (colonist lives, about to be
-merged). Build after that merge.
+Status (corrected 2026-12-23): stages 0 to 4, all of them, built and on
+`dev` (see the "as built" sections at the end). Written 2026-11-28 against
+`claude/lives-stage0-e581f9` at 8d15194 (colonist lives, merged since).
 
 ## Goal
 
@@ -236,6 +236,11 @@ blueprint.** Positions are (SpriteX, SpriteY). The generator is
 `scripts/art/expedition.py` (local, not in the repo); its positions are
 also in `scripts/art/expedition.layout.json`.
 
+> **Note, 2026-12-23:** wired by stages 0 and 2: the drive's looks, the
+> failed pod, the armoury rack and cargo stack, the sealed door, the debris,
+> the drive part, the hull breach tile and the no-power icon. The icon sheet
+> is in `data/assets.json`.
+
 **Structures,** 32x32 on `assets/structures/colony_structures.png`
 (texture `colony_structures`, now 256x352):
 
@@ -467,6 +472,11 @@ picks it up, beams up with it and a Labourer aboard fits it). vmtest
 - No way to patch a hull breach (a Dig order clears the tile, since it is
   a middle tile; nothing teaches it).
 - Rivals, observer runs and other races are unchanged.
+
+> **Note, 2026-12-23:** a breach can be patched since `hull_breach_plan.md`
+> stage 1. Save versions 11 to 13 in stages 0 to 3 are from before the
+> numbering was restarted at 1 (04eaf21, 2026-12-13); stage 4's 10 and 11
+> are in the new numbering. The code's `CampaignVersion` is 16 today.
 
 ### Known problems
 
@@ -858,6 +868,9 @@ Moods last 2250 ticks (three days) unless shown. Target: distance 60 to
 - **No datapads** at the mission's place: the found line, Legends and the
   crew's memories carry the story.
 
+> **Note, 2026-12-23:** minor factions are step 3 of
+> `simulation_direction.md`; its step 9 is Aims.
+
 ### Not built
 
 - Stage 4 (rivals with vessels and missions).
@@ -1110,6 +1123,9 @@ in. It reads well (a ship appearing out of FTL mid-run) but it moves every
 history row with a human rival far more than the rest of this stage, and
 it changes the early game (fewer rivals at the start). Not recommended for
 this stage; it fits better with direction step 1's ages.
+
+> **Note, 2026-12-23:** the ages are the direction's step 5 ("Powers with an
+> age"); its step 1 is the reframe.
 
 **Whose call:** the owner's.
 

@@ -1,9 +1,10 @@
 # Colonist lives plan
 
 Status: stages 0 to 4 and the after-play changes built and merged to dev
-(fcbf74f, 2026-11-29); see each stage's "As built" and "After play".
-Written 2026-11-27 against dev 206f99e. Not built: found humans, and the
-known problems listed in the stage notes.
+(fcbf74f, 2026-11-29); see each stage's "As built" and "After play". Not
+built: found humans, and the known problems listed in the stage notes. Other
+plans have added jobs since (corrected 2026-12-23; see the note under
+"Jobs"). Written 2026-11-27 against dev 206f99e.
 
 ## Why
 
@@ -104,6 +105,11 @@ and when they start and stop.
 - **Fighting:** guards patrol and respond by themselves. Anyone can still be
   drafted in an emergency; a non-guard fights worse and takes a mood hit.
 
+> **Note, 2026-12-23:** there are sixteen jobs now (`data/lives.json`).
+> Added to the starting seven: Farmer and Refiner (`farming_plan.md`), Medic
+> (`wounds_sickness_plan.md`), Pilot, Navigator, Sensors, Engineer and Life
+> support (`ship_stations_plan.md`), and Gunner (`ship_combat_plan.md`).
+
 ### Stage 2. Ties
 
 Each pair that has spent time together has an opinion of each other, stored
@@ -195,6 +201,10 @@ entry, tile or `data/assets.json` line was added, so none of it appears in
 the game until it is wired. Colour is in the art; tints stay 255. The
 generators are in `scripts/art/` (`lives_builds.py`, `lives_extras.py`),
 which `.gitignore` excludes; wiring does not need them.
+
+> **Note, 2026-12-23:** wired since: the babies and the child and teen
+> builds, the crib, pods, grave marker, table, bench, stove and toy chest,
+> and the meal.
 
 ### Children (stage 4)
 
@@ -294,6 +304,11 @@ The farm plot is drawn as one structure with four looks, to be swapped as
 the crop grows. The three cells after it on that row are the transit
 shield (see `ftl_travel_plan.md`).
 
+> **Note, 2026-12-23:** built since: the infirmary bed is the Medic's
+> `treatment_bed` (`wounds_sickness_plan.md`, stage 1) and the farm plot is
+> the Farmer's (`farming_plan.md`, stage 2), which takes its looks from
+> `assets/structures/crops.png`.
+
 ### Job icons
 
 Art only, not wired. `assets/interface/icons.png` is a new sheet of 16x16
@@ -303,6 +318,10 @@ crafter (hammer), cook (pot), researcher (flask), guard (shield), minder
 (toy bear), medic (red cross), farmer (seedling). Row 1 is the travel
 icons (see `ftl_travel_plan.md`). The interface draws no icons today; it
 is text.
+
+> **Note, 2026-12-23:** the sheet is registered as `icons`, and the task
+> squares and orders draw from it (`data/task_looks.json`). Nothing draws a
+> person's job icon yet.
 
 ### Not drawn
 
@@ -628,6 +647,10 @@ choices and changes:
 - **Campaign version 7** (stage 0 and 1 together): older saves are refused.
 - **Cost:** 30 people aboard, 1500 ticks: 260.6 µs a tick with the day,
   259.4 without (`TestLivesDayCost`).
+
+> **Note, 2026-12-23:** Save version numbers up to 21 in this plan are from
+> before the numbering was restarted at 1 (04eaf21, 2026-12-13). The code's
+> `CampaignVersion` is 16 today.
 
 Not built in stage 1: the Minder's work (stage 4; the job is listed but
 never open, its workplace is the toy chest); a separate jobs panel (the

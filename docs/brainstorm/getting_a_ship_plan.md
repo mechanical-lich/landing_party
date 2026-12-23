@@ -1,8 +1,9 @@
 # Getting a ship: claiming, derelicts adrift, the shipyard
 
-Status: stages 1, 3 and 4 built (2026-12-19; "As built (stage 1)",
-"As built (stage 3)" and "As built (stage 4)" at the end), stage 2
-planned. The owner's decisions of 2026-12-18 are below
+Status (corrected 2026-12-23): all five stages built and on `dev` (stages 1,
+3, 4 and 5 2026-12-19, stage 2 2026-12-20; "As built (stage 1)" to "As built
+(stage 5)" below). The follow-up it assumes, "every ship in the one list",
+is merged. The owner's decisions of 2026-12-18 are below
 (two rounds), and three rounds of 2026-12-19; the design follows them. What is left open is for
 the build. This plan is stage 5 of `multiple_ships_plan.md` ("getting
 a ship in play") written out, together with the part of
@@ -51,6 +52,11 @@ wreck on a world stays a wreck (decision 7).
   is built at it yet."), and `assets/structures/shipyard.png` has a hull
   on the slip in three stages.
 
+> **Note, 2026-12-23:** this section is as it was before the stages below.
+> Built since: changing a ship's owner to the player (stage 1), derelicts
+> adrift in space (stage 3), and shipyards that build ships at the console
+> (stages 4 and 5).
+
 ## Design
 
 ### 1. Where a hull comes from
@@ -60,6 +66,10 @@ wreck on a world stays a wreck (decision 7).
 | A ship taken by boarding | beside the player's ship, where it was taken | built by the follow-up; cannot be claimed |
 | A derelict adrift | a place of its own in space | not built |
 | A hull the player builds | on a shipyard's yard tiles at a site: a world's surface or a space station | fixtures and art only |
+
+> **Note, 2026-12-23:** all three are built: a taken ship can be claimed
+> (stage 1), derelicts are adrift (stage 3), and the player builds and
+> launches hulls (stages 4 and 5).
 
 A wreck on a world is not a source (decision 7): it is salvage, as today.
 "Be joined by one" (decision 1 of the ships plan) waits for
@@ -215,6 +225,9 @@ to learn.
 5. **The shipyard, second pass** (decisions 23 to 26): hulls of several
    decks, a station's yard on a gantry over open space, and the
    Shipbuilding techs. Built: "As built (stage 5)".
+
+> **Note, 2026-12-23:** stages 1 to 4 are built as well, each with its own
+> "As built" section below. There are prisoners now (stage 2).
 
 Stage 1 needs the follow-up "every ship in the one list" merged. Stages
 3 and 4 are independent of each other and of stage 2, and could be built
@@ -506,6 +519,11 @@ Drawn 2026-12-19. **Art only: none of it is in `data/assets.json`, a tile
 definition or a blueprint.** The generator is
 `scripts/art/shipyard_yard.py` (local, not in the repo).
 
+> **Note, 2026-12-23:** the sheet is registered and in use
+> (`data/tiledefinitions/zzzzz_shipyard.json`), as are the Launch, Take the
+> helm and Derelict adrift icons. The Shipyard icon at (208, 48) is not
+> used.
+
 **Yard tiles and the hull window,** a new sheet
 `assets/tilesets/tiles_shipyard.png` (512x64; suggest the texture name
 `tiles_shipyard`), laid out like `tiles_hull.png`. Tiles are 32x32.
@@ -698,6 +716,9 @@ before anyone got there, so in practice the crew are worn down first.
 None needed. The optional icon for the Take the helm order and task is
 drawn and not wired: a ship's wheel at (176, 48) on the `icons` sheet
 ("Art for stages 3 and 4"); the order still uses the Move icon.
+
+> **Note, 2026-12-23:** wired since: the order uses its own icon
+> (`data/task_looks.json`, `helm`).
 
 ### Tests
 

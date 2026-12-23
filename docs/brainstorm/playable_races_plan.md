@@ -1,7 +1,7 @@
 # Playable Races (Phase F): Implementation Plan
 
-Status (2026-11-13): **steps 1 to 6 built** on `claude/factions-f-7be267`
-(see "As built"); step 6 (the greys as a ship race) followed their content,
+Status (corrected 2026-12-23): **steps 1 to 6 built** and merged to `dev`
+(153293b, 2026-11-14; built on `claude/factions-f-7be267`; see "As built"); step 6 (the greys as a ship race) followed their content,
 which landed on dev on 2026-11-12. The owner took
 every default on all eighteen open questions (see "Open questions"), and
 during step 1 asked that the interface adapt to factions through data (the
@@ -190,6 +190,10 @@ surface off. These are the template for a no-ship race run:
 | Keep loaded | `isStaffed` is `IsColonyWorker` (`world_manager.go:194`); `enforceLoadedCap` freezes the least recently visited planet past 3 (`world_manager.go:215`) | a planet the player holds stays loaded (throttled) until evicted, then Tier 1 steps it. That is fine |
 | Lore | `recordDeath` writes `colonist_died`, role "colonist", for any worker of the colony (`lore_recorder.go:76`); hive crew are named "Xeno", "Troid" | the player's units' deaths need their own event, or none (open question 12) |
 | Saves | `CampaignVersion` 4; `Campaign.Player.Doctrine` is saved | see "Saves" |
+
+> **Note, 2026-12-23:** Save version numbers up to 21 in this plan are from
+> before the numbering was restarted at 1 (04eaf21, 2026-12-13). The code's
+> `CampaignVersion` is 16 today.
 
 ### What Tier 1 says about pace
 

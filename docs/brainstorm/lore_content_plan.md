@@ -1,8 +1,8 @@
 # Lore Content Expansion — Implementation Plan
 
-Status (2026-11-07): **steps 1–8 implemented** (8d's previews last) on branch
-`claude/lore-content-649632` (not yet merged to `dev`); see "Implementation
-notes" at the end for what was built and where it departs from this plan. The
+Status (corrected 2026-12-23): **steps 1–8 implemented** (8d's previews
+last) and on `dev` (c8882c6, 2026-11-07); see "Implementation notes" at the
+end for what was built and where it departs from this plan. The
 generated-lore base (steps 1–5 of [lore_plan.md](lore_plan.md)) is on `dev`.
 The plan below is kept as written; numbers in "Where the code is today" were
 measured before this work. All draft text in this plan and in the data is

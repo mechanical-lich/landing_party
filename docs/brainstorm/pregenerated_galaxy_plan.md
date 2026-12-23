@@ -9,8 +9,11 @@
 > (the galaxy, knowledge, scanning, factions on the full galaxy, sight)
 > stands.
 
-Planned 2026-11-14 against `dev` at ed54375. Not built. Every name and line
-of player-facing text here is a draft for the owner to rewrite.
+Status (corrected 2026-12-23): built, steps 1 to 5 and sight (2026-11-15;
+see "As built"), and on `dev` (43cccb1), less what the reframe removed
+(above). Lit gates now link to each other (`gate_network_plan.md`, built
+2026-11-29). Planned 2026-11-14 against `dev` at ed54375. Every name and
+line of player-facing text here is a draft for the owner to rewrite.
 
 ## Decision
 
@@ -542,6 +545,10 @@ Still open, small or tuned by play:
 - Re-pinned with `-update-golden`: `lore_golden_sites.json` (now pins the
   galaxy's maps, positions and names) and `greyish_pace.golden` (rivals
   still seeded the old way on the bigger map; step 3 re-pins it again).
+
+> **Note, 2026-12-23:** Save version numbers up to 21 in this plan are from
+> before the numbering was restarted at 1 (04eaf21, 2026-12-13). The code's
+> `CampaignVersion` is 16 today.
 
 ### Step 2: knowledge and scanning (built 2026-11-15)
 

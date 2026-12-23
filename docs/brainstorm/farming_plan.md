@@ -1,7 +1,7 @@
 # Farming plan
 
-Status: stages 1 to 4 built (see "As built"). Written
-2026-11-29 against dev at 1df61ca.
+Status: stages 1 to 4 built and on `dev` (see "As built"; checked
+2026-12-23). Written 2026-11-29 against dev at 1df61ca.
 
 ## Goal
 
@@ -44,6 +44,10 @@ player orders chopped.
   workplaces"): a farm plot with four looks (tilled, sprouting, growing,
   ripe) on `colony_structures.png`, and a Farmer icon (seedling). The
   rest is drawn too and listed under "Art".
+
+> **Note, 2026-12-23:** this section is as it was before stage 1. The
+> Farmer, plots, trays, crops, pens and kept animals are all built, and
+> there are sixteen jobs.
 
 ## Design
 
@@ -194,6 +198,11 @@ Drawn 2026-11-29, in the game's style. **Art only: none of it is in
 The generator is `scripts/art/farm_materials.py` (local, not in the repo);
 its positions are also in `scripts/art/farm_materials.layout.json`.
 
+> **Note, 2026-12-23:** wired by stages 1 to 4: the vat, digester, trays,
+> trough, pen gate and fence, the items and seed packets, the wild plants
+> with their gathered looks, the crop looks, stage 4's six crops, and the
+> young animals' sheets. "Not wired" below is as of the day each was drawn.
+
 **Structures,** 32x32 on `assets/structures/colony_structures.png`
 (texture `colony_structures`, now 256x288):
 
@@ -297,6 +306,13 @@ asked for: that row already holds the stumps and cut looks.
 - Trade in crops and animals beyond what the item system already allows.
 
 ## As built
+
+> **Note, 2026-12-23:** each stage's "Not built" list is as of that stage.
+> Plots, crops and seed came with stage 2, animals, pens and meat with stage
+> 3, more species and rival colonies farming with stage 4. Save version
+> numbers up to 21 in this plan are from before the numbering was restarted
+> at 1 (04eaf21, 2026-12-13). The code's `CampaignVersion` is 16 today.
+> Stage 4's version 8 is in the new numbering.
 
 ### Stage 1 (as built)
 

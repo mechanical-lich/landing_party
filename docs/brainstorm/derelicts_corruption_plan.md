@@ -1,8 +1,10 @@
 # Derelicts and corruption plan
 
-Status: plan, first decisions settled (see Decisions); stages 1 and 2
-built (see "As built (stage 1)" and "As built (stage 2)"). Written
-2026-12-02 against dev at 45ea2d4. It uses the art recorded in
+Status (corrected 2026-12-23): first decisions settled (see Decisions);
+stages 1 and 2 built (see "As built (stage 1)" and "As built (stage 2)"); of
+stage 3, ships adrift are built under `getting_a_ship_plan.md` stage 3, and
+stations in orbit as places to board are not. Stages 4 to 7 not built.
+Written 2026-12-02 against dev at 45ea2d4. It uses the art recorded in
 `content_variety_plan.md` ("More variety, drawn ahead") and
 `ship_stations_art.md`, and builds what `ftl_travel_plan.md` left out of
 scope: derelict and cult-ship scenarios.
@@ -46,6 +48,10 @@ scope: derelict and cult-ship scenarios.
     spore sac, vein node, taken console);
   - derelict and corrupt versions of the colony's fixtures and of all
     120 ship stations; corrupt wildlife; corrupt robots (wired).
+
+> **Note, 2026-12-23:** all of this is wired since stage 1 (hulls, shells,
+> doors, growths, derelict and corrupt fixtures), except the corrupt
+> wildlife, which is still in no data file.
 
 ## Design
 
@@ -393,6 +399,10 @@ nothing. No ships adrift or stations in orbit, no stories, no claiming. No
 hull breaches on stations or derelicts beyond what was there. The colony's
 own hull and the player's ships are untouched.
 
+> **Note, 2026-12-23:** this list is as of stage 1. Stage 2 below made decay
+> act on power, doors, breaches, turrets and loot; ships adrift, and
+> claiming one, are built under `getting_a_ship_plan.md` stages 1 and 3.
+
 ### Known problems
 
 - **Wrecks on worlds have no doors**: `crashed_ship` cuts doorways. Only a
@@ -717,6 +727,11 @@ live and some dark, its flag marked found), `TestDerelictWreckDoors`,
 
 Stages 3 to 7. Salvage of fixtures and parts (open, see "Open for the
 build"). Corruption still does nothing. Hull breaches stage 2.
+
+> **Note, 2026-12-23:** ships adrift (part of stage 3) are built, under
+> `getting_a_ship_plan.md` stage 3. Found fixtures can be taken apart for
+> their parts since `dismantling_plan.md` stage 2. Corruption still does
+> nothing.
 
 **Left for hull breaches stage 2**: every breached station module holds a
 locker and a lore datapad slot on a single deck plate in vacuum; a docked

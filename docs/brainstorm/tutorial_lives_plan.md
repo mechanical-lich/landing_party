@@ -1,7 +1,9 @@
 # Tutorial update for colonist lives
 
 Status: built 2026-11-28 on the colonist lives branch and merged to dev with
-it (fcbf74f); see "As built" at the end. Written 2026-11-28 against
+it (fcbf74f); see "As built" at the end. The step counts here are of that
+time: later plans added steps, and `data/tutorial.json` has 39 today
+(2026-12-23). Written 2026-11-28 against
 `claude/lives-stage0-e581f9` at 1e36258.
 
 ## Goal

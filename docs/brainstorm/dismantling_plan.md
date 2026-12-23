@@ -375,6 +375,9 @@ than the build cost and is the same after a save and a load.
   `icons`), to be named in `data/task_looks.json` under
   `tasks.take_apart.icon`. A scrap pile is not needed.
 
+> **Note, 2026-12-23:** drawn and wired since (4e97ba4): (176, 0), named in
+> `data/task_looks.json`.
+
 ### Checks
 
 **Stage 1's final commit is 1d56d44** (code and data; the commit after it

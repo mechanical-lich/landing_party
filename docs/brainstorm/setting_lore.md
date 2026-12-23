@@ -1,7 +1,12 @@
 # Setting lore
 
 Status: owner's notes, 2026-11-28. Premise and tone for the universe, not a
-build plan. Nothing here is in the game yet. `lore_plan.md` and
+build plan. Much of what the decisions ask for is in the game now (corrected
+2026-12-23): the two ways to travel, reusable pods, the shield and what an
+awake hop does (`ftl_travel_plan.md`), the gates as a safe road
+(`gate_network_plan.md`), and ships adrift (`getting_a_ship_plan.md`). Not
+in the game: cults and possessed ships as actors, and the gods.
+`lore_plan.md` and
 `lore_content_plan.md` describe the history system; this page is what that
 history is about.
 
@@ -113,6 +118,10 @@ Notes from discussion, not decisions:
 ## What the decisions change in the game
 
 Notes for future plans; none of this is built or planned in detail.
+
+> **Note, 2026-12-23:** built since, by `ftl_travel_plan.md` (stages 1 to 6)
+> and `gate_network_plan.md`; those plans also answer most of "Still open"
+> below.
 
 - **Travel gets a mode.** Today a journey costs fuel equal to its distance
   and days in proportion. Regular speed and FTL need their own costs in

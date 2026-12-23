@@ -1,3 +1,12 @@
+> **Note, 2026-12-23:** Phase 1 is built, and the game has moved well past
+> this plan; it is kept as a record of how the campaign began. The ship is
+> no longer an abstract hub: it is a level people walk on (`internal/ship`),
+> and there can be several (`multiple_ships_plan.md`). Several levels run at
+> once, where this plan has one live level. Materials are carried by hand,
+> with no shared pool between ship and site (`physical_storage_plan.md`).
+> The Star Map's places are generated (`pregenerated_galaxy_plan.md`), not
+> listed in `data/overworld.json`, which no longer exists.
+
 Ready for review
 Select text to add comments on the plan
 landing_party — Campaign / Overworld Foundation

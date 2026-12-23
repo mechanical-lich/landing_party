@@ -155,6 +155,11 @@ owner to write.
 - Which rival ships already plan routes by distance, and so need the gate
   shortcut added.
 
+> **Note, 2026-12-23:** the Keeper's sheet is in `data/assets.json` (texture
+> `builders`) and its blueprint in `data/blueprints/entities/builders.json`.
+> The save version step 7 to 8 is from before the numbering was restarted at
+> 1 (04eaf21, 2026-12-13); the code's `CampaignVersion` is 16 today.
+
 ## Out of scope
 
 - Gates on planet surfaces or anywhere but space.

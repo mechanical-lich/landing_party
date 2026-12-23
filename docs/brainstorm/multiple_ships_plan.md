@@ -1,7 +1,13 @@
 # Multiple ships plan
 
-Status: plan, decisions settled (see Decisions); stages 1 to 4 built (see
-"As built (stage 1)" to "(stage 4)"); the follow-up "every ship in the one list" built (see its design and "As built (every ship in the one list)"); stage 6 designed and answered (decisions 18 to 26). Written 2026-12-02 against dev at 45ea2d4. The figures in "What exists today" come
+Status (corrected 2026-12-23): all six stages built and on `dev`. Stages 1
+to 4 and 6: see "As built (stage 1)" to "(stage 4)" and "As built (stage
+6)"; stage 5 (getting a ship in play) was built under
+`getting_a_ship_plan.md`; the follow-up "every ship in the one list" is
+built too (see "As built (every ship in the one list)"). Decisions with no
+stage are not built: losing a ship (4), a run with no ship left (7),
+scrapping or grounding a ship (8), being joined by one (part of 1). Written
+2026-12-02 against dev at 45ea2d4. The figures in "What exists today" come
 from searching the code, not from trying the change.
 
 ## Goal
@@ -113,6 +119,11 @@ All three routes (decision 1):
   shipyard console, a welding arm and a hull on the slip in three stages.
 - **Be joined by one:** survivors found with a working ship, or a people
   who join the player (`civilizations_plan.md`).
+
+> **Note, 2026-12-23:** a derelict adrift can be claimed and a ship built at
+> a shipyard (`getting_a_ship_plan.md`, stages 3 to 5); the shipyard console
+> and the welding arm are wired, the hull on the slip is not. Being joined
+> by a ship is not built.
 
 A new ship needs a crew moved aboard, fuel, and a working drive and
 shield before it goes anywhere.
@@ -1023,6 +1034,8 @@ Code: `internal/game/ships_stage3.go`, tests `ships_stage3_test.go`, small
 changes in `journey.go`, `faction_encounter.go`, `starmap_panel.go`,
 `ships_panel.go`, `tutorial_highlight.go`.
 
+> **Note, 2026-12-23:** merged to `dev` (19b2627).
+
 ### What was built
 
 - **Every ship on the Star Map.** With two or more ships each is drawn: a
@@ -1139,6 +1152,8 @@ Built 2026-12-17 on `claude/ships-2-f7a4d1`, on stage 3 (not yet merged to
 dev), with the owner's two grey todos of 2026-12-16 folded in. Code:
 `internal/game/ships_stage4.go`, `ships_stage4_panel.go`, tests
 `ships_stage4_test.go`.
+
+> **Note, 2026-12-23:** merged to `dev` (19b2627).
 
 ### What was built
 
@@ -1468,6 +1483,9 @@ Not built here. What a derelict adrift needs to be an entry, so that
 - Its deck is the entry's own (`Deck`), as a boarded rival's is
   (point 5, decision 12); claiming it is a change of owner (point 7).
 
+> **Note, 2026-12-23:** built, as derelicts adrift:
+> `getting_a_ship_plan.md`, "As built (stage 3)".
+
 **A wreck on a world's surface (owner: decision 13, not an entry):**
 It is part of its site's level: generated with the level, so the
 campaign does not know of it until someone lands, with no place apart
@@ -1479,6 +1497,11 @@ one has seen, and puts many records into the list that nothing reads
 until a repair.
 
 ### 7. Changing an entry's owner (build; designed, not built)
+
+> **Note, 2026-12-23:** a ship changing owner to the player, from a faction
+> or from nobody, is built (`getting_a_ship_plan.md`, stages 1 and 3;
+> `internal/campaign/ship_claim.go`). A ship of the player's going to a
+> faction is not.
 
 Taking over a grey or rival ship, claiming a derelict, or later losing
 one of the player's, should be a change of `Owner` on the same entry,
@@ -1792,6 +1815,10 @@ Incidents, background lines and queued encounters are not saved.
   its helm (claiming is the player's rule only) and nobody awake is there
   to be hurt, so no incident is raised.
 
+> **Note, 2026-12-23:** the first pieces of ship combat are built
+> (`ship_combat_plan.md`, stage 1), and still nothing boards a ship of the
+> player's.
+
 ### 1. Travel orders for a ship not in view (owner)
 
 **Built:** "go there and wait". Select the ship on the Star Map, choose a
@@ -1959,6 +1986,10 @@ nobody aboard, and whether "pilot" is anyone awake or a Pilot job at the
 helm (`ship_stations_art.md` has a helm and a Pilot icon). **Recommended:
 its own small stage after this one,** because it changes the opening and
 the tutorial for a single ship, which this stage must not.
+
+> **Note, 2026-12-23:** superseded by decision 27 (2026-12-20): nobody need
+> be awake, and a Pilot at the helm makes the journey faster. Built with
+> `ship_stations_plan.md` stage 2a.
 
 ### 7. What else this stage should close
 

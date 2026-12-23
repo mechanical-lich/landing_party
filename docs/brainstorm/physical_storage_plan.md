@@ -1,9 +1,9 @@
 # Physical Storage — Implementation Plan
 
-Status (2026-10-31): **all seven steps implemented** on branch
-`claude/physical-storage` (eight commits including five end-to-end tests
-through the real update loop in `internal/game/physical_e2e_test.go`;
-tests green, not yet play-tested or merged). Supersedes the "unified storage" line in
+Status (corrected 2026-12-23): **all seven steps implemented** and on `dev`
+(becc201, 2026-10-31), with five end-to-end tests through the real update
+loop in `internal/game/physical_e2e_test.go`. Built on branch
+`claude/physical-storage`. Supersedes the "unified storage" line in
 [todo.md](todo.md). See "Implementation notes" at the end for deviations
 the implementation made from this spec.
 

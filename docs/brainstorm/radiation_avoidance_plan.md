@@ -1,6 +1,7 @@
 # Radiation: walk round it, unless protected
 
-Status: built (branch `claude/radiation-avoid-b35ba1`: 3b0690d, 39008f4); see As built. Written 2026-12-20
+Status: built and on `dev` (e2cd4ae, 2026-12-20; built on branch
+`claude/radiation-avoid-b35ba1`: 3b0690d, 39008f4); see As built. Written 2026-12-20
 against `dev` (3ae0bfc), after a trace on the farming stage 4 branch
 (`claude/farming-4-8f927d`) found the fault.
 

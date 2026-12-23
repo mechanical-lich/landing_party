@@ -1,9 +1,9 @@
 # FTL travel plan
 
-Status: built, stages 1 to 6, on `claude/ftl-travel-615e6e` (2026-11-29);
-see "As built" at the end. Decisions settled (see Decisions). Written 2026-11-28
-against `claude/lives-stage0-e581f9` at 8c5b774 (colonist lives, not yet on
-dev). It turns decisions 1 to 7 of `setting_lore.md` into mechanics. Build
+Status (corrected 2026-12-23): built, stages 1 to 6, and merged to `dev`
+(1d54fac, 2026-11-29); see "As built" at the end. Decisions settled (see
+Decisions). Written 2026-11-28 against `claude/lives-stage0-e581f9` at
+8c5b774 (colonist lives, merged since). It turns decisions 1 to 7 of `setting_lore.md` into mechanics. Build
 after colonist lives is merged; see Order with the gate network.
 
 ## Goal
@@ -239,6 +239,10 @@ Drawn 2026-11-28, in the game's style. **Art only: none of it is in
 `data/assets.json` or any blueprint.** Positions are (SpriteX, SpriteY).
 The generator is `scripts/art/lives_ftl.py` (local, not in the repo); its
 positions are also in `scripts/art/lives_ftl.layout.json`.
+
+> **Note, 2026-12-23:** wired since: the transit shield's three looks, the
+> four things that come through, the found things aboard and the corrupted
+> robots. The icon sheet is registered.
 
 **Already in the game** (colonist lives): the stasis pod, occupied (32, 160)
 and empty (64, 160) on `colony_structures`. Reusable and buildable pods

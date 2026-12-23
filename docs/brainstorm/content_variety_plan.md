@@ -1,7 +1,14 @@
 # Content Variety From the Art Already in the Repo: Implementation Plan
 
-Planned 2026-11-14 against `dev` at 999140e. Not built. A plan only: no
-game code or data was changed to write it. Every name and line of
+Status (corrected 2026-12-23): not built, but for pieces other plans took:
+seven harmless animals from the wildlife sheet (`farming_plan.md`, stage 4),
+hide and meat (`materials_plan.md`, `farming_plan.md`), the gate's vault
+(`gate_network_plan.md`), and from "More variety, drawn ahead" the ship and
+station hulls, their doors, the corruption growths and the derelict and
+corrupt fixtures (`derelicts_corruption_plan.md`, stage 1). The biomes,
+caves, ground edges, worlds, ruin styles and hunters are not built. Planned
+2026-11-14 against `dev` at 999140e. No game code or data was changed to
+write it. Every name and line of
 player-facing text here is a draft for the owner to rewrite, and so is
 every tile, sprite and blueprint name: the owner decides what each
 piece of art is in the game.
@@ -173,6 +180,11 @@ in the code, not tested.
 Drawn 2026-11-27. Everything below is **art only**. No tile definition,
 blueprint, biome, map or `data/assets.json` entry was added for it, so
 none of it appears in the game until it is wired.
+
+> **Note, 2026-12-23:** wired since: `wildlife_32x48.png` (seven animals, in
+> `data/blueprints/entities/wildlife.json`), and the hide and meat icons.
+> "Not yet in `assets.json`" still holds for `cave_rock`, `organic_rock`,
+> `tiles_ruins`, `ruin_props` and `tiles_ground_edges`.
 
 ### Conventions
 
@@ -1110,6 +1122,11 @@ here is in `data/assets.json` and nothing is in a biome, tile definition
 or blueprint.** Seen on the sheets and in mock scenes, not in the game.
 Generators (local, not in the repo): `scripts/art/biomes2.py` and
 `scripts/art/hulls.py`.
+
+> **Note, 2026-12-23:** wired since, by derelicts stage 1: the ship hulls,
+> station shells, their doors, the corruption growths, and the derelict and
+> corrupt `colony_structures`. The biomes, caves, their props, the other
+> variants and `wildlife2` are still in no data file.
 
 ### Twelve surface biomes
 

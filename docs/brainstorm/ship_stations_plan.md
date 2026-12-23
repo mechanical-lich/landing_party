@@ -1,7 +1,17 @@
 # Ship stations plan
 
-Status: plan, first decisions settled (see Decisions); stage 1 built (see "As built (stage 1)"); stage 2a built (see "As built (stage 2a)"); stage 2b designed and decided (see "Decisions on stage 2b"), its build stages 1 and 2 built (see "As built (stage 2b, build stage 1: air in breached rooms)" and "As built (stage 2b, build stage 2: life support and its job)"). Written
-2026-12-02 against dev at 45ea2d4. It gives a design to the art recorded
+Status (corrected 2026-12-23): stages 1 and 2a built (see "As built (stage
+1)" and "As built (stage 2a)"); of stage 2b (see "Decisions on stage 2b"),
+build stages 1 and 2 built (see "As built (stage 2b, build stage 1: air in
+breached rooms)" and "As built (stage 2b, build stage 2: life support and
+its job)"), build stage 3 (failing, the reserve, the emergency suit-up) not.
+Also built: rival ships sealed, airlocks as chambers, and people working the
+airlock, stage 1 (see "As built (decision 36: rival ships start sealed)" to
+"As built (people work the airlock, stage 1: through the airlock)"); airlock
+stage 2 (outside at home) is not. Stages 3 to 6 not built, except the brig,
+whose prisoners came with `getting_a_ship_plan.md` stage 2. Written
+2026-12-02 against dev at 45ea2d4.
+It gives a design to the art recorded
 in `ship_stations_art.md`, whose intent is "parts of the ship that crew
 jobs are done at".
 

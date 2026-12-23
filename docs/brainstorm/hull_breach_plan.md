@@ -1,7 +1,11 @@
 # Hull breach plan
 
-Status: stage 1 built (see "Stage 1 (as built)"); stages 2 and 3 not.
-Written 2026-12-04 against dev at eda1ee0.
+Status (corrected 2026-12-23): stage 1 built (see "Stage 1 (as built)");
+stage 3 (air) built under `ship_stations_plan.md` stage 2b, build stages 1
+and 2; stage 2 (suits for reaching things) not built as a stage of its own,
+though the suit rule and the air now apply aboard derelicts and boarded
+ships too. No recipe for space suits yet. Written 2026-12-04 against dev at
+eda1ee0.
 
 ## Goal
 
@@ -35,6 +39,12 @@ purpose").
 - **More breaches are coming:** `ship_combat_plan.md` has hits open them,
   and `derelicts_corruption_plan.md` has failing and derelict hulls full
   of them.
+
+> **Note, 2026-12-23:** the ship has air now, and a breached room loses it
+> and harms whoever is in it unsuited (`ship_stations_plan.md`, "As built
+> (stage 2b, build stage 1: air in breached rooms)"). The suit rack is built
+> (stage 1 below). Vacuum now wants all four enviro pieces, and crews wake
+> in uniform (`enviro_outfit_plan.md`).
 
 ## Design
 
@@ -263,6 +273,13 @@ numbers DRAFT for the owner.
 - Walking on the outside of the hull.
 - A recipe for suits; a rack whose sprite shows how many suits it holds.
 
+> **Note, 2026-12-23:** air, its harm and rooms refilling are built, under
+> `ship_stations_plan.md` stage 2b. Ship combat now opens breaches
+> (`ship_combat_plan.md`, stage 1). A docked or derelict wreck's hull holes
+> are patchable breach tiles since derelicts stage 2. Save version numbers
+> up to 21 in this plan are from before the numbering was restarted at 1
+> (04eaf21, 2026-12-13). The code's `CampaignVersion` is 16 today.
+
 ### Known problems
 
 - The build's message-log line reads "Built hull_patch" (the id, as every
@@ -289,6 +306,10 @@ numbers DRAFT for the owner.
   `drawTile` skips a space middle over a floor). Fixed narrowly here
   (`drawn` on `hull_breach` only) because the Patch order needs the
   breach seen; other space-over-floor tiles are unchanged.
+
+> **Note, 2026-12-23:** built: crews wake in uniform with the enviro outfit
+> stowed in a suit locker, and vacuum wants the whole set
+> (`enviro_outfit_plan.md`, "As built (stages 1 to 3)").
 
 ### Art still needed
 

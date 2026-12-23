@@ -2,9 +2,16 @@
 
 Drafted 2026-11-19 against `dev` at 43cccb1. A direction document, not an
 implementation plan: it says where the game is going and in what order,
-so that each piece can get its own plan. Nothing here is built. The lore it
-rests on is in [faction_rules.md](faction_rules.md). The game as it was
-before this change is kept on the `legacy` branch.
+so that each piece can get its own plan. The lore it rests on is in
+[faction_rules.md](faction_rules.md). The game as it was before this change
+is kept on the `legacy` branch.
+
+Status (corrected 2026-12-23): of the steps in "Order of work", built are
+step 1 (the reframe; see "As built"), step 7 (the gate network,
+`gate_network_plan.md`) and "later: Lives" (`colonist_lives_plan.md`).
+Steps 0, 2 to 6, 8, 9 and 10 are not, though small parts of 0 and 8 came
+with other plans (some harmless animals, `farming_plan.md` stage 4; a rival
+expedition's mission, `expedition_setup_plan.md` stage 4).
 
 ## Decision
 

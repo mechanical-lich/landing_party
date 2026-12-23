@@ -1,8 +1,9 @@
 # The Hive Rework: Plants, Pods and the Mother Plant
 
-Status (2026-11-26): **built** on `claude/hive-rework-7df6e7` (branched
-from `dev` at `72fb2c3`, the graphics overhaul), steps 1 to 9, and `dev`
-merged in after the autonz print materials landed there (`2d312e5`). See
+Status (corrected 2026-12-23): **built**, steps 1 to 9, and on `dev`. Built
+2026-11-26 on `claude/hive-rework-7df6e7` (branched from `dev` at `72fb2c3`,
+the graphics overhaul), with `dev` merged in after the autonz print
+materials landed there (`2d312e5`). It replaced most of `hive_plan.md`. See
 "As built" at the end for what landed and where it differs. All draft text here (unit,
 structure and research names, the hidden name, alerts, panel words) is
 placeholder that the owner rewrites: `_draft` in data, `// DRAFT` in Go.

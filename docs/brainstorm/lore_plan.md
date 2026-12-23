@@ -1,8 +1,8 @@
 # Lore and History — Plan
 
-Status (2026-11-07): **steps 1–5 implemented** on branch
-`claude/lore-history-4d1fe2`, not yet merged; step 6 is deferred to the enemy
-factions work. How it was built differs from this plan in places: see
+Status (corrected 2026-12-23): **steps 1–5 implemented** and on `dev`
+(190d816, 2026-11-06); step 6 went to the enemy factions work
+(`enemy_factions_plan.md`, built). How it was built differs from this plan in places: see
 [Implementation notes](#implementation-notes) at the end, and
 [docs/developer/lore.md](../developer/lore.md) for the system as built.
 The plan below is the original (2026-11-03, line references to `dev` at
@@ -62,6 +62,10 @@ the same history as it happens.
 | Clock | `Campaign.Day` is only a copy of the live level's `Day`, written on save. Each level's day advances only while it is live. | `world_manager.go:1455`; enemy factions plan, finding 2 |
 | Save versioning | `CampaignVersion = 1`, stamped at generation. | `internal/campaign/campaign.go:15` |
 | Stable IDs | Entities have stable IDs that survive save and load. | `internal/components/StableIDComponent.go` |
+
+> **Note, 2026-12-23:** Save version numbers up to 21 in this plan are from
+> before the numbering was restarted at 1 (04eaf21, 2026-12-13). The code's
+> `CampaignVersion` is 16 today.
 
 ## Data model
 

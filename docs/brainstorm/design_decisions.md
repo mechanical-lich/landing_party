@@ -14,6 +14,10 @@ The combined set gives us scifi characters/buildings plus fantasy world tiles, e
 
 Tile size: 24x24 (vs 16x16 in fantasy_settlements).
 
+> **Note, 2026-12-23:** the tilesheet decision stands, but the sheets and
+> the size have changed: the game draws its own 32x32 sheets, not the Oryx
+> ones (`content_variety_plan.md`, "Art update").
+
 ---
 
 ## World & Scenarios

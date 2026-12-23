@@ -1,6 +1,9 @@
 # The Autonz as a Full Settlement Faction: Implementation Plan
 
-Status (2026-11-08): **built** (see "As built" at the end); the open
+Status (corrected 2026-12-23): **built** (see "As built" at the end) and
+merged to `dev` (5e7e783). The steel and bronze tiers below were replaced by
+print materials (`autonz_materials_plan.md`), and the player's side (Phase F)
+is built (`playable_races_plan.md`, step 5). The open
 questions were settled (the owner took every default). It is a new phase on the factions
 branch (`claude/factions-a-a379f7`), **Phase E3**. It comes after the hive
 phase ([hive_plan.md](hive_plan.md), E2) and before F (playable races). It
@@ -653,6 +656,9 @@ transmit bodies and the core (see "Signals").
 ### Phase F: what the player will see
 
 Not built here. The data is shaped for it:
+
+> **Note, 2026-12-23:** built: `playable_races_plan.md`, "Step 5: an autonz
+> run".
 
 - **HUD.** `Conversion 34% (cap 85%)` beside the resource bar, and the crew
   as `7 / 9` with the cap from `ConvertCap`. That is the economy made

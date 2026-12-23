@@ -120,22 +120,15 @@ each plan.
 
 ### Plan text that is out of date
 
-Status lines or sections that contradict their own "As built" or the code.
-A planning session should not take them on trust.
+The plans the survey listed here were corrected 2026-12-23: status lines
+rewritten, and dated notes beside text that is no longer true. Left as they
+are:
 
-- `hull_breach_plan.md`: says air and the stowed outfit are not built.
-- `derelicts_corruption_plan.md`: says ships adrift are not built.
-- `multiple_ships_plan.md` (stage 6 "designed") and
-  `getting_a_ship_plan.md` (stage 2 "planned", no stage 5): both built.
-- `lore_plan.md`, `lore_content_plan.md`, `enemy_factions_plan.md`,
-  `physical_storage_plan.md`: "not yet merged"; all are on `dev`.
-- `pregenerated_galaxy_plan.md`, `simulation_direction.md`,
-  `setting_lore.md`, `ship_stations_art.md`, `content_variety_plan.md`:
-  "nothing built" or "nothing wired" at the top.
-- `hive_plan.md` has no note that the rework superseded it;
-  `conversion_plan.md` still says the ship is an abstract hub.
-- Save version numbers in older plans (up to 21) predate a renumbering;
-  the code's `CampaignVersion` is 14.
+- `faction_rules.md` says nothing is built from it, but the hive rework
+  carried lore over from it. Whether that counts is the owner's to say.
+- "Older open notes" and "Done" below still say "not yet merged" of work
+  that is on `dev` (the factions phases, the station, the lore content and
+  history). They were not part of the survey.
 
 ### Not settled by the survey
 

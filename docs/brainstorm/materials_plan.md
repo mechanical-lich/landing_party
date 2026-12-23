@@ -1,8 +1,9 @@
 # Materials plan
 
-Status: plan, first decisions settled (see Decisions); stages 1 to 4
-built (see "Stage 1 (as built)" to "Stage 4 (as built)" at the end). Written
-2026-11-29 against dev at 1df61ca. Follows `farming_plan.md`, which made
+Status (corrected 2026-12-23): first decisions settled (see Decisions);
+stages 1 to 4 built (see "Stage 1 (as built)" to "Stage 4 (as built)" at the
+end). Not built: stage 5 (the greys' chains) and the reactor's power role.
+Written 2026-11-29 against dev at 1df61ca. Follows `farming_plan.md`, which made
 algae its own item and added the digester.
 
 ## Goal
@@ -191,6 +192,10 @@ Everyone gets chains (decision 4), in two kinds:
 Drawn 2026-11-29. **Art only: none of it is in `data/assets.json` or any
 blueprint.** Positions are (SpriteX, SpriteY). See `farming_plan.md`,
 "Art", for the generator and for the digester's neighbours.
+
+> **Note, 2026-12-23:** wired by stages 1 to 4: the five machines, the items
+> (hide and meat with them), the gathered plants, the reactor and the
+> material group icons. The greys' machines (stage 5) are not.
 
 **Machines,** 32x32 on `assets/structures/colony_structures.png` (texture
 `colony_structures`):
@@ -393,6 +398,13 @@ brief asked for it now).
 **Not built.** Fibre, resin, hide, cloth, plastic, leather and their
 machines; the smelter, metal, stone, radioactive uses; made parts; the
 greys' chains; regrowth of anything but the fruit tree; farm plots.
+
+> **Note, 2026-12-23:** as of stage 1. Built since: fibre, resin, hide,
+> cloth, plastic, leather and their machines (stage 2), the smelter and
+> metal (stage 3), made parts (stage 4), and farm plots (`farming_plan.md`,
+> stage 2). Save version numbers up to 21 in this plan are from before the
+> numbering was restarted at 1 (04eaf21, 2026-12-13). The code's
+> `CampaignVersion` is 16 today.
 
 **Known problems.**
 
@@ -639,6 +651,12 @@ parts and clothes are stages 4 and later); a medicinal item; regrowth of
 alien flora or blooms; the smelter, metal, stone and radioactive uses
 (stage 3); made parts (stage 4); the greys' chains (stage 5); farm plots,
 crops, seed and pens.
+
+> **Note, 2026-12-23:** as of stage 2. Built since: farm plots, crops and
+> seed (`farming_plan.md`, stage 2), pens and meat (its stage 3), the
+> smelter (stage 3 here) and made parts (stage 4). Leather and people's
+> plastic have a use: seals are cut from leather or moulded from plastic
+> (`cut_seals`, `mould_seals`). The greys' chains are still not built.
 
 **Known problems.**
 

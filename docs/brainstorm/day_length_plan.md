@@ -308,6 +308,10 @@ then 750 ticks of site play), so the game package still runs in about 60 s.
 | Hive larvae a day between visits | `internal/campaign/faction_hive.go` `stepDayTicks` | 750 (bare) | 750 (named; stage 3) |
 | Grey cockpit door delay | `faction_greyish_settle.go` `greyDoorDelay` | 750 (a day) | 750 (an hour; site timing) |
 
+> **Note, 2026-12-23:** Save version numbers up to 21 in this plan are from
+> before the numbering was restarted at 1 (04eaf21, 2026-12-13). The code's
+> `CampaignVersion` is 16 today.
+
 Unchanged on purpose: `MaxExhaustion` (300), `sleepRecoveryPerCycle` (10),
 the nap roll (60%), `HungerRate` (20 turns), `child_hunger_ticks` (200),
 every crop, regrowth, travel and family day count, every faction per-day

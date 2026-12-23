@@ -1,7 +1,9 @@
 # Expanding Enemy Factions — Plan
 
-Status: **Phases A, B, C0, C1, C2, D and E built** (2026-11-08, branch `claude/factions-a-a379f7`,
-not yet merged). A: campaign presences, the hive doctrine, the daily step,
+Status (corrected 2026-12-23): **Phases A, B, C0, C1, C2, D and E built**
+(2026-11-08) and merged to `dev` (5e7e783, 2026-11-09), with E2 and E3; the
+greyish (E4) and Phase F (playable races) are built too, under
+`greyish_plan.md` and `playable_races_plan.md`. A: campaign presences, the hive doctrine, the daily step,
 seeding, the Rival factions stepper, Star Map badges and Legends events. B:
 hive morphs with tiers at spawn, presences materialised on their level and
 reconciled on save and freeze, husks and wipes, eggs as fleets moving on the
@@ -40,6 +42,10 @@ Sequencing: background simulation Part B0 and Parts B–D are **merged**
 (2026-11-01), so finding 1's colony-worker predicate exists
 (`components.IsColonyWorker`) and **Phase A can start now**. See "Second
 review" below for what the 2026-11-05 revision still needs to absorb.
+
+> **Note, 2026-12-23:** Save version numbers up to 21 in this plan are from
+> before the numbering was restarted at 1 (04eaf21, 2026-12-13). The code's
+> `CampaignVersion` is 16 today.
 
 ## Second review (2026-11-05, against `dev` at `a7b0e72`)
 

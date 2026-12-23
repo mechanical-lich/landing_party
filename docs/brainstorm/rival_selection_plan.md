@@ -1,7 +1,7 @@
 # Rival Factions as Instances, and Choosing Each One: Implementation Plan
 
-Planned 2026-11-12, widened the same day. Built on this branch
-(2026-11-13 and 14; see "As built"). Written against
+Status (corrected 2026-12-23): built (2026-11-13 and 14; see "As built") and
+merged to `dev` (153293b). Planned 2026-11-12, widened the same day. Written against
 `claude/factions-f-7be267` (Phase F, rebased onto `dev` at b131df6, the
 rebuilt greys), because the title screen it changes has that branch's Race
 row and the player-as-a-faction code this plan generalises. Every label

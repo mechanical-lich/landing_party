@@ -228,6 +228,10 @@ Rolled per galaxy from the seed, in number by galaxy size. Each gets:
 
 Drawn 2026-12-01, art only (none of it registered or named in data).
 
+> **Note, 2026-12-23:** the ship hulls under "Ships for star-age peoples"
+> are wired since, for wrecks and derelicts (`derelicts_corruption_plan.md`,
+> stage 1). The leaders' clothes and the caravans are not.
+
 **Leaders:** one robe and one headpiece per tech level, on the paper
 doll's sheets for all four builds, after the native pieces
 (`simulation_direction.md`, "Art for steps 3 and 10"):

@@ -1,9 +1,14 @@
 # Ship stations: art catalogue
 
-Status: art only, drawn 2026-12-01 ahead of any plan. Nothing here is in
-`data/assets.json`, a blueprint or the job list. It records where each
-sprite is so a plan and a wiring thread can use them. Generator (local,
-not in the repo): `scripts/art/ship_stations.py`.
+Status (corrected 2026-12-23): drawn 2026-12-01 ahead of any plan, and wired
+since. The stations and their dark, derelict and corrupt looks are
+registered in `data/assets.json` and are blueprints
+(`data/blueprints/structures/ship_stations.json`), by
+`ship_stations_plan.md` stage 1. Of the ship jobs whose icons are listed
+here, Pilot, Navigator, Sensors, Engineer, Life support and Gunner exist
+(`data/lives.json`). Not wired: the shuttle, the hull on the slip and
+the open cell door. This page records where each sprite is. Generator (local, not in the repo):
+`scripts/art/ship_stations.py`.
 
 The owner's intent (2026-12-01): parts of the ship that crew jobs are
 done at.
@@ -61,6 +66,12 @@ swaps texture:
 
 Drawn 2026-12-04; generators (local) `scripts/art/ship_combat.py` and
 `scripts/art/space_suit.py`. None of it is wired.
+
+> **Note, 2026-12-23:** most of it is wired now: the guns, munitions stores
+> and shipyard pieces as stations; the munitions and space suit items; the
+> worn space suit (in `data/colonist_layers.json` as `space_suit`); and part
+> of `ship_damage.png`, by ship combat. The hull on the slip and the open
+> cell door are not: the cell door is one solid fixture with no open state.
 
 - **Row y = 480 above** (`ship_combat_plan.md`, `multiple_ships_plan.md`):
   three ship guns as fixtures, two munitions stores, two shipyard pieces

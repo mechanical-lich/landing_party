@@ -1,5 +1,17 @@
 # The Hive as a Settlement Faction: Implementation Plan
 
+> **Note, 2026-12-23:** mostly superseded by
+> [hive_rework_plan.md](hive_rework_plan.md) (built 2026-11-26). The rework
+> replaced the six colour-coded unit types, larvae and eggs, the nest and
+> the egg clusters with plants, pods and the Mother Plant, and calls resin
+> lichen. What still stands, as built here: the hive as a settlement run by
+> its director, biomass as its only resource, creep that hive structures
+> must stand on, the research tree under its old ids, and the bookkeeping
+> between a presence and its level. The player's side (Phase F) is built:
+> `playable_races_plan.md`. Save version numbers up to 21 in this plan are
+> from before the numbering was restarted at 1 (04eaf21, 2026-12-13). The
+> code's `CampaignVersion` is 16 today.
+
 Status (2026-11-08): **built** on `claude/factions-a-a379f7`, steps 1 to 7
 (see "As built" at the end: each step's deviations and the hive soak's
 table). Plan agreed earlier the same day (every open question decided; see
