@@ -856,6 +856,36 @@
         "end": 6
       },
       "keep": true
+    },
+    {
+      "_gunner": "Ship combat stage 1, piece 1 (ship_combat_plan.md, section 3): open only where a gun stands (workplaces); nobody takes it by choice: the player gives it, or the order to fire calls someone to it until it ends. lead_post: whoever is there works every gun aboard, and only there do the other bridge officers stand in; at a gun a Gunner works that gun alone. A day and a night shift, as the bridge.",
+      "id": "gunner",
+      "name": "Gunner",
+      "description": "DRAFT. Fires the ship's guns: every gun aboard from the tactical console, or one gun, standing at it. A gun with nobody at it does nothing. Stands in at the other bridge stations at half their worth.",
+      "actions": [],
+      "workplaces": [
+        "autocannon"
+      ],
+      "posts": [
+        "tactical_console",
+        "autocannon"
+      ],
+      "lead_post": "tactical_console",
+      "cover": "bridge",
+      "stat": "Dex",
+      "traits": [
+        "quick_hands",
+        "tireless"
+      ],
+      "shift": {
+        "start": 6,
+        "end": 18
+      },
+      "night_shift": {
+        "start": 18,
+        "end": 6
+      },
+      "keep": true
     }
   ],
   "_day": "Stage 1: a person's day is the star-date day (18,000 ticks, 24 hours of 750 ticks; 750 ticks a day before the day length plan, CampaignVersion 21). start_hour: the hour of each day's first tick (a campaign begins at the start of the ordinary shift; star dates are not moved). dawn: the hour people may change job. sleep_hours: how long people sleep; bedtime is that long before their shift starts, and free time runs from the shift's end to bedtime. free_turns: turns of free time at a seat (a person acts about every 10 ticks) that earn had_free_time (144: about a quarter of the eight hours' 600 turns, the share 6 turns were of a 750-tick day's). early/late: the hours an early riser or night owl moves their day, and the percent of people who are one. seats: where free time is spent; tables: where meals are eaten (within table_reach). guard_radius: how far from home a guard answers. death_radius: how near a death is seen. The cook stocks meal_items (counted together) by the first of meal_recipes the stores can pay for, at meal_station (materials stage 1: meals from fruit first, then algae mash; farming stage 2 puts meals from crops between them). drafted_to_hit: a drafted non-guard's loss to hit (rolled as Dex: two points a step).",

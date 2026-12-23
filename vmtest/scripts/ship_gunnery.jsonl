@@ -1,0 +1,38 @@
+{"name":"ship_gunnery","seed":101,"config":{"rivalsByCount":true}}
+# Ship combat, stage 1, piece 1 (docs/brainstorm/ship_combat_plan.md): guns
+# behind research. The colony ship starts without Ship Gunnery: the Build
+# menu's Gunnery lists the autocannon and the rack locked, and the gun
+# bench its munitions. After the tech all three are open.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"Gunnery"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"101"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"wait","ticks":5}
+{"op":"debug","cmd":"wake 2"}
+{"op":"assert","path":"guns.guns","eq":null}
+{"op":"click","target":"hud:cat_ship_gunnery"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"gunnery_locked"}
+{"op":"debug","cmd":"place gun_bench -3 2"}
+{"op":"debug","cmd":"focus gun_bench"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"focused"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"munitions_locked"}
+{"op":"click","target":"modal:craftingModal:close"}
+{"op":"debug","cmd":"unlock combat_armor"}
+{"op":"debug","cmd":"unlock tactical_systems"}
+{"op":"debug","cmd":"unlock ship_gunnery"}
+{"op":"wait","ticks":2}
+{"op":"click","target":"hud:sub_back"}
+{"op":"click","target":"hud:cat_ship_gunnery"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"gunnery_open"}
+{"op":"click","target":"focused"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"munitions_open"}

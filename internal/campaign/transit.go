@@ -130,6 +130,34 @@ type StationsConfig struct {
 	Air AirConfig `json:"air"`
 	// LifeSupport is what keeps it (stage 2b, build stage 2).
 	LifeSupport LifeSupportConfig `json:"life_support"`
+	// Guns is the ship's guns (ship_combat_plan.md, stage 1).
+	Guns GunsConfig `json:"guns"`
+}
+
+// GunsConfig is generation.json travel.stations.guns (DRAFT numbers): the
+// ship's guns and what a hit does.
+type GunsConfig struct {
+	// Munition is the item a gun takes one of a shot.
+	Munition string `json:"munition"`
+	// HullFull is a whole ship's hull.
+	HullFull int `json:"hull_full"`
+	// One hit in HoleOneIn opens a hole of 1 to HoleTiles tiles.
+	HoleOneIn int `json:"hole_one_in"`
+	HoleTiles int `json:"hole_tiles"`
+	// NeverWrecked are fixtures a hit leaves standing; Wreckage is what is
+	// left of any other; Marks are what a hit leaves on the bare deck.
+	NeverWrecked []string `json:"never_wrecked"`
+	Wreckage     string   `json:"wreckage"`
+	Marks        []string `json:"marks"`
+	// Kinds is each gun, by its blueprint.
+	Kinds map[string]GunKind `json:"kinds"`
+}
+
+// GunKind is one gun: it fires every ReloadTicks when fully staffed, and a
+// hit takes Hull off the other ship's.
+type GunKind struct {
+	ReloadTicks int `json:"reload_ticks"`
+	Hull        int `json:"hull"`
 }
 
 // LifeSupportConfig is generation.json travel.stations.life_support (DRAFT
@@ -188,7 +216,10 @@ func defaultTravelConfig() TravelConfig {
 			DriveDriftPerDay: 1, EngineerPerDay: 3, DriveFloor: 50, DriveMark: 70, DriveSlowAtFloor: 0.2,
 			ShieldFloor: 25, ShieldPerDay: 5, MinAwake: 12, SampleTicks: 10,
 			Air:         AirConfig{HarmTurns: 4, RefillTicks: 750, AirlockSteps: 25, AirlockGiveUp: 60},
-			LifeSupport: LifeSupportConfig{WearPerAwake: 0.25, PerDay: 4, Floor: 50, Mark: 70, StaleRefillMult: 2}},
+			LifeSupport: LifeSupportConfig{WearPerAwake: 0.25, PerDay: 4, Floor: 50, Mark: 70, StaleRefillMult: 2},
+			Guns: GunsConfig{Munition: "munitions", HullFull: 100, HoleOneIn: 3, HoleTiles: 2, NeverWrecked: []string{"helm"},
+				Wreckage: "ship_debris", Marks: []string{"hit_scorch", "hit_scorch_wide"},
+				Kinds: map[string]GunKind{"autocannon": {ReloadTicks: 100, Hull: 8}}}},
 	}
 }
 

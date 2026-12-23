@@ -227,7 +227,7 @@ func lifeIdle(level *world.Level, entity *ecs.Entity, wc *components.WorkerCompo
 		// Wounds stage 1: a Medic on shift does their rounds; with no Medic at
 		// work, anyone awake and free carries the downed to a bed.
 		if sc, ok := entity.GetComponent(components.Settlement).(*components.SettlementComponent); ok {
-			if phase == lives.PhaseWork && l.Job == MedicJob {
+			if phase == lives.PhaseWork && l.WorkingJob() == MedicJob {
 				medicRounds(level, entity, sc.Name)
 				return true
 			}
@@ -256,7 +256,7 @@ func lifeIdle(level *world.Level, entity *ecs.Entity, wc *components.WorkerCompo
 		spendFreeTime(level, entity, l, now)
 		return true
 	}
-	if l.Job == "minder" {
+	if l.WorkingJob() == "minder" {
 		mindYoung(level, entity) // a minder on shift stays by the young (stage 4)
 		return true
 	}
@@ -517,9 +517,9 @@ func TickLife(level *world.Level, entity *ecs.Entity) {
 		return
 	}
 	switch {
-	case l.Job == "guard" || l.Drafted:
+	case l.WorkingJob() == "guard" || l.Drafted:
 		guardPatrol(level, s, d.Day.GuardRadius)
-	case l.Job == "cook":
+	case l.WorkingJob() == "cook":
 		stockMeals(level, s)
 	}
 }

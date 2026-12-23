@@ -942,7 +942,7 @@
     },
     "tactical_console": {
         "name": "Tactical Console",
-        "description": "DRAFT. Part of the bridge. Nobody works it yet: the ship flies itself.",
+        "description": "DRAFT. The ship's guns are fired from here: one Gunner at it works every gun aboard.",
         "build_time": 20,
         "is_entity": true,
         "allow_multiple": true,
@@ -1753,6 +1753,30 @@
         "cost": { "metal": 3, "crystal": 1, "circuits": 1 },
         "category": "ship_cargo",
         "order": 8
+    },
+    "autocannon": {
+        "name": "Autocannon",
+        "description": "DRAFT. A ship's gun, best against a hull. It fires only with a Gunner at it, or at the tactical console, and takes one munition a shot.",
+        "build_time": 40,
+        "is_entity": true,
+        "allow_multiple": true,
+        "ship_only": true,
+        "cost": { "metal": 6, "machine_parts": 2, "circuits": 1 },
+        "required_tech": "ship_gunnery",
+        "category": "ship_gunnery",
+        "order": 1
+    },
+    "munitions_rack": {
+        "name": "Munitions Rack",
+        "description": "DRAFT. Munitions for the ship's guns are kept here. The guns fire what is aboard, wherever it is kept.",
+        "build_time": 12,
+        "is_entity": true,
+        "allow_multiple": true,
+        "ship_only": true,
+        "cost": { "metal": 3 },
+        "required_tech": "ship_gunnery",
+        "category": "ship_gunnery",
+        "order": 2
     },
     "gun_rack": {
         "name": "Gun Rack",

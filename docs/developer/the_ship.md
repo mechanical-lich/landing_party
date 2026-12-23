@@ -563,8 +563,9 @@ makes: Bridge, Computing, Transport, Cryo, Sick bay, Engine room, Science
 bay, Shuttle bay, Hydroponics, Cargo hold, Armoury, Brig, Crew quarters,
 Mess hall, Rec room, Gunnery, Shipyard; the view port none) and `AuxDark`.
 The bunk, crew bed and captain's bed are `Bed`s. They do nothing else: no
-storage, crafting or job. The guns, munitions stores and shipyard pieces
-(Gunnery, Shipyard) are blueprints but not buildable. The shuttle
+storage, crafting or job. The autocannon and munitions rack are buildable
+since ship combat (see "The ship's guns"); the other guns, the other
+munitions stores and the shipyard pieces are not aboard. The shuttle
 (`shuttle.png`, 64x64) is not wired.
 
 **Looks** (`internal/game/looks.go`). A look is a sheet beside the
@@ -795,6 +796,51 @@ there.
 while a point or more is worn; not the Ships tab's row. vmtest: `posts.air`,
 `posts.stale`, `posts.holders.life_support`, `posts.staff.life_support`;
 `debug air wear <n>`; script `life_support`. Tests: `life_support_test.go`.
+
+## The ship's guns (ship combat plan, stage 1, piece 1)
+
+[ship_combat_plan.md](../brainstorm/ship_combat_plan.md), "As built (stage
+1, piece 1)". Every number and line DRAFT; the numbers are
+`generation.json` `travel.stations.guns` (`campaign.GunsConfig`: `kinds`
+names the blueprints that are guns, with each one's `reload_ticks` and
+`hull`). `internal/game/ship_guns.go`, `gun_panel.go`.
+
+- **Behind research:** `autocannon`, `munitions_rack` (`required_tech`) and
+  `make_munitions` (`requires_tech`) need `ship_gunnery`, `manual_only` so no
+  director takes it. The military vessel starts with it (`knowledge`).
+- **The Gunner** is a post job (above) with posts at `tactical_console` and
+  `autocannon`, and `workplaces` only the gun, so it is open only where a
+  gun stands. `lead_post` (`lives.Job.LeadPost`): the post that serves for
+  all the job's others. A Gunner goes there first, and only there does the
+  cover group stand in. `workerai.PostShares` gives how well each post tile
+  is worked; `postWanted` never wants a Gunner, so nobody chooses the job.
+- **The call** (`callGunner`, from `orderFire` and `stepGuns`):
+  `workerai.CallToPost` (`workerai/post_call.go`) sets
+  `LifeComponent.Called` (not saved) on someone awake who can reach a post.
+  While it is set `LifeComponent.WorkingJob` is that job and
+  `lives.PhaseAt` says work at any hour; `Job` and `JobSetBy` are left
+  alone. `endGunCall` clears it when the order ends, or there is no power
+  or munitions. With nobody to call it looks again every `gunCallLooks`
+  looks.
+- **The order** is `Ship.FireOn`, the target's id, saved. `orderFire`,
+  `holdFire`; `gunTarget` is the ship alongside that may be fired on, or
+  why not (owned, somebody aboard awake or asleep, no hull left).
+- **`stepGuns`** (each ship, from `TickBackground`, after `stepStations`)
+  loads each worked gun by its share every `sample_ticks` and fires it when
+  full for one munition. The loads are not saved.
+- **`strike`** lands a hit on the target's loaded deck: `Ship.Hits`,
+  `HullLost`, `Holes`; a random tile of `hullDeck` through `damageTile`;
+  one in `hole_one_in` through `openHull`, which turns outer wall into
+  `hull_breach`, so air, patching and suits need nothing new. Each hit
+  rolls from its own source (`hitSource`: the campaign's seed, the ship,
+  its hits so far), never the shared one.
+- **After a load** `resumeAlongside` puts a firing ship back alongside its
+  target, and the ship in view alongside the derelict it lies at.
+- **The scorches** are `hit_scorch` and `hit_scorch_wide`
+  (`data/blueprints/structures/ship_damage.json`, sheet `ship_damage.png`).
+
+**Tests:** `ship_guns_test.go`. vmtest `ship_guns`: state `guns`, `debug
+focus breach`.
 
 ## Hull breaches and suits (hull breach plan, stage 1)
 

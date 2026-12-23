@@ -460,6 +460,9 @@ func vmWorldState(out map[string]any, wm *WorldManager) {
 	if p := vmPosts(wm); p != nil {
 		out["posts"] = p // the bridge and the Engineer (ship stations, stage 2a), once there is something to say
 	}
+	if g := vmGuns(wm); g != nil {
+		out["guns"] = g // the ship's guns (ship combat, stage 1), with any aboard
+	}
 	out["awake"] = vmList(wm.viewedShip().awakeAboard())
 	if wm.viewedShip().hasShieldRun() {
 		out["shield"] = map[string]any{"condition": wm.viewedShip().shieldCondition(), "band": wm.viewedShip().shieldBand()}
@@ -2335,7 +2338,21 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 		// storage or structure), for a click on target "focused".
 		s, ok := cur.(*MainState)
 		if !ok || s.level == nil || rest == "" {
-			return "", fmt.Errorf("usage: focus <blueprint|kin:<type>|datapad|storage|structure> (needs a level on screen)")
+			return "", fmt.Errorf("usage: focus <blueprint|kin:<type>|datapad|storage|structure|breach> (needs a level on screen)")
+		}
+		if rest == "breach" {
+			// "focus breach": the first hull breach on the camera's deck
+			// (ship combat, stage 1: a hole the guns made).
+			for y := 0; y < s.level.GetHeight(); y++ {
+				for x := 0; x < s.level.GetWidth(); x++ {
+					if workerai.IsBreach(s.level, x, y, s.camera.Z) {
+						vmFocused = nil
+						s.camera.CenterOn(x, y, s.camera.Z)
+						return fmt.Sprintf("breach %d,%d,%d", x, y, s.camera.Z), nil
+					}
+				}
+			}
+			return "", fmt.Errorf("no breach on this deck")
 		}
 		var e *ecs.Entity
 		if bp, ok := strings.CutPrefix(rest, "near:"); ok {
@@ -4577,7 +4594,7 @@ func vmPosts(wm *WorldManager) map[string]any {
 		return nil
 	}
 	holders := map[string]any{}
-	for _, j := range []string{jobPilot, jobNavigator, jobSensors, jobEngineer, jobLifeSupport} {
+	for _, j := range []string{jobPilot, jobNavigator, jobSensors, jobEngineer, jobLifeSupport, jobGunner} {
 		if n := workerai.JobHolders(lvl, sh.name(), j, nil); n > 0 {
 			holders[j] = n
 		}
@@ -4596,6 +4613,27 @@ func vmPosts(wm *WorldManager) map[string]any {
 		"awake_limit": sh.awakeLimit()}
 	if t := sh.transit(); t != nil {
 		out["gained"], out["lost"], out["elapsed"], out["nav"] = t.Gained, t.Lost, t.Elapsed, t.Nav
+	}
+	return out
+}
+
+// vmGuns is the guns of the ship in view, the ship alongside and what the
+// guns have done to it; nil with no gun aboard.
+func vmGuns(wm *WorldManager) map[string]any {
+	sh := wm.viewedShip()
+	if len(sh.guns()) == 0 {
+		return nil
+	}
+	states := []any{}
+	for _, g := range wm.gunStates(sh) {
+		states = append(states, g.State)
+	}
+	out := map[string]any{"guns": states, "firing": sh.firing(), "munitions": sh.munitions(), "alongside": nil}
+	if rec, _, _ := wm.alongside(sh); rec != nil {
+		out["alongside"], out["hull"], out["hits"], out["holes"] = rec.ID, rec.HullLeft(), rec.Hits, rec.Holes
+	}
+	if _, _, _, why := wm.gunTarget(sh); why != "" {
+		out["why"] = why
 	}
 	return out
 }

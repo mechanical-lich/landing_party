@@ -122,7 +122,7 @@
         "Description": {
             "Name": "Tactical Console",
             "Faction": "",
-            "LongDescription": "DRAFT. Part of the bridge. Nobody works it yet: the ship flies itself."
+            "LongDescription": "DRAFT. The ship's guns are fired from here: one Gunner at it works every gun aboard. Click it for the guns."
         },
         "Inanimate": {},
         "ShipStation": {
@@ -2558,7 +2558,7 @@
         "Description": {
             "Name": "Autocannon",
             "Faction": "",
-            "LongDescription": "DRAFT. A ship's gun. Nobody fires it yet."
+            "LongDescription": "DRAFT. A ship's gun, best against a hull. It fires only with a Gunner at it, or at the tactical console, and takes one munition a shot. Click it for the guns."
         },
         "Inanimate": {},
         "ShipStation": {
@@ -2624,13 +2624,18 @@
         "Description": {
             "Name": "Munitions Rack",
             "Faction": "",
-            "LongDescription": "DRAFT. A ship's gun. Nobody fires it yet."
+            "LongDescription": "DRAFT. Munitions for the ship's guns are kept here. The guns fire what is aboard, wherever it is kept."
         },
-        "Inanimate": {},
         "ShipStation": {
             "Department": "Gunnery"
         },
-        "Solid": {}
+        "Solid": {},
+        "Storage": {
+            "Capacity": 4,
+            "AllowedTags": [
+                "munitions"
+            ]
+        }
     },
     "magazine": {
         "Appearance": {
@@ -2645,7 +2650,7 @@
         "Description": {
             "Name": "Magazine",
             "Faction": "",
-            "LongDescription": "DRAFT. A ship's gun. Nobody fires it yet."
+            "LongDescription": "DRAFT. A store for munitions. It is not in use yet."
         },
         "Inanimate": {},
         "ShipStation": {

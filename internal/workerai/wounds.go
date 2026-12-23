@@ -372,7 +372,7 @@ func medicOn(level *world.Level, sname string) bool {
 
 func medicAtWork(e *ecs.Entity, sname string) bool {
 	l := components.LifeOf(e)
-	if l == nil || l.Job != MedicJob || l.Drafted || !components.IsColonyWorker(e, sname) || IsDown(e) {
+	if l == nil || l.WorkingJob() != MedicJob || l.Drafted || !components.IsColonyWorker(e, sname) || IsDown(e) {
 		return false
 	}
 	return lives.Now == nil || lives.PhaseAt(personName(e), l, lives.HourNow()) == lives.PhaseWork

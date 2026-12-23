@@ -72,6 +72,8 @@ func (wm *WorldManager) postWanted(level *world.Level, job string, holding bool)
 		return sh.engineerWanted(holding)
 	case jobLifeSupport:
 		return sh.lifeSupportWanted(holding)
+	case jobGunner:
+		return false // the player's to give; the order to fire calls someone (ship_guns.go)
 	}
 	return false
 }

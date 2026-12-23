@@ -520,9 +520,10 @@ func (wm *WorldManager) TickBackground(live *MainState) {
 	wm.stepPrisoners() // the downed taken, the brig, makeshift cells (prisoners.go)
 	wm.watchShips()    // someone starving aboard (ship_reports.go)
 	for _, sh := range wm.ships {
-		wm.stepStations(sh) // who stands at the ship's posts, and the upkeep (ship_posts.go)
-		wm.stepAir(sh)      // which compartments aboard have air (air.go)
-		wm.stepTransit(sh)  // a journey under way moves on with the clock (journey.go)
+		wm.stepStations(sh)   // who stands at the ship's posts, and the upkeep (ship_posts.go)
+		wm.stepGuns(sh, live) // its guns, ordered to fire (ship_guns.go)
+		wm.stepAir(sh)        // which compartments aboard have air (air.go)
+		wm.stepTransit(sh)    // a journey under way moves on with the clock (journey.go)
 	}
 	wm.stepDeckAirs() // the ships boarded and the derelicts (air.go)
 	// A race run meets the rival colony on its worlds (checked every 30
@@ -1791,6 +1792,15 @@ func (wm *WorldManager) arrive(sh *playerShip, locID string, met *campaign.Encou
 // than "in transit". No-op if it is already in orbit or the ship is in empty
 // space; away planets that were loaded come back either way.
 func (wm *WorldManager) EnterStartingOrbit() error {
+	if err := wm.enterStartingOrbit(); err != nil {
+		return err
+	}
+	return wm.resumeAlongside() // a ship at a derelict, or firing on a ship (ship_guns.go)
+}
+
+// enterStartingOrbit is EnterStartingOrbit but for the decks ships are
+// alongside.
+func (wm *WorldManager) enterStartingOrbit() error {
 	c := wm.Campaign
 	sh := wm.viewedShip()
 	if c == nil || sh == nil || sh.orbitID != "" {

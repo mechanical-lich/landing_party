@@ -17,15 +17,20 @@ date".
 
 ### In flight (2026-12-22)
 
-- People work the airlock themselves, stage 1, "Through the airlock":
-  built on `claude/airlock-use-note-933e99`, save version 13 unchanged.
-  Ordered past an airlock, the player's people open a door, wait for the
-  air and shut it behind them; a rival's locked door still waits for the
-  player to have it forced. The owner approved the design note's eight
-  recommendations, 2026-12-22: "Approve, build stage 1"; and the build,
-  the same day: "Yes, run full set". The coordinator runs the full set and
-  the soak on the final commit. See `ship_stations_plan.md`, "As built
-  (people work the airlock, stage 1: through the airlock)".
+- Ship combat, stage 1, piece 1 ("guns, and something to shoot at"), built
+  and approved by the owner (2026-12-23) on
+  `claude/ship-combat-note-cb772f` with the design note: the autocannon,
+  munitions rack and munitions, the Gunner, the guns' panel, and hits and
+  holes on an empty ship alongside. Since then the guns and munitions are
+  behind one research tech, Ship Gunnery, on the owner's word (2026-12-23).
+  The military ship starts knowing it (the owner, the same day). Every
+  question is answered
+  (`ship_combat_plan.md`, "As built (stage 1, piece 1)"). The full set of
+  checks is run by the coordinator before the merge. Next, on the owner's
+  word: piece 2 (the fight).
+  For piece 2's brief: an open question of the owner's, whether the ship
+  being fired at can be seen (`ship_combat_plan.md`, "Open question for
+  piece 2").
 - Still open from the airlocks before it (`ship_stations_plan.md`, "As
   built (using the airlock)"): refill time by room size, and only airlock
   doors passing air (both built on the coordinator's recommendation, not
@@ -70,7 +75,7 @@ each plan.
 
 | Plan | Built | Left |
 |---|---|---|
-| `ship_stations_plan.md` | 1 (departments and beds); 2a (the bridge and the Engineer); 2b build stages 1 and 2 (air, life support); rival ships sealed and airlocks (decision 36); people work the airlock, stage 1 (see "In flight") | 2b build stage 3 (failing, the reserve, the emergency suit-up); airlock stage 2 (outside at home) and grouping; stages 3 to 6 (cryo and sick bay; science bay and computing; transport, shuttle bay and cargo hold; armoury and brig); the Captain (a design note of its own, after ship combat) |
+| `ship_stations_plan.md` | 1 (departments and beds); 2a (the bridge and the Engineer); 2b build stages 1 and 2 (air, life support); rival ships sealed and airlocks (decision 36); people work the airlock, stage 1 (6bd98d5) | 2b build stage 3 (failing, the reserve, the emergency suit-up); airlock stage 2 (outside at home) and grouping; stages 3 to 6 (cryo and sick bay; science bay and computing; transport, shuttle bay and cargo hold; armoury and brig); the Captain (a design note of its own, after ship combat) |
 | `wounds_sickness_plan.md` | 1 (wounds and the Medic), 2 (infection, marks, death); a vacuum wound kind, from ship stations 2b | 3 (sickness); 4 (greys, hive bodies, animals); 5 (sick bay and Surgeon, wounds from a ship hit, the rest tied to other plans) |
 | `materials_plan.md` | 1 to 4 | 5 (the greys' chains); the reactor's power role; smelting loss |
 | `derelicts_corruption_plan.md` | 1 (looks), 2 (decay in play), ships adrift (built under getting a ship) | the rest of 3 (stations in orbit as places to board); 4 (corruption in play); 5 (stories); 6 (corruption that travels, claiming a station); 7 (ships that came back wrong) |
@@ -83,11 +88,10 @@ each plan.
 
 ### Not started
 
-- `ship_combat_plan.md`: 5 stages (guns and damage; crew at stations;
-  endings; enemies that open fire and fights out of sight; more than one
-  ship a side). The gun and munitions fixtures have blueprints that nothing
-  uses. Its "What exists today" is out of date: written before multiple
-  ships, derelicts adrift, air, life support and airlocks.
+- `ship_combat_plan.md`, all but stage 1's piece 1: 5 stages, cut anew
+  2026-12-22 (the first fight;
+  they open fire; losing; they work their ship and come aboard; more than
+  one ship a side). See "In flight".
 - `civilizations_plan.md`: 7 stages, art only. Waiting on it: being joined
   by a ship, surrender and prisoners on the ground, questioning and trading
   prisoners, a rival racing the player to their mission's target, trade
@@ -106,7 +110,8 @@ each plan.
 - Damage to the life support unit, the reason "failing" (2b build stage 3)
   exists; holes in rival ships; something to repair outside the player's
   own hull (airlock stage 2).
-- The Gunner, the gun fixtures, `ship_damage.png` and the fight panel.
+- The other guns and stores (beam lance, torpedo tube, magazine, torpedo
+  rack) and the fight panel.
 
 ### Waiting on the owner's decisions
 
@@ -124,7 +129,6 @@ each plan.
 Status lines or sections that contradict their own "As built" or the code.
 A planning session should not take them on trust.
 
-- `ship_combat_plan.md`: "What exists today".
 - `hull_breach_plan.md`: says air and the stowed outfit are not built.
 - `derelicts_corruption_plan.md`: says ships adrift are not built.
 - `multiple_ships_plan.md` (stage 6 "designed") and
@@ -137,7 +141,7 @@ A planning session should not take them on trust.
 - `hive_plan.md` has no note that the rework superseded it;
   `conversion_plan.md` still says the ship is an abstract hub.
 - Save version numbers in older plans (up to 21) predate a renumbering;
-  the code's `CampaignVersion` is 13.
+  the code's `CampaignVersion` is 14.
 
 ### Not settled by the survey
 
@@ -193,6 +197,14 @@ A planning session should not take them on trust.
   sent on; flying robots work the doors, but their routes do not count the wait;
   shots pass through shut doors and walls, as everywhere in the game, and
   it shows more from the chamber.
+
+- Ship combat, stage 1, piece 1: art wanted for the fight panel, a gun
+  firing, a hit landing, a wrecked fixture, and gun, hit and alarm sounds
+  (stand-ins: sparks, Fallen Plating, the rifle shot). The Field Manual's
+  page on guns comes with piece 3. The structure panel widens to its
+  longest line, and past about 50 letters its close button goes under the
+  minimap at 1152 wide; the guns' panel wraps its lines, other panels do
+  not.
 
 ### Housekeeping
 

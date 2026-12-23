@@ -97,6 +97,22 @@ type LifeComponent struct {
 	// awake hop. Nothing shows it (setting decision 8): they break without
 	// the low mood, sour on everyone near, and draw others to them.
 	Changed bool `json:"changed,omitempty"`
+
+	// Called is a post job they are called to for now, whatever their own
+	// job and hours (ship combat stage 1: the order to fire calls someone to
+	// the guns; workerai/post_call.go). Their own Job is left as it is, and
+	// they are back at it when the call ends. Not saved: whoever called
+	// them calls again.
+	Called string `json:"-"`
+}
+
+// WorkingJob is the job they work at now: the one they are called to, or
+// their own.
+func (l *LifeComponent) WorkingJob() string {
+	if l.Called != "" {
+		return l.Called
+	}
+	return l.Job
 }
 
 // Family is one family tie (colonist lives, stage 4): the other's stable id

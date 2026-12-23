@@ -228,6 +228,10 @@ type MainState struct {
 	// panelStructure is the structure whose panel is open (structure_panel.go);
 	// panelWorld, that the open panel is the world's (interface.world_panel).
 	panelStructure *ecs.Entity
+	// panelGuns: the open panel is the guns' (gun_panel.go), gunPanelShown
+	// what it says.
+	panelGuns     bool
+	gunPanelShown gui.PanelView
 	// takenApartSeen is workerai.TakenApart when last looked (noticeTakenApart).
 	takenApartSeen int
 	panelWorld     bool
@@ -1036,6 +1040,9 @@ func (s *MainState) Update() state.StateInterface {
 	// silent.
 	audio.PlayWorldSounds(s.level, s.viewport)
 
+	if s.frames%10 == 0 {
+		s.refreshGunPanel()
+	}
 	if s.frames++; s.frames%30 == 0 {
 		s.purgeCompletedTasks()
 		s.loreUpkeep()
@@ -2094,6 +2101,8 @@ func (s *MainState) handleMouseClick(e input.MouseClickEvent) {
 						// Observer mode: every entity opens the read-only
 						// inspector (no settlement to give orders to).
 						s.openInspector(ent)
+					} else if s.opensGuns(ent) {
+						s.openGunPanel(ent) // a gun or the tactical console aboard (gun_panel.go)
 					} else if s.panelFor(ent) != nil && !s.foreignStation(ent) {
 						s.openStructurePanel(ent) // the doctrine's panel for it (the Resin Spire, the Brood Heart)
 					} else if (ent.HasComponent(components.CraftingStation) || ent.HasComponent(components.ResearchBuilding)) && s.foreignStation(ent) {

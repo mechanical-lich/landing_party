@@ -100,7 +100,7 @@ func (s *MainState) openStructurePanel(ent *ecs.Entity) {
 	if p == nil || s.guiManager == nil {
 		return
 	}
-	s.panelStructure, s.panelWorld = ent, false
+	s.panelStructure, s.panelWorld, s.panelGuns = ent, false, false
 	s.guiManager.OpenStructurePanel(s.panelView(p))
 }
 
@@ -115,7 +115,7 @@ func (s *MainState) openWorldPanel() {
 		message.PostMessage("Orders", "Nothing of yours to run here.") // DRAFT
 		return
 	}
-	s.panelStructure, s.panelWorld = nil, true
+	s.panelStructure, s.panelWorld, s.panelGuns = nil, true, false
 	s.guiManager.OpenStructurePanel(s.panelView(p))
 }
 
@@ -126,6 +126,8 @@ func (s *MainState) refreshStructurePanel() {
 		return
 	}
 	switch {
+	case s.panelGuns:
+		s.refreshGunPanel() // gun_panel.go
 	case s.panelWorld:
 		s.openWorldPanel()
 	case s.panelStructure != nil:
@@ -239,6 +241,9 @@ func (s *MainState) locName(id string) string {
 
 // panelAction runs an action row's action.
 func (s *MainState) panelAction(action, target string) {
+	if s.gunPanelAction(action) {
+		return
+	}
 	pr := s.playerPresenceHere()
 	if pr == nil || !s.ordersHere() {
 		return

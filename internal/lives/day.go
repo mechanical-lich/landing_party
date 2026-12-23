@@ -110,6 +110,11 @@ type Job struct {
 	// job stands in at another's post of the group whenever their own has
 	// nothing to do, not only when another of their job staffs it.
 	CoverIdle bool `json:"cover_idle,omitempty"`
+	// LeadPost is the one of Posts that works all the others from where it
+	// stands (the tactical console, ship_combat_plan.md stage 1): the job
+	// goes there first, and another's cover is given only there. At any
+	// other of its posts one of the job works that one alone.
+	LeadPost string `json:"lead_post,omitempty"`
 }
 
 // DayRules is data/lives.json's day block.
@@ -347,8 +352,12 @@ func inHours(h, start, end int) bool {
 
 // PhaseAt is a person's phase at an hour: work in their shift, free for
 // free from its end to bedtime (SleepHours before it starts again), sleep
-// from bedtime until it starts.
+// from bedtime until it starts. Someone called to a post works, whatever the
+// hour.
 func PhaseAt(name string, l *components.LifeComponent, hour int) Phase {
+	if l.Called != "" {
+		return PhaseWork
+	}
 	s, ok := ShiftOf(name, l)
 	if !ok {
 		return PhaseNone

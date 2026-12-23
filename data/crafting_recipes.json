@@ -1114,6 +1114,16 @@
         "station": "reactor",
         "count": 3
     },
+    "make_munitions": {
+        "name": "Make Munitions",
+        "description": "DRAFT. Metal and a set of machine parts made into shells for a ship's guns: ten a batch.",
+        "output": "munitions",
+        "build_time": 40,
+        "cost": { "metal": 3, "machine_parts": 1 },
+        "station": "gun_bench",
+        "requires_tech": "ship_gunnery",
+        "count": 10
+    },
     "make_machine_parts": {
         "name": "Make Machine Parts",
         "description": "DRAFT. Metal and crystal worked into gears, bearings and housings: two sets a batch. Benches, robots, the drive and the ship's machinery take them.",

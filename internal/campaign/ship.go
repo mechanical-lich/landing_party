@@ -121,6 +121,20 @@ type Ship struct {
 	// plotted, so the crew may sleep through it. Spent by the hop.
 	NavPlot   float64 `json:"nav_plot,omitempty"`
 	NavPlotAt int     `json:"nav_plot_at,omitempty"`
+	// FireOn is the ID of the ship this one's guns are ordered to fire on
+	// ("" hold fire: ship_combat_plan.md, stage 1).
+	FireOn string `json:"fire_on,omitempty"`
+	// HullLost is how much of the hull (of the tuning's hull_full) hits
+	// have taken, Hits how many landed and Holes how many hull tiles they
+	// opened. Hits seeds the next hit's rolls.
+	HullLost int `json:"hull_lost,omitempty"`
+	Hits     int `json:"hits,omitempty"`
+	Holes    int `json:"holes,omitempty"`
+}
+
+// HullLeft is what is left of the ship's hull, never below 0.
+func (s *Ship) HullLeft() int {
+	return max(TravelCfg().Stations.Guns.HullFull-s.HullLost, 0)
 }
 
 // AddShip adds a ship of owner's at locID to the list and returns it.

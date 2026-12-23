@@ -120,6 +120,8 @@ func (sh *playerShip) postHasWork(job string, at bool) bool {
 		return sh.driveKept() && (worn(sh.rec.DriveWear, at) || sh.shield() != nil && sh.shieldCondition() < 100)
 	case jobLifeSupport:
 		return sh.airKept() && worn(sh.rec.AirWear, at)
+	case jobGunner:
+		return sh.gunnersWanted() // a bridge officer stands in only while the guns fire
 	}
 	return true
 }

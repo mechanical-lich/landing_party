@@ -166,7 +166,8 @@
       },
       "knowledge": [
         "combat_armor",
-        "tactical_systems"
+        "tactical_systems",
+        "ship_gunnery"
       ],
       "lean": {
         "stat_points": 2,
@@ -188,6 +189,9 @@
         "armoury_rack": {
           "laser_pistol": 4,
           "marine_torso": 2
+        },
+        "munitions_rack": {
+          "munitions": 40
         }
       }
     },

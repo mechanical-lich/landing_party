@@ -952,5 +952,15 @@
         "required_int": 14,
         "requires_tech": "shipbuilding",
         "manual_only": true
+    },
+    "ship_gunnery": {
+        "name": "Ship Gunnery",
+        "description": "DRAFT. Guns for a ship's hull and the munitions they fire. Unlocks the Autocannon and the Munitions Rack aboard, and Munitions at the Gun Bench.",
+        "duration": 150,
+        "cost": { "metal": 10, "crystal": 4 },
+        "required_building": "research_lab",
+        "required_int": 10,
+        "requires_tech": "tactical_systems",
+        "manual_only": true
     }
 }

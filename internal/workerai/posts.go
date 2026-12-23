@@ -14,7 +14,7 @@ import (
 // on shift, the Pilot at the helm, the Navigator at the navigation table,
 // the Sensors officer at the sensor console, the Engineer in the engine
 // room. A job with posts (lives.Job.Posts) is a post job. It opens where
-// one of its posts stands, as any job opens with its workplace; people
+// one of its workplaces stands, as any job does; people
 // take it only while the game says the post wants someone (PostWanted:
 // a journey for the helm, a worn drive for the engine room) and they can
 // reach one of its posts. On shift with no queue work of theirs they walk
@@ -34,7 +34,8 @@ var PostWanted func(level *world.Level, job string, holding bool) bool
 
 // PostHasWork is the game's say whether job's posts on level have something
 // to do now (nil: always); at: someone stands at one of them already. Asked
-// only for jobs that cover when idle (CoverIdle).
+// before anyone stands in at another job's post, and for the own posts of
+// jobs that cover when idle (CoverIdle).
 var PostHasWork func(level *world.Level, job string, at bool) bool
 
 // postHasWork is PostHasWork, true when the game says nothing.
@@ -50,7 +51,7 @@ func postJob(j *lives.Job) bool { return j != nil && len(j.Posts) > 0 }
 // (the player's Pilot beamed down labours).
 func effectiveJob(level *world.Level, l *components.LifeComponent) *lives.Job {
 	d := lives.Get()
-	j := d.Job(l.Job)
+	j := d.Job(l.WorkingJob())
 	if postJob(j) && level != nil && !jobOpen(level, j) {
 		return d.Job(d.DefaultJob())
 	}
@@ -212,7 +213,7 @@ func PostStaff(level *world.Level, sname string, cover float64) map[string]float
 			continue
 		}
 		l := components.LifeOf(e)
-		mine := d.Job(l.Job)
+		mine := d.Job(l.WorkingJob())
 		for i := range d.Jobs {
 			j := &d.Jobs[i]
 			if !hasStr(j.Posts, st.Blueprint) {
@@ -233,6 +234,49 @@ func PostStaff(level *world.Level, sname string, cover float64) map[string]float
 	return out
 }
 
+// PostShares is how well each station of job's posts on level is worked now
+// by sname's people, by its place. At the job's lead post one of the job
+// works every station of it (1), another of its cover group at the cover
+// share; at any other, one of the job works that one. A station nobody
+// works is left out.
+func PostShares(level *world.Level, sname, job string, cover float64) map[[3]int]float64 {
+	out := map[[3]int]float64{}
+	j := lives.Get().Job(job)
+	if level == nil || !postJob(j) {
+		return out
+	}
+	lead := 0.0
+	for _, e := range level.Entities {
+		if !components.IsColonyWorker(e, sname) {
+			continue
+		}
+		wc, st := manning(level, e)
+		if st == nil || !hasStr(j.Posts, st.Blueprint) {
+			continue
+		}
+		v := 0.0
+		if mine := lives.Get().Job(components.LifeOf(e).WorkingJob()); mine != nil && mine.ID == j.ID {
+			v = 1
+		} else if mine != nil && mine.Cover != "" && mine.Cover == j.Cover && (j.LeadPost == "" || st.Blueprint == j.LeadPost) {
+			v = cover
+		}
+		if st.Blueprint == j.LeadPost {
+			lead = max(lead, v)
+		}
+		if at := [3]int{wc.PostX, wc.PostY, wc.PostZ}; v > out[at] {
+			out[at] = v
+		}
+	}
+	if lead > 0 {
+		for _, st := range postStations(level, j.Posts) {
+			x, y, z, _ := posOf(st)
+			at := [3]int{x, y, z}
+			out[at] = max(out[at], lead)
+		}
+	}
+	return out
+}
+
 // manPost sends a post job's person on shift, with no queue work of
 // theirs, to a post and keeps them standing there. false when they have
 // no post to go to (none of theirs reachable, every one staffed): they
@@ -242,7 +286,7 @@ func manPost(level *world.Level, entity *ecs.Entity, wc *components.WorkerCompon
 	if l == nil || l.Drafted || IsDown(entity) {
 		return false
 	}
-	j := lives.Get().Job(l.Job)
+	j := lives.Get().Job(l.WorkingJob())
 	if !postJob(j) || !jobOpen(level, j) || lives.PhaseAt(personName(entity), l, lives.HourNow()) != lives.PhaseWork {
 		return false
 	}
@@ -284,8 +328,10 @@ func manPost(level *world.Level, entity *ecs.Entity, wc *components.WorkerCompon
 
 // choosePost is the post a person of job j goes to: their own job's
 // nearest while no other of their job staffs one; else, for a bridge
-// officer, the nearest post of a cover group's job nobody staffs; else
-// their own job's nearest unstaffed. nil when none is left to try.
+// officer, the nearest post of a cover group's job nobody staffs and that
+// has work; else their own job's nearest unstaffed. nil when none is left
+// to try. A job with a lead post tries that first, and until someone stands
+// there each of the job takes a post of their own.
 func choosePost(level *world.Level, entity *ecs.Entity, wc *components.WorkerComponent, l *components.LifeComponent, j *lives.Job) *ecs.Entity {
 	sname := ""
 	if sc, ok := entity.GetComponent(components.Settlement).(*components.SettlementComponent); ok {
@@ -293,6 +339,7 @@ func choosePost(level *world.Level, entity *ecs.Entity, wc *components.WorkerCom
 	}
 	taken := map[[3]int]bool{} // stations someone else stands at
 	staffedJob := map[string]bool{}
+	led := false // someone stands at j's lead post
 	d := lives.Get()
 	for _, o := range level.Entities {
 		if o == entity || !components.IsColonyWorker(o, sname) {
@@ -303,6 +350,7 @@ func choosePost(level *world.Level, entity *ecs.Entity, wc *components.WorkerCom
 			continue
 		}
 		taken[[3]int{ow.PostX, ow.PostY, ow.PostZ}] = true
+		led = led || st.Blueprint == j.LeadPost
 		for i := range d.Jobs {
 			if hasStr(d.Jobs[i].Posts, st.Blueprint) {
 				staffedJob[d.Jobs[i].ID] = true
@@ -310,7 +358,12 @@ func choosePost(level *world.Level, entity *ecs.Entity, wc *components.WorkerCom
 		}
 	}
 	nearest := func(posts []string) *ecs.Entity { return nearestPost(level, entity, wc, posts, taken) }
-	if !staffedJob[j.ID] {
+	if j.LeadPost != "" && !led {
+		if st := nearest([]string{j.LeadPost}); st != nil {
+			return st
+		}
+	}
+	if !staffedJob[j.ID] || j.LeadPost != "" && !led {
 		if st := nearest(j.Posts); st != nil {
 			return st
 		}
@@ -318,10 +371,14 @@ func choosePost(level *world.Level, entity *ecs.Entity, wc *components.WorkerCom
 	if j.Cover != "" {
 		for i := range d.Jobs {
 			o := &d.Jobs[i]
-			if o.ID == j.ID || o.Cover != j.Cover || staffedJob[o.ID] {
+			if o.ID == j.ID || o.Cover != j.Cover || staffedJob[o.ID] || !postHasWork(level, o.ID, false) {
 				continue
 			}
-			if st := nearest(o.Posts); st != nil {
+			posts := o.Posts
+			if o.LeadPost != "" {
+				posts = []string{o.LeadPost}
+			}
+			if st := nearest(posts); st != nil {
 				return st
 			}
 		}
@@ -371,7 +428,7 @@ func chooseIdlePost(level *world.Level, entity *ecs.Entity, wc *components.Worke
 		if st == nil {
 			continue
 		}
-		if ol := components.LifeOf(o); ol != nil && ol.Job == j.ID {
+		if ol := components.LifeOf(o); ol != nil && ol.WorkingJob() == j.ID {
 			mine[[3]int{ow.PostX, ow.PostY, ow.PostZ}] = true
 			ownHeld = ownHeld || hasStr(j.Posts, st.Blueprint)
 		}

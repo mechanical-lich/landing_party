@@ -270,6 +270,9 @@ func (d *Data) Check() error {
 		if j.Shift.Start == j.Shift.End {
 			return fmt.Errorf("job %s: empty shift", j.ID)
 		}
+		if j.LeadPost != "" && !hasString(j.Posts, j.LeadPost) {
+			return fmt.Errorf("job %s: lead_post %q is none of its posts", j.ID, j.LeadPost)
+		}
 	}
 	for _, j := range d.Jobs {
 		for _, st := range j.Stations {

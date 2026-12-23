@@ -29,6 +29,7 @@ Technologies are defined in `data/research.json`. The research system (`internal
 | `required_building` | string | Build ID that must be present in the settlement for research to proceed |
 | `required_int` | int | Minimum colonist `Int` stat required to work this research |
 | `requires_tech` | string | ID of a prerequisite tech. Omit if none. |
+| `manual_only` | bool | Only the player orders it; every settlement director passes it over (Shipbuilding's techs, Ship Gunnery). |
 
 ---
 

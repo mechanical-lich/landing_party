@@ -48,6 +48,15 @@ type playerShip struct {
 	stationTicks int
 	// air is what is kept of the ship's air between looks (air.go).
 	air deckAir
+	// gunLoad is how far each gun aboard has loaded, in ticks, by its
+	// place; gunsDry that the crew were told the munitions ran out
+	// (ship_guns.go). Not saved: a gun loads again after a load.
+	gunLoad map[[3]int]float64
+	gunsDry bool
+	// gunCalled is who the order to fire called to the guns (nil: nobody);
+	// gunCallWait counts the looks until somebody is looked for again.
+	gunCalled   *ecs.Entity
+	gunCallWait int
 }
 
 // shipView is what the player is looking at, which is not where any ship

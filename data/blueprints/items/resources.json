@@ -530,6 +530,27 @@
             "MaxStack": 500
         }
         },
+    "munitions": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Resource": "items",
+            "SpriteX": 192,
+            "SpriteY": 128,
+            "SpriteSize": 16
+        },
+        "Description": {
+            "Name": "Munitions",
+            "Faction": "",
+            "LongDescription": "DRAFT. Shells for a ship's guns, made by a Crafter at a gun bench from metal and machine parts. A gun takes one a shot."
+        },
+        "Item": {},
+        "Material": {
+            "Tags": ["munitions", "made_material"],
+            "MaxStack": 500
+        }
+    },
     "machine_parts": {
         "Appearance": {
             "R": 255,

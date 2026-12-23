@@ -77,12 +77,13 @@ var (
 	// (dismantling_plan.md, decision 3); ftl_drive_construction with
 	// building a ship (getting a ship, stage 4: the owner, 2026-12-19);
 	// shipbuilding, yard_machinery and heavy_yards with the Shipbuilding
-	// techs (decision 26: "Put them behind tech").
+	// techs (decision 26: "Put them behind tech"); ship_gunnery with the
+	// guns (ship combat stage 1: the owner, 2026-12-23).
 	oldResearch = []string{"advanced_metallurgy", "advanced_radiation_shielding", "agronomy", "basic_metallurgy", "careful_dismantling", "combat_armor",
 		"construction_robotics", "encyclopedia", "excavator_robotics", "ftl_drive_construction", "fuel_refining", "full_recovery", "global_inv_all",
 		"global_inv_current", "global_inv_detailed", "heavy_yards", "husbandry", "powered_exoskeleton", "radiation_shielding",
 		"reinforced_plating", "resource_scanner", "robotics", "scan_efficiency_1", "scan_efficiency_2",
-		"security_robotics", "ship_scanner_1", "ship_scanner_2", "ship_scanner_3", "shipbuilding", "stealth_module",
+		"security_robotics", "ship_gunnery", "ship_scanner_1", "ship_scanner_2", "ship_scanner_3", "shipbuilding", "stealth_module",
 		"tactical_systems", "thermal_insulation", "yard_machinery"}
 	// print_colonist went with the humans' printing (colonist lives, stage 0).
 	oldUnits = []string{"construction_robot", "excavator_robot", "hauler_robot", "security_robot"}
@@ -96,7 +97,7 @@ var (
 		"autorifle", "construction_robot", "cook_algae", "cook_bean", "cook_bloompod", "cook_eggs", "cook_gourd", "cook_grain", "cook_lichen", "cook_meal", "cook_meat", "cook_milk", "cook_tuber", "cut_seals", "digest_algae", "digest_bean", "digest_bloompod", "digest_egg", "digest_fibre", "digest_fruit", "digest_gourd", "digest_grain", "digest_hide", "digest_lichen", "digest_meat", "digest_milk", "digest_resin", "digest_tuber", "digest_wood", "energy_sword", "enrich_fuel", "enviro_boots", "enviro_helmet", "enviro_legs", "enviro_suit",
 		"etch_circuits", "excavator_robot", "flag_rifle_blue", "flag_rifle_red", "flamethrower", "hauler_robot",
 		"heat_resistant_feet", "heat_resistant_head", "heat_resistant_legs", "heat_resistant_torso", "heavy_feet",
-		"heavy_head", "heavy_legs", "heavy_torso", "knife", "laser_pistol", "laser_sword", "make_machine_parts", "marine_feet",
+		"heavy_head", "heavy_legs", "heavy_torso", "knife", "laser_pistol", "laser_sword", "make_machine_parts", "make_munitions", "marine_feet",
 		"marine_head", "marine_legs", "marine_torso", "medkit", "mould_seals", "pistol_shield", "plasma_cutter", "press_plastic", "protein_press",
 		"radiation_feet", "radiation_head", "radiation_legs", "radiation_torso", "refine_fuel", "repair_shield", "rifle",
 		"rocket_launcher", "scout_feet", "scout_head", "scout_legs", "scout_torso", "security_robot", "shotgun",

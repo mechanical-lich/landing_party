@@ -95,6 +95,7 @@
     "ship_stations_corrupt": "assets/structures/ship_stations_corrupt.png",
     "colony_structures_derelict": "assets/structures/colony_structures_derelict.png",
     "colony_structures_corrupt": "assets/structures/colony_structures_corrupt.png",
+    "ship_damage": "assets/structures/ship_damage.png",
     "ship_doors": "assets/structures/ship_doors.png",
     "station_doors": "assets/structures/station_doors.png",
     "corruption_props": "assets/structures/corruption_props.png",

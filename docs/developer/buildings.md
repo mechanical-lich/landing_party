@@ -54,11 +54,11 @@ Current categories:
 | `structures` | Structures | Crafting stations, storage, lights, research lab, etc. |
 | `doors` | Doors | `airlock`, `blast_door`. |
 
-Since ship stations stage 1 the colony doctrine's menu also has twelve
+Since ship stations stage 1 the colony doctrine's menu also has thirteen
 categories marked `"aboard": true` in `data/factions.json` (`ship_bridge`,
 `ship_computing`, `ship_medical`, `ship_engineering`, `ship_science`,
 `ship_shuttle`, `ship_hydroponics`, `ship_cargo`, `ship_security`,
-`ship_quarters`, `ship_mess`, `ship_rec`): shown only aboard the ship
+`ship_gunnery`, `ship_quarters`, `ship_mess`, `ship_rec`): shown only aboard the ship
 (`buildMenuOf(st, aboard)`), each listing every `build.json` entry of its
 category whether or not `buildables` names it. Their entries are the ship
 stations, all `ship_only`. See the_ship.md, "Ship stations".

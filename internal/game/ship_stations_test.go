@@ -122,7 +122,11 @@ func TestStationLooks(t *testing.T) {
 	}
 }
 
-// Every station but the guns and the shipyard is built aboard, in a
+// gunneryBuilt is what the Gunnery category builds so far (ship_combat_plan.md,
+// stage 1, piece 1): the other guns and the magazine wait for later pieces.
+var gunneryBuilt = []string{"autocannon", "munitions_rack"}
+
+// Every station but the guns to come and the shipyard is built aboard, in a
 // department's category of the Build menu, and only aboard. The shipyard's
 // (its console and welding arm) are built on a site only, in the Shipyard
 // category (getting a ship, stage 4).
@@ -140,7 +144,7 @@ func TestShipStationsBuildable(t *testing.T) {
 	for id, e := range stationBlueprints(t) {
 		b := construction.GetBuildable(id)
 		dept := components.ShipStationOf(e).Department
-		if dept == "Gunnery" {
+		if dept == "Gunnery" && !slices.Contains(gunneryBuilt, id) {
 			if b.Name != "" && !b.Hidden {
 				t.Errorf("%s (%s) is in the Build menu", id, dept)
 			}

@@ -138,6 +138,8 @@ func daySection(name string, l *components.LifeComponent) Section {
 	}
 	if l.Drafted {
 		sec.Lines = append(sec.Lines, "Drafted: the day is set aside.") // DRAFT
+	} else if c := Get().Job(l.Called); c != nil {
+		sec.Lines = append(sec.Lines, "Now: called to work as "+c.Name+".") // DRAFT
 	} else if Now != nil {
 		sec.Lines = append(sec.Lines, "Now: "+PhaseAt(name, l, HourNow()).String()) // DRAFT
 	}

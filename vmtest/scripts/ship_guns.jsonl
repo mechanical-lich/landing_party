@@ -1,0 +1,127 @@
+{"name":"ship_guns","seed":101,"config":{"rivalsByCount":true}}
+# Ship combat, stage 1, piece 1 (docs/brainstorm/ship_combat_plan.md): guns,
+# and something to shoot at. The military ship starts with an autocannon and
+# its munitions rack in the armoury, behind rubble, and knows Ship Gunnery, so
+# the Build menu's Gunnery lists both open (locked without it: ship_gunnery). A second gun is placed in the engine room, open from the start
+# room. The clone of derelict_adrift's trip:
+# seed 101's derelict2, a warship hull with nobody aboard. Alongside it, the
+# guns' panel (a click on a gun) offers Fire; somebody is called to the gun and
+# it fires for a munition a shot until the hull is at nothing. Then two go
+# aboard and see the holes.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"Guns"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"101"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:vessel_next"}
+{"op":"click","target":"title:vessel_next"}
+{"op":"click","target":"title:vessel_next"}
+{"op":"assert","path":"title_fields.setup.0","eq":"Military ship"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"wait","ticks":5}
+{"op":"debug","cmd":"wake 6"}
+{"op":"debug","cmd":"hour 9"}
+{"op":"debug","cmd":"setjob @all labourer"}
+{"op":"assert","path":"guns.guns.#","eq":1}
+{"op":"assert","path":"guns.munitions","eq":40}
+{"op":"assert","path":"guns.firing","eq":false}
+{"op":"debug","cmd":"focus autocannon"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"armoury_gun_and_rack"}
+{"op":"click","target":"focused"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"panel.title","eq":"The guns"}
+{"op":"screenshot","name":"panel_nothing_alongside"}
+{"op":"click","target":"modal:structurePanel:close"}
+{"op":"wait","ticks":2}
+{"op":"click","target":"hud:cat_ship_gunnery"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"build_gunnery"}
+# To the derelict.
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"debug","cmd":"adrift find derelict2"}
+{"op":"wait","ticks":2}
+{"op":"click","target":"row:locList:adrift_derelict2"}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"campaign.location_id","eq":"adrift_derelict2"}
+{"op":"click","target":"dash:returnShipBtn"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":60}
+{"op":"assert","path":"guns.alongside","eq":"derelict2"}
+{"op":"assert","path":"guns.hull","eq":100}
+# The one gun is behind rubble: ordered to fire, nobody can come.
+{"op":"debug","cmd":"focus autocannon"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"focused"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"panel_no_gunner"}
+{"op":"click","target":"modal:structurePanel:panel_action_guns_fire"}
+{"op":"wait","ticks":200}
+{"op":"assert","path":"guns.firing","eq":true}
+{"op":"assert","path":"guns.hits","eq":0}
+{"op":"assert","path":"guns.munitions","eq":40}
+{"op":"screenshot","name":"panel_nobody_can_come"}
+{"op":"click","target":"modal:structurePanel:panel_action_guns_hold"}
+{"op":"click","target":"modal:structurePanel:close"}
+# A gun in reach: the order calls somebody at once, off shift, held to
+# labouring by the player.
+{"op":"debug","cmd":"place autocannon -6 2"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"guns.guns.#","eq":2}
+{"op":"debug","cmd":"focus engine_console"}
+{"op":"debug","cmd":"focus near:autocannon"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"focused"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"modal:structurePanel:panel_action_guns_fire"}
+{"op":"wait","ticks":12}
+{"op":"screenshot","name":"panel_called"}
+{"op":"wait_until","path":"guns.hits","gte":2,"max_ticks":2000}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"panel_firing"}
+{"op":"click","target":"modal:structurePanel:close"}
+{"op":"debug","cmd":"focus engine_console"}
+{"op":"debug","cmd":"focus near:autocannon"}
+{"op":"wait_until","path":"guns.hits","gte":3,"max_ticks":3000}
+{"op":"screenshot","name":"gun_worked"}
+# Hold, and fire again.
+{"op":"debug","cmd":"focus near:autocannon"}
+{"op":"click","target":"focused"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"modal:structurePanel:panel_action_guns_hold"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"guns.firing","eq":false}
+{"op":"click","target":"modal:structurePanel:panel_action_guns_fire"}
+{"op":"wait_until","path":"guns.firing","eq":false,"max_ticks":20000}
+{"op":"assert","path":"guns.hull","eq":0}
+{"op":"assert","path":"guns.hits","eq":13}
+{"op":"assert","path":"guns.munitions","eq":27}
+{"op":"assert","path":"guns.holes","gte":1}
+{"op":"wait","ticks":12}
+{"op":"screenshot","name":"panel_no_hull"}
+{"op":"click","target":"modal:structurePanel:close"}
+# Aboard: the hits in its rooms.
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":60}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"dash:returnSiteBtn"}
+{"op":"wait_until","path":"state","eq":"site","max_ticks":60}
+{"op":"debug","cmd":"setjob @all labourer"}
+{"op":"debug","cmd":"hour 9"}
+{"op":"debug","cmd":"focus near:airlock"}
+{"op":"wait","ticks":2}
+{"op":"click","target":"focused"}
+{"op":"wait_until","path":"derelict.forced_doors","gte":1,"max_ticks":6000}
+{"op":"debug","cmd":"reveal map"}
+{"op":"debug","cmd":"focus breach"}
+{"op":"wait","ticks":5}
+{"op":"screenshot","name":"hole_from_inside"}

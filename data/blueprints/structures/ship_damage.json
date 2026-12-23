@@ -1,0 +1,36 @@
+{
+    "hit_scorch": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_damage",
+            "SpriteX": 0,
+            "SpriteY": 0
+        },
+        "Description": {
+            "Name": "Scorched Deck",
+            "Faction": "",
+            "LongDescription": "DRAFT. A gun hit here."
+        },
+        "Inanimate": {}
+    },
+    "hit_scorch_wide": {
+        "Appearance": {
+            "R": 255,
+            "G": 255,
+            "B": 255,
+            "Bounces": false,
+            "Resource": "ship_damage",
+            "SpriteX": 32,
+            "SpriteY": 0
+        },
+        "Description": {
+            "Name": "Scorched Deck",
+            "Faction": "",
+            "LongDescription": "DRAFT. A gun hit here."
+        },
+        "Inanimate": {}
+    }
+}
