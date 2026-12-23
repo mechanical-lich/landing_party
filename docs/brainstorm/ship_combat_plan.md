@@ -644,11 +644,34 @@ written before it, or with it.
 | Hit, scorch, cracked plating, sparks | drawn (`ship_damage.png`) |
 | Fire and smoke | drawn, not used in this stage |
 | The fight panel | **not drawn.** Stand-in: the game's plain panel with the drawn icons |
-| A gun firing, a hit landing | **not drawn.** Stand-in: the hit and spark tiles, shown briefly |
+| A gun firing, a hit landing | drawn 2026-12-23, not wired (below) |
+| Wreckage of a fixture | drawn 2026-12-23, not wired (below) |
+| Icons: the fight's alert, Repair Hull | drawn 2026-12-23, not wired (below) |
 | Sounds: guns, a hit, an alarm | **missing.** Stand-ins: the sounds the game has |
 
 The rack's and the magazine's descriptions both say "A ship's gun" and
 need correcting.
+
+**Drawn 2026-12-23** (art only; generator `scripts/art/ship_combat2.py`).
+`assets/structures/ship_damage.png` grew from 256x64 to 256x128; its first
+two rows are unchanged. 32x32 cells:
+
+| Row | Cells |
+|---|---|
+| y = 64, flat, to draw over the gun's own tile, two frames each | autocannon firing (0, 64), (32, 64); beam lance firing (64, 64), (96, 64); torpedo tube firing (128, 64), (160, 64) |
+| y = 64, flat, over the tile hit | blast 1 (192, 64), blast 2 (224, 64); then the "hit (glowing)" and "hit (cold)" cells of row 0 |
+| y = 96, wreckage of a fixture, standing | wrecked console (0, 96), wrecked machine (32, 96), wrecked rack (64, 96) |
+| y = 96, flat | loose debris (96, 96) |
+
+The firing frames are fitted to each gun's sprite (the autocannon's two
+muzzles in turn, the lance's emitter and coils, the tube's bore with the
+cradle left empty), so each is drawn at the gun's own position, over it.
+
+Icons, 16x16 on `assets/interface/icons.png`: under fire, for the fight's
+alert, at (160, 80); Repair Hull at (176, 80).
+
+Still not drawn: the fight panel (it is text and the deck plan today; it
+needs a say on what it should show before art), and the sounds.
 
 ### 10. What it would move
 

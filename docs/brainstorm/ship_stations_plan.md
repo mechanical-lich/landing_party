@@ -2917,3 +2917,27 @@ set". That is an approval of the build and of the recommendation on question
    answered by the owner in their own words.
 
 No art needed.
+
+## Airlocks: the open questions answered (owner, 2026-12-23)
+
+Asked by the coordinator to close the four open airlock questions, with a
+recommendation on each, the owner answered:
+
+1. **Refill time by the room's size, and only airlock doors letting the air
+   through while open** (both built on the coordinator's recommendation):
+   "Confirm them". They stand as built.
+2. **A door built into a hull on a yard becoming an airlock door at the
+   launch** (the coordinator recommended yes): "The player should build an
+   airlock door for this themselves." So nothing changes at a launch: a door
+   built on the yard stays the ground door it is, and a ship the player
+   builds has an airlock once they build airlock doors aboard it. Not
+   answered, and the coordinator's reading: whether a yard-built hull needs
+   anything said to the player about it (the yard's readout, the Airlock's
+   description).
+3. **Grouping** (several people sharing one cycle; stage 1 measured five
+   coming in little slower than three): "Drop it for now". It is not a
+   planned stage; the design note's stage 3 is set aside.
+
+Still open from this plan: airlock stage 2 (outside at home), on the owner's
+word; whether a space suit stays on aboard a derelict and shots passing
+through shut doors, both as built on the coordinator's recommendation.
