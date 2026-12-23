@@ -47,6 +47,7 @@ type alertSource func(s *MainState) (shipAlert, bool)
 
 // shipAlertSources is every alert's source.
 var shipAlertSources = []alertSource{
+	fightAlert,
 	breachAlert,
 	airAlert,
 	gunsAlert,

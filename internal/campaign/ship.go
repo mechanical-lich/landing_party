@@ -124,17 +124,22 @@ type Ship struct {
 	// FireOn is the ID of the ship this one's guns are ordered to fire on
 	// ("" hold fire: ship_combat_plan.md, stage 1).
 	FireOn string `json:"fire_on,omitempty"`
-	// HullLost is how much of the hull (of the tuning's hull_full) hits
+	// HullLost is how much of the hull (FullHull) hits
 	// have taken, Hits how many landed and Holes how many hull tiles they
 	// opened. Hits seeds the next hit's rolls.
 	HullLost int `json:"hull_lost,omitempty"`
 	Hits     int `json:"hits,omitempty"`
 	Holes    int `json:"holes,omitempty"`
+	// HullMax is the ship's whole hull when it is not the tuning's: her
+	// class's, given with her deck (ship_fight.go). HitAt is where the last
+	// hits landed on her deck.
+	HullMax int      `json:"hull_max,omitempty"`
+	HitAt   [][3]int `json:"hit_at,omitempty"`
 }
 
 // HullLeft is what is left of the ship's hull, never below 0.
 func (s *Ship) HullLeft() int {
-	return max(TravelCfg().Stations.Guns.HullFull-s.HullLost, 0)
+	return max(s.FullHull()-s.HullLost, 0)
 }
 
 // AddShip adds a ship of owner's at locID to the list and returns it.

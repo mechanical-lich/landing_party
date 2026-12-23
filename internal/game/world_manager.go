@@ -60,6 +60,9 @@ func campaignRoot(name string) string {
 // current location to disk and activating (resuming or generating) another.
 type WorldManager struct {
 	Campaign *campaign.Campaign
+	// host is the level on screen that hosts the popups, nil on the
+	// dashboard: an answer that ends there changes no state.
+	host *MainState
 	// beamBare is the Star Map's "Beam down in enviro gear" turned off
 	// (enviro_outfit_plan.md, decision 4: on by default). Not saved: a
 	// new WorldManager (a new or loaded campaign) starts with it on.
@@ -520,10 +523,12 @@ func (wm *WorldManager) TickBackground(live *MainState) {
 	wm.stepPrisoners() // the downed taken, the brig, makeshift cells (prisoners.go)
 	wm.watchShips()    // someone starving aboard (ship_reports.go)
 	for _, sh := range wm.ships {
-		wm.stepStations(sh)   // who stands at the ship's posts, and the upkeep (ship_posts.go)
-		wm.stepGuns(sh, live) // its guns, ordered to fire (ship_guns.go)
-		wm.stepAir(sh)        // which compartments aboard have air (air.go)
-		wm.stepTransit(sh)    // a journey under way moves on with the clock (journey.go)
+		wm.stepStations(sh)    // who stands at the ship's posts, and the upkeep (ship_posts.go)
+		wm.stepGuns(sh, live)  // its guns, ordered to fire (ship_guns.go)
+		wm.stepFight(sh, live) // the fight it is in (ship_fight.go)
+		wm.stepRepair(sh)      // its Repair Hull order, with metal or without (hull_repair.go)
+		wm.stepAir(sh)         // which compartments aboard have air (air.go)
+		wm.stepTransit(sh)     // a journey under way moves on with the clock (journey.go)
 	}
 	wm.stepDeckAirs() // the ships boarded and the derelicts (air.go)
 	// A race run meets the rival colony on its worlds (checked every 30
@@ -1611,7 +1616,11 @@ func (wm *WorldManager) travel(sh *playerShip, locID string) error {
 	if c.Locations[locID] == nil {
 		return fmt.Errorf("travel: unknown location %q", locID)
 	}
-	if wm.deckOrbit(sh, locID) {
+	deck := wm.deckOrbit(sh, locID)
+	if why := wm.stayReason(sh); why != "" && !wm.mayMove(sh, locID, deck) {
+		return fmt.Errorf("%s", why)
+	}
+	if deck {
 		return wm.switchOrbit(sh, locID)
 	}
 	jumpDays := c.TravelDays(sh.rec, locID)
@@ -1663,6 +1672,11 @@ func (wm *WorldManager) switchOrbit(sh *playerShip, locID string) error {
 	sh.orbitID = ""
 	wm.forgetLanding(left)
 	dest := c.Locations[locID]
+	if !dest.HasSite() {
+		// Back from a deck where there is no world (a derelict's place, a
+		// gate): the ship rests in empty space, over nothing.
+		return wm.enforceLoadedCap()
+	}
 	ms := wm.loaded[locID]
 	if ms != nil {
 		spawnLocationFixtures(c, dest, ms.level)
@@ -1883,6 +1897,9 @@ func (wm *WorldManager) EnterCurrent() (*MainState, error) {
 			return nil, err
 		}
 	}
+	if wm.Campaign.Fight.On() && wm.viewedShip() != nil && wm.viewedShip().orbitID == wm.Campaign.Fight.EnemyID {
+		return nil, fmt.Errorf("in a fight: she is seen from your own ship") // DRAFT
+	}
 	// Clear the transition flags set when this MainState opened the Star Map,
 	// otherwise it would immediately bounce back to the overworld.
 	wm.Current().done = false
@@ -2015,6 +2032,7 @@ func (wm *WorldManager) BeamDown(colonist *ecs.Entity) error {
 	bx, by, bz := wm.landingZone()
 	x, y, z := freeLandingTile(level, bx, by, bz)
 	if loc := wm.Campaign.Locations[sh.orbitID]; wm.Campaign.DeckShip(loc) != nil {
+		wm.dressHoledCrew(loc, wm.Current())
 		if level.Air == nil {
 			wm.Current().deckAir.update(level, nil, 0) // not looked at yet
 		}

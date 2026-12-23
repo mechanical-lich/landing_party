@@ -27,6 +27,9 @@ type shipsPanel struct {
 	// nameInput and renameBtn rename the ship in view (stage 3).
 	nameInput *minui.TextInput
 	renameBtn *minui.Button
+	// repairBtn orders the hull of the ship in view mended, or takes the
+	// order back (hull_repair.go); there only with hull lost.
+	repairBtn *minui.Button
 	// xfer is the transfer section (stage 4, ships_transfer_panel.go), with
 	// two or more ships.
 	xfer *transferSection
@@ -55,6 +58,10 @@ func newShipsPanel(c *campaign.Campaign, wm *WorldManager) *shipsPanel {
 	p.renameBtn.SetPosition(970, dashContentTop+130)
 	p.renameBtn.SetSize(100, 28)
 	p.renameBtn.OnClick = p.rename
+	p.repairBtn = minui.NewButton("dash_ship_repair", "Repair the hull") // DRAFT
+	p.repairBtn.SetPosition(700, dashContentTop+165)
+	p.repairBtn.SetSize(160, 28)
+	p.repairBtn.OnClick = p.repair
 	p.xfer = newTransferSection(p)
 	logTop := dashContentTop + 40 + shipsListHeight + 36
 	p.logList = minui.NewListBox("dash_ship_log", nil)
@@ -165,6 +172,33 @@ func (p *shipsPanel) rename() {
 	p.refresh()
 }
 
+// showRepair reports the ship in view short of hull and in no fight, and
+// has the button say what it does.
+func (p *shipsPanel) showRepair() bool {
+	sh := p.wm.viewedShip()
+	if sh == nil || sh.rec.HullLost <= 0 || p.wm.fighting(sh) {
+		return false
+	}
+	p.repairBtn.Text = "Repair the hull" // DRAFT
+	if sh.repairTask() != nil {
+		p.repairBtn.Text = "Stop repairing" // DRAFT
+	}
+	return true
+}
+
+// repair orders the hull of the ship in view mended, or takes it back.
+func (p *shipsPanel) repair() {
+	sh := p.wm.viewedShip()
+	if sh.repairTask() != nil {
+		sh.cancelRepairHull()
+		p.status = "The hull is left as it is." // DRAFT
+	} else if why := p.wm.orderRepairHull(sh); why != "" {
+		p.status = "Cannot repair the hull: " + why + "." // DRAFT
+	} else {
+		p.status = "Repairing the hull of the " + sh.title() + ": " + sh.repairCostLine() + ", a Labourer's work." // DRAFT
+	}
+}
+
 // open puts row idx's ship in view and goes aboard.
 func (p *shipsPanel) open(idx int) {
 	if idx < 0 || idx >= len(p.ids) {
@@ -186,6 +220,9 @@ func (p *shipsPanel) Update() {
 	p.list.Update()
 	p.nameInput.Update()
 	p.renameBtn.Update()
+	if p.showRepair() {
+		p.repairBtn.Update()
+	}
 	p.logList.Update()
 	if p.wm.manyShips() {
 		p.nextBtn.Update()
@@ -213,6 +250,9 @@ func (p *shipsPanel) Draw(screen *ebiten.Image) {
 	mlge_text.Draw(screen, "Name of the ship in view", 13, x, dashContentTop+112, dashBodyColor)                                                                                                                                                                       // DRAFT
 	p.nameInput.Draw(screen)
 	p.renameBtn.Draw(screen)
+	if p.showRepair() {
+		p.repairBtn.Draw(screen)
+	}
 	p.xfer.draw(screen)
 	y := dashContentTop + 172
 	if p.status != "" {

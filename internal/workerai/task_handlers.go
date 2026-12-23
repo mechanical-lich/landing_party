@@ -1167,6 +1167,10 @@ func handleBuildTask(level *world.Level, entity *ecs.Entity, wc *components.Work
 				derelict.ForceDoor(level, buildRequest.X, buildRequest.Y, buildRequest.Z, entity.GetComponent(rlcomponents.Description).(*rlcomponents.DescriptionComponent).Faction)
 			} else if buildable.Patch {
 				PatchBreach(level, buildRequest.X, buildRequest.Y, buildRequest.Z)
+			} else if buildable.Mend {
+				if HullMended != nil {
+					HullMended(level)
+				}
 			} else if buildable.IsEntity {
 				if buildable.Hatch {
 					cutHatch(level, buildRequest.X, buildRequest.Y, buildRequest.Z)
@@ -1299,6 +1303,9 @@ func handleBuildTask(level *world.Level, entity *ecs.Entity, wc *components.Work
 			done := "Built " + buildRequest.Type
 			if buildable.Force {
 				done = "Forced a dead door open" // DRAFT
+			}
+			if buildable.Mend {
+				done = "Mended the hull" // DRAFT
 			}
 			CompleteTaskWithMessage(entity, wc.CurrentTask, done)
 			aiMemory.State = "idle"

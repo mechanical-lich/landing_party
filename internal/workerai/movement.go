@@ -301,6 +301,19 @@ func tryColonistSwap(level *world.Level, entity *ecs.Entity, pc *rlcomponents.Po
 		return false
 	}
 	myX, myY, myZ := pc.GetX(), pc.GetY(), pc.GetZ()
+	if !airStepOK(level, blocker, myX, myY, myZ) {
+		// The swap would put them where there is no air: they go on ahead
+		// instead. With nowhere to go, only one without air themselves
+		// still changes places with them.
+		if moveOnAhead(level, blocker, ntX, ntY, ntZ) {
+			level.PlaceEntity(ntX, ntY, ntZ, entity)
+			rlentity.Face(entity, ntX-myX, ntY-myY)
+			return true
+		}
+		if !CaughtWithoutAir(level, entity) {
+			return false
+		}
+	}
 	level.PlaceEntity(ntX, ntY, ntZ, entity)
 	level.PlaceEntity(myX, myY, myZ, blocker)
 	blockerWC.SwapCooldown = 3
@@ -311,6 +324,64 @@ func tryColonistSwap(level *world.Level, entity *ecs.Entity, pc *rlcomponents.Po
 	}
 	rlentity.Face(entity, ntX-myX, ntY-myY)
 	return true
+}
+
+// moveOnReach is how many tiles moveOnAhead looks through at most.
+const moveOnReach = 60
+
+// moveOnAhead clears (x, y, z), where blocker stands, for someone coming
+// out of a room without air: blocker moves to the tile beside them on the
+// way to the nearest free one with air, and so does each person standing in
+// between. It reports whether they moved.
+func moveOnAhead(level *world.Level, blocker *ecs.Entity, x, y, z int) bool {
+	type p struct{ x, y int }
+	from := map[p]p{{x, y}: {x, y}}
+	queue := []p{{x, y}}
+	for len(queue) > 0 && len(from) < moveOnReach {
+		c := queue[0]
+		queue = queue[1:]
+		for _, o := range stepAsideOffsets {
+			n := p{c.x + o[0], c.y + o[1]}
+			if _, seen := from[n]; seen || level.Airless(n.x, n.y, z) || !standable(level, n.x, n.y, z) {
+				continue
+			}
+			tile, _ := level.GetTileAt(n.x, n.y, z).(*world.Tile)
+			if tile == nil {
+				continue
+			}
+			if there := level.GetSolidEntityAt(n.x, n.y, z); there != nil {
+				if fellowSettler(blocker, there) && !IsRooted(there) && !IsDown(there) {
+					from[n] = c
+					queue = append(queue, n)
+				}
+				continue
+			}
+			if !canMoveTo(level, blocker, tile) {
+				continue
+			}
+			from[n] = c
+			for to := n; to != (p{x, y}); to = from[to] {
+				moveOn(level, level.GetSolidEntityAt(from[to].x, from[to].y, z), to.x, to.y, z)
+			}
+			return true
+		}
+	}
+	return false
+}
+
+// moveOn puts e on (x, y, z), their route forgotten, to displace nobody for
+// a few turns.
+func moveOn(level *world.Level, e *ecs.Entity, x, y, z int) {
+	pc := e.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent)
+	dx, dy := x-pc.GetX(), y-pc.GetY()
+	level.PlaceEntity(x, y, z, e)
+	if am, ok := e.GetComponent(rlcomponents.AIMemory).(*rlcomponents.AIMemoryComponent); ok {
+		am.CurrentSteps = nil
+	}
+	if wc, ok := e.GetComponent(components.Worker).(*components.WorkerComponent); ok {
+		wc.Displaced = displacedTurns
+	}
+	rlentity.Face(e, dx, dy)
 }
 
 // IsRooted reports whether entity is a rooted worker (it never walks).

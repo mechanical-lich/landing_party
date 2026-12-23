@@ -57,6 +57,12 @@ type playerShip struct {
 	// gunCallWait counts the looks until somebody is looked for again.
 	gunCalled   *ecs.Entity
 	gunCallWait int
+	// patchCalled is who a fight called to patch, patchCallWait as
+	// gunCallWait; suitTries counts how often each was sent for their
+	// outfit, or to stow it (ship_fight.go). Not saved.
+	patchCalled   *ecs.Entity
+	patchCallWait int
+	suitTries     map[*ecs.Entity]int
 }
 
 // shipView is what the player is looking at, which is not where any ship

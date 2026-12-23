@@ -301,6 +301,24 @@
         "patch": true,
         "cost": { "metal": 2 }
     },
+    "hull_repair": {
+        "name": "Repair Hull",
+        "type": "hull_floor",
+        "description": "DRAFT. Mends some of the ship's hull after a fight, by a Labourer (ship_combat_plan.md, stage 1, piece 2a). Ordered from the guns' panel or the Ships tab; how much one order mends is generation.json travel.stations.guns.fight repair_hull.",
+        "build_time": 60,
+        "hidden": true,
+        "mend": true,
+        "cost": { "metal": 5 }
+    },
+    "hull_repair_bare": {
+        "name": "Repair Hull without metal",
+        "type": "hull_floor",
+        "description": "DRAFT. The same work with what is torn loose already, slowly: only for a ship with no hull left and not metal enough aboard for a Repair Hull order (the owner's approval, 2026-12-23). It mends as much as one order does, so she can travel.",
+        "build_time": 600,
+        "hidden": true,
+        "mend": true,
+        "cost": {}
+    },
     "force_door": {
         "name": "Force Door",
         "description": "DRAFT. Forces a dead door open: prised out of its frame by a Labourer, it stands open for good (derelicts_corruption_plan.md, stage 2). Ordered with a click on the dead door; its work is derelicts.json decay.force_work.",

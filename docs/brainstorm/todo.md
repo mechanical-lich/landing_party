@@ -15,22 +15,20 @@ plan's own status line disagrees with its "As built" sections or the code,
 the code was taken; those plans are listed under "Plan text that is out of
 date".
 
-### In flight (2026-12-22)
+### In flight (2026-12-23)
 
-- Ship combat, stage 1, piece 1 ("guns, and something to shoot at"), built
-  and approved by the owner (2026-12-23) on
-  `claude/ship-combat-note-cb772f` with the design note: the autocannon,
-  munitions rack and munitions, the Gunner, the guns' panel, and hits and
-  holes on an empty ship alongside. Since then the guns and munitions are
-  behind one research tech, Ship Gunnery, on the owner's word (2026-12-23).
-  The military ship starts knowing it (the owner, the same day). Every
-  question is answered
-  (`ship_combat_plan.md`, "As built (stage 1, piece 1)"). The full set of
-  checks is run by the coordinator before the merge. Next, on the owner's
-  word: piece 2 (the fight).
-  For piece 2's brief: an open question of the owner's, whether the ship
-  being fired at can be seen (`ship_combat_plan.md`, "Open question for
-  piece 2").
+- Ship combat, stage 1, piece 2 (the fight), on
+  `claude/ship-combat-piece2-605a33`: the build note is written
+  (`ship_combat_plan.md`, "Piece 2: the fight (build note)") and the owner
+  approved its seven recommendations (2026-12-23). Part 2a (the fight) is
+  built and approved (2026-12-23, "As built (stage 1, piece 2a)"); the
+  full set passed on dfe0820, and it is ready for the owner to merge. Two observations stay open there
+  (what attacking a neutral ship costs beyond that faction turning hostile; the slower gun on empty ships).
+  Next: 2b (what breaks aboard), on the owner's word. Added to it by the
+  owner, 2026-12-23 ("2b: added scope"): a warning at Contact on Fight
+  against a neutral ship; colonists on a loaded world going on treating that
+  faction as neutral after a fight; Legends giving a landing as the fight's
+  cause.
 - Still open from the airlocks before it (`ship_stations_plan.md`, "As
   built (using the airlock)"): refill time by room size, and only airlock
   doors passing air (both built on the coordinator's recommendation, not
@@ -76,6 +74,7 @@ each plan.
 | Plan | Built | Left |
 |---|---|---|
 | `ship_stations_plan.md` | 1 (departments and beds); 2a (the bridge and the Engineer); 2b build stages 1 and 2 (air, life support); rival ships sealed and airlocks (decision 36); people work the airlock, stage 1 (6bd98d5) | 2b build stage 3 (failing, the reserve, the emergency suit-up); airlock stage 2 (outside at home) and grouping; stages 3 to 6 (cryo and sick bay; science bay and computing; transport, shuttle bay and cargo hold; armoury and brig); the Captain (a design note of its own, after ship combat) |
+| `ship_combat_plan.md` | stage 1, piece 1 (49c3a4f): Ship Gunnery, the autocannon, munitions, the Gunner, firing on an empty ship | stage 1, piece 2 (2a, the fight, built and approved, not merged: see "In flight"; 2b, what breaks aboard, with the warning and two faults added 2026-12-23) and piece 3 (aiming, and the rest of the crew); stages 2 to 5 (they open fire; losing; they work their ship and come aboard; more than one ship a side) |
 | `wounds_sickness_plan.md` | 1 (wounds and the Medic), 2 (infection, marks, death); a vacuum wound kind, from ship stations 2b | 3 (sickness); 4 (greys, hive bodies, animals); 5 (sick bay and Surgeon, wounds from a ship hit, the rest tied to other plans) |
 | `materials_plan.md` | 1 to 4 | 5 (the greys' chains); the reactor's power role; smelting loss |
 | `derelicts_corruption_plan.md` | 1 (looks), 2 (decay in play), ships adrift (built under getting a ship) | the rest of 3 (stations in orbit as places to board); 4 (corruption in play); 5 (stories); 6 (corruption that travels, claiming a station); 7 (ships that came back wrong) |
@@ -88,10 +87,6 @@ each plan.
 
 ### Not started
 
-- `ship_combat_plan.md`, all but stage 1's piece 1: 5 stages, cut anew
-  2026-12-22 (the first fight;
-  they open fire; losing; they work their ship and come aboard; more than
-  one ship a side). See "In flight".
 - `civilizations_plan.md`: 7 stages, art only. Waiting on it: being joined
   by a ship, surrender and prisoners on the ground, questioning and trading
   prisoners, a rival racing the player to their mission's target, trade
@@ -198,6 +193,8 @@ A planning session should not take them on trust.
   shots pass through shut doors and walls, as everywhere in the game, and
   it shows more from the chamber.
 
+- A structure panel with two buttons under each other draws them a few
+  pixels over one another (the guns' panel in a fight; every panel).
 - Ship combat, stage 1, piece 1: art wanted for the fight panel, a gun
   firing, a hit landing, a wrecked fixture, and gun, hit and alarm sounds
   (stand-ins: sparks, Fallen Plating, the rifle shot). The Field Manual's

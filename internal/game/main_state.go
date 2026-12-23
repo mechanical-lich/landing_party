@@ -930,6 +930,7 @@ func (s *MainState) Update() state.StateInterface {
 	audio.SetMusicState("field") // base state in-game; combat overrides it
 	if s.wm != nil {
 		s.adoptWorldPause()
+		s.wm.host = s
 		if t := s.wm.updatePopup(); t != nil {
 			if s.rogueEntity != nil {
 				s.exitRogueMode()
@@ -1658,9 +1659,13 @@ func (s *MainState) addUnequipTask(colonist *ecs.Entity, slot string) {
 // going to a pod does: that task goes back to the queue (or stops, when it
 // cannot be put back).
 func (s *MainState) addOutfitTask(colonist *ecs.Entity, on bool) {
-	if !components.IsColonyWorker(colonist, s.colonyName()) {
-		return
+	if components.IsColonyWorker(colonist, s.colonyName()) {
+		giveOutfitTask(colonist, on)
 	}
+}
+
+// giveOutfitTask is addOutfitTask for someone known to be the player's.
+func giveOutfitTask(colonist *ecs.Entity, on bool) {
 	wc := colonist.GetComponent(components.Worker).(*components.WorkerComponent)
 	if t := wc.CurrentTask; t != nil && !t.Completed {
 		if t.Interruptible {

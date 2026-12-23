@@ -121,14 +121,14 @@ func TestGunnerFiresOnDerelict(t *testing.T) {
 		t.Fatal("the Gunner is not at the gun")
 	}
 	from := target.Hits
-	shipTicks(wm, 500)
+	kind := gunsCfg().Kinds["autocannon"]
+	shipTicks(wm, 5*kind.ReloadTicks)
 	if got := target.Hits - from; got < 4 || got > 5 {
-		t.Errorf("%d shots in 500 ticks, want 5", got)
+		t.Errorf("%d shots in five reloads, want 5", got)
 	}
-	for i := 0; i < 2000 && sh.firing(); i++ {
+	for i := 0; i < 20*kind.ReloadTicks && sh.firing(); i++ {
 		shipTicks(wm, 1)
 	}
-	kind := gunsCfg().Kinds["autocannon"]
 	want := (gunsCfg().HullFull + kind.Hull - 1) / kind.Hull
 	if sh.firing() || target.HullLeft() != 0 || target.Hits != want {
 		t.Errorf("firing %v, hull %d, %d hits (want %d)", sh.firing(), target.HullLeft(), target.Hits, want)

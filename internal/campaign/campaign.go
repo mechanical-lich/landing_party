@@ -16,7 +16,7 @@ import (
 // generation. Bump it when a save's shape changes in a way an older save
 // can't be read as; a campaign of any other version is refused on load
 // (CheckLoadedCampaign, game.LoadCampaign).
-const CampaignVersion = 14 // 14: a ship's firing order, and the hull, hits and holes of one fired on (ship_combat_plan.md, stage 1, piece 1); 13: a ship's life support condition (ship_stations_plan.md, stage 2b, build stage 2); 12: a ship's drive condition, a journey's staffed helm and navigation, the sensors at a meeting (ship_stations_plan.md, stage 2a); 11: a rival human expedition's vessel and mission (expedition_setup_plan.md, stage 4); 10: a ship's route and log, and the encounters waiting their turn (multiple_ships_plan.md, stage 6)
+const CampaignVersion = 15 // 15: a ship fight, a ship's whole hull and where she was hit (ship_combat_plan.md, stage 1, piece 2a); 14: a ship's firing order, and the hull, hits and holes of one fired on (ship_combat_plan.md, stage 1, piece 1); 13: a ship's life support condition (ship_stations_plan.md, stage 2b, build stage 2); 12: a ship's drive condition, a journey's staffed helm and navigation, the sensors at a meeting (ship_stations_plan.md, stage 2a); 11: a rival human expedition's vessel and mission (expedition_setup_plan.md, stage 4); 10: a ship's route and log, and the encounters waiting their turn (multiple_ships_plan.md, stage 6)
 
 type Campaign struct {
 	// Version is the save-schema version (see CampaignVersion).
@@ -165,6 +165,8 @@ type Campaign struct {
 	// one awaited its answer, put to the player in turn (multiple ships,
 	// stages 3 and 6).
 	EncounterQueue []*Encounter `json:"encounter_queue,omitempty"`
+	// Fight is the ship fight under way, or the last one (ship_fight.go).
+	Fight *Fight `json:"fight,omitempty"`
 	// EncounterSeq numbers boarding locations.
 	EncounterSeq int `json:"encounter_seq,omitempty"`
 

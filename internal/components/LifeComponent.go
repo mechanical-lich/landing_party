@@ -104,6 +104,10 @@ type LifeComponent struct {
 	// they are back at it when the call ends. Not saved: whoever called
 	// them calls again.
 	Called string `json:"-"`
+
+	// FightSuit: they put the enviro outfit on for a ship fight, unasked,
+	// and stow it when it is over (game/ship_fight.go).
+	FightSuit bool `json:"fight_suit,omitempty"`
 }
 
 // WorkingJob is the job they work at now: the one they are called to, or

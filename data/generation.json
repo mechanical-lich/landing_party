@@ -126,7 +126,28 @@
         "wreckage": "ship_debris",
         "marks": ["hit_scorch", "hit_scorch_wide"],
         "kinds": {
-          "autocannon": { "reload_ticks": 100, "hull": 8 }
+          "autocannon": { "reload_ticks": 300, "hull": 8 }
+        },
+        "_rivals": "Ship combat stage 1, piece 2a (DRAFT): what a ship that is not the player's fights with, by class (the grey scout, freighter and warship by theirs): its whole hull, its guns, how often each fires with the whole crew able, and the hull a hit takes. Numbers only, nothing on its deck; it never runs out of munitions. A class left out, and any mothership, cannot be fought.",
+        "rivals": {
+          "scout": { "hull": 60, "guns": 1, "reload_ticks": 600, "hull_per_hit": 8 },
+          "freighter": { "hull": 100, "guns": 1, "reload_ticks": 300, "hull_per_hit": 8 },
+          "colony": { "hull": 100, "guns": 1, "reload_ticks": 300, "hull_per_hit": 8 },
+          "warship": { "hull": 140, "guns": 2, "reload_ticks": 300, "hull_per_hit": 8 }
+        },
+        "_fight": "DRAFT: the other ship's guns begin to load ready_ticks into the fight, her people walking to them as the player's do; a try to break off takes break_ticks and costs what evading costs, with the same chance of being caught; with flee_below of her hull left the other ship tries to get away, each try flee_ticks long and flee_chance likely. A hit hurts everyone within hurt_reach tiles of it: a wound (hurt_kinds, severity by the weights hurt_severity), or hurt_health off a body that takes none. clear_ticks is the longest the crew stay suited after a fight while the holes are patched. repair_hull is the hull one Repair Hull order mends.",
+        "fight": {
+          "ready_ticks": 500,
+          "break_ticks": 300,
+          "flee_below": 0.25,
+          "flee_ticks": 600,
+          "flee_chance": 0.25,
+          "hurt_reach": 1,
+          "hurt_kinds": ["cut", "burn", "break"],
+          "hurt_severity": { "minor": 70, "serious": 25, "grave": 5 },
+          "hurt_health": 6,
+          "clear_ticks": 4500,
+          "repair_hull": 10
         }
       }
     },

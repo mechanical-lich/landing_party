@@ -63,7 +63,7 @@ func (wm *WorldManager) journeyReason(sh *playerShip, toID string) string {
 	case toID == sh.rec.LocationID:
 		return "the ship is already here" // DRAFT
 	}
-	return ""
+	return wm.stayReason(sh) // a fight, or no hull left (ship_fight.go)
 }
 
 // BeginJourney sets the ship in view off for toID in mode (campaign.ModeFTL
@@ -291,13 +291,13 @@ func (wm *WorldManager) nobodyToPlay() bool {
 // A report that stops a fast forward holds this one too (autoHeld) until
 // the player sets the fast forward again (ship_reports.go).
 func (wm *WorldManager) AutoForward() bool {
-	return wm.AnyInTransit() && wm.nobodyToPlay() && !wm.autoHeld
+	return wm.AnyInTransit() && wm.nobodyToPlay() && !wm.autoHeld && !wm.Campaign.Fight.On()
 }
 
 // FastForwarding reports a journey whose days are being run quickly: by
 // itself, or by the player's choice.
 func (wm *WorldManager) FastForwarding() bool {
-	return wm.AnyInTransit() && (wm.fastForward || wm.nobodyToPlay() && !wm.autoHeld)
+	return wm.AnyInTransit() && !wm.Campaign.Fight.On() && (wm.fastForward || wm.nobodyToPlay() && !wm.autoHeld)
 }
 
 // SetFastForward is the player's choice to run the journey's days quickly

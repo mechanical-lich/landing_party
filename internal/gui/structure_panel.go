@@ -15,7 +15,8 @@ import (
 // draws any of them. Row kinds: text, readiness (status lines),
 // target_list (a selectable list of sites), action (a button that runs on
 // the selected target), group_toggles (the director's rung groups the
-// player may take over).
+// player may take over), deck_plan (a ship's deck from above:
+// deck_plan.go).
 
 // PanelView is a structure panel ready to draw.
 type PanelView struct {
@@ -31,6 +32,7 @@ type PanelRowView struct {
 	Targets []PanelTarget // target_list
 	Action  string        // action
 	Toggles []PanelToggle // group_toggles
+	Plan    *DeckPlan     // deck_plan
 }
 
 // PanelTarget is one selectable site.
@@ -96,6 +98,15 @@ func (h *HUDScreen) OpenStructurePanel(v PanelView) {
 				y += 20
 			}
 			y += 6
+		case "deck_plan":
+			if r.Plan != nil {
+				pw, ph := r.Plan.Size(w - 28)
+				im := minui.NewImageWidget(fmt.Sprintf("panel_plan_%d", i), pw, ph)
+				im.Image = r.Plan.Image()
+				im.SetPosition(14, y)
+				m.AddChild(im)
+				y += ph + 8
+			}
 		case "target_list":
 			targets = r.Targets
 			items := make([]string, 0, len(targets))

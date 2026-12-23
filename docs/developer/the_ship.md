@@ -842,6 +842,35 @@ names the blueprints that are guns, with each one's `reload_ticks` and
 **Tests:** `ship_guns_test.go`. vmtest `ship_guns`: state `guns`, `debug
 focus breach`.
 
+## The ship fight (ship combat plan, stage 1, piece 2a)
+
+[ship_combat_plan.md](../brainstorm/ship_combat_plan.md), "As built (stage
+1, piece 2a)". `campaign/ship_fight.go` holds the saved `Campaign.Fight` and
+the numbers (`GunsConfig.Rivals`, `.Fight`); `game/ship_fight.go` runs it.
+
+- **Starting:** `AnswerFight`. `fightOffer` says why not, or whom to wake;
+  `startFight` holds the other ship's deck alongside as Board does.
+- **`stepFight`** (after `stepGuns`, every `sample_ticks`) looks after the
+  crew (`lookAfterCrew`), loads and fires their guns (`strikeOurs`), and
+  settles breaking off, their flight and the end (`endFight`). Ended,
+  `clearUp` patches, then stows. No fight, no work done.
+- **Staying put:** `stayReason` (fighting, or `beaten`: no hull left) is
+  asked by `travel`, `journeyReason` and `routeHeld`; `shipAwayReason`
+  refuses beaming to the enemy mid-fight. `heldBeside` is where a load puts
+  the ship back.
+- **`LifeComponent.Called`** is used for the one who patches too
+  (`workerai.CallToWork`); `FightSuit` marks whom the fight dressed.
+- **Repair Hull** (`hull_repair.go`): a hidden build with `mend`, reported
+  by `workerai.HullMended`. `repairKind` picks `hull_repair`, or
+  `hull_repair_bare` with no hull left and too little metal `aboard`;
+  `stepRepair` changes an open order as that changes. `cleanScorches`.
+- **The deck plan:** `deck_plan.go` in `game` (what is shown) and `gui`
+  (the `deck_plan` panel row).
+
+**Tests:** `ship_fight_test.go`, `hull_repair_test.go`, and `TestFightTable` prints fights by
+vessel with `LP_FIGHTS`. vmtest `ship_fight`, `ship_fight_lost`: state
+`guns.fight`, target `popup:fight`.
+
 ## Hull breaches and suits (hull breach plan, stage 1)
 
 [hull_breach_plan.md](../brainstorm/hull_breach_plan.md), "Stage 1 (as

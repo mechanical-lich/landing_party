@@ -1,7 +1,10 @@
 # Ship combat plan
 
 Status: stage 1, piece 1 (guns, and something to shoot at) built and
-approved 2026-12-23, see "As built (stage 1, piece 1)"; the rest a plan. Written
+approved 2026-12-23, see "As built (stage 1, piece 1)", and merged on `dev`
+(49c3a4f). Piece 2 has a build note, its seven recommendations approved by
+the owner 2026-12-23, see "Piece 2: the fight (build note)"; its part 2a
+(the fight) is built and approved 2026-12-23, see "As built (stage 1, piece 2a)". The rest a plan. Written
 2026-12-02 against dev at 45ea2d4. Brought up to date 2026-12-22 against
 dev at 6bd98d5: "What exists today" rewritten, notes on the decisions, a
 new cut of the stages, and a design note for stage 1. The owner approved
@@ -295,7 +298,13 @@ Not ship combat's: scrapping or grounding a ship (`multiple_ships_plan.md`
    (`civilizations_plan.md`, relationships).
 8. **The other ship's deck is seen only through sensors** during a fight:
    the panel shows its hull and which systems are up, better with a good
-   Sensors operator. The deck itself is seen on boarding.
+   Sensors operator. The deck itself is seen on boarding. (Changed
+   2026-12-23: a plan of the deck is shown in the panel, see "Questions for
+   the owner (piece 2)", question 5. The rest stands.)
+   (The owner, 2026-12-23, shown the panel as built and asked by the
+   coordinator "Should the deck plan stay visible with nobody at the
+   sensors, or appear only once someone is there?": "Keep it visible". So
+   the outline and the holes show with nobody at the sensors.)
 
 ### Which still hold (2026-12-22)
 
@@ -311,7 +320,7 @@ design session's reading of what later work did to each.
 | 5. No combat shields | **Holds.** The transit shield is a fixture a hit can damage, and it stops nothing. |
 | 6. Stations can be fired on, worlds cannot | **Holds, for a later stage.** Orbital stations are places today, not ships in the list. |
 | 7. Attack anyone, with consequences | **Holds.** A faction can be turned hostile today; standing with its friends waits on `civilizations_plan.md`. |
-| 8. Seen only through sensors | **Holds, partly built:** the sensor console already sets how much is known at Contact. |
+| 8. Seen only through sensors | **Holds, partly built:** the sensor console already sets how much is known at Contact. (2026-12-23: changed for the deck plan, see the notes on decision 8 above.) |
 
 ## Decisions (owner, 2026-12-22)
 
@@ -879,9 +888,440 @@ owner's own wording.
    somebody at once. Built first as an ordinary post job, on shift only
    and up to a day before anyone chose it. See "The call to the guns".
 
+## Piece 2: the fight (build note)
+
+Status: a build note, 2026-12-23. The owner approved its seven
+recommendations the same day (see "Questions for the owner (piece 2)").
+Nothing here is built. Code read on `dev` at 49c3a4f. It adds to "Stage 1: the
+first fight" and does not repeat it: only what the code says now, what is
+missing, and where that note was wrong or vague. The recommendations are
+the build session's. Names, texts and numbers are DRAFT. Figures marked
+*measured* come from a throwaway test, since deleted, on a few seeds: good
+for sizes, not for balance.
+
+### What the code says that changes the plan
+
+1. **One hole can kill half the crew, or most of it** (*measured*). The
+   colony ship, six people awake in the start room, one hole in its wall:
+   three dead, on a new ship whose doorways are still blocked by rubble.
+   With 12 awake on another run, ten died. Someone without air dies in about
+   800 ticks. The patch took 640 to 750 ticks, and then the room refills for
+   up to 750 more, so the patch comes too late. Dug-out doorways did not
+   settle it: two of six still died and the hole stayed open (cause not
+   traced; the build must). On the military and science ships nobody was in
+   the holed room and nobody died.
+   **With everyone in the enviro outfit first, nobody died** on any of the
+   three, and the patch was quicker (510 to 570 ticks). The outfits are
+   there: 24 pieces in the locker for six people. Nothing puts them on
+   unasked: the "emergency suit-up" is `ship_stations_plan.md` 2b build
+   stage 3, not built. Question 1.
+2. **Piece 1's rate of fire is too fast for a fight.** A shot every 100
+   ticks takes a hull from full to nothing in 1,300 ticks, 22 seconds at
+   normal speed. That is less than two patches: nobody could mend anything
+   or decide anything. Question 2.
+3. **A new military ship cannot fight at once** (*measured*). Its gun is in
+   the armoury, behind rubble: four people awake with nothing ordered never
+   reached it in 20,000 ticks. Waking a gun crew does not help until it is
+   dug out. The popup must say so, not offer a wake that does nothing.
+4. **Only a Labourer patches.** "People patch holes" is true only if someone
+   awake has that job. A lone woken Gunner does not leave the gun to patch.
+5. **"A military rival's crew" is one person.** The warship carries one
+   marine torso, so one of its crew lacks a whole outfit (*measured*: the
+   others were safe without air). One hole never wins that fight, as the
+   stage 1 note feared; it would kill one of them. The approved answer 6
+   still holds, and is small.
+6. **Greys take no wounds.** Only the colonist body does (`data/wounds.json`,
+   `bodies`). A grey caught by a hit loses health, 12 in all, and can die.
+7. **The other deck's crew stand still in a fight.** The deck is not stepped,
+   so nobody aboard walks, flees or loses air until the player boards. The
+   air map itself is kept: holes empty rooms at once.
+8. **Evading twice in a day gives the same answer.** The roll comes from the
+   campaign, the fleet and the day. Trying again to break off needs the try
+   counted in.
+
+### What piece 2 builds
+
+| Point | After piece 1 | Missing | Wrong or vague in the stage 1 note |
+|---|---|---|---|
+| **Fight at Contact** | Evade, Board, Parley; the deck built and held beside the ship by Board | The button; an answer that builds the deck without going aboard; turning a neutral expedition hostile (`SetStance` exists) | Not offered with no gun, no munitions, no power, no way to a gun, or against a mothership: shown shut, with the reason |
+| **Waking a gun crew** | Waking is instant, into the start room, under the awake limit; the call to the guns takes only someone already awake and out of bed | Picking sleepers; getting people up from bunks | Who wakes besides the Gunner (question 3) |
+| **The fight itself** | An order to fire, saved on the ship; the target must have no owner and nobody aboard | A saved fight: the two ships, who fires, tries to break off, how it ended. It ends a fast forward and stops the ship leaving or changing what it lies beside | A route already stops at a meeting |
+| **They fire back** | Nothing | See "What a rival needs" | |
+| **Hits on the player's ship** | `strike` picks a tile, opens the outer wall, counts hull and hits; it reads any ship | A version for the player's ship: no fixture is wrecked, people near are wounded, sleepers are safe | What becomes of a bed or a locker in the room (question 4) |
+| **Wounds** | `wounds.Inflict` needs no attacker | Who is near: within one tile of the hit | On their deck a death must be marked and counted at once: today it is counted once a day |
+| **Damage to stations** | The drive, life support and the shield have a condition; a gun has none | Damage beside the wear for each, and a condition for guns | |
+| **The Engineer's repairs** | Mends by the day: 3 points of drive, 5 of shield | A rate for a fight: at today's a whole fight mends about a point. Guns: the Engineer's posts are all in the engine room | The Engineer mends from the engine room, guns too. Walking to what is broken is new work for piece 3, if wanted |
+| **Patch by itself** | The Patch order, its suits, its 2 metal | Placing it for each hole; remembering a cancelled one, so it is not placed again | Point 4 above |
+| **Repair Hull** | Lost hull stays lost, a claimed ship's too | The order: metal and a Labourer's work, for any ship of the player's | Where it is ordered: a claimed ship may have no gun or console to click. The guns' panel, and the ship's row on the Star Map's Ships tab |
+| **Breaking off, and their leaving** | Evade's fuel and chance; leaving a deck lets its ship go on, damaged | A try that costs time under fire | Met at a gate or in empty space, leaving the deck would build a world where there is none; the ship must go back to lying at the place. Board looks to have this fault today (from the code and a contrived test, not from play) |
+| **Crippled, then boarded** | Boarding, claiming, surrender and prisoners work on the deck as it is | Holding the ship there after the fight | "Hull or engines at nothing": engines wait for aiming (piece 3), so in piece 2 only the hull cripples |
+| **The suits of a holed military crew** | Point 5 above | Dressed when the player boards a holed ship, the armour left aboard | |
+
+Two things follow from what is built, and are not questions:
+
+- Their hold is in a locker, and a hit can destroy a fixture with what it
+  holds (the owner's approved answer of 2026-12-23 for empty ships). So a
+  long fight can cost the loot (*measured*: a small ship lost one of its two
+  lockers in 13 hits).
+- A rival that gets away keeps its lost hull and its holes. Nothing mends
+  them until stage 4. Its lost crew may be made up, as today.
+
+### What a rival needs to fire back
+
+**Recommended:** numbers by class, in data, and nothing on its deck. Each
+class has a hull, a number of guns, a time between shots and the hull a hit
+takes. It fires slower with fewer of its crew able, by the share still
+standing, and not at all with none. It does not run out of munitions.
+
+A first set, for play testing (the player's hull is 100, a hit takes 8):
+
+| Class | Hull | Guns |
+|---|---|---|
+| Scout, science vessel, grey scout | 60 | 1, at half the rate |
+| Freighter, colony ship, grey freighter | 100 | 1 |
+| Warship, grey warship | 140 | 2 |
+
+By these, one autocannon beats a scout and loses to a warship, which is the
+plan's "meet a grey scout and win; meet a warship and break off".
+
+**Why:** it is answer 3 as approved: a real deck, real holes, hurt crew, and
+hurting the crew slows their fire. **What it leaves out:** no gun to see or
+wreck when boarding, and none to loot. **Alternative:** put a gun on each of
+their decks and stand someone at it. Closer to what is found on boarding, but
+nobody works it until stage 4.
+
+### How it fits the approved answers
+
+- **1, a gun unstaffed does nothing:** as built. Fight wakes a crew in the
+  same click when nobody awake can man a gun ("Wake a gun crew and fight").
+- **2, what the player chooses:** Fire or Hold, and Break off. **Aim is not
+  shown in piece 2:** every shot is at the hull and lands anywhere.
+- **3, a simple crew on a real deck:** above.
+- **4, hits on the player's ship:** wounds, never a kill by the hit itself;
+  no fire; a pod keeps its sleeper, though one in a room without air cannot
+  be opened until the room has air, as today.
+- **5, patching unasked:** the order appears by itself and can be cancelled.
+- **6, a military crew when holed:** dressed when the player boards.
+- **8, the player's ship cannot be lost:** at no hull its guns stop, it
+  cannot jump until some hull is mended, and the enemy leaves. One place in
+  the code decides it, for stage 3 to change.
+- **9, no grey mothership:** Fight is not offered.
+
+### Seeing the ship being fired at
+
+**With no new art** the panel can already say it in words: hull, hits, holes,
+crew. A **plan of the deck** needs none either: the game's map draws a level
+in flat colours, one square a tile. The largest rival hull that can be fought
+is 31 by 17 tiles, so at 8 pixels a tile it fits the panel.
+
+**What it takes:** one new kind of row in the panel, a drawing of its own
+(the map's leaves unexplored tiles black, and nobody has been aboard), and
+the place of each hit. Small beside the rest of the piece.
+
+**With decision 8 of 2026-12-02.** That decision has the panel show the hull
+and which systems are up, better with a good Sensors operator, and "The deck
+itself is seen on boarding". A deck plan goes past that last sentence, so it
+is the owner's to change. **Recommended:** show it by steps, so sensors still
+decide how much:
+
+| At the sensor console | Shown |
+|---|---|
+| Nobody | The hull's outline, with holes marked as they open |
+| Another bridge officer | Rooms too, and each hit where it landed |
+| A Sensors officer | The crew too, as dots, and which rooms have no air |
+
+The first step matters most: the console is on the bridge, which starts
+behind rubble, so many first fights have nobody at it. **Alternative:** words
+only, which keeps decision 8 as it stands. Question 5.
+
+### The cut
+
+**Recommended: split it in two, by what a hit breaks,** not by who mends.
+
+- **2a, the fight.** Fight at Contact, the gun crew, the outfits, firing
+  back, hull, holes and wounds on both ships, Patch by itself, Repair Hull,
+  the deck plan, and every ending.
+  *Play it:* meet a grey scout and win, then board it through the holes;
+  meet a warship and break off.
+- **2b, what breaks aboard.** Damage to the drive, the shield, life support
+  and the guns; the Engineer mending in a fight; a damaged drive making it
+  harder to get away.
+  *Play it:* have the only gun knocked out and wait for the Engineer.
+
+The stage 1 note would split at the repairs: all the damage first, mended by
+order, then the Engineer. That needs a repair order for each station, thrown
+away one step later. Cut this way, everything 2a breaks can be mended in 2a.
+**Alternative:** one piece. The fight then arrives whole, but it is a long
+branch, and the pace and danger of 2a are what most need playing first.
+Question 6.
+
+### 2b: added scope (2026-12-23)
+
+Asked by the coordinator "Do you want the warning on Fight against a
+neutral, and the two small faults, added to 2b's scope?", the owner
+answered: "Add to 2b". That is the owner's approval of the coordinator's
+proposal; the wording is the coordinator's. Not built. 2b also takes:
+
+1. **A warning at Contact** when Fight is chosen against a neutral ship:
+   one line saying that faction turns hostile for good (wording DRAFT).
+   *The build session's note:* a rival in the player's own group is neutral
+   too and never turns, so the line would be untrue of it.
+2. **The fault that colonists on a world already loaded** keep treating that
+   faction as neutral after a fight, until the game is reloaded.
+3. **The fault that Legends gives a fight's cause** as "took the colonists'
+   landing as a threat".
+
+What is behind each is under "Open: the coordinator's observations (piece
+2a, 2026-12-23)".
+
+### What it would move
+
+- **Save version:** 14 to 15 with 2a (the fight, cancelled patches), 16 with
+  2b (damage and the guns' condition).
+- **Soaks:** only a player's ship travelling meets anyone, and the only trip
+  a soak makes is to the place it starts at, so none should move. But getting people up from bunks and dressing
+  them touches `internal/workerai`, which every colony uses, so by the table
+  in `CLAUDE.md` all the quick soaks run, once, on each part's final commit.
+- **What keeps it still elsewhere:** nothing runs without a saved fight. Its
+  rolls come from its own seed, as piece 1's do. The calls to posts and
+  outfits name one ship of the player's. A test steps a colony, a ship with
+  no fight and a rival's camp, and checks that nobody is called or dressed
+  and no shared roll is drawn. The factions' daily step is not touched, but
+  a rival's crew lost in a fight does change its numbers, as boarding does.
+- **Screens:** Contact, the guns' panel and the Ships tab; new vmtest scripts
+  for a win, for breaking off, and for a ship with nobody awake.
+
+### Questions for the owner (piece 2)
+
+**Answered** (2026-12-23). Asked by the build session "Do you approve the
+seven recommendations for piece 2?", the owner answered: "Approve all
+seven". This is the owner's approval of the recommendations; the wording of
+each is the build session's, not the owner's. By it:
+
+- Everyone awake puts on the outfit when a fight starts, unasked: an
+  exception to outfits being worn only by order (question 1).
+- The last sentence of decision 8 of 2026-12-02, "The deck itself is seen on
+  boarding", is changed: a plan of the deck is shown in the panel during a
+  fight, how much of it depending on the sensors (question 5).
+- Piece 2 is built in two parts, 2a and then 2b, as "The cut" has them
+  (question 6).
+
+The questions as they were put:
+
+1. **Do people put on their enviro outfits when a fight starts?**
+   *Recommended:* yes, everyone awake, without being told, and they stow them
+   again after. Without it one hole in a crowded room can kill half the crew
+   before it is patched. It bends the rule that outfits are worn only by
+   order. *Alternative:* you order it yourself, and forgetting is deadly.
+2. **How long should a fight last?** *Recommended:* about a minute at normal
+   speed to bring down an equal ship, by slowing the autocannon to a third
+   of its rate now. Patching can then just keep up with the holes.
+   *Alternative:* keep today's rate: over in about 20 seconds, before anyone
+   can mend anything.
+3. **Who does the one click wake?** *Recommended:* two people, a Gunner and
+   someone to patch, the best suited asleep. They stay up afterwards until
+   you send them back to their pods. *Alternative:* only the Gunner, and
+   nobody mends a hole until you wake more.
+4. **What does a hit do to the rest of a room on your ship** (beds, lockers,
+   the algae vat)? *Recommended:* it scorches the floor and destroys
+   nothing. On other ships a hit still wrecks what it lands on.
+   *Alternative:* the same on yours, so you can lose a locker with all it
+   holds.
+5. **Do you see the ship you are firing at?** *Recommended:* yes, as a small
+   plan of its deck in the panel with the holes marked, and more of it with
+   someone at the sensors. This changes your earlier decision that the deck
+   is seen only on boarding. *Alternative:* words only.
+6. **Is it built in two parts?** *Recommended:* yes: first the fight, with
+   hull, holes and wounds; then damage to the drive, guns and life support,
+   with the Engineer mending. *Alternative:* all at once.
+7. **Can you send people aboard in the middle of a fight?** *Recommended:*
+   no, only once the other ship is crippled or its crew dead. Board at
+   Contact stays as it is, for those who would rather not shoot.
+   *Alternative:* yes, at any time, and both ships hold their fire while your
+   people are aboard.
+
+## As built (stage 1, piece 2a)
+
+Built 2026-12-23 on `claude/ship-combat-piece2-605a33`: the fight, without
+what breaks aboard (2b) or aiming (piece 3). Every number and line is DRAFT;
+the numbers are `generation.json` `travel.stations.guns`, `rivals` and
+`fight`.
+
+**How it plays.** Contact has a fourth answer, Fight. With nobody up it
+reads "Wake a crew and fight" and names the two it would wake: one for the
+guns, one to patch. Shut, it says why; the military ship's is "no way to a
+gun: it is behind rubble, dig it out first". The ship that met her comes
+into view with the guns' panel open. Everyone awake gets up and puts the
+enviro outfit on, one is called to the guns and one to patch. The player
+fires or holds, and may try to break off. Each hole gets one Patch order as
+it opens; one the player cancels stays cancelled. Afterwards the holes are
+patched, those called go back to their own work and the outfits are stowed.
+
+**Their side** is numbers by class: hull, guns, the ticks a gun takes to
+load with the whole crew able (slower as they are hurt), hull a hit. Their
+guns begin to load 500 ticks in, about what the player's crew need to reach
+theirs. Without that an equal fight was lost by one or two shots each time.
+
+| Class | Hull | Guns | Loads in | A hit |
+| --- | --- | --- | --- | --- |
+| scout | 60 | 1 | 600 | 8 |
+| freighter, colony ship | 100 | 1 | 300 | 8 |
+| warship | 140 | 2 | 300 | 8 |
+
+The autocannon loads in 300 (it was 100).
+
+**A hit on the player's ship** takes 8 hull, scorches bare floor, wounds
+whoever is within a tile (70, 25 and 5 in 100 minor, serious, grave) and
+one time in three opens the hull. It destroys nothing, and reaches nobody
+in a pod. Hull opens only beside deck somebody could stand on once the
+doorways' rubble is dug out: holes in the airlock chamber, or in a strip
+behind the pods, could never have been patched.
+
+**Endings.**
+
+- *Broke off*: evading's fuel (what there is of it) and 300 ticks under
+  fire, with evading's chance of being caught; try again as often as liked.
+- *They left*: at a quarter of her hull or less she tries every 600 ticks,
+  one chance in four.
+- *Crippled*: no hull left, or nobody able. She stays alongside, over a
+  load too, to be boarded as she was left. Her crew, if she is holed, meet
+  the party in whole outfits, what armour that displaces left aboard. Going
+  elsewhere lets her go.
+- *Taken*: nobody of hers is left alive.
+- *Beaten*: no hull left on the player's ship. She is never lost. The guns
+  are still, the other ship goes, and she cannot travel until some hull is
+  mended (`WorldManager.beaten`, `stayReason`: the one place).
+
+**Repair Hull**, from the guns' panel or the Ships tab: a Labourer, 5 metal
+and the build's time for 10 hull, one after another until the hull is whole
+or the order is taken back. Not during a fight. A claimed ship's too. It
+cleans the scorches as it goes, and gets a ship with no hull and no metal
+moving again ("The owner's answers").
+
+**Seeing her.** The panel draws her deck from above in flat colours, 8
+pixels a tile. Nobody at the sensors: outline and holes. Another bridge
+officer: rooms and where hits landed. A Sensors officer: her crew, and
+rooms without air.
+
+**How long, and who is hurt** (`LP_FIGHTS=scout,transport,military go test
+-run TestFightTable -v ./internal/game`: seeds 12 to 21 but two whose rival
+had gone, one gun, doorways clear, no player orders; once with 6 awake and
+once with 12):
+
+| Against | Ticks | How it ended (16 each) | Hurt in a fight | Dead |
+| --- | --- | --- | --- | --- |
+| scout | 2,740 to 3,070 | crippled 16 | 0 to 3 | 0 |
+| freighter | 3,970 to 4,400 | crippled 6, she left 6, beaten 4 | 0 to 6 | 0 |
+| warship | 2,450 | beaten 16 | 0 to 6 | 0 |
+
+Every hole was patched within 6,000 ticks of the end. With the doorways
+still full of rubble, holes behind it stay open until someone digs, and the
+crew stow their outfits after 4,500 ticks regardless. A colony ship has the
+freighter's numbers.
+
+**Kept out of everything else.** `stepFight` returns at once without a
+saved `Campaign.Fight` for that ship. Nobody is called, dressed or woken
+anywhere else; every roll is from a source of its own. Looking at the popup
+changes nothing. `TestNoFightNothingHappens` runs 3,000 ticks after a
+Parley. `hull_repair` is hidden, and no director names it. Two changes are
+felt outside a fight: the slower autocannon, against derelicts too, and
+(452dad5) how people leave and patch a holed room.
+
+**Found on the way.**
+
+- *Deaths in a holed room* (452dad5): someone pushed back in could never
+  swap out again, a swap over the doorway put people back into the vacuum,
+  and one cut off from the suits kept putting the Patch off for everyone.
+  Colony ship, six awake, 20 runs: 39 deaths before and 10 rooms never
+  patched; after, none and all.
+- *Leaving a deck in empty space* (8607db4) built a world there, on `dev`
+  too.
+- Someone of hers shot down was taken prisoner with nobody of the player's
+  aboard. Not until someone is.
+- Routes are rationed to ten a frame, so an order to fire given in a busy
+  one could find "nobody" and wait 600 ticks. Fight starts with a fresh
+  ration, and its popup walks the deck instead.
+
+**Differences from the build note.** `ready_ticks` is new. A hole opens
+only where it can be patched.
+
+**Saved.** `Campaign.Fight`, `Ship.HullMax` and `HitAt`,
+`LifeComponent.FightSuit`. `CampaignVersion` is 15; a save of 14 is refused.
+
+**Checks.** `ship_fight_test.go`, `hull_repair_test.go`; vmtest `ship_fight` (Fight shut, waking,
+crippling, Repair Hull, boarding) and `ship_fight_lost` (caught, broke off,
+beaten). "They left" has been seen only in the fights of the table above;
+"taken" has not been reached at all. The full set, run by the coordinator on
+dfe0820, 2026-12-23: `make test` passes (793 game tests, 183 campaign),
+`make vmtest-all` 110 of 110, `make vmtest-check` ok, and all eight of
+`make soak` pass with every row as in the baseline (8de033e).
+
+**Art still wanted.** As piece 1, and an icon each for the fight's alert
+and Repair Hull. The deck plan needs none.
+
+### The owner's answers (piece 2a, 2026-12-23)
+
+Asked by the coordinator "Is 2a right as built, with which answers to the
+three questions?", the owner answered: "Yes with recommendations". That is
+the owner's approval of the recommendations; their wording is the build
+session's.
+
+1. *May a warship beat a ship with one gun every time?* Yes, as built: she
+   is the one to break off from, and a second gun or 2b's shield is the
+   answer to her.
+2. *A beaten ship with no metal, in empty space, cannot leave.* Repair
+   Hull's last order mends slowly without metal when none is aboard. Built:
+   `hull_repair_bare` in `build.json`, 600 of work against 60, for the same
+   10 hull. Only with no hull left, so once: then she can travel, and the
+   rest takes metal. *The build's reading:* "none" is less than one order
+   takes (5), or 4 metal would strand her as surely as none. Metal counts
+   stored, carried, loose on the deck or already brought to the order; the
+   order changes kind within 10 ticks as metal comes or goes, so nothing is
+   mended free with metal aboard.
+3. *A hit's scorch stays on the player's floor for good.* A Labourer cleans
+   them as part of Repair Hull. Built: each order cleans its share, in step
+   with the hull it mends, and a whole hull has none.
+
+Found building these: taking back a Repair Hull order lost the metal
+already brought to it. It is left on the deck now.
+
+### Open: the coordinator's observations (piece 2a, 2026-12-23)
+
+Nothing was changed for them in 2a. The first is partly answered, the
+second is open.
+
+1. (Partly answered 2026-12-23: a warning, and the two gaps below mended,
+   are in 2b, see "2b: added scope". What attacking a neutral should cost
+   beyond turning that faction hostile still waits on civilizations.)
+   **Fight is offered against a neutral ship,** one that would let the
+   player pass. What it does today, from the code:
+   - *That faction* turns hostile as the fight begins
+     (`Campaign.SetStance`), for good: nothing in play turns a faction
+     neutral again. Its ships no longer offer Parley, and its people on a
+     world are hostile when the world is next built or loaded. Only the
+     rival human expeditions start neutral, so only they are concerned.
+   - *A rival in the player's own group* never turns: it can be fired on
+     and stays neutral.
+   - *Nobody else* minds. No other faction, that one's own group included,
+     changes how it treats the player.
+   - *Two gaps.* Colonists on a world already loaded go on treating that
+     faction's people as neutral until the game is loaded again
+     (`SetFactionHostile` is called for a landing, not for a fight). And
+     Legends tells it as "took the colonists' landing as a threat", which
+     was written for a landing.
+   - Boarding a neutral ship, by contrast, changes no stance at all, as
+     before this piece.
+   The plan ties consequences to civilizations; what attacking a neutral
+   should cost is the owner's.
+2. **The slower autocannon** (300 ticks, was 100) is also the one that
+   fires on an empty ship, so piece 1's derelict takes three times as long
+   to shoot to nothing: about 3,900 ticks, or 65 seconds.
+
 ## Open question for piece 2 (2026-12-23)
 
-Not decided; for the owner when piece 2 is designed.
+Decided 2026-12-23 with piece 2's build note: a plan of the deck in the
+panel, more of it with someone at the sensors ("Seeing the ship being fired
+at", question 5). Kept as it was put:
 
 **Is the ship being fired at seen, and how much of it?** After watching
 piece 1 the owner asked, 2026-12-23: "Is it possible to see the ship being

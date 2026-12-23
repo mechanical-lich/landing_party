@@ -245,8 +245,8 @@ driven by data templates + a tuning file:
   locations in `Campaign.Locations`. `GenSeq`/`TravelSeq` number systems and
   quests and count jumps. Loading a save **replays** the persisted data and
   `BindQuests()` rebuilds runtime indices/evaluators — content is never
-  re-derived. `CampaignVersion` (`campaign.go`, 14 since the guns' order
-  and a ship's hits, ship combat stage 1; 10 since a ship's route and
+  re-derived. `CampaignVersion` (`campaign.go`, 15 since the ship fight,
+  14 since the guns' order and a ship's hits, ship combat stage 1; 10 since a ship's route and
   log and the encounters waiting their turn, multiple ships stage 6; 3 since the saved view of
   multiple ships stage 2: `view_ship`, `view_world`; 2 since the list of
   ships) is the save's schema version,

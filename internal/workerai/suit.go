@@ -185,8 +185,15 @@ func canTakeVacuum(level *world.Level, e *ecs.Entity, t *task.Task, settlement s
 	if !needsSuit(level, e, t) {
 		return true
 	}
+	if wc, ok := e.GetComponent(components.Worker).(*components.WorkerComponent); ok && wc.NoSuitTurns > 0 {
+		return false
+	}
 	return CanWearSuit(e) && SuitsStored(level, settlement)-suitsClaimed(level, settlement, e) > 0
 }
+
+// noSuitTurns is how many turns one who found no way to a suit leaves
+// vacuum work to others before trying again.
+const noSuitTurns = 60
 
 // closestSuitStore is the nearest container of settlement holding a suit.
 func closestSuitStore(level *world.Level, settlement string, x, y, z int) *ecs.Entity {
@@ -315,10 +322,20 @@ func handleSuitUp(level *world.Level, entity *ecs.Entity, wc *components.WorkerC
 		wc.ApproachFailTicks = 0
 		return
 	}
-	wc.ApproachFailTicks++
-	if !found || wc.ApproachFailTicks >= maxApproachFailTicks {
+	if !found {
+		// No way to a suit from here says nothing of the work: it goes back
+		// for someone who can, and is not put off for everyone, as it was
+		// each time one cut off from the suits took it in turn.
 		wc.ApproachFailTicks = 0
-		releaseTaskAfterFailedMove(wc, found)
+		wc.NoSuitTurns = noSuitTurns
+		releaseTaskAfterFailedMove(wc, true)
+		aiMemory.State = "idle"
+		return
+	}
+	wc.ApproachFailTicks++
+	if wc.ApproachFailTicks >= maxApproachFailTicks {
+		wc.ApproachFailTicks = 0
+		releaseTaskAfterFailedMove(wc, true)
 		aiMemory.State = "idle"
 	}
 }

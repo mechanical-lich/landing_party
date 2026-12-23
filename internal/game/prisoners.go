@@ -439,7 +439,7 @@ func (wm *WorldManager) stepPrisoners() {
 	for _, pl := range wm.prisonLevelsNow() {
 		level := pl.level
 		held := wm.holderOn(level)
-		if wm.boardRule(level) && held != "" {
+		if wm.boardRule(level) && held != "" && !wm.shotFromAfar(level) {
 			for _, e := range level.Entities {
 				if !e.HasComponent(rlcomponents.Dead) && workerai.IsDown(e) && crewAboard(e) {
 					wm.takePrisoner(level, e, held, components.TakenFought, wm.shipWordOn(level))

@@ -49,6 +49,7 @@ func (wm *WorldManager) installPostHooks() {
 		sh := wm.shipOfLevel(level)
 		return sh != nil && sh.rec != nil && sh.postHasWork(job, at)
 	}
+	workerai.HullMended = wm.hullMended // hull_repair.go
 	workerai.OutsideHull = onGantryDeck // a patch beside a gantry is hull wall (ship_airlocks.go)
 }
 

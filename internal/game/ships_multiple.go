@@ -160,6 +160,9 @@ func (wm *WorldManager) shipLine(sh *playerShip) string {
 	if sh.driveKept() && sh.rec.DriveWear >= 1 {
 		s += fmt.Sprintf(" · drive %d", int(sh.driveCondition())) // worn only (ship stations, stage 2a) DRAFT
 	}
+	if sh.rec.HullLost > 0 {
+		s += fmt.Sprintf(" · hull %d/%d", sh.rec.HullLeft(), sh.rec.FullHull()) // DRAFT (ship_fight.go)
+	}
 	awake := fmt.Sprintf("%d awake", len(sh.colonists()))
 	if cap := sh.awakeLimit(); cap > 0 {
 		awake = fmt.Sprintf("%d/%d awake", len(sh.colonists()), cap)

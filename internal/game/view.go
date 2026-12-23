@@ -127,6 +127,9 @@ func (wm *WorldManager) ViewedElsewhere() bool {
 // dig, zone, craft, research, priorities, drafting, the inspector) still
 // works there.
 func (wm *WorldManager) shipAwayReason() string {
+	if sh := wm.viewedShip(); sh != nil && wm.Campaign.Fight.On() && sh.orbitID == wm.Campaign.Fight.EnemyID {
+		return "Nobody and nothing goes across in the middle of a fight." // DRAFT
+	}
 	if shiplessRun() || !wm.ViewedElsewhere() {
 		return ""
 	}

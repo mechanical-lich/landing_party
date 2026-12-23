@@ -19,6 +19,10 @@ import (
 const (
 	gunFireAction = "guns_fire"
 	gunHoldAction = "guns_hold"
+	// In a fight, and after one (ship_fight.go, hull_repair.go).
+	breakOffAction   = "break_off"
+	repairHullAction = "repair_hull"
+	repairStopAction = "repair_hull_stop"
 )
 
 // gunPanelRoom is how wide a line of the panel may be, in pixels.
@@ -77,58 +81,100 @@ func (s *MainState) gunPanelView() gui.PanelView {
 		v.Rows = append(v.Rows, gui.PanelRowView{Kind: "action", Label: l, Action: a})
 	}
 
-	rec, loc, _ := wm.alongside(sh)
-	if rec == nil {
+	rec, loc, ms := wm.alongside(sh)
+	fight := wm.fighting(sh)
+	switch {
+	case rec == nil:
 		text("No ship alongside.")                                                    // DRAFT
 		lines([]string{"Go alongside a derelict or a taken ship from the Star Map."}) // DRAFT
-	} else {
-		text("Alongside: the " + loc.Name) // DRAFT
-		lines([]string{
-			fmt.Sprintf("Its hull: %d of %d", rec.HullLeft(), gunsCfg().HullFull), // DRAFT
-			fmt.Sprintf("Hits: %d. Hull tiles opened: %d.", rec.Hits, rec.Holes),  // DRAFT
-		})
+	default:
+		if fight {
+			text("Fighting the " + loc.Name) // DRAFT
+		} else {
+			text("Alongside: the " + loc.Name) // DRAFT
+		}
+		theirs := []string{
+			"Her hull: " + hullText(rec),                                         // DRAFT
+			fmt.Sprintf("Hits: %d. Hull tiles opened: %d.", rec.Hits, rec.Holes), // DRAFT
+		}
+		lines(theirs)
+		v.Rows = append(v.Rows, gui.PanelRowView{Kind: "deck_plan", Plan: wm.deckPlan(sh, rec, loc, ms)})
 	}
 
 	guns := wm.gunStates(sh)
 	if len(guns) == 0 {
 		text("No guns aboard. Build one from Gunnery.") // DRAFT
+		s.repairRows(sh, lines, act)
 		return v
 	}
-	text("This ship's guns") // DRAFT
-	var own []string
+	text("This ship's guns")                     // DRAFT
+	own := []string{"Hull: " + hullText(sh.rec)} // DRAFT
 	for _, g := range guns {
 		own = append(own, g.Name+": "+g.State)
 	}
 	lines(append(own, sh.gunnerLine(), fmt.Sprintf("Munitions aboard: %d", sh.munitions()))) // DRAFT
 
-	if sh.firing() {
+	switch _, _, _, why := wm.gunTarget(sh); {
+	case sh.firing():
 		act("Hold fire", gunHoldAction) // DRAFT
-		return v
+	case why == "":
+		act("Fire", gunFireAction) // DRAFT
+	case rec != nil:
+		lines([]string{"They cannot fire: " + why + "."}) // DRAFT
 	}
-	if _, _, _, why := wm.gunTarget(sh); why != "" {
-		if rec != nil {
-			lines([]string{"They cannot fire: " + why + "."}) // DRAFT
+	if fight {
+		if f := wm.Campaign.Fight; f.Breaking > 0 {
+			lines([]string{"Trying to break off."}) // DRAFT
+		} else {
+			act(fmt.Sprintf("Break off (%d fuel)", f.BreakFuel), breakOffAction) // DRAFT
 		}
-		return v
 	}
-	act("Fire", gunFireAction) // DRAFT
+	s.repairRows(sh, lines, act)
 	return v
+}
+
+// repairRows is the Repair Hull order's part of the panel, with hull lost
+// and no fight on.
+func (s *MainState) repairRows(sh *playerShip, lines func([]string), act func(l, a string)) {
+	switch {
+	case sh.rec.HullLost <= 0 || s.wm.fighting(sh):
+	case sh.repairTask() != nil:
+		act("Stop repairing", repairStopAction) // DRAFT
+	default:
+		lines([]string{sh.repairCostLine() + " of the hull."}) // DRAFT
+		act("Repair the hull", repairHullAction)               // DRAFT
+	}
 }
 
 // gunPanelAction runs the guns' panel's button; false for an action not of
 // this panel.
 func (s *MainState) gunPanelAction(action string) bool {
-	if action != gunFireAction && action != gunHoldAction {
+	switch action {
+	case gunFireAction, gunHoldAction, breakOffAction, repairHullAction, repairStopAction:
+	default:
 		return false
 	}
 	if !s.ordersHere() || !s.aboardShip() {
 		return true
 	}
 	sh := s.wm.shipOfState(s)
-	if action == gunHoldAction {
+	switch action {
+	case gunHoldAction:
 		s.wm.holdFire(sh, "Holding fire.") // DRAFT
-	} else if why := s.wm.orderFire(sh); why != "" {
-		message.PostMessage("Orders", "The guns cannot fire: "+why+".") // DRAFT
+	case gunFireAction:
+		if why := s.wm.orderFire(sh); why != "" {
+			message.PostMessage("Orders", "The guns cannot fire: "+why+".") // DRAFT
+		}
+	case breakOffAction:
+		if why := s.wm.orderBreakOff(sh); why != "" {
+			message.PostMessage("Orders", "Cannot break off: "+why+".") // DRAFT
+		}
+	case repairHullAction:
+		if why := s.wm.orderRepairHull(sh); why != "" {
+			message.PostMessage("Orders", "Cannot repair the hull: "+why+".") // DRAFT
+		}
+	case repairStopAction:
+		sh.cancelRepairHull()
 	}
 	s.refreshGunPanel()
 	return true

@@ -410,7 +410,7 @@ func (s *MainState) takeApartWhy(e *ecs.Entity) string {
 		return "it belongs to " + owner // DRAFT
 	}
 	b, _ := construction.FindBuildable(e.Blueprint)
-	if b.Patch || b.DeployOnly {
+	if b.Patch || b.Mend || b.DeployOnly {
 		return "it was never built, so there is nothing to take it apart into" // DRAFT
 	}
 	if _, _, ok := workerai.TakeApartCost(e.Blueprint); !ok {

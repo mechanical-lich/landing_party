@@ -51,6 +51,9 @@ type Buildable struct {
 	// wall where the breach was the hull's edge). Ordered with the Patch
 	// order, on a breach tile only.
 	Patch bool `json:"patch,omitempty"`
+	// Mend: the build mends the ship's hull and places nothing (the Repair
+	// Hull order: game/hull_repair.go).
+	Mend bool `json:"mend,omitempty"`
 	// Force: the build forces open the dead door at its tile instead of
 	// placing its type (derelicts_corruption_plan.md, stage 2). Ordered by a
 	// click on a dead door; its work is derelicts.json decay.force_work.

@@ -96,6 +96,9 @@ func (wm *WorldManager) routeHeld(sh *playerShip) string {
 			return "a ship met on the way" // DRAFT
 		}
 	}
+	if why := wm.stayReason(sh); why != "" {
+		return why
+	}
 	for _, inc := range wm.incidents {
 		if inc.ShipID == sh.rec.ID && inc.LocationID == "" {
 			return "trouble aboard" // DRAFT

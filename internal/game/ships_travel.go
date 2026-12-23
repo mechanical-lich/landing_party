@@ -19,7 +19,7 @@ func (wm *WorldManager) underWay() int {
 // of the player once none is pending: two ships may arrive with one each.
 func (wm *WorldManager) nextQueuedEncounter() {
 	c := wm.Campaign
-	if c == nil || c.Encounter.Pending() || len(c.EncounterQueue) == 0 {
+	if c == nil || c.Encounter.Pending() || c.Fight.On() || len(c.EncounterQueue) == 0 {
 		return
 	}
 	e := c.EncounterQueue[0]

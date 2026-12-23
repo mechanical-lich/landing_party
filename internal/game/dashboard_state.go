@@ -202,6 +202,7 @@ func (d *DashboardState) Update() state.StateInterface {
 			d.done = true
 			return d.next
 		}
+		d.wm.host = nil
 		if t := d.wm.updatePopup(); t != nil {
 			d.next = t
 			d.done = true

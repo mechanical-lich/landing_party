@@ -107,7 +107,9 @@ func (wm *WorldManager) gunTarget(sh *playerShip) (*campaign.Ship, *campaign.Loc
 	switch {
 	case rec == nil:
 		return nil, nil, nil, "no ship alongside" // DRAFT
-	case rec.Owner != campaign.OwnerNone:
+	case wm.fighting(sh) && rec.ID == wm.Campaign.Fight.EnemyID && rec.HullLeft() > 0:
+		return rec, loc, ms, "" // a crewed ship is fired on only in a fight (ship_fight.go)
+	case rec.Owner != campaign.OwnerNone && rec.HullLeft() > 0:
 		return nil, nil, nil, "the " + loc.Name + " is crewed" // DRAFT
 	}
 	if why := someoneAboard(wm.Campaign, loc, ms); why != "" {
@@ -221,6 +223,9 @@ func (wm *WorldManager) holdFire(sh *playerShip, line string) {
 func (wm *WorldManager) resumeAlongside() error {
 	for _, sh := range wm.ships {
 		id := sh.rec.FireOn
+		if id == "" {
+			id = wm.heldBeside(sh)
+		}
 		if id == "" && sh == wm.viewedShip() && sh.orbitID == "" {
 			if s := wm.Campaign.DerelictAt(sh.rec.LocationID); s != nil {
 				id = s.ID
@@ -297,6 +302,9 @@ func (wm *WorldManager) stepGuns(sh *playerShip, live *MainState) {
 			wm.logShip(sh, fmt.Sprintf("A hit opened the hull of the %s.", loc.Name), false) // DRAFT
 		}
 		if rec.HullLeft() <= 0 {
+			if wm.fighting(sh) {
+				return // the fight's end says it (stepFight)
+			}
 			wm.holdFire(sh, fmt.Sprintf("The %s has no hull left. The guns stop.", loc.Name)) // DRAFT
 			return
 		}
@@ -322,19 +330,20 @@ func (sh *playerShip) gunShares() map[[3]int]float64 {
 func (wm *WorldManager) strike(rec *campaign.Ship, ms *MainState, kind campaign.GunKind) int {
 	cfg := gunsCfg()
 	rng := hitSource(wm.Campaign.Seed, rec)
-	rec.Hits++
-	rec.HullLost = min(rec.HullLost+kind.Hull, cfg.HullFull)
 	lvl := ms.level
 	deck := hullDeck(lvl)
 	if len(deck) == 0 {
+		rec.TakeHit(kind.Hull, [3]int{})
 		return 0
 	}
 	at := deck[rng.Intn(len(deck))]
+	rec.TakeHit(kind.Hull, at)
 	damageTile(lvl, at, rng, cfg)
+	hurtNear(lvl, at, rng, int(wm.Campaign.StarDate), false)
 	if cfg.HoleOneIn <= 0 || rng.Intn(cfg.HoleOneIn) != 0 {
 		return 0
 	}
-	n := openHull(lvl, deck, at, 1+rng.Intn(max(cfg.HoleTiles, 1)), rng)
+	n := len(openHull(lvl, deck, at, 1+rng.Intn(max(cfg.HoleTiles, 1)), rng))
 	rec.Holes += n
 	return n
 }
@@ -409,8 +418,8 @@ func addAt(lvl *world.Level, bp string, t [3]int) {
 
 // openHull opens up to n tiles of the hull's outer wall nearest at: a wall
 // with deck of the hull (deck) on one side and open space on another, never
-// beside a door (the airlock stays one). It returns how many it opened.
-func openHull(lvl *world.Level, deck [][3]int, at [3]int, n int, rng *rand.Rand) int {
+// beside a door (the airlock stays one). It returns the tiles it opened.
+func openHull(lvl *world.Level, deck [][3]int, at [3]int, n int, rng *rand.Rand) [][3]int {
 	doors := doorPlaces(lvl)
 	in := map[[3]int]bool{}
 	for _, t := range deck {
@@ -442,18 +451,18 @@ func openHull(lvl *world.Level, deck [][3]int, at [3]int, n int, rng *rand.Rand)
 		a, b := order[i], order[j]
 		return a[1] < b[1] || a[1] == b[1] && a[0] < b[0]
 	})
-	opened := 0
+	var opened [][3]int
 	var last [3]int
 	for _, w := range order {
-		if opened >= n {
+		if len(opened) >= n {
 			break
 		}
-		if opened > 0 && dist(w, last) != 1 {
+		if len(opened) > 0 && dist(w, last) != 1 {
 			continue // the hole's tiles lie together
 		}
 		openToSpace(lvl, w, walls[w], rng)
 		last = w
-		opened++
+		opened = append(opened, w)
 	}
 	return opened
 }

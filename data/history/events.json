@@ -4616,6 +4616,61 @@
       "text": "{date}: near {site} the colonists boarded the {ship}."
     },
     {
+      "id": "faction_fight_broke_off",
+      "_text": "DRAFT: ship_combat_plan.md stage 1, piece 2a.",
+      "live": true,
+      "fills": [
+        "faction",
+        "singular",
+        "ship"
+      ],
+      "text": "{date}: near {site} the colonists fought the {ship} and broke off."
+    },
+    {
+      "id": "faction_fight_they_left",
+      "_text": "DRAFT: ship_combat_plan.md stage 1, piece 2a.",
+      "live": true,
+      "fills": [
+        "faction",
+        "singular",
+        "ship"
+      ],
+      "text": "{date}: near {site} the colonists fought the {ship}, and she got away."
+    },
+    {
+      "id": "faction_fight_crippled",
+      "_text": "DRAFT: ship_combat_plan.md stage 1, piece 2a.",
+      "live": true,
+      "fills": [
+        "faction",
+        "singular",
+        "ship"
+      ],
+      "text": "{date}: near {site} the colonists fought the {ship} and crippled her."
+    },
+    {
+      "id": "faction_fight_taken",
+      "_text": "DRAFT: ship_combat_plan.md stage 1, piece 2a.",
+      "live": true,
+      "fills": [
+        "faction",
+        "singular",
+        "ship"
+      ],
+      "text": "{date}: near {site} the colonists fought the {ship} until nobody aboard her was left alive."
+    },
+    {
+      "id": "faction_fight_beaten",
+      "_text": "DRAFT: ship_combat_plan.md stage 1, piece 2a.",
+      "live": true,
+      "fills": [
+        "faction",
+        "singular",
+        "ship"
+      ],
+      "text": "{date}: near {site} the colonists fought the {ship} and were beaten. She left them drifting."
+    },
+    {
       "id": "faction_ship_taken",
       "live": true,
       "fills": [

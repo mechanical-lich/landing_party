@@ -53,7 +53,7 @@ type Encounter struct {
 	Tier       int  `json:"tier"`
 	Mothership bool `json:"mothership,omitempty"`
 	// Answer and Outcome once answered: Outcome is "evaded", "caught" (an
-	// evasion that failed: boarded), "boarded" or "parleyed".
+	// evasion that failed: boarded), "boarded", "fought" or "parleyed".
 	Answer  string `json:"answer,omitempty"`
 	Outcome string `json:"outcome,omitempty"`
 	// FuelCost is what the answer cost (an evasion's fuel).
@@ -208,6 +208,16 @@ func (c *Campaign) AnswerEncounter(answer string) (*Encounter, error) {
 		e.Answer, e.Outcome = answer, "parleyed"
 		c.recordFaction("faction_parley", loc, nil, d, nil)
 		return e, nil
+	case AnswerFight:
+		class, ok := c.FightWith(e)
+		if !ok || c.Fight.On() {
+			return nil, fmt.Errorf("she cannot be fought") // DRAFT
+		}
+		e.Answer, e.Outcome = answer, "fought"
+		e.BoardingID = c.newBoarding(e, f, d).ID // her deck, for the hits to land on
+		c.beginFight(e, f, class)
+		c.SetStance(e.Faction, StanceHostile, loc) // fired on, a neutral people is one no more
+		return e, nil
 	default:
 		return nil, fmt.Errorf("unknown answer %q", answer)
 	}
@@ -249,6 +259,9 @@ func (c *Campaign) newBoarding(e *Encounter, f *Fleet, d *Doctrine) *Location {
 	f.BoardedAt = place
 	if s := c.ShipOfFleet(f); s != nil {
 		s.Deck = true
+		if s.HullMax == 0 {
+			s.HullMax = TravelCfg().Stations.Guns.Rivals[c.shipClass(d, f)].Hull
+		}
 	}
 	at := c.Locations[place]
 	if loc := c.Locations[f.ID]; loc != nil && loc.Boarding != nil {

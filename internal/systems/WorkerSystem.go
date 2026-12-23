@@ -48,6 +48,22 @@ func (s *WorkerSystem) UpdateEntity(levelInterface interface{}, entity *ecs.Enti
 		return nil
 	}
 
+	// Counted down on every turn that walks, a flight from no air included:
+	// left standing, one swapped back into a room without air could never
+	// swap out again, nor be swapped with, and died at its door.
+	if wc := entity.GetComponent(components.Worker); wc != nil {
+		workerC := wc.(*components.WorkerComponent)
+		if workerC.SwapCooldown > 0 {
+			workerC.SwapCooldown--
+		}
+		if workerC.Displaced > 0 {
+			workerC.Displaced--
+		}
+		if workerC.NoSuitTurns > 0 {
+			workerC.NoSuitTurns--
+		}
+	}
+
 	// Caught without air aboard (ship stations stage 2b): out first.
 	if workerai.FleeAir(level, entity) {
 		return nil
@@ -58,16 +74,6 @@ func (s *WorkerSystem) UpdateEntity(levelInterface interface{}, entity *ecs.Enti
 	if wc := entity.GetComponent(components.Worker); wc != nil {
 		if wc.(*components.WorkerComponent).RogueControlled {
 			return nil
-		}
-	}
-
-	if wc := entity.GetComponent(components.Worker); wc != nil {
-		workerC := wc.(*components.WorkerComponent)
-		if workerC.SwapCooldown > 0 {
-			workerC.SwapCooldown--
-		}
-		if workerC.Displaced > 0 {
-			workerC.Displaced--
 		}
 	}
 

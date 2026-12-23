@@ -34,8 +34,8 @@ func (wm *WorldManager) noteInterception(e *campaign.Encounter) {
 	if e == nil {
 		return
 	}
-	if c.Encounter.Pending() {
-		if wm.manyShips() {
+	if c.Fight.On() || c.Encounter.Pending() {
+		if c.Fight.On() || wm.manyShips() {
 			c.EncounterQueue = append(c.EncounterQueue, e) // another ship's, in turn (stage 3), saved (stage 6)
 		}
 		return
@@ -102,6 +102,9 @@ func shipWord(d *campaign.Doctrine, e *campaign.Encounter) string {
 // from the hold (what there is); a boarding (or a failed evasion) travels
 // to the boarded ship's deck at no cost and returns its level to switch to.
 func (wm *WorldManager) AnswerEncounter(answer string) (*MainState, error) {
+	if answer == campaign.AnswerFight {
+		return wm.startFight()
+	}
 	boarded, err := wm.answerEncounter(answer)
 	if err != nil || !boarded {
 		return nil, err
@@ -448,9 +451,15 @@ type encounterPopup struct {
 	detail  *minui.Label
 	sensed  *minui.Label // what the sensors saw (ship stations, stage 2a)
 	errLine *minui.Label
+	fightAt *minui.Label // what Fight would do, or why it is shut (ship_fight.go)
 	evade   *minui.Button
+	fight   *minui.Button
 	parley  *minui.Button
 	pending state.StateInterface
+	// offer is what Fight would do for offerFor: the clock stands still
+	// while the popup is up, so it is looked at once.
+	offer    fightOffer
+	offerFor *campaign.Encounter
 }
 
 func newEncounterPopup(wm *WorldManager) *encounterPopup {
@@ -458,7 +467,7 @@ func newEncounterPopup(wm *WorldManager) *encounterPopup {
 	// 680 wide: the longest line (a second ship's title, a human rival's
 	// "exploration ship", a long place name; stage 4) is about 95
 	// characters at some 6 pixels each.
-	const w, h = 680, 180
+	const w, h = 680, 200
 	p := &encounterPopup{wm: wm, modal: minui.NewModal("encounter_popup", "Contact", w, h)}
 	p.modal.SetPosition((cfg.ScreenWidth-w)/2, (cfg.ScreenHeight-h)/2)
 	p.modal.Closeable = false
@@ -472,12 +481,15 @@ func newEncounterPopup(wm *WorldManager) *encounterPopup {
 	p.sensed.SetPosition(20, 58)
 	p.modal.AddChild(p.sensed)
 	p.errLine = minui.NewLabel("encounter_error", "")
-	p.errLine.SetPosition(20, 134)
+	p.errLine.SetPosition(20, 150)
 	p.modal.AddChild(p.errLine)
-	button := func(id, text string, x int, onClick func()) *minui.Button {
+	p.fightAt = minui.NewLabel("encounter_fight_note", "")
+	p.fightAt.SetPosition(20, 130)
+	p.modal.AddChild(p.fightAt)
+	button := func(id, text string, x, w int, onClick func()) *minui.Button {
 		b := minui.NewButton(id, text)
 		b.SetPosition(x, 90)
-		b.SetSize(150, 30)
+		b.SetSize(w, 30)
 		b.OnClick = onClick
 		p.modal.AddChild(b)
 		return b
@@ -494,9 +506,10 @@ func newEncounterPopup(wm *WorldManager) *encounterPopup {
 			}
 		}
 	}
-	p.evade = button("encounter_evade", "Evade", 20, answer(campaign.AnswerEvade))
-	button("encounter_board", "Board", 185, answer(campaign.AnswerBoard))
-	p.parley = button("encounter_parley", "Parley", 350, answer(campaign.AnswerParley))
+	p.evade = button("encounter_evade", "Evade", 20, 140, answer(campaign.AnswerEvade))
+	button("encounter_board", "Board", 170, 140, answer(campaign.AnswerBoard))
+	p.fight = button("encounter_fight", "Fight", 320, 190, answer(campaign.AnswerFight)) // DRAFT
+	p.parley = button("encounter_parley", "Parley", 520, 140, answer(campaign.AnswerParley))
 	return p
 }
 
@@ -514,6 +527,11 @@ func (p *encounterPopup) update() state.StateInterface {
 	p.label.Text = p.wm.encounterLine(e)
 	p.sensed.Text = sensedLine(c, e)
 	p.evade.Text = fmt.Sprintf("Evade (%d fuel)", e.EvadeFuel())
+	if p.offerFor != e {
+		p.offer, p.offerFor = p.wm.fightOffer(e), e
+	}
+	p.fight.Text, p.fightAt.Text = p.offer.lines()
+	p.fight.SetEnabled(p.offer.why == "")
 	if c.CanParley(e) {
 		p.parley.SetVisible(true)
 		p.detail.Text = fmt.Sprintf("They are %s.", c.Stance(e.Faction))

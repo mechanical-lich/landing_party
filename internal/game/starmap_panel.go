@@ -607,6 +607,8 @@ func (p *starMapPanel) travel() {
 		}
 		if loc.Boarding != nil {
 			p.status = fmt.Sprintf("Beside the %s. Beam crew aboard, then use To Site.", loc.Name) // DRAFT
+		} else if !loc.HasSite() {
+			p.status = fmt.Sprintf("Holding by %s, in empty space.", loc.Name) // DRAFT
 		} else {
 			p.status = fmt.Sprintf("In orbit over %s. Beam crew down, then use To Site.", loc.Name)
 		}

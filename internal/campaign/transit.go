@@ -151,6 +151,11 @@ type GunsConfig struct {
 	Marks        []string `json:"marks"`
 	// Kinds is each gun, by its blueprint.
 	Kinds map[string]GunKind `json:"kinds"`
+	// Rivals is what a ship that is not the player's fights with, by class;
+	// a class left out cannot be fought. Fight is how a fight goes
+	// (ship_fight.go).
+	Rivals map[string]ShipClassGuns `json:"rivals"`
+	Fight  FightConfig              `json:"fight"`
 }
 
 // GunKind is one gun: it fires every ReloadTicks when fully staffed, and a
@@ -219,7 +224,16 @@ func defaultTravelConfig() TravelConfig {
 			LifeSupport: LifeSupportConfig{WearPerAwake: 0.25, PerDay: 4, Floor: 50, Mark: 70, StaleRefillMult: 2},
 			Guns: GunsConfig{Munition: "munitions", HullFull: 100, HoleOneIn: 3, HoleTiles: 2, NeverWrecked: []string{"helm"},
 				Wreckage: "ship_debris", Marks: []string{"hit_scorch", "hit_scorch_wide"},
-				Kinds: map[string]GunKind{"autocannon": {ReloadTicks: 100, Hull: 8}}}},
+				Kinds: map[string]GunKind{"autocannon": {ReloadTicks: 300, Hull: 8}},
+				Rivals: map[string]ShipClassGuns{
+					"scout":     {Hull: 60, Guns: 1, ReloadTicks: 600, HullPerHit: 8},
+					"freighter": {Hull: 100, Guns: 1, ReloadTicks: 300, HullPerHit: 8},
+					"colony":    {Hull: 100, Guns: 1, ReloadTicks: 300, HullPerHit: 8},
+					"warship":   {Hull: 140, Guns: 2, ReloadTicks: 300, HullPerHit: 8},
+				},
+				Fight: FightConfig{ReadyTicks: 500, BreakTicks: 300, FleeBelow: 0.25, FleeTicks: 600, FleeChance: 0.25,
+					HurtReach: 1, HurtKinds: []string{"cut", "burn", "break"}, HurtSeverity: map[string]int{"minor": 70, "serious": 25, "grave": 5},
+					HurtHealth: 6, ClearTicks: 4500, RepairHull: 10}}},
 	}
 }
 

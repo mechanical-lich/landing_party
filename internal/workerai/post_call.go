@@ -126,3 +126,129 @@ func leavePost(e *ecs.Entity) {
 		wc.CurrentTask = nil
 	}
 }
+
+// CanAnswer reports whether e could be called to job on level now, asleep in
+// a bed or not: grown, on their feet, not drafted or keeping to themselves,
+// and with a way to one of its posts if it has any.
+func CanAnswer(level *world.Level, e *ecs.Entity, job string) bool {
+	l, j := lifeOf(e), lives.Get().Job(job)
+	if j == nil || l == nil || l.Drafted || isTeen(l) || lives.Now == nil || l.Withdrawn > lives.Now() || IsDown(e) || e.HasComponent(rlcomponents.Dead) {
+		return false
+	}
+	// Walked, not routed: routes are rationed by the frame, and a ship's
+	// whole crew may be asked about in one.
+	x, y, z, ok := posOf(e)
+	return !postJob(j) || ok && PostWalkable(level, x, y, z, job)
+}
+
+// CallToWork calls one of sname's people on level to job, one with no post,
+// whatever their own job and hours, as CallToPost does to a post: those
+// whose job it is first, then those who chose their own, then the most apt.
+// nil when nobody is free. Nobody already called is.
+func CallToWork(level *world.Level, sname, job string) *ecs.Entity {
+	j := lives.Get().Job(job)
+	if level == nil || j == nil || lives.Now == nil {
+		return nil
+	}
+	var best *ecs.Entity
+	bestRank := -1.0
+	for _, e := range level.Entities {
+		if !components.IsColonyWorker(e, sname) || !free(e) || lifeOf(e).Called != "" {
+			continue
+		}
+		l := lifeOf(e)
+		rank := 100 + aptitude(e, j.Stat)
+		if l.JobSetBy == "" {
+			rank += 2000
+		}
+		if l.Job == job {
+			rank += 4000
+		}
+		if rank > bestRank {
+			best, bestRank = e, rank
+		}
+	}
+	if best != nil {
+		lifeOf(best).Called = job
+		leavePost(best)
+	}
+	return best
+}
+
+// GetUp ends e's sleep, in a bed or on the floor.
+func GetUp(level *world.Level, e *ecs.Entity) {
+	wc, ok := e.GetComponent(components.Worker).(*components.WorkerComponent)
+	if !ok || wc.CurrentTask == nil || wc.CurrentTask.Completed {
+		return
+	}
+	if a := wc.CurrentTask.Action; a != task_requests.SleepAction && a != task_requests.PassoutAction {
+		return
+	}
+	WakeFromRest(level, e, wc)
+	if m, ok := e.GetComponent(rlcomponents.AIMemory).(*rlcomponents.AIMemoryComponent); ok {
+		m.State = "idle"
+	}
+}
+
+// PostWalkable reports one of job's posts on level that someone standing at
+// (x, y, z) could walk to: round rubble and furniture, through doors that
+// open.
+func PostWalkable(level *world.Level, x, y, z int, job string) bool {
+	j := lives.Get().Job(job)
+	if level == nil || !postJob(j) {
+		return false
+	}
+	beside := map[[3]int]bool{}
+	for _, st := range postStations(level, j.Posts) {
+		sx, sy, sz, _ := posOf(st)
+		for dx := -1; dx <= 1; dx++ {
+			for dy := -1; dy <= 1; dy++ {
+				beside[[3]int{sx + dx, sy + dy, sz}] = true
+			}
+		}
+	}
+	for t := range Walkable(level, x, y, z, nil) {
+		if beside[t] {
+			return true
+		}
+	}
+	return false
+}
+
+// Walkable is every tile of (x, y, z)'s deck someone standing there could
+// walk to, round furniture and through doors that open; and through the
+// tiles open says are to be cleared (nil: none).
+func Walkable(level *world.Level, x, y, z int, open func(x, y, z int) bool) map[[3]int]bool {
+	seen := map[[3]int]bool{{x, y, z}: true}
+	queue := [][3]int{{x, y, z}}
+	for len(queue) > 0 {
+		c := queue[0]
+		queue = queue[1:]
+		for _, d := range [4][2]int{{1, 0}, {-1, 0}, {0, 1}, {0, -1}} {
+			n := [3]int{c[0] + d[0], c[1] + d[1], c[2]}
+			if seen[n] || !(standable(level, n[0], n[1], n[2]) || open != nil && open(n[0], n[1], n[2])) || blockedAt(level, n[0], n[1], n[2]) {
+				continue
+			}
+			seen[n] = true
+			queue = append(queue, n)
+		}
+	}
+	return seen
+}
+
+// OutfitToHand reports a store of sname's on level with a piece of the
+// enviro outfit e lacks.
+func OutfitToHand(level *world.Level, sname string, e *ecs.Entity) bool {
+	x, y, z, ok := posOf(e)
+	return ok && closestOutfitStore(level, sname, e, x, y, z) != nil
+}
+
+// DropDelivered puts what was brought to an order given up on the floor at
+// (x, y, z).
+func DropDelivered(level *world.Level, delivered map[string]int, x, y, z int) {
+	dropDelivered(level, delivered, x, y, z)
+}
+
+// HullMended is told a Repair Hull order on level was finished (nil:
+// nobody is). Set by the game.
+var HullMended func(level *world.Level)

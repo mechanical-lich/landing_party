@@ -1,0 +1,62 @@
+{"name":"ship_fight_lost","seed":102,"config":{"rivalsByCount":true}}
+# Ship combat, stage 1, piece 2a: getting away from a fight, and losing one.
+# Against a military rival: hold fire, break off (one try or more). Met
+# again, and fought to the end: no hull left, the guns still, no travel
+# until some hull is mended; the holes are patched meanwhile.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"Fight"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"102"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:vessel_next"}
+{"op":"click","target":"title:vessel_next"}
+{"op":"click","target":"title:vessel_next"}
+{"op":"assert","path":"title_fields.setup.0","eq":"Military ship"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"wait","ticks":5}
+{"op":"debug","cmd":"wake 6"}
+{"op":"debug","cmd":"hour 9"}
+{"op":"debug","cmd":"place autocannon -6 2"}
+{"op":"debug","cmd":"rival_expedition mirror military deliver"}
+{"op":"debug","cmd":"prisoners ship 5"}
+{"op":"wait","ticks":5}
+{"op":"screenshot","name":"contact_crew_awake"}
+{"op":"click","target":"popup:fight"}
+{"op":"wait","ticks":60}
+{"op":"assert","path":"guns.fight.on","eq":true}
+{"op":"click","target":"modal:structurePanel:panel_action_guns_hold"}
+{"op":"wait","ticks":12}
+{"op":"assert","path":"guns.firing","eq":false}
+{"op":"click","target":"modal:structurePanel:panel_action_break_off"}
+{"op":"wait","ticks":15}
+{"op":"assert","path":"guns.fight.breaking","eq":true}
+{"op":"screenshot","name":"breaking_off"}
+{"op":"wait_until","path":"guns.fight.breaking","eq":false,"max_ticks":400}
+{"op":"wait","ticks":12}
+{"op":"screenshot","name":"caught"}
+{"op":"assert","path":"guns.fight.on","eq":true}
+{"op":"click","target":"modal:structurePanel:panel_action_break_off"}
+{"op":"wait_until","path":"guns.fight.on","eq":false,"max_ticks":400}
+{"op":"wait","ticks":12}
+{"op":"screenshot","name":"broke_off"}
+{"op":"assert","path":"guns.fight.ended","eq":"broke_off"}
+{"op":"click","target":"modal:structurePanel:close"}
+{"op":"debug","cmd":"prisoners ship 5"}
+{"op":"wait","ticks":5}
+{"op":"click","target":"popup:fight"}
+{"op":"wait_until","path":"guns.fight.own_holes","gte":1,"max_ticks":6000}
+{"op":"wait","ticks":3}
+{"op":"click","target":"modal:structurePanel:close"}
+{"op":"debug","cmd":"focus breach"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"hole_in_ours"}
+{"op":"wait_until","path":"guns.fight.on","eq":false,"max_ticks":8000}
+{"op":"wait","ticks":5}
+{"op":"screenshot","name":"no_hull_left"}
+{"op":"assert","path":"guns.fight.ended","eq":"beaten"}
+{"op":"assert","path":"guns.fight.own_hull","eq":0}
+{"op":"wait","ticks":4000}
+{"op":"screenshot","name":"after_the_fight"}

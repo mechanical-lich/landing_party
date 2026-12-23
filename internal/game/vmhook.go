@@ -1370,7 +1370,7 @@ func vmTutorialTarget(name string) (guest.Rect, bool) {
 func vmPopupTarget(wm *WorldManager, name string) (guest.Rect, bool) {
 	// The Contact popup (phase D): popup:evade, popup:board, popup:parley.
 	if wm != nil && wm.encPopup != nil && wm.Campaign != nil && wm.Campaign.Encounter.Pending() {
-		id := map[string]string{"evade": "encounter_evade", "board": "encounter_board", "parley": "encounter_parley"}[name]
+		id := map[string]string{"evade": "encounter_evade", "board": "encounter_board", "parley": "encounter_parley", "fight": "encounter_fight"}[name]
 		if id == "" {
 			return guest.Rect{}, false
 		}
@@ -4634,6 +4634,16 @@ func vmGuns(wm *WorldManager) map[string]any {
 	}
 	if _, _, _, why := wm.gunTarget(sh); why != "" {
 		out["why"] = why
+	}
+	if f := wm.Campaign.Fight; f != nil && f.ShipID == sh.rec.ID {
+		suited := 0
+		for _, e := range sh.colonists() {
+			if workerai.WornEnviro(e) == 4 {
+				suited++
+			}
+		}
+		out["fight"] = map[string]any{"on": f.On(), "ended": f.Ended, "ticks": f.Ticks, "shots": f.Shots, "class": f.Class,
+			"breaking": f.Breaking > 0, "clearing": f.Clearing, "suited": suited, "own_hull": sh.rec.HullLeft(), "own_holes": len(sh.breaches())}
 	}
 	return out
 }
