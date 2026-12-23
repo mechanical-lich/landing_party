@@ -54,31 +54,27 @@ not re-audited for the survey, so some of their items may be done.
   `vmtest-all` (103 of 103) pass. Its session is archived and its branch
   deleted.
 - Ship stations 2b, stage 2 (life support, its condition, the Life
-  support job, the Engineer's cover): on `dev` (e43a382, "Life support
-  station"), save version 13. Not reviewed by the coordinator; its
-  session's checks are under `.claude/checks/ec7ed9e/` and `7f112b2/`.
-- Sealed rival ships and airlocks: on
-  `claude/sealed-rival-ships-2f49fc`, head 36b71c1 (code at a146359),
-  ready for the owner to merge "as base" (2026-12-22). Rival ships start
-  sealed (decision 36); airlock chambers on the five hulls and boarded
-  ships; one airlock door kind, opened and closed only by order, no
-  automatic closing or interlocks; boarding from a gantry outside.
-  Full set on a146359 (`.claude/checks/a146359/`): `make test`,
-  `vmtest-all` 105 of 105, `vmtest-check`, `make soak` pass, the soak's
-  rows identical to the last run. Open, in the plan: refill time by room
-  size and only airlock doors passing air (built on the coordinator's
-  recommendation, not answered); a yard-built door becoming an airlock
-  door at launch (not built).
+  support job, the Engineer's cover): on `dev` (e43a382), save version
+  13. Not reviewed by the coordinator; its session's checks are under
+  `.claude/checks/ec7ed9e/` and `7f112b2/`. Session archived.
+- Sealed rival ships and airlocks: on `dev` (87b27ad), code as a146359,
+  full set under `.claude/checks/a146359/`. Rival ships start sealed
+  (decision 36); airlock chambers on the five hulls and boarded ships;
+  one airlock door kind, worked only by order; boarding from a gantry
+  outside. Open, in the plan: refill time by room size and only airlock
+  doors passing air (built on the coordinator's recommendation, not
+  answered); a yard-built door becoming an airlock door at launch (not
+  built). Session archived.
+- People work the airlock themselves: a design note is being written in
+  its own session, from `dev` at 87b27ad. Note only, no code.
 - `docs/brainstorm/dev_cycle_draft.md`: a draft of a faster check cycle
   for `CLAUDE.md`, with three questions for the owner. Not in force.
 
 ### Pick up here
 
-1. The owner merges the sealed rival ships branch.
-1a. Next piece, on the owner's word: a design note for "people work the
-   airlock themselves" (the owner, 2026-12-22: "Think of it like people
-   knowing how to operate an elevator in real life"), then its build.
-   Until then, boarding means drafting the party and a click each.
+1. The airlock note's questions, when its session reports; then its
+   build on the owner's word. Until then, boarding means drafting the
+   party and a click each.
 2. The owner's answers on the dev cycle draft.
 3. On the owner's word, 2b stage 3 (failing, the reserve, the emergency
    suit-up).
