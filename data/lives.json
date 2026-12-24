@@ -864,11 +864,15 @@
       "description": "DRAFT. Fires the ship's guns: every gun aboard from the tactical console, or one gun, standing at it. A gun with nobody at it does nothing. Stands in at the other bridge stations at half their worth.",
       "actions": [],
       "workplaces": [
-        "autocannon"
+        "autocannon",
+        "beam_lance",
+        "torpedo_tube"
       ],
       "posts": [
         "tactical_console",
-        "autocannon"
+        "autocannon",
+        "beam_lance",
+        "torpedo_tube"
       ],
       "lead_post": "tactical_console",
       "cover": "bridge",

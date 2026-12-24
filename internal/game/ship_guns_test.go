@@ -14,6 +14,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/lives"
 	"github.com/mechanical-lich/landing_party/internal/research"
 	"github.com/mechanical-lich/landing_party/internal/ship"
+	"github.com/mechanical-lich/landing_party/internal/storage"
 	"github.com/mechanical-lich/landing_party/internal/task_requests"
 	"github.com/mechanical-lich/landing_party/internal/workerai"
 	"github.com/mechanical-lich/landing_party/internal/world"
@@ -85,6 +86,11 @@ func mustFire(t *testing.T, wm *WorldManager, sh *playerShip) {
 	if why := wm.orderFire(sh); why != "" {
 		t.Fatalf("the guns cannot fire: %s", why)
 	}
+}
+
+// takeMunitions takes n munitions out of sh's hold.
+func takeMunitions(sh *playerShip, n int) {
+	storage.Deduct(storage.ShipProvider{Level: sh.level()}, []string{sh.name()}, map[string]int{gunsCfg().Munition: n})
 }
 
 // breachesOn counts the hull breaches on every deck of lvl.
@@ -530,6 +536,12 @@ func TestMilitaryShipStartsArmed(t *testing.T) {
 // gunTech is the research the guns are behind.
 const gunTech = "ship_gunnery"
 
+// otherGunTechs is the research behind each of the other two guns.
+var otherGunTechs = map[string]string{"beam_lance": "beam_weapons", "torpedo_tube": "torpedoes"}
+
+// gunBuilds is everything the Gunnery category builds.
+var gunBuilds = []string{"autocannon", "munitions_rack", "beam_lance", "torpedo_tube"}
+
 // The autocannon, the munitions rack and munitions are locked until Ship
 // Gunnery is known (the owner, 2026-12-23: "put guns behind the same tech"),
 // and open after, on a ship that starts without it; the military ship starts
@@ -552,6 +564,19 @@ func TestGunsBehindShipGunnery(t *testing.T) {
 			t.Errorf("%s: still locked after the research", v.ID)
 		}
 	}
+	for bp, tech := range otherGunTechs {
+		if b := construction.GetBuildable(bp); b.RequiredTech != tech {
+			t.Errorf("%s needs %q, want %q", bp, b.RequiredTech, tech)
+		}
+		if r, ok := research.GetTech(tech); !ok || r.RequiresTech != gunTech {
+			t.Errorf("%s follows %q", tech, r.RequiresTech)
+		}
+		for _, v := range expedition.Get().Vessels {
+			if slices.Contains(v.Knowledge, tech) {
+				t.Errorf("%s starts knowing %s", v.ID, tech)
+			}
+		}
+	}
 	if r, _ := crafting.GetRecipe("make_munitions"); r.RequiresTech != gunTech {
 		t.Errorf("munitions need %q", r.RequiresTech)
 	}
@@ -567,15 +592,17 @@ func TestGunsBehindShipGunnery(t *testing.T) {
 // passes such a tech over: internal/director).
 func TestDirectorsLeaveGunsAlone(t *testing.T) {
 	useContentTables(t)
-	for _, bp := range []string{"autocannon", "munitions_rack"} {
+	for _, bp := range gunBuilds {
 		b, ok := construction.FindBuildable(bp)
 		if !ok || !b.ShipOnly {
 			t.Errorf("%s: not a ship's buildable", bp)
 		}
 	}
-	tech, ok := research.GetTech(gunTech)
-	if !ok || !tech.ManualOnly {
-		t.Errorf("%s: %+v, want the player's own order", gunTech, tech)
+	techs := []string{gunTech, "beam_weapons", "torpedoes"}
+	for _, k := range techs {
+		if tech, ok := research.GetTech(k); !ok || !tech.ManualOnly {
+			t.Errorf("%s: %+v, want the player's own order", k, tech)
+		}
 	}
 	r, ok := crafting.GetRecipe("make_munitions")
 	if !ok || r.Output != "munitions" || r.Count != 10 {
@@ -585,17 +612,19 @@ func TestDirectorsLeaveGunsAlone(t *testing.T) {
 	for id, d := range fd.Doctrines {
 		// The abstract walk takes what it lists; only the humans' tree
 		// (the player's, shared by the human rivals) offers the tech at all.
-		if slices.ContainsFunc(d.Research, func(r campaign.DoctrineTech) bool { return r.ID == gunTech }) {
-			t.Errorf("%s's research walk takes %s", id, gunTech)
-		}
-		if got := d.Settlement.CanResearch(gunTech); got != strings.HasPrefix(id, "colony") {
-			t.Errorf("%s may research %s: %v", id, gunTech, got)
+		for _, k := range techs {
+			if slices.ContainsFunc(d.Research, func(r campaign.DoctrineTech) bool { return r.ID == k }) {
+				t.Errorf("%s's research walk takes %s", id, k)
+			}
+			if got := d.Settlement.CanResearch(k); got != strings.HasPrefix(id, "colony") {
+				t.Errorf("%s may research %s: %v", id, k, got)
+			}
 		}
 		st := d.Settlement
 		if st == nil {
 			continue
 		}
-		for _, bp := range []string{"autocannon", "munitions_rack"} {
+		for _, bp := range gunBuilds {
 			if st.CanBuild(bp) {
 				t.Errorf("%s may build %s", id, bp)
 			}
@@ -604,7 +633,7 @@ func TestDirectorsLeaveGunsAlone(t *testing.T) {
 			continue
 		}
 		for _, p := range st.Director.Priorities {
-			if p.Build == "autocannon" || p.Build == "munitions_rack" || p.Craft == "make_munitions" {
+			if slices.Contains(gunBuilds, p.Build) || p.Craft == "make_munitions" {
 				t.Errorf("%s's rung %s", id, p.ID)
 			}
 		}

@@ -1,0 +1,20 @@
+{"name":"manual_ship_fights","seed":101}
+# Ship combat, stage 1, piece 3b: the Field Manual's page on a ship fight, whole
+# on the screen.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"Gunnery"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"101"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"wait","ticks":5}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":60}
+{"op":"click","target":"tab:encyclopedia"}
+{"op":"wait","ticks":5}
+{"op":"click","at":[150,509]}
+{"op":"wait","ticks":5}
+{"op":"screenshot","name":"ship_fights_page"}

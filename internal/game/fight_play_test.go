@@ -21,9 +21,18 @@ func fightScene(t *testing.T, seed int64, vessel string, awake int) (*WorldManag
 	c, wm, to := rivalTrip(t, seed, vessel, "survey")
 	sh := soleShip(wm)
 	x, y, _ := ship.HullCenter()
-	placeEntity(t, sh.ms, "autocannon", x+2, y+3, ship.HullDeck) // a corner: not before the door
-	if n, _ := strconv.Atoi(os.Getenv("LP_GUNS")); n > 1 {
-		placeEntity(t, sh.ms, "autocannon", x-2, y+3, ship.HullDeck)
+	kinds := []string{"autocannon"}
+	if g := os.Getenv("LP_GUNS"); g != "" {
+		kinds = strings.Split(g, ",")
+	}
+	placeEntity(t, sh.ms, kinds[0], x+2, y+3, ship.HullDeck) // a corner: not before the door
+	if len(kinds) > 1 {
+		placeEntity(t, sh.ms, kinds[1], x-2, y+3, ship.HullDeck)
+	}
+	if os.Getenv("LP_ARMOUR") != "" {
+		arm := gunsCfg().Armour // her make stays: it is her deck's map too
+		arm[sh.rec.Make] = arm["military"]
+		t.Cleanup(func() { delete(arm, sh.rec.Make) })
 	}
 	wakeCrew(t, wm, awake)
 	if os.Getenv("LP_SENSORS") != "" {
@@ -69,7 +78,7 @@ func aimNext(wm *WorldManager, plan string) string {
 // Set LP_FIGHTS=scout,transport,... to print how fights go, by vessel and seed;
 // LP_AWAKE more people awake, LP_CLEAR with the rubble out of the doorways;
 // LP_AIM=guns or engines,guns: what is aimed at, in turn, then the hull;
-// LP_GUNS=2 a second gun, LP_SENSORS a Sensors officer at a console;
+// LP_GUNS=autocannon,beam_lance what is aboard, one or two guns; LP_ARMOUR hers as a military ship's, LP_SENSORS a Sensors officer at a console;
 // LP_FROM and LP_TO the seeds; LP_BRIEF without the clearing up after.
 func TestFightTable(t *testing.T) {
 	if os.Getenv("LP_FIGHTS") == "" {

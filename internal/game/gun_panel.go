@@ -98,7 +98,7 @@ func (s *MainState) gunPanelView() gui.PanelView {
 			text("Alongside: the " + loc.Name) // DRAFT
 		}
 		theirs := []string{
-			fmt.Sprintf("Her hull: %s. Hits: %d, holes: %d.", hullText(rec), rec.Hits, rec.Holes), // DRAFT
+			fmt.Sprintf("Her hull: %s%s. Hits: %d, holes: %d.", hullText(rec), armourWord(wm.herArmour(rec)), rec.Hits, rec.Holes), // DRAFT
 		}
 		if fight {
 			theirs = append(theirs, wm.herState(rec)...)
@@ -113,8 +113,8 @@ func (s *MainState) gunPanelView() gui.PanelView {
 		s.repairRows(sh, lines, act)
 		return v
 	}
-	text("This ship's guns")                     // DRAFT
-	own := []string{"Hull: " + hullText(sh.rec)} // DRAFT
+	text("This ship's guns")                                               // DRAFT
+	own := []string{"Hull: " + hullText(sh.rec) + armourWord(sh.armour())} // DRAFT
 	for _, g := range guns {
 		own = append(own, g.Name+": "+g.State)
 	}
@@ -159,6 +159,14 @@ func (s *MainState) gunPanelView() gui.PanelView {
 	}
 	s.repairRows(sh, lines, act)
 	return v
+}
+
+// armourWord follows a hull that has armour (DRAFT).
+func armourWord(armour float64) string {
+	if armour <= 0 {
+		return ""
+	}
+	return ", armoured" // DRAFT
 }
 
 // repairRows is the Repair Hull order's part of the panel, with hull lost
@@ -223,6 +231,9 @@ func gunsAlert(s *MainState) (shipAlert, bool) {
 	if !sh.firing() || len(guns) == 0 {
 		return shipAlert{}, false
 	}
+	if _, ok := gunsEmergency(s); ok {
+		return shipAlert{}, false // that line says it
+	}
 	shares, works := sh.gunShares(), 0
 	for _, g := range guns {
 		if shares[placeOf(g)] > 0 && !sh.gunOut(g) {
@@ -234,7 +245,7 @@ func gunsAlert(s *MainState) (shipAlert, bool) {
 	switch {
 	case sh.rec.DriveDown():
 		state = "NO POWER" // DRAFT
-	case sh.munitions() < 1:
+	case !sh.anyFed():
 		state = "NO MUNITIONS" // DRAFT
 	case out == of || len(shares) > 0 && works == 0:
 		state = "KNOCKED OUT" // DRAFT

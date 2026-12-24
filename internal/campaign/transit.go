@@ -154,6 +154,10 @@ type GunsConfig struct {
 	Marks      []string    `json:"marks"`
 	// Kinds is each gun, by its blueprint.
 	Kinds map[string]GunKind `json:"kinds"`
+	// Armour is the share of the hull each hit would take that the armour of
+	// a player's ship of a make keeps, in a fight (a rival's by class:
+	// ShipClassGuns.Armour).
+	Armour map[string]float64 `json:"armour"`
 	// Rivals is what a ship that is not the player's fights with, by class;
 	// a class left out cannot be fought. Fight is how a fight goes
 	// (ship_fight.go).
@@ -171,6 +175,15 @@ type GunKind struct {
 	// engines' (of 100), beside the hull.
 	GunsHurt    float64 `json:"guns_hurt"`
 	EnginesHurt float64 `json:"engines_hurt"`
+	// Munitions is what a shot takes from the hold (0: power alone).
+	Munitions int `json:"munitions"`
+	// Pierces reports that armour takes nothing off its hits; HoleOneIn is
+	// the gun's own GunsConfig.HoleOneIn (0: that one).
+	Pierces   bool `json:"pierces,omitempty"`
+	HoleOneIn int  `json:"hole_one_in,omitempty"`
+	// Loaded reports a gun loaded as a fight begins: its first shot waits
+	// for nobody but a Gunner.
+	Loaded bool `json:"loaded,omitempty"`
 	// Firing is the cells of ship_damage.png (x, y) drawn over the gun as it
 	// fires, one after another.
 	Firing [][2]int `json:"firing"`
@@ -242,17 +255,21 @@ func defaultTravelConfig() TravelConfig {
 			LifeSupport: LifeSupportConfig{WearPerAwake: 0.25, PerDay: 4, Floor: 50, Mark: 70, StaleRefillMult: 2},
 			Guns: GunsConfig{Munition: "munitions", HullFull: 100, HoleOneIn: 3, HoleTiles: 2, NeverWrecked: []string{"helm"},
 				Wreckage: "wrecked_machine", Marks: []string{"hit_scorch", "hit_scorch_wide"},
-				Kinds: map[string]GunKind{"autocannon": {ReloadTicks: 300, Hull: 8, GunsHurt: 25, EnginesHurt: 34, Firing: [][2]int{{0, 64}, {32, 64}}}},
+				Kinds: map[string]GunKind{"autocannon": {ReloadTicks: 300, Hull: 8, GunsHurt: 25, EnginesHurt: 34, Munitions: 1, Firing: [][2]int{{0, 64}, {32, 64}}},
+					"beam_lance":   {ReloadTicks: 300, Hull: 4, GunsHurt: 50, EnginesHurt: 50, Firing: [][2]int{{64, 64}, {96, 64}}},
+					"torpedo_tube": {ReloadTicks: 900, Hull: 30, Loaded: true, GunsHurt: 25, EnginesHurt: 34, Munitions: 3, Pierces: true, HoleOneIn: 1, Firing: [][2]int{{128, 64}, {160, 64}}},
+				},
+				Armour: map[string]float64{"military": 0.25, "warship": 0.25},
 				Rivals: map[string]ShipClassGuns{
 					"scout":     {Hull: 60, Guns: 1, ReloadTicks: 600, HullPerHit: 8},
 					"freighter": {Hull: 100, Guns: 1, ReloadTicks: 300, HullPerHit: 8},
 					"colony":    {Hull: 100, Guns: 1, ReloadTicks: 300, HullPerHit: 8},
-					"warship":   {Hull: 140, Guns: 2, ReloadTicks: 300, HullPerHit: 8},
+					"warship":   {Hull: 110, Guns: 2, ReloadTicks: 300, HullPerHit: 8, Armour: 0.25},
 				},
 				Fight: FightConfig{ReadyTicks: 500, BreakTicks: 300, FleeBelow: 0.25, FleeTicks: 600, FleeChance: 0.25, FleeDisarmed: 0.5,
 					OnMark: 0.5, SensorsMark: 0.2, MarkHull: 0.5, EngineRoom: "Engine Room", PilotBreak: 0.15, BreakLeast: 0.05,
 					HurtReach: 1, HurtKinds: []string{"cut", "burn", "break"}, HurtSeverity: map[string]int{"minor": 70, "serious": 25, "grave": 5},
-					HurtHealth: 6, ClearTicks: 4500, RepairHull: 10,
+					HurtHealth: 6, ClearTicks: 4500, RepairHull: 10, HullLow: 0.25,
 					GunHurt: 60, DriveHurt: 40, AirHurt: 25, ShieldHurt: 25, GunWorksFrom: 50,
 					DriveCatch: 0.4, CatchMost: 0.9, MendPerTick: 0.06}}},
 	}

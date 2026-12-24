@@ -2,6 +2,7 @@ package game
 
 import (
 	"fmt"
+	"image"
 	"image/color"
 	"math"
 	"sort"
@@ -10,6 +11,7 @@ import (
 	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
 	"github.com/hajimehoshi/ebiten/v2/vector"
 	"github.com/mechanical-lich/landing_party/internal/config"
+	"github.com/mechanical-lich/mlge/resource"
 )
 
 // Ship alerts: the red lines near the bottom right of the screen while the
@@ -18,14 +20,16 @@ import (
 // shipAlertSources; a source reads the game and changes nothing, and
 // nothing here is saved.
 //
-// To add an alert, write a source and add it to shipAlertSources:
+// Something wrong aboard is an emergency (emergencies.go): add it there, and
+// it shows here. To add any other alert, write a source and add it to
+// shipAlertSources:
 //
-//	func fireAlert(s *MainState) (shipAlert, bool) {
+//	func dockAlert(s *MainState) (shipAlert, bool) {
 //		at, n := ... // read the ship, change nothing
 //		if n == 0 {
 //			return shipAlert{}, false
 //		}
-//		return shipAlert{Key: "fire", Text: "FIRE ABOARD", Order: 5, At: &at}, true
+//		return shipAlert{Key: "dock", Text: "DOCKED", Order: 5, At: &at}, true
 //	}
 //
 // The layout, the click and the vmtest state take it from there.
@@ -38,6 +42,9 @@ type shipAlert struct {
 	Text string
 	// Order puts the alerts in order, lowest first (the most urgent).
 	Order int
+	// Icon, when set, is the cell of icons.png (16 by 16) drawn before the
+	// text.
+	Icon *[2]int
 	// At, when set, is the tile a click on the line centres the camera on.
 	At *[3]int
 }
@@ -45,11 +52,10 @@ type shipAlert struct {
 // alertSource reports the alert it stands for, or false when it is quiet.
 type alertSource func(s *MainState) (shipAlert, bool)
 
-// shipAlertSources is every alert's source.
+// shipAlertSources is the source of every alert that is no emergency: those
+// are gathered by emergencies (emergencies.go), and a new one goes there.
 var shipAlertSources = []alertSource{
 	fightAlert,
-	breachAlert,
-	airAlert,
 	gunsAlert,
 	auxPowerAlert,
 }
@@ -65,6 +71,9 @@ func (s *MainState) shipAlerts() []shipAlert {
 		if a, ok := src(s); ok {
 			out = append(out, a)
 		}
+	}
+	for _, e := range s.wm.emergencies(s.wm.shipOfState(s)) {
+		out = append(out, e.shipAlert)
 	}
 	sort.SliceStable(out, func(i, j int) bool { return out[i].Order < out[j].Order })
 	return out
@@ -135,7 +144,8 @@ const (
 	alertPadX     = 6
 	alertPadY     = 2
 	alertGap      = 4
-	alertMaxLines = 4
+	alertMaxLines = 5
+	alertIcon     = 16 * alertScale // an icon's size, and the room it takes
 	// alertLeft is the farthest left a line reaches (the message log's left
 	// edge, right of the tutorial panel's 728): a longer text is cut.
 	alertLeft = 736
@@ -173,10 +183,15 @@ func (s *MainState) alertLayout() []alertLine {
 	y := alertBottom - len(lines)*h - (len(lines)-1)*alertGap
 	maxChars := (alertRight - alertLeft - alertPadX*2) / (alertCharW * alertScale)
 	for i := range lines {
-		if len(lines[i].text) > maxChars {
-			lines[i].text = lines[i].text[:maxChars-1] + "~"
+		room, icon := maxChars, 0
+		if a := lines[i].alert; a != nil && a.Icon != nil {
+			icon = alertIcon + alertPadX
+			room -= (icon + alertCharW*alertScale - 1) / (alertCharW * alertScale)
 		}
-		w := len(lines[i].text)*alertCharW*alertScale + alertPadX*2
+		if len(lines[i].text) > room {
+			lines[i].text = lines[i].text[:room-1] + "~"
+		}
+		w := len(lines[i].text)*alertCharW*alertScale + alertPadX*2 + icon
 		lines[i].x, lines[i].y, lines[i].w, lines[i].h = alertRight-w, y, w, h
 		y += h + alertGap
 	}
@@ -204,9 +219,19 @@ func (s *MainState) drawShipAlerts(screen *ebiten.Image) {
 		vector.StrokeRect(screen, float32(l.x), float32(l.y), float32(l.w), float32(l.h), 1, stroke, false)
 		alertGlyphs.Clear()
 		ebitenutil.DebugPrintAt(alertGlyphs, l.text, 0, 0)
+		x := l.x + alertPadX
+		if a := l.alert; a != nil && a.Icon != nil {
+			if tex := resource.Textures["icons"]; tex != nil {
+				op := &ebiten.DrawImageOptions{}
+				op.GeoM.Scale(alertScale, alertScale)
+				op.GeoM.Translate(float64(x), float64(l.y+alertPadY))
+				screen.DrawImage(tex.SubImage(image.Rect(a.Icon[0], a.Icon[1], a.Icon[0]+16, a.Icon[1]+16)).(*ebiten.Image), op)
+			}
+			x += alertIcon + alertPadX
+		}
 		op := &ebiten.DrawImageOptions{}
 		op.GeoM.Scale(alertScale, alertScale)
-		op.GeoM.Translate(float64(l.x+alertPadX), float64(l.y+alertPadY))
+		op.GeoM.Translate(float64(x), float64(l.y+alertPadY))
 		op.ColorScale.ScaleWithColor(alertTint)
 		screen.DrawImage(alertGlyphs, op)
 	}

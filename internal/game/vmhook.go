@@ -2356,7 +2356,7 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 		// storage or structure), for a click on target "focused".
 		s, ok := cur.(*MainState)
 		if !ok || s.level == nil || rest == "" {
-			return "", fmt.Errorf("usage: focus <blueprint|kin:<type>|datapad|storage|structure|breach> (needs a level on screen)")
+			return "", fmt.Errorf("usage: focus <blueprint|kin:<type>|datapad|storage|structure|breach|suit> (needs a level on screen)")
 		}
 		if rest == "hit" {
 			// "focus hit": where the last hit landed on the ship in view (ship
@@ -2385,7 +2385,16 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 			return "", fmt.Errorf("no breach on this deck")
 		}
 		var e *ecs.Entity
-		if bp, ok := strings.CutPrefix(rest, "near:"); ok {
+		if rest == "suit" {
+			// "focus suit": somebody in a space suit (a holed warship's crew;
+			// ship combat, stage 1, piece 3b).
+			for _, o := range s.level.Entities {
+				if components.WornSuit(o) != nil && !o.HasComponent(rlcomponents.Dead) {
+					e = o
+					break
+				}
+			}
+		} else if bp, ok := strings.CutPrefix(rest, "near:"); ok {
 			// "focus near:<blueprint>": the one nearest the view's centre
 			// (a wreck's locker, not a ruin's; take apart stage 2).
 			cx, cy := s.camera.X+s.camera.ViewW()/2, s.camera.Y+s.camera.ViewH()/2

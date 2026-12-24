@@ -839,7 +839,7 @@
           "agronomy", "husbandry",
           "careful_dismantling", "full_recovery",
           "shipbuilding", "yard_machinery", "heavy_yards", "ftl_drive_construction",
-          "ship_gunnery"
+          "ship_gunnery", "beam_weapons", "torpedoes"
         ],
         "_units": "Crafting recipes that make a unit (the Robot Workbench's robots; humans are not printed: colonist lives, stage 0, the sleepers replace the bio-printer). Units and recipes together are everything the crafting modals offer.",
         "units": [

@@ -1,0 +1,53 @@
+{"name":"ship_fight_torpedo","seed":101,"config":{"rivalsByCount":true}}
+# Ship combat, stage 1, piece 3b: a torpedo tube beside an autocannon against a
+# warship. She is armoured, a torpedo is not stopped by it, and it opens her
+# hull: her crew change into space suits. Crippled, she is boarded and they are
+# seen in them. The fight alert has its icon.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"Aim"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"101"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:vessel_next"}
+{"op":"click","target":"title:vessel_next"}
+{"op":"click","target":"title:vessel_next"}
+{"op":"assert","path":"title_fields.setup.0","eq":"Military ship"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"wait","ticks":5}
+{"op":"debug","cmd":"wake 8"}
+{"op":"debug","cmd":"hour 9"}
+{"op":"debug","cmd":"place torpedo_tube -6 2"}
+{"op":"debug","cmd":"place autocannon -6 4"}
+{"op":"debug","cmd":"rival_expedition mirror military survey"}
+{"op":"debug","cmd":"prisoners ship 4"}
+{"op":"wait","ticks":5}
+{"op":"click","target":"popup:fight"}
+{"op":"wait","ticks":15}
+{"op":"assert","path":"guns.fight.on","eq":true}
+{"op":"click","target":"modal:structurePanel:panel_action_aim_hull"}
+{"op":"wait_until","path":"guns.fight.gunners","gte":2,"max_ticks":1500}
+{"op":"wait_until","path":"guns.holes","gte":1,"max_ticks":5000}
+{"op":"wait","ticks":12}
+{"op":"screenshot","name":"armoured_and_holed"}
+{"op":"wait_until","path":"guns.fight.on","eq":false,"max_ticks":9000}
+{"op":"wait","ticks":12}
+{"op":"screenshot","name":"fight_over"}
+{"op":"assert","path":"guns.fight.ended","eq":"crippled"}
+{"op":"click","target":"modal:structurePanel:close"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":60}
+{"op":"click","target":"tab:starmap"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"dash:returnSiteBtn"}
+{"op":"wait_until","path":"state","eq":"site","max_ticks":60}
+{"op":"key","key":"Space"}
+{"op":"debug","cmd":"reveal map"}
+{"op":"debug","cmd":"focus suit"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"crew_in_space_suits"}

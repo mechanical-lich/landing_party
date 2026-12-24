@@ -116,7 +116,7 @@
       "air": { "harm_turns": 4, "refill_ticks": 750, "refill_ticks_per_tile": 30, "airlock_steps": 25, "airlock_give_up_turns": 60 },
       "_life_support": "Ship stations stage 2b, build stage 2 (DRAFT): life support's condition loses wear_per_awake a day for each person awake aboard (0.25: a point a day for every four), docked or under way, and settles at floor. Someone of the Life support job at the unit the whole day restores per_day. Below mark the air is stale: a mood on everyone awake aboard (data/lives.json stale_air), and a patched room takes stale_refill_mult times refill_ticks to have air again.",
       "life_support": { "wear_per_awake": 0.25, "per_day": 4, "floor": 50, "mark": 70, "stale_refill_mult": 2 },
-      "_guns": "Ship combat stage 1, piece 1 (docs/brainstorm/ship_combat_plan.md; DRAFT): what a gun blueprint does. A fully staffed gun fires every reload_ticks for one of munition, and a hit takes hull off the other ship's hull_full; at nothing the firing stops. hole_one_in: one hit in that many opens a hole of one to hole_tiles tiles at the nearest outer wall. never_wrecked: fixtures a hit leaves standing (the helm: the ship can still be claimed); wreckage: what is left of the others, wreckage_of by the kind of fixture (the first naming a word of its blueprint). firing: the cells of ship_damage.png drawn over a gun as it fires.",
+      "_guns": "Ship combat stage 1, piece 1 (docs/brainstorm/ship_combat_plan.md; DRAFT): what a gun blueprint does. A fully staffed gun fires every reload_ticks for one of munition, and a hit takes hull off the other ship's hull_full; at nothing the firing stops. hole_one_in: one hit in that many opens a hole of one to hole_tiles tiles at the nearest outer wall. never_wrecked: fixtures a hit leaves standing (the helm: the ship can still be claimed); wreckage: what is left of the others, wreckage_of by the kind of fixture (the first naming a word of its blueprint). firing: the cells of ship_damage.png drawn over a gun as it fires. Piece 3b: munitions is what a shot takes (0: power alone); pierces: armour takes nothing off its hits; hole_one_in in a kind is its own; loaded: it is loaded as a fight begins. armour: by the make of a player's ship, the share of the hull a hit would take that it keeps, in a fight only (a rival's in rivals, by class).",
       "guns": {
         "munition": "munitions",
         "hull_full": 100,
@@ -131,16 +131,19 @@
         ],
         "marks": ["hit_scorch", "hit_scorch_wide"],
         "kinds": {
-          "autocannon": { "reload_ticks": 300, "hull": 8, "guns_hurt": 25, "engines_hurt": 34, "firing": [[0, 64], [32, 64]] }
+          "autocannon": { "reload_ticks": 300, "hull": 8, "guns_hurt": 25, "engines_hurt": 34, "munitions": 1, "firing": [[0, 64], [32, 64]] },
+          "beam_lance": { "reload_ticks": 300, "hull": 4, "guns_hurt": 50, "engines_hurt": 50, "munitions": 0, "firing": [[64, 64], [96, 64]] },
+          "torpedo_tube": { "reload_ticks": 900, "hull": 30, "loaded": true, "guns_hurt": 25, "engines_hurt": 34, "munitions": 3, "pierces": true, "hole_one_in": 1, "firing": [[128, 64], [160, 64]] }
         },
+        "armour": { "military": 0.25, "warship": 0.25 },
         "_rivals": "Ship combat stage 1, piece 2a (DRAFT): what a ship that is not the player's fights with, by class (the grey scout, freighter and warship by theirs): its whole hull, its guns, how often each fires with the whole crew able, and the hull a hit takes. Numbers only, nothing on its deck; it never runs out of munitions. A class left out, and any mothership, cannot be fought.",
         "rivals": {
           "scout": { "hull": 60, "guns": 1, "reload_ticks": 600, "hull_per_hit": 8 },
           "freighter": { "hull": 100, "guns": 1, "reload_ticks": 300, "hull_per_hit": 8 },
           "colony": { "hull": 100, "guns": 1, "reload_ticks": 300, "hull_per_hit": 8 },
-          "warship": { "hull": 140, "guns": 2, "reload_ticks": 300, "hull_per_hit": 8 }
+          "warship": { "hull": 110, "guns": 2, "reload_ticks": 300, "hull_per_hit": 8, "armour": 0.25 }
         },
-        "_fight": "DRAFT: the other ship's guns begin to load ready_ticks into the fight, her people walking to them as the player's do; a try to break off takes break_ticks and costs what evading costs, with the same chance of being caught; with flee_below of her hull left the other ship tries to get away, each try flee_ticks long and flee_chance likely. A hit hurts everyone within hurt_reach tiles of it: a wound (hurt_kinds, severity by the weights hurt_severity), or hurt_health off a body that takes none. clear_ticks is the longest the crew stay suited after a fight while the holes are patched. repair_hull is the hull one Repair Hull order mends. Piece 2b: a hit damages one station of its room by gun_hurt, drive_hurt, air_hurt or shield_hurt of 100; a gun fires from gun_works_from up; a drive at nothing adds drive_catch to the chance breaking off fails (less when less damaged, catch_most at the most); an Engineer at their post mends mend_per_tick. Piece 3a: on_mark of the shots aimed at her guns or engines go where they are aimed, sensors_mark more with a Sensors officer (cover_share of it another bridge officer), and take a gun kind's guns_hurt or engines_hurt off them and mark_hull of its hull; a gun of hers fires from gun_works_from up; a hit on her engines lands in engine_room; with every gun out she tries to get away, a try flee_disarmed likely, less by what her engines have lost, and not at all with them at nothing. A Pilot at the helm takes pilot_break off the chance breaking off fails, never below break_least.",
+        "_fight": "DRAFT: the other ship's guns begin to load ready_ticks into the fight, her people walking to them as the player's do; a try to break off takes break_ticks and costs what evading costs, with the same chance of being caught; with flee_below of her hull left the other ship tries to get away, each try flee_ticks long and flee_chance likely. A hit hurts everyone within hurt_reach tiles of it: a wound (hurt_kinds, severity by the weights hurt_severity), or hurt_health off a body that takes none. clear_ticks is the longest the crew stay suited after a fight while the holes are patched. repair_hull is the hull one Repair Hull order mends; with hull_low of the player's hull left it is an emergency. Piece 2b: a hit damages one station of its room by gun_hurt, drive_hurt, air_hurt or shield_hurt of 100; a gun fires from gun_works_from up; a drive at nothing adds drive_catch to the chance breaking off fails (less when less damaged, catch_most at the most); an Engineer at their post mends mend_per_tick. Piece 3a: on_mark of the shots aimed at her guns or engines go where they are aimed, sensors_mark more with a Sensors officer (cover_share of it another bridge officer), and take a gun kind's guns_hurt or engines_hurt off them and mark_hull of its hull; a gun of hers fires from gun_works_from up; a hit on her engines lands in engine_room; with every gun out she tries to get away, a try flee_disarmed likely, less by what her engines have lost, and not at all with them at nothing. A Pilot at the helm takes pilot_break off the chance breaking off fails, never below break_least.",
         "fight": {
           "ready_ticks": 500,
           "break_ticks": 300,
@@ -160,6 +163,7 @@
           "hurt_health": 6,
           "clear_ticks": 4500,
           "repair_hull": 10,
+          "hull_low": 0.25,
           "gun_hurt": 60,
           "drive_hurt": 40,
           "air_hurt": 25,

@@ -17,16 +17,16 @@ date".
 
 ### In flight (2026-12-23)
 
-- Ship combat, stage 1, piece 3 (`ship_combat_plan.md`, "Piece 3: aiming and
-  the rest of the crew (build note)"), on
-  `claude/ship-combat-piece3-30056c`: the build note is written (2026-12-23),
-  and its questions answered (2026-12-23, question 1 changed); part 3a (aiming
-  and who comes) is built and approved (2026-12-23, "As built (stage 1, piece
-  3a)"); the coordinator is running the full set on it. Next: 3b (the lance and
-  tube, armour, the suits, the emergencies, the manual's page), on the owner's word. One
-  older observation stays open: what attacking a neutral ship costs beyond
-  that faction turning hostile. The slower gun on empty ships stays as it is
-  (question 8).
+- Ship combat, stage 1 (`ship_combat_plan.md`): part 3a (aiming and who comes)
+  is merged on `dev` (4efb24b). Part 3b (the beam lance and torpedo tube,
+  armour, the warship crew's suits, the emergencies in one list, the Field
+  Manual's page) is built and approved on
+  `claude/ship-combat-piece3-30056c` (2026-12-23, "As built (stage 1, piece
+  3b)"), with "somebody down" shown at any time; the full set has not run on it.
+  Stage 1 is complete once it merges. Stage 2 (they open fire) and stage 3
+  (losing) wait on the owner's word; the coordinator's note is that losing
+  should follow soon. One older observation stays open: what attacking a neutral
+  ship costs beyond that faction turning hostile.
 - The airlocks' open questions are answered (2026-12-23): refill time by room
   size and only airlock doors passing air are confirmed as built; no change
   at a launch, the player builds an airlock door aboard; grouping is dropped
@@ -78,7 +78,7 @@ each plan.
 | Plan | Built | Left |
 |---|---|---|
 | `ship_stations_plan.md` | 1 (departments and beds); 2a (the bridge and the Engineer); 2b build stages 1 and 2 (air, life support); rival ships sealed and airlocks (decision 36); people work the airlock, stage 1 (6bd98d5) | 2b build stage 3 (failing, the reserve, the emergency suit-up); airlock stage 2 (outside at home), on the owner's word; stages 3 to 6 (cryo and sick bay; science bay and computing; transport, shuttle bay and cargo hold; armoury and brig); the Captain (a design note of its own, after ship combat) |
-| `ship_combat_plan.md` | stage 1, piece 1 (49c3a4f): Ship Gunnery, the autocannon, munitions, the Gunner, firing on an empty ship; piece 2a (2f53462): the fight; piece 2b (9bd58fc): what breaks aboard, the Engineer mending, the warning before fighting a neutral ship | stage 1, piece 3 (3a, aiming and who comes, built and approved, not merged, see "In flight"; 3b, the other guns, armour, the suits, the emergencies, the manual's page); stages 2 to 5 (they open fire; losing; they work their ship and come aboard; more than one ship a side) |
+| `ship_combat_plan.md` | stage 1, piece 1 (49c3a4f): Ship Gunnery, the autocannon, munitions, the Gunner, firing on an empty ship; piece 2a (2f53462): the fight; piece 2b (9bd58fc): what breaks aboard, the Engineer mending, the warning before fighting a neutral ship; piece 3a (4efb24b): aiming, a Gunner for every gun, the Pilot and Sensors officer | stage 1, piece 3b (the other guns, armour, the suits, the emergencies, the manual's page; built, not merged, see "In flight"); stages 2 to 5 (they open fire; losing; they work their ship and come aboard; more than one ship a side) |
 | `wounds_sickness_plan.md` | 1 (wounds and the Medic), 2 (infection, marks, death); a vacuum wound kind, from ship stations 2b | 3 (sickness: designed and answered 2026-12-23; piece 1 of 5, feeding the downed, built and not merged; pieces 2 to 5 on the owner's word); 4 (greys, hive bodies, animals); 5 (sick bay and Surgeon, wounds from a ship hit, the rest tied to other plans) |
 | `materials_plan.md` | 1 to 4 | 5 (the greys' chains); the reactor's power role; smelting loss |
 | `derelicts_corruption_plan.md` | 1 (looks), 2 (decay in play), ships adrift (built under getting a ship) | the rest of 3 (stations in orbit as places to board); 4 (corruption in play); 5 (stories); 6 (corruption that travels, claiming a station); 7 (ships that came back wrong) |
@@ -109,8 +109,7 @@ each plan.
 - Damage to the life support unit, the reason "failing" (2b build stage 3)
   exists; holes in rival ships; something to repair outside the player's
   own hull (airlock stage 2).
-- The other guns and stores (beam lance, torpedo tube, magazine, torpedo
-  rack) and the fight panel.
+- The magazine and the torpedo rack, unused; the fight panel's art.
 
 ### Waiting on the owner's decisions
 
@@ -189,12 +188,10 @@ are:
 - Someone who gets no route on a busy tick (ten are planned a tick) gives up
   that post until bedtime. A fight has them try again (ship combat 3a); outside
   one it is as before.
-- Ship combat, stage 1, piece 1: art wanted for the fight panel, a gun
+- Ship combat, stage 1: art wanted for the fight panel, a gun
   knocked out, a damaged drive and life support unit, and gun, hit and alarm
-  sounds (stand-in: the rifle shot). Drawn and not wired: the "under fire"
-  icon (no alert has an icon), the loose debris, and the other guns firing
-  (piece 3). The Field Manual's
-  page on guns comes with piece 3. The structure panel widens to its
+  sounds (stand-in: the rifle shot). Drawn and not wired: the loose debris.
+  The structure panel widens to its
   longest line, and past about 50 letters its close button goes under the
   minimap at 1152 wide; the guns' panel wraps its lines, other panels do
   not.

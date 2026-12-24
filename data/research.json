@@ -962,5 +962,25 @@
         "required_int": 10,
         "requires_tech": "tactical_systems",
         "manual_only": true
+    },
+    "beam_weapons": {
+        "name": "Beam Weapons",
+        "description": "DRAFT. A lance of light for a ship, best against another's guns and engines. It needs power and no munitions. Unlocks the Beam Lance aboard.",
+        "duration": 200,
+        "cost": { "metal": 8, "crystal": 10 },
+        "required_building": "research_lab",
+        "required_int": 11,
+        "requires_tech": "ship_gunnery",
+        "manual_only": true
+    },
+    "torpedoes": {
+        "name": "Torpedoes",
+        "description": "DRAFT. Slow, heavy shots that go through a warship's armour and always open the hull. Unlocks the Torpedo Tube aboard.",
+        "duration": 200,
+        "cost": { "metal": 16, "crystal": 4 },
+        "required_building": "research_lab",
+        "required_int": 11,
+        "requires_tech": "ship_gunnery",
+        "manual_only": true
     }
 }

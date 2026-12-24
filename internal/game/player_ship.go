@@ -53,6 +53,9 @@ type playerShip struct {
 	// (ship_guns.go). Not saved: a gun loads again after a load.
 	gunLoad map[[3]int]float64
 	gunsDry bool
+	// firstLoad is the guns still loaded from before the fight
+	// (GunKind.Loaded), by their place. Not saved.
+	firstLoad map[[3]int]bool
 	// gunCalled is who the order to fire called to the guns (nil: nobody);
 	// gunCallWait counts the looks until somebody is looked for again.
 	gunCalled   *ecs.Entity
@@ -69,6 +72,9 @@ type playerShip struct {
 	patchCalled   *ecs.Entity
 	patchCallWait int
 	suitWait      map[*ecs.Entity]int
+	// emergencies is what was wrong aboard at a fight's last look, by kind
+	// (emergencies.go); nil before the first. Not saved.
+	emergencies map[string]emergency
 	// mendCalled is who a fight called to mend its damage, mendCallWait as
 	// gunCallWait.
 	mendCalled   *ecs.Entity

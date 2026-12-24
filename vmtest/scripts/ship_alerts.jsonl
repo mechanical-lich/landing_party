@@ -74,3 +74,17 @@
 {"op":"wait","ticks":5}
 {"op":"assert","path":"alerts","eq":[]}
 {"op":"screenshot","name":"site_no_alerts"}
+# Somebody down shows aboard, with no fight; on the site they do not.
+{"op":"debug","cmd":"wound Cael cut grave"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"alerts","eq":[]}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":60}
+{"op":"debug","cmd":"wake 1"}
+{"op":"click","target":"dash:returnShipBtn"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":60}
+{"op":"wait","ticks":5}
+{"op":"debug","cmd":"wound Asha cut grave"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"alerts.0.text","eq":"DOWN: 1 OF THE CREW"}
+{"op":"screenshot","name":"somebody_down"}

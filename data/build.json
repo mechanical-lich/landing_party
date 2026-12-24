@@ -1784,6 +1784,30 @@
         "category": "ship_gunnery",
         "order": 1
     },
+    "beam_lance": {
+        "name": "Beam Lance",
+        "description": "DRAFT. A ship's gun, best against another's guns and engines and poor against a hull. It fires only with a Gunner at it, or at the tactical console. It needs power and no munitions.",
+        "build_time": 50,
+        "is_entity": true,
+        "allow_multiple": true,
+        "ship_only": true,
+        "cost": { "metal": 6, "crystal": 4, "circuits": 3 },
+        "required_tech": "beam_weapons",
+        "category": "ship_gunnery",
+        "order": 3
+    },
+    "torpedo_tube": {
+        "name": "Torpedo Tube",
+        "description": "DRAFT. A ship's gun, slow and heavy. Armour does not stop a torpedo, and each opens the hull. It fires only with a Gunner at it, or at the tactical console, and takes three munitions a shot.",
+        "build_time": 60,
+        "is_entity": true,
+        "allow_multiple": true,
+        "ship_only": true,
+        "cost": { "metal": 10, "machine_parts": 3, "seals": 2 },
+        "required_tech": "torpedoes",
+        "category": "ship_gunnery",
+        "order": 4
+    },
     "munitions_rack": {
         "name": "Munitions Rack",
         "description": "DRAFT. Munitions for the ship's guns are kept here. The guns fire what is aboard, wherever it is kept.",

@@ -88,6 +88,17 @@ func (sh *playerShip) munitions() int {
 	return storage.CountResource(storage.ShipProvider{Level: sh.level()}, []string{sh.name()}, gunsCfg().Munition)
 }
 
+// fed reports munitions enough aboard for a shot of a gun of kind.
+func (sh *playerShip) fed(kind campaign.GunKind) bool {
+	return kind.Munitions <= 0 || sh.munitions() >= kind.Munitions
+}
+
+// anyFed reports a gun aboard sh with what a shot of it takes.
+func (sh *playerShip) anyFed() bool {
+	kinds := gunsCfg().Kinds
+	return slices.ContainsFunc(sh.guns(), func(g *ecs.Entity) bool { return sh.fed(kinds[g.Blueprint]) })
+}
+
 // alongside is the ship whose deck sh is alongside, with its deck's
 // location and state; nil when it is alongside none.
 func (wm *WorldManager) alongside(sh *playerShip) (*campaign.Ship, *campaign.Location, *MainState) {
@@ -263,7 +274,7 @@ func (wm *WorldManager) stepGuns(sh *playerShip, live *MainState) {
 		wm.holdFire(sh, fmt.Sprintf("The guns stop: %s.", why)) // DRAFT
 		return
 	}
-	if sh.gunsDry && sh.munitions() > 0 {
+	if sh.gunsDry && sh.anyFed() {
 		sh.gunsDry, sh.gunCallWait = false, 0
 	}
 	wm.callGunner(sh)
@@ -284,19 +295,25 @@ func (wm *WorldManager) stepGuns(sh *playerShip, live *MainState) {
 		}
 		full := float64(max(kind.ReloadTicks, 1))
 		sh.gunLoad[at] = min(sh.gunLoad[at]+float64(n)*shares[at], full)
+		if sh.firstLoad[at] {
+			sh.gunLoad[at] = full
+		}
 		if sh.gunLoad[at] < full {
 			continue
 		}
-		if sh.munitions() < 1 {
-			if !sh.gunsDry {
+		if !sh.fed(kind) {
+			if !sh.gunsDry && !sh.anyFed() {
 				sh.gunsDry = true
 				wm.report(sh, wm.shipWord(sh), "The guns are out of munitions.", false) // DRAFT
 			}
 			continue // loaded but for the shell: it fires when there is one
 		}
 		sh.gunsDry = false
-		storage.Deduct(storage.ShipProvider{Level: sh.level()}, []string{sh.name()}, map[string]int{cfg.Munition: 1})
+		if kind.Munitions > 0 {
+			storage.Deduct(storage.ShipProvider{Level: sh.level()}, []string{sh.name()}, map[string]int{cfg.Munition: kind.Munitions})
+		}
 		sh.gunLoad[at] = 0
+		delete(sh.firstLoad, at)
 		if live != nil && live == sh.ms {
 			sh.level().EmitSound(x, y, z, 1, world.SoundTagGunshot, nil)
 			effect.GetEffectManager().AddEffect(effect.NewTileFlash(x, y, z, damageSheet, kind.Firing...))
@@ -311,6 +328,9 @@ func (wm *WorldManager) stepGuns(sh *playerShip, live *MainState) {
 		}
 		if holes > 0 {
 			wm.logShip(sh, fmt.Sprintf("A hit opened the hull of the %s.", loc.Name), false) // DRAFT
+			if wm.fighting(sh) && wm.dressHoledCrew(loc, ms) {
+				wm.report(sh, wm.shipWord(sh), fmt.Sprintf("The %s's crew change into space suits.", loc.Name), false) // DRAFT
+			}
 		}
 		if rec.HullLeft() <= 0 {
 			if wm.fighting(sh) {
@@ -380,16 +400,44 @@ func (wm *WorldManager) strike(rec *campaign.Ship, ms *MainState, kind campaign.
 	if aimed != "" {
 		hull = int(math.Round(float64(hull) * fightCfg().MarkHull))
 	}
+	if !kind.Pierces {
+		hull = pastArmour(hull, wm.herArmour(rec))
+	}
 	rec.TakeHit(hull, at)
 	damageTile(lvl, at, rng, cfg)
 	hurtNear(lvl, at, rng, int(wm.Campaign.StarDate), false)
-	if cfg.HoleOneIn <= 0 || rng.Intn(cfg.HoleOneIn) != 0 {
+	oneIn := cfg.HoleOneIn
+	if kind.HoleOneIn > 0 {
+		oneIn = kind.HoleOneIn
+	}
+	if oneIn <= 0 || rng.Intn(oneIn) != 0 {
 		return 0
 	}
 	n := len(openHull(lvl, deck, at, 1+rng.Intn(max(cfg.HoleTiles, 1)), rng))
 	rec.Holes += n
 	return n
 }
+
+// pastArmour is what a hit that would take hull still takes with armour
+// keeping its share of it, at least 1.
+func pastArmour(hull int, armour float64) int {
+	if armour <= 0 || hull <= 0 {
+		return hull
+	}
+	return max(int(math.Round(float64(hull)*(1-armour))), 1)
+}
+
+// herArmour is the armour of rec as the ship the player fights: her class's.
+// A ship nobody fights is shot at with none.
+func (wm *WorldManager) herArmour(rec *campaign.Ship) float64 {
+	if f := wm.Campaign.Fight; f.On() && f.EnemyID == rec.ID {
+		return gunsCfg().Rivals[f.Class].Armour
+	}
+	return 0
+}
+
+// armour is the armour of sh by her make, against a hit in a fight.
+func (sh *playerShip) armour() float64 { return gunsCfg().Armour[sh.rec.Make] }
 
 // hitSource is the next hit's own source on rec: the campaign's seed, the
 // ship and how many hits it has had, so a reload rolls the same.
@@ -567,12 +615,12 @@ func (wm *WorldManager) gunStates(sh *playerShip) []gunState {
 			st = "no power" // DRAFT
 		case sh.gunOut(g):
 			st = fmt.Sprintf("knocked out (%d of 100)", int(sh.gunCondition(g))) // DRAFT
+		case sh.firing() && !sh.fed(gunsCfg().Kinds[g.Blueprint]):
+			st = "no munitions" // DRAFT
 		case share <= 0:
 			st = "nobody at it" // DRAFT
 		case !sh.firing():
 			st = "ready" // DRAFT
-		case sh.gunsDry || sh.munitions() < 1:
-			st = "no munitions" // DRAFT
 		case share < 1:
 			st = "firing, slowly" // DRAFT
 		default:
@@ -583,10 +631,10 @@ func (wm *WorldManager) gunStates(sh *playerShip) []gunState {
 	return out
 }
 
-// gunName is gun g's name aboard sh, numbered with more than one.
+// gunName is gun g's name aboard sh, numbered with more than one of its kind.
 func (sh *playerShip) gunName(g *ecs.Entity) string {
 	desc, _ := g.GetComponent(rlcomponents.Description).(*rlcomponents.DescriptionComponent)
-	name, guns := displayName(g.Blueprint, desc), sh.guns()
+	name, guns := displayName(g.Blueprint, desc), slices.DeleteFunc(sh.guns(), func(o *ecs.Entity) bool { return o.Blueprint != g.Blueprint })
 	if i := slices.Index(guns, g); len(guns) > 1 && i >= 0 {
 		name = fmt.Sprintf("%s %d", name, i+1)
 	}

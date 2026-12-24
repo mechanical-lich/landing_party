@@ -2580,7 +2580,7 @@
         "Description": {
             "Name": "Beam Lance",
             "Faction": "",
-            "LongDescription": "DRAFT. A ship's gun. Nobody fires it yet."
+            "LongDescription": "DRAFT. A ship's gun, best against another's guns and engines and poor against a hull. It fires only with a Gunner at it, or at the tactical console. It needs power and no munitions. Click it for the guns."
         },
         "Inanimate": {},
         "ShipStation": {
@@ -2602,7 +2602,7 @@
         "Description": {
             "Name": "Torpedo Tube",
             "Faction": "",
-            "LongDescription": "DRAFT. A ship's gun. Nobody fires it yet."
+            "LongDescription": "DRAFT. A ship's gun, slow and heavy. Armour does not stop a torpedo, and each opens the hull. It fires only with a Gunner at it, or at the tactical console, and takes three munitions a shot. Click it for the guns."
         },
         "Inanimate": {},
         "ShipStation": {

@@ -9,8 +9,10 @@ the owner 2026-12-23, see "Piece 2: the fight (build note)"; its part 2a
 and merged on `dev` 2026-12-23 (9bd58fc), see "As built (stage 1, piece 2b)".
 Piece 3 has a build note, its questions answered 2026-12-23, see "Piece 3:
 aiming and the rest of the crew (build note)"; part 3a (aiming
-and who comes) is built and approved 2026-12-23, see "As built (stage 1, piece
-3a)"; 3b is not built. The rest a plan. Written
+and who comes) is built, approved and merged on `dev` 2026-12-23 (4efb24b), see
+"As built (stage 1, piece 3a)"; part 3b (the other guns, armour, suits,
+emergencies, the manual) is built and approved 2026-12-23, see "As built (stage 1,
+piece 3b)". What stage 1 comes to is under "Stage 1 as built". The rest a plan. Written
 2026-12-02 against dev at 45ea2d4. Brought up to date 2026-12-22 against
 dev at 6bd98d5: "What exists today" rewritten, notes on the decisions, a
 new cut of the stages, and a design note for stage 1. The owner approved
@@ -650,9 +652,9 @@ written before it, or with it.
 | Hit, scorch, cracked plating, sparks | drawn (`ship_damage.png`) |
 | Fire and smoke | drawn, not used in this stage |
 | The fight panel | **not drawn.** Stand-in: the game's plain panel with the drawn icons |
-| A gun firing, a hit landing | drawn and wired 2026-12-23 (below); the beam lance and the torpedo tube firing: drawn, not wired, for piece 3 |
+| A gun firing, a hit landing | drawn and wired 2026-12-23 (below); the beam lance and the torpedo tube firing: wired with piece 3b |
 | Wreckage of a fixture | drawn and wired 2026-12-23 (below); the loose debris: drawn, not wired |
-| Icons: the fight's alert, Repair Hull | Repair Hull drawn and wired 2026-12-23; the alert's drawn, not wired: no alert has an icon |
+| Icons: the fight's alert, Repair Hull | Repair Hull drawn and wired 2026-12-23; the alert's wired with piece 3b |
 | Sounds: guns, a hit, an alarm | **missing.** Stand-ins: the sounds the game has |
 
 The rack's and the magazine's descriptions both say "A ship's gun" and
@@ -1881,8 +1883,14 @@ opened" are one line now.
 **Checks.** `fight_aim_test.go`, `ship_claim_test.go`, and the fight, gun and
 damage tests; vmtest `ship_fight_guns` and `ship_fight_engines` (new),
 `ship_fight`, `ship_fight_lost`, `ship_fight_damage`, `ship_guns`, and two others
-that show the panel's buttons, `race_hive_takeover` and `autonz_materials`. Not
-run: the full `make test`, `make vmtest-all`, the soaks.
+that show the panel's buttons, `race_hive_takeover` and `autonz_materials`.
+The full set, run by the coordinator on 7b30528, 2026-12-23: `make vmtest-all`
+113 of 113, `make vmtest-check` ok, and all eight of `make soak` pass with every
+row as in the baseline. `make test` failed once, on `TestJourneyFastForward` ("a
+fast-forwarded frame ran 33 ticks"), and passed on a rerun (818 game tests, 183
+campaign). The coordinator checked that it was not 3a: alone, twenty runs took
+the same time on `dev` and here, and with twelve copies at once `dev` failed 1
+run in 96 and this branch none. It is the wall-clock flake `todo.md` knows of.
 
 **Art wanted.** Nothing new.
 
@@ -1913,6 +1921,208 @@ The questions as they were put:
    try works half the time, and against an equal ship she escapes in about half
    the fights. *Alternative:* a quarter, as when her hull is low; then silencing
    her first is the best answer to nearly every ship.
+
+## As built (stage 1, piece 3b)
+
+Built 2026-12-23 on `claude/ship-combat-piece3-30056c`, on the owner's "Merged,
+start 3b": the last of stage 1. Every number and line is DRAFT; the numbers are
+`generation.json` `travel.stations.guns`. Approved by the owner the same day,
+with one change, made (see "Questions for the owner (piece 3b)").
+
+**The guns.**
+
+| | Autocannon | Beam lance | Torpedo tube |
+| --- | --- | --- | --- |
+| Best against | a hull | guns and engines | armour |
+| Loads in | 300 | 300 | 900, and is loaded as a fight begins |
+| Hull a hit | 8 | 4 | 30; armour takes nothing off |
+| On the mark, off guns and off engines | 25 and 34 | 50 and 50 | 25 and 34 |
+| Opens the hull | 1 hit in 3 | 1 in 3 | every hit |
+| Munitions a shot | 1 | none, power alone (question 6) | 3 |
+| Costs | as built | 6 metal, 4 crystal, 3 circuits, 50 ticks | 10 metal, 3 machine parts, 2 seals, 60 ticks |
+| Research, after Ship Gunnery | | Beam Weapons: 200 ticks, 8 metal, 10 crystal, intelligence 11 | Torpedoes: 200 ticks, 16 metal, 4 crystal, intelligence 11 |
+
+- Both are built from Gunnery, worked by a Gunner at them or at the console, and
+  show their own firing frames. A torpedo is three munitions: no new item.
+- A gun without munitions waits; the others go on. Nobody is sent home while any
+  gun aboard can fire. Fight is offered with a lance and an empty hold.
+- No ship starts with either, or knows either tech. Both are `manual_only`.
+
+**Armour.** The military ship and a rival warship lose a quarter less to each hit
+but a torpedo's: 6 of an autocannon's 8. It counts only in a fight, so an empty
+ship is shot at as before. A claimed warship keeps hers. The warship's hull is
+110 now, not 140, which had stood in for armour: 19 autocannon hits where it was
+18. The panel says "armoured" after a hull that is. Armour protects no gun, no
+engine and nobody aboard.
+
+**The warship's crew.** As a shot first opens her hull all of them change into
+space suits, with a line in the log, and the armour they wore is left in a locker
+aboard. Boarded, they are seen in the suits. The suit of one who dies is lost with
+them, as a rival's gear is; the armour in the locker is the player's to take.
+Other human crews have the whole outfit on already.
+
+**Emergencies.** One list of what is wrong aboard a ship, worked out when asked
+and not saved (`emergencies.go`): a hole, a room without air, somebody down, no
+gun that can fire, the drive or life support damaged, a quarter of the hull or
+less. The alerts show it, with three new lines (down, damaged, hull low), up to
+five lines at once, not four. In a fight, and while its holes are patched, the
+log has a line as one begins and as it ends, where nothing said so already. A
+click goes to its place. The "under fire" icon is on the fight's line: an alert
+can have an icon now. Nobody acts on the list but the player and the jobs that
+did.
+
+**The Field Manual** has a page, "Ship fights", after "Suits and breaches".
+
+**The fights as built** (as 3a's table: 27 meetings a cell, 6 awake, doorways
+clear; won / she left / beaten, then the player's own hull left on average).
+
+Against a freighter:
+
+| Guns aboard | Hull | Guns, then engines | Engines, then guns |
+| --- | --- | --- | --- |
+| Autocannon | 10 / 5 / 12, 3 | 14 / 13 / 0, 57 | 16 / 0 / 11, 9 |
+| Beam lance | 0 / 0 / 27, 0 | 17 / 10 / 0, 74 | 25 / 0 / 2, 39 |
+| Torpedo tube | 16 / 7 / 4, 28 | 11 / 10 / 6, 25 | 15 / 2 / 10, 13 |
+| Two autocannons | 27 / 0 / 0, 52 | 20 / 7 / 0, 83 | 27 / 0 / 0, 57 |
+| Autocannon and lance | 24 / 2 / 1, 36 | 22 / 5 / 0, 90 | 27 / 0 / 0, 67 |
+| Autocannon and tube | 22 / 5 / 0, 68 | 19 / 8 / 0, 76 | 27 / 0 / 0, 54 |
+
+Against a warship, from a ship without armour:
+
+| Guns aboard | Hull | Guns, then engines | Engines, then guns |
+| --- | --- | --- | --- |
+| Two autocannons | 0 / 0 / 27, 0 | 23 / 3 / 1, 34 | 6 / 0 / 21, 1 |
+| Autocannon and lance | 0 / 0 / 27, 0 | 22 / 5 / 0, 60 | 20 / 0 / 7, 12 |
+| Autocannon and tube | 17 / 3 / 7, 14 | 9 / 9 / 9, 17 | 0 / 0 / 27, 0 |
+
+Against a warship, from a ship with a military ship's armour:
+
+| Guns aboard | Hull | Guns, then engines | Engines, then guns |
+| --- | --- | --- | --- |
+| Two autocannons | 1 / 2 / 24, 0 | 24 / 3 / 0, 51 | 16 / 0 / 11, 12 |
+| Autocannon and lance | 0 / 0 / 27, 0 | 22 / 5 / 0, 70 | 25 / 0 / 2, 29 |
+| Autocannon and tube | 20 / 6 / 1, 32 | 17 / 9 / 1, 34 | 16 / 0 / 11, 7 |
+| Two lances | 0 / 0 / 27, 0 | 22 / 5 / 0, 72 | 27 / 0 / 0, 43 |
+| Two tubes | 27 / 0 / 0, 65 | 21 / 5 / 1, 43 | 23 / 1 / 3, 32 |
+
+- **The lance** is for guns and engines: alone against a freighter it wins 25 by
+  her engines, where the autocannon wins 16, and none by her hull.
+- **The tube** makes a warship's hull worth aiming at: with one 17 won, or 20 from
+  an armoured ship, where two autocannons win none or 1. Against a freighter it
+  is better than an autocannon by her hull (16 won, not 10), no better by her
+  engines and worse at silencing her.
+- **The autocannon** is the one that does everything, the first to be had and the
+  cheapest. Two of them are still a sound answer to a warship, by her guns.
+- **The three aims** each are best somewhere: her hull with a tube or against a
+  weaker ship, her engines with a lance, her guns with autocannons against a
+  warship. Her guns first is still the safest, and still loses her most often.
+- **Two tubes** win all 27 against a warship by her hull. Question 2.
+
+**Tuned while building,** in data. The build note's tube (25 a hit, 900 ticks)
+was worst against the very ship it is for: with an autocannon it won 4 of 27
+against a warship, where two autocannons won 23, because it got two shots away.
+It hits for 30 now, and is loaded as the fight begins (`loaded`, new). Holding
+fire does not load it again. The lance takes 50 off engines, not twice the
+autocannon's 34: two hits either way.
+
+**Kept out of everything else.** Armour, the suits and the loaded tube are asked
+of the saved fight. The list says that no gun can fire only in one, and no ship
+but the one fighting is watched for the log (`TestNoFightNoNewEmergencies`).
+Somebody down is the one new line shown outside a fight, by question 4
+(`TestSomebodyDownShows`); it reads the ship and changes nothing. A lance or a tube fires on an empty ship as the
+autocannon does. No doctrine's director builds or researches any of it, tested
+for each. No shared roll is drawn.
+
+**Differences from the note.** The tube's numbers. The suits are the space suits
+themselves, on the whole crew, not the outfit on the one in armour. Armour is a
+share of a hit, a quarter, not 2 off it: the same for an autocannon, kinder to
+the lance. "Under fire" and "hull low" are two lines.
+
+**Saved.** Nothing new: `CampaignVersion` stays 17. A tube loaded before the
+fight is not so after a load.
+
+**Checks.** `ship_gun_kinds_test.go`, `emergencies_test.go`, and the fight, gun,
+damage, alert, research and parts rule tests; vmtest `ship_fight_lance`,
+`ship_fight_torpedo` and `manual_ship_fights` (new), `ship_gunnery`,
+`ship_fight`, `ship_fight_lost`, `ship_fight_guns`, `ship_fight_engines`,
+`ship_fight_damage`, `ship_guns`, `ship_alerts`, `ship_stations`,
+`rival_expedition`, `hull_breach`. Not run: the full `make test`, `make
+vmtest-all`, the soaks. The change calls for all the quick soaks: `build.json`,
+`research.json` and `factions.json` are read by every director.
+
+**Art wanted** for stage 1 as a whole: the fight panel; a gun knocked out, and a
+damaged drive and life support unit (32x32 each, the look of the fixture on
+`ship_stations.png`); sounds for each gun, a hit and an alarm (the rifle shot
+stands in). The loose debris is drawn and not wired.
+
+### Questions for the owner (piece 3b)
+
+**Answered** (2026-12-23). Asked by the coordinator "Are both right as built,
+with question 4 on 3b changed to show 'someone is down' always?" (the other was
+another branch), the owner answered: "Take the recommendations for 3b with your
+change". That is an approval of the build and of the recommendations on questions
+1 to 3, and of the coordinator's change to question 4; the wording of each is
+not the owner's. By it:
+
+- a torpedo tube is loaded as a fight begins;
+- a ship may have two tubes;
+- a dead crew's space suits are lost with them, and the armour in the locker is
+  the player's;
+- **question 4, changed:** the screen says that someone is down whenever anyone
+  aboard is, not only in a fight. *The coordinator's reason, put to the owner:*
+  it is useful whenever it is true, and feeding the downed is arriving on another
+  branch.
+
+*As built for question 4:* the line "DOWN: 1 OF THE CREW" shows on the deck of
+any ship of the player's, while that deck is on screen, for the player's own
+people awake aboard. It does not count prisoners or anyone of another people's,
+nor sleepers in their pods. It does not show on a site, for those down there, nor
+on the dashboard. The log says "is down" only in a fight and while its holes are
+patched, as built; the other lines are as they were.
+
+The questions as they were put:
+
+1. **Is a torpedo tube loaded when a fight begins?** *Recommended, and built:*
+   yes. Its first torpedo goes as soon as somebody is at it, which makes it the
+   gun to open on a warship with. *Alternative:* it loads like the others, and
+   needs to load faster or hit harder to be worth building.
+2. **Are two torpedo tubes too good against a warship?** *Recommended, and
+   built:* no; they cost a tech of their own, two tubes and three munitions a
+   shot, and somebody at each. *Alternative:* one tube to a ship.
+3. **Do you get the space suits of a warship's crew who die?** *Recommended, and
+   built:* no, they are lost with them, as a rival's gear is now; you do get the
+   armour they left in a locker. *Alternative:* the suits fall where they died,
+   up to five of them, more than any ship starts with.
+4. **When does the screen say that someone is down?** *Recommended, and built:*
+   only in a fight and while its holes are patched. *Alternative:* whenever
+   anyone aboard is, which is useful, but new outside fights.
+
+## Stage 1 as built
+
+How a ship fight works now, in short:
+
+- Contact offers Fight against any ship but a mothership. One click wakes a
+  Gunner and someone to patch if nobody is up.
+- The player's ship comes into view with the guns' panel. The player chooses to
+  fire or hold, what to aim at (hull, guns, engines), and when to break off.
+- The crew do the rest: outfits, a Gunner at every gun, patching, mending, and
+  the Pilot and Sensors officer at their posts if there are any awake.
+- Three guns: the autocannon, the beam lance and the torpedo tube, each behind
+  research, with munitions made at the gun bench.
+- Hits on the player's ship take hull, open rooms, wound people and damage the
+  guns, drive, life support and shield. Hits on the other land on her real deck.
+- She fights by numbers, runs when she is badly hurt or has no guns, and is
+  crippled with no hull, nobody able, or neither guns nor engines. She can then
+  be boarded, as holed as she is, and claimed.
+- The player's ship is never lost. With no hull left she cannot travel until
+  some is mended.
+
+What the later stages would add: **2,** they open fire: a failed Evade is a
+fight, hostile ships start them, and a ship out of sight calls the player. **3,**
+losing: ships destroyed, wrecks to salvage, the player's ship lost and a run that
+goes on. **4,** they work their ship, mend her and come aboard the player's.
+**5,** more than one ship a side, and stations as targets. (The coordinator's
+note, 2026-12-22, not the owner's: 3 should follow soon and not be left.)
 
 ## Open question for piece 2 (2026-12-23)
 

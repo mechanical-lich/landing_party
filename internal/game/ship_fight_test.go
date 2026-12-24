@@ -185,8 +185,9 @@ func TestCrippledShipIsBoarded(t *testing.T) {
 		t.Fatal("none of her crew aboard")
 	}
 	for _, e := range crew {
-		if n := workerai.WornEnviro(e); n != 4 {
-			t.Errorf("%s of hers wears %d of the outfit's pieces", colonistName(e), n)
+		inv := e.GetComponent(rlcomponents.Inventory).(*rlcomponents.InventoryComponent)
+		if components.WornSuit(e) == nil || inv.Torso != nil && inv.Torso.Blueprint == "marine_torso" {
+			t.Errorf("%s of hers: in a space suit %v, torso %v", colonistName(e), components.WornSuit(e) != nil, inv.Torso)
 		}
 	}
 }
@@ -263,7 +264,7 @@ func TestBeatenShipIsMended(t *testing.T) {
 	if sh.firing() || wm.journeyReason(sh, wm.Campaign.StartID) == "" || sh.orbitID == wm.Campaign.Fight.EnemyID {
 		t.Error("beaten: firing, free to travel, or still beside her")
 	}
-	if a, ok := fightAlert(sh.ms); !ok || a.Text == "" {
+	if a, ok := hullEmergency(sh.ms); !ok || a.Text == "" {
 		t.Error("no alert")
 	}
 	people := sh.colonists()

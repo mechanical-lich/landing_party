@@ -110,7 +110,7 @@ func (wm *WorldManager) fightOffer(e *campaign.Encounter) fightOffer {
 		return no("no power for the guns") // DRAFT
 	case wm.beaten(sh):
 		return no("no hull left to fight with") // DRAFT
-	case sh.munitions() < 1:
+	case !sh.anyFed():
 		return no("no munitions aboard") // DRAFT
 	}
 	if out, of := sh.gunsOut(); out == of {
@@ -214,6 +214,11 @@ func (wm *WorldManager) startFight() (*MainState, error) {
 		return nil, err
 	}
 	wm.fastForward = false
+	sh.emergencies = map[string]emergency{} // whatever is wrong already is told
+	sh.firstLoad = map[[3]int]bool{}
+	for _, g := range sh.guns() {
+		sh.firstLoad[placeOf(g)] = gunsCfg().Kinds[g.Blueprint].Loaded
+	}
 	loc := c.Locations[e.BoardingID]
 	wm.report(sh, wm.shipWord(sh), fmt.Sprintf("Fighting the %s.", loc.Name), true) // DRAFT
 	for _, pod := range offer.wake {
@@ -263,9 +268,15 @@ func (wm *WorldManager) stepFight(sh *playerShip, live *MainState) {
 		return
 	}
 	if !f.On() {
+		if f.Clearing > 0 {
+			wm.noteEmergencies(sh)
+		} else {
+			sh.emergencies = nil
+		}
 		wm.clearUp(sh, f, n)
 		return
 	}
+	wm.noteEmergencies(sh)
 	f.Ticks += n
 	rec, loc, ms := wm.alongside(sh)
 	if rec == nil || rec.ID != f.EnemyID {
@@ -373,6 +384,7 @@ func (wm *WorldManager) endFight(sh *playerShip, how, line string) {
 	}
 	c.EndFight(how, clearing)
 	sh.endBridgeCalls()
+	sh.firstLoad = nil
 	wm.holdFire(sh, "")
 	wm.report(sh, "Alert", line, true)
 	if how == campaign.FightCrippled || how == campaign.FightTaken {
@@ -420,6 +432,7 @@ func (wm *WorldManager) orderBreakOff(sh *playerShip) string {
 // destroyed; a sleeper in a pod is safe.
 func (wm *WorldManager) strikeOurs(sh *playerShip, hull int, live *MainState) {
 	cfg, lvl := gunsCfg(), sh.level()
+	hull = pastArmour(hull, sh.armour())
 	rng := hitSource(wm.Campaign.Seed, sh.rec)
 	deck := hullDeck(lvl)
 	if len(deck) == 0 {
@@ -735,39 +748,76 @@ func (sh *playerShip) enviroLockerAt() ([3]int, bool) {
 	return [3]int{}, false
 }
 
-// dressHoledCrew has the crew of a holed ship meet the player's party in
-// whole enviro outfits, as people do whose rooms have no air: the pieces
-// they lack go on, and the armour those displace is left in a locker
-// aboard (the military ship's armoured crew). Called as someone goes
-// aboard; nothing on a ship with no holes, or with nobody hers aboard.
-func (wm *WorldManager) dressHoledCrew(loc *campaign.Location, ms *MainState) {
+// dressHoledCrew has the crew of a holed ship ready for rooms with no air. A
+// military ship's (one whose vessel arms its crew) change into space suits,
+// and the armour they wore is left in a locker aboard; it reports any who do.
+// Any other human crew has the whole enviro outfit on: the pieces they lack
+// go on, and what those displace is left aboard. Called as a shot opens her
+// hull in a fight, and as someone goes aboard, for a ship holed before; it
+// does nothing on a ship with no holes, or with nobody of hers aboard.
+func (wm *WorldManager) dressHoledCrew(loc *campaign.Location, ms *MainState) (changed bool) {
 	rec := wm.Campaign.DeckShip(loc)
-	if rec == nil || rec.Holes == 0 || rec.Fleet == nil {
-		return
+	if rec == nil || rec.Holes == 0 || rec.Fleet == nil || loc.Boarding == nil {
+		return false
 	}
+	v := wm.Campaign.RivalVessel(loc.Boarding.Faction)
+	soldiers := v != nil && v.Rival.Arms
 	crew, _ := deckCrew(wm.Campaign, loc, ms)
 	for _, e := range crew {
 		inv, ok := e.GetComponent(rlcomponents.Inventory).(*rlcomponents.InventoryComponent)
-		if !ok || !wounds.Takes(e.Blueprint) || workerai.WornEnviro(e) == 4 {
+		if !ok || !wounds.Takes(e.Blueprint) || components.WornSuit(e) != nil {
 			continue
 		}
-		before := wornGear(inv)
-		sc := &components.StorageComponent{Capacity: 16}
-		for _, bp := range wholeOutfit {
-			if it, err := factory.Create(bp, 0, 0, 0); err == nil {
-				sc.Items = append(sc.Items, it)
-			}
-		}
-		workerai.SuitUpFrom(e, sc)
-		x, y, z, _ := entityXYZ(e)
-		for _, it := range before {
-			if workerai.IsEnviroPiece(it) || !inBag(inv, it) {
+		var displaced []*ecs.Entity
+		switch {
+		case soldiers:
+			suit, err := factory.Create(workerai.SuitBlueprint, 0, 0, 0)
+			if err != nil || !workerai.PutOnSuit(e, suit) {
 				continue
 			}
-			inv.RemoveItem(it)
-			leaveAboard(ms.level, it, x, y, z)
+			changed = true
+			for _, slot := range armourSlots(inv) {
+				if slot.it != nil && !workerai.IsEnviroPiece(slot.it) {
+					inv.Unequip(slot.at)
+					displaced = append(displaced, slot.it)
+				}
+			}
+		case workerai.WornEnviro(e) == 4:
+			continue
+		default:
+			before := wornGear(inv)
+			sc := &components.StorageComponent{Capacity: 16}
+			for _, bp := range wholeOutfit {
+				if it, err := factory.Create(bp, 0, 0, 0); err == nil {
+					sc.Items = append(sc.Items, it)
+				}
+			}
+			workerai.SuitUpFrom(e, sc)
+			for _, it := range before {
+				if !workerai.IsEnviroPiece(it) {
+					displaced = append(displaced, it)
+				}
+			}
+		}
+		x, y, z, _ := entityXYZ(e)
+		for _, it := range displaced {
+			if inBag(inv, it) {
+				inv.RemoveItem(it)
+				leaveAboard(ms.level, it, x, y, z)
+			}
 		}
 	}
+	return changed
+}
+
+// wornArmour is what one wears in an armour slot.
+type wornArmour struct {
+	at rlcomponents.ItemSlot
+	it *ecs.Entity
+}
+
+func armourSlots(inv *rlcomponents.InventoryComponent) []wornArmour {
+	return []wornArmour{{rlcomponents.HeadSlot, inv.Head}, {rlcomponents.TorsoSlot, inv.Torso}, {rlcomponents.LegsSlot, inv.Legs}, {rlcomponents.FeetSlot, inv.Feet}}
 }
 
 // wholeOutfit is the whole outfit's blueprints.
@@ -803,21 +853,21 @@ func leaveAboard(lvl *world.Level, it *ecs.Entity, x, y, z int) {
 	lvl.AddEntity(it)
 }
 
+// underFireIcon is the fight's alert's cell of icons.png.
+var underFireIcon = [2]int{160, 80}
+
 // fightAlert is the fight this ship is in: her hull, and whether she is
 // trying to get away.
 func fightAlert(s *MainState) (shipAlert, bool) {
 	sh := s.wm.shipOfState(s)
 	if s.wm.Campaign == nil || !s.wm.fighting(sh) {
-		if s.wm.Campaign != nil && sh != nil && s.wm.beaten(sh) {
-			return shipAlert{Key: "hull", Text: "NO HULL LEFT - MEND IT TO TRAVEL", Order: 1}, true // DRAFT
-		}
 		return shipAlert{}, false
 	}
 	text := fmt.Sprintf("UNDER FIRE - HULL %d OF %d", sh.rec.HullLeft(), sh.rec.FullHull()) // DRAFT
 	if s.wm.Campaign.Fight.Breaking > 0 {
 		text += " - BREAKING OFF" // DRAFT
 	}
-	return shipAlert{Key: "fight", Text: text, Order: 1}, true
+	return shipAlert{Key: "fight", Text: text, Order: 1, Icon: &underFireIcon}, true
 }
 
 // lines is Fight's button and the line under the answers for o: whom it

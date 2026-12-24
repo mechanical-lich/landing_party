@@ -123,8 +123,8 @@ func TestStationLooks(t *testing.T) {
 }
 
 // gunneryBuilt is what the Gunnery category builds so far (ship_combat_plan.md,
-// stage 1, piece 1): the other guns and the magazine wait for later pieces.
-var gunneryBuilt = []string{"autocannon", "munitions_rack"}
+// stage 1): the magazine is not in use.
+var gunneryBuilt = []string{"autocannon", "munitions_rack", "beam_lance", "torpedo_tube"}
 
 // Every station but the guns to come and the shipyard is built aboard, in a
 // department's category of the Build menu, and only aboard. The shipyard's

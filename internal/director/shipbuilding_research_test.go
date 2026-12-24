@@ -10,9 +10,9 @@ import (
 
 // shipbuildingTechs are the Shipbuilding tree (getting_a_ship_plan.md,
 // decision 26) and the FTL drive's research that hangs from it: the
-// player's own orders, never a director's; and Ship Gunnery (ship_combat_plan.md,
-// stage 1, piece 1), the same.
-var shipbuildingTechs = []string{"shipbuilding", "yard_machinery", "heavy_yards", "ftl_drive_construction", "ship_gunnery"}
+// player's own orders, never a director's; and the ship guns' three (ship_combat_plan.md,
+// stage 1), the same.
+var shipbuildingTechs = []string{"shipbuilding", "yard_machinery", "heavy_yards", "ftl_drive_construction", "ship_gunnery", "beam_weapons", "torpedoes"}
 
 // The settlement director never researches the Shipbuilding techs nor Ship
 // Gunnery, with
@@ -58,11 +58,12 @@ func TestDirectorLeavesShipbuildingToThePlayer(t *testing.T) {
 	}
 }
 
-// Every doctrine's settlement director passes Ship Gunnery over, even with
-// it put in its tree, everything else in the tree known but one tech, which
+// Every doctrine's settlement director passes the three gun techs over, even with
+// them put in its tree, everything else in the tree known but one tech, which
 // it does research.
 func TestEveryDirectorLeavesGunneryToThePlayer(t *testing.T) {
-	const tech, open = "ship_gunnery", "encyclopedia"
+	const open = "encyclopedia"
+	guns := []string{"ship_gunnery", "beam_weapons", "torpedoes"}
 	n := 0
 	for id, doc := range campaign.LoadFactionData().Doctrines {
 		if doc.Settlement == nil || doc.Settlement.Director == nil {
@@ -79,21 +80,27 @@ func TestEveryDirectorLeavesGunneryToThePlayer(t *testing.T) {
 		s, o := testSite(t, 2, map[string]int{"metal": 400, "crystal": 200, "biomass": 200})
 		o.instant = true
 		st := *s.Doctrine
-		st.Research = append(slices.Clone(doc.Settlement.Research), tech, open)
+		st.Research = append(append(slices.Clone(doc.Settlement.Research), guns...), open)
 		s.Doctrine = &st
 		s.Known = nil
 		for _, k := range st.Research {
-			if k != tech && k != open {
+			if k != open && !slices.Contains(guns, k) {
 				s.Known = append(s.Known, k)
 			}
 		}
 		s.Known = append(s.Known, "tactical_systems")
-		d := New(1)
-		for tick := 0; tick < 40; tick++ {
-			d.Plan(s, tick*100)
+		// Each is open: once with none of them known, once with the first.
+		for _, known := range [][]string{nil, guns[:1]} {
+			s.Known = append(s.Known, known...)
+			d := New(1)
+			for tick := 0; tick < 40; tick++ {
+				d.Plan(s, tick*100)
+			}
 		}
-		if slices.Contains(o.log, "research:"+tech) {
-			t.Errorf("%s: the director researched %s", id, tech)
+		for _, tech := range guns {
+			if slices.Contains(o.log, "research:"+tech) {
+				t.Errorf("%s: the director researched %s", id, tech)
+			}
 		}
 		if !slices.Contains(o.log, "research:"+open) {
 			t.Errorf("%s: the director researched nothing open to it: %v", id, o.log)

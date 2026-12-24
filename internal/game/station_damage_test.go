@@ -74,7 +74,7 @@ func TestGunKnockedOutIsMended(t *testing.T) {
 	if out, of := sh.gunsOut(); out != of || !strings.Contains(wm.gunStates(sh)[0].State, "knocked out") {
 		t.Fatalf("%d of %d guns out", out, of)
 	}
-	if a, ok := gunsAlert(sh.ms); !ok || !strings.Contains(a.Text, "KNOCKED OUT") {
+	if a, ok := gunsEmergency(sh.ms); !ok || !strings.Contains(a.Text, "KNOCKED OUT") {
 		t.Errorf("the alert says %q", a.Text)
 	}
 	from := enemy.Hits
@@ -112,7 +112,7 @@ func TestMannedGunIsMendedFirst(t *testing.T) {
 		}
 	}
 	shipTicks(wm, 10)
-	if a, _ := gunsAlert(sh.ms); !strings.Contains(a.Text, "KNOCKED OUT") {
+	if a, _ := gunsEmergency(sh.ms); !strings.Contains(a.Text, "KNOCKED OUT") {
 		t.Errorf("the alert says %q", a.Text)
 	}
 	from := enemy.Hits

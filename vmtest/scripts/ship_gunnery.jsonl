@@ -36,3 +36,11 @@
 {"op":"click","target":"focused"}
 {"op":"wait","ticks":3}
 {"op":"screenshot","name":"munitions_open"}
+{"op":"click","target":"modal:craftingModal:close"}
+{"op":"debug","cmd":"unlock beam_weapons"}
+{"op":"debug","cmd":"unlock torpedoes"}
+{"op":"wait","ticks":2}
+{"op":"click","target":"hud:sub_back"}
+{"op":"click","target":"hud:cat_ship_gunnery"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"gunnery_every_gun"}

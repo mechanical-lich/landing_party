@@ -564,8 +564,8 @@ bay, Shuttle bay, Hydroponics, Cargo hold, Armoury, Brig, Crew quarters,
 Mess hall, Rec room, Gunnery, Shipyard; the view port none) and `AuxDark`.
 The bunk, crew bed and captain's bed are `Bed`s. They do nothing else: no
 storage, crafting or job. The autocannon and munitions rack are buildable
-since ship combat (see "The ship's guns"); the other guns, the other
-munitions stores and the shipyard pieces are not aboard. The shuttle
+since ship combat, and the beam lance and torpedo tube (see "The ship's
+guns"); the magazine and the shipyard pieces are not aboard. The shuttle
 (`shuttle.png`, 64x64) is not wired.
 
 **Looks** (`internal/game/looks.go`). A look is a sheet beside the
@@ -806,8 +806,14 @@ names the blueprints that are guns, with each one's `reload_ticks` and
 `hull`). `internal/game/ship_guns.go`, `gun_panel.go`.
 
 - **Behind research:** `autocannon`, `munitions_rack` (`required_tech`) and
-  `make_munitions` (`requires_tech`) need `ship_gunnery`, `manual_only` so no
-  director takes it. The military vessel starts with it (`knowledge`).
+  `make_munitions` (`requires_tech`) need `ship_gunnery`; `beam_lance` needs
+  `beam_weapons` and `torpedo_tube` `torpedoes`, each after it. All three are
+  `manual_only`, so no director takes them. The military vessel starts with the
+  first (`knowledge`).
+- **A gun's kind** (`campaign.GunKind`): `reload_ticks`, `hull`, `guns_hurt`,
+  `engines_hurt`, `munitions` a shot (0: power alone; `fed`, `anyFed`),
+  `pierces` armour, `hole_one_in` of its own, `firing` cells. A new gun is a
+  kind, a buildable and a place in the Gunner's `posts` and `workplaces`.
 - **The Gunner** is a post job (above) with posts at `tactical_console` and
   `autocannon`, and `workplaces` only the gun, so it is open only where a
   gun stands. `lead_post` (`lives.Job.LeadPost`): the post that serves for
@@ -895,14 +901,28 @@ the numbers (`GunsConfig.Rivals`, `.Fight`); `game/ship_fight.go` runs it.
   the bridge's people last for the other calls. `tryPostsAgain` clears the
   posts someone gave up on when the route search's ration for the tick was
   spent. `breakFails` counts the helm.
+- **Armour** (piece 3b): `pastArmour`. The player's ship by make
+  (`guns.armour`, `sh.armour`), the other by class (`rivals.<class>.armour`,
+  `herArmour`), in a fight only.
+- **Emergencies** (`emergencies.go`, piece 3b): `wm.emergencies(sh)` is what is
+  wrong aboard, from `emergencySources`, worked out when asked and not saved.
+  Somebody of the player's down (`downEmergency`) counts in a fight or not.
+  `shipAlerts` shows them with the alerts that are no emergency; in a fight
+  `noteEmergencies` tells the log as each begins and ends. An alert may have an
+  `Icon` (a cell of `icons.png`).
+- **A holed ship's crew:** `dressHoledCrew`, as a shot opens her and as someone
+  goes aboard: space suits and no armour for a vessel that `arms` its crew, the
+  whole outfit for other people.
 - **The deck plan:** `deck_plan.go` in `game` (what is shown) and `gui`
   (the `deck_plan` panel row).
 
 **Tests:** `ship_fight_test.go`, `station_damage_test.go`,
-`fight_neutral_test.go`, `hull_repair_test.go`, `fight_aim_test.go`, and
+`fight_neutral_test.go`, `hull_repair_test.go`, `fight_aim_test.go`,
+`ship_gun_kinds_test.go`, `emergencies_test.go`, and
 `TestFightTable` prints fights by vessel with `LP_FIGHTS` (`LP_AIM`, `LP_GUNS`,
 `LP_SENSORS`). vmtest `ship_fight`, `ship_fight_lost`, `ship_fight_guns`,
-`ship_fight_engines`, `ship_fight_damage`: state `guns.fight` and `guns.damage`, target
+`ship_fight_engines`, `ship_fight_lance`, `ship_fight_torpedo`,
+`ship_fight_damage`: state `guns.fight` and `guns.damage`, target
 `popup:fight`, `debug shiphit gun|drive|air|shield|land`, `debug focus hit`.
 
 ## Hull breaches and suits (hull breach plan, stage 1)

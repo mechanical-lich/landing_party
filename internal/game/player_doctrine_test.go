@@ -78,13 +78,14 @@ var (
 	// building a ship (getting a ship, stage 4: the owner, 2026-12-19);
 	// shipbuilding, yard_machinery and heavy_yards with the Shipbuilding
 	// techs (decision 26: "Put them behind tech"); ship_gunnery with the
-	// guns (ship combat stage 1: the owner, 2026-12-23).
-	oldResearch = []string{"advanced_metallurgy", "advanced_radiation_shielding", "agronomy", "basic_metallurgy", "careful_dismantling", "combat_armor",
+	// guns (ship combat stage 1: the owner, 2026-12-23), beam_weapons and
+	// torpedoes with the other two.
+	oldResearch = []string{"advanced_metallurgy", "advanced_radiation_shielding", "agronomy", "basic_metallurgy", "beam_weapons", "careful_dismantling", "combat_armor",
 		"construction_robotics", "encyclopedia", "excavator_robotics", "ftl_drive_construction", "fuel_refining", "full_recovery", "global_inv_all",
 		"global_inv_current", "global_inv_detailed", "heavy_yards", "husbandry", "powered_exoskeleton", "radiation_shielding",
 		"reinforced_plating", "resource_scanner", "robotics", "scan_efficiency_1", "scan_efficiency_2",
 		"security_robotics", "ship_gunnery", "ship_scanner_1", "ship_scanner_2", "ship_scanner_3", "shipbuilding", "stealth_module",
-		"tactical_systems", "thermal_insulation", "yard_machinery"}
+		"tactical_systems", "thermal_insulation", "torpedoes", "yard_machinery"}
 	// print_colonist went with the humans' printing (colonist lives, stage 0).
 	oldUnits = []string{"construction_robot", "excavator_robot", "hauler_robot", "security_robot"}
 	// oldRecipes is every recipe, units included. protein_press joined in

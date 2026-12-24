@@ -109,6 +109,8 @@ type ShipClassGuns struct {
 	Guns        int `json:"guns"`
 	ReloadTicks int `json:"reload_ticks"`
 	HullPerHit  int `json:"hull_per_hit"`
+	// Armour is the share of the hull a hit would take that hers keeps.
+	Armour float64 `json:"armour,omitempty"`
 }
 
 // FightConfig is generation.json travel.stations.guns.fight (DRAFT
@@ -154,6 +156,9 @@ type FightConfig struct {
 	// ClearTicks is the longest the crew stay in their outfits after a
 	// fight, for the holes to be patched.
 	ClearTicks int `json:"clear_ticks"`
+	// HullLow is the share of the player's hull left at which it is an
+	// emergency.
+	HullLow float64 `json:"hull_low"`
 	// RepairHull is the hull one Repair Hull order mends.
 	RepairHull int `json:"repair_hull"`
 	// A hit damages one station of the room it lands in by its number (of

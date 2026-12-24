@@ -1,0 +1,45 @@
+{"name":"ship_fight_lance","seed":101,"config":{"rivalsByCount":true}}
+# Ship combat, stage 1, piece 3b (docs/brainstorm/ship_combat_plan.md): a beam
+# lance beside an autocannon against a transport, aimed at her engines and then
+# her guns. The lance fires with its own frames and takes no munitions.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"Aim"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"101"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:vessel_next"}
+{"op":"click","target":"title:vessel_next"}
+{"op":"click","target":"title:vessel_next"}
+{"op":"assert","path":"title_fields.setup.0","eq":"Military ship"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"wait","ticks":5}
+{"op":"debug","cmd":"wake 8"}
+{"op":"debug","cmd":"hour 9"}
+{"op":"debug","cmd":"place beam_lance -6 2"}
+{"op":"debug","cmd":"place autocannon -6 4"}
+{"op":"debug","cmd":"rival_expedition mirror transport survey"}
+{"op":"debug","cmd":"prisoners ship 4"}
+{"op":"wait","ticks":5}
+{"op":"click","target":"popup:fight"}
+{"op":"wait","ticks":15}
+{"op":"assert","path":"guns.fight.on","eq":true}
+{"op":"click","target":"modal:structurePanel:panel_action_aim_engines"}
+{"op":"wait_until","path":"guns.fight.gunners","gte":2,"max_ticks":1500}
+{"op":"wait","ticks":200}
+{"op":"screenshot","name":"lance_manned"}
+{"op":"click","target":"modal:structurePanel:close"}
+{"op":"debug","cmd":"focus beam_lance"}
+{"op":"wait_until","path":"guns.fight.her_engines","lte":50,"max_ticks":4000}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"lance_fires"}
+{"op":"wait_until","path":"guns.fight.her_engines","eq":0,"max_ticks":8000}
+{"op":"click","target":"focused"}
+{"op":"wait","ticks":5}
+{"op":"click","target":"modal:structurePanel:panel_action_aim_guns"}
+{"op":"wait_until","path":"guns.fight.on","eq":false,"max_ticks":8000}
+{"op":"wait","ticks":12}
+{"op":"assert","path":"guns.fight.ended","eq":"crippled"}
+{"op":"screenshot","name":"crippled"}
