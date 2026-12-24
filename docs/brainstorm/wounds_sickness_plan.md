@@ -1,6 +1,6 @@
 # Wounds and sickness plan
 
-Status: plan, first decisions settled (see Decisions); stages 1 and 2 built (see "Stage 1 (as built)" and "Stage 2 (as built)" at the end); stage 3 is designed and its questions answered, not built (see "Stage 3: sickness (design note)" and "The owner's answers (2026-12-23)" under it). Written
+Status: plan, first decisions settled (see Decisions); stages 1 and 2 built (see "Stage 1 (as built)" and "Stage 2 (as built)" at the end); stage 3 is designed and its questions answered, and its piece 1 of 5, feeding the downed, is built (see "Stage 3: sickness (design note)", "The owner's answers (2026-12-23)" under it, and "As built (stage 3, piece 1: feeding the downed)" at the end). Written
 2026-12-05 against dev at 80a5579. `ship_stations_plan.md` (decision 5)
 decided wounds and sickness exist and left them to a plan of their own.
 The notes in "What exists today" come from searching the code, not from
@@ -1281,3 +1281,96 @@ outfit on by default, free, and keeping a sick world out completely, the two
 world sicknesses (Landing fever and Spore lung) do nothing unless the player
 lands in uniform. The owner was offered a cost on the outfit and kept the
 recommendation, which says to watch it in play.
+
+## As built (stage 3, piece 1: feeding the downed)
+
+Built 2026-12-23 on `claude/feeding-the-downed-4f5872` from dev 4efb24b
+(`CampaignVersion` 17, unchanged: nothing new is saved). Question 6 as
+approved: someone brings food to the downed. Developer reference:
+[`docs/developer/wounds.md`](../developer/wounds.md) ("Feeding the downed");
+player docs: `docs/player/colonists.md`. Every number and string is DRAFT.
+
+### What was built
+
+- **Who brings it.** The Medic, while one is at work on the level; else the
+  nearest person awake with nothing to do, as with carrying. When it is
+  urgent, anyone who can come: the free first, then someone at work they can
+  put down, then a sleeper, and last someone called to a post in a fight or
+  hungry themselves. Never the drafted, those keeping to themselves, someone
+  the player sent somewhere or is controlling, or a robot.
+- **What and from where.** What a person would eat: a food item from the
+  bringer's bag, else from the nearest store on the level. With no such food
+  anywhere there, raw food, enough of it for a meal (`meal_worth`).
+- **When.** Past hunger 60, unless they have food of their own (they eat that
+  when hungry, over 70). Raw food in their own bag is now eaten too, when
+  there is no other.
+- **How.** The bringer walks to them, in a bed or on the floor, works three
+  turns beside them, and they eat it. The meal counts as any meal does (its
+  mood, the food line).
+- **What the player sees.** The bringer's task, `bring_food`, and "Fed Ryn"
+  in the log; a "Food:" line under "Down" on the downed person's page, in the
+  inspector and in the crew list's detail; an alert when it is urgent and
+  nothing is on its way, once each time they go hungry, with the reason.
+  Aboard a ship the alert is in the ship's log and stops a fast forward.
+- **Who gets it.** The player's people aboard and on a site; rival human
+  camps and an observer run's expedition too (the same code, with no Medic,
+  by day and night, and no alert). The hive, the autonz and the greys take no
+  wounds, so nobody of theirs is ever down. A prisoner who is down is fed
+  from the stores as before.
+
+### The numbers (all DRAFT, `data/wounds.json` `feeding`)
+
+| What | Value | Why |
+|---|---|---|
+| A meal is brought past hunger | 60 | under "hungry" (70): a meal of 40 eaten in the evening then lasts the night's 6 hours |
+| Urgent, and the alert | 80 | 2,000 ticks (about 33 seconds at default speed) before starving at 90 |
+| Work beside them | 3 turns | |
+
+A failed bringing is tried again after 750 ticks, and gives up after 600
+turns: the carry's own numbers.
+
+### Choices the note did not cover (approved)
+
+1. **Sleepers are woken when it is urgent.** Hunger goes from hungry to dead
+   in under six hours and the night is six, so a rule of "anyone awake" would
+   let people die in bed at night. *Alternative:* only those awake.
+2. **People at work are fetched only when it is urgent.** *Alternative:*
+   never; they come when their task ends.
+3. **Robots do not bring food,** as they do not carry. A ship with only
+   robots awake lets a downed person starve, with the alert. *Alternative:*
+   robots do, when no person can.
+4. **The bringer gives the food in their own bag first,** even their own
+   ration, and eats from the stores later. *Alternative:* the stores first.
+5. **Rival camps feed their downed.** *Alternative:* leave them to starve as
+   before, until stage 4.
+
+**The owner's answer (2026-12-23).** Asked "Keep the five feeding choices as
+built?", the owner answered: "Keep all five". This approves the five
+recommendations above; it is not the owner's own wording for any of them. The
+numbers and strings stay DRAFT.
+
+### Where the note was wrong or thin
+
+- "Whoever would carry the downed" is people awake and idle: see 1 above.
+- Its table of hunger holds: run in a test, a healthy person with no food
+  died 200 ticks after they began to starve. The ship's "X is starving" alert
+  waits 750 ticks (`shipStarvingReportTicks`), so it did not come before the
+  death, and by these numbers never can. Not changed: outside this piece.
+
+### Known problems
+
+- The downed person's page is written when it is opened, so its "Food:" line
+  can be a moment old.
+- The Field Manual's Wounds article does not mention feeding (another branch
+  was editing the manual).
+
+### Checks (ready to look at)
+
+Build, vet, the packages changed, `make vmtest-check`; new tests in
+`internal/game/feed_downed_test.go` with the wounds and prisoners tests,
+shuffled, three times; scripts `feed_downed` (new), `wounds`,
+`wounds_infection` and `prisoners_surrender`. Not run: `make test` in full,
+`make vmtest-all`, the soaks. `TestNobodyDownRunsTheSame` runs a ship for
+4,000 ticks with and without the feeding and finds no difference; all of it
+starts from a downed person's own turn, so only a soak row in which a person
+goes down should move.

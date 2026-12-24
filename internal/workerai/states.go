@@ -321,6 +321,8 @@ func HandleTaskState(level *world.Level, entity *ecs.Entity) {
 		handleCarryTask(level, entity, wc, aiMemory)
 	case task_requests.TreatAction:
 		handleTreatTask(level, entity, wc, aiMemory)
+	case task_requests.FeedDownedAction:
+		handleFeedDownedTask(level, entity, wc, aiMemory)
 	case task_requests.EscortAction:
 		handleEscortTask(level, entity, wc, aiMemory)
 	case task_requests.TendAction, task_requests.HarvestAction, task_requests.SowAction:

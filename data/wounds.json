@@ -52,5 +52,7 @@
   "medkit": "medkit",
   "treat_turns": 6,
   "medkit_carry": 3,
-  "reach": 60
+  "reach": 60,
+  "_feeding": "Stage 3, piece 1: someone who is down, with no food of their own, is brought some by another person: the Medic on shift, else anyone awake and free, as with carrying. Hunger is out of 100 and rises about 90 a day (70: hungry, 90: starving, soon dead). hunger: past this a meal is brought (0: nobody brings any); under the hungry mark, so that one fed in the evening lasts the night. urgent: at this someone asleep, or at work they can put down, is fetched to bring it, and with nobody or nothing to bring the player gets an alert. turns: the work beside them.",
+  "feeding": { "hunger": 60, "urgent": 80, "turns": 3 }
 }

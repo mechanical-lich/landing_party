@@ -124,9 +124,19 @@ func TestJourneyAwakeHopMood(t *testing.T) {
 	}
 }
 
+// wholeFastForward has a fast-forwarded frame run the tuning's whole ticks
+// (as the VM guest does), not what fits in its wall-clock budget: how many
+// it runs is then the same on a busy machine.
+func wholeFastForward(t *testing.T) {
+	old := fastForwardWallBudget
+	fastForwardWallBudget = false
+	t.Cleanup(func() { fastForwardWallBudget = old })
+}
+
 // Nobody awake and no colony staffed: the journey runs by itself, a frame
 // running many ticks; with someone awake the player chooses.
 func TestJourneyFastForward(t *testing.T) {
+	wholeFastForward(t)
 	playedJourneys(t)
 	withSites(t)
 	c, wm := livesExpedition(t, 34)
@@ -150,18 +160,25 @@ func TestJourneyFastForward(t *testing.T) {
 	if !wm.AutoForward() || !wm.FastForwarding() {
 		t.Fatal("an empty ship's journey did not run by itself")
 	}
-	before := runShip(c).Transit.Done
-	wm.TickBackground(nil)
-	wm.fastForwardFrame(nil, 1)
-	if runShip(c).InTransit() && runShip(c).Transit.Done-before < 50 {
-		t.Errorf("a fast-forwarded frame ran %d ticks", runShip(c).Transit.Done-before)
+	// A frame runs the tuning's whole ticks (its own and the extra ones), or
+	// the rest of the journey when that is less: many, not one.
+	left := runShip(c).Transit.Ticks - runShip(c).Transit.Done
+	perFrame := campaign.TravelCfg().AutoTicksPerFrame
+	if left < 1000 || perFrame < 1000 {
+		t.Fatalf("a journey of %d ticks at %d a frame: too few to tell", left, perFrame)
 	}
-	for i := 0; i < 400 && wm.AnyInTransit(); i++ {
+	for frames := (left + perFrame - 1) / perFrame; frames > 0; frames-- {
+		if !wm.AnyInTransit() {
+			t.Fatalf("arrived %d frames early", frames)
+		}
 		wm.TickBackground(nil)
 		wm.fastForwardFrame(nil, 1)
 	}
-	if wm.AnyInTransit() || runShip(c).LocationID != c.StartID {
-		t.Fatal("the journey never ended")
+	if wm.AnyInTransit() {
+		t.Fatalf("%d of the journey's %d ticks left after the frames they take", runShip(c).Transit.Ticks-runShip(c).Transit.Done, left)
+	}
+	if runShip(c).LocationID != c.StartID {
+		t.Fatalf("arrived at %s, not %s", runShip(c).LocationID, c.StartID)
 	}
 
 	// Awake: the player's choice.
@@ -177,11 +194,22 @@ func TestJourneyFastForward(t *testing.T) {
 	if !wm2.FastForwarding() {
 		t.Fatal("fast forward refused")
 	}
+	before := runShip(c2).Transit.Done
+	wm2.TickBackground(nil)
+	wm2.fastForwardFrame(nil, 1)
+	if got, want := runShip(c2).Transit.Done-before, campaign.TravelCfg().FFTicksPerFrame; got != want {
+		t.Errorf("player's fast forward ran %d ticks in a frame, want %d", got, want)
+	}
+
+	// Within the wall-clock budget, as it is played: the budget is first
+	// looked at after four extra ticks, so however slow the machine a frame
+	// runs more than its own, and never more than the tuning's.
+	fastForwardWallBudget = true
 	before = runShip(c2).Transit.Done
 	wm2.TickBackground(nil)
 	wm2.fastForwardFrame(nil, 1)
-	if got := runShip(c2).Transit.Done - before; got < 2 || got > campaign.TravelCfg().FFTicksPerFrame {
-		t.Errorf("player's fast forward ran %d ticks in a frame", got)
+	if got := runShip(c2).Transit.Done - before; got < 5 || got > campaign.TravelCfg().FFTicksPerFrame {
+		t.Errorf("within its budget the fast forward ran %d ticks in a frame", got)
 	}
 }
 

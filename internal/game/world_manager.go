@@ -420,6 +420,7 @@ func NewWorldManager(c *campaign.Campaign) *WorldManager {
 		wm.restoreViewShip()
 	}
 	woundDeathAboard = func(e *ecs.Entity) bool { return wm.shipOfEntity(e) != nil }
+	workerai.OnDownedUnfed = wm.downedUnfed // someone down with no food on the way (wounds.go)
 	return wm
 }
 

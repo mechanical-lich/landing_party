@@ -278,15 +278,19 @@ func noteHurt(l *components.LifeComponent, wc *components.WoundsComponent) {
 
 // lieDown is a downed body's turn: in a bed it rests there; carried, it is
 // held; otherwise it lies where it is, gives up its work (keeping a walk to
-// a pod as a wish for its carrier), eats from its bag when hungry.
+// a pod as a wish for its carrier), eats from its bag when hungry, and with
+// nothing there is brought food.
 func lieDown(level *world.Level, entity *ecs.Entity, wc *components.WoundsComponent, worker *components.WorkerComponent) bool {
 	ai, _ := entity.GetComponent(rlcomponents.AIMemory).(*rlcomponents.AIMemoryComponent)
 	if ai == nil {
 		return false
 	}
 	nc, hasNeeds := entity.GetComponent(components.Needs).(*components.NeedsComponent)
-	if hasNeeds && nc.IsHungry() {
-		eatFromBag(entity, nc) // they cannot fetch food: what they carry
+	if hasNeeds {
+		if nc.IsHungry() {
+			eatFromBag(entity, nc) // they cannot fetch food: what they carry
+		}
+		feedDowned(level, entity, wc, nc) // else what another brings (feed_downed.go)
 	}
 	if inBed(worker) {
 		ai.State = "task"

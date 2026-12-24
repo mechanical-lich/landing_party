@@ -104,7 +104,7 @@ func woundStory(w components.Wound) string {
 // neither.
 func woundLines(e *ecs.Entity) []string {
 	var out []string
-	if lines := wounds.Lines(components.WoundsOf(e)); len(lines) > 0 {
+	if lines := heldWoundLines(e); len(lines) > 0 {
 		out = append(append(out, "— Wounds —"), lines...) // DRAFT
 	}
 	if old := oldWoundLines(e); len(old) > 0 {
@@ -114,6 +114,61 @@ func woundLines(e *ecs.Entity) []string {
 		out = append(append(out, "— Old wounds —"), old...) // DRAFT
 	}
 	return out
+}
+
+// heldWoundLines is the wounds a body holds, a line each, and under "Down"
+// where their next meal stands while they cannot fetch it (stage 3, piece 1).
+func heldWoundLines(e *ecs.Entity) []string {
+	wc := components.WoundsOf(e)
+	lines := wounds.Lines(wc)
+	food := downedFoodLine(wc)
+	if len(lines) == 0 || food == "" {
+		return lines
+	}
+	return append([]string{lines[0], food}, lines[1:]...)
+}
+
+// downedFoodLine is who is bringing someone who is down their food, or why
+// nobody is; "" for anyone else, and while they want none. DRAFT.
+func downedFoodLine(wc *components.WoundsComponent) string {
+	if wc == nil || !wc.Down {
+		return ""
+	}
+	switch wc.Food {
+	case workerai.FoodComing:
+		return "Food: " + wc.FoodBy + " is bringing some" // DRAFT
+	case workerai.FoodFed:
+		return "Food: fed by " + wc.FoodBy // DRAFT
+	case workerai.FoodOwn:
+		return "Food: has some with them" // DRAFT
+	case workerai.FoodWait:
+		return "Food: waiting for someone to bring some" // DRAFT
+	case workerai.FoodNone:
+		return "Food: none to bring" // DRAFT
+	case workerai.FoodNobody:
+		return "Food: nobody to bring any" // DRAFT
+	case workerai.FoodNoWay:
+		return "Food: nobody can get any to them" // DRAFT
+	}
+	return ""
+}
+
+// downedUnfed tells the player that one of their people who is down will
+// starve, with no food on the way, and why. Aboard a ship it is the ship's
+// report too, and stops a fast forward.
+func (wm *WorldManager) downedUnfed(level *world.Level, e *ecs.Entity, why string) {
+	if components.LifeOf(e) == nil {
+		return // a rival's
+	}
+	reason := "nobody can get food to them"
+	switch why {
+	case workerai.FoodNone:
+		reason = "there is no food to bring them"
+	case workerai.FoodNobody:
+		reason = "there is nobody to bring them food"
+	}
+	wm.reportOn(level, "Alert", fmt.Sprintf("%s is down%s and will starve: %s.", colonistName(e),
+		wm.aboardWord(wm.shipOfLevel(level)), reason), true) // DRAFT
 }
 
 // oldWoundLines is the lasting marks old wounds left a person (stage 2),

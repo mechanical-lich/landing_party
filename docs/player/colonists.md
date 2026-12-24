@@ -420,6 +420,13 @@ slowly. Only the wounded sleep in a treatment bed.
 and someone carrying a medkit dresses their own serious wound with it
 (less well than a Medic).
 
+**Someone who is down is fed.** Unless they carry food, the Medic brings
+them a meal from the stores, or anyone free when no Medic is at work. If it
+gets urgent, someone puts down their work or gets out of bed to do it. Their
+panel says who is bringing it, or why nobody is, and an alert tells you when
+one of them will starve: there is no food, nobody to bring it, or no way to
+them.
+
 **Stasis pauses a wound**: it neither heals nor worsens while they sleep.
 Someone who is down is carried to the pod.
 

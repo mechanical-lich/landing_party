@@ -32,11 +32,12 @@ date".
   at a launch, the player builds an airlock door aboard; grouping is dropped
   for now ("Drop it for now"). See `ship_stations_plan.md`, "Airlocks: the
   open questions answered".
-- Wounds stage 3 (sickness), on `claude/sickness-note-0eaf1c`: the design
-  note is written (`wounds_sickness_plan.md`, "Stage 3: sickness (design
-  note)") and the owner approved its twelve recommendations (2026-12-23).
-  Docs only, ready for the owner to merge; nothing is built. Next: piece 1,
-  feeding the downed, on the owner's word.
+- Wounds stage 3 (sickness): the owner approved the design note's twelve
+  recommendations (2026-12-23). Piece 1, feeding the downed, is built on
+  `claude/feeding-the-downed-4f5872`, ready to look at, with a fix to the
+  fast-forward test that failed under load; its long checks have not run
+  (`wounds_sickness_plan.md`, "As built (stage 3, piece 1: feeding the
+  downed)"). Next: piece 2, on the owner's word.
 
 ### Pick up here
 
@@ -78,7 +79,7 @@ each plan.
 |---|---|---|
 | `ship_stations_plan.md` | 1 (departments and beds); 2a (the bridge and the Engineer); 2b build stages 1 and 2 (air, life support); rival ships sealed and airlocks (decision 36); people work the airlock, stage 1 (6bd98d5) | 2b build stage 3 (failing, the reserve, the emergency suit-up); airlock stage 2 (outside at home), on the owner's word; stages 3 to 6 (cryo and sick bay; science bay and computing; transport, shuttle bay and cargo hold; armoury and brig); the Captain (a design note of its own, after ship combat) |
 | `ship_combat_plan.md` | stage 1, piece 1 (49c3a4f): Ship Gunnery, the autocannon, munitions, the Gunner, firing on an empty ship; piece 2a (2f53462): the fight; piece 2b (9bd58fc): what breaks aboard, the Engineer mending, the warning before fighting a neutral ship | stage 1, piece 3 (3a, aiming and who comes, built and approved, not merged, see "In flight"; 3b, the other guns, armour, the suits, the emergencies, the manual's page); stages 2 to 5 (they open fire; losing; they work their ship and come aboard; more than one ship a side) |
-| `wounds_sickness_plan.md` | 1 (wounds and the Medic), 2 (infection, marks, death); a vacuum wound kind, from ship stations 2b | 3 (sickness: designed and answered 2026-12-23, not built; piece 1 of 5, feeding the downed, next on the owner's word); 4 (greys, hive bodies, animals); 5 (sick bay and Surgeon, wounds from a ship hit, the rest tied to other plans) |
+| `wounds_sickness_plan.md` | 1 (wounds and the Medic), 2 (infection, marks, death); a vacuum wound kind, from ship stations 2b | 3 (sickness: designed and answered 2026-12-23; piece 1 of 5, feeding the downed, built and not merged; pieces 2 to 5 on the owner's word); 4 (greys, hive bodies, animals); 5 (sick bay and Surgeon, wounds from a ship hit, the rest tied to other plans) |
 | `materials_plan.md` | 1 to 4 | 5 (the greys' chains); the reactor's power role; smelting loss |
 | `derelicts_corruption_plan.md` | 1 (looks), 2 (decay in play), ships adrift (built under getting a ship) | the rest of 3 (stations in orbit as places to board); 4 (corruption in play); 5 (stories); 6 (corruption that travels, claiming a station); 7 (ships that came back wrong) |
 | `hull_breach_plan.md` | 1 (patch and suit up); 3 (air), built under ship stations 2b | 2 (suits for reaching things), partly covered since air applies on boarded and derelict decks; a recipe for space suits |
@@ -147,8 +148,6 @@ are:
   alone. Changing how they measure needs the owner's say-so.
 - The New Expedition screen is full at 1152 by 800: Cancel ends 8 pixels
   from the bottom.
-- `TestJourneyFastForward` runs to a wall-clock budget and fails under
-  load (seen by both build sessions on 2026-12-20; passes alone).
 - A 32 by 32 Suit Locker is needed on `ship_stations.png`; the armoury
   locker stands in.
 - The Ships tab's row is too long at 1152 wide since ship stations 2a

@@ -46,6 +46,7 @@
     "sleep": {"family": "personal", "name": "Sleep", "icon": [80, 16]},
     "stasis": {"family": "personal", "name": "Stasis", "icon": [80, 16]},
     "treat": {"family": "personal", "name": "Treat", "icon": [112, 0]},
+    "bring_food": {"family": "personal", "name": "Bring food"},
     "move": {"family": "personal", "name": "Move", "icon": [144, 48]},
     "move_here": {"family": "personal", "name": "Move", "icon": [144, 48]},
     "helm": {"family": "personal", "name": "Take the helm", "icon": [176, 48]},

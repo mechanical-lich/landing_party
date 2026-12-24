@@ -16,7 +16,6 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/task_requests"
 	"github.com/mechanical-lich/landing_party/internal/workerai"
 	"github.com/mechanical-lich/landing_party/internal/world"
-	"github.com/mechanical-lich/landing_party/internal/wounds"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
 	"github.com/mechanical-lich/mlge/ecs"
 	"github.com/mechanical-lich/mlge/ui/minui"
@@ -501,7 +500,7 @@ func inspectEntity(c *campaign.Campaign, level *world.Level, e *ecs.Entity) (str
 		section("Life") // DRAFT
 		out = append(out, lines...)
 	}
-	if lines := wounds.Lines(components.WoundsOf(e)); len(lines) > 0 {
+	if lines := heldWoundLines(e); len(lines) > 0 {
 		section("Wounds") // DRAFT
 		out = append(out, lines...)
 	}

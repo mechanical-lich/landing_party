@@ -665,7 +665,10 @@ func vmWorldState(out map[string]any, wm *WorldManager) {
 				row["wounds"], row["down"], row["carried"] = ws, wc.Down, workerai.Carried(ms.level, e)
 				row["infected"] = wounds.Infected(wc) // stage 2
 				hurt[colonistName(e)] = map[string]any{"wounds": ws, "down": wc.Down,
-					"carried": workerai.Carried(ms.level, e), "in_bed": workerai.InBed(e), "infected": wounds.Infected(wc)}
+					"carried": workerai.Carried(ms.level, e), "in_bed": workerai.InBed(e), "infected": wounds.Infected(wc), "food": wc.Food, "food_by": wc.FoodBy}
+				if nc, ok := e.GetComponent(components.Needs).(*components.NeedsComponent); ok {
+					hurt[colonistName(e)].(map[string]any)["hunger"] = nc.Hunger
+				}
 			}
 			// Wounds stage 2: the lasting marks old wounds left ("Limp").
 			if marks := lives.WoundMarks(components.LifeOf(e)); len(marks) > 0 {
@@ -2681,6 +2684,23 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 			}
 		}
 		return fmt.Sprintf("%d hungry", n), nil
+	case "hunger":
+		// "hunger <name> <n>": a person's hunger set to n and the food in
+		// their bag gone (wounds stage 3: someone down with an empty bag).
+		s, ok := cur.(*MainState)
+		f := strings.Fields(rest)
+		if !ok || s.level == nil || len(f) != 2 {
+			return "", fmt.Errorf("usage: hunger <name> <n>")
+		}
+		n, err := strconv.Atoi(f[1])
+		e := vmFind(s.level, "name:"+f[0])
+		if err != nil || e == nil || !e.HasComponents(components.Needs, rlcomponents.Inventory) {
+			return "", fmt.Errorf("no such person %q, or no number", f[0])
+		}
+		e.GetComponent(components.Needs).(*components.NeedsComponent).Hunger = n
+		inv := e.GetComponent(rlcomponents.Inventory).(*rlcomponents.InventoryComponent)
+		inv.Bag = slices.DeleteFunc(inv.Bag, func(it *ecs.Entity) bool { return it.HasComponent(rlcomponents.Food) })
+		return fmt.Sprintf("%s: hunger %d, no food in the bag", f[0], n), nil
 	case "place":
 		// "place <blueprint> <dx> <dy>": put a structure at the player
 		// settlement's centre plus (dx, dy), as built (a script showing a
@@ -3996,6 +4016,9 @@ func vmFind(level *world.Level, spec string) *ecs.Entity {
 			return components.PrisonerOf(e) != nil
 		case spec == "crew": // a boarded ship's crew member still its own, able to fight
 			return crewAboard(e) && ableToFight(e)
+		case strings.HasPrefix(spec, "task:"): // whoever is at a task (wounds stage 3: the one bringing food)
+			wc, ok := e.GetComponent(components.Worker).(*components.WorkerComponent)
+			return ok && wc.CurrentTask != nil && !wc.CurrentTask.Completed && string(wc.CurrentTask.Action) == strings.TrimPrefix(spec, "task:")
 		case strings.HasPrefix(spec, "name:"): // a person or creature by its own name
 			return e.HasComponent(rlcomponents.Description) &&
 				e.GetComponent(rlcomponents.Description).(*rlcomponents.DescriptionComponent).Name == strings.TrimPrefix(spec, "name:")

@@ -68,6 +68,16 @@ type WoundsComponent struct {
 	// NoCarryUntil is the level tick a failed carry leaves them be until
 	// (live only).
 	NoCarryUntil uint64 `json:"-"`
+
+	// Being fed while down (stage 3, piece 1; workerai/feed_downed.go), all
+	// live only and worked out anew each turn they lie hungry. Food is where
+	// their next meal stands (workerai.Food...), FoodBy who is bringing it,
+	// or who last fed them. NoFoodUntil is the level tick a failed bringing
+	// leaves them be until; FoodAlerted that the player was told this bout.
+	Food        string `json:"-"`
+	FoodBy      string `json:"-"`
+	NoFoodUntil uint64 `json:"-"`
+	FoodAlerted bool   `json:"-"`
 }
 
 // WorryNote is a friend's or kin's worry felt for a hurt person: their

@@ -91,6 +91,17 @@ type Marks struct {
 	ByKind map[string]map[string]int `json:"by_kind"`
 }
 
+// Feeding is how someone who is down is fed by another (stage 3, piece 1).
+type Feeding struct {
+	// Hunger is the hunger past which a meal is brought (0: nobody brings
+	// one). Urgent is the hunger at which someone asleep or at work is
+	// fetched to do it and, with nobody or nothing to bring, the player told.
+	Hunger int `json:"hunger"`
+	Urgent int `json:"urgent"`
+	// Turns is the work beside them.
+	Turns int `json:"turns"`
+}
+
 // CareNone is the Marks.Care key of a wound never treated.
 const CareNone = "none"
 
@@ -116,6 +127,7 @@ type Data struct {
 	TreatTurns  int                `json:"treat_turns"`
 	MedkitCarry int                `json:"medkit_carry"`
 	Reach       int                `json:"reach"`
+	Feeding     Feeding            `json:"feeding"`
 
 	bodies map[string]bool
 }
@@ -235,6 +247,9 @@ func (d *Data) Check() error {
 	}
 	if d.TurnsPerDay <= 0 || d.TreatTurns <= 0 || d.MedkitCarry <= 0 || d.Reach <= 0 || d.Medkit == "" {
 		return fmt.Errorf("turns_per_day, treat_turns, medkit_carry, reach and medkit are needed")
+	}
+	if f := d.Feeding; f.Hunger < 0 || f.Hunger > 0 && (f.Urgent < f.Hunger || f.Turns <= 0) {
+		return fmt.Errorf("feeding: hunger >= 0, urgent no less than it, turns above 0")
 	}
 	if d.MinMult <= 0 || d.MinMult > 1 {
 		return fmt.Errorf("min_mult must be in (0,1]")

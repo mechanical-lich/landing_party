@@ -260,6 +260,10 @@ const (
 	// queued; their Data is a *CarryRequest or a *TreatRequest.
 	CarryAction task.TaskAction = "carry"
 	TreatAction task.TaskAction = "treat"
+	// FeedDownedAction brings food to a person who is down (wounds stage 3,
+	// piece 1): assigned directly, never queued; its Data is a
+	// *FeedDownedRequest. (FeedAction is a Farmer's, at a trough.)
+	FeedDownedAction task.TaskAction = "bring_food"
 	// EscortAction takes a prisoner to a cell of the brig, walked or carried
 	// if down (getting_a_ship_plan.md, stage 2). Assigned directly, never
 	// queued; its Data is an *EscortRequest.
@@ -391,6 +395,18 @@ type EscortRequest struct {
 	AX, AY              int // the open tile beside the cot
 	Picked              bool
 	Turns               int
+}
+
+// FeedDownedRequest is a FeedDownedAction's Data: whom to feed; once it is
+// in the bringer's bag (Fetched), what they bring (Item, a blueprint, and N
+// of it); the work done beside them, and the bringer's turns at it.
+type FeedDownedRequest struct {
+	Target   *ecs.Entity
+	Fetched  bool
+	Item     string
+	N        int
+	Progress int
+	Turns    int
 }
 
 // TreatRequest is a TreatAction's Data: the patient, whether the Medic has

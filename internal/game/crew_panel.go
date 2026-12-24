@@ -3,7 +3,6 @@ package game
 import (
 	"fmt"
 	"github.com/mechanical-lich/landing_party/internal/world"
-	"github.com/mechanical-lich/landing_party/internal/wounds"
 	"image/color"
 	"sort"
 	"strings"
@@ -228,7 +227,7 @@ func (p *crewPanel) Draw(screen *ebiten.Image) {
 	}
 	// Wounds (stage 1): each with its kind, severity, cause, day and
 	// treatment.
-	if wl := wounds.Lines(components.WoundsOf(e)); len(wl) > 0 {
+	if wl := heldWoundLines(e); len(wl) > 0 {
 		for _, line := range wl {
 			mlge_text.Draw(screen, line, 13, x, y, color.RGBA{240, 190, 170, 255})
 			y += 20

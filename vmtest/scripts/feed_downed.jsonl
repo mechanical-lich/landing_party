@@ -1,0 +1,54 @@
+{"name":"feed_downed","seed":777,"config":{"rivalsByCount":true}}
+# Feeding the downed (wounds stage 3, piece 1; docs/developer/wounds.md).
+# Aboard the ship (seed 777), with no Medic, Ryn takes a grave cut (debug
+# wound) and is hungry with an empty bag (debug hunger). Someone free fetches
+# a meal from the hold and feeds Ryn. Frames: the bringer's task, Ryn's page
+# while it is on its way and once fed. Then every food item aboard goes (debug
+# hungry): Ryn will starve, and the alert says why.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"VM Feed Downed"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"777"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+# Colonist lives: a human run opens aboard with everyone asleep; the first six pods hold the ship's crew.
+{"op":"debug","cmd":"wake 6"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"row:locList:start"}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"wait","ticks":5}
+{"op":"click","target":"dash:returnShipBtn"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":60}
+{"op":"debug","cmd":"hour 10"}
+{"op":"wait","ticks":10}
+{"op":"debug","cmd":"wound Ryn cut grave"}
+{"op":"wait_until","path":"hurt.Ryn.in_bed","eq":true,"max_ticks":2400}
+{"op":"debug","cmd":"hunger Ryn 72"}
+{"op":"wait_until","path":"hurt.Ryn.food","eq":"coming","max_ticks":300}
+{"op":"debug","cmd":"focus task:bring_food"}
+{"op":"click","target":"focused"}
+{"op":"screenshot","name":"bringer_task"}
+{"op":"click","target":"modal:colonistModal:close"}
+{"op":"debug","cmd":"focus name:Ryn"}
+{"op":"click","target":"focused"}
+{"op":"assert","path":"modal","contains":"colonistModal"}
+{"op":"click","target":"unittab:who"}
+{"op":"screenshot","name":"ryn_food_coming"}
+{"op":"click","target":"modal:colonistModal:close"}
+{"op":"wait_until","path":"hurt.Ryn.food","eq":"fed","max_ticks":1500}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"fed"}
+{"op":"debug","cmd":"focus name:Ryn"}
+{"op":"click","target":"focused"}
+{"op":"click","target":"unittab:who"}
+{"op":"screenshot","name":"ryn_fed"}
+{"op":"click","target":"modal:colonistModal:close"}
+{"op":"debug","cmd":"hungry"}
+{"op":"debug","cmd":"strip fruit bags"}
+{"op":"debug","cmd":"strip algae bags"}
+{"op":"wait_until","path":"messages","contains":"[Alert] Ryn is down and will starve: there is no food to bring them.","max_ticks":60}
+{"op":"screenshot","name":"no_food_alert"}

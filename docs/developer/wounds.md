@@ -146,6 +146,7 @@ once rested though short of health.
 A grave wound puts a body down (`Down`). `lieDown`, each turn:
 
 - hungry, they eat a food item from their own bag (they cannot fetch any);
+  with none, another brings it (see "Feeding the downed");
 - resting on a bed (a sleep task on the bed), the sleep task runs there: a
   cycle gives health and rest as any sleep, and `handleSleepTask` does not
   let them off the bed while down;
@@ -180,6 +181,38 @@ Who carries: the Medic on shift first (`medicRounds`); with no Medic at work
 on the level, anyone with a life, awake (work or free time), not down and
 idle (`carryWithoutMedic`, from `lifeIdle`). A rival's downed lie where they
 are: their camp tends them there.
+
+## Feeding the downed (stage 3, piece 1)
+
+`internal/workerai/feed_downed.go`; data `feeding` in `data/wounds.json`:
+`hunger` (past it a meal is brought; 0 turns the whole thing off), `urgent`,
+`turns`. It is driven from the downed person's own turn: `lieDown` calls
+`feedDowned`, so nothing runs on a level with nobody down.
+
+Past `hunger`, with no food in their own bag (`eatsOwn`; raw food by
+`eatsRaw`), and nobody already on the way (`feederOf`), `bringerFor` picks
+who goes: not urgent, the Medic if one is at work (`medicOn`), else the
+nearest idle, awake person of the settlement within `reach`; urgent, the
+best of `bringReady`'s order (free, at interruptible work, asleep, called or
+hungry). `canBring` leaves out robots, the drafted, the withdrawn and the
+player-controlled. `sendWithFood` puts down what they are at (requeued, or
+woken) and assigns `FeedDownedAction` (`bring_food`) with a
+`*task_requests.FeedDownedRequest`: not queued, not interruptible, as a carry.
+
+`handleFeedDownedTask`: a meal from the bringer's bag (`mealInBag`) or the
+nearest store (`mealStore`, `takeMeal`), the walk, `turns` of work, then
+`feedFromHand` (`NeedsComponent.Eat`, `NoteAte`). A failure sets
+`NoFoodUntil` (`carryRetry` ticks); what was fetched stays in the bag and is
+put away as any surplus.
+
+`WoundsComponent.Food` (`workerai.Food...`) and `FoodBy` say where the next
+meal stands, for the page (`downedFoodLine`, `heldWoundLines`). Urgent with
+none, nobody or no way: `workerai.OnDownedUnfed`, once a bout
+(`FoodAlerted`), which `WorldManager.downedUnfed` posts through `reportOn`.
+All of these fields are live only.
+
+People with no life (rival camps, an observer run's) go through the same
+code; the alert is for people with one.
 
 ## The Medic and the treatment bed
 
