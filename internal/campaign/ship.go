@@ -116,7 +116,9 @@ type Ship struct {
 	// off the drive's, life support's and the shield's condition and nobody
 	// has mended (ship_combat_plan.md, stage 1, piece 2b): the first two
 	// beside their wear, the last a part of what the shield is short of.
-	// GunHurt is the guns', by their place ("x,y,z").
+	// GunHurt is the guns', by their place ("x,y,z"). A ship that is not the
+	// player's has DriveHurt for her engines and GunHurt by number (HerGun),
+	// from shots aimed at them; claiming her wipes both.
 	DriveHurt  float64            `json:"drive_hurt,omitempty"`
 	AirHurt    float64            `json:"air_hurt,omitempty"`
 	ShieldHurt float64            `json:"shield_hurt,omitempty"`

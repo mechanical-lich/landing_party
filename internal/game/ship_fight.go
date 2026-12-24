@@ -32,6 +32,8 @@ import (
 // outfit on and stows it after, someone is called to the guns and someone
 // to patch, and each hole gets a Patch order. A hit on the player's ship
 // takes hull, opens holes and wounds whoever is near; it destroys nothing.
+// What the player's guns are aimed at is fight_aim.go, and who else is
+// called fight_crew.go.
 //
 // Nothing here runs without a saved fight (Campaign.Fight), and every roll
 // is from a source of its own, never the shared one.
@@ -285,6 +287,9 @@ func (wm *WorldManager) stepFight(sh *playerShip, live *MainState) {
 	case rec.Crippled():
 		wm.endFight(sh, campaign.FightCrippled, fmt.Sprintf("The %s is crippled: she cannot fire or leave. Send people aboard, or go and let her limp away.", loc.Name)) // DRAFT
 		return
+	case rec.HerEngines() <= 0 && rec.HerGunsLeft(len(f.Load)) == 0:
+		wm.endFight(sh, campaign.FightCrippled, fmt.Sprintf("The %s has no guns and no engines left. Send people aboard, or go and let her limp away.", loc.Name)) // DRAFT
+		return
 	case able == 0:
 		wm.endFight(sh, campaign.FightCrippled, fmt.Sprintf("Nobody aboard the %s can fight her any more. Send people aboard, or go and let her drift away.", loc.Name)) // DRAFT
 		return
@@ -294,6 +299,10 @@ func (wm *WorldManager) stepFight(sh *playerShip, live *MainState) {
 	g := gunsCfg().Rivals[f.Class]
 	share := min(float64(able)/float64(max(loc.Boarding.Crew, 1)), 1)
 	for i := range f.Load {
+		if rec.HerGunOut(i) {
+			f.Load[i] = 0
+			continue
+		}
 		if f.Load[i] += float64(n) * share; f.Load[i] < float64(max(g.ReloadTicks, 1)) {
 			continue
 		}
@@ -317,16 +326,25 @@ func (wm *WorldManager) stepFight(sh *playerShip, live *MainState) {
 			wm.report(sh, wm.shipWord(sh), fmt.Sprintf("The %s stays with you. Try again, or fight on.", loc.Name), false) // DRAFT
 		}
 	}
+	disarmed := rec.HerGunsLeft(len(f.Load)) == 0
+	if rec.HerEngines() <= 0 {
+		f.Fleeing = 0
+	}
 	if f.Fleeing > 0 {
 		if f.Fleeing -= n; f.Fleeing <= 0 {
 			f.Fleeing = 0
-			if wm.fightRoll("flee", f.Flights) < cfg.FleeChance {
+			chance := cfg.FleeChance
+			if disarmed {
+				chance = max(chance, cfg.FleeDisarmed)
+			}
+			if wm.fightRoll("flee", f.Flights) < chance*rec.HerEngines()/100 {
 				wm.endFight(sh, campaign.FightTheyLeft, fmt.Sprintf("The %s got away, holed as she is.", loc.Name)) // DRAFT
 				return
 			}
 		}
 	}
-	if f.Fleeing == 0 && cfg.FleeTicks > 0 && float64(rec.HullLeft()) <= cfg.FleeBelow*float64(rec.FullHull()) {
+	low := float64(rec.HullLeft()) <= cfg.FleeBelow*float64(rec.FullHull())
+	if f.Fleeing == 0 && cfg.FleeTicks > 0 && rec.HerEngines() > 0 && (low || disarmed) {
 		if f.Flights == 0 {
 			wm.report(sh, wm.shipWord(sh), fmt.Sprintf("The %s is trying to get away.", loc.Name), false) // DRAFT
 		}
@@ -354,6 +372,7 @@ func (wm *WorldManager) endFight(sh *playerShip, how, line string) {
 		clearing = max(fightCfg().ClearTicks, 1)
 	}
 	c.EndFight(how, clearing)
+	sh.endBridgeCalls()
 	wm.holdFire(sh, "")
 	wm.report(sh, "Alert", line, true)
 	if how == campaign.FightCrippled || how == campaign.FightTaken {
@@ -514,10 +533,12 @@ func hurtNear(lvl *world.Level, at [3]int, rng *rand.Rand, day int, ours bool) [
 var hurtSeverities = []string{"minor", "serious", "grave"}
 
 // lookAfterCrew is what sh's crew do in a fight unasked: everyone awake puts
-// the enviro outfit on, and someone is called to patch.
+// the enviro outfit on, someone is called to patch, someone to mend, and
+// then the bridge and the rest of the guns (fight_crew.go).
 func (wm *WorldManager) lookAfterCrew(sh *playerShip) {
 	wm.callPatcher(sh)
 	wm.callMender(sh)
+	wm.callTheRest(sh)
 	sh.sendForOutfits(true)
 }
 
@@ -633,7 +654,10 @@ func (wm *WorldManager) callPatcher(sh *playerShip) {
 		return
 	}
 	sh.patchCallWait = gunCallLooks - 1
-	sh.patchCalled = workerai.CallToWork(sh.level(), sh.name(), jobPatcher)
+	sh.patchCalled = workerai.CallToWork(sh.level(), sh.name(), jobPatcher, wm.bridgeLast(sh))
+	if sh.patchCalled == nil && sh.spareGunner() {
+		sh.patchCalled = workerai.CallToWork(sh.level(), sh.name(), jobPatcher, wm.bridgeLast(sh))
+	}
 	if m := sh.mendCalled; sh.patchCalled == nil && m != nil && sh.holeInReach(m) {
 		sh.endMendCall() // air before the rest, with nobody else free
 		sh.patchCalled = workerai.CallToWork(sh.level(), sh.name(), jobPatcher)

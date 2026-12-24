@@ -3,6 +3,7 @@ package game
 import (
 	"fmt"
 	"reflect"
+	"strings"
 
 	"github.com/mechanical-lich/landing_party/internal/gui"
 	"github.com/mechanical-lich/mlge/ecs"
@@ -23,6 +24,9 @@ const (
 	breakOffAction   = "break_off"
 	repairHullAction = "repair_hull"
 	repairStopAction = "repair_hull_stop"
+	// aimAction and one of the aims' words: what the guns are aimed at
+	// (fight_aim.go).
+	aimAction = "aim_"
 )
 
 // gunPanelRoom is how wide a line of the panel may be, in pixels.
@@ -94,8 +98,10 @@ func (s *MainState) gunPanelView() gui.PanelView {
 			text("Alongside: the " + loc.Name) // DRAFT
 		}
 		theirs := []string{
-			"Her hull: " + hullText(rec),                                         // DRAFT
-			fmt.Sprintf("Hits: %d. Hull tiles opened: %d.", rec.Hits, rec.Holes), // DRAFT
+			fmt.Sprintf("Her hull: %s. Hits: %d, holes: %d.", hullText(rec), rec.Hits, rec.Holes), // DRAFT
+		}
+		if fight {
+			theirs = append(theirs, wm.herState(rec)...)
 		}
 		lines(theirs)
 		v.Rows = append(v.Rows, gui.PanelRowView{Kind: "deck_plan", Plan: wm.deckPlan(sh, rec, loc, ms)})
@@ -115,19 +121,40 @@ func (s *MainState) gunPanelView() gui.PanelView {
 	own = append(own, sh.damageLines()...)
 	lines(append(own, sh.gunnerLine(), fmt.Sprintf("Munitions aboard: %d", sh.munitions()))) // DRAFT
 
+	if fight {
+		row := gui.PanelRowView{Kind: "choice", Label: "Aim at:"} // DRAFT
+		for _, a := range aims {
+			row.Choices = append(row.Choices, gui.PanelChoice{Action: aimAction + strings.ToLower(a.Label), Label: a.Label, On: wm.Campaign.Fight.Aim == a.Aim})
+		}
+		v.Rows = append(v.Rows, row)
+		if l := wm.aimLine(sh, rec); l != "" {
+			lines([]string{l})
+		}
+	}
+	fire := gui.PanelChoice{Action: gunFireAction, Label: "Fire"} // DRAFT
+	if sh.firing() {
+		fire = gui.PanelChoice{Action: gunHoldAction, Label: "Hold fire"} // DRAFT
+	}
 	switch _, _, _, why := wm.gunTarget(sh); {
-	case sh.firing():
-		act("Hold fire", gunHoldAction) // DRAFT
-	case why == "":
-		act("Fire", gunFireAction) // DRAFT
+	case fight: // beside Break off, below
+	case sh.firing(), why == "":
+		act(fire.Label, fire.Action)
 	case rec != nil:
 		lines([]string{"They cannot fire: " + why + "."}) // DRAFT
 	}
 	if fight {
-		if f := wm.Campaign.Fight; f.Breaking > 0 {
+		row := gui.PanelRowView{Kind: "choice", Choices: []gui.PanelChoice{fire}}
+		f := wm.Campaign.Fight
+		if f.Breaking <= 0 {
+			row.Choices = append(row.Choices, gui.PanelChoice{Action: breakOffAction, Label: fmt.Sprintf("Break off (%d fuel)", f.BreakFuel)}) // DRAFT
+		}
+		v.Rows = append(v.Rows, row)
+		if f.Breaking > 0 {
 			lines([]string{"Trying to break off."}) // DRAFT
 		} else {
-			act(fmt.Sprintf("Break off (%d fuel)", f.BreakFuel), breakOffAction) // DRAFT
+			if sh.staffOf(jobPilot) > 0 {
+				lines([]string{"Someone is at the helm: easier to escape."}) // DRAFT
+			}
 		}
 	}
 	s.repairRows(sh, lines, act)
@@ -150,15 +177,23 @@ func (s *MainState) repairRows(sh *playerShip, lines func([]string), act func(l,
 // gunPanelAction runs the guns' panel's button; false for an action not of
 // this panel.
 func (s *MainState) gunPanelAction(action string) bool {
+	aim, aiming := strings.CutPrefix(action, aimAction)
 	switch action {
 	case gunFireAction, gunHoldAction, breakOffAction, repairHullAction, repairStopAction:
 	default:
-		return false
+		if !aiming {
+			return false
+		}
 	}
 	if !s.ordersHere() || !s.aboardShip() {
 		return true
 	}
 	sh := s.wm.shipOfState(s)
+	for _, a := range aims {
+		if aiming && aim == strings.ToLower(a.Label) {
+			s.wm.setAim(sh, a.Aim)
+		}
+	}
 	switch action {
 	case gunHoldAction:
 		s.wm.holdFire(sh, "Holding fire.") // DRAFT

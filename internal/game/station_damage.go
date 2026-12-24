@@ -82,13 +82,16 @@ func (sh *playerShip) gunsToMend() (list []*ecs.Entity, urgent int) {
 }
 
 // breakFails is the chance a try of sh's to break off fails: the meeting's,
-// and more with the drive damaged.
+// more with the drive damaged, less with someone at the helm.
 func (sh *playerShip) breakFails(f *campaign.Fight) float64 {
-	if sh.rec.DriveHurt <= 0 {
-		return f.Catch
+	cfg, fails := fightCfg(), f.Catch
+	if sh.rec.DriveHurt > 0 {
+		fails = max(f.Catch, min(f.Catch+cfg.DriveCatch*sh.rec.DriveHurt/100, cfg.CatchMost))
 	}
-	cfg := fightCfg()
-	return max(f.Catch, min(f.Catch+cfg.DriveCatch*sh.rec.DriveHurt/100, cfg.CatchMost))
+	if b := sh.staffOf(jobPilot); b > 0 {
+		fails = min(fails, max(fails-cfg.PilotBreak*b, cfg.BreakLeast))
+	}
+	return fails
 }
 
 // stationHit is a station a hit can damage: its kind, where it stands, and
@@ -299,7 +302,10 @@ func (wm *WorldManager) callMender(sh *playerShip) {
 	if workerai.AtWorkAs(lvl, sh.name(), jobEngineer) || workerai.AtWorkAs(lvl, sh.name(), jobLifeSupport) {
 		return
 	}
-	sh.mendCalled = workerai.CallToPost(lvl, sh.name(), jobEngineer)
+	sh.mendCalled = workerai.CallToPost(lvl, sh.name(), jobEngineer, wm.bridgeLast(sh))
+	if sh.mendCalled == nil && sh.spareGunner() {
+		sh.mendCalled = workerai.CallToPost(lvl, sh.name(), jobEngineer, wm.bridgeLast(sh))
+	}
 	if p := sh.patchCalled; sh.mendCalled == nil && p != nil && !sh.holeInReach(p) && workerai.CanAnswer(lvl, p, jobEngineer) {
 		sh.endPatchCall()
 		sh.mendCalled = workerai.CallToPost(lvl, sh.name(), jobEngineer)

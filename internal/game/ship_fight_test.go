@@ -159,7 +159,7 @@ func TestCrippledShipIsBoarded(t *testing.T) {
 	enemy, ms := enemyOf(wm)
 	kind := gunsCfg().Kinds["autocannon"]
 	for enemy.HullLeft() > 0 {
-		wm.strike(enemy, ms, kind)
+		wm.strike(enemy, ms, kind, "")
 		if crew, _ := deckCrew(wm.Campaign, wm.Campaign.Locations[enemy.ID], ms); len(crew) == 0 {
 			t.Skip("nobody of hers lived")
 		}
@@ -367,7 +367,7 @@ func TestNoFightNothingHappens(t *testing.T) {
 		t.Fatal(err)
 	}
 	shipTicks(wm, 3000)
-	if wm.Campaign.Fight != nil || sh.rec.HullLost != 0 || sh.firing() || sh.patchesOpen() || sh.repairTask() != nil || sh.suitWait != nil {
+	if wm.Campaign.Fight != nil || sh.rec.HullLost != 0 || sh.firing() || sh.patchesOpen() || sh.repairTask() != nil || sh.suitWait != nil || len(sh.moreGunners)+len(sh.bridgeCalled) != 0 {
 		t.Errorf("without a fight: %+v, hull lost %d", wm.Campaign.Fight, sh.rec.HullLost)
 	}
 	for _, e := range sh.colonists() {
@@ -384,7 +384,7 @@ func TestDeckPlanShowsWhatTheSensorsDo(t *testing.T) {
 	mustFight(t, wm)
 	enemy, ms := enemyOf(wm)
 	for i := 0; i < 6; i++ {
-		wm.strike(enemy, ms, gunsCfg().Kinds["autocannon"])
+		wm.strike(enemy, ms, gunsCfg().Kinds["autocannon"], "")
 	}
 	plan := func(share float64) *gui.DeckPlan {
 		sh.staff = map[string]float64{jobSensors: share}

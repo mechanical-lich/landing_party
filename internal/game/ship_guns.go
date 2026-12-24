@@ -3,6 +3,7 @@ package game
 import (
 	"fmt"
 	"hash/fnv"
+	"math"
 	"math/rand"
 	"slices"
 	"sort"
@@ -191,7 +192,7 @@ func (wm *WorldManager) callGunner(sh *playerShip) {
 		return
 	}
 	sh.endGunCall()
-	if e := workerai.CallToPost(sh.level(), sh.name(), jobGunner); e != nil {
+	if e := workerai.CallToPost(sh.level(), sh.name(), jobGunner, wm.bridgeLast(sh)); e != nil {
 		sh.gunCalled = e
 		wm.report(sh, wm.shipWord(sh), fmt.Sprintf("%s is called to the guns.", colonistName(e)), false) // DRAFT
 	}
@@ -203,6 +204,7 @@ func (sh *playerShip) endGunCall() {
 		workerai.EndCall(sh.gunCalled)
 		sh.gunCalled = nil
 	}
+	sh.endMoreGunners()
 }
 
 // holdFire takes the order to fire back; line, when not "", is reported.
@@ -299,7 +301,11 @@ func (wm *WorldManager) stepGuns(sh *playerShip, live *MainState) {
 			sh.level().EmitSound(x, y, z, 1, world.SoundTagGunshot, nil)
 			effect.GetEffectManager().AddEffect(effect.NewTileFlash(x, y, z, damageSheet, kind.Firing...))
 		}
-		holes := wm.strike(rec, ms, kind)
+		hurt := ""
+		if wm.fighting(sh) {
+			hurt = wm.aimedShot(sh, rec, kind)
+		}
+		holes := wm.strike(rec, ms, kind, hurt)
 		if live != nil && live == ms && len(rec.HitAt) > 0 {
 			showHit(rec.HitAt[len(rec.HitAt)-1]) // her deck is the one on screen
 		}
@@ -355,7 +361,9 @@ func (sh *playerShip) gunShares() map[[3]int]float64 {
 // the hull, any as likely as another, so a large room is hit more often. A
 // fixture there is wrecked and what it held lost, a bare tile scorched; one
 // hit in hole_one_in opens the hull. It returns the hull tiles opened.
-func (wm *WorldManager) strike(rec *campaign.Ship, ms *MainState, kind campaign.GunKind) int {
+// aimed is what of hers an aimed shot took its mark on ("" for none): one on
+// her engines lands in her engine room.
+func (wm *WorldManager) strike(rec *campaign.Ship, ms *MainState, kind campaign.GunKind, aimed string) int {
 	cfg := gunsCfg()
 	rng := hitSource(wm.Campaign.Seed, rec)
 	lvl := ms.level
@@ -365,7 +373,14 @@ func (wm *WorldManager) strike(rec *campaign.Ship, ms *MainState, kind campaign.
 		return 0
 	}
 	at := deck[rng.Intn(len(deck))]
-	rec.TakeHit(kind.Hull, at)
+	if room := engineRoom(lvl, deck); aimed == campaign.AimEngines && len(room) > 0 {
+		at = room[rng.Intn(len(room))]
+	}
+	hull := kind.Hull
+	if aimed != "" {
+		hull = int(math.Round(float64(hull) * fightCfg().MarkHull))
+	}
+	rec.TakeHit(hull, at)
 	damageTile(lvl, at, rng, cfg)
 	hurtNear(lvl, at, rng, int(wm.Campaign.StarDate), false)
 	if cfg.HoleOneIn <= 0 || rng.Intn(cfg.HoleOneIn) != 0 {

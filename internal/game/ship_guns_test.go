@@ -450,7 +450,7 @@ func TestHitsLeaveTheShipBoardable(t *testing.T) {
 			rec := &campaign.Ship{ID: "ship9"}
 			ms := &MainState{level: lvl}
 			for i := 0; i < 40; i++ {
-				wm.strike(rec, ms, gunsCfg().Kinds["autocannon"])
+				wm.strike(rec, ms, gunsCfg().Kinds["autocannon"], "")
 			}
 			if rec.HullLeft() != 0 || rec.Holes == 0 {
 				t.Errorf("%s decay %d: hull %d, %d holes after 40 hits", class, decay, rec.HullLeft(), rec.Holes)
@@ -485,7 +485,7 @@ func TestGunsOrderAndDamageSaved(t *testing.T) {
 	wm, sh, target, ms, _ := gunScene(t, 1, 40)
 	mustFire(t, wm, sh)
 	for i := 0; i < 5; i++ {
-		wm.strike(target, ms, gunsCfg().Kinds["autocannon"])
+		wm.strike(target, ms, gunsCfg().Kinds["autocannon"], "")
 	}
 	loaded := reloadCampaign(t, wm)
 	got := loaded.Campaign.ShipByID(target.ID)

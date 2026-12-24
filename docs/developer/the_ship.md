@@ -879,13 +879,30 @@ the numbers (`GunsConfig.Rivals`, `.Fight`); `game/ship_fight.go` runs it.
   locker first; more jam before it.
 - **Turning a neutral:** `Campaign.FightTurns`, `TurnedByFight` (its own
   Legends event), `markHostile` (every loaded level at once).
+- **Aiming** (`fight_aim.go`, piece 3a): `Fight.Aim` (`setAim`), one for the
+  ship. `aimedShot` rolls each shot's mark (`markShare`: `on_mark`, more by the
+  sensors' staffing) from a source of its own and takes the gun kind's
+  `guns_hurt` or `engines_hurt` off her: `Ship.GunHurt` by `HerGun`, and
+  `Ship.DriveHurt`. `strike` lands a hit on her engines in the room named
+  `engine_room`, and a shot on the mark takes `mark_hull` of its hull.
+  `stepFight`: a gun out does not load; none left, she tries to leave
+  (`flee_disarmed`, less by her engines' loss); engines at nothing, she cannot;
+  neither, she is crippled. `ClaimShip` wipes both.
+- **Who else is called** (`fight_crew.go`, piece 3a): `callTheRest`, after the
+  patcher and the mender: holders of `bridgeJobs` (`workerai.CallHolder`), then
+  a Gunner for every gun in reach (`gunnersNeeded`; one, if the console can be
+  walked to). `spareGunner` gives one back to patch or mend. `bridgeLast` puts
+  the bridge's people last for the other calls. `tryPostsAgain` clears the
+  posts someone gave up on when the route search's ration for the tick was
+  spent. `breakFails` counts the helm.
 - **The deck plan:** `deck_plan.go` in `game` (what is shown) and `gui`
   (the `deck_plan` panel row).
 
 **Tests:** `ship_fight_test.go`, `station_damage_test.go`,
-`fight_neutral_test.go`, `hull_repair_test.go`, and `TestFightTable` prints fights by
-vessel with `LP_FIGHTS`. vmtest `ship_fight`, `ship_fight_lost`,
-`ship_fight_damage`: state `guns.fight` and `guns.damage`, target
+`fight_neutral_test.go`, `hull_repair_test.go`, `fight_aim_test.go`, and
+`TestFightTable` prints fights by vessel with `LP_FIGHTS` (`LP_AIM`, `LP_GUNS`,
+`LP_SENSORS`). vmtest `ship_fight`, `ship_fight_lost`, `ship_fight_guns`,
+`ship_fight_engines`, `ship_fight_damage`: state `guns.fight` and `guns.damage`, target
 `popup:fight`, `debug shiphit gun|drive|air|shield|land`, `debug focus hit`.
 
 ## Hull breaches and suits (hull breach plan, stage 1)

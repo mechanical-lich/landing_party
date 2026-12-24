@@ -5,8 +5,12 @@ approved 2026-12-23, see "As built (stage 1, piece 1)", and merged on `dev`
 (49c3a4f). Piece 2 has a build note, its seven recommendations approved by
 the owner 2026-12-23, see "Piece 2: the fight (build note)"; its part 2a
 (the fight) is built, approved and merged on `dev` 2026-12-23 (2f53462), see "As built
-(stage 1, piece 2a)"; part 2b (what breaks aboard) is built and approved
-2026-12-23, see "As built (stage 1, piece 2b)". The rest a plan. Written
+(stage 1, piece 2a)"; part 2b (what breaks aboard) is built, approved
+and merged on `dev` 2026-12-23 (9bd58fc), see "As built (stage 1, piece 2b)".
+Piece 3 has a build note, its questions answered 2026-12-23, see "Piece 3:
+aiming and the rest of the crew (build note)"; part 3a (aiming
+and who comes) is built and approved 2026-12-23, see "As built (stage 1, piece
+3a)"; 3b is not built. The rest a plan. Written
 2026-12-02 against dev at 45ea2d4. Brought up to date 2026-12-22 against
 dev at 6bd98d5: "What exists today" rewritten, notes on the decisions, a
 new cut of the stages, and a design note for stage 1. The owner approved
@@ -1458,6 +1462,457 @@ and one who fails is sent again. Measured on the military, colony and science
 ships, 8 seeds, with 2, 6 and 12 awake: all suited in all 72, in 60 to 570
 ticks. Someone with no way at all to the locker goes without and is tried
 again every 600 ticks. Until then a holed room is survived by leaving it.
+
+## Piece 3: aiming and the rest of the crew (build note)
+
+Status: a build note, 2026-12-23, its questions answered the same day (see
+"Questions for the owner (piece 3)"): questions 2 to 8 as recommended,
+question 1 changed. The note below is as changed by that answer. Code read on
+`dev` at 9bd58fc. It says only what the code
+has now, what is missing, and where the earlier notes were wrong or vague.
+The recommendations are the build session's; names, texts and numbers are
+DRAFT. Figures marked *measured* come from throwaway changes to a copy of the
+code, since dropped: good for choosing first numbers, not final balance.
+
+### What the code says that changes the plan
+
+1. **An equal fight is about even already** (*measured*). The 16 fights of
+   piece 2b's table are eight meetings, each counted with 6 awake and with
+   12. Run again on 9bd58fc they give beaten 9, she left 6, crippled 1 (the
+   outfit fix moved it a little). Over 27 different meetings (seeds 12 to 41,
+   less three whose rival had gone) it is crippled 10, she left 5, beaten 12.
+   What aiming has to give is a choice that wins more often, not a rescue.
+2. **A second gun is not worked.** The order to fire calls one person, and
+   away from the tactical console one person works one gun. The console is on
+   the bridge, behind rubble at the start. The approved answer to a warship is
+   "a second gun", and that gun stands idle. The stage 1 note had one person
+   for each gun. Question 4.
+3. **Her deck has an engine room, but no gun.** Every human rival's hull has a
+   room named Engine Room and one named Bridge, so a hit on her engines can
+   land where it should. Nothing aboard is a gun, so a hit on her guns has no
+   room to land in. A grey saucer has no named rooms at all.
+4. **A claimed rival has nothing aboard to mend her engines from.** Her hull
+   has no drive fixture and flies without one, and no post for an Engineer.
+   Engines shot to nothing and kept so after a claim would stop her jumping
+   until the player had built an engine room station aboard.
+5. **The Pilot and the Sensors officer are not called.** They come only in
+   their own hours, and only if someone has the job already. After a hop
+   nobody is up. Nothing in a fight reads the helm.
+6. **The military crew's suits are nearly done.** Piece 2a dresses them as the
+   player boards. Only one of the five wears armour in place of a piece. Her
+   deck is not stepped in a fight, so nobody can see them change.
+7. **Two buttons under each other in the panel overlap** by a few pixels
+   (`todo.md`). Aim adds three choices, so this has to be mended first.
+
+### Aiming
+
+- **Exists:** Fire, Hold fire and Break off. Every hit takes 8 of her hull and
+  lands anywhere. Her guns and engines are not numbers of their own.
+- **Recommended: one choice in the panel, Aim at: her hull, her guns, her
+  engines.** It is for every gun, holds until changed, is saved, and starts at
+  the hull. It shows only in a fight; an empty ship is always shot at the hull.
+- **Half the shots go where they are aimed,** more with someone at the sensors
+  (below). The rest land anywhere. A shot takes its hull either way, as the
+  stage 1 note has it.
+
+| Aim at | A shot on the mark | At the end of it |
+| --- | --- | --- |
+| Hull | nothing more | No hull: she is crippled, as now |
+| Guns | 25 of 100 off one gun, the same gun until it is out | Below 50 a gun is silent for the rest of the fight: three on the mark, about six shots. With none left she tries to get away |
+| Engines | 20 of 100 off them, and the hit lands in her engine room (34 as tuned, below) | Each hit makes her less likely to get away. At nothing she cannot, and goes on firing |
+
+- **Her engines at nothing hold her there; they do not end the fight** (the
+  owner's change to question 1). She fires as before. This is not the stage 1
+  note's "crippled (hull or engines at nothing)", which it replaces.
+- **Her guns stay out.** Nobody on her side mends before stage 4 (approved
+  answer 3). *New:* with no gun left she tries to leave, whatever her hull,
+  unless her engines are out too. Question 2.
+- **With neither guns nor engines she is crippled,** as with no hull: she
+  cannot hurt anyone or go, and can be boarded with what hull she has left.
+  This is the build session's reading of "must also silence her guns or break
+  her hull".
+- **Boarding her** comes only then, or with no hull left: not with her engines
+  alone out.
+- **Met again,** she is as she was left, guns and engines too, as with her hull
+  today. **Claimed,** her engine and gun damage is wiped (point 4): the build's
+  reading, not asked below.
+- **The panel** says "Her guns: 1 of 2 firing" and "Her engines: 60". Both are
+  known with nobody at the sensors, as her hull is.
+
+**The fights with aiming, under the decided rules** (*measured* in a throwaway
+copy, with the numbers above; 27 meetings a row, 6 awake, doorways clear, no
+other orders; "won" is crippled). Each cell is won / she left / beaten, and the
+player's own hull left on average.
+
+| Against | Hull | Guns, then hull | Engines, then guns |
+| --- | --- | --- | --- |
+| Freighter, one gun | 10 / 5 / 12, hull 3 | 13 / 13 / 1, hull 51 | 14 / 1 / 12, hull 4 |
+| the same, Sensors officer | as above | 11 / 16 / 0, hull 64 | 17 / 0 / 10, hull 9 |
+| Freighter, two guns | 27 / 0 / 0, hull 53 | 19 / 8 / 0, hull 81 | 27 / 0 / 0, hull 54 |
+| the same, Sensors officer | as above | 15 / 12 / 0, hull 87 | 27 / 0 / 0, hull 57 |
+| Warship, one gun | 0 / 0 / 27, hull 0 | 2 / 3 / 22, hull 2 | 0 / 0 / 27, hull 0 |
+| the same, Sensors officer | as above | 4 / 6 / 17, hull 5 | 0 / 0 / 27, hull 0 |
+| Warship, two guns, both worked | 1 / 0 / 26, hull 0 | 17 / 5 / 5, hull 37 | 2 / 0 / 25, hull 1 |
+| the same, Sensors officer | as above | 15 / 12 / 0, hull 54 | 6 / 0 / 21, hull 3 |
+
+- **Best against an equal ship:** her guns. Beaten once in 27, where the hull
+  and the engines are beaten 12 times. The engines win only one more.
+- **Best against a warship:** her guns, by far: with two guns 17 won against 1
+  and 2.
+- **Best against a ship you outgun:** the hull or the engines, all 27.
+- **So one choice was plainly best** wherever the fight was in doubt. Her
+  engines cost so many shots that her guns were still firing when the
+  player's hull ran out.
+- **What to tune, in data:** (1) her engines take **34** a hit on the mark, not
+  20: three such hits, as a gun takes, not five; (2) with all her guns out a
+  try to get away works **half** the time, not a quarter, so that silencing
+  her first is safe but often loses her. The table as built is under "As built
+  (stage 1, piece 3a)".
+
+(The first form of this table, with her engines out ending the fight, had
+engines first winning 22 of 27 against a freighter. The coordinator's reason
+for the change, put to the owner and marked as the coordinator's: it left her
+whole and made engines the answer to nearly every ship.)
+
+### A Gunner for each gun
+
+In a fight, one person is called for each gun nobody works, unless someone can
+reach the console, from where one works them all. Those awake are called;
+nobody more is woken than Fight wakes today. Someone to patch and someone to
+mend come before a second Gunner. On an empty ship one is still enough. The
+"two guns" rows above assume both are worked. Question 4.
+
+### Sensors and the Pilot
+
+| Post | Adds in a fight | A bridge officer covering | Nobody there |
+| --- | --- | --- | --- |
+| Sensors | 70 shots in 100 go where they are aimed, and more of her plan (as built) | 60, and some of the plan (as built) | 50, the outline and holes |
+| Helm | Trying to break off fails 0.15 less often, never below 0.05 | half of that | as today |
+
+- An unstaffed bridge loses nothing it has today: staffing stays a bonus.
+- **Recommended:** whoever has the Pilot's or the Sensors job, awake aboard, is
+  called to their post for the fight, whatever the hour, as the stage 1 note
+  has it for the Pilot. Nobody without the job is called to it, and nobody is
+  woken for it. Question 5.
+- The panel says what each gives: "Sensors: 70 in 100 on the mark."
+
+### The beam lance and the torpedo tube
+
+- **Exists:** both blueprints, all looks and both firing frames
+  (`ship_damage.png`, y = 64: the lance at x = 64 and 96, the tube at x = 128
+  and 160). A gun's `firing` cells are data, so the frames need no code. The
+  Gunner's posts name only the autocannon and must name these too. Both
+  descriptions say "Nobody fires it yet".
+- **Recommended,** from the art catalogue's draft:
+
+| | Autocannon | Beam lance | Torpedo tube |
+| --- | --- | --- | --- |
+| Best against | a hull | guns and engines | armour |
+| Loads in | 300 | 300 | 900 |
+| Hull a hit | 8 | 4 | 25, and armour takes nothing off |
+| On the mark | 25 to guns, 20 to engines | twice that | as the autocannon |
+| Opens the hull | 1 hit in 3 | 1 in 3 | every hit |
+| Munitions a shot | 1 | none | 3 |
+| Costs (a workbench's parts) | as built | 6 metal, 4 crystal, 3 circuits | 10 metal, 3 machine parts, 2 seals |
+| Research, after Ship Gunnery | | Beam Weapons: 200 ticks, 8 metal, 10 crystal | Torpedoes: 200 ticks, 16 metal, 4 crystal |
+
+- **Measured** as the only gun against a freighter: the lance at her engines
+  wins 25 of 27 and is beaten twice (this and the next line under question
+  1's first form: to be measured again with 3b); the tube at her hull wins 14, she leaves
+  4 times, and it is beaten 9 times. The lance at a warship's engines wins 14
+  of 27, where the autocannon wins 3.
+- **Munitions:** the stage 1 note has one item for all guns, as drawn, so a
+  torpedo is three munitions and needs no new item, recipe or art.
+- **The lance uses none.** That bends decision 4 of 2026-12-02 ("Weapons need
+  munitions and power"): it needs power only. Question 6.
+- **The rules:** both costs ask for made parts behind a research tech, so they
+  fit the parts rule, and no research costs parts. Both techs are
+  `manual_only`, with a test for every doctrine. No ship starts with either.
+- The magazine stays unbuildable: the rack is enough.
+
+### Armour by make
+
+- **Exists:** no armour. A rival warship's hull is 140 where the others' is
+  100. The player's military ship has the same 100 as any other, so the
+  "strong hull" of `expedition_setup_plan.md` is nowhere on the player's side.
+- **Recommended:** armour is hull taken off each hit, by make, in data, the
+  same for both sides. The military ship and the warship have 2; every other
+  ship has none. A hit of 8 on them takes 6. The warship's hull goes from 140
+  to 110 with it, so an autocannon needs 19 hits where it needed 18, and a
+  torpedo needs 5.
+- **What it gives the player:** a military ship stands 17 hits, not 13. One gun
+  still loses to a warship (*measured* before question 1 changed, both
+  armoured: beaten 19 to 22 of 27). A claimed warship keeps
+  hers. Armour does not protect guns, engines or people. Question 7.
+
+### The military crew's suits
+
+**Recommended:** they change as the first hole opens, not as the player boards,
+with a line in the log: "The warship's crew change into suits." The armour is
+left aboard, to be found. The dressing on boarding stays for a ship holed
+earlier. That is answer 6 of stage 1 in full, and all that is missing from it.
+It is little to see, because it is one person of five.
+
+### The emergencies in one place
+
+- **Exists:** three separate things. The ship's **alerts** (five sources, each
+  reading the ship for itself; four lines at most); the **log**, one line for
+  each hit, posted as it lands; and the **incident popup**, only for people
+  hurt on a level the player is not on. Nothing says that someone is down,
+  that hull is low, or that the drive or life support is damaged, except the
+  guns' panel.
+- **Least that serves:** one list, worked out when asked for and not saved:
+  what is wrong aboard a ship, each with its kind, its place and how urgent it
+  is. An emergency is over when it is no longer in the list. The kinds: a
+  hole; rooms without air; someone down; hull at a quarter or less; every gun
+  out, or no munitions; the drive or life support damaged.
+- **Who reads it:** the alerts, for the lines they have and three new ones
+  (someone down, hull low, a station damaged). The log gets one line as each
+  begins and one as it ends, in place of what is posted piecemeal now. A click
+  goes to its place, as today. The "under fire" icon goes on the fight's line.
+- **For the Captain:** the list, and no more. Nobody acts on it but the player
+  and the jobs that do already. It wakes nobody and opens no popup.
+
+### The Field Manual's page
+
+One page, "Ship fights", after "Suits and breaches", in `data/tutorial.json`
+`topics`, marked DRAFT, about as long as the page on wounds: what Fight needs;
+who comes unasked; the three aims and what each is for; what the bridge adds;
+the three guns; the ways it ends; mending afterwards. The panel's words are the
+page's words.
+
+### The slower autocannon on an empty ship
+
+**Recommended: leave it.** Nothing shoots back and nobody waits on it, a second
+gun halves the 65 seconds, and shooting a derelict spoils its salvage, so it is
+practice. A rate of its own for empty ships would make the same gun behave two
+ways. Question 8.
+
+### The cut
+
+**Recommended: two parts,** by whether it needs research.
+
+- **3a, aiming and who comes.** Aim, her guns and engines, a Gunner for each
+  gun, what Sensors and the Pilot add, the panel's buttons.
+  *Play it:* put a second autocannon aboard the military ship, silence a
+  warship and take her engines before she gets away, then board and claim her.
+- **3b, the other guns and the rest.** The lance, the tube, their research,
+  armour, the suits, the emergencies, the Field Manual's page.
+  *Play it:* research a torpedo tube and use it on a warship; read the page.
+
+3a is what most needs playing, and 3b's numbers rest on it. Armour goes with
+the tube, which is its answer. The page comes last, so that it is written once.
+**Alternative:** one part. Everything arrives together, but if aiming is wrong,
+the guns, the armour and the page are done again. Question 3.
+
+### What it would move
+
+- **Save version:** 16 to 17 with 3a (the aim; her guns and engines). 3b saves
+  nothing new.
+- **Soaks:** no soak has a fight, so none should move. By the table in
+  `CLAUDE.md` both parts still call for all the quick soaks: 3a touches
+  `internal/workerai` (calling people to posts), and 3b `build.json` and
+  `research.json`, which every director reads. One run on each part's final
+  commit, by the coordinator.
+- **What keeps it still elsewhere:** everything hangs on the saved fight, as
+  2a and 2b do. The aim's rolls have a source of their own, so today's hits
+  land where they did with the aim at the hull. Tests: a colony, a ship at
+  rest and a ship firing on a derelict call nobody new and draw no shared
+  roll; no doctrine's director researches or builds the new things.
+- **Screens:** the guns' panel, the alerts and the Field Manual. New vmtest
+  scripts for a warship crippled by her engines, and for the lance and tube.
+- **Art wanted:** still the fight panel; nothing new for this piece.
+
+### Questions for the owner (piece 3)
+
+**Answered** (2026-12-23). Asked by the coordinator "Do you approve the eight
+recommendations, or want question 1 changed so a ship with her engines out
+keeps firing?", the owner answered: "Change question 1". *The coordinator's
+reading:* questions 2 to 8 are approved as recommended, and question 1 takes
+its alternative. That is an approval; the wording of each is the build
+session's, not the owner's.
+
+- **Question 1 as decided:** with her engines shot out she cannot get away, but
+  she goes on firing; the player must also silence her guns or break her hull.
+  Her engines out does not end the fight.
+- **Question 6** makes an exception to decision 4 of 2026-12-02 ("Weapons need
+  munitions and power"): the beam lance needs power only.
+
+The questions as they were put:
+
+1. **Do her engines, shot out, end the fight?** *Recommended:* yes. She has no
+   power, so her guns stop, and she lies there to be boarded with her hull
+   mostly whole and her crew mostly unhurt. *Alternative:* she cannot get away
+   but goes on firing, and you must also silence her guns or break her hull.
+2. **What does a ship do with all her guns out?** *Recommended:* she tries to
+   get away, so silencing her is the safe choice, but about half of them
+   escape. *Alternative:* she stays until her hull is low, and guns first
+   becomes the best answer to nearly every ship.
+3. **Is it built in two parts?** *Recommended:* yes: first aiming and who comes
+   to their posts, then the new guns, armour, alerts and the manual's page.
+   *Alternative:* all at once.
+4. **Does somebody come to every gun?** *Recommended:* yes, one person for each
+   gun, unless someone can work them all from the bridge. Without it a second
+   gun does nothing until the bridge is dug out. *Alternative:* one person
+   only, as now, which makes clearing the bridge matter more.
+5. **Are the Pilot and the Sensors officer called to a fight?** *Recommended:*
+   yes, if they are awake, at any hour, but nobody is woken for it and nobody
+   else is put in their place. *Alternative:* only in their own hours, as now.
+6. **Does the beam lance use munitions?** *Recommended:* no, only power. It
+   does little to a hull, so it does not replace the autocannon. You decided
+   that weapons need munitions and power, so this would be an exception.
+   *Alternative:* one munition a shot, like the autocannon.
+7. **Is a strong hull armour, on both sides?** *Recommended:* yes: your
+   military ship and a rival warship each lose a quarter less to every hit,
+   except from a torpedo. *Alternative:* only a bigger hull number, and the
+   torpedo is then just a slow, heavy gun.
+8. **Does shooting at an empty ship stay slow?** *Recommended:* yes, about 65
+   seconds with one gun. *Alternative:* three times as fast when nobody is
+   aboard to shoot back.
+
+## As built (stage 1, piece 3a)
+
+Built 2026-12-23 on `claude/ship-combat-piece3-30056c`, on the owner's "Change
+question 1": aiming, and who comes to a fight. Every number and line is DRAFT;
+the numbers are `generation.json` `travel.stations.guns` (`kinds`, `fight`).
+Approved by the owner the same day (see "Questions for the owner (piece 3a)").
+
+**How it plays.** The guns' panel has "Aim at:" with Hull, Guns and Engines, one
+choice for every gun, changed at any time. A fight begins aimed at the hull.
+Under it the panel says how many shots in 100 go where they are aimed; above,
+how many of her guns still fire and what her engines have left.
+
+| Aim at | A shot on the mark | In the end |
+| --- | --- | --- |
+| Hull | every shot takes its 8 | No hull: crippled |
+| Guns | 25 of 100 off one gun until it is below 50 (three shots), then the next; 4 hull | None left: she fires no more and tries to get away, half the tries working |
+| Engines | 34 of 100 off them (three shots); 4 hull; it lands in her engine room | Each makes her less likely to get away. At nothing she cannot, and goes on firing |
+
+- With neither guns nor engines she is crippled, whatever her hull, and can be
+  boarded.
+- Half the shots go where they are aimed; 60 in 100 with another bridge officer
+  at the sensors, 70 with a Sensors officer. A shot off its mark lands anywhere
+  and takes its 8.
+- **The plan of her deck** marks her engine room while it is aimed at, with
+  anyone at the sensors. A hit on her guns lands anywhere: there is no gun on
+  her deck. On a grey saucer, which has no engine room, so does one on her
+  engines.
+- Met again she is as she was left.
+
+**Who comes.** The one click at Contact wakes whom it did, a Gunner and someone
+to patch, and nobody else. Of those awake, called in this order, whatever the
+hour, and sent back when the fight ends:
+
+1. a Gunner, someone to patch, someone to mend, as before;
+2. whoever has the Pilot's and the Sensors job, if they can walk to the post.
+   Nobody without the job is sent, and the calls in 1 and 3 take them only with
+   nobody else;
+3. one more person for every gun in reach, unless the tactical console is in
+   reach, from where one works them all. The last called goes to patch or mend
+   if nobody else can.
+
+Someone at the helm takes 0.15 off the chance that breaking off fails (another
+bridge officer half of that), never below 0.05.
+
+**The fights as built** (`TestFightTable` with `LP_AIM`, `LP_GUNS`,
+`LP_SENSORS`; 27 meetings a row, seeds 12 to 41 less three whose rival had gone;
+6 awake, doorways clear). Each cell is won / she left / beaten, and the player's
+own hull left on average.
+
+| Against | Hull | Guns, then hull | Guns, then engines | Engines, then guns |
+| --- | --- | --- | --- | --- |
+| Freighter, one gun | 10 / 5 / 12, hull 3 | 5 / 22 / 0, hull 57 | 14 / 13 / 0, hull 57 | 16 / 0 / 11, hull 9 |
+| the same, Sensors officer | as above | 3 / 23 / 1, hull 57 | 18 / 8 / 1, hull 57 | 24 / 0 / 3, hull 23 |
+| Freighter, two guns | 27 / 0 / 0, hull 52 | 11 / 16 / 0, hull 83 | 20 / 7 / 0, hull 83 | 27 / 0 / 0, hull 57 |
+| the same, Sensors officer | as above | 9 / 18 / 0, hull 86 | 24 / 3 / 0, hull 86 | 27 / 0 / 0, hull 68 |
+| Warship, one gun | 0 / 0 / 27, hull 0 | 1 / 1 / 25, hull 0 | 1 / 1 / 25, hull 0 | 0 / 0 / 27, hull 0 |
+| the same, Sensors officer | as above | 0 / 6 / 21, hull 4 | 2 / 4 / 21, hull 4 | 0 / 0 / 27, hull 0 |
+| Warship, two guns | 0 / 0 / 27, hull 0 | 8 / 18 / 1, hull 34 | 22 / 4 / 1, hull 34 | 6 / 0 / 21, hull 1 |
+| the same, Sensors officer | as above | 6 / 19 / 2, hull 46 | 21 / 4 / 2, hull 46 | 17 / 0 / 10, hull 14 |
+| Scout, one gun | 25 / 2 / 0, hull 74 | not run | 16 / 11 / 0, hull 82 | 27 / 0 / 0, hull 65 |
+
+- **Against an equal ship** her engines first wins most (16 of 27) and is beaten
+  11 times; her guns and then her engines wins 14 and is never beaten, but she
+  gets away 13 times. The hull wins 10. The fight is about even, and the aim
+  chooses which way it goes wrong.
+- **Against a warship** one gun loses, as approved. With two worked guns, her
+  guns first wins 22 of 27, her engines first 6, the hull none.
+- **Against a ship you outgun** the hull or the engines win all 27.
+- **Against a scout** the hull is quickest and costs least. Her engines first
+  also catches the two that get away, for more damage.
+- No aim is best everywhere. Someone at the sensors is worth most to her engines
+  (against an equal ship 16 won becomes 24).
+
+On piece 2b's own 16 fights: the hull, beaten 9, she left 6, crippled 1; engines
+first, crippled 10, beaten 6; guns first, crippled 8, she left 8. In those 48
+nobody died, every hole was patched and all damage mended within 6,000 ticks.
+
+**Tuned while building,** all in data. As the note had them, her guns first was
+plainly best. `engines_hurt` is 34, not 20. `flee_disarmed` is 0.5, twice
+`flee_chance`. `mark_hull`, new, is 0.5: with every shot taking its whole hull,
+aiming at the hull was never better than aiming at anything else. Question 2.
+
+**Kept out of everything else.** The aim is part of the saved fight and asked
+nowhere without one: an empty ship is shot at as before, one person comes to its
+guns however many there are, and nobody to the bridge
+(`TestDerelictCallsNobodyMore`). The new calls are made only from a fight's own
+look at its crew. In the shared code (`workerai/post_call.go`) `CallHolder` and
+`WorkingAs` are new and only a fight uses them; `CallToPost` and `CallToWork`
+take a list of those to call last, empty outside a fight, and pass over anyone
+already at that work. No colony or rival calls any of them. No shared roll is
+drawn. `TestNoFightNothingHappens` also checks these.
+
+**Found on the way.**
+
+- *A post given up for the whole fight.* Routes are rationed to ten a tick, and
+  someone who gets none strikes the post off until bedtime. As a fight begins
+  everyone wants one. In a fight those called try again every 60 ticks. The
+  same can happen outside a fight, as before; it was not touched.
+- *Two buttons under each other* overlapped by a few pixels, in every structure
+  panel. Mended. Fire and Break off stand side by side, so the panel fits the
+  screen with everything damaged.
+
+**Differences from the note.** The three numbers above. "Hits" and "Hull tiles
+opened" are one line now.
+
+**Saved.** `Fight.Aim`; `Ship.DriveHurt` and `GunHurt` on the other ship too.
+`CampaignVersion` is 17; a save of 16 is refused.
+
+**Checks.** `fight_aim_test.go`, `ship_claim_test.go`, and the fight, gun and
+damage tests; vmtest `ship_fight_guns` and `ship_fight_engines` (new),
+`ship_fight`, `ship_fight_lost`, `ship_fight_damage`, `ship_guns`, and two others
+that show the panel's buttons, `race_hive_takeover` and `autonz_materials`. Not
+run: the full `make test`, `make vmtest-all`, the soaks.
+
+**Art wanted.** Nothing new.
+
+### Questions for the owner (piece 3a)
+
+**Answered** (2026-12-23). Asked by the coordinator "Is 3a right as built, with
+those three as they are?", the owner answered: "Yes, run full set". That is the
+owner's approval of the build and of the three recommendations; the wording of
+each is the build session's, not the owner's. By it:
+
+- a claimed ship's engines and guns are whole again;
+- a shot on her guns or engines takes half its hull;
+- a silenced ship's tries to get away work half the time.
+
+The questions as they were put:
+
+1. **What becomes of a ship's shot-out engines and guns when you claim her?**
+   *Recommended, and built:* they are whole again, because nothing aboard her
+   can be mended by your Engineer. *Alternative:* her engines stay out, and she
+   travels at regular speed until you build an engine room station aboard and
+   someone mends them.
+2. **Does a shot that hits her guns or engines do less to her hull?**
+   *Recommended, and built:* half as much, so the hull is a choice of its own
+   and a ship you take by her guns and engines is less of a wreck.
+   *Alternative:* the full amount; then there is never a reason to aim at the
+   hull.
+3. **How easily does a silenced ship get away?** *Recommended, and built:* each
+   try works half the time, and against an equal ship she escapes in about half
+   the fights. *Alternative:* a quarter, as when her hull is low; then silencing
+   her first is the best answer to nearly every ship.
 
 ## Open question for piece 2 (2026-12-23)
 

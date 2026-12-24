@@ -166,6 +166,11 @@ type GunsConfig struct {
 type GunKind struct {
 	ReloadTicks int `json:"reload_ticks"`
 	Hull        int `json:"hull"`
+	// GunsHurt and EnginesHurt are what a shot aimed at the other ship's
+	// guns or engines, and on the mark, takes off one gun's condition or the
+	// engines' (of 100), beside the hull.
+	GunsHurt    float64 `json:"guns_hurt"`
+	EnginesHurt float64 `json:"engines_hurt"`
 	// Firing is the cells of ship_damage.png (x, y) drawn over the gun as it
 	// fires, one after another.
 	Firing [][2]int `json:"firing"`
@@ -237,14 +242,15 @@ func defaultTravelConfig() TravelConfig {
 			LifeSupport: LifeSupportConfig{WearPerAwake: 0.25, PerDay: 4, Floor: 50, Mark: 70, StaleRefillMult: 2},
 			Guns: GunsConfig{Munition: "munitions", HullFull: 100, HoleOneIn: 3, HoleTiles: 2, NeverWrecked: []string{"helm"},
 				Wreckage: "wrecked_machine", Marks: []string{"hit_scorch", "hit_scorch_wide"},
-				Kinds: map[string]GunKind{"autocannon": {ReloadTicks: 300, Hull: 8, Firing: [][2]int{{0, 64}, {32, 64}}}},
+				Kinds: map[string]GunKind{"autocannon": {ReloadTicks: 300, Hull: 8, GunsHurt: 25, EnginesHurt: 34, Firing: [][2]int{{0, 64}, {32, 64}}}},
 				Rivals: map[string]ShipClassGuns{
 					"scout":     {Hull: 60, Guns: 1, ReloadTicks: 600, HullPerHit: 8},
 					"freighter": {Hull: 100, Guns: 1, ReloadTicks: 300, HullPerHit: 8},
 					"colony":    {Hull: 100, Guns: 1, ReloadTicks: 300, HullPerHit: 8},
 					"warship":   {Hull: 140, Guns: 2, ReloadTicks: 300, HullPerHit: 8},
 				},
-				Fight: FightConfig{ReadyTicks: 500, BreakTicks: 300, FleeBelow: 0.25, FleeTicks: 600, FleeChance: 0.25,
+				Fight: FightConfig{ReadyTicks: 500, BreakTicks: 300, FleeBelow: 0.25, FleeTicks: 600, FleeChance: 0.25, FleeDisarmed: 0.5,
+					OnMark: 0.5, SensorsMark: 0.2, MarkHull: 0.5, EngineRoom: "Engine Room", PilotBreak: 0.15, BreakLeast: 0.05,
 					HurtReach: 1, HurtKinds: []string{"cut", "burn", "break"}, HurtSeverity: map[string]int{"minor": 70, "serious": 25, "grave": 5},
 					HurtHealth: 6, ClearTicks: 4500, RepairHull: 10,
 					GunHurt: 60, DriveHurt: 40, AirHurt: 25, ShieldHurt: 25, GunWorksFrom: 50,

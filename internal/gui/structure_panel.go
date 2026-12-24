@@ -33,10 +33,17 @@ type PanelRowView struct {
 	Action  string        // action
 	Toggles []PanelToggle // group_toggles
 	Plan    *DeckPlan     // deck_plan
+	Choices []PanelChoice // choice: buttons side by side, one of them on or none
 }
 
 // PanelTarget is one selectable site.
 type PanelTarget struct{ ID, Label string }
+
+// PanelChoice is one button of a choice: On is the one chosen.
+type PanelChoice struct {
+	Action, Label string
+	On            bool
+}
 
 // PanelToggle is one rung group: On is "the player has taken it over".
 type PanelToggle struct {
@@ -62,6 +69,9 @@ const (
 
 func (e StructurePanelActionEvent) GetType() event.EventType { return StructurePanelActionEventType }
 func (e StructurePanelToggleEvent) GetType() event.EventType { return StructurePanelToggleEventType }
+
+// panelButtonH is how high a button of the panel is.
+var panelButtonH = 32
 
 // OpenStructurePanel shows v (rebuilt in place when it is already up).
 func (h *HUDScreen) OpenStructurePanel(v PanelView) {
@@ -132,8 +142,33 @@ func (h *HUDScreen) OpenStructurePanel(v PanelView) {
 				}
 				event.GetQueuedInstance().QueueEvent(StructurePanelActionEvent{Action: act, Target: target})
 			}
+			b.GetStyle().Height = &panelButtonH
 			m.AddChild(b)
-			y += 36
+			y += panelButtonH + 6
+		case "choice":
+			x := 14
+			if r.Label != "" {
+				l := minui.NewLabel(fmt.Sprintf("panel_choice_%d", i), r.Label)
+				l.SetPosition(14, y+7)
+				m.AddChild(l)
+				x = 90
+			}
+			bw := (w-14-x)/max(len(r.Choices), 1) - 6
+			for _, c := range r.Choices {
+				act, label := c.Action, c.Label
+				if c.On {
+					label = "> " + label + " <"
+				}
+				b := minui.NewButton("panel_action_"+act, label)
+				b.SetBounds(minui.Rect{X: x, Y: y, Width: bw, Height: panelButtonH})
+				b.GetStyle().Width, b.GetStyle().Height = &bw, &panelButtonH
+				b.OnClick = func() {
+					event.GetQueuedInstance().QueueEvent(StructurePanelActionEvent{Action: act})
+				}
+				m.AddChild(b)
+				x += bw + 6
+			}
+			y += panelButtonH + 6
 		case "group_toggles", "world_toggle", "material_select":
 			for _, tg := range r.Toggles {
 				group := tg.ID

@@ -57,6 +57,12 @@ type playerShip struct {
 	// gunCallWait counts the looks until somebody is looked for again.
 	gunCalled   *ecs.Entity
 	gunCallWait int
+	// moreGunners is who a fight called to the guns the first cannot work;
+	// bridgeCalled the Pilot and the Sensors officer called to their posts;
+	// fightCallWait as gunCallWait for both (fight_crew.go). Not saved.
+	moreGunners   []*ecs.Entity
+	bridgeCalled  []*ecs.Entity
+	fightCallWait int
 	// patchCalled is who a fight called to patch, patchCallWait as
 	// gunCallWait; suitWait is the looks before each is sent for their
 	// outfit, or to stow it, again (ship_fight.go). Not saved.

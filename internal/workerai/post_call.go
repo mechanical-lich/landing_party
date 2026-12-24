@@ -19,19 +19,25 @@ import (
 // returns them; nil when nobody can come: nobody free, or none who can walk to one. Those whose job it is
 // are called first; then those who chose their own job before those the
 // player gave one; then those on shift; then the most apt.
-func CallToPost(level *world.Level, sname, job string) *ecs.Entity {
+//
+// Those already working at it are not called again, and those last names are
+// called only with nobody else who can come.
+func CallToPost(level *world.Level, sname, job string, last ...func(*ecs.Entity) bool) *ecs.Entity {
 	j := lives.Get().Job(job)
 	if level == nil || !postJob(j) || lives.Now == nil {
 		return nil
 	}
 	var best *ecs.Entity
-	bestRank := -1.0
+	bestRank := noRank
 	for _, e := range level.Entities {
 		if !components.IsColonyWorker(e, sname) || !free(e) || lifeOf(e).Called != "" {
 			continue
 		}
 		l := lifeOf(e)
-		rank := 100 + aptitude(e, j.Stat)
+		if l.Job == job && PhaseOf(e) == lives.PhaseWork && workingAt(level, e, j) {
+			continue
+		}
+		rank := 100 + aptitude(e, j.Stat) + lastRank(e, last)
 		for _, t := range l.Traits {
 			if hasStr(j.Traits, t) {
 				rank += 3
@@ -58,6 +64,63 @@ func CallToPost(level *world.Level, sname, job string) *ecs.Entity {
 	return best
 }
 
+// noRank is below every rank a call can give.
+const noRank = -1e9
+
+// lastRank is what puts e behind everyone last does not name.
+func lastRank(e *ecs.Entity, last []func(*ecs.Entity) bool) float64 {
+	for _, f := range last {
+		if f != nil && f(e) {
+			return -1e6
+		}
+	}
+	return 0
+}
+
+// CallHolder calls one of sname's people whose own job is job to its posts,
+// whatever the hour; nil when someone is at work there already, or none of
+// them is free and can walk to one. Nobody of another job is called.
+func CallHolder(level *world.Level, sname, job string) *ecs.Entity {
+	j := lives.Get().Job(job)
+	if level == nil || !postJob(j) || lives.Now == nil || AtWorkAs(level, sname, job) {
+		return nil
+	}
+	for _, e := range level.Entities {
+		if components.IsColonyWorker(e, sname) && free(e) && lifeOf(e).Job == job && lifeOf(e).Called == "" && reachablePost(level, e, j.Posts) {
+			lifeOf(e).Called = job
+			leavePost(e)
+			return e
+		}
+	}
+	return nil
+}
+
+// WorkingAs is how many of sname's people on level work as job now, called
+// or on their own shift, at one of its posts or able to reach one.
+func WorkingAs(level *world.Level, sname, job string) int {
+	j, n := lives.Get().Job(job), 0
+	if level == nil || !postJob(j) {
+		return 0
+	}
+	for _, e := range level.Entities {
+		if components.IsColonyWorker(e, sname) && workingAt(level, e, j) {
+			n++
+		}
+	}
+	return n
+}
+
+// workingAt reports e working as j now, at one of its posts or able to
+// reach one.
+func workingAt(level *world.Level, e *ecs.Entity, j *lives.Job) bool {
+	l := lifeOf(e)
+	if l == nil || l.WorkingJob() != j.ID || PhaseOf(e) != lives.PhaseWork || !upAndAbout(e) {
+		return false
+	}
+	_, st := manning(level, e)
+	return st != nil && hasStr(j.Posts, st.Blueprint) || reachablePost(level, e, j.Posts)
+}
+
 // EndCall lets someone called go back to their own job and hours.
 func EndCall(e *ecs.Entity) {
 	if l := components.LifeOf(e); l != nil && l.Called != "" {
@@ -74,14 +137,7 @@ func AtWorkAs(level *world.Level, sname, job string) bool {
 		return false
 	}
 	for _, e := range level.Entities {
-		if !components.IsColonyWorker(e, sname) {
-			continue
-		}
-		l := lifeOf(e)
-		if l == nil || l.WorkingJob() != job || PhaseOf(e) != lives.PhaseWork || !upAndAbout(e) {
-			continue
-		}
-		if _, st := manning(level, e); st != nil && hasStr(j.Posts, st.Blueprint) || reachablePost(level, e, j.Posts) {
+		if components.IsColonyWorker(e, sname) && workingAt(level, e, j) {
 			return true
 		}
 	}
@@ -144,20 +200,20 @@ func CanAnswer(level *world.Level, e *ecs.Entity, job string) bool {
 // CallToWork calls one of sname's people on level to job, one with no post,
 // whatever their own job and hours, as CallToPost does to a post: those
 // whose job it is first, then those who chose their own, then the most apt.
-// nil when nobody is free. Nobody already called is.
-func CallToWork(level *world.Level, sname, job string) *ecs.Entity {
+// nil when nobody is free. Nobody already called is; last as CallToPost's.
+func CallToWork(level *world.Level, sname, job string, last ...func(*ecs.Entity) bool) *ecs.Entity {
 	j := lives.Get().Job(job)
 	if level == nil || j == nil || lives.Now == nil {
 		return nil
 	}
 	var best *ecs.Entity
-	bestRank := -1.0
+	bestRank := noRank
 	for _, e := range level.Entities {
 		if !components.IsColonyWorker(e, sname) || !free(e) || lifeOf(e).Called != "" {
 			continue
 		}
 		l := lifeOf(e)
-		rank := 100 + aptitude(e, j.Stat)
+		rank := 100 + aptitude(e, j.Stat) + lastRank(e, last)
 		if l.JobSetBy == "" {
 			rank += 2000
 		}

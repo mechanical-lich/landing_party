@@ -1,0 +1,43 @@
+{"name":"ship_fight_guns","seed":103,"config":{"rivalsByCount":true}}
+# Ship combat, stage 1, piece 3a (docs/brainstorm/ship_combat_plan.md): aiming at
+# her guns. The panel has three aims, the hull chosen; aimed at her guns they are
+# silenced and she tries to get away; the hull then finishes it.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"Aim"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"103"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:vessel_next"}
+{"op":"click","target":"title:vessel_next"}
+{"op":"click","target":"title:vessel_next"}
+{"op":"assert","path":"title_fields.setup.0","eq":"Military ship"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"wait","ticks":5}
+{"op":"debug","cmd":"wake 8"}
+{"op":"debug","cmd":"hour 9"}
+{"op":"debug","cmd":"place autocannon -6 2"}
+{"op":"debug","cmd":"rival_expedition mirror transport survey"}
+{"op":"debug","cmd":"prisoners ship 4"}
+{"op":"wait","ticks":5}
+{"op":"click","target":"popup:fight"}
+{"op":"wait","ticks":15}
+{"op":"assert","path":"guns.fight.on","eq":true}
+{"op":"assert","path":"guns.fight.aim","eq":""}
+{"op":"assert","path":"guns.fight.her_guns","eq":1}
+{"op":"screenshot","name":"aim_hull"}
+{"op":"click","target":"modal:structurePanel:panel_action_aim_guns"}
+{"op":"wait","ticks":12}
+{"op":"assert","path":"guns.fight.aim","eq":"guns"}
+{"op":"screenshot","name":"aim_guns"}
+{"op":"wait_until","path":"guns.fight.her_guns","eq":0,"max_ticks":8000}
+{"op":"wait","ticks":12}
+{"op":"assert","path":"guns.fight.on","eq":true}
+{"op":"screenshot","name":"her_guns_silent"}
+{"op":"click","target":"modal:structurePanel:panel_action_aim_engines"}
+{"op":"wait_until","path":"guns.fight.on","eq":false,"max_ticks":8000}
+{"op":"wait","ticks":12}
+{"op":"assert","path":"guns.fight.ended","eq":"crippled"}
+{"op":"screenshot","name":"crippled"}

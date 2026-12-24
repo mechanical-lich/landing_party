@@ -4670,7 +4670,13 @@ func vmGuns(wm *WorldManager) map[string]any {
 			}
 		}
 		out["fight"] = map[string]any{"on": f.On(), "ended": f.Ended, "ticks": f.Ticks, "shots": f.Shots, "class": f.Class,
+			"aim": f.Aim, "gunners": workerai.WorkingAs(sh.level(), sh.name(), jobGunner), "bridge_called": len(sh.bridgeCalled),
 			"breaking": f.Breaking > 0, "clearing": f.Clearing, "suited": suited, "own_hull": sh.rec.HullLeft(), "own_holes": len(sh.breaches())}
+	}
+	if e := wm.Campaign.Fight; e != nil && e.ShipID == sh.rec.ID && wm.Campaign.ShipByID(e.EnemyID) != nil {
+		ft := out["fight"].(map[string]any)
+		her := wm.Campaign.ShipByID(e.EnemyID)
+		ft["her_guns"], ft["her_engines"] = her.HerGunsLeft(len(e.Load)), her.HerEngines()
 	}
 	if sh.damaged() {
 		n, _ := sh.gunsOut()

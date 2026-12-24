@@ -1,6 +1,10 @@
 package campaign
 
-import "github.com/mechanical-lich/landing_party/internal/history"
+import (
+	"fmt"
+
+	"github.com/mechanical-lich/landing_party/internal/history"
+)
 
 // A fight between two ships (docs/brainstorm/ship_combat_plan.md, stage 1,
 // piece 2a). It begins with the answer Fight to a meeting: the other
@@ -51,12 +55,45 @@ type Fight struct {
 	// many they made.
 	Fleeing int `json:"fleeing,omitempty"`
 	Flights int `json:"flights,omitempty"`
+	// Aim is what of hers the player's guns are aimed at: AimHull (""),
+	// AimGuns or AimEngines (stage 1, piece 3a).
+	Aim string `json:"aim,omitempty"`
 	// Ended is how it ended, "" while it goes on. Clearing is the ticks left
 	// for the crew to patch the last holes before they stow their outfits
 	// (0: done).
 	Ended    string `json:"ended,omitempty"`
 	Clearing int    `json:"clearing,omitempty"`
 }
+
+// What the player's guns are aimed at in a fight (Fight.Aim).
+const (
+	AimHull    = ""
+	AimGuns    = "guns"
+	AimEngines = "engines"
+)
+
+// HerGun is gun i of a ship that is not the player's, as Ship.GunHurt keeps
+// its damage: she has no gun on her deck, so it goes by number.
+func HerGun(i int) string { return fmt.Sprintf("gun%d", i+1) }
+
+// HerGunOut reports gun i of the other ship silent.
+func (s *Ship) HerGunOut(i int) bool {
+	return 100-s.GunHurt[HerGun(i)] < TravelCfg().Stations.Guns.Fight.GunWorksFrom
+}
+
+// HerGunsLeft is how many of the other ship's of guns still fire.
+func (s *Ship) HerGunsLeft(of int) int {
+	n := 0
+	for i := 0; i < of; i++ {
+		if !s.HerGunOut(i) {
+			n++
+		}
+	}
+	return n
+}
+
+// HerEngines is the condition of the other ship's engines, 0 to 100.
+func (s *Ship) HerEngines() float64 { return max(100-s.DriveHurt, 0) }
 
 // On reports a fight going on.
 func (f *Fight) On() bool { return f != nil && f.Ended == "" }
@@ -87,6 +124,26 @@ type FightConfig struct {
 	FleeBelow  float64 `json:"flee_below"`
 	FleeTicks  int     `json:"flee_ticks"`
 	FleeChance float64 `json:"flee_chance"`
+	// With every gun of hers out she tries to get away whatever her hull, and
+	// a try works FleeDisarmed of the time. Damaged engines make any try less
+	// likely by as much as they have lost; at nothing she cannot try.
+	FleeDisarmed float64 `json:"flee_disarmed"`
+	// OnMark is the share of aimed shots that go where they are aimed, with
+	// nobody at the sensors; a Sensors officer adds SensorsMark, another
+	// bridge officer the cover share of it.
+	OnMark      float64 `json:"on_mark"`
+	SensorsMark float64 `json:"sensors_mark"`
+	// MarkHull is the share of its hull a shot on the mark still takes: what
+	// goes into her guns or engines is spent there.
+	MarkHull float64 `json:"mark_hull"`
+	// EngineRoom is the room of her deck a hit on her engines lands in (a
+	// deck with none: anywhere).
+	EngineRoom string `json:"engine_room"`
+	// A Pilot at the helm takes PilotBreak off the chance a try to break off
+	// fails (another bridge officer the cover share of it), never below
+	// BreakLeast.
+	PilotBreak float64 `json:"pilot_break"`
+	BreakLeast float64 `json:"break_least"`
 	// A hit hurts everyone within HurtReach tiles of it: a wound of one of
 	// HurtKinds, its severity by the weights HurtSeverity. A body that takes
 	// no wounds loses HurtHealth.

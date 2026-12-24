@@ -9,8 +9,8 @@ import (
 // The plan of the ship alongside in the guns' panel (ship_combat_plan.md,
 // stage 1, piece 2a; the owner's approval of 2026-12-23: how much is shown
 // depends on the sensors). Nobody at the sensor console: the hull's outline
-// and its holes. Another bridge officer: the rooms, and where the hits
-// landed. A Sensors officer: her crew, and which rooms have no air.
+// and its holes. Another bridge officer: the rooms, where the hits
+// landed, and her engine room while the guns are aimed at her engines. A Sensors officer: her crew, and which rooms have no air.
 
 // sensorSteps is how much of another ship sh's sensors show now, 0 to 2.
 func (sh *playerShip) sensorSteps() int {
@@ -78,6 +78,13 @@ func (wm *WorldManager) deckPlan(sh *playerShip, rec *campaign.Ship, loc *campai
 		for _, t := range deck {
 			if t[2] == z && lvl.Airless(t[0], t[1], z) {
 				mark(t[0], t[1], gui.PlanNoAir)
+			}
+		}
+	}
+	if steps >= 1 && wm.fighting(sh) && wm.Campaign.Fight.Aim == campaign.AimEngines {
+		for _, t := range engineRoom(lvl, deck) {
+			if t[2] == z {
+				mark(t[0], t[1], gui.PlanAim)
 			}
 		}
 	}

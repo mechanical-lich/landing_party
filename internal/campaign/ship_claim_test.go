@@ -19,12 +19,16 @@ func TestClaimingAHeldShip(t *testing.T) {
 	if why := c.CanClaim(c.ShipsOf(OwnerPlayer)[0]); why == "" {
 		t.Error("the player's own ship can be claimed")
 	}
+	s.DriveHurt, s.GunHurt = 100, map[string]float64{HerGun(0): 75}
 	if _, err := c.ClaimShip(s, "Patient Heron"); err != nil {
 		t.Fatal(err)
 	}
 	// A rival's hull flew under its own drive: no drive to build (decision 22).
 	if s.ID != e.FleetID || s.Owner != OwnerPlayer || s.Fleet != nil || !s.Deck || s.Make != mk || s.Title != "Patient Heron" || s.LocationID != "p2" || s.NeedsDrive {
 		t.Errorf("the claimed ship: %+v", s)
+	}
+	if s.DriveHurt != 0 || s.GunHurt != nil {
+		t.Errorf("claimed with her engines at %.0f and guns %v", s.HerEngines(), s.GunHurt)
 	}
 	if c.FleetByID(s.ID) != nil || len(c.FactionShips()) != before-1 || c.FleetByPresence(f.Presence.ID) != nil {
 		t.Errorf("the faction still has the ship: %d ships, was %d", len(c.FactionShips()), before)

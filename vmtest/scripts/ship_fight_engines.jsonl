@@ -1,0 +1,62 @@
+{"name":"ship_fight_engines","seed":101,"config":{"rivalsByCount":true}}
+# Ship combat, stage 1, piece 3a: her engines, then her guns. Two guns with
+# somebody at each, a Pilot and a Sensors officer called to their posts; her
+# engine room is marked on the plan. With her engines out she fights on and
+# cannot leave; then her guns are aimed at till she is crippled, and boarded.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"Aim"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"101"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:vessel_next"}
+{"op":"click","target":"title:vessel_next"}
+{"op":"click","target":"title:vessel_next"}
+{"op":"assert","path":"title_fields.setup.0","eq":"Military ship"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"wait","ticks":5}
+{"op":"debug","cmd":"wake 8"}
+{"op":"debug","cmd":"hour 9"}
+{"op":"debug","cmd":"place autocannon -6 2"}
+{"op":"debug","cmd":"place autocannon -6 4"}
+{"op":"debug","cmd":"place sensor_console -3 -2"}
+{"op":"debug","cmd":"place helm 1 -2"}
+{"op":"debug","cmd":"setjob Asha sensors"}
+{"op":"debug","cmd":"setjob Dael pilot"}
+{"op":"debug","cmd":"rival_expedition mirror transport survey"}
+{"op":"debug","cmd":"prisoners ship 4"}
+{"op":"wait","ticks":5}
+{"op":"click","target":"popup:fight"}
+{"op":"wait","ticks":15}
+{"op":"assert","path":"guns.fight.on","eq":true}
+{"op":"click","target":"modal:structurePanel:panel_action_aim_engines"}
+{"op":"wait_until","path":"guns.fight.gunners","gte":2,"max_ticks":1500}
+{"op":"wait","ticks":250}
+{"op":"screenshot","name":"two_gunners"}
+{"op":"wait_until","path":"guns.fight.her_engines","eq":0,"max_ticks":8000}
+{"op":"wait","ticks":12}
+{"op":"assert","path":"guns.fight.on","eq":true}
+{"op":"assert","path":"posts.staff.sensors","eq":1}
+{"op":"assert","path":"posts.staff.pilot","eq":1}
+{"op":"screenshot","name":"engines_out"}
+{"op":"click","target":"modal:structurePanel:panel_action_aim_guns"}
+{"op":"wait_until","path":"guns.fight.on","eq":false,"max_ticks":8000}
+{"op":"wait","ticks":12}
+{"op":"assert","path":"guns.fight.ended","eq":"crippled"}
+{"op":"screenshot","name":"crippled"}
+{"op":"click","target":"modal:structurePanel:close"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":60}
+{"op":"click","target":"tab:starmap"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"dash:returnSiteBtn"}
+{"op":"wait_until","path":"state","eq":"site","max_ticks":60}
+{"op":"key","key":"Space"}
+{"op":"debug","cmd":"reveal map"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"boarded"}

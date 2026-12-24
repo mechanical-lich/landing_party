@@ -18,6 +18,7 @@ const (
 	PlanHull           // the outer wall
 	PlanDeck           // inside the hull
 	PlanWall           // a wall between rooms, or a door
+	PlanAim            // deck the guns are aimed at
 	PlanNoAir          // deck with no air
 	PlanHit            // where a hit landed
 	PlanCrew           // someone of hers
@@ -29,6 +30,7 @@ var planColours = map[PlanCell]color.RGBA{
 	PlanHull:  {150, 160, 175, 255},
 	PlanDeck:  {52, 60, 76, 255},
 	PlanWall:  {96, 104, 120, 255},
+	PlanAim:   {104, 78, 58, 255},
 	PlanNoAir: {36, 62, 110, 255},
 	PlanHit:   {220, 150, 50, 255},
 	PlanCrew:  {110, 210, 120, 255},
