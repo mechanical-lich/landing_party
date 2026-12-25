@@ -948,7 +948,7 @@
     ],
     "drafted_to_hit": 2
   },
-  "_mood": "Stage 1: mood is base plus the mood traits' base shift plus the reasons, 0 to 100. Work speed is work_low at 0, 1 at base, work_high at 100. reasons: label (DRAFT), value, ticks it lasts (0: while its condition holds; 18,000 a day, the day length plan multiplied each by 24 so it lasts the same days). Wounds stage 1: hurt is held while wounded at the wounds' value (data/wounds.json: the severities' and kinds' mood), not its own; treated follows a Medic's treatment. Wounds stage 2: friend_hurt and kin_hurt are felt by a person's friends and kin when they go down with a wound and again when one turns infected (labelled with who it is for); a death of a wound is grief, as any death.",
+  "_mood": "Stage 1: mood is base plus the mood traits' base shift plus the reasons, 0 to 100. Work speed is work_low at 0, 1 at base, work_high at 100. reasons: label (DRAFT), value, ticks it lasts (0: while its condition holds; 18,000 a day, the day length plan multiplied each by 24 so it lasts the same days). Wounds stage 1: hurt is held while wounded at the wounds' value (data/wounds.json: the severities' and kinds' mood), not its own; treated follows a Medic's treatment. Wounds stage 2: friend_hurt and kin_hurt are felt by a person's friends and kin when they go down with a wound and again when one turns infected (labelled with who it is for); a death of a wound is grief, as any death. Wounds stage 3: sick is held while sick at the worst sickness's value (data/sickness.json), not its own; the worry is felt for someone down with a sickness too.",
   "mood": {
     "base": 50,
     "work_low": 0.8,
@@ -1107,6 +1107,11 @@
       "hurt": {
         "label": "Hurt",
         "value": -5,
+        "ticks": 0
+      },
+      "sick": {
+        "label": "Sick",
+        "value": -3,
         "ticks": 0
       },
       "treated": {

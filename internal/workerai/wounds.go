@@ -6,6 +6,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/components"
 	"github.com/mechanical-lich/landing_party/internal/emotes"
 	"github.com/mechanical-lich/landing_party/internal/lives"
+	"github.com/mechanical-lich/landing_party/internal/sickness"
 	"github.com/mechanical-lich/landing_party/internal/task_requests"
 	"github.com/mechanical-lich/landing_party/internal/world"
 	"github.com/mechanical-lich/landing_party/internal/wounds"
@@ -54,10 +55,13 @@ const (
 // a person who got up (the game's news).
 var OnWoundChange func(e *ecs.Entity, res wounds.StepResult)
 
-// IsDown reports whether e is down with a grave wound.
+// IsDown reports whether e is down, with a grave wound or a grave sickness.
 func IsDown(e *ecs.Entity) bool {
-	wc := components.WoundsOf(e)
-	return wc != nil && wc.Down
+	if wc := components.WoundsOf(e); wc != nil && wc.Down {
+		return true
+	}
+	sc := components.SicknessOf(e)
+	return sc != nil && sc.Down
 }
 
 // Hurt reports whether e holds a wound.
@@ -81,45 +85,61 @@ func InBed(e *ecs.Entity) bool {
 	return inBed(w)
 }
 
-// TickWounds is a wounded body's turn, before its state runs: its wounds age,
-// heal (faster in a bed and treated) and may worsen; a rival's camp tends
-// its own; a person with a medkit and no Medic in reach dresses their own;
-// the hurt mood follows. true when the body is down and its turn was spent
-// lying there (the caller runs nothing else for it).
+// TickWounds is the turn of a body that is wounded or sick, before its state
+// runs: its wounds age, heal (faster in a bed and treated) and may worsen; a
+// rival's camp tends its own; a person with a medkit and no Medic in reach
+// dresses their own; its sicknesses run (sickness.go); the hurt and sick moods
+// follow. true when the body is down and its turn was spent lying there (the
+// caller runs nothing else for it).
 func TickWounds(level *world.Level, entity *ecs.Entity) bool {
-	wc := components.WoundsOf(entity)
-	if wc == nil || entity.HasComponent(rlcomponents.Dead) {
+	wc, sc := components.WoundsOf(entity), components.SicknessOf(entity)
+	if wc == nil && sc == nil || entity.HasComponent(rlcomponents.Dead) {
 		return false
 	}
-	if !wc.Down {
+	wasDown := IsDown(entity)
+	if !wasDown {
 		// Up again: off the floor and back to their day.
 		if ai, ok := entity.GetComponent(rlcomponents.AIMemory).(*rlcomponents.AIMemoryComponent); ok && ai.State == "down" {
 			ai.State = "idle"
 		}
 	}
-	if len(wc.List) == 0 {
+	hurt := wc != nil && len(wc.List) > 0
+	if wc != nil && !hurt && !Sick(entity) {
 		wc.Worry, wc.Worried = 0, nil // healed: a new hurt is a new worry
+	}
+	if !hurt && (sc == nil || len(sc.List) == 0 && sc.Dose == 0) {
 		return false
 	}
 	worker, _ := entity.GetComponent(components.Worker).(*components.WorkerComponent)
 	l := lifeOf(entity)
-	if l == nil && components.PrisonerOf(entity) == nil {
-		// No Medic and no day (a rival's or an observer run's people): the
-		// camp tends every wound, never with supplies, so none worsens. A
-		// prisoner has no camp: the holder's Medic treats them.
-		for i := range wc.List {
-			if !wc.List[i].Treated() {
-				wounds.Treat(&wc.List[i], wounds.TreatCamp)
+	var res wounds.StepResult
+	if hurt {
+		if l == nil && components.PrisonerOf(entity) == nil {
+			// No Medic and no day (a rival's or an observer run's people): the
+			// camp tends every wound, never with supplies, so none worsens. A
+			// prisoner has no camp: the holder's Medic treats them.
+			for i := range wc.List {
+				if !wc.List[i].Treated() {
+					wounds.Treat(&wc.List[i], wounds.TreatCamp)
+				}
 			}
+		} else if wc.List[0].Age%10 == 0 {
+			selfTreat(level, entity, wc)
 		}
-	} else if wc.List[0].Age%10 == 0 {
-		selfTreat(level, entity, wc)
+		res = wounds.Step(wc, wounds.StepOpts{InBed: inBed(worker), Roll: rand.Float64, Turn: turnMult(entity, l)})
+		if res.Damage > 0 {
+			infectionTakes(entity, wc, &res)
+		}
 	}
-	res := wounds.Step(wc, wounds.StepOpts{InBed: inBed(worker), Roll: rand.Float64, Turn: turnMult(entity, l)})
-	if res.Damage > 0 {
-		infectionTakes(entity, wc, &res)
+	sick := tickSickness(entity, l, inBed(worker), &res)
+	if sc = components.SicknessOf(entity); sc != nil {
+		// Down with either: up when neither keeps them down.
+		wc = components.WoundsOf(entity)
+		res.WentDown = res.WentDown && !wasDown
+		res.Up = wasDown && !IsDown(entity)
+		sick.WentDown = !wasDown && !res.WentDown && IsDown(entity)
 	}
-	if l != nil {
+	if l != nil && wc != nil {
 		for _, w := range res.Healed {
 			if id := rollMark(entity, l, w); id != "" {
 				res.Marks = append(res.Marks, wounds.Marked{ID: id, Wound: w})
@@ -127,19 +147,40 @@ func TickWounds(level *world.Level, entity *ecs.Entity) bool {
 		}
 		worryOver(level, entity, wc)
 	}
+	if OnSickness != nil && (len(sick.Began) > 0 || sick.Changed() || sick.WentDown) {
+		OnSickness(entity, sick)
+	}
 	if res.Changed() && OnWoundChange != nil {
 		OnWoundChange(entity, res)
 	}
 	if res.Died {
 		return true
 	}
-	if l != nil && lives.Now != nil && (len(wc.List) == 0 || wc.List[0].Age%10 == 0 || res.Up || res.WentDown) {
-		noteHurt(l, wc)
+	if l != nil && lives.Now != nil {
+		if hurt && (len(wc.List) == 0 || wc.List[0].Age%10 == 0 || res.Up || res.WentDown) {
+			noteHurt(l, wc)
+		}
+		if sc != nil && (len(sick.Began) > 0 || sick.Changed() || len(sc.List) > 0 && sc.List[0].Age%10 == 0) {
+			noteSick(l, sc)
+		}
 	}
-	if !wc.Down || worker == nil || worker.RogueControlled {
+	seekBed(level, entity, sick)
+	if !IsDown(entity) || worker == nil || worker.RogueControlled {
 		return false // the player's control ends on their next move (MainState.rogueDown)
 	}
 	return lieDown(level, entity, wc, worker)
+}
+
+// patientTurn is a clock of a hurt or sick body's turns, for what is looked at
+// every few of them: its first wound's age, else its first sickness's.
+func patientTurn(e *ecs.Entity) int {
+	if wc := components.WoundsOf(e); wc != nil && len(wc.List) > 0 {
+		return wc.List[0].Age
+	}
+	if sc := components.SicknessOf(e); sc != nil && len(sc.List) > 0 {
+		return sc.List[0].Age
+	}
+	return 0
 }
 
 // turnMult is the odds of an untreated day for e (stage 2): hungry, tired,
@@ -170,6 +211,9 @@ func infectionTakes(e *ecs.Entity, wc *components.WoundsComponent, res *wounds.S
 	if res.Killer != nil {
 		wc.DiedOf = wounds.Named(*res.Killer)
 	}
+	if k := feverOf(e); k != "" {
+		wc.DiedOf = sickness.Name(k) // the blood by now, not the wound (stage 3)
+	}
 	res.Died = true
 	e.AddComponent(&rlcomponents.DeadComponent{})
 }
@@ -195,7 +239,7 @@ func rollMark(e *ecs.Entity, l *components.LifeComponent, w components.Wound) st
 // were last whole.
 func worryOver(level *world.Level, e *ecs.Entity, wc *components.WoundsComponent) {
 	step := 0
-	if wc.Down {
+	if IsDown(e) {
 		step = 1
 	}
 	if wounds.Infected(wc) {
@@ -205,7 +249,7 @@ func worryOver(level *world.Level, e *ecs.Entity, wc *components.WoundsComponent
 	if rose {
 		wc.Worry = step
 	}
-	if wc.Worry == 0 || !rose && wc.List[0].Age%10 != 0 || lives.Now == nil || level == nil {
+	if wc.Worry == 0 || !Hurt(e) && !Sick(e) || !rose && patientTurn(e)%10 != 0 || lives.Now == nil || level == nil {
 		return
 	}
 	id := components.EnsureStableID(e)
@@ -260,20 +304,24 @@ func noteWorried(wc *components.WoundsComponent, id string) {
 
 // noteHurt keeps the hurt mood at the wounds' value (dropped once healed).
 func noteHurt(l *components.LifeComponent, wc *components.WoundsComponent) {
+	holdMood(l, MoodHurt, wounds.MoodValue(wc))
+}
+
+// holdMood keeps a mood reason held while its condition lasts at v; 0 drops it.
+func holdMood(l *components.LifeComponent, id string, v int) {
 	now := lives.Now()
-	v := wounds.MoodValue(wc)
 	if v == 0 {
-		if lives.HasMood(l, MoodHurt) {
-			lives.DropMood(l, MoodHurt, now)
+		if lives.HasMood(l, id) {
+			lives.DropMood(l, id, now)
 		}
 		return
 	}
 	for _, m := range l.Moods {
-		if m.ID == MoodHurt && m.Value == v {
+		if m.ID == id && m.Value == v {
 			return
 		}
 	}
-	lives.AddMoodValue(l, MoodHurt, v, 0, now)
+	lives.AddMoodValue(l, id, v, 0, now)
 }
 
 // lieDown is a downed body's turn: in a bed it rests there; carried, it is
@@ -306,8 +354,8 @@ func lieDown(level *world.Level, entity *ecs.Entity, wc *components.WoundsCompon
 		}
 		worker.CurrentTask = nil
 	}
-	if wc.List[0].Age%15 == 0 {
-		if wounds.Infected(wc) {
+	if patientTurn(entity)%15 == 0 {
+		if wounds.Infected(wc) || Sick(entity) {
 			emotes.Set(entity, emotes.Infected, 8, 2)
 		} else {
 			emotes.Set(entity, emotes.Hurt, 8, 2)
@@ -376,7 +424,7 @@ func medicOn(level *world.Level, sname string) bool {
 
 func medicAtWork(e *ecs.Entity, sname string) bool {
 	l := components.LifeOf(e)
-	if l == nil || l.WorkingJob() != MedicJob || l.Drafted || !components.IsColonyWorker(e, sname) || IsDown(e) {
+	if l == nil || l.WorkingJob() != MedicJob || l.Drafted || !components.IsColonyWorker(e, sname) || IsDown(e) || SickWantsBed(e) {
 		return false
 	}
 	return lives.Now == nil || lives.PhaseAt(personName(e), l, lives.HourNow()) == lives.PhaseWork
@@ -477,7 +525,7 @@ func treaterOf(level *world.Level, target *ecs.Entity) *ecs.Entity {
 // carrying and who is not waiting out a failed carry.
 func needsCarry(level *world.Level, e *ecs.Entity) bool {
 	wc := components.WoundsOf(e)
-	if wc == nil || !wc.Down || e.HasComponent(rlcomponents.Dead) || Carried(level, e) || level.Tick < wc.NoCarryUntil {
+	if wc == nil || !IsDown(e) || e.HasComponent(rlcomponents.Dead) || Carried(level, e) || level.Tick < wc.NoCarryUntil {
 		return false
 	}
 	w, _ := e.GetComponent(components.Worker).(*components.WorkerComponent)
@@ -506,8 +554,30 @@ func downedNear(level *world.Level, e *ecs.Entity, sname string) *ecs.Entity {
 }
 
 // patientNear is the nearest person of the settlement on the level with a
-// wound not treated today whom no one is on the way to treat.
+// wound or a sickness not treated today whom no one is on the way to treat.
+// Someone on their feet whom e, unprotected, could only reach over radiated
+// ground is passed over for carryRetry ticks; someone down is gone to.
 func patientNear(level *world.Level, e *ecs.Entity, sname string) *ecs.Entity {
+	for {
+		o := nearestPatient(level, e, sname)
+		if o == nil || o == e || IsDown(o) {
+			return o
+		}
+		x, y, z, _ := posOf(o)
+		wc := components.WoundsOf(o)
+		if wc == nil || !radiatedWay(level, e, x, y, z) {
+			return o
+		}
+		wc.NoTreatUntil = level.Tick + carryRetry
+	}
+}
+
+// PatientNear is patientNear, for tests.
+func PatientNear(level *world.Level, e *ecs.Entity, sname string) *ecs.Entity {
+	return patientNear(level, e, sname)
+}
+
+func nearestPatient(level *world.Level, e *ecs.Entity, sname string) *ecs.Entity {
 	x, y, z, ok := posOf(e)
 	if !ok {
 		return nil
@@ -515,11 +585,14 @@ func patientNear(level *world.Level, e *ecs.Entity, sname string) *ecs.Entity {
 	var best *ecs.Entity
 	bestD := wounds.Get().Reach + 1
 	for _, o := range level.Entities {
-		if !components.IsColonyWorker(o, sname) && !components.HeldBy(o, sname) || !wounds.Untreated(components.WoundsOf(o)) || treaterOf(level, o) != nil {
+		if !components.IsColonyWorker(o, sname) && !components.HeldBy(o, sname) || !needsTreating(o) || treaterOf(level, o) != nil {
 			continue
 		}
 		if o != e && Carried(level, o) {
 			continue // treated once laid down
+		}
+		if wc := components.WoundsOf(o); o != e && wc != nil && level.Tick < wc.NoTreatUntil && !IsDown(o) {
+			continue
 		}
 		ox, oy, oz, _ := posOf(o)
 		if d := dist(x, y, z, ox, oy, oz); d < bestD {
@@ -800,7 +873,7 @@ func handleTreatTask(level *world.Level, entity *ecs.Entity, wc *components.Work
 		aiMemory.State = "idle"
 		wc.ApproachFailTicks = 0
 	}
-	if !ok || r.Target == nil || r.Target.HasComponent(rlcomponents.Dead) || !wounds.Untreated(components.WoundsOf(r.Target)) {
+	if !ok || r.Target == nil || r.Target.HasComponent(rlcomponents.Dead) || !needsTreating(r.Target) {
 		done("No one to treat") // DRAFT
 		return
 	}
@@ -853,12 +926,14 @@ func handleTreatTask(level *world.Level, entity *ecs.Entity, wc *components.Work
 
 // Treat is the Medic's treatment of every wound of patient not treated
 // today: a medkit (medic's bag, then the patient's) on each serious or
-// grave one while there are any, else without. The patient is glad of it.
+// grave one while there are any, else without; and of every sickness, without
+// medicine. The patient is glad of it.
 func Treat(medic, patient *ecs.Entity) {
 	wc := components.WoundsOf(patient)
 	if wc == nil {
-		return
+		wc = &components.WoundsComponent{} // sick and never hurt
 	}
+	sickness.Treat(components.SicknessOf(patient), sickness.TreatPlain) // medicine is piece 3's
 	kit := wounds.Get().Medkit
 	for i := range wc.List {
 		w := &wc.List[i]
@@ -907,8 +982,8 @@ func medkitStore(level *world.Level, e *ecs.Entity) *ecs.Entity {
 }
 
 // MedicWanted reports that a settlement's Medic job should be held: it is
-// open on the level, nobody holds it, and someone there has a wound not
-// treated today or is down.
+// open on the level, nobody holds it, and someone there has a wound or a
+// sickness not treated today or is down.
 func MedicWanted(level *world.Level, sname string) bool {
 	if woundedOn(level, sname) == 0 { // the cheap test first: most turns nobody is hurt
 		return false
@@ -917,15 +992,15 @@ func MedicWanted(level *world.Level, sname string) bool {
 	return j != nil && JobHolders(level, sname, MedicJob, nil) == 0 && jobOpen(level, j)
 }
 
-// woundedOn counts the settlement's people on the level with a wound not
-// treated today or down.
+// woundedOn counts the settlement's people on the level with a wound or a
+// sickness not treated today, or down.
 func woundedOn(level *world.Level, sname string) int {
 	n := 0
 	for _, e := range level.Entities {
 		if !components.IsColonyWorker(e, sname) && !components.HeldBy(e, sname) {
 			continue // the prisoners it holds are its Medic's patients too
 		}
-		if wc := components.WoundsOf(e); wc != nil && (wc.Down || wounds.Untreated(wc)) {
+		if IsDown(e) || needsTreating(e) {
 			n++
 		}
 	}

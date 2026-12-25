@@ -454,3 +454,24 @@ func TestWoundWorryOnMeetingAgain(t *testing.T) {
 		t.Fatal("worried for someone already healed")
 	}
 }
+
+// Someone who has been down heals of their last wound: nothing is left to
+// worry over (worryOver once looked at the first wound of an empty list and
+// ended the game).
+func TestLastWoundHealsAfterBeingDown(t *testing.T) {
+	_, wm := livesExpedition(t, 5)
+	lvl, e := soleShip(wm).level(), soleShip(wm).colonists()[0]
+	woundPerson(t, e, "cut", "grave")
+	workerai.TickWounds(lvl, e)
+	wc := components.WoundsOf(e)
+	if wc.Worry != 1 {
+		t.Fatalf("worry %d while down", wc.Worry)
+	}
+	w := &wc.List[0]
+	w.Severity, w.Heal = "minor", wounds.Get().Severities[0].Days-1e-9
+	workerai.TickWounds(lvl, e)
+	workerai.TickWounds(lvl, e)
+	if len(wc.List) != 0 || wc.Worry != 0 {
+		t.Fatalf("after healing: %+v", wc)
+	}
+}

@@ -130,7 +130,7 @@ const (
 	bringFree   = iota // awake with nothing to do
 	bringAtWork        // at work that can be put down
 	bringAsleep
-	bringCalled // called to a post, or hungry themselves
+	bringCalled // called to a post, hungry themselves, or sick in bed
 )
 
 // bringerFor is who brings e a meal: with a Medic at work on the level the
@@ -224,7 +224,7 @@ func bringReady(o *ecs.Entity) int {
 	if nc, ok := o.GetComponent(components.Needs).(*components.NeedsComponent); ok && nc.IsHungry() {
 		return bringCalled
 	}
-	if l := lifeOf(o); l != nil && l.Called != "" {
+	if l := lifeOf(o); l != nil && l.Called != "" || SickWantsBed(o) {
 		return bringCalled
 	}
 	return ready

@@ -22,7 +22,6 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/settlement"
 	"github.com/mechanical-lich/landing_party/internal/task_requests"
 	"github.com/mechanical-lich/landing_party/internal/world"
-	"github.com/mechanical-lich/landing_party/internal/wounds"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlai"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlentity"
@@ -665,6 +664,7 @@ func handleSleepTask(level *world.Level, entity *ecs.Entity, wc *components.Work
 	if !sr.OnBed {
 		if !rlai.WithinRange(pc.GetX(), pc.GetY(), pc.GetZ(), sr.X, sr.Y, sr.Z, 1, 1, 0) {
 			if moved, pathFound := MoveTowardsTarget(level, entity, sr.X, sr.Y, sr.Z); !moved {
+				noteBedWalk(level, entity, sr.X, sr.Y, sr.Z, pathFound)
 				releaseTaskAfterFailedMove(wc, pathFound)
 				aiMemory.State = "idle"
 			}
@@ -687,7 +687,7 @@ func handleSleepTask(level *world.Level, entity *ecs.Entity, wc *components.Work
 	// Cycle complete: heal 1 HP and drain exhaustion.
 	sr.Progress = 0
 	hc := entity.GetComponent(rlcomponents.Health).(*rlcomponents.HealthComponent)
-	if hc.Health < hc.MaxHealth && !wounds.Infected(components.WoundsOf(entity)) { // an infection: none back (wounds stage 2)
+	if hc.Health < hc.MaxHealth && sleepHeals(entity) { // an infection or a bad sickness: none back
 		hc.Health++
 	}
 	exhausted := false
@@ -706,8 +706,8 @@ func handleSleepTask(level *world.Level, entity *ecs.Entity, wc *components.Work
 		exhausted = nc.Exhaustion > 0
 	}
 	// An infected sleeper regains no health: rested, they get up anyway.
-	healed := hc.Health >= hc.MaxHealth || wounds.Infected(components.WoundsOf(entity))
-	if !exhausted && healed && !keepSleeping(entity) && !IsDown(entity) {
+	healed := hc.Health >= hc.MaxHealth || !sleepHeals(entity)
+	if !exhausted && healed && !keepSleeping(entity) && !IsDown(entity) && !KeepsToBed(level, entity) {
 		dismountSleeper(level, entity, sr)
 		noteQuarters(level, entity, sr.X, sr.Y, sr.Z)
 		NoteRest(level, entity, true)
@@ -745,8 +745,8 @@ func handlePassoutTask(level *world.Level, entity *ecs.Entity, wc *components.Wo
 			return // still recovering
 		}
 	}
-	if keepSleeping(entity) {
-		return // a person stays down through their sleeping hours
+	if keepSleeping(entity) || KeepsToBed(level, entity) {
+		return // a person stays down through their sleeping hours, or a bad sickness
 	}
 
 	NoteRest(level, entity, pr.Bedroll)

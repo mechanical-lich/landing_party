@@ -500,6 +500,10 @@ func inspectEntity(c *campaign.Campaign, level *world.Level, e *ecs.Entity) (str
 		section("Life") // DRAFT
 		out = append(out, lines...)
 	}
+	if lines := sickPage(e); len(lines) > 0 {
+		section("Sickness") // DRAFT
+		out = append(out, lines...)
+	}
 	if lines := heldWoundLines(e); len(lines) > 0 {
 		section("Wounds") // DRAFT
 		out = append(out, lines...)

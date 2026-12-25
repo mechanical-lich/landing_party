@@ -57,7 +57,9 @@ type Config struct {
 	NotificationMergeTicks int `json:"notificationMergeTicks"`
 	// ShipStarvingReportTicks is how long someone aboard a ship of the
 	// player's goes starving before the ship reports it, once a bout, and
-	// stops a fast forward (multiple_ships_plan.md, stage 6). DRAFT.
+	// stops a fast forward (multiple_ships_plan.md, stage 6). Starving takes
+	// a health a turn (about 10 ticks), so 20 health last 200 ticks: a longer
+	// wait than that never reports anyone. DRAFT.
 	ShipStarvingReportTicks int `json:"shipStarvingReportTicks"`
 
 	// Audio bus volumes, 0..1. Base defaults live in data/config.json; the

@@ -1,0 +1,53 @@
+{"name":"sickness_blood_fever","seed":777,"config":{"rivalsByCount":true}}
+# Blood fever (wounds stage 3, piece 2; docs/developer/wounds.md, "Sickness").
+# Aboard the ship with no Medic, Ryn takes a serious cut that turns infected and
+# is left a day (debug sick <name> day: the last turn of the day, so its rolls
+# come next): it becomes Blood fever, and Ryn goes to bed in the working day.
+# Then a treatment bed is placed and Asha is the Medic: she treats the wound with
+# a medkit, which treats the fever, and both are over. Frames: in bed with it,
+# the page untreated, the crew list, the page once over it.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"VM Fever"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"777"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"debug","cmd":"wake 6"}
+{"op":"debug","cmd":"hour 10"}
+{"op":"wait","ticks":10}
+{"op":"debug","cmd":"wound Ryn cut serious"}
+{"op":"debug","cmd":"infect Ryn"}
+{"op":"debug","cmd":"sick Ryn day"}
+{"op":"wait_until","path":"messages","contains":"[Crew] Ryn has Blood fever from an infected cut: serious, and is keeping to bed.","max_ticks":120}
+{"op":"wait_until","path":"ill.Ryn.in_bed","eq":true,"max_ticks":2000}
+{"op":"wait","ticks":60}
+{"op":"debug","cmd":"focus name:Ryn"}
+{"op":"screenshot","name":"in_bed_with_it"}
+{"op":"click","target":"focused"}
+{"op":"assert","path":"modal","contains":"colonistModal"}
+{"op":"click","target":"unittab:who"}
+{"op":"screenshot","name":"page_untreated"}
+{"op":"click","target":"modal:colonistModal:close"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"tab:crew"}
+{"op":"click","target":"row:crew:3"}
+{"op":"screenshot","name":"crew"}
+{"op":"click","target":"dash:returnShipBtn"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":60}
+{"op":"debug","cmd":"place treatment_bed 2 -2"}
+{"op":"debug","cmd":"stock medkit 2"}
+{"op":"debug","cmd":"hour 9"}
+{"op":"debug","cmd":"setjob Asha medic"}
+{"op":"wait_until","path":"hurt.Ryn.wounds","contains":"cut serious medkit","max_ticks":3000}
+{"op":"assert","path":"ill.Ryn.page","eq":"Blood fever, serious: an infected cut, treated through the wound | Too sick to work: keeps to bed until it eases"}
+{"op":"wait_until","path":"messages","contains":"[Crew] Ryn is over the Blood fever.","max_ticks":12000}
+{"op":"assert","path":"hurt.Ryn.infected","eq":false}
+{"op":"debug","cmd":"focus name:Ryn"}
+{"op":"click","target":"focused"}
+{"op":"assert","path":"modal","contains":"colonistModal"}
+{"op":"click","target":"unittab:who"}
+{"op":"screenshot","name":"page_over_it"}

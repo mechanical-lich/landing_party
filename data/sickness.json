@@ -1,0 +1,27 @@
+{
+  "_draft": "Sickness, wounds stage 3 (docs/brainstorm/wounds_sickness_plan.md, piece 2; docs/developer/wounds.md, \"Sickness\"). Every number and every text here is a DRAFT for the owner. A day is data/wounds.json's turns_per_day; hungry, tired and old raise the odds by its turning.",
+  "_bodies": "Blueprints that can fall sick (a teen is a colonist; babies and children are not). Of these only people with a life, and prisoners the player holds: rival camps and an observer run's people catch nothing until stage 4.",
+  "bodies": ["colonist"],
+  "_severities": "Mildest first, by the wounds' ids and words. work: the work speed. mood: the sick mood's value. rate: the healing rate untreated. bed: they keep to bed by themselves. no_rest: sleep gives back no health. down: they are down, as with a grave wound. damage: the health an untreated day takes. clear: the chance an untreated day that it breaks and eases a step instead.",
+  "severities": [
+    { "id": "minor", "work": 0.9, "mood": -3, "rate": 1.0 },
+    { "id": "serious", "work": 0.75, "mood": -6, "rate": 0.5, "bed": true, "no_rest": true },
+    { "id": "grave", "work": 0.75, "mood": -10, "rate": 0, "bed": true, "no_rest": true, "down": true, "damage": 3, "clear": 0.15 }
+  ],
+  "_kinds": "from: what gives it (radiation: the health a crossing of radiated ground took, by the wounds' own shares; infection: an infected wound's first untreated day after it turned). days: days of healing to ease a step. climb: the chance an untreated day that it gets a step worse. line: the player's line. A kind from infection runs by its wound and has no days or climb: it is as bad as the worst infected wound, takes nothing beyond what the infection takes, and ends with it.",
+  "kinds": [
+    { "id": "blood_fever", "name": "Blood fever", "from": "infection",
+      "line": "The wound is not the trouble now. The blood is." },
+    { "id": "radiation_sickness", "name": "Radiation sickness", "from": "radiation", "days": 2,
+      "climb": { "minor": 0.1, "serious": 0.1 },
+      "line": "They walked out. It walked out with them." }
+  ],
+  "_treatments": "How a treatment is given. It lasts a day. rate: the healing rate; harm: the climb chance's multiplier; damage: the health a grave day takes. plain: a Medic without medicine, who halves the harm. Medicine (piece 3) is one more row.",
+  "treatments": {
+    "plain": { "words": "treated, no medicine", "rate": 1.25, "harm": 0.5, "damage": 1 }
+  },
+  "_bed_rate": "The healing rate's multiplier in a bed.",
+  "bed_rate": 1.5,
+  "_crossing_turns": "Turns off radiated ground that end a crossing; back on it sooner is the same crossing.",
+  "crossing_turns": 10
+}

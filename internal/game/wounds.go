@@ -9,6 +9,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/emotes"
 	"github.com/mechanical-lich/landing_party/internal/history"
 	"github.com/mechanical-lich/landing_party/internal/lives"
+	"github.com/mechanical-lich/landing_party/internal/sickness"
 	"github.com/mechanical-lich/landing_party/internal/workerai"
 	"github.com/mechanical-lich/landing_party/internal/world"
 	"github.com/mechanical-lich/landing_party/internal/wounds"
@@ -35,6 +36,10 @@ func setWoundNews(c *campaign.Campaign) {
 			message.PostMessage("Crew", fmt.Sprintf("%s is gravely wounded (%s, %s) and down.", colonistName(e),
 				strings.ToLower(wounds.KindName(w.Kind)), w.Cause)) // DRAFT
 		}
+	}
+	workerai.OnSickness = nil
+	if c != nil {
+		workerai.OnSickness = sicknessNews
 	}
 	workerai.OnWoundChange = func(e *ecs.Entity, res wounds.StepResult) {
 		if len(res.Infected) > 0 {
@@ -99,12 +104,18 @@ func woundStory(w components.Wound) string {
 	return s
 }
 
-// woundLines is a body's wounds for its page ("Wounds" and a line each),
-// then, apart, its old wounds ("Old wounds" and a line each). nil with
-// neither.
+// woundLines is a body's sicknesses and its wounds for its page ("Sickness",
+// "Wounds", and a line each), then, apart, its old wounds ("Old wounds" and a line each). nil with
+// none of them.
 func woundLines(e *ecs.Entity) []string {
 	var out []string
+	if lines := sickPage(e); len(lines) > 0 {
+		out = append(append(out, "— Sickness —"), lines...) // DRAFT
+	}
 	if lines := heldWoundLines(e); len(lines) > 0 {
+		if len(out) > 0 {
+			out = append(out, "")
+		}
 		out = append(append(out, "— Wounds —"), lines...) // DRAFT
 	}
 	if old := oldWoundLines(e); len(old) > 0 {
@@ -121,8 +132,8 @@ func woundLines(e *ecs.Entity) []string {
 func heldWoundLines(e *ecs.Entity) []string {
 	wc := components.WoundsOf(e)
 	lines := wounds.Lines(wc)
-	food := downedFoodLine(wc)
-	if len(lines) == 0 || food == "" {
+	food := downedFoodLine(e)
+	if len(lines) == 0 || food == "" || !wc.Down {
 		return lines
 	}
 	return append([]string{lines[0], food}, lines[1:]...)
@@ -130,8 +141,9 @@ func heldWoundLines(e *ecs.Entity) []string {
 
 // downedFoodLine is who is bringing someone who is down their food, or why
 // nobody is; "" for anyone else, and while they want none. DRAFT.
-func downedFoodLine(wc *components.WoundsComponent) string {
-	if wc == nil || !wc.Down {
+func downedFoodLine(e *ecs.Entity) string {
+	wc := components.WoundsOf(e)
+	if wc == nil || !workerai.IsDown(e) {
 		return ""
 	}
 	switch wc.Food {
@@ -173,7 +185,7 @@ func (wm *WorldManager) downedUnfed(level *world.Level, e *ecs.Entity, why strin
 
 // oldWoundLines is the lasting marks old wounds left a person (stage 2),
 // apart from the wounds they hold now: "Limp: An old wound slows their
-// walk." nil with none.
+// walk.", and the sicknesses they have got over. nil with none.
 func oldWoundLines(e *ecs.Entity) []string {
 	l := components.LifeOf(e)
 	if l == nil {
@@ -185,52 +197,68 @@ func oldWoundLines(e *ecs.Entity) []string {
 			out = append(out, t.Name+": "+t.Description)
 		}
 	}
+	if had := hadLine(e); had != "" {
+		out = append(out, had) // stage 3
+	}
 	return out
 }
 
-// woundTag is a crew row's note of their wounds, after the name: " [down]",
-// " [hurt]", with ", infected", ", treated" once every wound is treated
+// woundTag is a crew row's note of their wounds and sickness, after the name:
+// " [down]", " [hurt]", " [sick]", " [down, sick]", with ", infected", ", treated" once every wound is treated
 // today; and " [old wound]" for a lasting mark (stage 2). "" with neither.
 func woundTag(e *ecs.Entity) string {
 	old := ""
 	if len(lives.WoundMarks(components.LifeOf(e))) > 0 {
 		old = " [old wound]" // DRAFT
 	}
-	wc := components.WoundsOf(e)
-	if wc == nil || len(wc.List) == 0 {
+	wc, sc := components.WoundsOf(e), components.SicknessOf(e)
+	hurt, sick := workerai.Hurt(e), workerai.Sick(e)
+	if !hurt && !sick {
 		return old
 	}
-	tag := "hurt" // DRAFT
-	if wc.Down {
-		tag = "down" // DRAFT
+	var tags []string
+	switch {
+	case workerai.IsDown(e):
+		tags = append(tags, "down") // DRAFT
+	case hurt:
+		tags = append(tags, "hurt") // DRAFT
 	}
-	if wounds.Infected(wc) {
-		tag += ", infected" // DRAFT
+	if sick {
+		tags = append(tags, "sick") // DRAFT: Blood fever is the infection, said once
 	}
-	if !wounds.Untreated(wc) {
-		tag += ", treated" // DRAFT
+	if wounds.Infected(wc) && !sickness.HasByWound(sc) {
+		tags = append(tags, "infected") // DRAFT
 	}
-	return " [" + tag + "]" + old
+	if !wounds.Untreated(wc) && !sickness.Untreated(sc) {
+		tags = append(tags, "treated") // DRAFT
+	}
+	return " [" + strings.Join(tags, ", ") + "]" + old
 }
 
 // woundSummary is the crew's wounds at a glance for the crew list: who is
-// hurt, down and treated today, and the medkits held (stores and bags) on
+// hurt, sick, down and treated today, and the medkits held (stores and bags) on
 // the levels given. "" when nobody is hurt and no medkit is held.
 func woundSummary(levels []*world.Level, people []*ecs.Entity) string {
-	hurt, down, treated, infected := 0, 0, 0, 0
+	hurt, sick, down, treated, infected := 0, 0, 0, 0, 0
 	for _, e := range people {
 		wc := components.WoundsOf(e)
-		if wc == nil || len(wc.List) == 0 {
+		isHurt, isSick := workerai.Hurt(e), workerai.Sick(e)
+		if !isHurt && !isSick {
 			continue
 		}
-		hurt++
-		if wc.Down {
+		if isHurt {
+			hurt++
+		}
+		if isSick {
+			sick++
+		}
+		if workerai.IsDown(e) {
 			down++
 		}
 		if wounds.Infected(wc) {
 			infected++
 		}
-		if !wounds.Untreated(wc) {
+		if !wounds.Untreated(wc) && !sickness.Untreated(components.SicknessOf(e)) {
 			treated++
 		}
 	}
@@ -238,10 +266,13 @@ func woundSummary(levels []*world.Level, people []*ecs.Entity) string {
 	for _, lv := range levels {
 		kits += medkitsOn(lv)
 	}
-	if hurt == 0 && kits == 0 {
+	if hurt == 0 && sick == 0 && kits == 0 {
 		return ""
 	}
 	sum := fmt.Sprintf("Hurt %d  ·  down %d", hurt, down) // DRAFT
+	if sick > 0 {
+		sum += fmt.Sprintf("  ·  sick %d", sick) // DRAFT
+	}
 	if infected > 0 {
 		sum += fmt.Sprintf("  ·  infected %d", infected) // DRAFT
 	}

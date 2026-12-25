@@ -82,7 +82,9 @@ func (wm *WorldManager) reportDeath(sh *playerShip, e *ecs.Entity, killer string
 
 // starvingReportTicks is how long someone aboard must go starving before it
 // is reported (config's shipStarvingReportTicks).
-func starvingReportTicks() int { return positiveOr(config.Global().ShipStarvingReportTicks, 750) }
+func starvingReportTicks() int {
+	return positiveOr(config.Global().ShipStarvingReportTicks, shipWatchEvery)
+}
 
 // shipWatchEvery is how often, in ticks, the ships are looked over for
 // someone starving.

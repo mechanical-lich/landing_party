@@ -130,7 +130,7 @@ docs/brainstorm/multiple_ships_plan.md, "As built (stage 1)".
   again. Stops: a death aboard (from the death hook, `reportDeath`; the
   wound hook leaves a ship's death line to it, `woundDeathAboard`),
   someone starving for `shipStarvingReportTicks` (config, once a bout,
-  `watchShips`), prisoners breaking out, a route stopped short. Logged
+  `watchShips`; 30, the first look: starving kills in about 200 ticks), prisoners breaking out, a route stopped short. Logged
   without a stop: departures, arrivals, encounters, attacks, the hop's
   and the haunt's lines, the unguarded cell. With one ship the log and the
   stops are the same and no line names the ship (`aboardWord`). The Ships

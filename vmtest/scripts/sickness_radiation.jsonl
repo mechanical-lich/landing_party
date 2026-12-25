@@ -1,0 +1,79 @@
+{"name":"sickness_radiation","seed":777,"config":{"rivalsByCount":true}}
+# Radiation sickness (wounds stage 3, piece 2; docs/developer/wounds.md, "Sickness").
+# Two colonists on the ground, out of their enviro outfits. Radiated ground is laid
+# across the way, no way round it, and the first is ordered over it (the
+# player's Move). They lose health at each step and get across; clear of it, the
+# dose makes them sick: the news, the green germ. Serious, they go to the treatment
+# bed by themselves in the working day. Frames: on the radiated ground, across,
+# in bed, their page, the crew list. Then the ground is far worse and the second
+# is ordered over it: they die on it, "of radiation" in the news and the Legends.
+# Frames: the death on the site, its Legends line.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"VM Sick"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"777"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"debug","cmd":"wake 6"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"row:locList:start"}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"wait","ticks":5}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":5}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"crew_on_site","eq":2}
+{"op":"click","target":"dash:returnSiteBtn"}
+{"op":"wait_until","path":"state","eq":"site","max_ticks":60}
+{"op":"debug","cmd":"hour 9"}
+{"op":"wait","ticks":30}
+{"op":"debug","cmd":"radiation anchor"}
+{"op":"debug","cmd":"radiation strip"}
+{"op":"debug","cmd":"place treatment_bed 2 16"}
+{"op":"debug","cmd":"radiation patch -400 4 400 11 80"}
+{"op":"debug","cmd":"radiation walk 0 0 14"}
+{"op":"assert","path":"radiation.walks.0.radiated","gte":7}
+{"op":"move","at":[110,600]}
+{"op":"wait_until","path":"radiation.crew.0.dy","gte":8,"max_ticks":900}
+{"op":"screenshot","name":"on_radiated_ground"}
+{"op":"wait_until","path":"messages","contains":"[Crew] Idris has Radiation sickness from radiated ground: serious, and is keeping to bed.","max_ticks":900}
+{"op":"debug","cmd":"focus name:Idris"}
+{"op":"screenshot","name":"across_and_sick"}
+{"op":"wait_until","path":"ill.Idris.in_bed","eq":true,"max_ticks":900}
+{"op":"assert","path":"hour","lte":16}
+{"op":"debug","cmd":"focus name:Idris"}
+{"op":"wait","ticks":120}
+{"op":"screenshot","name":"in_bed_by_day"}
+# The other, unprotected, does not cross to treat someone on their feet.
+{"op":"wait","ticks":2000}
+{"op":"assert","path":"radiation.crew.1.dy","lte":3}
+{"op":"assert","path":"ill.Idris.in_bed","eq":true}
+{"op":"click","target":"focused"}
+{"op":"assert","path":"modal","contains":"colonistModal"}
+{"op":"click","target":"unittab:who"}
+{"op":"screenshot","name":"page"}
+{"op":"click","target":"modal:colonistModal:close"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"tab:crew"}
+{"op":"click","target":"row:crew:4"}
+{"op":"screenshot","name":"crew_sick"}
+{"op":"click","target":"dash:returnSiteBtn"}
+{"op":"wait_until","path":"state","eq":"site","max_ticks":60}
+{"op":"debug","cmd":"radiation patch -400 4 400 11 255"}
+{"op":"debug","cmd":"radiation walk 1 0 14"}
+{"op":"wait_until","path":"messages","contains":"[Crew] Dax has died of radiation.","max_ticks":900}
+{"op":"wait","ticks":5}
+{"op":"screenshot","name":"died_of_radiation"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"tab:legends"}
+{"op":"assert","path":"legends_text","contains":", of radiation."}
+{"op":"screenshot","name":"legends_of_radiation"}

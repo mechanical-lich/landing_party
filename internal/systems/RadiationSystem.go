@@ -2,6 +2,7 @@ package systems
 
 import (
 	"github.com/mechanical-lich/landing_party/internal/skills"
+	"github.com/mechanical-lich/landing_party/internal/workerai"
 	"github.com/mechanical-lich/landing_party/internal/world"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
 	"github.com/mechanical-lich/mlge/ecs"
@@ -62,5 +63,6 @@ func (s *RadiationSystem) UpdateEntity(levelInterface interface{}, entity *ecs.E
 		dmg = 1
 	}
 	hc.Health -= dmg
+	workerai.Dose(entity, dmg) // got across alive, it may make them sick (wounds stage 3)
 	return nil
 }

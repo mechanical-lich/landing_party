@@ -1,6 +1,7 @@
 package game
 
 import (
+	"fmt"
 	"strings"
 
 	"github.com/mechanical-lich/landing_party/internal/campaign"
@@ -8,10 +9,12 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/eventsystem"
 	"github.com/mechanical-lich/landing_party/internal/generation"
 	"github.com/mechanical-lich/landing_party/internal/history"
+	"github.com/mechanical-lich/landing_party/internal/workerai"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlentity"
 	"github.com/mechanical-lich/mlge/ecs"
 	"github.com/mechanical-lich/mlge/event"
+	"github.com/mechanical-lich/mlge/message"
 )
 
 // loreRecorder writes live history for one level: who killed whom, colonies
@@ -115,6 +118,9 @@ func (r *loreRecorder) recordDeath(e *ecs.Entity) {
 			s.wm.grieve(e)
 			if sh := s.wm.shipOfState(s); sh != nil {
 				s.wm.reportDeath(sh, e, r.lastHit[e]) // the ship's log; stops a fast forward (stage 6)
+			} else if wc := components.WoundsOf(e); wc != nil && wc.DiedOf == workerai.RadiationDeath {
+				// On a site; a wound's or a sickness's death is told as it kills (wounds.go).
+				message.PostMessage("Crew", fmt.Sprintf("%s has died of %s.", name, wc.DiedOf)) // DRAFT
 			}
 		}
 		s.campaign.RecordLive(typ, loc, vars, history.Figure{Name: name, Role: "colonist", Fate: "died"})

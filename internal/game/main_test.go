@@ -20,6 +20,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/paperdoll"
 	"github.com/mechanical-lich/landing_party/internal/prisoners"
 	"github.com/mechanical-lich/landing_party/internal/ship"
+	"github.com/mechanical-lich/landing_party/internal/sickness"
 	"github.com/mechanical-lich/landing_party/internal/sitescript"
 	"github.com/mechanical-lich/landing_party/internal/takeapart"
 	"github.com/mechanical-lich/landing_party/internal/tasklook"
@@ -47,7 +48,7 @@ func TestMain(m *testing.M) {
 		&campaign.LocationTemplatePath, &campaign.QuestTemplatePath,
 		&generation.LoreBudgetPath, &sitescript.LootPath, &lives.Path, &lore.NamesPath,
 		&paperdoll.ManifestPath, &tutorial.DefinitionPath, &expedition.Path,
-		&ship.HullsPath, &wounds.Path, &tasklook.Path, &derelict.Path, &takeapart.Path,
+		&ship.HullsPath, &wounds.Path, &sickness.Path, &tasklook.Path, &derelict.Path, &takeapart.Path,
 		&prisoners.Path,
 	} {
 		abs, err := filepath.Abs(*p)

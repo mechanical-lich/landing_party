@@ -30,6 +30,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/prisoners"
 	"github.com/mechanical-lich/landing_party/internal/settlement"
 	"github.com/mechanical-lich/landing_party/internal/ship"
+	"github.com/mechanical-lich/landing_party/internal/sickness"
 	"github.com/mechanical-lich/landing_party/internal/sitescript"
 	"github.com/mechanical-lich/landing_party/internal/storage"
 	"github.com/mechanical-lich/landing_party/internal/task_requests"
@@ -590,6 +591,7 @@ func vmWorldState(out map[string]any, wm *WorldManager) {
 
 	var crew []any
 	hurt := map[string]any{} // wounds stage 1: name -> wounds, down, carried, in_bed
+	ill := map[string]any{}  // stage 3: name -> sick, down, in_bed, keeps_to_bed, page, health
 	// phases counts the crew everywhere by the phase of their day (working,
 	// free, sleeping: their hours), and those resting (in_bed: a sleep task;
 	// lying_down: passed out, or on the floor or a bedroll; resting: both).
@@ -670,6 +672,25 @@ func vmWorldState(out map[string]any, wm *WorldManager) {
 					hurt[colonistName(e)].(map[string]any)["hunger"] = nc.Hunger
 				}
 			}
+			// Stage 3: "radiation_sickness serious untreated" each, and what
+			// the sick are at.
+			if workerai.Sick(e) {
+				var ss []any
+				for _, c := range components.SicknessOf(e).List {
+					t := "untreated"
+					if c.Treated() {
+						t = c.Treatment
+					}
+					ss = append(ss, c.Kind+" "+c.Severity+" "+t)
+				}
+				row["sick"] = ss
+				is := map[string]any{"sick": ss, "down": workerai.IsDown(e), "in_bed": workerai.InBed(e),
+					"keeps_to_bed": workerai.KeepsToBed(ms.level, e), "page": strings.Join(sickLines(e), " | ")}
+				if hc, ok := e.GetComponent(rlcomponents.Health).(*rlcomponents.HealthComponent); ok {
+					is["health"] = hc.Health
+				}
+				ill[colonistName(e)] = is
+			}
 			// Wounds stage 2: the lasting marks old wounds left ("Limp").
 			if marks := lives.WoundMarks(components.LifeOf(e)); len(marks) > 0 {
 				row["marks"] = strings.Join(marks, ", ")
@@ -699,6 +720,7 @@ func vmWorldState(out map[string]any, wm *WorldManager) {
 	out["crew_phases"] = phases
 	out["crew_moods"] = reasons
 	out["hurt"] = hurt
+	out["ill"] = ill
 	out["sleepers"] = wm.SleepersLeft()
 	// Wounds stage 1: medkits held aboard and on the site in view (stores and
 	// bags), as the crew list counts them.
@@ -2068,6 +2090,45 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 		l := components.LifeOf(e)
 		lives.AddMoodLabelled(l, "debug", "A hard day", v, lives.TicksPerDay, lives.Now())
 		return fmt.Sprintf("%s mood %d", f[0], l.Mood), nil
+	case "sick":
+		// "sick <name> <kind> <severity>" makes a person sick now, with its
+		// news; "sick <name> day" brings their wounds and sicknesses to the
+		// last turn of their day, so its rolls come next (wounds stage 3).
+		s, ok := cur.(*MainState)
+		f := strings.Fields(rest)
+		if !ok || s.level == nil || len(f) != 3 && !(len(f) == 2 && f[1] == "day") {
+			return "", fmt.Errorf("usage: sick <name> <kind> <minor|serious|grave> | sick <name> day")
+		}
+		e := vmFind(s.level, "name:"+f[0])
+		if e == nil || !sickness.Catches(e) {
+			return "", fmt.Errorf("no such person %q, or one who does not fall sick", f[0])
+		}
+		if len(f) == 2 {
+			last := wounds.Get().TurnsPerDay - 1
+			if wc := components.WoundsOf(e); wc != nil {
+				for i := range wc.List {
+					wc.List[i].Age, wc.List[i].TreatedUntil = last, 0
+				}
+			}
+			if sc := components.SicknessOf(e); sc != nil {
+				for i := range sc.List {
+					sc.List[i].Age, sc.List[i].TreatedUntil = last, 0
+				}
+			}
+			return f[0] + ": the day's last turn", nil
+		}
+		if sv, _ := sickness.Get().Severity(f[2]); sv == nil || sickness.Get().Kind(f[1]) == nil {
+			return "", fmt.Errorf("unknown kind or severity")
+		}
+		day := 0
+		if lives.Now != nil {
+			day = lives.Now() / lives.TicksPerDay
+		}
+		c, _ := sickness.Give(sickness.Of(e), f[1], f[2], "a debug dose", day)
+		if workerai.OnSickness != nil {
+			workerai.OnSickness(e, workerai.SicknessNews{Began: []components.Sick{c}})
+		}
+		return strings.Join(sickLines(e), "; "), nil
 	case "infect", "mark":
 		// Wounds stage 2. "infect <name>" turns a person's worst serious or
 		// grave wound infected now, as an untreated day's roll would (with

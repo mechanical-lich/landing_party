@@ -7,8 +7,8 @@ and what a Medic treats. This page is stage 1 of
 [wounds_sickness_plan.md](../brainstorm/wounds_sickness_plan.md) as built
 (its "Stage 1 (as built)" section lists every number and choice) and stage 2,
 infection, death of a wound, lasting marks, the Legends and the worry (its
-"Stage 2 (as built)"). Sickness and the other races' wounds are later
-stages.
+"Stage 2 (as built)"). Stage 3's first two pieces are here too: feeding the
+downed, and sickness. The other races' wounds are a later stage.
 
 Code: `internal/wounds` (data and the rules that need no world),
 `internal/components/WoundsComponent.go`, `internal/workerai/wounds.go`
@@ -214,6 +214,72 @@ All of these fields are live only.
 People with no life (rival camps, an observer run's) go through the same
 code; the alert is for people with one.
 
+## Sickness (stage 3, piece 2)
+
+`internal/sickness` (data and the rules that need no world), `data/sickness.json`,
+`internal/components/SicknessComponent.go`, `internal/workerai/sickness.go` (a
+person's turn of it, the bed), `internal/game/sickness.go` (news, the page).
+
+**Who.** `sickness.Catches`: a blueprint of `bodies` (`colonist`) with a `Life`,
+or a prisoner the player holds. Rival camps and an observer run's people have
+neither; babies and children are other blueprints.
+
+**The component.** `Sickness`: `List []Sick` (one of a kind: `Kind`, `Severity` by
+the wounds' ids, `Cause`, `Day`, `Age`, `Heal`, `TreatedUntil`, `Treatment`,
+`Worsened`), `Down`, `Had`, `Dose` and `Clear` (the crossing under way); live only,
+`BedFails` and `NoBedUntil`. Made when first needed, so nobody well has one, and
+a save from before it loads. Anyone sick is given an (empty) `Wounds` component:
+being carried and fed, the worry and `DiedOf` are kept there. Clocks are the
+person's own turns: a pod pauses it with no code.
+
+**Its turn.** `TickWounds` runs `tickSickness` after the wounds' step:
+
+1. `RadiationSystem` calls `workerai.Dose` with the health it takes. Off radiated
+   ground for `crossing_turns` (the last of their health instead sets `DiedOf` to
+   `RadiationDeath`, and on a site `recordDeath` posts the news), the dose gives Radiation sickness by
+   `wounds.SeverityFor`, the shares a hit is judged by. Held already, the worse of
+   the two stands (`sickness.Give`).
+2. An infected wound's untreated day (`StepResult.Damage`) starts Blood fever if
+   the person lives. A kind `from` `infection` runs by its wound (`ByWound`): as
+   severe as the worst infected wound, never under serious; no roll, no damage of
+   its own; over when no wound is infected; treated as the wounds are.
+3. `sickness.Step`: a sickness heals its severity's `rate` (its treatment's while
+   treated), times `bed_rate` in a bed, and eases a step each `days`. On each
+   day's turn it may `climb` (times hungry, tired and old, `wounds.TurnMult`;
+   times the treatment's `harm`), and a grave one untreated breaks (`clear`) or
+   takes `damage`; treated, it takes the treatment's.
+4. The rolls come from `sickRoll`: a source of their own, by the person's stable
+   id, the kind, its day and age. Nobody's sickness moves the shared source.
+
+**What it does.** `sickness.WorkMult` (the worst held) joins `moodMult`; the
+`sick` mood is held at `MoodValue`; `sleepHeals` is false from serious up. `IsDown`
+is a grave wound or a grave sickness, so the carry, the bed, the feeding and the
+worry need nothing else.
+
+**Keeping to bed.** `KeepsToBed`: serious, not down, drafted or called, and not
+hungry with nothing to eat (they get up and work for food). `TickLife` puts their
+work down and leaves them asleep at any hour; `lifeIdle` sends them to `sickIdle`:
+a Medic treats themself, what they carry is put away, then `Rest`. `findBed`
+offers `SickBed` first, the nearest free treatment bed; then their own as at
+night; then the floor. `seekBed` gets someone already asleep up for a treatment
+bed as they turn serious, and every hundredth turn while on the floor. Hunger
+wakes them as it wakes anyone.
+
+**Radiated ground.** `radiatedWay` (unprotected, and the route crosses it) keeps
+the sick from a bed beyond it, and the Medic from a patient on their feet beyond
+it (`NoTreatUntil`, 750 ticks). Someone down is gone to.
+
+**Treatment.** `needsTreating` is a wound or a sickness not treated today; the
+Medic's rounds, `MedicWanted` and `woundedOn` ask it. `Treat` uses no item on a
+sickness (`plain`). Medicine is one more row of `treatments` and what fetches it.
+
+| Field of `data/sickness.json` | Meaning |
+|---|---|
+| `severities` | `work`, `mood`, `rate`, `bed` (keeps to bed), `no_rest`, `down`, `damage`, `clear` |
+| `kinds` | `name`, `from` (`radiation`, `infection`), `days`, `climb` by severity, `line` |
+| `treatments` | `words`, `rate`, `harm`, `damage` |
+| `bed_rate`, `crossing_turns` | above |
+
 ## The Medic and the treatment bed
 
 `treatment_bed` (colony_structures (0, 192), the drawn infirmary bed; 1x1,
@@ -276,6 +342,12 @@ are any (`medkit`), the rest without (`plain`). The patient takes the
   (`emotes.Infected`) when a wound turns and over the downed while one is
   infected, the heart when treated.
 - Mood: `hurt` (the wounds' value while held), `treated` (+5 for a day).
+- Stage 3: a Sickness section above Wounds (`sickPage`: "Radiation sickness,
+  serious: radiated ground, star date 12, untreated", that they keep to bed, the
+  kind's line); "Has had:" under Old wounds; the tag `[sick]`, `[down, sick]`,
+  `[hurt, sick]`; "sick n" in the footer; news of falling sick, getting worse,
+  going down and getting over it (`sicknessNews`); the green germ as it starts
+  and over the downed; a death "of Radiation sickness" where a wound's would be.
 
 ## vmtest
 
@@ -283,7 +355,10 @@ Script `wounds`. State `hurt` (name to `wounds`, `down`, `carried`,
 `in_bed`), `medkits`, crew rows' `wounds`, `down`, `carried`; target
 `row:crew:<n>`; `debug wound <name> <kind> <severity>`. Stage 2: script
 `wounds_infection`; `hurt`'s and crew rows' `infected`, crew rows' `marks`;
-`debug infect <name>`, `debug mark <name> <mark>`.
+`debug infect <name>`, `debug mark <name> <mark>`. Stage 3: scripts
+`sickness_radiation` and `sickness_blood_fever`; state `ill` (name to `sick`,
+`down`, `in_bed`, `keeps_to_bed`, `page`, `health`); `debug sick <name> <kind>
+<severity>`, `debug sick <name> day`.
 
 ## Tests
 
@@ -298,4 +373,9 @@ pick, `TestNoMedicResolves`: an untreated grave wound always ends, healed
 or dead, with the odds in its log) and `internal/game/wounds_infection_test.go`
 (infected with its news and page, treatment stopping it, an infection
 killing with the Legends, grave and grief, a mark and its effects, the
-worry, the pod's pause, the save).
+worry, the pod's pause, the save). Sickness:
+`internal/sickness/sickness_test.go` (the rules, and `TestRadiationSicknessOdds`:
+how long it runs and how often it kills, in its log) and
+`internal/game/sickness_test.go` (the dose, who catches it, the bed, the carry,
+care and feeding, a death, Blood fever, the pod, the saves, and
+`TestNobodySickRunsTheSame`).

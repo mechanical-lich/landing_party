@@ -225,8 +225,15 @@ func (p *crewPanel) Draw(screen *ebiten.Image) {
 		mlge_text.Draw(screen, fmt.Sprintf("Health:      %d / %d", hc.Health, hc.MaxHealth), 14, x, y, dashBodyColor)
 		y += 22
 	}
-	// Wounds (stage 1): each with its kind, severity, cause, day and
-	// treatment.
+	// Sickness (stage 3), then wounds (stage 1): each with its kind, severity,
+	// cause, day and treatment.
+	if sl := sickLines(e); len(sl) > 0 {
+		for _, line := range sl {
+			mlge_text.Draw(screen, line, 13, x, y, color.RGBA{200, 225, 160, 255})
+			y += 20
+		}
+		y += 6
+	}
 	if wl := heldWoundLines(e); len(wl) > 0 {
 		for _, line := range wl {
 			mlge_text.Draw(screen, line, 13, x, y, color.RGBA{240, 190, 170, 255})
@@ -237,6 +244,10 @@ func (p *crewPanel) Draw(screen *ebiten.Image) {
 	// Old wounds (stage 2): the lasting marks, apart from the wounds held.
 	if marks := lives.WoundMarks(components.LifeOf(e)); len(marks) > 0 {
 		mlge_text.Draw(screen, "Old wounds: "+strings.Join(marks, ", "), 13, x, y, color.RGBA{200, 170, 160, 255}) // DRAFT
+		y += 26
+	}
+	if had := hadLine(e); had != "" {
+		mlge_text.Draw(screen, had, 13, x, y, color.RGBA{200, 170, 160, 255})
 		y += 26
 	}
 	sec := p.sections()

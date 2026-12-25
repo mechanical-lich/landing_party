@@ -221,6 +221,9 @@ func assignRestTask(level *world.Level, entity *ecs.Entity, wc *components.Worke
 	pc := entity.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent)
 
 	bedX, bedY, bedZ, found := findBed(level, entity, pc, nc)
+	if found && workerai.NoWayToBed(level, entity, bedX, bedY, bedZ) {
+		return // the caller lays them down where they are (wounds stage 3)
+	}
 	if found {
 		t := &task.Task{
 			Action: task_requests.SleepAction,
@@ -320,12 +323,15 @@ func hasSleepingBag(entity *ecs.Entity) bool {
 // before.
 func findBed(level *world.Level, self *ecs.Entity, pc *rlcomponents.PositionComponent, nc *components.NeedsComponent) (x, y, z int, found bool) {
 	cx, cy, cz := pc.GetX(), pc.GetY(), pc.GetZ()
+	if x, y, z, ok := workerai.SickBed(level, self); ok {
+		return x, y, z, true // too sick to work: a treatment bed before their own (wounds stage 3)
+	}
 	claimed := claimedBeds(level, self)
 
 	// Try the bed the colonist has used before, unless someone else has it.
 	if nc.HasKnownBed {
 		if bedExistsAt(level, nc.LastBedX, nc.LastBedY, nc.LastBedZ) && !claimed[[3]int{nc.LastBedX, nc.LastBedY, nc.LastBedZ}] &&
-			(workerai.Hurt(self) || !treatmentBedAt(level, nc.LastBedX, nc.LastBedY, nc.LastBedZ)) &&
+			(workerai.MayUseTreatmentBed(level, self) || !treatmentBedAt(level, nc.LastBedX, nc.LastBedY, nc.LastBedZ)) &&
 			bedClassAt(level, self, nc.LastBedX, nc.LastBedY, nc.LastBedZ) != workerai.BedTheirs {
 			return nc.LastBedX, nc.LastBedY, nc.LastBedZ, true
 		}
@@ -343,8 +349,8 @@ func findBed(level *world.Level, self *ecs.Entity, pc *rlcomponents.PositionComp
 			if !e.HasComponent(components.Bed) || !e.HasComponent(rlcomponents.Position) {
 				continue
 			}
-			if components.IsTreatmentBed(e) && !workerai.Hurt(self) {
-				continue // a treatment bed is for the wounded (wounds stage 1)
+			if components.IsTreatmentBed(e) && !workerai.MayUseTreatmentBed(level, self) {
+				continue // a treatment bed is for the wounded and the badly sick (wounds stages 1 and 3)
 			}
 			epc := e.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent)
 			ex, ey, ez := epc.GetX(), epc.GetY(), epc.GetZ()

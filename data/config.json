@@ -25,7 +25,7 @@
   "backgroundTicksPerFrame": 2,
   "backgroundOwedCap": 60,
   "incidentCooldownTicks": 1800,
-  "shipStarvingReportTicks": 750,
+  "shipStarvingReportTicks": 30,
   "notificationMergeTicks": 600,
   "uiVolume": 0.5,
   "gameVolume": 1.0,

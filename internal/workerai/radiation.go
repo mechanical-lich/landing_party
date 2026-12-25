@@ -40,3 +40,46 @@ func radiationKeepsOff(level *world.Level, entity *ecs.Entity, t *task.Task, set
 func RadiationKeepsOff(level *world.Level, entity *ecs.Entity, t *task.Task, settlementName string) bool {
 	return radiationKeepsOff(level, entity, t, settlementName)
 }
+
+// radiatedWay reports whether e, unprotected, could only get to (x, y, z)
+// over radiated ground (its route goes round where there is a way round). The
+// Medic does not cross it for someone on their feet, nor someone sick to a bed
+// (wounds stage 3). The ground between is looked at first, so that nowhere
+// clean costs a route.
+func radiatedWay(level *world.Level, e *ecs.Entity, x, y, z int) bool {
+	if skills.RadiationProtected(e) {
+		return false
+	}
+	const margin = 3
+	ex, ey, ez, ok := posOf(e)
+	if !ok || !radiationIn(level, min(ex, x)-margin, min(ey, y)-margin, min(ez, z), max(ex, x)+margin, max(ey, y)+margin, max(ez, z)) {
+		return false
+	}
+	if max(abs(ex-x), abs(ey-y)) <= 1 && ez == z {
+		return false // there already
+	}
+	way := pathTo(level, e, x, y, z)
+	if len(way) == 0 {
+		return true // no way, or no route to be had this frame: not chanced
+	}
+	for _, id := range way {
+		if t := level.GetTilePtrIndex(id); t != nil && t.Radiation > 0 {
+			return true
+		}
+	}
+	return false
+}
+
+// radiationIn reports a radiated tile in the box.
+func radiationIn(level *world.Level, x0, y0, z0, x1, y1, z1 int) bool {
+	for z := z0; z <= z1; z++ {
+		for y := y0; y <= y1; y++ {
+			for x := x0; x <= x1; x++ {
+				if t := level.GetTilePtr(x, y, z); t != nil && t.Radiation > 0 {
+					return true
+				}
+			}
+		}
+	}
+	return false
+}

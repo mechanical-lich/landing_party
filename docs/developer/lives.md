@@ -573,7 +573,8 @@ Like a hop's `marked` group (`lives.Lasting` names both) they are never
 rolled at birth nor inherited. Two effect kinds come with them: `walk`
 (a mult on walking: `lives.WalkMult`, read by `workerai.WalkSlowed`) and
 `none` (a scar). Two mood reasons: `friend_hurt` and `kin_hurt`, labelled
-per person as grief is (`id:<stable id>`).
+per person as grief is (`id:<stable id>`). Stage 3 adds `sick`, held while
+sick at the worst sickness's value.
 
 ## The ship's living fixtures (ship stations plan, stage 1)
 

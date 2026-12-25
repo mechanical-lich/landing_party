@@ -261,3 +261,36 @@ func TestShipsTabLog(t *testing.T) {
 		t.Errorf("rows after a new line %q", p.list.Items)
 	}
 }
+
+// With no food aboard the ship says a person is starving, and stops the fast
+// forward, while they still have health to lose: starving kills a healthy
+// person in about 200 ticks, so the wait has to be shorter than that.
+func TestStarvingReportedBeforeTheyDie(t *testing.T) {
+	_, wm := livesExpedition(t, 5)
+	sh := soleShip(wm)
+	noFoodAboard(sh.level())
+	e := sh.colonists()[0]
+	nc := needsOf(e)
+	nc.Hunger = nc.StarveThreshold - 1
+	reported := func() bool {
+		for _, r := range sh.rec.Reports {
+			if strings.Contains(r.Text, colonistName(e)+" is starving") {
+				return true
+			}
+		}
+		return false
+	}
+	for i := 0; i < 1000 && !reported() && !e.HasComponent(rlcomponents.Dead); i++ {
+		wm.fastForward = true
+		shipTicks(wm, 1)
+	}
+	if !reported() || e.HasComponent(rlcomponents.Dead) {
+		t.Fatalf("reported %v, dead %v", reported(), e.HasComponent(rlcomponents.Dead))
+	}
+	if h := hpOf(e); h.Health < h.MaxHealth/2 {
+		t.Errorf("reported with %d of %d health left", h.Health, h.MaxHealth)
+	}
+	if wm.fastForward {
+		t.Error("the report did not stop the fast forward")
+	}
+}

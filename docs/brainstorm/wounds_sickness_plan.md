@@ -1,6 +1,6 @@
 # Wounds and sickness plan
 
-Status: plan, first decisions settled (see Decisions); stages 1 and 2 built (see "Stage 1 (as built)" and "Stage 2 (as built)" at the end); stage 3 is designed and its questions answered, and its piece 1 of 5, feeding the downed, is built (see "Stage 3: sickness (design note)", "The owner's answers (2026-12-23)" under it, and "As built (stage 3, piece 1: feeding the downed)" at the end). Written
+Status: plan, first decisions settled (see Decisions); stages 1 and 2 built (see "Stage 1 (as built)" and "Stage 2 (as built)" at the end); stage 3 is designed and its questions answered, and its pieces 1 and 2 of 5, feeding the downed and sickness, are built (see "Stage 3: sickness (design note)", "The owner's answers (2026-12-23)" under it, and "As built (stage 3, piece 1: feeding the downed)" and "As built (stage 3, piece 2: sickness)" at the end). Written
 2026-12-05 against dev at 80a5579. `ship_stations_plan.md` (decision 5)
 decided wounds and sickness exist and left them to a plan of their own.
 The notes in "What exists today" come from searching the code, not from
@@ -1374,3 +1374,224 @@ shuffled, three times; scripts `feed_downed` (new), `wounds`,
 4,000 ticks with and without the feeding and finds no difference; all of it
 starts from a downed person's own turn, so only a soak row in which a person
 goes down should move.
+
+## As built (stage 3, piece 2: sickness)
+
+Built 2026-12-23 on `claude/sickness-piece2-352b94` from dev 7fb255f
+(`CampaignVersion` 17, unchanged). Developer reference:
+[`docs/developer/wounds.md`](../developer/wounds.md) ("Sickness"); player docs:
+`docs/player/colonists.md`; the Field Manual's new "Sickness" page. Every number
+and string is DRAFT.
+
+### What was built
+
+- **Sickness is its own thing beside a wound** (`Sickness` component,
+  `internal/sickness`, `data/sickness.json`), with the wounds' three severities.
+  Minor: works at 0.9. Serious: works at 0.75 if at all, keeps to bed, no health
+  back from sleep. Grave: down.
+- **Radiation sickness.** Health lost on radiated ground is added up; ten turns
+  off it end the crossing, and the total says how sick they are, by the shares a
+  hit is judged by (4, 7 and 10 of a colonist's 20). Under a fifth, nothing.
+- **Blood fever.** An infected wound's first untreated day starts it, at
+  serious. It takes no health of its own: the infection's 3 a day goes on, and
+  the death is named for the fever. It is grave while the infected wound is, and
+  over when the infection is. A treatment of the wound is its treatment.
+- **The Medic without medicine** treats a sickness once a day: half the chance of
+  getting worse, 1 health a day and not 3 when grave, healing at 1.25. Medicine
+  is one more row in the data (piece 3).
+- **The serious go to bed by themselves,** by day too: a treatment bed first, then
+  their own, then the floor where they are. They get up to eat and go back, and
+  work again at minor.
+- **The grave** are carried, laid down, fed and treated by the code for the
+  gravely wounded, whether or not they were ever hurt.
+- **The pod** stops it, and a crossing not yet counted, with no code of its own.
+- **Who.** People with a life (teens too) and prisoners the player holds. Not
+  babies or children, rival camps or an observer run's people.
+- **What the player sees.** A Sickness section above Wounds; "Has had:" under Old
+  wounds; `[sick]`, `[down, sick]`, `[hurt, sick]` on the crew row; "sick 1" in
+  the footer; news; the green germ; a "Sick" mood; friends' worry; a death "of
+  Radiation sickness" in the news, on the grave and in the Legends.
+
+### In play: ordering someone unsuited across radiated ground
+
+The hover warns, as before. They lose 1 health a tile at radiation 80. About a
+second and a half after they are clear, the news: "Idris has Radiation sickness
+from radiated ground: serious, and is keeping to bed." They walk to the
+treatment bed in the working day and stay there. Twenty tiles kill outright.
+
+### The numbers (all DRAFT, `data/sickness.json`)
+
+| What | Minor | Serious | Grave |
+|---|---|---|---|
+| Work | 0.9 | 0.75 | down |
+| Mood | -3 | -6 | -10 |
+| Healing rate untreated | 1 | 0.5 | 0 |
+| Health an untreated day takes | 0 | 0 | 3, or 15% it breaks and eases |
+| Radiation sickness: chance a day of a step worse | 10% | 10% | |
+
+Radiation sickness: 2 days a step. A bed: 1.5 times the healing. The Medic
+without medicine: rate 1.25, half the chance of worse, 1 health a grave day.
+Hungry, tired and old raise the chance of worse by the wounds' 1.5 each. The
+note gave no chance of getting worse for Radiation sickness: 10% is what makes
+an untreated grave case kill the "about 6 in 10" it asked for.
+
+**By the rules** (1,500 runs each; `TestRadiationSicknessOdds`). "Medic" is a bed
+and the Medic from half a day in:
+
+| Dose | On the floor | In a bed, no Medic | Medic, no medicine |
+|---|---|---|---|
+| Minor | 2.7 days, 2% die | 1.9 days, 2% | 1.3 days, 0% |
+| Serious | 7.4 days, 17% | 5.0 days, 11% | 2.6 days, 0% |
+| Grave | 6.3 days, 63% | 5.3 days, 60% | 3.8 days, 0% |
+
+**In the game** (a crew aboard, ten seeds each, one person sick, food in the
+hold; run before the two fixes found in play, below, which do not touch how a
+sickness runs):
+
+| Case | Days sick | Died |
+|---|---|---|
+| Radiation sickness, minor, no Medic | 1.8 | 0 of 10 |
+| serious, no Medic | 4.4 (two of them 8.4) | 0 of 10 |
+| serious, Medic | 2.6 | 0 of 10 |
+| grave, no Medic | 4 to 9.4 | 6 of 10 |
+| grave, Medic | 3.6 | 0 of 10 |
+| Infected serious wound, no Medic (Blood fever) | 0 to 5 | 6 of 10 |
+| Infected grave wound, no Medic (Blood fever) | 0 to 4 | 6 of 10 |
+| Infected serious wound, Medic | none: cured before the first untreated day | 0 of 10 |
+
+Nobody else aboard died in any of them. By stage 2's numbers alone an infected
+serious wound at 13 health kills 44% and a grave one at 10 health 52%: the fever
+adds nothing to them.
+
+### Choices the note did not cover (approved)
+
+Choices 1 to 10 are built as recommended here.
+
+1. **Blood fever is as bad as its wound:** serious, or grave while the infected
+   wound is grave. The note says only "at serious" and "worst: grave".
+   *Alternative:* it climbs by itself, which would put more people down and move
+   stage 2's death rates.
+2. **With no bed they lie down where they are.** *Alternative:* they stay up and
+   work slowly until there is a bed.
+3. **Hungry with nothing to eat, they get up and work for food,** so bed starves
+   nobody. *Alternative:* they stay in bed.
+4. **Drafted, or called to a post in an emergency, they get up,** as anyone
+   asleep does. *Alternative:* left alone, as the downed are.
+5. **The Medic does not cross radiated ground unprotected for someone on their
+   feet,** hurt or sick, and does for someone down. Found in play: the Medic
+   walked over it and back to treat the first patient, and was left with 4 of 20
+   health. *Alternative:* never cross, and the downed beyond it are lost; or
+   always, as before.
+6. **The sick do not cross it to reach a bed.** *Alternative:* they go home by it
+   and take a second dose.
+7. **A second dose does not add to the first:** the worse of the two stands, and
+   healing begins again. *Alternative:* doses add up while they are sick.
+8. **A crossing ends after 10 turns off radiated ground** (about a second and a
+   half), so patches close together are one crossing. *Alternative:* each patch
+   counts alone, and patchy ground never makes anyone sick.
+9. **A sick Medic gets up once a day to treat themself.** *Alternative:* a sick
+   Medic goes untreated.
+10. **Blood fever's mood is on top of the infected wound's** (-6 with the wound's
+    -11). *Alternative:* one or the other.
+11. **Someone who dies on the radiated ground itself** still has only "has died",
+    as before. *Suggested:* "of radiation". Built since, see the owner's answer.
+
+**The owner's answer (2026-12-23).** Asked by the coordinating session "Is piece 2
+right as built, with its ten choices as they are?", the owner answered: "Yes, run
+full set". This approves the build and the ten recommendations it was built to
+(1 to 10 above); it is not the owner's own wording for any of them. The numbers
+and strings stay DRAFT.
+
+**Choice 11 (2026-12-23).** Asked by the coordinating session "Do you want deaths
+on radiated ground to say 'of radiation'?", the owner answered: "Yes, add it".
+Built: the news ("Dax has died of radiation."), the grave and the Legends say so
+for whoever can fall sick, when the ground took the last of their health. Who
+dies, when, and what the ground takes are unchanged. On a site such a death had
+no news line at all before, only the grave and the Legends; now it has this one.
+
+### Where the note or the brief was wrong or thin
+
+- "They go to a treatment bed" needed more than sending the idle: someone already
+  asleep on the floor as it turned serious stayed there, beside a free treatment
+  bed. They now get up for one (the second fix found in play, with choice 5).
+- "Medic treats at a bed": the Medic treats the sick where they are, as the
+  wounded.
+- The brief's line in the Wounds article: with sickness in it the article ran off
+  the bottom of the page, which does not scroll, so sickness has the "sister
+  page" the note asked for. The line on feeding the downed is in the Wounds
+  article.
+
+### Mended on the way (each a commit of its own)
+
+- **The ship's "X is starving" alert** (e754229) waited 750 ticks, and starving
+  kills in about 200. It now comes at the first look that finds someone
+  starving, within 30 ticks: about 170 ticks, three seconds at default speed,
+  before a healthy person dies. It stops a fast forward. That is time to pause,
+  not to cook: *alternative,* say it at hunger 80, some 2,000 ticks before, as
+  the downed's alert does, and in other words than "starving". *The
+  coordinator's note, not the owner's:* three seconds is enough to pause and not
+  to cook; the earlier warning at hunger 80, in other words, is left for piece 5,
+  which is about food.
+- **A crash** (e3a64d2), older than this piece and on `dev`: when the last wound
+  of someone who had been down, or infected, healed, the game ended. The worry
+  for them read the first wound of an empty list. *The coordinator's note, not
+  the owner's:* confirmed on `dev`: the new test panics on `dev`'s
+  `internal/workerai/wounds.go` and passes with e3a64d2; the line dates from
+  2026-12-12.
+
+### The save, and the soaks
+
+- **The version stays 17.** A person never sick has no `Sickness` component, so
+  nothing is saved for them and an older save loads with nobody sick; an infected
+  wound in it turns to Blood fever on its next untreated day
+  (`TestSaveFromBeforeSicknessLoads`).
+- **Which colonies can catch it:** the player's own people only. In the soaks that
+  is the observer and the expedition soak's colonies. They land in the full
+  outfit, one piece of which stops the dose, and earlier soaks made no wounds
+  there. The rivals, the hive, the autonz and the greys cannot.
+- **Expected:** no row moves. With nobody sick a ship runs the same, tick for
+  tick, with sickness in the data or out of it (`TestNobodySickRunsTheSame`), and
+  the rolls have a source of their own. Two things could move a row, and either
+  should be traced: a person really falling sick, or an unprotected Medic with a
+  patient beyond radiated ground.
+- **A colony cannot be wiped by it:** neither kind passes between people, and the
+  game sends no unprotected person onto radiated ground by itself.
+
+### Known problems
+
+- In a crowded start room a downed person can block the only way out for whoever
+  is carrying them: the carry gives up and is tried again for ever. The same for
+  the wounded, on dev as well (stage 1's crowd limit).
+- A person's Day section says "Now: working" in their working hours while they
+  lie sick in bed; the Sickness section above it says why they are not.
+- The crew row's place name is cut off by a tag, as with the wounds' tags.
+- Someone on the far side of radiated ground with no food there will still cross
+  back to eat, as anyone would.
+
+### Art
+
+None needed to play. Stand-in: the green germ of an infected wound for sick. Still
+wanted (the note's list): an emote of its own for sick.
+
+### Checks
+
+The full set, run by the coordinating session on 1fc8052 (logs in
+`.claude/checks/1fc8052/`): `make test` passes (857 game tests, 183 campaign);
+`make vmtest-all` 119 of 119; `make vmtest-check` ok; `make soak`, all eight pass,
+every row identical to the baseline `.claude/checks/51b390f/soak.log`.
+
+Choice 11 came after it, with the quick checks: build, vet, the `workerai`,
+`systems`, `sickness` and `wounds` tests, the game's wounds, sickness, radiation,
+Legends and air tests shuffled (124), and the scripts `sickness_radiation` (two
+new frames: a death on the site, its Legends line) and `radiation`.
+
+The quick checks before the full set:
+
+Build and vet; the tests of `sickness`, `wounds`, `workerai`, `systems`, `lives`,
+`path`, `components` and `tutorial`; the game's tests narrowed to people, wounds,
+beds, needs, prisoners, posts, air, radiation, days and the tutorial (205); the
+new tests with the wounds', shuffled, three times. Scripts: `sickness_radiation`
+and `sickness_blood_fever` (new), `wounds`, `wounds_infection`, `feed_downed`,
+`radiation`, `prisoners_surrender`; `make vmtest-check` (`vmhook.go` changed).
+Not run by the build session: `make test` in
+full, `make vmtest-all`, the soaks (all eight are wanted: shared worker code).

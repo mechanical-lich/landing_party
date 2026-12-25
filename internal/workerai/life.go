@@ -218,6 +218,10 @@ func lifeIdle(level *world.Level, entity *ecs.Entity, wc *components.WorkerCompo
 	if l == nil || l.Drafted {
 		return false
 	}
+	if KeepsToBed(level, entity) {
+		sickIdle(level, entity, wc, aiMemory, l) // too sick to work (wounds stage 3)
+		return true
+	}
 	now := lives.Now()
 	if l.Withdrawn > now {
 		return true // keeping to themselves (stage 3): no work
@@ -484,13 +488,14 @@ func TickLife(level *world.Level, entity *ecs.Entity) {
 	if phase == lives.PhaseSleep {
 		wc.Post, wc.PostsOut = "", nil // off their post; tomorrow every post is tried again
 	}
+	keeps := KeepsToBed(level, entity) // too sick to work: in bed at any hour (wounds stage 3)
 	t := wc.CurrentTask
 	resting := t != nil && !t.Completed && (t.Action == task_requests.SleepAction || t.Action == task_requests.PassoutAction)
 	if !resting {
 		stepOffBed(level, entity) // awake on a bed's tile (swapped there past a sleeper): off it
 	}
 	switch {
-	case phase != lives.PhaseSleep && resting:
+	case phase != lives.PhaseSleep && resting && !keeps:
 		// The shift starts (or free time does): up, once half rested.
 		if nc, ok := entity.GetComponent(components.Needs).(*components.NeedsComponent); ok && nc.Exhaustion*2 <= nc.MaxExhaustion {
 			WakeFromRest(level, entity, wc)
@@ -498,9 +503,9 @@ func TickLife(level *world.Level, entity *ecs.Entity) {
 				aiMemory.State = "idle"
 			}
 		}
-	case phase != lives.PhaseWork && t != nil && !t.Completed && !resting && t.Interruptible &&
+	case (phase != lives.PhaseWork || keeps) && t != nil && !t.Completed && !resting && t.Interruptible &&
 		!task_requests.PlayerSent(t.Action):
-		// The shift is over: the work goes back to the queue.
+		// The shift is over, or they are too sick: the work goes back to the queue.
 		t.ReQueue()
 		wc.CurrentTask = nil
 		if aiMemory != nil {
@@ -508,7 +513,7 @@ func TickLife(level *world.Level, entity *ecs.Entity) {
 		}
 	}
 
-	if phase != lives.PhaseWork || !chore {
+	if phase != lives.PhaseWork || !chore || keeps {
 		return
 	}
 	sharedWork(level, entity, l, wc)

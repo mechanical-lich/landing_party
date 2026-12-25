@@ -68,6 +68,9 @@ type WoundsComponent struct {
 	// NoCarryUntil is the level tick a failed carry leaves them be until
 	// (live only).
 	NoCarryUntil uint64 `json:"-"`
+	// NoTreatUntil is the level tick the Medic leaves them be until, having no
+	// way to them but over radiated ground (live only).
+	NoTreatUntil uint64 `json:"-"`
 
 	// Being fed while down (stage 3, piece 1; workerai/feed_downed.go), all
 	// live only and worked out anew each turn they lie hungry. Food is where
