@@ -34,13 +34,11 @@ date".
   open questions answered".
 - Wounds stage 3 (sickness): the owner approved the design note's twelve
   recommendations (2026-12-23). Piece 1, feeding the downed, is merged
-  (652adce). Piece 2, sickness (Blood fever, Radiation sickness), is built on
-  `claude/sickness-piece2-352b94` and approved by the owner (2026-12-23),
-  not merged, with two fixes of their own: the ship's starving alert, and a
-  crash as the last wound of someone who had been down healed. The full set
-  passed on 1fc8052; deaths on radiated ground saying "of radiation" came
-  after it, on the owner's word, with the quick checks only (`wounds_sickness_plan.md`, "As built (stage 3, piece 2: sickness)"). Next:
-  piece 3, medicine, on the owner's word.
+  (652adce), and piece 2, sickness (Blood fever, Radiation sickness; cc7a274).
+  Piece 3, medicine, is built on `claude/sickness-piece3-da43e4` (2026-12-24)
+  and approved by the owner with its two questions answered (2026-12-25): the
+  full set is still to run, and it is not merged (`wounds_sickness_plan.md`, "As built (stage 3, piece 3: medicine)"). Next:
+  piece 4, sick worlds, on the owner's word.
 
 ### Pick up here
 
@@ -82,7 +80,7 @@ each plan.
 |---|---|---|
 | `ship_stations_plan.md` | 1 (departments and beds); 2a (the bridge and the Engineer); 2b build stages 1 and 2 (air, life support); rival ships sealed and airlocks (decision 36); people work the airlock, stage 1 (6bd98d5) | 2b build stage 3 (failing, the reserve, the emergency suit-up); airlock stage 2 (outside at home), on the owner's word; stages 3 to 6 (cryo and sick bay; science bay and computing; transport, shuttle bay and cargo hold; armoury and brig); the Captain (a design note of its own, after ship combat) |
 | `ship_combat_plan.md` | stage 1, piece 1 (49c3a4f): Ship Gunnery, the autocannon, munitions, the Gunner, firing on an empty ship; piece 2a (2f53462): the fight; piece 2b (9bd58fc): what breaks aboard, the Engineer mending, the warning before fighting a neutral ship; piece 3a (4efb24b): aiming, a Gunner for every gun, the Pilot and Sensors officer | stage 1, piece 3b (the other guns, armour, the suits, the emergencies, the manual's page; built, not merged, see "In flight"); stages 2 to 5 (they open fire; losing; they work their ship and come aboard; more than one ship a side) |
-| `wounds_sickness_plan.md` | 1 (wounds and the Medic), 2 (infection, marks, death); a vacuum wound kind, from ship stations 2b | 3 (sickness: designed and answered 2026-12-23; piece 1 of 5, feeding the downed, merged (652adce); piece 2, sickness, built and approved, not merged; pieces 3 to 5 on the owner's word); 4 (greys, hive bodies, animals); 5 (sick bay and Surgeon, wounds from a ship hit, the rest tied to other plans) |
+| `wounds_sickness_plan.md` | 1 (wounds and the Medic), 2 (infection, marks, death); a vacuum wound kind, from ship stations 2b | 3 (sickness: designed and answered 2026-12-23; piece 1 of 5, feeding the downed, merged (652adce); piece 2, sickness, merged (cc7a274); piece 3, medicine, built and approved, not merged; pieces 4 and 5 on the owner's word); 4 (greys, hive bodies, animals); 5 (sick bay and Surgeon, wounds from a ship hit, the rest tied to other plans) |
 | `materials_plan.md` | 1 to 4 | 5 (the greys' chains); the reactor's power role; smelting loss |
 | `derelicts_corruption_plan.md` | 1 (looks), 2 (decay in play), ships adrift (built under getting a ship) | the rest of 3 (stations in orbit as places to board); 4 (corruption in play); 5 (stories); 6 (corruption that travels, claiming a station); 7 (ships that came back wrong) |
 | `hull_breach_plan.md` | 1 (patch and suit up); 3 (air), built under ship stations 2b | 2 (suits for reaching things), partly covered since air applies on boarded and derelict decks; a recipe for space suits |
@@ -180,6 +178,9 @@ are:
   their carrier, who gives up and tries again for ever (wounds stage 1's crowd
   limit, seen again building sickness).
 - A sick person's Day section says "Now: working" while they lie in bed.
+- A locker filled from a loot table holds one of an item that does not stack,
+  whatever the entry says ("2 to 5 medkits" is one; rations too). An entry can
+  say `each` (medicine's does); the others wait on the owner.
 - A ship wiped for good, a claimed ship from an older save: neither is
   carried over (saves are refused across versions by design).
 - Fetching an item from a tile somebody stands on can put the person in

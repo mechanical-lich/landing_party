@@ -16,6 +16,15 @@
         "cost": { "cloth": 1, "biomass": 1 },
         "station": "basic_workbench"
     },
+    "medicine": {
+        "name": "Medicine",
+        "description": "DRAFT. Feverwort, steeped and strained. A Medic gives one to a sick person each day: that day the sickness neither worsens nor takes health.",
+        "_cost": "DRAFT, wounds stage 3, piece 3.",
+        "output": "medicine",
+        "build_time": 15,
+        "cost": { "feverwort": 2 },
+        "station": "basic_workbench"
+    },
     "sleeping_bag": {
         "name": "Sleeping Bag",
         "description": "A portable bedroll. A colonist carrying one rests properly anywhere, even with no bed.",

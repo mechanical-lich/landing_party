@@ -17,7 +17,8 @@
     { "kind": "scatter_entity", "count": 40, "biome": "alien_forest", "params": { "blueprint": "round_tree" } },
     { "kind": "scatter_entity", "count": 30, "biome": "alien_forest", "params": { "blueprint": "spikey_tree" } },
     { "kind": "scatter_entity", "count": 6, "biome": "alien_forest", "params": { "blueprint": "wild_bloompod" }, "stream": "wild_bloompod:alien_forest" },
-    { "kind": "scatter_entity", "count": 4, "biome": "alien_forest", "params": { "blueprint": "wild_bean" }, "stream": "wild_bean:alien_forest" }
+    { "kind": "scatter_entity", "count": 4, "biome": "alien_forest", "params": { "blueprint": "wild_bean" }, "stream": "wild_bean:alien_forest" },
+    { "kind": "scatter_entity", "count": 4, "biome": "alien_forest", "params": { "blueprint": "wild_feverwort" }, "stream": "wild_feverwort:alien_forest" }
   ],
   "_spawnables": "DRAFT (day length plan, the full soaks' food): what appears on the biome's open natural ground while its site is played, each up to max standing in the biome, per_day on average while under (game/spawnables.go). Plants up to their scatter count, a tenth of it a day; wildlife here, not in the scenarios.",
   "spawnables": [
@@ -27,6 +28,7 @@
     { "blueprint": "critter", "max": 8, "per_day": 6 },
     { "blueprint": "wild_bloompod", "max": 6, "per_day": 0.6 },
     { "blueprint": "wild_bean", "max": 4, "per_day": 0.4 },
-    { "blueprint": "bulb_walker", "max": 5, "per_day": 3 }
+    { "blueprint": "bulb_walker", "max": 5, "per_day": 3 },
+    { "blueprint": "wild_feverwort", "max": 4, "per_day": 0.4 }
   ]
 }

@@ -115,6 +115,9 @@ func derelictDigest(level *world.Level, keep func(x, y, z int) bool) string {
 			if e.HasComponent(components.Storage) {
 				var items []string
 				for _, it := range e.GetComponent(components.Storage).(*components.StorageComponent).Items {
+					if it.Blueprint == "medicine" {
+						continue // added since the goldens (wounds stage 3), from a stream of its own
+					}
 					items = append(items, it.Blueprint)
 				}
 				sort.Strings(items)

@@ -846,7 +846,7 @@
           "hauler_robot", "excavator_robot", "security_robot", "construction_robot"
         ],
         "recipes": [
-          "refine_fuel", "medkit", "sleeping_bag", "protein_press", "cook_meal", "cook_grain", "cook_tuber", "cook_gourd", "cook_meat", "cook_eggs", "cook_milk", "cook_algae", "digest_algae", "digest_wood", "digest_fruit", "digest_fibre", "digest_resin", "digest_hide", "digest_grain", "digest_tuber", "digest_gourd", "digest_meat", "digest_egg", "digest_milk", "cook_bean", "cook_lichen", "cook_bloompod", "digest_bean", "digest_lichen", "digest_bloompod",
+          "refine_fuel", "medkit", "medicine", "sleeping_bag", "protein_press", "cook_meal", "cook_grain", "cook_tuber", "cook_gourd", "cook_meat", "cook_eggs", "cook_milk", "cook_algae", "digest_algae", "digest_wood", "digest_fruit", "digest_fibre", "digest_resin", "digest_hide", "digest_grain", "digest_tuber", "digest_gourd", "digest_meat", "digest_egg", "digest_milk", "cook_bean", "cook_lichen", "cook_bloompod", "digest_bean", "digest_lichen", "digest_bloompod",
           "weave_cloth", "press_plastic", "tan_hide", "smelt_metal", "enrich_fuel", "repair_shield",
           "make_machine_parts", "etch_circuits", "cut_seals", "mould_seals",
           "knife", "stun_baton", "laser_pistol", "pistol_shield", "flag_rifle_red", "flag_rifle_blue",

@@ -432,9 +432,9 @@ func (p *crewPanel) colonySummary() string {
 	return fmt.Sprintf("Mood %d on average  ·  %d couples  ·  %d young  ·  %d feuds", mood/people, couples/2, young, feuds/2) // DRAFT
 }
 
-// woundSummary is the crew's wounds and the medkits held on the ship and
-// the site in view (wounds stage 1); "" when nobody is hurt and no medkit
-// is held.
+// woundSummary is the crew's wounds and the medkits and medicine held on the
+// ship and the site in view (wounds stages 1 and 3); "" when nobody is hurt and
+// neither is held.
 func (p *crewPanel) woundSummary() string {
 	var people []*ecs.Entity
 	for _, m := range p.crew {

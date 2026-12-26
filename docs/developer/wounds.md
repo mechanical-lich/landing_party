@@ -43,9 +43,9 @@ text is DRAFT.
 | `severities` | mildest first: `slow` (multiplier on what the kind slows), `days` (to step down: minor 1, serious 2, grave 2; 3, 6 and 6 before the day length plan, decision 11), `untreated` (healing rate), `worsen` (daily chance untreated), `infect` (stage 2: daily chance untreated of turning infected), `down`, `mood` |
 | `turning` | stage 2: `hungry`, `tired` (exhaustion at `tired_at` of their most), `old` (age `old_age` or more): each multiplies an untreated day's `worsen` and `infect` |
 | `infection` | stage 2: `damage` (health an untreated infected day takes), `clear_untreated` (daily chance it clears by itself), `cure_days` (days of curing at the treatment's rate that clear it), `mood` (the hurt mood's extra) |
-| `marks` | stage 2: `chance` by the worst severity reached (`serious`, `grave`) plus `infected` if it ever was; `care` multiplies it by the best treatment it had (`none`, `camp`, `plain`, `self`, `medkit`); `by_kind` the marks (lives trait ids) a kind can leave, with weights |
+| `marks` | stage 2: `chance` by the worst severity reached (`serious`, `grave`) plus `infected` if it ever was; `care` multiplies it by the best treatment it had (`none`, `camp`, `plain`, `self`, `medkit`, `medicine`); `by_kind` the marks (lives trait ids) a kind can leave, with weights |
 | `min_mult`, `mood_floor` | the floor of the slowing product and of the hurt mood |
-| `rates` | healing rate multipliers: `bed`, and a treatment's `medkit`, `plain`, `self`, `camp` |
+| `rates` | healing rate multipliers: `bed`, and a treatment's `medkit`, `plain`, `self`, `camp`, `medicine` (Blood fever's, see Sickness) |
 | `turns_per_day` | a body's turns in a day (1,800: the 18,000-tick day at a turn every 10 ticks; 75 before the day length plan) |
 | `medkit`, `treat_turns`, `medkit_carry`, `reach` | the Medic's item, work, how many kits fetched at once, how far they look |
 
@@ -58,7 +58,7 @@ held them) and `NoCarryUntil` (after a failed carry). A `Wound` is `Kind`,
 `Severity`, `Cause`, `Day` (star date, 0 with no campaign clock), `Age` (the
 wearer's turns since it was made), `Heal` (days of healing toward the next
 step down), `TreatedUntil` (the `Age` a treatment lasts to: a day),
-`Treatment` (`medkit`, `plain`, `self`, `camp`), `Worsened`; stage 2:
+`Treatment` (`medkit`, `plain`, `self`, `camp`, `medicine`), `Worsened`; stage 2:
 `Infected`, `Cure` (days of curing done), `WasInfected`, `Peak` (the worst
 severity it reached), `Care` (the best treatment it had). The component
 gains `Worry` (the worst it has been since they were last whole: 1 down, 2
@@ -214,7 +214,7 @@ All of these fields are live only.
 People with no life (rival camps, an observer run's) go through the same
 code; the alert is for people with one.
 
-## Sickness (stage 3, piece 2)
+## Sickness (stage 3, pieces 2 and 3)
 
 `internal/sickness` (data and the rules that need no world), `data/sickness.json`,
 `internal/components/SicknessComponent.go`, `internal/workerai/sickness.go` (a
@@ -270,14 +270,32 @@ the sick from a bed beyond it, and the Medic from a patient on their feet beyond
 it (`NoTreatUntil`, 750 ticks). Someone down is gone to.
 
 **Treatment.** `needsTreating` is a wound or a sickness not treated today; the
-Medic's rounds, `MedicWanted` and `woundedOn` ask it. `Treat` uses no item on a
-sickness (`plain`). Medicine is one more row of `treatments` and what fetches it.
+Medic's rounds, `MedicWanted` and `woundedOn` ask it. `Treat` gives each
+sickness a medicine from the Medic's bag, then the patient's (`medicine`), else
+treats it without (`plain`). One that runs by a wound takes none itself:
+medicine stands in for a medkit on the infected wound of someone with Blood
+fever (`medicineStandsIn`), when there is no medkit, as well as one does (the
+wounds' own `medicine` treatment; `feverShortOfMedkits` sends for it)
+(`sickness.takesMedicine`, where a kind that must wait for medicine until it is
+bad enough is to be told apart: Gut rot, piece 5). `handleTreatTask` fetches it
+as it does medkits: `fetchSupply`, up to `medicine_carry`, from the nearest store
+of the settlement on the level. Nobody treats themself with medicine but a
+Medic. Medicine is an item that does not stack, as the medkit is.
+
+**Where medicine comes from.** The recipe `medicine` (2 `feverwort`, workbench,
+no tech); the crop `feverwort` (docs/developer/farming.md); 4 in each vessel's
+hold (`data/expeditions.json`) and in the default and tutorial holds
+(`crewHoldStock`; an observer run's fleet has none); the `medical` loot table
+(`data/history/loot.json`), used by old stations
+and by the cryo bays of crashed colony ships: an `each` entry with a `stream` of
+its own.
 
 | Field of `data/sickness.json` | Meaning |
 |---|---|
 | `severities` | `work`, `mood`, `rate`, `bed` (keeps to bed), `no_rest`, `down`, `damage`, `clear` |
 | `kinds` | `name`, `from` (`radiation`, `infection`), `days`, `climb` by severity, `line` |
 | `treatments` | `words`, `rate`, `harm`, `damage` |
+| `medicine`, `medicine_carry` | the item, and how many a Medic takes from the stores at once |
 | `bed_rate`, `crossing_turns` | above |
 
 ## The Medic and the treatment bed
@@ -327,7 +345,7 @@ are any (`medkit`), the rest without (`plain`). The patient takes the
   "Burn, grave: a xeno, star date 3301, treated with a medkit").
 - The crew list: a row's `[hurt]`, `[down]`, `[down, treated]` after the
   name; the selected person's wounds under their health; a footer of who is
-  hurt, down and treated today and the medkits held aboard and on the site
+  hurt, down and treated today and the medkits and medicine held aboard and on the site
   in view (`woundSummary`).
 - News (`Crew`): a grave wound and the person down, a wound worsened, back
   on their feet; stage 2: a wound turned infected, an infection cleared, a
@@ -358,7 +376,8 @@ Script `wounds`. State `hurt` (name to `wounds`, `down`, `carried`,
 `debug infect <name>`, `debug mark <name> <mark>`. Stage 3: scripts
 `sickness_radiation` and `sickness_blood_fever`; state `ill` (name to `sick`,
 `down`, `in_bed`, `keeps_to_bed`, `page`, `health`); `debug sick <name> <kind>
-<severity>`, `debug sick <name> day`.
+<severity>`, `debug sick <name> day`; script `medicine`, state `medicine` (the
+number held, as `medkits`).
 
 ## Tests
 
@@ -378,4 +397,6 @@ worry, the pod's pause, the save). Sickness:
 how long it runs and how often it kills, in its log) and
 `internal/game/sickness_test.go` (the dose, who catches it, the bed, the carry,
 care and feeding, a death, Blood fever, the pod, the saves, and
-`TestNobodySickRunsTheSame`).
+`TestNobodySickRunsTheSame`). Medicine: `internal/game/medicine_test.go` (the
+Medic's fetch and use, what takes none, a tray to a medicine, the wild plant
+moving no other, the holds) and `internal/sitescript/loot_medical_test.go`.

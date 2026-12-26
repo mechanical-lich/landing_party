@@ -945,7 +945,7 @@ func registerSetupFuncs(interp *basic.MechBasic, ctx *setupContext) {
 			return float64(0), nil
 		}
 		x, y, z := int(Float(args[0])), int(Float(args[1])), int(Float(args[2]))
-		return float64(fillContainer(level, x, y, z, fmt.Sprint(args[3]), ctx.rng)), nil
+		return float64(fillContainer(level, x, y, z, fmt.Sprint(args[3]), ctx.rng, ctx.seed)), nil
 	})
 
 	// place_feature(kind, count) — invoke a registered feature placer with

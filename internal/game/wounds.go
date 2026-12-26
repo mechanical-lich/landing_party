@@ -236,8 +236,8 @@ func woundTag(e *ecs.Entity) string {
 }
 
 // woundSummary is the crew's wounds at a glance for the crew list: who is
-// hurt, sick, down and treated today, and the medkits held (stores and bags) on
-// the levels given. "" when nobody is hurt and no medkit is held.
+// hurt, sick, down and treated today, and the medkits and medicine held (stores
+// and bags) on the levels given. "" when nobody is hurt and neither is held.
 func woundSummary(levels []*world.Level, people []*ecs.Entity) string {
 	hurt, sick, down, treated, infected := 0, 0, 0, 0, 0
 	for _, e := range people {
@@ -262,11 +262,12 @@ func woundSummary(levels []*world.Level, people []*ecs.Entity) string {
 			treated++
 		}
 	}
-	kits := 0
+	kits, medicine := 0, 0
 	for _, lv := range levels {
-		kits += medkitsOn(lv)
+		kits += heldOn(lv, wounds.Get().Medkit)
+		medicine += heldOn(lv, sickness.Get().Medicine)
 	}
-	if hurt == 0 && sick == 0 && kits == 0 {
+	if hurt == 0 && sick == 0 && kits == 0 && medicine == 0 {
 		return ""
 	}
 	sum := fmt.Sprintf("Hurt %d  ·  down %d", hurt, down) // DRAFT
@@ -276,16 +277,13 @@ func woundSummary(levels []*world.Level, people []*ecs.Entity) string {
 	if infected > 0 {
 		sum += fmt.Sprintf("  ·  infected %d", infected) // DRAFT
 	}
-	return sum + fmt.Sprintf("  ·  treated today %d  ·  medkits %d", treated, kits) // DRAFT
+	return sum + fmt.Sprintf("  ·  treated today %d  ·  medkits %d  ·  medicine %d", treated, kits, medicine) // DRAFT
 }
 
-// medkitsOn counts the medkits on a level: in containers and in bags.
-func medkitsOn(level *world.Level) int {
-	if level == nil {
-		return 0
-	}
-	kit := wounds.Get().Medkit
-	if kit == "" {
+// heldOn counts an item that does not stack (a medkit, a medicine) on a level:
+// in containers and in bags.
+func heldOn(level *world.Level, item string) int {
+	if level == nil || item == "" {
 		return 0
 	}
 	n := 0
@@ -293,14 +291,14 @@ func medkitsOn(level *world.Level) int {
 		for _, e := range list {
 			if sc, ok := e.GetComponent(components.Storage).(*components.StorageComponent); ok {
 				for _, it := range sc.Items {
-					if it != nil && it.Blueprint == kit {
+					if it != nil && it.Blueprint == item {
 						n++
 					}
 				}
 			}
 			if inv, ok := e.GetComponent(rlcomponents.Inventory).(*rlcomponents.InventoryComponent); ok && !e.HasComponent(components.Storage) {
 				for _, it := range inv.Bag {
-					if it != nil && it.Blueprint == kit {
+					if it != nil && it.Blueprint == item {
 						n++
 					}
 				}

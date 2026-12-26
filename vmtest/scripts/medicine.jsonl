@@ -1,0 +1,132 @@
+{"name":"medicine","seed":777,"config":{"rivalsByCount":true}}
+# Medicine (wounds stage 3, piece 3; docs/developer/wounds.md, "Sickness").
+# Aboard a colony ship, four medicine in the hold. Ryn falls gravely sick; a
+# treatment bed stands and Asha is the Medic: she carries Ryn to it, fetches
+# medicine from the hold and treats the sickness with one. Ysel has Blood fever and there is no medkit:
+# medicine stands in on the infected wound. Then feverwort: a
+# grow tray is told to grow it from its inspector, is sown and harvested, and a
+# Crafter makes medicine of the leaf at the workbench. On the start system's
+# world a wild feverwort is foraged for leaf and seed. Last, the Field Manual's
+# Sickness page. Frames: treated in the treatment bed, the page, the crew list
+# with its medicine count, the tray sown and ripe, the workbench's recipe, the
+# medicine made, the wild plant and what is left of it, the Star Map's crops,
+# the manual.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"VM Medicine"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"777"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"debug","cmd":"wake 6"}
+{"op":"debug","cmd":"hour 9"}
+{"op":"wait","ticks":10}
+{"op":"assert","path":"medicine","eq":4}
+{"op":"debug","cmd":"place treatment_bed 2 -2"}
+{"op":"debug","cmd":"setjob Asha medic"}
+{"op":"debug","cmd":"sick Ryn radiation_sickness grave"}
+{"op":"wait_until","path":"ill.Ryn.page","contains":"treated with medicine","max_ticks":4000}
+{"op":"assert","path":"medicine","eq":3}
+{"op":"wait_until","path":"ill.Ryn.in_bed","eq":true,"max_ticks":2000}
+{"op":"debug","cmd":"focus name:Ryn"}
+{"op":"wait","ticks":5}
+{"op":"screenshot","name":"treated_in_bed"}
+{"op":"click","target":"focused"}
+{"op":"assert","path":"modal","contains":"colonistModal"}
+{"op":"click","target":"unittab:who"}
+{"op":"screenshot","name":"page"}
+{"op":"click","target":"modal:colonistModal:close"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"tab:crew"}
+{"op":"click","target":"row:crew:3"}
+{"op":"screenshot","name":"crew_medicine_count"}
+{"op":"click","target":"dash:returnShipBtn"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":60}
+# Blood fever, and no medkit aboard: medicine stands in on the infected wound.
+{"op":"debug","cmd":"hour 9"}
+{"op":"assert","path":"medkits","eq":0}
+{"op":"debug","cmd":"wound Ysel cut serious"}
+{"op":"debug","cmd":"infect Ysel"}
+{"op":"debug","cmd":"sick Ysel blood_fever serious"}
+{"op":"wait_until","path":"hurt.Ysel.wounds","contains":"cut serious medicine","max_ticks":4000}
+{"op":"assert","path":"medicine","eq":2}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"tab:crew"}
+{"op":"click","target":"row:crew:4"}
+{"op":"screenshot","name":"blood_fever_medicine"}
+{"op":"click","target":"dash:returnShipBtn"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":60}
+# Feverwort in a grow tray.
+{"op":"debug","cmd":"unlock agronomy"}
+{"op":"debug","cmd":"strip grain_seed"}
+{"op":"debug","cmd":"stock feverwort_seed 1"}
+{"op":"debug","cmd":"hour 9"}
+{"op":"debug","cmd":"setjob @labourer farmer"}
+{"op":"debug","cmd":"place grow_tray 3 1"}
+{"op":"wait_until","path":"farm.ship.plots.0.crop","eq":"feverwort","max_ticks":60}
+{"op":"wait_until","path":"farm.ship.plots.0.sown","eq":true,"max_ticks":3000}
+{"op":"debug","cmd":"focus grow_tray"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"focused"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"entity_inspector.crop","eq":"feverwort"}
+{"op":"screenshot","name":"tray_inspector"}
+{"op":"click","target":"inspect:close"}
+{"op":"debug","cmd":"vat ripe"}
+{"op":"wait","ticks":12}
+{"op":"assert","path":"farm.ship.plots.0.look","eq":"ripe"}
+{"op":"screenshot","name":"tray_ripe"}
+{"op":"wait_until","path":"farm.ship.crops.feverwort","gte":20,"max_ticks":4000}
+{"op":"assert","path":"farm.ship.seed_held.feverwort","gte":1}
+# Medicine at the workbench.
+{"op":"debug","cmd":"place basic_workbench -2 2"}
+{"op":"debug","cmd":"setjob Idris crafter"}
+{"op":"debug","cmd":"hour 9"}
+{"op":"wait","ticks":3}
+{"op":"debug","cmd":"station basic_workbench"}
+{"op":"click","target":"modal:craftingModal:item:craftRecipeList:medicine"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"workbench"}
+{"op":"click","target":"modal:craftingModal:close"}
+{"op":"wait_until","path":"medicine","eq":3,"max_ticks":4000}
+{"op":"screenshot","name":"medicine_made"}
+# A wild one on the start system's world.
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"row:locList:start"}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"selected_location.crops","contains":"Feverwort"}
+{"op":"screenshot","name":"starmap_crops"}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":5}
+{"op":"click","target":"dash:returnSiteBtn"}
+{"op":"wait_until","path":"state","eq":"site","max_ticks":120}
+{"op":"debug","cmd":"hour 9"}
+{"op":"click","target":"hud:cat_orders"}
+{"op":"click","target":"hud:order_forage"}
+{"op":"debug","cmd":"placeby wild_feverwort 2 0"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"wild_feverwort"}
+{"op":"click","target":"focused"}
+{"op":"click","target":"hud:order_default"}
+{"op":"click","target":"hud:sub_back"}
+{"op":"wait_until","path":"farm.site.seed_held.feverwort","gte":2,"max_ticks":3000}
+{"op":"wait_until","path":"farm.site.crops_held.feverwort","gte":2,"max_ticks":3000}
+{"op":"screenshot","name":"wild_foraged"}
+# The Field Manual's Sickness page.
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"tab:encyclopedia"}
+{"op":"wait","ticks":5}
+{"op":"click","at":[150,569]}
+{"op":"wait","ticks":5}
+{"op":"screenshot","name":"sickness_page"}

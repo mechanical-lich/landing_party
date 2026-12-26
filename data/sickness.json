@@ -1,5 +1,5 @@
 {
-  "_draft": "Sickness, wounds stage 3 (docs/brainstorm/wounds_sickness_plan.md, piece 2; docs/developer/wounds.md, \"Sickness\"). Every number and every text here is a DRAFT for the owner. A day is data/wounds.json's turns_per_day; hungry, tired and old raise the odds by its turning.",
+  "_draft": "Sickness, wounds stage 3 (docs/brainstorm/wounds_sickness_plan.md, pieces 2 and 3; docs/developer/wounds.md, \"Sickness\"). Every number and every text here is a DRAFT for the owner. A day is data/wounds.json's turns_per_day; hungry, tired and old raise the odds by its turning.",
   "_bodies": "Blueprints that can fall sick (a teen is a colonist; babies and children are not). Of these only people with a life, and prisoners the player holds: rival camps and an observer run's people catch nothing until stage 4.",
   "bodies": ["colonist"],
   "_severities": "Mildest first, by the wounds' ids and words. work: the work speed. mood: the sick mood's value. rate: the healing rate untreated. bed: they keep to bed by themselves. no_rest: sleep gives back no health. down: they are down, as with a grave wound. damage: the health an untreated day takes. clear: the chance an untreated day that it breaks and eases a step instead.",
@@ -16,10 +16,14 @@
       "climb": { "minor": 0.1, "serious": 0.1 },
       "line": "They walked out. It walked out with them." }
   ],
-  "_treatments": "How a treatment is given. It lasts a day. rate: the healing rate; harm: the climb chance's multiplier; damage: the health a grave day takes. plain: a Medic without medicine, who halves the harm. Medicine (piece 3) is one more row.",
+  "_treatments": "How a treatment is given. It lasts a day. rate: the healing rate; harm: the climb chance's multiplier; damage: the health a grave day takes. plain: a Medic without medicine, who halves the harm. medicine: a Medic with medicine, one for each sickness: no climb, no health lost.",
   "treatments": {
-    "plain": { "words": "treated, no medicine", "rate": 1.25, "harm": 0.5, "damage": 1 }
+    "plain": { "words": "treated, no medicine", "rate": 1.25, "harm": 0.5, "damage": 1 },
+    "medicine": { "words": "treated with medicine", "rate": 2.0, "harm": 0, "damage": 0 }
   },
+  "_medicine": "The item a treatment with medicine uses, and how many a Medic takes from the stores at once. The work beside the patient and how far a Medic goes are the wounds' (data/wounds.json treat_turns, reach).",
+  "medicine": "medicine",
+  "medicine_carry": 3,
   "_bed_rate": "The healing rate's multiplier in a bed.",
   "bed_rate": 1.5,
   "_crossing_turns": "Turns off radiated ground that end a crossing; back on it sooner is the same crossing.",

@@ -10,7 +10,7 @@ Each workbench is specialized. You will need to build the right one for what you
 
 | Bench | Makes |
 |-------|-------|
-| **Workbench** | General-purpose items: medkits (1 cloth, 1 biomass), sleeping bags (2 cloth), protein bars; and the made parts: machine parts (2 metal, 1 crystal: 2), circuits (2 crystal, 1 metal: 2), seals (1 leather or 1 plastic: 2) |
+| **Workbench** | General-purpose items: medkits (1 cloth, 1 biomass), medicine (2 feverwort), sleeping bags (2 cloth), protein bars; and the made parts: machine parts (2 metal, 1 crystal: 2), circuits (2 crystal, 1 metal: 2), seals (1 leather or 1 plastic: 2) |
 | **Gun Bench** | Ranged weapons — pistols, rifles, shotguns, plasma cutters |
 | **Armor Bench** | Light armor — enviro suits |
 | **Advanced Armor Bench** | Heavy armor (requires Advanced Metallurgy research) |
@@ -57,6 +57,7 @@ Recipes consume resources gathered or salvaged from the world:
 - **Fruit** — foraged from fruit trees; eaten, or cooked into meals
 - **Algae** — grown in an algae vat by a Farmer
 - **Grain, Tuber, Gourd** — crops grown in farm plots and grow trays; eaten, cooked into meals, or digested into biomass
+- **Feverwort** — a herb foraged in forests or grown in a tray or plot; medicine is made of it, and it is not food
 - **Seed** (grain, tuber, gourd) — foraged from wild crop plants, sown by a Farmer
 
 Some recipes are currently free (testing phase). Others, like medkits, require cloth and biomass. See [Materials](materials.md).

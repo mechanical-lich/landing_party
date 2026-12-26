@@ -675,7 +675,7 @@
       "_medic": "Wounds stage 1 (wounds_sickness_plan.md, decision 4): open while a treatment bed stands. Takes no queued work: on shift a Medic carries the downed to a treatment bed (or any bed), treats every wound once a day (a medkit on a serious or grave one, fetched from the stores) and goes to the hurt where they lie. keep: worth holding with nothing queued; ChooseJob draws people to it while anyone on the level is hurt.",
       "id": "medic",
       "name": "Medic",
-      "description": "DRAFT. Works from a treatment bed: carries the downed to a bed, treats every wound once a day (a medkit on a serious or grave one) and goes to the hurt where they lie.",
+      "description": "DRAFT. Works from a treatment bed: carries the downed to a bed, treats every wound once a day (a medkit on a serious or grave one) and every sickness (with medicine when there is any), and goes to the hurt and the sick where they lie.",
       "actions": [],
       "workplaces": [
         "treatment_bed"
@@ -1536,6 +1536,26 @@
           "light": ["light"],
           "temp": ["cold"],
           "ground": ["rock"],
+          "air": ["breathable"]
+        }
+      },
+      {
+        "_note": "DRAFT (wounds stage 3, piece 3): the medicinal crop. Two leaves make a medicine at the workbench; not food (per_meal 0). Stand-in art: sedge's row, tinted, until its own row on crops.png is drawn.",
+        "id": "feverwort",
+        "name": "Feverwort",
+        "item": "feverwort",
+        "seed": "feverwort_seed",
+        "wild": "wild_feverwort",
+        "grow_days": 4,
+        "yield": 20,
+        "seed_back": 2,
+        "per_meal": 0,
+        "row": 8,
+        "tint": [190, 255, 170],
+        "needs": {
+          "light": ["light"],
+          "temp": ["temperate"],
+          "ground": ["soil"],
           "air": ["breathable"]
         }
       }

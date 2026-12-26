@@ -114,10 +114,10 @@ func TestFarmCropNeeds(t *testing.T) {
 	if why := whyNot(f.CropByID("tuber"), f.TrayClimate); !strings.Contains(why, "cold") || !strings.Contains(why, "temperate") {
 		t.Errorf("tuber in a tray: %q", why)
 	}
-	if got := strings.Join(trayCrops(), ","); got != "Grain,Gourd,Flax,Beans,Bloompod" {
+	if got := strings.Join(trayCrops(), ","); got != "Grain,Gourd,Flax,Beans,Bloompod,Feverwort" {
 		t.Errorf("trays grow %q", got)
 	}
-	if got := strings.Join(mapCrops("earth_like"), ","); got != "Grain,Tuber,Gourd,Flax,Gumweed,Beans,Bloompod,Lichen" {
+	if got := strings.Join(mapCrops("earth_like"), ","); got != "Grain,Tuber,Gourd,Flax,Gumweed,Beans,Bloompod,Lichen,Feverwort" {
 		t.Errorf("an earth-like world grows %q", got)
 	}
 	if got := mapCrops("moon"); len(got) != 0 {
@@ -129,7 +129,8 @@ func TestFarmCropNeeds(t *testing.T) {
 // leaving a gathered look that regrows into it, and every wild plant's drops
 // convert to biomass for the hive, the autonz and the greys (decision 8 of
 // the materials plan: nothing lost; farming stage 4's too, the owner
-// 2026-12-20), so they forage every wild crop.
+// 2026-12-20), so they forage every wild crop. Not feverwort (wounds stage 3,
+// piece 3): decided, 2026-12-25.
 func TestFarmWildCropsAndConversion(t *testing.T) {
 	useContentTables(t)
 	fd := campaign.LoadFactionData()
@@ -153,8 +154,12 @@ func TestFarmWildCropsAndConversion(t *testing.T) {
 		for _, doc := range []string{"hive", "autonz", "greyish"} {
 			st := fd.Doctrine(doc).Settlement
 			for bp := range drops {
-				if st.ConvertsTo(bp) != "biomass" {
-					t.Errorf("%s does not convert %s (from %s) to biomass", doc, bp, c.Wild)
+				want := "biomass"
+				if c.ID == "feverwort" {
+					want = bp // kept as it is
+				}
+				if got := st.ConvertsTo(bp); got != want {
+					t.Errorf("%s takes %s (from %s) in as %s, want %s", doc, bp, c.Wild, got, want)
 				}
 			}
 		}

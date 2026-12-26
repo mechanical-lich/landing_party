@@ -417,7 +417,7 @@ func (StationPrimer) Prime(level *world.Level, params map[string]any, seed int64
 			}
 		}
 		if !breached[i] {
-			decayModule(level, m, runner, decayRng)
+			decayModule(level, m, runner, decayRng, seed)
 		}
 		openDoor(level, s, m.z)
 		ownFrameDoors(level, s, m.z)
@@ -1133,7 +1133,7 @@ func wireTile(level *world.Level, x, y, z, damage int, rng *rand.Rand) {
 // floors, a meltdown leaves rubble in the corridor outside its door, an
 // abandoned station's lockers keep a third of what they held and its doors
 // stand open.
-func decayModule(level *world.Level, m *placedModule, runner StructureRunnerFunc, rng *rand.Rand) {
+func decayModule(level *world.Level, m *placedModule, runner StructureRunnerFunc, rng *rand.Rand, seed int64) {
 	s := m.slot
 	switch m.damageKind {
 	case "breach":
@@ -1177,13 +1177,8 @@ func decayModule(level *world.Level, m *placedModule, runner StructureRunnerFunc
 			}
 			if e.HasComponent(components.Storage) {
 				st := e.GetComponent(components.Storage).(*components.StorageComponent)
-				kept := st.Items[:0]
-				for _, it := range st.Items {
-					if rng.Intn(3) == 0 {
-						kept = append(kept, it)
-					}
-				}
-				st.Items = kept
+				at := int64(pc.GetX())<<32 | int64(pc.GetY())<<16 | int64(pc.GetZ())
+				derelict.KeepLoot(st, rng, seed^at, func(roll *rand.Rand) bool { return roll.Intn(3) == 0 })
 			}
 			if e.HasComponent(rlcomponents.Door) {
 				d := e.GetComponent(rlcomponents.Door).(*rlcomponents.DoorComponent)

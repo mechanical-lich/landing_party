@@ -64,8 +64,12 @@ func TestSicknessDataChecks(t *testing.T) {
 	for name, spoil := range map[string]func(*Data){
 		"two severities": func(d *Data) { d.Severities = d.Severities[:2] },
 		"no plain care":  func(d *Data) { d.Treatments = nil },
-		"unknown from":   func(d *Data) { d.Kinds = []Kind{{ID: "x", Name: "X", From: "luck", Days: 1}} },
-		"no days":        func(d *Data) { d.Kinds = []Kind{{ID: "x", Name: "X", From: FromRadiation}} },
+		"no medicine":    func(d *Data) { d.Medicine = "" },
+		"no care with medicine": func(d *Data) {
+			d.Treatments = map[string]Treatment{TreatPlain: d.Treatments[TreatPlain]}
+		},
+		"unknown from": func(d *Data) { d.Kinds = []Kind{{ID: "x", Name: "X", From: "luck", Days: 1}} },
+		"no days":      func(d *Data) { d.Kinds = []Kind{{ID: "x", Name: "X", From: FromRadiation}} },
 	} {
 		bad := *d
 		spoil(&bad)
@@ -106,7 +110,7 @@ func TestSicknessPlainCareHalvesTheHarm(t *testing.T) {
 	if !Untreated(sc) || !sc.Down {
 		t.Fatalf("a new grave case: %+v", sc)
 	}
-	Treat(sc, TreatPlain)
+	Treat(sc, nil)
 	if Untreated(sc) {
 		t.Error("treated, and wants treating")
 	}
@@ -122,7 +126,7 @@ func TestSicknessPlainCareHalvesTheHarm(t *testing.T) {
 	for _, treated := range []bool{false, true} {
 		sc := sick(rad, "serious")
 		if treated {
-			Treat(sc, TreatPlain)
+			Treat(sc, nil)
 		}
 		days(sc, 1, StepOpts{Roll: at})
 		if climbed := sc.List[0].Severity == "grave"; climbed == treated {
@@ -175,9 +179,53 @@ func TestBloodFeverFollowsTheWound(t *testing.T) {
 	}
 }
 
+// With medicine a day neither gets worse nor takes health, whatever the rolls,
+// and healing runs at 2. Each sickness takes one, and one that runs by a wound
+// none; when there is no more, the rest go without.
+func TestSicknessMedicine(t *testing.T) {
+	d := load(t, nil)
+	tpd := wounds.Get().TurnsPerDay
+	one := func() bool { return true }
+	for _, sev := range []string{"minor", "serious", "grave"} {
+		sc := sick(rad, sev)
+		turns := 0
+		for ; len(sc.List) > 0 && sc.List[0].Severity == sev; turns++ {
+			if turns > 10*tpd {
+				t.Fatalf("%s: no better in ten days", sev)
+			}
+			if Untreated(sc) {
+				Treat(sc, one)
+			}
+			if r := Step(sc, StepOpts{Roll: always, Turn: 5}); r.Damage > 0 || len(r.Worsened) > 0 {
+				t.Fatalf("%s with medicine: %+v", sev, r)
+			}
+		}
+		if want := int(d.Kind(rad).Days / 2 * float64(tpd)); turns != want {
+			t.Errorf("%s eased in %d turns, want %d", sev, turns, want)
+		}
+	}
+
+	left := 1
+	take := func() bool { left--; return left >= 0 }
+	restore := Set(&Data{Severities: d.Severities, Treatments: d.Treatments, Medicine: d.Medicine, MedicineCarry: d.MedicineCarry,
+		Kinds: []Kind{{ID: "a", From: FromRadiation, Days: 1}, {ID: "b", From: FromRadiation, Days: 1}, {ID: "c", From: FromInfection}}})
+	defer restore()
+	sc := &components.SicknessComponent{List: []components.Sick{{Kind: "c", Severity: "serious"}, {Kind: "a", Severity: "minor"}, {Kind: "b", Severity: "minor"}}}
+	Treat(sc, take)
+	if got := []string{sc.List[0].Treatment, sc.List[1].Treatment, sc.List[2].Treatment}; got[0] != "" || got[1] != TreatMedicine || got[2] != TreatPlain {
+		t.Errorf("one medicine between three: %q", got)
+	}
+	if left = 1; NeedsMedicine(sc) {
+		t.Error("treated today, and wants medicine")
+	}
+	if Treat(sc, take); left != 1 {
+		t.Error("a second treatment the same day took a medicine")
+	}
+}
+
 // How long Radiation sickness runs and how often it kills, by the dose, with
-// nobody to treat it and with a Medic without medicine from half a day in. It
-// always ends. The odds go to the log.
+// nobody to treat it and with a Medic, without medicine and with it, from half a
+// day in. It always ends. The odds go to the log.
 func TestRadiationSicknessOdds(t *testing.T) {
 	load(t, nil)
 	tpd := wounds.Get().TurnsPerDay
@@ -186,7 +234,7 @@ func TestRadiationSicknessOdds(t *testing.T) {
 		severity string
 		health   int
 	}{{"minor", 16}, {"serious", 13}, {"grave", 10}} {
-		for _, care := range []string{"floor", "bed", "medic"} {
+		for _, care := range []string{"floor", "bed", "medic", "medicine"} {
 			rng := rand.New(rand.NewSource(1))
 			roll := func(components.Sick, string) float64 { return rng.Float64() }
 			const trials = 1500
@@ -197,8 +245,13 @@ func TestRadiationSicknessOdds(t *testing.T) {
 					if n > 100*tpd {
 						t.Fatalf("%s, %s: still sick after 100 days", dose.severity, care)
 					}
-					if care == "medic" && n >= tpd/2 && Untreated(sc) {
-						Treat(sc, TreatPlain)
+					if n >= tpd/2 && Untreated(sc) {
+						switch care {
+						case "medic":
+							Treat(sc, nil)
+						case "medicine":
+							Treat(sc, func() bool { return true })
+						}
 					}
 					wentDown = wentDown || sc.Down
 					health -= Step(sc, StepOpts{InBed: care != "floor", Roll: roll}).Damage
@@ -213,7 +266,7 @@ func TestRadiationSicknessOdds(t *testing.T) {
 			}
 			p := float64(dead) / trials
 			died[dose.severity+" "+care] = p
-			t.Logf("%-7s %-5s: %4.1f days, down %3.0f%%, died %3.0f%%", dose.severity, care,
+			t.Logf("%-7s %-8s: %4.1f days, down %3.0f%%, died %3.0f%%", dose.severity, care,
 				float64(turns)/trials/float64(tpd), 100*float64(down)/trials, 100*p)
 		}
 	}
@@ -223,6 +276,9 @@ func TestRadiationSicknessOdds(t *testing.T) {
 	for k, p := range died {
 		if strings.HasSuffix(k, "medic") && p > 0.05 {
 			t.Errorf("%s: died %.2f under a Medic's care", k, p)
+		}
+		if strings.HasSuffix(k, "medicine") && p > 0 {
+			t.Errorf("%s: died %.2f with medicine from half a day in", k, p)
 		}
 	}
 }

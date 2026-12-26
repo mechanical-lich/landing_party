@@ -389,7 +389,7 @@ no condition to keep.
 
 ## Wounds and the Medic
 
-<!-- DRAFT: wounds_sickness_plan.md, stages 1 and 2, and stage 3's pieces 1 and 2. Wording and numbers are drafts for the owner. -->
+<!-- DRAFT: wounds_sickness_plan.md, stages 1 and 2, and stage 3's pieces 1 to 3. Wording and numbers are drafts for the owner. -->
 A hard hit leaves a **wound**; a graze only takes health. Health is still
 how close to death someone is and comes back with sleep; a wound is what
 keeps a rested person slow. Each wound has a **kind**, from what made it:
@@ -475,13 +475,22 @@ everything they do, it can start mild and get worse, and no medkit goes on it.
 - **Grave:** down, as with a grave wound: carried, laid in a bed, fed. Each
   untreated day takes health until it breaks or kills.
 
-The Medic treats the sick once a day, as the wounded. There is no medicine yet:
-the Medic's care halves the harm. A Medic does not walk over radiated ground
+The Medic treats the sick once a day, as the wounded, with **medicine** when
+there is any: they fetch it from the stores, and use one a day for each
+sickness. That day it neither gets worse nor takes health, and it passes sooner.
+Without medicine the Medic's care only halves the harm. Blood fever is treated
+through its wound, with a medkit; when there is none, medicine does as well.
+
+Medicine is made at a workbench from two **feverwort**, a herb that grows wild in
+forests and in a grow tray aboard (see [Farming](farming.md)). The hold starts
+with 4, and the medical lockers of old stations may hold a few.
+
+A Medic does not walk over radiated ground
 unprotected to reach someone still on their feet; they go for someone who is
 down. Any one piece of the enviro outfit keeps radiation off. Stasis pauses a
 sickness. Babies and children do not fall sick; teens do. The panel names each
 sickness under **Sickness** and those they have got over under **Old wounds**;
-the crew list tags the row `[sick]` and its foot counts them.
+the crew list tags the row `[sick]`, and its foot counts them and the medicine.
 
 Rival expeditions' people are wounded the same way; their camp tends its
 own, so their wounds never worsen or turn infected, they never fall sick, and their downed lie

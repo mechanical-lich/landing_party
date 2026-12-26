@@ -22,7 +22,7 @@ type Sick struct {
 	Age  int     `json:"age"`
 	Heal float64 `json:"heal,omitempty"`
 	// TreatedUntil is the Age it counts as treated until (a day); Treatment
-	// how (a row of the data's treatments: "plain", without medicine).
+	// how (a row of the data's treatments: "medicine", or "plain" without).
 	TreatedUntil int    `json:"treated_until,omitempty"`
 	Treatment    string `json:"treatment,omitempty"`
 	// Worsened: it has climbed a step since it began (shown on the person).

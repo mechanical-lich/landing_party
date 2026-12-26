@@ -58,7 +58,7 @@ harvested, a plot waiting for seed, or a plot with nothing it can grow.
 
 ## Crops
 
-Nine crops grow wild, each on its own kind of ground (DRAFT):
+Ten crops grow wild, each on its own kind of ground (DRAFT):
 
 | Crop | Found wild | Grows where it has | In a grow tray | Gives |
 |---|---|---|---|---|
@@ -71,10 +71,11 @@ Nine crops grow wild, each on its own kind of ground (DRAFT):
 | Bloompod | alien forests | light, a temperate climate, soil, breathable air | yes | food: two make a hearty meal |
 | Lichen | crystal fields | a cold climate, rock or soil, breathable air (light or dark) | no | food (thin: three to a meal) |
 | Sedge | crystal fields | light, a cold climate, rock, breathable air | no | fibre, for the loom |
+| Feverwort | forests and alien forests, a few to a world | light, a temperate climate, soil, breathable air | yes | leaf for medicine: two make one |
 
 - **Seed comes from wild plants.** Forage a wild crop plant (the Forage
   order, a Labourer's): it gives two seed (and one of its crop, for a food
-  crop), and the plant grows back in four days. A colony ship also carries 8 grain
+  crop; feverwort gives two leaves), and the plant grows back in four days. A colony ship also carries 8 grain
   seed in its hold.
 - **Agronomy** (research, at a research lab) unlocks the **farm plot**
   (Structures, on a site; 2 wood) and the **grow tray** (Structures,
@@ -105,6 +106,7 @@ Nine crops grow wild, each on its own kind of ground (DRAFT):
 | Flax | 5 | 40 fibre, 2 seed | (not food: 20 cloth) |
 | Gumweed | 4 | 30 resin, 2 seed | (not food: 30 plastic) |
 | Sedge | 4 | 30 fibre, 2 seed | (not food: 15 cloth) |
+| Feverwort | 4 | 20 leaves, 2 seed | (not food: 10 medicine) |
 
 Crops are better food than algae: eaten as they are, or cooked at a stove
 into **meals** (two of a crop a meal) with no complaint. A Refiner can also

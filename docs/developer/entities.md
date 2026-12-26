@@ -310,5 +310,5 @@ of their own too (see [Tile Definitions](tile_definitions.md)).
 | Items — weapons (one-handed) | `laser_pistol`, `stun_baton`, `plasma_cutter`, `knife`, `pistol_shield`, `energy_sword`, `laser_sword`, `flag_rifle_red`, `flag_rifle_blue` |
 | Items — weapons (two-handed) | `rifle`, `shotgun`, `autorifle`, `rocket_launcher`, `flamethrower` |
 | Items — armor | `combat_vest`, `enviro_suit`, `helmet` |
-| Items — consumables | `ration_pack`, `protein_bar`, `medkit`, `hydration_gel` |
+| Items — consumables | `ration_pack`, `protein_bar`, `medkit`, `medicine`, `hydration_gel` |
 | Resources | `metal_ore`, `metal`, `crystal`, `stone` |

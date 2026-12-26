@@ -1,5 +1,5 @@
 // Package sickness is what a person can be sick with (wounds_sickness_plan.md,
-// stage 3, piece 2; docs/developer/wounds.md, "Sickness"): its data
+// stage 3, pieces 2 and 3; docs/developer/wounds.md, "Sickness"): its data
 // (data/sickness.json) and the rules that need no world: how a sickness
 // starts, climbs, eases, is treated and slows. Severities are the wounds'. The
 // person's turn, their bed and the Medic's work are in workerai.
@@ -28,8 +28,12 @@ const (
 	FromInfection = "infection"
 )
 
-// TreatPlain is a Medic's treatment without medicine.
-const TreatPlain = "plain"
+// Ways of treating (rows of the data's treatments): a Medic without medicine,
+// and with it.
+const (
+	TreatPlain    = "plain"
+	TreatMedicine = "medicine"
+)
 
 // Severity is how a severity of any sickness acts, mildest first in the data.
 type Severity struct {
@@ -67,12 +71,16 @@ type Treatment struct {
 
 // Data is data/sickness.json.
 type Data struct {
-	Bodies        []string             `json:"bodies"`
-	Severities    []Severity           `json:"severities"`
-	Kinds         []Kind               `json:"kinds"`
-	Treatments    map[string]Treatment `json:"treatments"`
-	BedRate       float64              `json:"bed_rate"`
-	CrossingTurns int                  `json:"crossing_turns"`
+	Bodies     []string             `json:"bodies"`
+	Severities []Severity           `json:"severities"`
+	Kinds      []Kind               `json:"kinds"`
+	Treatments map[string]Treatment `json:"treatments"`
+	// Medicine is the item a treatment with medicine uses, MedicineCarry how
+	// many a Medic takes from the stores at once.
+	Medicine      string  `json:"medicine"`
+	MedicineCarry int     `json:"medicine_carry"`
+	BedRate       float64 `json:"bed_rate"`
+	CrossingTurns int     `json:"crossing_turns"`
 }
 
 var (
@@ -155,10 +163,15 @@ func (d *Data) Check() error {
 			}
 		}
 	}
-	if t, ok := d.Treatments[TreatPlain]; !ok {
-		return fmt.Errorf("treatments needs %s", TreatPlain)
-	} else if t.Rate <= 0 {
-		return fmt.Errorf("treatments.%s: rate must be above 0", TreatPlain)
+	for _, how := range []string{TreatPlain, TreatMedicine} {
+		if t, ok := d.Treatments[how]; !ok {
+			return fmt.Errorf("treatments needs %s", how)
+		} else if t.Rate <= 0 {
+			return fmt.Errorf("treatments.%s: rate must be above 0", how)
+		}
+	}
+	if d.Medicine == "" || d.MedicineCarry <= 0 {
+		return fmt.Errorf("medicine and medicine_carry are needed")
 	}
 	if d.BedRate <= 0 || d.CrossingTurns <= 0 {
 		return fmt.Errorf("bed_rate and crossing_turns must be above 0")
@@ -305,30 +318,53 @@ func HasByWound(sc *components.SicknessComponent) bool {
 	return false
 }
 
-// Untreated reports a sickness that wants treating today. One that runs by a
-// wound is treated through the wound.
-func Untreated(sc *components.SicknessComponent) bool {
+// wantsCare reports whether c wants treating today. One that runs by a wound is
+// treated through the wound.
+func wantsCare(c *components.Sick) bool {
+	k := Get().Kind(c.Kind)
+	return k != nil && !k.ByWound() && !c.Treated()
+}
+
+// takesMedicine reports whether a treatment of c uses medicine when there is
+// any: every sickness, at any severity. A kind that is to go without until it
+// is bad enough (Gut rot, the plan's piece 5) is told apart here.
+func takesMedicine(c *components.Sick) bool { return wantsCare(c) }
+
+// Untreated reports a sickness that wants treating today.
+func Untreated(sc *components.SicknessComponent) bool { return anyOf(sc, wantsCare) }
+
+// NeedsMedicine reports a sickness not treated today that a treatment would
+// use medicine on.
+func NeedsMedicine(sc *components.SicknessComponent) bool { return anyOf(sc, takesMedicine) }
+
+func anyOf(sc *components.SicknessComponent, is func(*components.Sick) bool) bool {
 	if sc == nil {
 		return false
 	}
 	for i := range sc.List {
-		if k := Get().Kind(sc.List[i].Kind); k != nil && !k.ByWound() && !sc.List[i].Treated() {
+		if is(&sc.List[i]) {
 			return true
 		}
 	}
 	return false
 }
 
-// Treat treats every sickness not treated today, how, for a day.
-func Treat(sc *components.SicknessComponent, how string) {
+// Treat treats every sickness not treated today, for a day: with a medicine
+// each while take gives one (nil: there is none), else without.
+func Treat(sc *components.SicknessComponent, take func() bool) {
 	if sc == nil {
 		return
 	}
 	for i := range sc.List {
 		c := &sc.List[i]
-		if k := Get().Kind(c.Kind); k != nil && !k.ByWound() && !c.Treated() {
-			c.TreatedUntil, c.Treatment = c.Age+wounds.Get().TurnsPerDay, how
+		if !wantsCare(c) {
+			continue
 		}
+		how := TreatPlain
+		if take != nil && takesMedicine(c) && take() {
+			how = TreatMedicine
+		}
+		c.TreatedUntil, c.Treatment = c.Age+wounds.Get().TurnsPerDay, how
 	}
 }
 

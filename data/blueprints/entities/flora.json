@@ -786,5 +786,54 @@
             "RegrowInto": "wild_sedge",
             "RegrowDays": 4
         }
+    },
+    "wild_feverwort": {
+        "Appearance": {
+            "R": 215,
+            "G": 240,
+            "B": 205,
+            "Resource": "flora",
+            "SpriteX": 224,
+            "SpriteY": 32
+        },
+        "Choppable": {
+            "Health": 1,
+            "Forage": true,
+            "Gathered": "wild_feverwort_picked"
+        },
+        "Description": {
+            "Name": "Wild Feverwort",
+            "Faction": "",
+            "LongDescription": "DRAFT. A bitter grey-green herb. Foraged, it gives seed to sow and enough leaf for one medicine; farmed, feverwort gives leaf."
+        },
+        "Drops": {
+            "Items": [
+                "feverwort_seed",
+                "feverwort_seed",
+                "feverwort",
+                "feverwort"
+            ]
+        },
+        "Inanimate": {}
+    },
+    "wild_feverwort_picked": {
+        "Appearance": {
+            "R": 175,
+            "G": 215,
+            "B": 165,
+            "Resource": "flora",
+            "SpriteX": 160,
+            "SpriteY": 192
+        },
+        "Description": {
+            "Name": "Picked Wild Feverwort",
+            "Faction": "",
+            "LongDescription": "DRAFT. Wild Feverwort picked bare. It grows back in a few days."
+        },
+        "Inanimate": {},
+        "Gathered": {
+            "RegrowInto": "wild_feverwort",
+            "RegrowDays": 4
+        }
     }
 }

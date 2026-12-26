@@ -1318,7 +1318,8 @@ func (p *starMapPanel) Draw(screen *ebiten.Image) {
 			y = drawYieldGraph(screen, sel.MapID, infoX, y, infoW, infoMaxY)
 			// What it can grow in a farm plot (farming stage 2).
 			if line := cropsHint(sel.MapID); line != "" {
-				y = drawWrappedClip(screen, line, 12, infoX, y, infoW, 16, infoMaxY, color.RGBA{150, 205, 120, 255}) + 4
+				// Close-set: the longest list (an earth-like world's) is three lines.
+				y = drawWrappedClip(screen, line, 12, infoX, y, infoW, 14, infoMaxY, color.RGBA{150, 205, 120, 255}) + 4
 			}
 			// A wreck's or a station's condition from orbit, known with the
 			// summary (derelicts stage 2); above it, as the pane is short.

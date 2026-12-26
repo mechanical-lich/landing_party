@@ -773,6 +773,19 @@ func defaultHoldStock() map[string]int {
 	return stock
 }
 
+// startingMedicine is the medicine a human crew's hold starts with (wounds
+// stage 3, piece 3), DRAFT: the first case is treated before there is a crop.
+// The vessels' holds (data/expeditions.json) name their own.
+const startingMedicine = 4
+
+// crewHoldStock is the default hold of a ship the player crews: the normal
+// one and its medicine. An observer run's fleet carries none.
+func crewHoldStock() map[string]int {
+	stock := defaultHoldStock()
+	stock["medicine"] = startingMedicine
+	return stock
+}
+
 // tutorialHoldMetal is the metal a guided first landing starts with: exactly
 // what the "beam metal down" step asks for (the Training Ground's locker,
 // workbench, lab and Basic Metallurgy), so the second planet's locker can
@@ -787,7 +800,7 @@ const tutorialHoldMetal = 15
 // stage 3): the ore the second planet's locker is smelted from is mined on
 // the Training Ground.
 func tutorialHoldStock() map[string]int {
-	stock := defaultHoldStock()
+	stock := crewHoldStock()
 	stock["metal"] = tutorialHoldMetal
 	delete(stock, "metal_ore")
 	return stock
@@ -896,7 +909,7 @@ const startingRations = 20
 
 // StockShipLocker fills the storage of the ship in view (a new run's ship,
 // which the run opens on) with a starting fuel reserve, the given stock of
-// each resource (nil means the normal defaultHoldStock), and a supply of
+// each resource (nil means the normal crewHoldStock), and a supply of
 // rations. Call once after the ship is built.
 func (wm *WorldManager) StockShipLocker(fuel int, stock map[string]int) {
 	wm.stockShipLockerRations(wm.viewedShip(), fuel, stock, startingRations)
@@ -907,7 +920,7 @@ func (wm *WorldManager) StockShipLocker(fuel int, stock map[string]int) {
 func (wm *WorldManager) stockShipLockerRations(sh *playerShip, fuel int, stock map[string]int, rations int) {
 	sh.addToHold("fuel", fuel)
 	if stock == nil {
-		stock = defaultHoldStock()
+		stock = crewHoldStock()
 	}
 	// Fixed order so the hold's stacks always line up the same way.
 	for _, bp := range startingResources {

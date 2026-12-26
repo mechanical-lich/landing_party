@@ -68,6 +68,8 @@
     "defence_health_percent": [100, 70, 40, 0],
     "_loot_keep_percent": "The chance each stack in a place's containers survived (the dock's lockers, which the opening needs, are never touched).",
     "loot_keep_percent": [100, 70, 40, 15],
+    "_loot_apart": "Items added to the loot tables since, whose survival is rolled apart from the rest, so that adding them moved nothing else in a place.",
+    "loot_apart": ["medicine"],
     "_old_find_percent": "The chance a container holds one old find (old_finds): what survives an old place is older and rarer.",
     "old_find_percent": [0, 10, 30, 55],
     "old_finds": [

@@ -79,12 +79,12 @@ func TestFarmSpeciesByBiome(t *testing.T) {
 	useContentTables(t)
 	loadFarmWorlds(t)
 	want := map[string][2][]string{
-		"forest":          {{"grain", "bean"}, {"critter", "fowl", "scurrier"}},
+		"forest":          {{"grain", "bean", "feverwort"}, {"critter", "fowl", "scurrier"}},
 		"plains":          {{"grain", "flax"}, {"critter", "fowl", "scurrier"}},
 		"tundra":          {{"tuber", "flax"}, {"critter", "yeti", "snowbird"}},
 		"desert":          {{"gourd", "gumweed"}, {"beetle", "lizard"}},
 		"volcanic_island": {{"gumweed", "bean"}, {"beetle", "lizard"}},
-		"alien_forest":    {{"bean", "bloompod"}, {"critter", "bulb_walker"}},
+		"alien_forest":    {{"bean", "bloompod", "feverwort"}, {"critter", "bulb_walker"}},
 		"crystal_field":   {{"lichen", "sedge"}, {"critter", "mote"}},
 	}
 	for _, id := range settledBiomes {
@@ -239,7 +239,7 @@ func TestFarmSpecialYieldsReachTheirRecipes(t *testing.T) {
 			}
 		}
 	}
-	chain := map[string]string{"fibre": "weave_cloth", "resin": "press_plastic", "hide": "tan_hide", "biomass": "refine_fuel"}
+	chain := map[string]string{"fibre": "weave_cloth", "resin": "press_plastic", "hide": "tan_hide", "biomass": "refine_fuel", "feverwort": "medicine"}
 	for item := range special {
 		if want, ok := chain[item]; ok {
 			found := false

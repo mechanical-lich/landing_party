@@ -901,5 +901,55 @@
             ],
             "MaxStack": 500
         }
+    },
+    "feverwort": {
+        "Appearance": {
+            "R": 150,
+            "G": 200,
+            "B": 165,
+            "Resource": "items",
+            "SpriteX": 48,
+            "SpriteY": 144,
+            "SpriteSize": 16
+        },
+        "Description": {
+            "Name": "Feverwort",
+            "Faction": "",
+            "LongDescription": "DRAFT. A bitter grey-green leaf. Two make a medicine at the workbench. Not food."
+        },
+        "Item": {},
+        "Material": {
+            "Tags": [
+                "crop",
+                "organic",
+                "raw_material"
+            ],
+            "MaxStack": 500
+        }
+    },
+    "feverwort_seed": {
+        "Appearance": {
+            "R": 170,
+            "G": 230,
+            "B": 160,
+            "Resource": "items",
+            "SpriteX": 176,
+            "SpriteY": 144,
+            "SpriteSize": 16
+        },
+        "Description": {
+            "Name": "Feverwort Seed",
+            "Faction": "",
+            "LongDescription": "DRAFT. Seed taken from wild feverwort. A Farmer sows it in a grow tray, or in a farm plot on temperate soil."
+        },
+        "Item": {},
+        "Material": {
+            "Tags": [
+                "seed",
+                "organic",
+                "raw_material"
+            ],
+            "MaxStack": 500
+        }
     }
 }

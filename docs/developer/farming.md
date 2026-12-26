@@ -665,3 +665,16 @@ director farms where crops grow and the same seed farms the same, not where
 nothing grows, lays a pen and catches; a person with no life takes farm
 work, a robot does not), `internal/director/director_test.go` (a crew with
 no lives, and one of robots).
+
+## Feverwort (wounds stage 3, piece 3)
+
+The tenth crop, all data (`wounds_sickness_plan.md`, "As built (stage 3, piece
+3: medicine)"): `feverwort` in `farm.crops`, last, so a plot picks any other seed
+it holds first; `per_meal` 0, so it is not food, not on the food line, and the
+settlement director does not farm it. Items `feverwort` and `feverwort_seed`;
+`wild_feverwort` (2 seed, 2 leaves) and `wild_feverwort_picked`; a feature with a
+stream of its own and a spawnable in forest and alien forest (4, 0.4 a day). The
+hive, the autonz and the greys do not convert it, so they do not forage it (decided, 2026-12-25).
+Stand-in art: tinted cells of `flora`, `items` and sedge's row of `crops`. The
+Star Map's "Grows:" lines are set closer (14 pixels), so that an earth-like
+world's nine crops fit.

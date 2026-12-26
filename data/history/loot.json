@@ -1,5 +1,5 @@
 {
-  "_draft": "DRAFT loot tables for fill_container: each entry rolls its chance (percent) and a quantity in [min, max]. Structure scripts fill lockers from the table their purpose or tech names (param holds).",
+  "_draft": "DRAFT loot tables for fill_container: each entry rolls its chance (percent) and a quantity in [min, max]. Structure scripts fill lockers from the table their purpose or tech names (param holds). each: the quantity is that many separate items, for an item that does not stack (without it such an entry gives one). stream: the entry rolls from a source of its own, so adding it moves nothing else in a place (put it last; and name its item in data/derelicts.json loot_apart).",
   "tables": {
     "trade_goods":   [{"blueprint": "carved_idol", "min": 1, "max": 3, "chance": 70}, {"blueprint": "stone", "min": 5, "max": 15, "chance": 60}, {"blueprint": "biomass", "min": 5, "max": 10, "chance": 40}],
     "old_weapons":   [{"blueprint": "old_steel_blade", "min": 1, "max": 2, "chance": 80}, {"blueprint": "knife", "min": 1, "max": 1, "chance": 40}],
@@ -11,7 +11,7 @@
     "survey_data":   [{"blueprint": "tech_fragment", "min": 1, "max": 1, "chance": 60}, {"blueprint": "crystal", "min": 2, "max": 6, "chance": 50}, {"blueprint": "ration_pack", "min": 2, "max": 4, "chance": 60}],
     "colony_stores": [{"blueprint": "ration_pack", "min": 5, "max": 15, "chance": 90}, {"blueprint": "medkit", "min": 1, "max": 3, "chance": 60}, {"blueprint": "biomass", "min": 10, "max": 20, "chance": 60}],
     "ship_armoury":  [{"blueprint": "laser_pistol", "min": 1, "max": 2, "chance": 80}, {"blueprint": "rifle", "min": 1, "max": 1, "chance": 50}, {"blueprint": "marine_torso", "min": 1, "max": 1, "chance": 30}, {"blueprint": "tech_fragment", "min": 1, "max": 1, "chance": 30}],
-    "medical":       [{"blueprint": "medkit", "min": 2, "max": 5, "chance": 90}, {"blueprint": "biomass", "min": 3, "max": 8, "chance": 50}],
+    "medical":       [{"blueprint": "medkit", "min": 2, "max": 5, "chance": 90}, {"blueprint": "biomass", "min": 3, "max": 8, "chance": 50}, {"blueprint": "medicine", "min": 1, "max": 3, "chance": 50, "each": true, "stream": "medicine"}],
     "mine_ore":      [{"blueprint": "metal_ore", "min": 10, "max": 25, "chance": 90}, {"blueprint": "stone", "min": 10, "max": 20, "chance": 70}, {"blueprint": "crystal", "min": 2, "max": 6, "chance": 30}],
     "archive":       [{"blueprint": "tech_fragment", "min": 1, "max": 1, "chance": 40}, {"blueprint": "carved_idol", "min": 1, "max": 1, "chance": 40}],
     "station_spares": [{"blueprint": "machine_parts", "min": 4, "max": 6, "chance": 100}, {"blueprint": "fuel", "min": 5, "max": 8, "chance": 100}],

@@ -106,7 +106,7 @@ Names a rectangle; the hover panel shows `Room: <name>` over its tiles (saved wi
 
 ### `fill_container(x, y, z, table)`
 
-Fills the storage container standing at `(x, y, z)` from a loot table in `data/history/loot.json` (each entry rolls its percent `chance` and a quantity in `[min, max]` on the script's seeded stream). Returns how many stacks went in. Put relics and cargo in lockers with it rather than on the ground.
+Fills the storage container standing at `(x, y, z)` from a loot table in `data/history/loot.json` (each entry rolls its percent `chance` and a quantity in `[min, max]` on the script's seeded stream; an item that does not stack goes in once whatever the quantity, unless the entry has `each`: then that many of it; an entry with a `stream` rolls from a source of its own, so adding it moves nothing else, and `loot_apart` in `data/derelicts.json` does the same for its decay). Returns how many stacks went in. Put relics and cargo in lockers with it rather than on the ground.
 
 ### `spawn_lore_datapad(x, y, z)`
 

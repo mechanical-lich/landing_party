@@ -722,16 +722,20 @@ func vmWorldState(out map[string]any, wm *WorldManager) {
 	out["hurt"] = hurt
 	out["ill"] = ill
 	out["sleepers"] = wm.SleepersLeft()
-	// Wounds stage 1: medkits held aboard and on the site in view (stores and
-	// bags), as the crew list counts them.
-	kits := 0
-	if wm.viewedShip().state() != nil {
-		kits += medkitsOn(wm.viewedShip().level())
+	// Wounds stages 1 and 3: medkits and medicine held aboard and on the site
+	// in view (stores and bags), as the crew list counts them.
+	heldInView := func(item string) int {
+		n := 0
+		if wm.viewedShip().state() != nil {
+			n += heldOn(wm.viewedShip().level(), item)
+		}
+		if cur := wm.Current(); cur != nil && cur != wm.viewedShip().state() {
+			n += heldOn(cur.level, item)
+		}
+		return n
 	}
-	if cur := wm.Current(); cur != nil && cur != wm.viewedShip().state() {
-		kits += medkitsOn(cur.level)
-	}
-	out["medkits"] = kits
+	out["medkits"] = heldInView(wounds.Get().Medkit)
+	out["medicine"] = heldInView(sickness.Get().Medicine)
 	out["pods"] = len(wm.viewedShip().pods())
 	out["free_pods"] = wm.FreePods()
 	going := []any{}

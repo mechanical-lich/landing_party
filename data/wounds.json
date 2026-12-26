@@ -34,7 +34,7 @@
   "_marks": "Stage 2: a bad case that heals can leave a lasting mark, a trait of data/lives.json's group wound. chance: by the worst severity the wound reached (a minor one leaves none), plus infected if it was ever infected; then times care, by the best treatment it had (none: never treated). by_kind: the marks a kind can leave and their weights; a mark the person already has is passed over.",
   "marks": {
     "chance": { "serious": 0.1, "grave": 0.3, "infected": 0.2 },
-    "care": { "none": 1.0, "camp": 0.8, "plain": 0.8, "self": 0.7, "medkit": 0.5 },
+    "care": { "none": 1.0, "camp": 0.8, "plain": 0.8, "self": 0.7, "medkit": 0.5, "medicine": 0.5 },
     "by_kind": {
       "cut": { "weak_arm": 1, "scar": 2 },
       "break": { "limp": 2, "scar": 1 },
@@ -44,8 +44,8 @@
   },
   "min_mult": 0.4,
   "mood_floor": -25,
-  "_rates": "Healing multipliers. bed: resting in a bed (any bed). A treatment lasts a day and heals at: medkit (a Medic with a medkit), plain (a Medic without one: still helps, slowly), self (their own medkit, no Medic in reach: a weaker result), camp (a rival's or an observer run's people, who have no Medic: the camp tends its own, never with supplies).",
-  "rates": { "bed": 1.5, "medkit": 2.0, "plain": 1.25, "self": 1.5, "camp": 1.25 },
+  "_rates": "Healing multipliers. bed: resting in a bed (any bed). A treatment lasts a day and heals at: medkit (a Medic with a medkit), plain (a Medic without one: still helps, slowly), self (their own medkit, no Medic in reach: a weaker result), camp (a rival's or an observer run's people, who have no Medic: the camp tends its own, never with supplies), medicine (in a medkit's place on the infected wound of someone with Blood fever, when there is no medkit: as well as a medkit, DRAFT).",
+  "rates": { "bed": 1.5, "medkit": 2.0, "plain": 1.25, "self": 1.5, "camp": 1.25, "medicine": 2.0 },
   "_turns_per_day": "A body's turns in a day (a person acts about every 10 ticks of the day's 18,000; 75 when a day was 750 ticks): the wound clocks count turns, so a body in a pod or on a frozen world is paused.",
   "turns_per_day": 1800,
   "_medic": "medkit: the item a treatment of a serious or grave wound uses (one each). treat_turns: the Medic's work beside a patient (Int scales it). medkit_carry: how many medkits a Medic takes from the stores at once. reach: how far (tiles, on the level) the Medic looks for patients and a carrier for the downed.",

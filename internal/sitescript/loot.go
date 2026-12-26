@@ -2,6 +2,8 @@ package sitescript
 
 import (
 	"encoding/json"
+	"fmt"
+	"hash/fnv"
 	"log"
 	"math/rand"
 	"os"
@@ -16,12 +18,18 @@ import (
 var LootPath = "data/history/loot.json"
 
 // LootEntry is one roll of a loot table: a blueprint, how many, and the
-// percent chance it is there at all.
+// percent chance it is there at all. An item that does not stack goes in once,
+// whatever the quantity, unless Each: then that many of it. Stream, when set,
+// rolls the entry from a source of its own (the place's seed, the container's
+// tile and the name), so that adding it moves nothing else in the place, as a
+// feature's stream does (generation.FeatureSpec.Stream).
 type LootEntry struct {
 	Blueprint string `json:"blueprint"`
 	Min       int    `json:"min"`
 	Max       int    `json:"max"`
 	Chance    int    `json:"chance"`
+	Each      bool   `json:"each,omitempty"`
+	Stream    string `json:"stream,omitempty"`
 }
 
 var (
@@ -48,9 +56,9 @@ func LootTables() map[string][]LootEntry {
 }
 
 // fillContainer rolls a loot table into the storage container standing at
-// (x, y, z); it returns how many stacks went in (0 without a container or
+// (x, y, z) of the place seed is the seed of; it returns how many stacks went in (0 without a container or
 // table).
-func fillContainer(level *world.Level, x, y, z int, table string, rng *rand.Rand) int {
+func fillContainer(level *world.Level, x, y, z int, table string, rng *rand.Rand, seed int64) int {
 	var st *components.StorageComponent
 	for _, e := range level.Entities {
 		if e == nil || !e.HasComponent(components.Storage) {
@@ -69,7 +77,14 @@ func fillContainer(level *world.Level, x, y, z int, table string, rng *rand.Rand
 		return 0
 	}
 	n := 0
+	shared := rng
 	for _, en := range entries {
+		rng := shared
+		if en.Stream != "" {
+			h := fnv.New64a()
+			fmt.Fprint(h, en.Stream, ":", x, ",", y, ",", z)
+			rng = rand.New(rand.NewSource(seed ^ int64(h.Sum64())))
+		}
 		if en.Chance > 0 && rng.Intn(100) >= en.Chance {
 			continue
 		}
@@ -80,15 +95,21 @@ func fillContainer(level *world.Level, x, y, z int, table string, rng *rand.Rand
 		if qty < 1 {
 			qty = 1
 		}
-		item, err := factory.Create(en.Blueprint, x, y, z)
-		if err != nil {
-			continue
+		items := 1
+		if en.Each {
+			items, qty = qty, 1
 		}
-		if item.HasComponent(components.Material) {
-			item.GetComponent(components.Material).(*components.MaterialComponent).Quantity = qty
-		}
-		if st.AddItem(item) {
-			n++
+		for ; items > 0; items-- {
+			item, err := factory.Create(en.Blueprint, x, y, z)
+			if err != nil {
+				break
+			}
+			if item.HasComponent(components.Material) {
+				item.GetComponent(components.Material).(*components.MaterialComponent).Quantity = qty
+			}
+			if st.AddItem(item) {
+				n++
+			}
 		}
 	}
 	return n

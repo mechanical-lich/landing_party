@@ -65,6 +65,7 @@
           "machine_parts": 12,
           "circuits": 6,
           "seals": 6,
+          "medicine": 4,
           "grain_seed": 8
         }
       },
@@ -109,7 +110,8 @@
           "cloth": 6,
           "machine_parts": 8,
           "circuits": 4,
-          "seals": 4
+          "seals": 4,
+          "medicine": 4
         }
       },
       "knowledge": [
@@ -161,7 +163,8 @@
           "cloth": 6,
           "machine_parts": 8,
           "circuits": 4,
-          "seals": 4
+          "seals": 4,
+          "medicine": 4
         }
       },
       "knowledge": [
@@ -223,7 +226,8 @@
           "cloth": 6,
           "machine_parts": 8,
           "circuits": 4,
-          "seals": 4
+          "seals": 4,
+          "medicine": 4
         }
       },
       "knowledge": [
@@ -277,7 +281,8 @@
           "cloth": 16,
           "machine_parts": 16,
           "circuits": 8,
-          "seals": 8
+          "seals": 8,
+          "medicine": 4
         }
       },
       "knowledge": [

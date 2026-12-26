@@ -1,6 +1,6 @@
 # Wounds and sickness plan
 
-Status: plan, first decisions settled (see Decisions); stages 1 and 2 built (see "Stage 1 (as built)" and "Stage 2 (as built)" at the end); stage 3 is designed and its questions answered, and its pieces 1 and 2 of 5, feeding the downed and sickness, are built (see "Stage 3: sickness (design note)", "The owner's answers (2026-12-23)" under it, and "As built (stage 3, piece 1: feeding the downed)" and "As built (stage 3, piece 2: sickness)" at the end). Written
+Status: plan, first decisions settled (see Decisions); stages 1 and 2 built (see "Stage 1 (as built)" and "Stage 2 (as built)" at the end); stage 3 is designed and its questions answered, and its pieces 1 to 3 of 5, feeding the downed, sickness and medicine, are built (see "Stage 3: sickness (design note)", "The owner's answers (2026-12-23)" under it, and "As built (stage 3, piece 1: feeding the downed)" "As built (stage 3, piece 2: sickness)" and "As built (stage 3, piece 3: medicine)" at the end). Written
 2026-12-05 against dev at 80a5579. `ship_stations_plan.md` (decision 5)
 decided wounds and sickness exist and left them to a plan of their own.
 The notes in "What exists today" come from searching the code, not from
@@ -1595,3 +1595,145 @@ and `sickness_blood_fever` (new), `wounds`, `wounds_infection`, `feed_downed`,
 `radiation`, `prisoners_surrender`; `make vmtest-check` (`vmhook.go` changed).
 Not run by the build session: `make test` in
 full, `make vmtest-all`, the soaks (all eight are wanted: shared worker code).
+
+## As built (stage 3, piece 3: medicine)
+
+Built 2026-12-24 on `claude/sickness-piece3-da43e4` from dev cc7a274
+(`CampaignVersion` 17, unchanged). Approved by the owner 2026-12-25, with the two
+answers below; the full set has not run yet. Developer reference:
+[`docs/developer/wounds.md`](../developer/wounds.md) ("Sickness") and
+[`docs/developer/farming.md`](../developer/farming.md) ("Feverwort"); player
+docs: `docs/player/colonists.md`, `farming.md`, `crafting.md`; the Field Manual's
+"Sickness" page. Every number and string is DRAFT.
+
+### What was built
+
+- **The Medic uses medicine on the sick** as they use medkits on wounds: fetches
+  it from the nearest store on the level, works beside the patient, once a day,
+  one for each sickness, at any severity. That day the sickness neither gets worse
+  nor takes health, and heals at 2. With none, piece 2's weaker care stands.
+- **Medicine stands in for a medkit on Blood fever** (added after the owner's
+  answer): on the infected serious or grave wound of someone with it, when there
+  is no medkit, and as well as one. A medkit goes first; no other wound takes
+  medicine, nor an infected one before the fever starts.
+- **Feverwort** grows wild in forest and alien forest, in a farm plot on temperate
+  soil in the light, and in a grow tray. Plots and trays need Agronomy, as for any
+  crop. It is not food.
+- **Medicine** is 2 feverwort at the workbench, a Crafter's work, no research.
+- **Found:** 4 in every vessel's hold (the guided landing's too), and 1 to 3 in
+  half of the old stations' `medical` lockers, and in the cryo bay lockers of crashed
+  colony ships, which use the same loot table. Decay and looting thin it as they
+  do the rest.
+- **What the player sees:** "treated with medicine" on the page, the inspector and
+  the crew list; "medicine 4" at the crew list's foot, beside the medkits; the
+  plant, leaf and seed wherever crops are listed; the Field Manual.
+- **Nobody else** grows, forages or uses it: not the settlement director, the
+  rivals, the hive, the autonz or the greys.
+
+### The numbers (all DRAFT)
+
+| What | Value | Where |
+|---|---|---|
+| Healing with medicine; chance of worse; health a grave day takes | 2; 0; 0 | `data/sickness.json` |
+| On Blood fever's wound: healing; odds of a lasting mark | 2; 0.5 (the medkit's) | `data/wounds.json` |
+| Medicine a Medic takes from the stores at once | 3 (the medkits' number) | same |
+| Feverwort: days, harvest, seed back | 4, 20, 2 | `data/lives.json` |
+| Wild: scattered in each biome, and the most standing | 4 | `data/biomes/` |
+| Wild: how fast it comes back up to that | 0.4 a day | same |
+| A wild plant gives | 2 seed, 2 leaves (one medicine); regrows in 4 days | `flora.json` |
+| Medicine: cost, work | 2 feverwort, 15 (the medkit's work) | `crafting_recipes.json` |
+| In the hold at the start | 4 | `expeditions.json`, `startingMedicine` |
+| In a `medical` locker | 1 to 3, 50% | `loot.json` |
+
+The note gives all but the carry, the wild counts, what a wild plant gives and
+the work.
+
+**By the rules** (1,500 runs each, `TestRadiationSicknessOdds`; a bed, and the
+Medic from half a day in):
+
+| Dose | Medic, no medicine | Medic and medicine |
+|---|---|---|
+| Minor | 1.3 days, 0% die | 0.9 days, 0% |
+| Serious | 2.6 days, 0% (5% turn grave) | 1.7 days, 0% (none) |
+| Grave | 3.8 days, 0% | 2.5 days, 0% |
+
+### The owner's answers (2026-12-25)
+
+Shown the two questions with their recommendations and alternatives, and asked
+by the coordinating session "Do you approve the build with both recommendations,
+so the session adds Blood fever and I then run the full set?", the owner
+answered: "Approve both". This approves the build and the two recommendations; it
+is not the owner's own wording for either. The numbers and strings stay DRAFT.
+
+1. **Medicine treats Blood fever:** it stands in for a medkit on the infected
+   wound of someone with Blood fever, when there is no medkit. Built.
+   (*Alternative offered:* leave it to medkits.)
+2. **The hive, the autonz and the greys do not forage feverwort:** with a few to a
+   map they would strip it. Nothing to build; they never did.
+   (*Alternative offered:* they do, as the other wild crops.)
+
+### Where the note was wrong or thin
+
+- "No research needed" is the recipe's: growing needs Agronomy, as any crop does.
+  Without it, wild plants are the supply.
+- **A Medic with medicine saves time more than lives.** Piece 2's care without it
+  already brings deaths under a Medic to none in these runs. It should matter more
+  with Landing fever.
+- Gut rot's "none unless it turns serious" has its place in
+  `sickness.takesMedicine`; piece 5 fills it.
+
+### Known problems
+
+- **A locker holds one of an item that does not stack,** whatever its loot entry
+  says: "2 to 5 medkits" has always been one, and so are rations. Found here, not
+  changed (medkits were to be left alone); a loot entry can now say `each`, and
+  medicine's does.
+- Medicine is not carried between ship and site by itself; the player beams it, as
+  medkits.
+
+### The save, and the soaks
+
+- **The version stays 17.** An older save loads. Its hold gains no medicine;
+  worlds not yet visited have the plant from the start, and on a world already
+  settled it comes up in the forest at 0.4 a day. Old stations not yet visited may
+  hold medicine, and are otherwise what they were: its rolls (in the locker, and
+  whether it survived the place's decay) have sources of their own, and the
+  derelict goldens hold with only medicine left out of what they compare
+  (`TestDerelictLayoutUnchanged`).
+- **The wild plant is placed from its own stream,** so no other plant of a new map
+  moves (`TestWildFeverwortMovesNoOtherPlant`). In play it stands on a tile, which
+  a spawn, a build or a path may then have to miss.
+- **Expected to move, a little:** any soak played on the start system's world,
+  which is earth-like or alien and has forest on either: observer, hive, autonz,
+  greyish and the three runs. Not the expedition soak at its quick length, whose
+  ship does not land. A moved row is to be traced to a plant in the way.
+
+### Art
+
+Wanted: the wild plant and its picked look (`flora.png`), leaf, seed and medicine
+(`items.png`), a row of eight looks on `crops.png`, and the emote for sick from
+piece 2. Stand-ins, all tinted: a white-flowered stalk no blueprint used, sedge's
+picked look, the bean pod, sedge's seed packet, the hydration gel, sedge's row.
+
+### Checks (ready to look at)
+
+Build and vet (`vmhook.go`'s build tag too); the tests of `sickness`,
+`sitescript`, `generation`, `workerai`, `wounds`, `lives`, `director`,
+`expedition`, `history`, `tutorial`, `components` and `campaign`; the game's tests
+narrowed to medicine, sickness, wounds, farming, spawnables, doctrines, holds,
+derelicts, stations, saves, prisoners, the tutorial and the Star Map's yields,
+shuffled (208); the new tests, shuffled, three times. New tests:
+`internal/game/medicine_test.go`, `internal/sitescript/loot_medical_test.go`,
+`TestSicknessMedicine`. Scripts: `medicine` (new), and `sickness_radiation`,
+`sickness_blood_fever`, `wounds`, `wounds_infection`, `feed_downed`, `farming`,
+`farming_pens`, `farming_species`, `director_farming`, `starmap_yield`,
+`materials`, `expedition_setup`, `expedition_hulls`, `lore_station`, `derelicts`,
+`derelicts_decay`, `derelicts_max`, `derelict_adrift`, `lore_ship`, `tutorial`,
+`storage_beam`, `prisoners_surrender`; `make vmtest-check`. Not run:
+`make test` in full, `make vmtest-all`, the soaks.
+
+After the owner's answers, the quick checks again for what Blood fever touches:
+build and vet, the tests of `wounds`, `sickness` and `workerai`, the game's tests
+narrowed to medicine, sickness, wounds and wild crops, shuffled, the new
+`TestMedicineStandsInForBloodFever` three times, and the scripts `medicine` (a new
+frame), `sickness_blood_fever`, `wounds` and `wounds_infection`.

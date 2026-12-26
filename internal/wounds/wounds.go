@@ -55,6 +55,9 @@ const (
 	TreatPlain  = "plain"
 	TreatSelf   = "self"
 	TreatCamp   = "camp"
+	// TreatMedicine stands in for a medkit on the infected wound of someone
+	// with Blood fever (stage 3, piece 3).
+	TreatMedicine = "medicine"
 )
 
 // Turning is what moves the odds of an untreated day (stage 2): each of
@@ -240,7 +243,7 @@ func (d *Data) Check() error {
 	if _, ok := d.DamageKinds["bludgeoning"]; !ok {
 		return fmt.Errorf("damage_kinds needs bludgeoning (the default damage type)")
 	}
-	for _, r := range []string{"bed", TreatMedkit, TreatPlain, TreatSelf, TreatCamp} {
+	for _, r := range []string{"bed", TreatMedkit, TreatPlain, TreatSelf, TreatCamp, TreatMedicine} {
 		if d.Rates[r] <= 0 {
 			return fmt.Errorf("rates.%s must be above 0", r)
 		}
@@ -487,10 +490,10 @@ func Treat(w *components.Wound, how string) {
 }
 
 // careRank orders the treatments by how well they treat (a mark's odds):
-// none, camp and plain, self, medkit.
+// none, camp and plain, self, medkit and medicine.
 func careRank(how string) int {
 	switch how {
-	case TreatMedkit:
+	case TreatMedkit, TreatMedicine:
 		return 4
 	case TreatSelf:
 		return 3
@@ -774,10 +777,11 @@ func SeverityName(id string) string {
 
 // treatmentWords is how a treatment reads on the person. DRAFT.
 var treatmentWords = map[string]string{
-	TreatMedkit: "treated with a medkit",
-	TreatPlain:  "treated, no medkit",
-	TreatSelf:   "dressed with their own medkit",
-	TreatCamp:   "tended",
+	TreatMedkit:   "treated with a medkit",
+	TreatPlain:    "treated, no medkit",
+	TreatSelf:     "dressed with their own medkit",
+	TreatCamp:     "tended",
+	TreatMedicine: "treated with medicine",
 }
 
 // Line is a wound as the person's page shows it: "Cut, serious: a xeno,

@@ -10,6 +10,7 @@ package derelict
 
 import (
 	"math/rand"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -55,6 +56,7 @@ type DecayRules struct {
 	Defences          map[string][][2]int `json:"defences"`
 	DefenceHealth     []int               `json:"defence_health_percent"`
 	LootKeep          []int               `json:"loot_keep_percent"`
+	LootApart         []string            `json:"loot_apart"`
 	OldFind           []int               `json:"old_find_percent"`
 	OldFinds          []OldFind           `json:"old_finds"`
 	SleepersAlive     []int               `json:"sleepers_alive_percent"`
@@ -309,6 +311,28 @@ func ForceDoor(level *world.Level, x, y, z int, faction string) bool {
 	return false
 }
 
+// KeepLoot leaves in a container what keep says survived, rolled for each item
+// from rng. The items the rules name in loot_apart are rolled from a source of
+// their own, of seed, so that adding them to a loot table moves nothing else in
+// a place.
+func KeepLoot(st *components.StorageComponent, rng *rand.Rand, seed int64, keep func(*rand.Rand) bool) {
+	apart := rand.New(rand.NewSource(seed))
+	kept := st.Items[:0]
+	for _, it := range st.Items {
+		roll := rng
+		if it != nil && slices.Contains(Rules().LootApart, it.Blueprint) {
+			roll = apart
+		}
+		if keep(roll) {
+			kept = append(kept, it)
+		}
+	}
+	for i := len(kept); i < len(st.Items); i++ {
+		st.Items[i] = nil
+	}
+	st.Items = kept
+}
+
 // DecayLoot thins a container's stacks to the decay's share, and may leave
 // an old find. Never a container someone owns.
 func DecayLoot(e *ecs.Entity, rng *rand.Rand, decay int) {
@@ -324,16 +348,7 @@ func DecayLoot(e *ecs.Entity, rng *rand.Rand, decay int) {
 		return
 	}
 	if len(r.LootKeep) > 0 {
-		kept := st.Items[:0]
-		for _, it := range st.Items {
-			if rng.Intn(100) < keep {
-				kept = append(kept, it)
-			}
-		}
-		for i := len(kept); i < len(st.Items); i++ {
-			st.Items[i] = nil
-		}
-		st.Items = kept
+		KeepLoot(st, rng, int64(pick), func(roll *rand.Rand) bool { return roll.Intn(100) < keep })
 	}
 	if !find || len(r.OldFinds) == 0 {
 		return

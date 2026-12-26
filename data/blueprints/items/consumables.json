@@ -63,6 +63,26 @@
             "Description": "DRAFT. Dressings and salve. A Medic uses one to treat a serious or grave wound; someone carrying one dresses their own wound with it when no Medic can reach them."
         }
     },
+    "medicine": {
+        "Appearance": {
+            "R": 170,
+            "G": 255,
+            "B": 120,
+            "Resource": "items",
+            "SpriteX": 192,
+            "SpriteY": 48,
+            "SpriteSize": 16
+        },
+        "Description": {
+            "Name": "Medicine",
+            "Faction": ""
+        },
+        "Inanimate": {},
+        "Item": {
+            "Slot": "bag",
+            "Description": "DRAFT. Feverwort, steeped and strained. A Medic gives one to a sick person each day: that day the sickness neither worsens nor takes health."
+        }
+    },
     "sleeping_bag": {
         "Appearance": {
             "R": 255,

@@ -410,9 +410,11 @@ type FeedDownedRequest struct {
 }
 
 // TreatRequest is a TreatAction's Data: the patient, whether the Medic has
-// been to the stores for medkits yet, and the work done beside them.
+// been to the stores for medkits and for medicine yet, and the work done
+// beside them.
 type TreatRequest struct {
-	Target   *ecs.Entity
-	Fetched  bool
-	Progress int
+	Target          *ecs.Entity
+	Fetched         bool
+	FetchedMedicine bool
+	Progress        int
 }

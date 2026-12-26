@@ -285,6 +285,7 @@ func TestGraveSicknessCarriedTreatedFed(t *testing.T) {
 	medic, e := crew[1], crew[0]
 	workerai.SetJob(medic, workerai.MedicJob)
 	noFoodAboard(lvl)
+	noMedicineAboard(wm)
 	stockFood(t, holdOf(t, wm), "ration_pack", 4)
 	makeSick(e, radSick, "grave")
 	needsOf(e).Hunger = 20
@@ -552,7 +553,7 @@ func TestSicknessSaveRoundTrip(t *testing.T) {
 	e := crew[0]
 	makeSick(e, radSick, "serious")
 	sc := components.SicknessOf(e)
-	sickness.Treat(sc, sickness.TreatPlain)
+	sickness.Treat(sc, nil)
 	sc.List[0].Worsened, sc.List[0].Heal, sc.Had, sc.Dose, sc.Clear = true, 0.25, []string{bloodFever}, 3, 1
 	back := components.SicknessOf(personNamed(t, saveLoadLevel(t, lvl, nil), colonistName(e)))
 	if !reflect.DeepEqual(sc, back) {

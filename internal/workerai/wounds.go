@@ -860,11 +860,9 @@ func taskStasis(w *components.WorkerComponent) (task_requests.StasisRequest, boo
 	return r, ok
 }
 
-// handleTreatTask: the Medic fetches medkits from the stores when a
-// patient needs them and their bag has none, walks to the patient, works
-// beside them, then treats every wound not treated today: a serious or
-// grave one with a medkit (theirs, else the patient's) when there is one,
-// otherwise without (slower healing, still no worsening).
+// handleTreatTask: the Medic fetches medkits and medicine from the stores when
+// a patient needs them and their bag has none, walks to the patient, works
+// beside them, then treats every wound and sickness not treated today (Treat).
 func handleTreatTask(level *world.Level, entity *ecs.Entity, wc *components.WorkerComponent, aiMemory *rlcomponents.AIMemoryComponent) {
 	t := wc.CurrentTask
 	r, ok := t.Data.(*task_requests.TreatRequest)
@@ -877,35 +875,15 @@ func handleTreatTask(level *world.Level, entity *ecs.Entity, wc *components.Work
 		done("No one to treat") // DRAFT
 		return
 	}
-	d := wounds.Get()
+	d, sd := wounds.Get(), sickness.Get()
 	cx, cy, cz, _ := posOf(entity)
 
-	// Medkits first, when the patient needs them and the bag has none.
-	if !r.Fetched && countInBag(entity, d.Medkit) == 0 && wounds.UntreatedNeedingMedkit(components.WoundsOf(r.Target)) > 0 {
-		store := medkitStore(level, entity)
-		if store == nil {
-			r.Fetched = true
-		} else {
-			sx, sy, sz, _ := posOf(store)
-			if !rlai.WithinRange(cx, cy, cz, sx, sy, sz, 1, 1, 0) {
-				if walkTo(level, entity, wc, sx, sy, sz) {
-					r.Fetched = true // go without
-					wc.ApproachFailTicks = 0
-				}
-				return
-			}
-			sc := store.GetComponent(components.Storage).(*components.StorageComponent)
-			inv, has := entity.GetComponent(rlcomponents.Inventory).(*rlcomponents.InventoryComponent)
-			for i := 0; has && i < d.MedkitCarry; i++ {
-				it := sc.TakeOne(d.Medkit)
-				if it == nil {
-					break
-				}
-				inv.AddItem(it)
-			}
-			r.Fetched = true
-			return
-		}
+	// What the patient needs and the bag has none of, first.
+	if wounds.UntreatedNeedingMedkit(components.WoundsOf(r.Target)) > 0 && fetchSupply(level, entity, wc, d.Medkit, d.MedkitCarry, &r.Fetched) {
+		return
+	}
+	if (sickness.NeedsMedicine(components.SicknessOf(r.Target)) || feverShortOfMedkits(entity, r.Target)) && fetchSupply(level, entity, wc, sd.Medicine, sd.MedicineCarry, &r.FetchedMedicine) {
+		return
 	}
 
 	tx, ty, tz, _ := posOf(r.Target)
@@ -924,16 +902,74 @@ func handleTreatTask(level *world.Level, entity *ecs.Entity, wc *components.Work
 	done("Treated a patient") // DRAFT
 }
 
+// medicineStandsIn reports whether medicine does for a medkit on patient's
+// wound w: an infected one, when they have Blood fever.
+func medicineStandsIn(patient *ecs.Entity, w *components.Wound) bool {
+	return w.Infected && wounds.NeedsMedkit(w) && feverOf(patient) != ""
+}
+
+// feverShortOfMedkits reports a patient with a wound to treat that medicine
+// does for, and fewer medkits in the Medic's bag and theirs than they need.
+func feverShortOfMedkits(medic, patient *ecs.Entity) bool {
+	wc, kit := components.WoundsOf(patient), wounds.Get().Medkit
+	if wc == nil || countInBag(medic, kit)+countInBag(patient, kit) >= wounds.UntreatedNeedingMedkit(wc) {
+		return false
+	}
+	for i := range wc.List {
+		if w := &wc.List[i]; !w.Treated() && medicineStandsIn(patient, w) {
+			return true
+		}
+	}
+	return false
+}
+
+// fetchSupply is a Medic's trip to the nearest store holding item, for up to
+// carry of it, when their bag has none: true while this turn went on it.
+// fetched is set once it is over, with or without any: they go without.
+func fetchSupply(level *world.Level, e *ecs.Entity, wc *components.WorkerComponent, item string, carry int, fetched *bool) bool {
+	if *fetched || countInBag(e, item) > 0 {
+		return false
+	}
+	store := storeHolding(level, e, item)
+	if store == nil {
+		*fetched = true
+		return false
+	}
+	x, y, z, _ := posOf(e)
+	sx, sy, sz, _ := posOf(store)
+	if !rlai.WithinRange(x, y, z, sx, sy, sz, 1, 1, 0) {
+		if walkTo(level, e, wc, sx, sy, sz) {
+			*fetched = true // go without
+			wc.ApproachFailTicks = 0
+		}
+		return true
+	}
+	sc := store.GetComponent(components.Storage).(*components.StorageComponent)
+	inv, has := e.GetComponent(rlcomponents.Inventory).(*rlcomponents.InventoryComponent)
+	for i := 0; has && i < carry; i++ {
+		it := sc.TakeOne(item)
+		if it == nil {
+			break
+		}
+		inv.AddItem(it)
+	}
+	*fetched = true
+	return true
+}
+
 // Treat is the Medic's treatment of every wound of patient not treated
 // today: a medkit (medic's bag, then the patient's) on each serious or
-// grave one while there are any, else without; and of every sickness, without
-// medicine. The patient is glad of it.
+// grave one while there are any, else without; and of every sickness, with a
+// medicine each the same way. With no medkit left, medicine does for one on the
+// infected wound of someone with Blood fever. The patient is glad of it.
 func Treat(medic, patient *ecs.Entity) {
 	wc := components.WoundsOf(patient)
 	if wc == nil {
 		wc = &components.WoundsComponent{} // sick and never hurt
 	}
-	sickness.Treat(components.SicknessOf(patient), sickness.TreatPlain) // medicine is piece 3's
+	medicine := sickness.Get().Medicine
+	takeMedicine := func() bool { return takeFromBag(medic, medicine) || takeFromBag(patient, medicine) }
+	sickness.Treat(components.SicknessOf(patient), takeMedicine)
 	kit := wounds.Get().Medkit
 	for i := range wc.List {
 		w := &wc.List[i]
@@ -943,6 +979,8 @@ func Treat(medic, patient *ecs.Entity) {
 		how := wounds.TreatPlain
 		if wounds.NeedsMedkit(w) && (takeFromBag(medic, kit) || takeFromBag(patient, kit)) {
 			how = wounds.TreatMedkit
+		} else if medicineStandsIn(patient, w) && takeMedicine() {
+			how = wounds.TreatMedicine
 		}
 		wounds.Treat(w, how)
 	}
@@ -952,21 +990,20 @@ func Treat(medic, patient *ecs.Entity) {
 	emotes.Set(patient, emotes.Heart, 6, 2)
 }
 
-// medkitStore is the nearest container of e's settlement on its level
-// holding a medkit, or nil.
-func medkitStore(level *world.Level, e *ecs.Entity) *ecs.Entity {
+// storeHolding is the nearest container of e's settlement on its level
+// holding item, or nil.
+func storeHolding(level *world.Level, e *ecs.Entity, item string) *ecs.Entity {
 	sc, ok := e.GetComponent(components.Settlement).(*components.SettlementComponent)
 	if !ok {
 		return nil
 	}
 	x, y, z, _ := posOf(e)
-	kit := wounds.Get().Medkit
 	var best *ecs.Entity
 	bestD := -1
 	for _, list := range [][]*ecs.Entity{level.StaticEntities, level.Entities} {
 		for _, s := range list {
 			st, ok := s.GetComponent(components.Storage).(*components.StorageComponent)
-			if !ok || st.OwnedBy != sc.Name || !st.HasItem(kit) {
+			if !ok || st.OwnedBy != sc.Name || !st.HasItem(item) {
 				continue
 			}
 			sx, sy, sz, has := posOf(s)
