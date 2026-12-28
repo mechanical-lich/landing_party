@@ -15,41 +15,31 @@ plan's own status line disagrees with its "As built" sections or the code,
 the code was taken; those plans are listed under "Plan text that is out of
 date".
 
-### In flight (2026-12-23)
+### In flight (2026-12-27)
 
-- Ship combat, stage 1 (`ship_combat_plan.md`): part 3a (aiming and who comes)
-  is merged on `dev` (4efb24b). Part 3b (the beam lance and torpedo tube,
-  armour, the warship crew's suits, the emergencies in one list, the Field
-  Manual's page) is built and approved on
-  `claude/ship-combat-piece3-30056c` (2026-12-23, "As built (stage 1, piece
-  3b)"), with "somebody down" shown at any time; the full set has not run on it.
-  Stage 1 is complete once it merges. Stage 2 (they open fire) and stage 3
-  (losing) wait on the owner's word; the coordinator's note is that losing
-  should follow soon. One older observation stays open: what attacking a neutral
-  ship costs beyond that faction turning hostile.
+- Ship combat (`ship_combat_plan.md`): stage 1 is complete and on `dev` (its
+  last part, 3b, 7fb255f). Stage 3 (losing) is decided, 2026-12-27 ("Wrecks
+  can be reclaimed", and "Approve all nine" on the rest), and comes before
+  stage 2. The note is on `claude/ship-combat-losing-note-a0614a`. Three pieces;
+  nothing is built, and piece 1 starts on the owner's word. Stage 2 (they open
+  fire) follows it. One older observation stays open: what attacking a
+  neutral ship costs beyond that faction turning hostile.
 - The airlocks' open questions are answered (2026-12-23): refill time by room
   size and only airlock doors passing air are confirmed as built; no change
   at a launch, the player builds an airlock door aboard; grouping is dropped
   for now ("Drop it for now"). See `ship_stations_plan.md`, "Airlocks: the
   open questions answered".
-- Wounds stage 3 (sickness): the owner approved the design note's twelve
-  recommendations (2026-12-23). Piece 1, feeding the downed, is merged
-  (652adce), and piece 2, sickness (Blood fever, Radiation sickness; cc7a274).
-  Piece 3, medicine, is merged (d4b9377); its full set passed on 3faeec0. Piece 4,
-  sick worlds, is built on `claude/sickness-piece4-ff1d61`, approved with its eight
-  choices, and its full set passed on 033df56 (2026-12-26). It is not merged: the
-  owner wants piece 5 on the same branch ("Let's do 5 in the same branch"), so both
-  merge together. Piece 5, food (Gut rot and Underfed), is built there and approved with
-  its four recommendations (2026-12-26), two of them built after: safe raw food first,
-  and a warning before starving (`wounds_sickness_plan.md`, "As built (stage 3, piece
-  5: food)"). The full set passed on 3eb3901. Stage 3 is built on this
-  branch, ready to merge, waiting on the owner.
+- Wounds stage 3 (sickness) is complete and on `dev`: feeding the downed
+  (652adce), sickness (cc7a274), medicine (d4b9377), sick worlds and food
+  (b2b38e4).
 
 ### Pick up here
 
-1. On the owner's word, 2b stage 3 (failing, the reserve, the emergency
+1. On the owner's word, ship combat stage 3's piece 1: a run that goes on
+   with no ship (`ship_combat_plan.md`, "The build of stage 3").
+2. On the owner's word, 2b stage 3 (failing, the reserve, the emergency
    suit-up).
-2. On the owner's word: people work the airlock, stage 2 (outside at
+3. On the owner's word: people work the airlock, stage 2 (outside at
    home).
 
 ### Finished
@@ -84,8 +74,8 @@ each plan.
 | Plan | Built | Left |
 |---|---|---|
 | `ship_stations_plan.md` | 1 (departments and beds); 2a (the bridge and the Engineer); 2b build stages 1 and 2 (air, life support); rival ships sealed and airlocks (decision 36); people work the airlock, stage 1 (6bd98d5) | 2b build stage 3 (failing, the reserve, the emergency suit-up); airlock stage 2 (outside at home), on the owner's word; stages 3 to 6 (cryo and sick bay; science bay and computing; transport, shuttle bay and cargo hold; armoury and brig); the Captain (a design note of its own, after ship combat) |
-| `ship_combat_plan.md` | stage 1, piece 1 (49c3a4f): Ship Gunnery, the autocannon, munitions, the Gunner, firing on an empty ship; piece 2a (2f53462): the fight; piece 2b (9bd58fc): what breaks aboard, the Engineer mending, the warning before fighting a neutral ship; piece 3a (4efb24b): aiming, a Gunner for every gun, the Pilot and Sensors officer | stage 1, piece 3b (the other guns, armour, the suits, the emergencies, the manual's page; built, not merged, see "In flight"); stages 2 to 5 (they open fire; losing; they work their ship and come aboard; more than one ship a side) |
-| `wounds_sickness_plan.md` | 1 (wounds and the Medic), 2 (infection, marks, death); a vacuum wound kind, from ship stations 2b | 3 (sickness: designed and answered 2026-12-23; piece 1 of 5, feeding the downed, merged (652adce); piece 2, sickness, merged (cc7a274); piece 3, medicine, merged (d4b9377); pieces 4, sick worlds, and 5, food, built and approved, on one branch, the full set passed on 3eb3901, ready to merge); 4 (greys, hive bodies, animals); 5 (sick bay and Surgeon, wounds from a ship hit, the rest tied to other plans) |
+| `ship_combat_plan.md` | stage 1, piece 1 (49c3a4f): Ship Gunnery, the autocannon, munitions, the Gunner, firing on an empty ship; piece 2a (2f53462): the fight; piece 2b (9bd58fc): what breaks aboard, the Engineer mending, the warning before fighting a neutral ship; piece 3a (4efb24b): aiming, a Gunner for every gun, the Pilot and Sensors officer; piece 3b (7fb255f): the other guns, armour, the suits, the emergencies, the manual's page | stages 2 to 5 (they open fire; losing, decided and next; they work their ship and come aboard; more than one ship a side) |
+| `wounds_sickness_plan.md` | 1 (wounds and the Medic), 2 (infection, marks, death), 3 (sickness, five pieces, the last b2b38e4); a vacuum wound kind, from ship stations 2b | 4 (greys, hive bodies, animals); 5 (sick bay and Surgeon, wounds from a ship hit, the rest tied to other plans) |
 | `materials_plan.md` | 1 to 4 | 5 (the greys' chains); the reactor's power role; smelting loss |
 | `derelicts_corruption_plan.md` | 1 (looks), 2 (decay in play), ships adrift (built under getting a ship) | the rest of 3 (stations in orbit as places to board); 4 (corruption in play); 5 (stories); 6 (corruption that travels, claiming a station); 7 (ships that came back wrong) |
 | `hull_breach_plan.md` | 1 (patch and suit up); 3 (air), built under ship stations 2b | 2 (suits for reaching things), partly covered since air applies on boarded and derelict decks; a recipe for space suits |
@@ -149,6 +139,10 @@ are:
 
 ### Small leftovers
 
+- With two or more ships, the run can end with people still asleep: the end
+  counts only the sleepers of the ship in view (`checkTotalWipe`,
+  `SleepersLeft`). Seen in a throwaway test, 2026-12-27. Ship combat stage 3's
+  piece 1 would mend it; it can be mended sooner on its own.
 - The content build-time tests (a 100 ms limit) fail under load and pass
   alone. Changing how they measure needs the owner's say-so.
 - The New Expedition screen is full at 1152 by 800: Cancel ends 8 pixels

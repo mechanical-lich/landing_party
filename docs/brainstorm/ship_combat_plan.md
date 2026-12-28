@@ -11,9 +11,11 @@ Piece 3 has a build note, its questions answered 2026-12-23, see "Piece 3:
 aiming and the rest of the crew (build note)"; part 3a (aiming
 and who comes) is built, approved and merged on `dev` 2026-12-23 (4efb24b), see
 "As built (stage 1, piece 3a)"; part 3b (the other guns, armour, suits,
-emergencies, the manual) is built and approved 2026-12-23, see "As built (stage 1,
-piece 3b)". What stage 1 comes to is under "Stage 1 as built". The rest a plan. Written
-2026-12-02 against dev at 45ea2d4. Brought up to date 2026-12-22 against
+emergencies, the manual) is built, approved and merged on `dev` 2026-12-23
+(7fb255f), see "As built (stage 1, piece 3b)". What stage 1 comes to is under
+"Stage 1 as built". Stage 3 (losing) has a design note, decided
+2026-12-27 and not built, see "Stage 3: losing (design note, 2026-12-27)"; its
+piece 1 starts on the owner's word. The rest a plan. Written 2026-12-02 against dev at 45ea2d4. Brought up to date 2026-12-22 against
 dev at 6bd98d5: "What exists today" rewritten, notes on the decisions, a
 new cut of the stages, and a design note for stage 1. The owner approved
 the note's ten recommendations the same day (see "Decisions (owner,
@@ -227,7 +229,8 @@ The plan's stage list since 2026-12-22, when the owner approved it
 2. **They open fire.** A failed Evade becomes a fight, hostile ships start
    them, and a ship out of sight calls the player.
 3. **Losing.** Ships destroyed, wrecks to salvage, the player's ship lost,
-   and a run that goes on with none.
+   and a run that goes on with none. (Design note decided
+   2026-12-27, not built; it comes before stage 2.)
 4. **They work their ship and come aboard.** Rival crews with stations,
    repair, suits and airlocks; the player's ship boarded and taken.
 5. **More than one ship a side,** and stations as targets.
@@ -2143,3 +2146,469 @@ for piece 2".
   8 of 2026-12-02: the other ship is seen only through sensors).
 - *The owner's to decide:* how much is shown, and whether it depends on
   Sensors.
+
+## Stage 3: losing (design note, 2026-12-27)
+
+Status: decided 2026-12-27, not built. The owner decided question 3 in their
+own words, "Wrecks can be reclaimed", and approved the recommendations on the
+other nine: "Approve all nine" (see "Decisions on stage 3 (owner,
+2026-12-27)"). Piece 1 starts on the owner's word. Built before stage 2. Code
+read on `dev` at b2b38e4. The wording is the design session's; names, texts
+and numbers are DRAFT. Figures marked *measured* come from throwaway tests on
+a copy of the code, since deleted. Each section says what exists, what will be
+built, and the alternative not taken.
+
+**In one paragraph.** A ship of yours shot to no hull begins to come apart.
+Her crew fight to hold her together, and if they get some hull back in time
+she is saved, crippled as today. If not, everyone who can goes to a pod, and
+she is lost: a wreck lies where she was, with your sleepers alive in it. With
+another ship, or one built at a colony's shipyard, you can go back, take her
+helm, mend her and wake them.
+With no ship the run goes on from your colonies. The other side's ships are
+crippled as now, and broken up only if you choose to finish them.
+
+### What the code says
+
+1. **"Hull at nothing" has one definition, and each side its own answer.**
+   `Ship.Crippled` (no hull left) is the definition. For the player's ship
+   `WorldManager.beaten` asks it, and `stepFight` ends the fight as "beaten":
+   the guns are still, the other ship goes, and `stayReason` keeps her there
+   until some hull is mended. For the other ship `stepFight` asks `Crippled`
+   itself and holds her alongside to be boarded. So stage 3 changes two
+   places in one function, not one. Hull never goes below nothing (`TakeHit`
+   stops there), and the guns refuse a ship with none left (`gunTarget`).
+2. **An entry can leave the list of ships, but none of the player's ever
+   does.** A faction's ship with no deck is removed (`RemoveFleet`). One with
+   a deck stays with no owner (`dropFleet`), as a ship whose crew is dead
+   does today. The save deletes the level file of a ship no longer listed.
+   Nothing turns a ship of the player's into anything else: the claim
+   (`ClaimShip`, `claimDeck`) goes one way.
+3. **A run with no ship does not crash** (*measured*: a run's only ship
+   dropped, then every dashboard tab, the Star Map's orders, a colony viewed
+   and 1,200 ticks). It goes wrong in quieter ways: 17 places, listed below.
+4. **The game's guard for "no ship" asks another question.** `shiplessRun`
+   means a hive, autonz or observer run. It is false for a human run that has
+   lost its ship, so its 21 uses do not help such a run, and must not simply
+   be widened: several also mean "nobody is there to play".
+5. **Every fight is over a place.** A meeting is answered on arrival, so
+   there is nearly always a world below. When a fight ends as beaten, the
+   ship is back over that world and people can be beamed down as usual. In
+   the fight itself nobody can cross.
+6. **The warning is short.** Against a warship the "hull low" alert comes 450
+   ticks before the hull is gone, 7 seconds at normal speed (*measured*, one
+   gun, no armour).
+
+### The places that cannot cope with no ship
+
+The plan said "about a dozen" on 2026-12-22. Counted now: **17**. Seven do
+the wrong thing and ten say or offer the wrong thing.
+
+| | Place | With no ship |
+|---|---|---|
+| 1 | `ensureShips` (`player_ship.go`) | **Loading a save makes a new ship out of nothing:** a colony ship at no place, empty (*measured*) |
+| 2 | `enterStartingOrbit` (`world_manager.go`) | A load does not bring the colonies back into play. Each stands still until it is opened (*measured*) |
+| 3 | `SleepersLeft` (`lives.go`), asked by `checkTotalWipe` | Counts only the sleepers of the ship in view. **A fault today with two ships:** the run ended with four people asleep on the other one (*measured*) |
+| 4 | `checkTotalWipe` (`main_state.go`) | Asked only while a level is on screen. With nobody left and the dashboard up, the run never ends (*measured*) |
+| 5 | `applyQuestReward` (`world_manager.go`) | The reward is announced and goes nowhere |
+| 6 | `EvaluateQuests` (`quest.go`) | A quest tied to a world counts only while a ship of the player's is there, so a colony on that world cannot meet it. New contracts come only from travel, so none come |
+| 7 | `encounterShip` (`ships_multiple.go`) | A meeting still waiting for the lost ship is put to the ship in view. With none, Board fails and the other ship is held there for good (*measured*) |
+| 8 | `headerText` (`dashboard_state.go`) | "Fuel: 0 ... in transit" |
+| 9 | `viewLabel` (`view.go`) | "VIEWING Leaden Fold · IN TRANSIT" |
+| 10 | `shipAwayReason` (`view.go`) | "The ship is in transit." |
+| 11 | `NoSiteReason` (`world_manager.go`) | "Travel to a site from the Star Map first" |
+| 12 | To Ship, To Site and Escape (`dashboard_state.go`) | "Board failed: the ship is not available" |
+| 13 | `shipStops`, `nextColony` (the Tab key) | Tab has a stop for a ship that is not there, and drops the player on the dashboard |
+| 14 | The Star Map's ship controls (`starmap_panel.go`) | Travel, Scan and the beam buttons are drawn and refuse; "On Ship" and "Planetside" stand over empty lists |
+| 15 | `crewPanel.refresh` (`crew_panel.go`) | The Crew tab is empty: it lists the ship in view and the world under it, not the colonies |
+| 16 | `collectSites` (`global_inventory_data.go`) | An empty "Ship Hold" row |
+| 17 | The incident popup's Travel, the Colonies tab's help (`incident.go`, `colonies_panel.go`) | Travel offered and refused; the help speaks of the ship |
+
+**What already works with no ship:** opening and running a colony (View, the
+Colonies tab), its research, building and crafting, the factions' days,
+saving, and launching a ship from a shipyard, which becomes the ship in view
+(`TestShipyardLaunchWithNoShipLeft`). Orders to a ship answer "there is no
+ship".
+
+### 1. What destroys a ship
+
+**Yours**
+
+- **Exists:** no hull, and she is beaten; she never gets worse. Repair Hull,
+  5 metal for 10 hull, or slowly with none.
+- **To build: with no hull she begins to come apart, on a clock the player
+  sees.** The fight is over and the other ship goes, as now. An alert counts
+  down: "BREAKING UP - 4 HOURS". The clock is 3,000 ticks, 50 seconds at
+  normal speed, and it can be paused.
+  - **Holding her:** Repair Hull is ordered by itself, as Patch is. The first
+    10 hull back stops the clock, and she is crippled as today.
+  - **Leaving her:** the player may beam people and cargo down to the world
+    below, or across to another ship of theirs there, as at any other time.
+  - **At the last,** 500 ticks before the end, everyone still aboard goes to
+    a free pod without being told. Then she breaks up.
+- **Why:** each step before the end is one the player can act on: break off
+  in time, wake more hands, carry metal, get people down. It uses what is
+  built, and the owner's rule that people know their jobs.
+- **How often she is saved** (*measured*: eight meetings a row, beaten by a
+  warship, colony ship, one gun, Repair Hull ordered at once):
+
+| Aboard | Ticks until the first hull is back | Saved within 3,000 |
+|---|---|---|
+| Six to twelve awake, metal aboard | 611 to 1,571 | all |
+| Two awake, metal aboard | 661 to 4,411 | 6 of 8 |
+| Six awake, no metal | 5,501 to 7,041 | none |
+| Two awake, no metal | 5,231 or more; three not within 12,000 | none |
+| *For comparison:* six awake, all into pods | 212 to 412 | |
+
+  So a ship is lost when too few are up, when they are hurt, or when there is
+  no metal. Those are things a player can prepare for. Two is what the one
+  click at Contact wakes.
+- **Not taken:** she is gone the moment the hull is gone. Simple and harsh.
+  The time to act is then before: the "hull low" alert would have to come
+  much sooner than 7 seconds.
+- **Considered and not put forward:** the enemy goes on firing at a ship with
+  no hull until she breaks. It treats both sides alike, but nobody can leave
+  a ship in a fight, so the player could only watch.
+
+**Theirs**
+
+- **To build: as now, crippled at no hull. She breaks up only if the
+  player chooses to go on firing** ("Finish her"), after about 25 hull more:
+  four autocannon hits, or one torpedo. The shot that takes the last of her
+  hull never breaks her, however big.
+- **Why:** taking a ship is worth more than breaking her, so the default must
+  not spoil it. Finishing her is the answer to a crippled ship the player
+  does not dare to board; greys never surrender.
+- **Since wrecks can be reclaimed,** finishing her is also a way to get a ship
+  with no fight aboard, at the price of a worse one (section 3, decision 8).
+- **Not taken:** she breaks up as her hull goes. Then only guns and engines
+  cripple, and shooting the hull is never the way to take a ship.
+- An empty ship is as now: the guns stop at no hull.
+
+### 2. The people aboard
+
+- **Exists:** a hit never kills outright, and sleepers are safe in their
+  pods (approved 2026-12-22). A sleeper in a room without air is alive and
+  cannot be woken until it has air.
+- **To build:**
+  - **Asleep in a pod: alive,** in the wreck, for as long as it takes.
+  - **Awake and beamed off:** alive, wherever they went.
+  - **Awake with no pod: dead,** killed as she breaks, though their outfits
+    would hold air. *Measured* with twelve awake, four found no
+    pod in half the runs (cause not traced; the build must). The alert says
+    who has none, so the player can send them down.
+  - **Prisoners: as anyone awake with no pod.** The player can let them out
+    or release them while the clock runs.
+  - **Deaths** go through the game's ordinary way of dying, so partners and
+    friends grieve and the ship's last line in Legends names how many.
+- **Why:** "sleepers are safe in their pods" stays true, and a lost ship
+  leaves something to go back for. The earlier text here, "lost with everyone
+  aboard" (Design, 4), is the design's and not the owner's; decision 4 of
+  `multiple_ships_plan.md` says only that the run goes on.
+- **Not taken:** everyone aboard dies with her. A colony ship can carry
+  some thirty sleepers, so one bad fight would end most of a run's people.
+- **Not in this stage:** the other ship taking survivors or prisoners. That
+  is coming aboard, stage 4.
+- **Theirs, when finished:** all dead. A player who wants them alive boards.
+
+### 3. What is left
+
+**Decided** (question 3; the owner, 2026-12-27): "Wrecks can be reclaimed".
+The first form of this note recommended that a wreck never fly again.
+Decisions 8, 9 and 10 settle what the answer left open: both kinds of wreck,
+a dead drive, and nobody else gets there first.
+
+**How a derelict is claimed and mended today**
+
+1. A ship of the player's goes to it, and a party beams across. A dead airlock
+   is forced.
+2. Nobody is aboard, so one person at the helm makes her the player's. With no
+   helm left, one can be built there first. She needs no power, no air and no
+   repair for it.
+3. She gets a name from the lore, and the party is her crew.
+4. Each hole is a Patch order, 2 metal. A room has air again once it is closed.
+5. She flies at regular speed at once if there is fuel in her hold. FTL waits
+   until a drive is built aboard: a derelict's own is dead (decision 22 of
+   `getting_a_ship_plan.md`).
+6. Her hull number is whole. Age is holes and dead fixtures, not lost hull.
+
+**What state a wreck is in**
+
+| | Your lost ship | A rival's ship you finished |
+|---|---|---|
+| Hull | nothing left | nothing left |
+| Holes and air | about a dozen more holes; no air until they are patched | the same |
+| Rooms and stations | her own, but for some fixtures wrecked as hits wreck them. Never the helm, and never a pod with someone in it | her rooms, a helm, a locker. She never had stations |
+| Guns | those not wrecked, as damaged as they were | none: hers were only numbers |
+| Drive | dead, like a derelict's (decision 9) | the same |
+| Hold | what was in containers not wrecked | the same |
+
+**What it takes to make her fly**
+
+- **To move at all:** someone at the helm, the first 10 hull (5 metal, or slow
+  work with none), and fuel. The rule that a ship with no hull cannot travel
+  already does this.
+- **To live aboard:** the holes patched, some 25 to 40 metal.
+- **To be whole:** 50 metal for the rest of the hull.
+- **To jump:** FTL Drive Construction, and a drive (40 metal, 20 crystal, 10
+  radioactive material, 12 machine parts, 10 circuits, 6 seals).
+
+A new small ship is cheaper, about 60 metal. What a reclaimed colony ship has
+that a new one lacks is her size, her pods, her shield and her people.
+
+**Your sleepers and cargo meanwhile.** Nothing happens to them. Sleepers do
+not eat or age, a level nobody is on stands still, and nobody else goes there:
+the factions' daily step walks only ships that are flown by somebody. So they
+wait for as long as it takes (decision 10).
+
+**Waking them** gets simpler with this decision. Claimed, she is a ship of the
+player's again, her pods are a ship's pods, and people are woken as always,
+with the wounds and gear they lay down with. Their pod's room needs air first.
+So does the start room, where the woken step out: today only the pod's own
+room is checked.
+
+**Both kinds of wreck can be reclaimed** (decision 8). They are not alike:
+
+- **In the code a rival's is nearly free.** A ship left with no owner on her
+  own deck can be claimed today. Finishing her has only to leave her so, with
+  no hull and a dead drive.
+- **In the code yours is the harder.** The claim only goes from a deck to a
+  ship; the way back does not exist. And the claim, used as it is on a ship
+  that was yours, would do four wrong things: give her a new name; mend her
+  guns and drive for nothing (`ClaimShip` wipes that damage); leave racks that
+  are not on the claimed ships' list out of her hold; and, if she was a claimed
+  or yard-built ship, make what your crew had built aboard useless to them.
+  She has to come back as herself.
+- **In the design a rival's is the harder.** To claim a crippled ship you must
+  outnumber her crew aboard. Finish her instead, and one person at the helm
+  has her. Against greys, who never surrender, that would be the easy way every
+  time. The price is a ship with no hull, a dead drive and a dozen holes.
+  Whether that price is enough is to be watched in play (the coordinator's
+  note on decision 8).
+
+**The rest**
+
+- **With the derelicts plan:** a wreck is claimed like a derelict adrift, but
+  is not kept as one. That part of an entry says what to *build* a deck from,
+  and a wreck has its real one. It meets this plan's "derelicts gain a cause".
+- **Wrecks on worlds are not touched:** "No, let's leave them as just wrecks"
+  (the owner, 2026-12-18) was said of those, and stands.
+- **In empty space** (a gate, a derelict's place) the wreck lies at that
+  place, which is already on the map.
+- **What losing a ship then costs:** those with no pod, the time, the metal and
+  the drive; and with no other ship, a ship built first. It is less final than
+  the first form of this note.
+
+### 4. Your ship is lost
+
+**With another ship.** The next ship comes into view, a popup says what
+happened, and play goes on. Anything waiting on the lost ship is dropped: her
+route, her orders, meetings in the queue, incidents aboard. The other ship can
+go to the wreck, claim her and bring what she needs: metal, fuel, people.
+
+**With none left.** This is decision 7 of `multiple_ships_plan.md`: "With no
+ship left, the run is a colony that must build one."
+
+- **What the player sees:** the popup, then the dashboard on its Colonies tab.
+  The header says "No ship". The Star Map shows the galaxy and the wreck, with
+  View and the clock and without the ship's controls. The Crew tab lists the
+  colonies' people.
+- **What they can do:** run their colonies, and build a ship. A ship launched
+  from the world the wreck lies over is beside it at once, so the smallest hull
+  that can be launched is the way back to the old ship and her crew. The colony
+  cannot reach the wreck without one: every beam is a ship's.
+- **How much of "a colony that must build one" exists: the building, all of
+  it; the living without a ship, not.** A small shipyard, a console and a
+  hull with a helm need Shipbuilding (400 work of research with what comes
+  before it) and, for the smallest ship, about 60 metal, some crystal and
+  circuits, and 140 stone for the yard. She flies at regular speed at once,
+  and by FTL after FTL Drive Construction and a drive. What does not exist is
+  the list of 17 above. **Nobody has played it:** how long a colony takes to
+  launch, and whether two or three people beamed down with nothing can live
+  that long, is not known.
+- **What dries up:** no new contracts, no scanning, no moving between
+  colonies, no rescue from outside. New people only by birth, or found
+  asleep on the world they are on. It stays so (decision 6), except that a
+  quest on a world where the player has people can be met there.
+- **When the run ends:** when nobody of the player's is awake anywhere, and
+  no ship or world of theirs has a sleeper who can be woken. **Sleepers in a
+  wreck alone do not keep it going,** though she could be reclaimed: somebody
+  has to stand at her helm, and nobody is awake to. Decision 4 of
+  `multiple_ships_plan.md` has the run go on "while the player has a ship or a
+  colony left", and a wreck is neither. The last screen says so: "Twenty-four
+  still sleep aboard the wreck of the Patient Heron."
+- **Not taken:** the wreck wakes one of them, who tries to make her a ship
+  again, alone. A run would then end only when the last person dies. It needs a rule for waking someone where there is no
+  air, and a suit in reach. The run ending with the last ship was against
+  decisions 4 and 7 of that plan.
+
+**Lost early,** with no colony and everyone aboard, the run is over unless
+someone is beamed down in time. That is the hard end of this design. The
+Fight button should say so once: "Lose her hull and you may lose the ship."
+
+### 5. A rival's ship is destroyed
+
+- **Exists:** a ship whose crew is dead leaves its faction by `dropFleet`,
+  outside the daily step. A mothership by its own rule; it cannot be fought.
+- **To build:** a finished ship goes the same way, with a Legends line of
+  its own. Its crew die, its hold is in the wreck.
+- **What it does to them:**
+  - **A human expedition is one ship.** It is the end of that expedition, as
+    taking her is today. Nothing brings another. Its row says its mission is
+    still "bound for" somewhere; it should say it was lost.
+  - **The greys** lose a scout, freighter or warship. Their mothership builds
+    more as its stores allow, as now.
+  - **Standing:** a neutral faction has already turned hostile when the fight
+    began. Nobody else minds until `civilizations_plan.md`.
+- **The daily step** has one ship fewer to walk, so later days roll
+  differently in that run, exactly as after a ship is taken. A meeting that
+  names a ship that is gone is already dropped.
+- **Two rivals never fight each other,** so none is lost that way.
+
+### 6. What it needs, and why it comes before stage 2
+
+- **From stage 2: nothing.** The end of a fight is the same code whoever
+  started it.
+- **From "failing" (life support): nothing.** It could later add a slower way
+  to lose the people of a ship, not the ship.
+- **From stage 4: nothing.** Being boarded, captured or taken is left out
+  here. The change "from the player to a faction" stays unbuilt.
+- **It comes first** (decision 7). The design session's three reasons, from
+  the code:
+  1. Its first piece mends a fault a run with two ships has today (3 in the
+     list) whatever comes next.
+  2. Stage 2 has hostile ships attack ships nobody is watching. Built first,
+     each such fight ends in "she has no hull and must be mended", which
+     stage 3 would then change again.
+  3. One gun loses to a warship nearly every time (25 to 27 of 27), so the
+     choice at Contact already carries the risk, once there is one.
+  - **What is weak about it:** until stage 2, a player who never presses Fight
+    never loses a ship. The clock's length will want another look then, when
+    fights find a sleeping ship.
+
+### 7. What it would move
+
+- **Save version:** 17 to 18 with piece 2 (how far past nothing she has been
+  shot), 19 with piece 3 (the clock). That a ship is a wreck needs no mark of
+  its own: no owner and no hull say it.
+  Piece 1 saves nothing new: a campaign that ever had a ship is known by its
+  ship counter. Each step refuses older saves, as always.
+- **Soaks:** none has a fight, loses a ship or loads a save, so none should
+  move. Piece 3 sends people to pods and to mend. If that stays in the fight's
+  own files no soak is called for by the table in `CLAUDE.md`; if it touches
+  `internal/workerai`, all the quick soaks.
+- **`history-dump`:** not called for. The factions' daily step is not touched.
+- **vmtest:** `ship_fight_lost` changes (beaten now starts the clock).
+  `ship_fight`, `ship_claim`, `derelict_adrift`, `ships_two`, `ships_travel`,
+  `remote_command` and `race_hive` are the ones to watch. New: a run with no
+  ship, a ship finished and claimed, a ship saved, a ship lost, reclaimed and
+  her sleepers woken. `vmhook.go` gains a debug command, so `make
+  vmtest-check` too.
+- **The Field Manual:** "Ship fights" gains what losing means.
+- **Other plans:** `multiple_ships_plan.md` (decisions 4 and 7),
+  `derelicts_corruption_plan.md` (a pointer), `todo.md`.
+- **Approved answers it changes:** question 8 of stage 1 (never lost), as
+  planned. The slow mending with no metal (piece 2a's second answer) stays,
+  but alone is too slow to save her.
+
+### 8. Art and text
+
+- **Art: nothing is required.** The wreck uses the holes, scorches and
+  wrecked fixtures there are, and the grey marker of a ship nobody owns.
+- **Would help:** a broken-hull marker for the Star Map; a picture for the
+  popup; an alarm and a break-up sound (the alarm is already on the list).
+- **Text, all DRAFT until the owner writes it:** the countdown alert, the
+  crew's lines as they hold her and as they leave her, the popup for a ship
+  lost with another left and with none, the end screen with sleepers left,
+  the "No ship" header, "Finish her", three Legends lines (yours lost, theirs
+  destroyed, sleepers brought home), the manual's paragraph; the line as a
+  lost ship is yours again.
+
+## Decisions on stage 3 (owner, 2026-12-27)
+
+**Decision 3 is the owner's own.** Shown the first seven questions with their
+recommendations and alternatives, they answered: "Wrecks can be reclaimed".
+That was the alternative to question 3, and it raised questions 8 to 10.
+
+**The other nine are approvals.** Shown questions 1, 2 and 4 to 10 with their
+recommendations and alternatives, and asked by the coordinating session "Do you
+approve the nine recommendations, or want any changed?", the owner answered:
+"Approve all nine". That is the owner's approval of the recommendations; the
+wording of each is the design session's, not the owner's.
+
+1. **When your ship is lost:** with no hull she starts to come apart, and
+   there are about 50 seconds, which can be paused. The crew try to hold her
+   together by themselves; with enough people up and metal aboard they do. If
+   not, she is gone. *Not taken:* she is gone the moment her hull is gone.
+2. **The people still aboard:** sleepers live on in their pods in the wreck,
+   and those awake run for a free pod at the end. Anyone without one dies,
+   prisoners too. People can be beamed down while there is time. *Not taken:*
+   everyone aboard dies with her.
+3. **"Wrecks can be reclaimed"** (the owner's words): claimed and mended like
+   a derelict. *Not taken,* and it was the recommendation: a wreck is only
+   people and salvage.
+4. **How another ship is destroyed:** only if the player chooses it. With no
+   hull she lies crippled, as now, to be boarded or finished. Finished, all
+   aboard die, and a wreck is left. *Not taken:* she breaks up as soon as her
+   hull is gone, and a ship is taken by her guns and engines instead.
+5. **When the run ends:** when nobody of the player's is left who is awake or
+   can be woken. With no ship and people on a world it goes on. If only
+   sleepers in a wreck are left it ends, and says so. *Not taken:* the wreck
+   wakes one of them, who tries to make her a ship again alone.
+6. **A colony that has no ship** gets no help. It builds one at a shipyard, and
+   play will show whether that is too hard. Even a wreck right overhead is out
+   of reach until then. *Not taken:* something comes now and then, such as a
+   derelict found close by, or a passing ship that trades.
+7. **Losing is built before hostile ships start fights.** Until then a ship is
+   only lost in a fight the player chose. *Not taken:* hostile ships first.
+8. **A rival's ship that was finished off can be reclaimed too.** She comes
+   with no hull, a dead drive and a dozen holes, the price for not having to
+   fight her crew aboard. *Not taken:* a rival's wreck is just salvage.
+9. **A wreck's FTL drive is dead,** for both kinds, as a derelict's is. She
+   flies slowly until a drive is built. *Not taken:* the player's own drive is
+   only damaged, and a rival's flies under its own.
+10. **Nobody else gets to a wreck first.** She waits, with the people in her,
+    for as long as it takes. *Not taken:* after some weeks others may strip her
+    or take her.
+
+**To be watched in play** (the coordinator's notes, not the owner's; shown to
+the owner before they approved):
+
+- *Decision 8:* finishing a crippled ship and then claiming the wreck skips
+  the fight aboard, which matters most against greys, who never surrender. It
+  makes shooting the cheaper way to take any ship.
+- *Decision 5:* losing the last ship with everyone awake dead ends the run,
+  even though a wreck full of sleepers, which could be reclaimed, exists.
+
+## The build of stage 3
+
+Not started: piece 1 starts on the owner's word. Three pieces, each played
+and merged before the next. The order is smallest first, and each works if
+the next never comes. By the table in `CLAUDE.md`, each has the quick checks
+while it is built, and `make test` and `make vmtest-all` once, before it
+merges.
+
+1. **A run that goes on with no ship.** The 17 places. The end of the run
+   asked everywhere and counting every ship's sleepers. A ship of the player's
+   taken out of the game cleanly, by a debug command only.
+   *Play it:* found a colony, lose the ship by the command, save and load,
+   build a ship and launch her.
+   *Costs:* `make vmtest-check`. No soak, no save change.
+   *Worth having alone:* it mends the end of the run for two ships (3 in the
+   list).
+2. **Finishing a ship, and the wreck.** "Finish her", how a ship breaks up,
+   what it does to the faction, Legends. Claiming the wreck is the claim that
+   is built, with a dead drive.
+   *Play it:* cripple a grey scout, finish her, claim the wreck and mend her.
+   *Costs:* save version 18. No soak.
+3. **Losing yours.** The clock, holding her, the pods, the popup; your ship
+   becoming a wreck, and coming back as herself when claimed; the end screen,
+   the manual's paragraph.
+   *Play it:* fight a warship with two people up; then with six and metal.
+   Lose her, build a small ship at the colony below, reclaim her and wake the
+   sleepers.
+   *Costs:* save version 19. The quick soaks if it touches how people take
+   work.
+
+Piece 3 is the largest. If it proves too large it splits at the reclaiming,
+but only if both parts merge together: a ship lost with no way back to the
+sleepers is worse than none.

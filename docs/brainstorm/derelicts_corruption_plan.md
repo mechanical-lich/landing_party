@@ -728,6 +728,13 @@ live and some dark, its flag marked found), `TestDerelictWreckDoors`,
 Stages 3 to 7. Salvage of fixtures and parts (open, see "Open for the
 build"). Corruption still does nothing. Hull breaches stage 2.
 
+> **Note, 2026-12-27:** a ship lost in a fight is meant to leave a wreck:
+> `ship_combat_plan.md`, "Stage 3: losing", decided and not built. The
+> owner, the same day: "Wrecks can be reclaimed", so it is claimed and mended
+> as a derelict adrift is. It keeps the ship's own deck and is not built from
+> a make, a decay and a story, so nothing in this plan changes. Wrecks on
+> worlds stay just wrecks.
+
 > **Note, 2026-12-23:** ships adrift (part of stage 3) are built, under
 > `getting_a_ship_plan.md` stage 3. Found fixtures can be taken apart for
 > their parts since `dismantling_plan.md` stage 2. Corruption still does

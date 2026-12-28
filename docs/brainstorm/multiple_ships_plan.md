@@ -174,6 +174,10 @@ stage must decide.
 3. **A ship out of sight follows its travel orders** and no more.
 4. **A ship can be lost, and the run goes on** while the player has a
    ship or a colony left. That includes the first ship.
+   (2026-12-27: decided in detail, not built: `ship_combat_plan.md`, "Stage
+   3: losing", with a count of what a run with no ship cannot do today. The
+   owner, the same day, on a ship lost: "Wrecks can be reclaimed", so she can
+   be claimed and mended again.)
 5. **Regular speed needs a pilot.** An FTL hop is made asleep and the
    ship flies itself, but a regular-speed journey needs at least one
    person awake aboard, who eats through it. This changes what is built
@@ -189,6 +193,8 @@ stage must decide.
 7. **With no ship left, the run is a colony that must build one.** The
    player plays on from their colonies by remote command; nothing travels
    until a ship is built, repaired or joins.
+   (2026-12-27: building one from a colony works; living without one does
+   not yet. See the same note.)
 8. **A ship can be scrapped or grounded:** broken up over a world for
    materials, or landed for good to become a colony's buildings and
    storage.
