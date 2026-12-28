@@ -17,8 +17,12 @@ type NeedsComponent struct {
 	HungerThreshold int // seek food above this
 	StarveThreshold int // take damage above this
 	HungerRate      int // turns between each +1 hunger tick
-	hungerTick      int // unexported — not persisted
-	tireTick        int // unexported — not persisted (TickTire)
+	// Unfed counts the turns spent hungry that being fed since has not paid
+	// off (Underfed: data/sickness.json; the player's people alone).
+	Unfed      int `json:",omitempty"`
+	hungerTick int // unexported — not persisted
+	fedTick    int // unexported — not persisted (TickFed)
+	tireTick   int // unexported — not persisted (TickTire)
 }
 
 func (n *NeedsComponent) GetType() ecs.ComponentType { return Needs }
@@ -33,13 +37,20 @@ func (n *NeedsComponent) Eat(amount int) {
 	}
 }
 
-func (n *NeedsComponent) TickHunger() bool {
+func (n *NeedsComponent) TickHunger() bool { return n.TickHungerBy(1) }
+
+// TickHungerBy is TickHunger for someone who gets hungry faster times as fast
+// (a sickness), to the nearest whole turn.
+func (n *NeedsComponent) TickHungerBy(faster float64) bool {
 	if n.MaxHunger <= 0 {
 		return false
 	}
 	rate := n.HungerRate
 	if rate <= 0 {
 		rate = 10
+	}
+	if faster > 1 {
+		rate = max(int(float64(rate)/faster+0.5), 1)
 	}
 	n.hungerTick++
 	if n.hungerTick >= rate {
@@ -61,4 +72,14 @@ func (n *NeedsComponent) TickTire(every int) bool {
 		return true
 	}
 	return false
+}
+
+// TickFed reports whether this fed turn takes one off Unfed, when that takes
+// every turns fed.
+func (n *NeedsComponent) TickFed(every int) bool {
+	if n.fedTick++; n.fedTick < every {
+		return false
+	}
+	n.fedTick = 0
+	return true
 }

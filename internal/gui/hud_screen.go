@@ -16,6 +16,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/factory"
 	"github.com/mechanical-lich/landing_party/internal/paperdoll"
 	"github.com/mechanical-lich/landing_party/internal/research"
+	"github.com/mechanical-lich/landing_party/internal/sickness"
 	"github.com/mechanical-lich/landing_party/internal/task_requests"
 	"github.com/mechanical-lich/landing_party/internal/world"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
@@ -1312,7 +1313,7 @@ func (h *HUDScreen) ShowUnitModal(colonist *ecs.Entity, storageItems []StorageIt
 			} else if nc.IsHungry() {
 				hungerStatus = "hungry"
 			}
-			hungerLabel := minui.NewLabel("colonistHunger", fmt.Sprintf("Hunger: %d / %d (%s)", nc.Hunger, nc.MaxHunger, hungerStatus))
+			hungerLabel := minui.NewLabel("colonistHunger", fmt.Sprintf("Hunger: %d / %d%s", nc.Hunger, nc.MaxHunger, sickness.HungerWords(nc, hungerStatus)))
 			hungerLabel.GetStyle().FontSize = &smallSize
 			page.AddContent(hungerLabel)
 		}
@@ -2173,7 +2174,7 @@ func (h *HUDScreen) appendEntityDetails() {
 			} else if nc.IsHungry() {
 				status = "hungry"
 			}
-			add(fmt.Sprintf("Hunger: %d/%d (%s)", nc.Hunger, nc.MaxHunger, status))
+			add(fmt.Sprintf("Hunger: %d/%d%s", nc.Hunger, nc.MaxHunger, sickness.HungerWords(nc, status)))
 		}
 		add(fmt.Sprintf("Exhaustion: %d/%d", nc.Exhaustion, nc.MaxExhaustion))
 	}

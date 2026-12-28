@@ -89,13 +89,16 @@ func eatsOwn(level *world.Level, e *ecs.Entity, nc *components.NeedsComponent) b
 	if !ok {
 		return false
 	}
-	raw := len(dietOf(e)) == 0 && eatsRaw(level, e)
+	rawAt := -1
+	if len(dietOf(e)) == 0 && eatsRaw(level, e) {
+		rawAt = firstRaw(e, inv.Bag)
+	}
 	for i, it := range inv.Bag {
 		if it != nil && it.HasComponent(rlcomponents.Food) {
 			return true
 		}
 		amount, ok := rawFood(it)
-		if !raw || !ok {
+		if i != rawAt || !ok {
 			continue
 		}
 		if nc.IsHungry() {
@@ -255,7 +258,7 @@ func mealStore(level *world.Level, e *ecs.Entity, x, y, z int) *ecs.Entity {
 	if s := FindClosestStorageWithComponent(level, sc.Name, rlcomponents.Food, x, y, z); s != nil {
 		return s
 	}
-	return closestStorageWithRaw(level, sc.Name, x, y, z)
+	return closestStorageWithRaw(level, e, sc.Name, x, y, z)
 }
 
 // mealInBag is what by carries that would feed target: a food item, else raw
@@ -273,10 +276,10 @@ func mealInBag(level *world.Level, by, target *ecs.Entity) (item string, n int) 
 	if !eatsRaw(level, target) {
 		return "", 0
 	}
-	for _, it := range inv.Bag {
-		if amount, ok := rawFood(it); ok {
-			return it.Blueprint, min(rawMeal(amount), it.GetComponent(components.Material).(*components.MaterialComponent).Quantity)
-		}
+	if i := firstRaw(target, inv.Bag); i >= 0 {
+		it := inv.Bag[i]
+		amount, _ := rawFood(it)
+		return it.Blueprint, min(rawMeal(amount), it.GetComponent(components.Material).(*components.MaterialComponent).Quantity)
 	}
 	return "", 0
 }
@@ -286,9 +289,9 @@ func rawMeal(amount int) int {
 	return max(1, (lives.Get().Farm.MealWorth+amount-1)/amount)
 }
 
-// takeMeal takes a meal from store into by's bag: a food item, else a
-// meal's worth of raw food (fruit before algae, as takeRaw).
-func takeMeal(store *components.StorageComponent, by *ecs.Entity) (item string, n int) {
+// takeMeal takes a meal for target from store into by's bag: a food item, else
+// a meal's worth of raw food (by takeRaw's order).
+func takeMeal(store *components.StorageComponent, by, target *ecs.Entity) (item string, n int) {
 	inv, ok := by.GetComponent(rlcomponents.Inventory).(*rlcomponents.InventoryComponent)
 	if !ok {
 		return "", 0
@@ -297,7 +300,7 @@ func takeMeal(store *components.StorageComponent, by *ecs.Entity) (item string, 
 		inv.AddItem(it)
 		return it.Blueprint, 1
 	}
-	it, amount := takeRaw(store)
+	it, amount := takeRaw(store, target)
 	if it == nil {
 		return "", 0
 	}
@@ -348,7 +351,7 @@ func handleFeedDownedTask(level *world.Level, entity *ecs.Entity, wc *components
 				}
 				return
 			}
-			r.Item, r.N = takeMeal(store.GetComponent(components.Storage).(*components.StorageComponent), entity)
+			r.Item, r.N = takeMeal(store.GetComponent(components.Storage).(*components.StorageComponent), entity, r.Target)
 		}
 		r.Fetched = r.Item != ""
 		wc.ApproachFailTicks = 0

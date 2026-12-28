@@ -4332,6 +4332,16 @@
       "text": "{date}: {colonist}'s {wound} healed, and left its mark: {mark}."
     },
     {
+      "id": "first_sickness",
+      "live": true,
+      "_text": "DRAFT: wounds stage 3, piece 4, the first of the player's people to fall sick from a world's air. {sickness} is its name (data/sickness.json). The Star Map reads it back to name what the air carries (campaign.AirSicknessKnown).",
+      "fills": [
+        "colonist",
+        "sickness"
+      ],
+      "text": "{date}: {colonist} fell sick with {sickness}, the first on {site}."
+    },
+    {
       "id": "prisoner_joined",
       "live": true,
       "_text": "DRAFT: getting a ship stage 2, a prisoner let out joined the player's crew. {ship} is the ship they were taken on.",

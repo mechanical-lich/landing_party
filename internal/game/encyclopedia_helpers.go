@@ -90,6 +90,26 @@ func drawWrappedClip(screen *ebiten.Image, text string, fontSize, x, y, maxW, li
 	return y
 }
 
+// drawTightClip is drawWrappedClip with the lines broken by the text's true
+// width, which fits about a quarter more on each than wrapLines' estimate.
+func drawTightClip(screen *ebiten.Image, text string, fontSize, x, y, maxW, lineH, maxY int, col color.Color) int {
+	var lines []string
+	line := ""
+	for _, w := range strings.Fields(text) {
+		next := strings.TrimSpace(line + " " + w)
+		if tw, _ := mlge_text.Measure(next, float64(fontSize)); int(tw) > maxW && line != "" {
+			lines = append(lines, line)
+			next = w
+		}
+		line = next
+	}
+	for _, l := range clipLines(append(lines, line), y, lineH, maxY) {
+		mlge_text.Draw(screen, l, float64(fontSize), x, y, col)
+		y += lineH
+	}
+	return y
+}
+
 // wrapLines splits text into display lines on word boundaries, estimating
 // characters at fontSize*6/10 wide. Blank paragraphs become empty lines.
 func wrapLines(text string, fontSize, maxW int) []string {

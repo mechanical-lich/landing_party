@@ -7,7 +7,10 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/audio"
 	"github.com/mechanical-lich/landing_party/internal/components"
 	"github.com/mechanical-lich/landing_party/internal/config"
+	"github.com/mechanical-lich/landing_party/internal/lives"
+	"github.com/mechanical-lich/landing_party/internal/workerai"
 	"github.com/mechanical-lich/landing_party/internal/world"
+	"github.com/mechanical-lich/landing_party/internal/wounds"
 	"github.com/mechanical-lich/mlge/ecs"
 	"github.com/mechanical-lich/mlge/message"
 )
@@ -16,7 +19,7 @@ import (
 // decisions 19, 20, 22 and 26). What happens aboard a ship of the player's
 // is posted to the message log as before and kept in the ship's own log
 // (campaign.Ship.Reports), saved, read on the Ships tab. Some of it stops a
-// fast forward: a death aboard, someone starting to starve, prisoners
+// fast forward: a death aboard, someone about to starve or starving, prisoners
 // breaking out, a route stopped short (and, as before, an arrival, an
 // encounter and an attack). A stop also holds the fast forward that runs by
 // itself with nobody to play (autoHeld) until the player sets it again.
@@ -103,6 +106,7 @@ func (wm *WorldManager) watchShips() {
 	}
 	seen := map[*ecs.Entity]bool{}
 	for _, sh := range wm.ships {
+		wm.warnUnfed(sh)
 		var told []string
 		for _, e := range sh.people() {
 			nc, _ := e.GetComponent(components.Needs).(*components.NeedsComponent)
@@ -135,6 +139,65 @@ func (wm *WorldManager) watchShips() {
 	for e := range wm.starving {
 		if !seen[e] {
 			delete(wm.starving, e) // gone from every ship
+		}
+	}
+	for e := range wm.unfed {
+		if !seen[e] {
+			delete(wm.unfed, e)
+		}
+	}
+}
+
+// noWayLooks is the looks in a row that must find no route to food before it
+// is believed (one may be refused for a moment, or a crowd be in the way).
+const noWayLooks = 5
+
+// warnUnfed warns of people aboard sh who will starve with nothing they can
+// eat: at the hunger the downed are warned of (some 2,000 ticks before they
+// starve), once until they have eaten, and it stops a fast forward. Someone
+// merely late to eat has food to go to, and is not warned of. The downed have
+// a warning of their own (downedUnfed), the starving the one in watchShips.
+func (wm *WorldManager) warnUnfed(sh *playerShip) {
+	if wm.unfed == nil {
+		wm.unfed = map[*ecs.Entity]int{}
+	}
+	at := wounds.Get().Feeding.Urgent
+	told := map[string][]string{}
+	for _, e := range sh.people() {
+		nc, _ := e.GetComponent(components.Needs).(*components.NeedsComponent)
+		if nc == nil || at <= 0 {
+			continue
+		}
+		if !nc.IsHungry() {
+			delete(wm.unfed, e) // fed: the bout is over
+			continue
+		}
+		if nc.Hunger < at || nc.IsStarving() || wm.unfed[e] < 0 || workerai.IsDown(e) {
+			continue
+		}
+		child := lives.Now != nil && lives.Young(lives.StageOf(components.LifeOf(e), lives.Now()))
+		why := workerai.NoFoodFor(sh.level(), e, child)
+		if why == "" {
+			delete(wm.unfed, e)
+			continue
+		}
+		if wm.starvingAtLoad {
+			wm.unfed[e] = -1 // warned of before the save
+			continue
+		}
+		if wm.unfed[e]++; why == workerai.FoodNoWay && wm.unfed[e] < noWayLooks {
+			continue
+		}
+		wm.unfed[e] = -1 // told this bout
+		told[why] = append(told[why], colonistName(e))
+	}
+	for _, r := range [][2]string{
+		{workerai.FoodNone, "there is nothing left to eat"}, // DRAFT
+		{workerai.FoodNoWay, "there is no way to any food"}, // DRAFT
+	} {
+		if names := told[r[0]]; len(names) > 0 {
+			wm.report(sh, "Alert", fmt.Sprintf("%s %s very hungry%s and will starve: %s.", strings.Join(names, ", "),
+				isAre(len(names)), wm.aboardWord(sh), r[1]), true) // DRAFT
 		}
 	}
 }

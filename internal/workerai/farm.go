@@ -8,6 +8,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/lives"
 	"github.com/mechanical-lich/landing_party/internal/progression"
 	"github.com/mechanical-lich/landing_party/internal/settlement"
+	"github.com/mechanical-lich/landing_party/internal/sickness"
 	"github.com/mechanical-lich/landing_party/internal/task_requests"
 	"github.com/mechanical-lich/landing_party/internal/world"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlai"
@@ -284,9 +285,43 @@ func eatsRaw(level *world.Level, entity *ecs.Entity) bool {
 	return FindClosestStorageWithComponent(level, sc.Name, rlcomponents.Food, pc.GetX(), pc.GetY(), pc.GetZ()) == nil
 }
 
+// riskyRaw reports a raw food that e, who can fall sick, does better without
+// while there is any other: one that can give a sickness (Gut rot). For
+// anyone who catches nothing, no food is, and they choose as if there were no
+// such thing.
+func riskyRaw(e, item *ecs.Entity) bool {
+	_, risky := sickness.Get().Raw[item.Blueprint]
+	return risky && sickness.Catches(e)
+}
+
+// firstRaw is the index of the raw food eater takes from a bag: the first
+// that is safe for them, else the first; -1 for none.
+func firstRaw(eater *ecs.Entity, bag []*ecs.Entity) int {
+	first := -1
+	for i, it := range bag {
+		if _, ok := rawFood(it); !ok {
+			continue
+		}
+		if !riskyRaw(eater, it) {
+			return i
+		}
+		if first < 0 {
+			first = i
+		}
+	}
+	return first
+}
+
 // closestStorageWithRaw is the nearest store of settlementName holding raw
-// food.
-func closestStorageWithRaw(level *world.Level, settlementName string, x, y, z int) *ecs.Entity {
+// food that is safe for eater, else the nearest holding any.
+func closestStorageWithRaw(level *world.Level, eater *ecs.Entity, settlementName string, x, y, z int) *ecs.Entity {
+	if s := closestStorageWithRawThat(level, settlementName, x, y, z, func(it *ecs.Entity) bool { return !riskyRaw(eater, it) }); s != nil {
+		return s
+	}
+	return closestStorageWithRawThat(level, settlementName, x, y, z, func(*ecs.Entity) bool { return true })
+}
+
+func closestStorageWithRawThat(level *world.Level, settlementName string, x, y, z int, wanted func(*ecs.Entity) bool) *ecs.Entity {
 	var closest *ecs.Entity
 	minDist := 99999
 	for _, e := range level.Entities {
@@ -298,7 +333,7 @@ func closestStorageWithRaw(level *world.Level, settlementName string, x, y, z in
 			continue
 		}
 		for _, it := range sc.Items {
-			if _, ok := rawFood(it); ok {
+			if _, ok := rawFood(it); ok && wanted(it) {
 				if d := storageDist(e, sc, x, y, z); closest == nil || d < minDist {
 					closest, minDist = e, d
 				}
@@ -309,16 +344,23 @@ func closestStorageWithRaw(level *world.Level, settlementName string, x, y, z in
 	return closest
 }
 
-// takeRaw takes one unit of raw food from storage (the stack stays while
-// any is left): the item and what it fed. Raw food with no eat mood (fruit)
-// is taken before raw food with one (algae).
-func takeRaw(sc *components.StorageComponent) (*ecs.Entity, int) {
+// takeRaw takes one unit of raw food for eater from storage (the stack stays
+// while any is left): the item and what it fed. What is safe for them goes
+// before what can sicken them (riskyRaw); then raw food with no eat mood
+// (fruit) before raw food with one (algae).
+func takeRaw(sc *components.StorageComponent, eater *ecs.Entity) (*ecs.Entity, int) {
+	better := func(a, b *ecs.Entity) bool { // a before b
+		if ra, rb := riskyRaw(eater, a), riskyRaw(eater, b); ra != rb {
+			return rb
+		}
+		return !rawMood(a) && rawMood(b)
+	}
 	best := -1
 	for i, it := range sc.Items {
 		if _, ok := rawFood(it); !ok {
 			continue
 		}
-		if best < 0 || rawMood(sc.Items[best]) && !rawMood(it) {
+		if best < 0 || better(it, sc.Items[best]) {
 			best = i
 		}
 	}
@@ -341,7 +383,7 @@ func rawMood(item *ecs.Entity) bool {
 }
 
 // NoteAte is the after of any meal: the mood the item gives (raw algae,
-// algae mash) and the food line's count.
+// algae mash), what a raw meal may give (Gut rot) and the food line's count.
 func NoteAte(level *world.Level, entity *ecs.Entity, item *ecs.Entity, amount int) {
 	if l := components.LifeOf(entity); l != nil && item != nil && lives.Now != nil {
 		// Not fussy: vat food's own moods pass them by (farming stage 3).
@@ -350,6 +392,7 @@ func NoteAte(level *world.Level, entity *ecs.Entity, item *ecs.Entity, amount in
 		}
 		lives.NoteVatMeal(l, item.Blueprint, lives.Now())
 	}
+	ateRaw(level, entity, item) // Gut rot (wounds stage 3)
 	if OnAte != nil && components.LifeOf(entity) != nil {
 		OnAte(level, entity, amount)
 	}

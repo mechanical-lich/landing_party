@@ -214,7 +214,7 @@ All of these fields are live only.
 People with no life (rival camps, an observer run's) go through the same
 code; the alert is for people with one.
 
-## Sickness (stage 3, pieces 2 and 3)
+## Sickness (stage 3, pieces 2 to 5)
 
 `internal/sickness` (data and the rules that need no world), `data/sickness.json`,
 `internal/components/SicknessComponent.go`, `internal/workerai/sickness.go` (a
@@ -226,7 +226,8 @@ neither; babies and children are other blueprints.
 
 **The component.** `Sickness`: `List []Sick` (one of a kind: `Kind`, `Severity` by
 the wounds' ids, `Cause`, `Day`, `Age`, `Heal`, `TreatedUntil`, `Treatment`,
-`Worsened`), `Down`, `Had`, `Dose` and `Clear` (the crossing under way); live only,
+`Worsened`, `Cared`, `Bad`), `Down`, `Had`, `Dose` and `Clear` (the crossing under
+way), `Caught`, `Near` and `NearDay` (below); live only,
 `BedFails` and `NoBedUntil`. Made when first needed, so nobody well has one, and
 a save from before it loads. Anyone sick is given an (empty) `Wounds` component:
 being carried and fed, the worry and `DiedOf` are kept there. Clocks are the
@@ -251,10 +252,50 @@ person's own turns: a pod pauses it with no code.
 4. The rolls come from `sickRoll`: a source of their own, by the person's stable
    id, the kind, its day and age. Nobody's sickness moves the shared source.
 
+**Sick worlds (piece 4).** `campaign.AirSickness(loc)` works out the kind in a
+site's air each time it is asked, and saves nothing: `sickness.WorldAir`, by the
+map type (`worlds`), the event its history ends in (`stories`: `toxic_bloom`) and
+the location's seed. None within the safe start radius of a landfall
+(`firstLanding`), on the Training Ground or on a mission's own world. (The world
+with a gate's controls is no exception, though `safeStart` keeps threats off it.)
+`WorldManager.addLoaded` sets `Level.Sick` from it, which is not saved either.
+
+**Catching it** (`internal/workerai/catching.go`, `internal/sickness/catching.go`).
+`TickWounds` runs `tickCatching` first:
+
+- *From the air* (`AirRisk`: `Level.Sick`, someone who `Catches`, who `CanCatch`
+  it, and not `KeepsOutSickness`, which is `ResistsVacuum`): the day's
+  `air_chance` spread over the day's turns, so part of a day is part of the chance
+  and nothing is counted.
+- *From someone near:* anyone with a kind that `passes` and shows marks the level
+  (`Level.CatchingUntil`), so a level with nobody catching looks for nobody. Then
+  each person's turn within `near.tiles` of one, no wall or shut door between
+  (`openBetween`), adds to their `Near` of the day (the star date). The turn that
+  makes `near.hours` is that day's one chance, however many are sick.
+- *From a burst:* `attack_at` calls `Burst` when a scripted body's blow lands; the
+  data's `bursts` name the blueprints.
+- *From a raw meal* (piece 5): `NoteAte`, the after of every meal, calls `ateRaw`;
+  the data's `raw` names the foods. Each unit eaten is a meal. Someone who
+  `Catches` takes a raw food that is not in `raw` first (`riskyRaw`: `firstRaw` in
+  a bag, `takeRaw` in a store, `closestStorageWithRaw` for which store); then, and
+  for everyone else, one with no eat mood first. A bag still goes before a store.
+
+What is caught goes on `Caught` and does nothing until its kind's `shows` days are
+up (`sickness.Showing`); then it begins, minor. Every roll is `sickness.Chance`, a
+hash of who, where and when, never the shared source. `once`: nobody in `Had`
+catches it again.
+
+**The first case.** `Campaign.NoteAirSickness` records the live event
+`first_sickness`, which the Legends tell and `AirSicknessKnown` reads back, so
+that the Star Map's line (`airLine`) names it. The event is the only record.
+
 **What it does.** `sickness.WorkMult` (the worst held) joins `moodMult`; the
 `sick` mood is held at `MoodValue`; `sleepHeals` is false from serious up. `IsDown`
 is a grave wound or a grave sickness, so the carry, the bed, the feeding and the
-worry need nothing else.
+worry need nothing else. `tires` divides the working turns a point of exhaustion
+takes (`tireEvery`: 7 becomes 5). `hungers` divides the turns a point of hunger
+takes (`TickHungerBy`: 20 becomes 13). `mark`: a case that was `Bad` (serious) and never
+`Cared` for may leave it when it is over.
 
 **Keeping to bed.** `KeepsToBed`: serious, not down, drafted or called, and not
 hungry with nothing to eat (they get up and work for food). `TickLife` puts their
@@ -276,8 +317,8 @@ treats it without (`plain`). One that runs by a wound takes none itself:
 medicine stands in for a medkit on the infected wound of someone with Blood
 fever (`medicineStandsIn`), when there is no medkit, as well as one does (the
 wounds' own `medicine` treatment; `feverShortOfMedkits` sends for it)
-(`sickness.takesMedicine`, where a kind that must wait for medicine until it is
-bad enough is to be told apart: Gut rot, piece 5). `handleTreatTask` fetches it
+(`sickness.takesMedicine`). A kind with `medicine_from` (Gut rot: serious) is
+treated without medicine while it is milder. `handleTreatTask` fetches it
 as it does medkits: `fetchSupply`, up to `medicine_carry`, from the nearest store
 of the settlement on the level. Nobody treats themself with medicine but a
 Medic. Medicine is an item that does not stack, as the medkit is.
@@ -293,10 +334,36 @@ its own.
 | Field of `data/sickness.json` | Meaning |
 |---|---|
 | `severities` | `work`, `mood`, `rate`, `bed` (keeps to bed), `no_rest`, `down`, `damage`, `clear` |
-| `kinds` | `name`, `from` (`radiation`, `infection`), `days`, `climb` by severity, `line` |
+| `kinds` | `name`, `from` (`radiation`, `infection`, `air`, `food`), `days`, `climb` by severity, `line`, `shows`, `once`, `passes`, `tires`, `mark`, `mark_chance`, `hungers`, `medicine_from` |
+| `worlds`, `stories` | the kind and `chance` by map type; the kind by story |
+| `air_chance`, `near`, `bursts`, `raw` | the chances of catching it |
+| `underfed` | `fed_turns`, `most`, `steps` (below) |
 | `treatments` | `words`, `rate`, `harm`, `damage` |
 | `medicine`, `medicine_carry` | the item, and how many a Medic takes from the stores at once |
 | `bed_rate`, `crossing_turns` | above |
+
+## Underfed (stage 3, piece 5)
+
+`internal/sickness/underfed.go` (the rules), `internal/workerai/underfed.go` (what
+it does). A condition, not a sickness: nothing for the Medic to treat.
+
+`NeedsComponent.Unfed` counts hungry turns: up one a turn while `IsHungry`, down one
+every `fed_turns` turns fed, never past `most` days' worth. `NeedsSystem` ticks it
+beside hunger (`TickUnderfed`), so it stands still wherever hunger does: in a pod, on
+a frozen world, under the player's direct control. Only for someone with a life who
+`Catches`: not babies or children, prisoners, rivals, an observer run's people or the
+other races, whose count stays 0. `UnderfedStep` is how bad it is: its `work` joins
+`moodMult`, its `mood` is held as `underfed`, `no_rest` stops `sleepHeals`, and
+`worsens` counts as hungry in `turnMult`. `HungerWords` and `UnderfedNote` say it
+beside Hunger, `underfedTag` on the crew row.
+
+**The warning before starving** (`warnUnfed`, `internal/game/ship_reports.go`), aboard
+the player's ships only, as the "is starving" alert it comes before. From
+`feeding.urgent` (80) on, `workerai.NoFoodFor` says why someone has nothing to eat:
+`FoodNone`, or `FoodNoWay` when no route goes to the store they would eat from (after
+`noWayLooks` looks in a row, since a route may be refused for a moment). Told once
+until they have eaten, and it stops a fast forward. Someone down is left to
+`downedUnfed`; someone in that state at a load counts as told.
 
 ## The Medic and the treatment bed
 
@@ -377,7 +444,11 @@ Script `wounds`. State `hurt` (name to `wounds`, `down`, `carried`,
 `sickness_radiation` and `sickness_blood_fever`; state `ill` (name to `sick`,
 `down`, `in_bed`, `keeps_to_bed`, `page`, `health`); `debug sick <name> <kind>
 <severity>`, `debug sick <name> day`; script `medicine`, state `medicine` (the
-number held, as `medkits`).
+number held, as `medkits`). Piece 4: script `sick_worlds`; state `caught` (name to
+kind and how, not showing yet), `selected_location.air`, `map_status`; `debug
+sickworld <kind>`, `debug sick chance <air> <near>`, `debug sick <name> show`.
+Piece 5: script `food_sickness`; state `underfed` (name to how bad); `debug sick raw
+<chance>`, `debug hunger <name> <n> <unfed>`; script `hungry_warning`.
 
 ## Tests
 
@@ -399,4 +470,12 @@ how long it runs and how often it kills, in its log) and
 care and feeding, a death, Blood fever, the pod, the saves, and
 `TestNobodySickRunsTheSame`). Medicine: `internal/game/medicine_test.go` (the
 Medic's fetch and use, what takes none, a tray to a medicine, the wild plant
-moving no other, the holds) and `internal/sitescript/loot_medical_test.go`.
+moving no other, the holds) and `internal/sitescript/loot_medical_test.go`. Sick worlds:
+`internal/sickness/catching_test.go` (the rules, and `TestWorldSicknessOdds`),
+`internal/campaign/sickness_test.go` (which worlds) and
+`internal/game/sick_worlds_test.go` (catching it, passing it on, the pod, the
+warnings, the save, the soaks' sites). Food:
+`internal/sickness/food_test.go` (Gut rot, the count, the design note's two lives)
+and `internal/game/underfed_test.go` (raw meals, what being underfed does and to
+whom, the save, `TestRawFoodCrewRunsTheSame`), `internal/workerai/raw_food_test.go`
+(which raw food is taken, and by whom) and `internal/game/unfed_warning_test.go`.

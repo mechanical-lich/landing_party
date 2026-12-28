@@ -249,9 +249,28 @@ Colonists have two needs that must be managed: **Hunger** and **Exhaustion**. Bo
 
 Hunger builds up over time. When it crosses the **hunger threshold** a colonist stops what they are doing and looks for something to eat — first checking their own inventory, then searching nearby settlement storage. If hunger reaches the **starvation threshold** with no food available, the colonist takes damage each turn.
 
+<!-- DRAFT: wounds_sickness_plan.md, stage 3, piece 5. -->
+Aboard a ship you are warned about half a minute before that (at normal speed) if
+someone very hungry has nothing left to eat, or no way to any food. It stops a fast
+forward. Someone merely late to eat is not reported.
+
 With no food item anywhere in reach, a person eats raw **algae** from the
 stores if there is any: it feeds them, and they mind it. See
-[Farming](farming.md).
+[Farming](farming.md). Raw algae, beans and lichen can also give them **Gut rot**
+(see Sickness, below); cooked food never does.
+
+<!-- DRAFT: wounds_sickness_plan.md, stage 3, piece 5. -->
+**Underfed.** Time spent hungry adds up over many meals, and four times as long
+fed pays it off. A crew that eats when it gets hungry never comes near it.
+
+| Hungry for, in all | They are | What it does |
+|---|---|---|
+| half a day | underfed | works a little slower (0.9), mood -5 |
+| a day | badly underfed | works much slower (0.75), mood -10, sleep gives back no health, and wounds and sicknesses get worse as if they were hungry |
+
+It never kills by itself. Food cures it, over a day or more; the Medic cannot. It
+shows beside Hunger on the person's Status tab and as `[underfed]` on the crew
+list. Babies and children do not get it.
 
 Keep a stockpile of food items (ration packs, etc.) in a **Bio Silo** or generic **Storage Locker** near your workers (the silo's food tag is the more specific fit). Colonists start with a ration pack in their inventory, which buys time before storage is established. See [Storage & Materials](storage.md) for container details.
 
@@ -299,7 +318,7 @@ Gear drives a colonist's **ATK** and **DEF** modifiers (shown in the panel). Sin
 The crew wake in uniform. Each person's enviro outfit (helmet, suit, pants
 and boots) is put in the **suit locker** beside the suit rack as they wake.
 Any one piece keeps off radiation; only the whole outfit lets someone stand
-in vacuum. The outfit is armour too (DEF +5 in all), so someone out of it
+in vacuum, or keeps out a sickness in a world's air. The outfit is armour too (DEF +5 in all), so someone out of it
 fights worse.
 
 - **Suit up** on the Gear tab sends the person to the locker to put the
@@ -389,7 +408,7 @@ no condition to keep.
 
 ## Wounds and the Medic
 
-<!-- DRAFT: wounds_sickness_plan.md, stages 1 and 2, and stage 3's pieces 1 to 3. Wording and numbers are drafts for the owner. -->
+<!-- DRAFT: wounds_sickness_plan.md, stages 1 and 2, and stage 3's pieces 1 to 5. Wording and numbers are drafts for the owner. -->
 A hard hit leaves a **wound**; a graze only takes health. Health is still
 how close to death someone is and comes back with sleep; a wound is what
 keeps a rested person slow. Each wound has a **kind**, from what made it:
@@ -465,9 +484,12 @@ everything they do, it can start mild and get worse, and no medkit goes on it.
 |---|---|---|
 | Blood fever | an infected wound left another day | serious from the start; ends when the wound's infection does, so treat the wound |
 | Radiation sickness | crossing radiated ground with no protection, and living | the more health the crossing took, the worse; under a fifth, none. Someone who dies on the ground itself died "of radiation" |
+| Landing fever | the air of some temperate worlds; someone near who has it | starts mild half a day after it is caught; can turn grave. The one that can sweep a crew |
+| Spore lung | the air of some alien and ocean worlds; a spore pod's burst | starts mild and never turns grave; tires them sooner. A bad case nobody ever treated can leave weak lungs |
+| Gut rot | a meal of raw algae (1 in 50), raw beans or raw lichen (1 in 20) | starts mild, passes by itself in about two days and never turns grave; gets hungry half again as fast. "Eat it cooked." |
 
-- **Minor:** works a little slower. Passes in about two days (ten minutes at
-  normal speed).
+- **Minor:** works a little slower. Passes in two or three days (ten to fifteen
+  minutes at normal speed).
 - **Serious:** goes to bed without being told, a treatment bed if one is free,
   and stays off work until it eases. They get up to eat. Sleep gives back no
   health. It may turn grave on any untreated day. Drafted, they get up. With
@@ -477,7 +499,7 @@ everything they do, it can start mild and get worse, and no medkit goes on it.
 
 The Medic treats the sick once a day, as the wounded, with **medicine** when
 there is any: they fetch it from the stores, and use one a day for each
-sickness. That day it neither gets worse nor takes health, and it passes sooner.
+sickness (none on Gut rot unless it turns serious). That day it neither gets worse nor takes health, and it passes sooner.
 Without medicine the Medic's care only halves the harm. Blood fever is treated
 through its wound, with a medkit; when there is none, medicine does as well.
 
@@ -485,9 +507,26 @@ Medicine is made at a workbench from two **feverwort**, a herb that grows wild i
 forests and in a grow tray aboard (see [Farming](farming.md)). The hold starts
 with 4, and the medical lockers of old stations may hold a few.
 
+**Sick worlds.** About one world in six has a sickness in its air. A world's air
+never changes, and a first landing is never on one. The Star Map says so of an
+identified world ("Air: carries a sickness"), and names it once someone has had
+it from there. The **whole** enviro outfit or a space suit keeps it out; three
+pieces do not. Each day on the ground without is a 1 in 10 chance of catching it,
+indoors too. The Star Map warns when you beam someone down like that.
+
+**Landing fever passes on.** An hour of the day (12 seconds at normal speed)
+within two tiles of someone who shows it is a 15 in 100 chance that day, on a
+ship as on the ground. A wall or a shut door between stops it, as does the whole
+outfit on either of them. Beam Up warns of someone who has it, and still takes
+them: leave them below until it passes, or put the treatment beds in a room of
+their own, or put them on ice. In the half day before it shows, nobody can tell.
+
+Whoever has had Landing fever or Spore lung never catches it again.
+
 A Medic does not walk over radiated ground
 unprotected to reach someone still on their feet; they go for someone who is
-down. Any one piece of the enviro outfit keeps radiation off. Stasis pauses a
+down. Any one piece of the enviro outfit keeps radiation off, but only the whole
+outfit keeps a sickness out of the lungs. Stasis pauses a
 sickness. Babies and children do not fall sick; teens do. The panel names each
 sickness under **Sickness** and those they have got over under **Old wounds**;
 the crew list tags the row `[sick]`, and its foot counts them and the medicine.

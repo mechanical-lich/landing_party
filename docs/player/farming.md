@@ -40,7 +40,9 @@ Farmer.
 Algae is its own material, not biomass. It can be:
 
 - **eaten raw**, by someone with no other food in reach. It keeps them
-  alive, and they mind it ("Ate raw algae").
+  alive, and they mind it ("Ate raw algae"). Now and then it gives them Gut rot, as
+  raw beans and raw lichen do more often (see [Colonists](colonists.md), "Sickness"):
+  they take any raw food that cannot, first.
 - **cooked** at a stove into **algae mash**: plain, filling, and a little
   tiresome ("Algae again"). A Cook keeps a stock of meals and mash: meals
   from fruit first, then from crops, then mash from algae.

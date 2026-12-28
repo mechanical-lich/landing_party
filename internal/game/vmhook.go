@@ -162,9 +162,11 @@ func vmState(cur state.StateInterface) map[string]any {
 					out["selected_location"].(map[string]any)["yield"] = map[string]any{
 						"wood": yieldWord(y.Wood), "fibre": yieldWord(y.Fibre), "metal": yieldWord(y.Metal)}
 					out["selected_location"].(map[string]any)["crops"] = cropsHint(loc.MapID)
+					out["selected_location"].(map[string]any)["air"] = airLine(s.campaign, loc)
 				}
 			}
 			out["travel_button"] = p.travelBtn.Text
+			out["map_status"] = p.status // the Star Map's own line (a beam, a warning)
 			out["scan_button"] = p.scanBtn.Text
 			if p.travelOpen {
 				modals = append(modals, "travel")
@@ -590,8 +592,10 @@ func vmWorldState(out map[string]any, wm *WorldManager) {
 	}
 
 	var crew []any
-	hurt := map[string]any{} // wounds stage 1: name -> wounds, down, carried, in_bed
-	ill := map[string]any{}  // stage 3: name -> sick, down, in_bed, keeps_to_bed, page, health
+	hurt := map[string]any{}     // wounds stage 1: name -> wounds, down, carried, in_bed
+	ill := map[string]any{}      // stage 3: name -> sick, down, in_bed, keeps_to_bed, page, health
+	underfed := map[string]any{} // stage 3, piece 5: name -> "underfed", "badly underfed"
+	caught := map[string]any{}   // stage 3, piece 4: name -> what they have caught that does not show yet
 	// phases counts the crew everywhere by the phase of their day (working,
 	// free, sleeping: their hours), and those resting (in_bed: a sleep task;
 	// lying_down: passed out, or on the floor or a bedroll; resting: both).
@@ -672,6 +676,14 @@ func vmWorldState(out map[string]any, wm *WorldManager) {
 					hurt[colonistName(e)].(map[string]any)["hunger"] = nc.Hunger
 				}
 			}
+			// Stage 3, piece 5: how underfed, in the page's words.
+			if nc, ok := e.GetComponent(components.Needs).(*components.NeedsComponent); ok && sickness.UnderfedStep(nc) != nil {
+				underfed[colonistName(e)] = sickness.UnderfedStep(nc).Name
+			}
+			// Stage 3, piece 4: caught, and not showing yet.
+			if sc := components.SicknessOf(e); sc != nil && len(sc.Caught) > 0 {
+				caught[colonistName(e)] = sc.Caught[0].Kind + " " + sc.Caught[0].By
+			}
 			// Stage 3: "radiation_sickness serious untreated" each, and what
 			// the sick are at.
 			if workerai.Sick(e) {
@@ -721,6 +733,8 @@ func vmWorldState(out map[string]any, wm *WorldManager) {
 	out["crew_moods"] = reasons
 	out["hurt"] = hurt
 	out["ill"] = ill
+	out["caught"] = caught
+	out["underfed"] = underfed
 	out["sleepers"] = wm.SleepersLeft()
 	// Wounds stages 1 and 3: medkits and medicine held aboard and on the site
 	// in view (stores and bags), as the crew list counts them.
@@ -2098,14 +2112,53 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 		// "sick <name> <kind> <severity>" makes a person sick now, with its
 		// news; "sick <name> day" brings their wounds and sicknesses to the
 		// last turn of their day, so its rolls come next (wounds stage 3).
+		// "sick <name> show" has what they have caught show on their next turn;
+		// "sick chance <air> <near>" sets the chance a day of catching it from a
+		// sick world's air, and from someone near, for the rest of the run.
 		s, ok := cur.(*MainState)
 		f := strings.Fields(rest)
-		if !ok || s.level == nil || len(f) != 3 && !(len(f) == 2 && f[1] == "day") {
-			return "", fmt.Errorf("usage: sick <name> <kind> <minor|serious|grave> | sick <name> day")
+		if len(f) == 3 && f[0] == "chance" {
+			air, err1 := strconv.ParseFloat(f[1], 64)
+			near, err2 := strconv.ParseFloat(f[2], 64)
+			if err1 != nil || err2 != nil {
+				return "", fmt.Errorf("usage: sick chance <air> <near>")
+			}
+			d := *sickness.Get()
+			d.AirChance, d.Near.Chance = min(air, 0.999999), near
+			sickness.Set(&d)
+			return rest, nil
+		}
+		if len(f) == 2 && f[0] == "raw" {
+			// "sick raw <chance>": every raw food that can sicken does so by
+			// this chance, for the rest of the run (piece 5).
+			p, err := strconv.ParseFloat(f[1], 64)
+			if err != nil {
+				return "", fmt.Errorf("usage: sick raw <chance>")
+			}
+			d := *sickness.Get()
+			d.Raw = map[string]sickness.Source{}
+			for id, r := range sickness.Get().Raw {
+				d.Raw[id] = sickness.Source{Kind: r.Kind, Chance: p}
+			}
+			sickness.Set(&d)
+			return rest, nil
+		}
+		if !ok || s.level == nil || len(f) != 3 && !(len(f) == 2 && (f[1] == "day" || f[1] == "show")) {
+			return "", fmt.Errorf("usage: sick <name> <kind> <minor|serious|grave> | sick <name> day|show | sick chance <air> <near>")
 		}
 		e := vmFind(s.level, "name:"+f[0])
 		if e == nil || !sickness.Catches(e) {
 			return "", fmt.Errorf("no such person %q, or one who does not fall sick", f[0])
+		}
+		if len(f) == 2 && f[1] == "show" {
+			sc := components.SicknessOf(e)
+			if sc == nil || len(sc.Caught) == 0 {
+				return "", fmt.Errorf("%s has caught nothing that does not show", f[0])
+			}
+			for i := range sc.Caught {
+				sc.Caught[i].Left = 1
+			}
+			return fmt.Sprintf("%s: %+v", f[0], sc.Caught), nil
 		}
 		if len(f) == 2 {
 			last := wounds.Get().TurnsPerDay - 1
@@ -2761,10 +2814,20 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 	case "hunger":
 		// "hunger <name> <n>": a person's hunger set to n and the food in
 		// their bag gone (wounds stage 3: someone down with an empty bag).
+		// "hunger <name> <n> <unfed>" sets their count of hungry turns too
+		// (Underfed, piece 5).
 		s, ok := cur.(*MainState)
 		f := strings.Fields(rest)
+		if ok && s.level != nil && len(f) == 3 {
+			e, unfed := vmFind(s.level, "name:"+f[0]), 0
+			if _, err := fmt.Sscan(f[2], &unfed); err != nil || e == nil || !e.HasComponent(components.Needs) {
+				return "", fmt.Errorf("usage: hunger <name> <n> <unfed>")
+			}
+			e.GetComponent(components.Needs).(*components.NeedsComponent).Unfed = unfed
+			f = f[:2]
+		}
 		if !ok || s.level == nil || len(f) != 2 {
-			return "", fmt.Errorf("usage: hunger <name> <n>")
+			return "", fmt.Errorf("usage: hunger <name> <n> [unfed]")
 		}
 		n, err := strconv.Atoi(f[1])
 		e := vmFind(s.level, "name:"+f[0])
@@ -3539,6 +3602,35 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 			}
 		}
 		return "in orbit over " + wm.Campaign.Locations[id].Name, nil
+	case "sickworld":
+		// "sickworld <kind>": the system nearest the ship whose air carries
+		// that sickness is seen, identified and selected on the Star Map.
+		wm := vmWorld(cur)
+		if wm == nil || sickness.Get().Kind(rest) == nil {
+			return "", fmt.Errorf("usage: sickworld <kind> (needs a campaign)")
+		}
+		c := wm.Campaign
+		here := c.ShipLocation(wm.viewedShip().record())
+		var best *campaign.Location
+		for _, l := range c.Systems() {
+			if c.AirSickness(l) == rest && here != nil &&
+				(best == nil || math.Hypot(l.X-here.X, l.Y-here.Y) < math.Hypot(best.X-here.X, best.Y-here.Y)) {
+				best = l
+			}
+		}
+		if best == nil {
+			return "", fmt.Errorf("sickworld: none with %s", rest)
+		}
+		c.See(best)
+		c.Identify(best)
+		if d, ok := cur.(*DashboardState); ok {
+			if p := d.starMapPanel(); p != nil {
+				p.refreshLocations()
+				p.selectByID(best.ID)
+				p.centerOn(best)
+			}
+		}
+		return best.ID + " " + best.Name, nil
 	case "chart":
 		// "chart <map id>": the system of that map type nearest the ship is
 		// seen, identified and selected on the Star Map (a script showing the

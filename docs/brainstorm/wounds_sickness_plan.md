@@ -1600,7 +1600,7 @@ full, `make vmtest-all`, the soaks (all eight are wanted: shared worker code).
 
 Built 2026-12-24 on `claude/sickness-piece3-da43e4` from dev cc7a274
 (`CampaignVersion` 17, unchanged). Approved by the owner 2026-12-25, with the two
-answers below; the full set has not run yet. Developer reference:
+answers below; merged as d4b9377. Developer reference:
 [`docs/developer/wounds.md`](../developer/wounds.md) ("Sickness") and
 [`docs/developer/farming.md`](../developer/farming.md) ("Feverwort"); player
 docs: `docs/player/colonists.md`, `farming.md`, `crafting.md`; the Field Manual's
@@ -1715,7 +1715,14 @@ Wanted: the wild plant and its picked look (`flora.png`), leaf, seed and medicin
 piece 2. Stand-ins, all tinted: a white-flowered stalk no blueprint used, sedge's
 picked look, the bean pod, sedge's seed packet, the hydration gel, sedge's row.
 
-### Checks (ready to look at)
+### Checks
+
+The full set, run by the coordinating session on 3faeec0 (logs in
+`.claude/checks/3faeec0/`): `make test` passes (864 game tests, 183 campaign);
+`make vmtest-all` 120 of 120; `make vmtest-check` ok; `make soak`, all eight pass,
+every row identical to the run before.
+
+The quick checks before it:
 
 Build and vet (`vmhook.go`'s build tag too); the tests of `sickness`,
 `sitescript`, `generation`, `workerai`, `wounds`, `lives`, `director`,
@@ -1729,11 +1736,320 @@ shuffled (208); the new tests, shuffled, three times. New tests:
 `farming_pens`, `farming_species`, `director_farming`, `starmap_yield`,
 `materials`, `expedition_setup`, `expedition_hulls`, `lore_station`, `derelicts`,
 `derelicts_decay`, `derelicts_max`, `derelict_adrift`, `lore_ship`, `tutorial`,
-`storage_beam`, `prisoners_surrender`; `make vmtest-check`. Not run:
-`make test` in full, `make vmtest-all`, the soaks.
+`storage_beam`, `prisoners_surrender`; `make vmtest-check`.
 
 After the owner's answers, the quick checks again for what Blood fever touches:
 build and vet, the tests of `wounds`, `sickness` and `workerai`, the game's tests
 narrowed to medicine, sickness, wounds and wild crops, shuffled, the new
 `TestMedicineStandsInForBloodFever` three times, and the scripts `medicine` (a new
 frame), `sickness_blood_fever`, `wounds` and `wounds_infection`.
+
+## As built (stage 3, piece 4: sick worlds)
+
+Built 2026-12-26 on `claude/sickness-piece4-ff1d61` from dev d4b9377
+(`CampaignVersion` 17, unchanged). Approved by the owner 2026-12-26, with its eight
+choices; the full set passed on 033df56. Not merged: shown that, and that piece 5
+waited on their word, the owner answered (2026-12-26) "Let's do 5 in the same
+branch", so pieces 4 and 5 merge together.
+Developer reference: [`docs/developer/wounds.md`](../developer/wounds.md)
+("Sickness"); player docs: `docs/player/colonists.md` ("Sick worlds"),
+`star_map.md`, `dangers_and_ruins.md`; the Field Manual's "Sickness" page. Every
+number and string is DRAFT.
+
+### What was built
+
+- **Which worlds.** Worked out from the map type, the story and the seed each time
+  it is asked; nothing saved. Over 12 galaxies 161 of 960 sites (17%) are sick.
+  Never by a landfall, on the Training Ground or on a mission's own world.
+- **Landing fever and Spore lung,** two rows of data beside the two kinds there
+  were. The Medic, medicine, the bed and the pod treat them with no change.
+- **Catching it from the air,** a tenth a day without the whole outfit or a space
+  suit; part of a day is part of the chance.
+- **Passing it on** (Landing fever): each person's turns near someone who shows it
+  are counted for the day, and the turn that makes the hour is their one chance.
+- **A spore pod's burst** that lands can give Spore lung.
+- **What the player sees:** the Star Map's line, which names the sickness after the
+  first case; the notice on beaming down; the first case's news and its line in
+  the Legends; "caught from Ryn"; the warning as a catching person is picked to
+  beam up, and again as they arrive (on the site, by B, as they arrive only).
+
+### The numbers (all DRAFT, `data/sickness.json`)
+
+| What | Landing fever | Spore lung |
+|---|---|---|
+| Worlds | earth-like 30% | alien 50%, ocean 35%, `toxic_bloom` always |
+| Days a step | 3 | 3 |
+| Worse, an untreated day: from minor, from serious | 25%, 15% | 20%, never |
+| Shows after | half a day | at once |
+| Tires sooner | no | 1.4 times |
+| Leaves weak lungs | no | 15%, a serious case never treated |
+| Caught twice | no | no |
+
+The air: 10% a day. Near: 2 tiles, 1 hour, 15% that day. A pod's burst: 25%. The
+note gives all but the 1.4 and the 25%.
+
+**By the rules** (1,500 runs each from the day it shows, 20 health, treatment from
+a day in; `TestWorldSicknessOdds`). The note's table, met:
+
+| | Turns serious | Grave | Dies | Ends in |
+|---|---|---|---|---|
+| Landing fever, on the floor | 42% | 30% | 21% | 9.0 days |
+| in a bed | 25% | 11% | 6% | 4.2 days |
+| Medic, no medicine | 25% | 3% | 0% | 2.6 days |
+| Medic and medicine | 25% | 0% | 0% | 1.9 days |
+| Spore lung, on the floor | 35% | 0% | 0% | 7.0 days |
+| Medic and medicine | 20% | 0% | 0% | 1.8 days |
+
+**In the game** (a crew of six aboard with food, one brings Landing fever, six
+days, eight seeds; a throwaway run): 34 of 48 had it with no Medic, 29 of 48 with
+one; nobody had died by then. A crew that sleeps and eats in one room spends the
+hour together every day, so the 15% is met daily by nearly everyone.
+
+### Choices the note did not cover (approved)
+
+1. **The outfit works both ways:** someone sick in the whole outfit passes nothing
+   on. *Alternative:* it protects only its wearer.
+2. **One chance a day, however many are sick.** *Alternative:* one for each sick
+   person, which sweeps a crew faster.
+3. **A pod's burst is a 25% chance.** *Alternative:* certain, or lower.
+4. **Medicine does not stop it passing on;** only getting over it does.
+   *Alternative:* no passing on while treated with medicine.
+5. **Indoors on a sick world is as risky as outdoors.** The note builds nothing that
+   protects. *Alternative:* a later stage's room.
+6. **A world with a gate's controls can be sick,** though no threat is put there:
+   the note spares only the three kinds of world above.
+7. **The warning shows as the person is picked,** so it comes before Beam Up as
+   well as after. *Alternative:* after only, or a second click.
+8. **A prisoner's case is told only when it is a world's first.**
+
+**The owner's answer (2026-12-26).** Shown the eight choices with their
+alternatives, and asked by the coordinating session "Do you approve the build with
+the eight choices as they are, so I run the full set?", the owner answered:
+"Approve, run full set". This approves the build and the eight choices as built; it
+is not the owner's own wording for any of them. The numbers and strings stay DRAFT.
+*A note of the coordinator's, not the owner's:* choice 2 (one chance a day, however
+many are sick) is the one to watch in play, since the spread is already about two in
+three.
+
+### Where the note was wrong or thin
+
+- "Nothing new saved" holds for which worlds are sick. That the player knows a
+  world's sickness is kept as the first case's event in the Legends, read back.
+- On an earth-like world the Star Map's pane had no room for one more line. On a
+  sick world the line and the crops are set smaller and closer, and both fit. The
+  story summary under them does not, as it did not before on such a world.
+- The trait Weak lungs spoke of "an old burn"; it says "old harm to the lungs" now.
+
+### Known problems
+
+- Someone who takes the outfit off on a sick world is not warned of: only beaming
+  down is.
+- The Star Map's pane is too short for all it holds (older than this).
+
+### The save, and the soaks
+
+- **The version stays 17.** The `Sickness` component gains fields that read as empty
+  from an older save. A campaign under way goes on; a world already settled may
+  turn out to be sick, and its people out of the outfit may catch it.
+- **The soaks: no row is expected to move.** Seeds 1 to 10 were looked at
+  (`TestSoakSitesAndSickness`). Seven of the eight either run at the start system,
+  which is never sick, or have only people who catch nothing: an observer run's
+  (the expedition soak's, wherever they land), the races'. The greyish soak plays
+  on an ore world: on seed 7 that is `sys_72`, with Landing fever. Its one colonist
+  was beamed down there in a test and wears the whole outfit, so catches nothing.
+  No roll here draws from the shared source.
+
+### Art
+
+None needed to play. Still wanted, from piece 2: an emote of its own for sick (the
+green germ stands in).
+
+### Checks
+
+The full set, run by the coordinating session on 033df56 (logs in
+`.claude/checks/033df56/`): `make test` passes (873 game tests, 185 campaign);
+`make vmtest-all` 121 of 121; `make vmtest-check` ok; `make soak`, all eight pass,
+every row identical to the run on 3faeec0.
+
+The quick checks before it:
+
+Build and vet of the changed packages; all the tests of `sickness`, `workerai`,
+`systems`, `components`, `world`, `lives`, `wounds`, `tutorial`, `history`,
+`sitescript`, `generation` and `campaign`; the game's tests narrowed to sickness,
+medicine, wounds, beds, needs, prisoners, the outfit, beaming, radiation, saves, the
+Star Map, lore, content and the tutorial, shuffled; the new tests shuffled three
+times. New tests: `internal/sickness/catching_test.go`,
+`internal/campaign/sickness_test.go`, `internal/game/sick_worlds_test.go`. Scripts:
+`sick_worlds` (new), `sickness_radiation`, `sickness_blood_fever`, `medicine`,
+`wounds`, `enviro_outfit`, `starmap_yield`, `lore_hazard`, `lore_legends`,
+`derelicts`, `radiation`, `storage_beam`; `make vmtest-check` (`vmhook.go` changed).
+
+## As built (stage 3, piece 5: food)
+
+Built 2026-12-26 on `claude/sickness-piece4-ff1d61`, on top of piece 4 (the owner:
+"Let's do 5 in the same branch"; `CampaignVersion` 17, unchanged). Approved by
+the owner 2026-12-26 with the four recommendations below, two of them built since; the
+full set passed on 3eb3901. Stage 3 is built, ready to merge, waiting on the owner. Developer reference:
+[`docs/developer/wounds.md`](../developer/wounds.md) ("Sickness", "Underfed"); player
+docs: `docs/player/colonists.md`, `farming.md`; the Field Manual's "Sickness" and
+"Needs" pages. Every number and string is DRAFT.
+
+### What was built
+
+- **Gut rot,** a fifth row of data: from a meal of raw algae, beans or lichen. They
+  get hungry half again as fast and work slowly. It can turn serious, never grave,
+  does not pass on, and can come again.
+- **No medicine on it unless it is serious.** The Medic treats a minor case without.
+- **Underfed,** a count of hungry turns kept with a person's hunger, and two steps of
+  what it does. Food pays it off; the Medic has nothing for it; it kills nobody.
+- **What the player sees:** "Ryn has Gut rot from raw algae."; "Hunger: 40 / 100,
+  underfed" on the Status tab, the inspector and the crew list's detail; `[underfed]`
+  on the crew row; an "Underfed" mood.
+
+### Who
+
+| | Gut rot | Underfed |
+|---|---|---|
+| The player's grown people, teens too | yes | yes |
+| Babies and children | no (question 11) | no, the same |
+| Prisoners | could, from raw food; the stores give them none | no: the note counts people with a life |
+| Rivals, an observer run's people, the other races, robots | no | no |
+
+### The numbers (all DRAFT, `data/sickness.json`)
+
+| Gut rot | |
+|---|---|
+| A meal of raw algae; of raw beans or lichen | 2%; 5% |
+| Days a step; chance a day a minor case turns serious | 1.5; 10% |
+| Hungry | 1.5 times as fast (13 turns a point, not 20) |
+
+| Underfed | From | Work | Mood | Also |
+|---|---|---|---|---|
+| underfed | half a day hungry, in all (900 turns) | 0.9 | -5 | |
+| badly underfed | a day (1,800) | 0.75 | -10 | no health back from sleep; worsens as the hungry |
+
+Four turns fed take off one hungry; the count stops at a day and a half's worth. The
+note gives all but the 10% and the stop. By the rules an untreated Gut rot lasts 2.0
+days and 10% turn serious.
+
+**The note's two lives, met** (`TestUnderfedLives`): a crew that eats when hungry is
+never underfed; one that eats a single raw algae each time it is about to starve is
+underfed after 1.6 days and badly after 2.6.
+
+**In the game** (a crew of six aboard, four days, two seeds each, one food in the
+hold; a throwaway run): nobody was ever hungry for more than 10 turns of the 900. On
+rations, no Gut rot; on raw algae alone, 2 cases a run; on raw beans alone, 5 and 6.
+Nobody died.
+
+### Choices the note did not cover (approved)
+
+1. **Each unit eaten is a meal.** A raw bean feeds 10 and an algae 30, so someone
+   living on beans eats three times as often, at more than twice the chance: about 1
+   in 3 a day, against 1 in 17 on algae. *Alternative:* the chance by the food's worth.
+2. **A minor case turns serious 10% of days,** which makes it last the note's "about
+   two days". *Alternative:* never, and "unless it turns serious" has no use.
+3. **The count stops at a day and a half's worth,** so nobody takes more than four
+   days of good meals to be over it. *Alternative:* no stop.
+4. **The outfit does not help** against food.
+5. **The hungry mood and the underfed one are both felt** while someone underfed is
+   hungry (-10 with -5 or -10). *Alternative:* the worse alone.
+6. **No news when someone becomes underfed:** the row's tag and the mood say it.
+
+### The owner's answers (2026-12-26)
+
+Shown the build, the four questions with their recommendations and alternatives and
+the smaller choices above, and asked by the coordinating session "Do you approve piece
+5 with the four recommendations, so the session builds 2 and 3 and I then run the full
+set?", the owner answered: "Approve all four". This approves the build, the choices and
+the four recommendations; it is not the owner's own wording for any of them. The
+numbers and strings stay DRAFT.
+
+1. **Raw beans stay riskier** than their size: each unit eaten is a meal. Nothing to
+   build. (*Alternative offered:* the chance by how much the food feeds.)
+2. **Safe raw food first.** Built, below. (*Alternative offered:* leave the order.)
+3. **A warning at hunger 80,** only when there is no food they can reach. Built, below.
+   (*Alternative offered:* only the warning there was.)
+4. **No news when someone becomes underfed.** Nothing to build. (*Alternative offered:*
+   a line the first time.)
+
+**Safe raw food first.** For someone who can fall sick:
+
+| | Before | Now |
+|---|---|---|
+| In one store | the first with no mood of its own (fruit, beans, lichen, crops, milk), algae last | the first that cannot give Gut rot; then the first of beans and lichen; then algae |
+| Which store | the nearest with any raw food | the nearest with safe raw food, else the nearest with any |
+| In their bag | the first in it | the first safe one in it, else the first |
+
+As before: cooked food and rations go before anything raw, and what they carry before
+what is stored (so beans in the bag are still eaten with fruit in the hold). The
+downed are brought food by the same order.
+*Who:* the player's grown people and their prisoners. Anyone who catches nothing (an
+observer run's colonists, rivals, robots, children) chooses exactly as before, and the
+other races have a diet of their own (`TestSafeRawFoodFirst` holds both orders).
+
+**The warning before starving.** "Ryn is very hungry and will starve: there is nothing
+left to eat.", or "there is no way to any food." Aboard the player's ships, as the
+"is starving" alert is; at hunger 80, about 2,000 ticks before starving; once until
+they have eaten; it stops a fast forward. The later alert is unchanged. Someone down
+keeps the warning they had.
+
+### Where the note was wrong or thin
+
+- People with no cooked food reached for raw beans and lichen before algae, so for the
+  riskier food first. Answered by 2 above for safe food; between the risky ones the
+  order is still that.
+
+### The save, and the soaks
+
+- **The version stays 17.** Hunger gains one count, left out while it is 0; an older
+  save loads with nobody underfed (`TestUnderfedSaveRoundTrip`).
+- **Cannot move:** the expedition soak and the three race runs. All their people are an
+  observer run's, rivals or other races, who catch nothing, are never underfed and
+  choose food as before (`TestWhoIsUnderfed`, `TestGutRotFromRawFood`,
+  `TestSafeRawFoodFirst`).
+- **The observer soak could.** Its four colonists have lives, and go down with 48 raw
+  algae. If they ate nothing else for the soak's day that would be some 2 cases of Gut
+  rot over its ten seeds; they have rations and a stove, so expect none to one. Safe raw
+  food first moves a row if they have it and algae, beans or lichen in different
+  stores, or beans or lichen stored ahead of it, with nothing cooked left.
+- **The hive, autonz and greyish soaks could, but it is less likely.** Their rows are
+  the factions', but each also has one of the player's colonists on the ground and a
+  crew aboard, with raw algae in the hold once the rations and the fruit are gone. One
+  of them falling sick lives their day differently, and draws from the source the
+  factions share.
+- Until someone falls sick or has such a choice of raw food, a run is the same tick for
+  tick (`TestRawFoodCrewRunsTheSame`). A moved row is to be traced to "has Gut rot", or
+  to a colonist's meal, in that seed. Nobody should be underfed.
+- **The warning moves none:** it only reports. It looks for a route only for someone
+  aboard a ship at hunger 80 with food in the stores.
+
+### Art
+
+None needed.
+
+### Checks
+
+The full set, run by the coordinating session on 3eb3901, pieces 4 and 5 together (logs
+in `.claude/checks/3eb3901/`): `make test` passes (883 game tests, 185 campaign);
+`make vmtest-all` 123 of 123; `make vmtest-check` ok; `make soak`, all eight pass,
+every row identical to the run on 033df56: no Gut rot case or changed meal moved one.
+
+The quick checks before it:
+
+Build and vet; all the tests of `sickness`, `workerai`, `systems`, `components`,
+`gui`, `lives`, `wounds`, `tutorial`, `factory` and `history`; the game's tests
+narrowed to sickness, medicine, food, foraging, the vat, needs, the downed,
+prisoners, beds, lives, wounds and the crew list, shuffled (148); the new tests
+shuffled twice more. New tests: `internal/sickness/food_test.go`,
+`internal/game/underfed_test.go`. Scripts: `food_sickness` (new), `sick_worlds`,
+`medicine`, `sickness_radiation`, `sickness_blood_fever`, `feed_downed`, `farming`,
+`wounds`, `lives_day`, `starmap_yield`, `tutorial`, `enviro_outfit`; `make
+vmtest-check` (`vmhook.go` changed).
+
+After the owner's answers, the quick checks again: build and vet; all the tests of
+`workerai` and `systems`; the game's tests narrowed to food, foraging, hunger, reports,
+the downed, prisoners, sickness and journeys, shuffled; the new tests, shuffled, three
+times. New tests: `internal/workerai/raw_food_test.go`,
+`internal/game/unfed_warning_test.go`. Scripts: `hungry_warning` (new),
+`food_sickness`, `feed_downed`, `farming`, `ftl_journey`, `ships_two`, `tutorial`,
+`life_support`.

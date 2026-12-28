@@ -394,7 +394,7 @@
     {
       "id": "weak_lungs",
       "name": "Weak lungs",
-      "description": "An old burn left them short of breath: they tire sooner.",
+      "description": "Old harm to the lungs left them short of breath: they tire sooner.",
       "group": "wound",
       "effect": {
         "kind": "need",
@@ -1106,6 +1106,11 @@
       },
       "hurt": {
         "label": "Hurt",
+        "value": -5,
+        "ticks": 0
+      },
+      "underfed": {
+        "label": "Underfed",
         "value": -5,
         "ticks": 0
       },

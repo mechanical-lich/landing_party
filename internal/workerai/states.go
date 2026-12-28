@@ -856,9 +856,13 @@ func HandleFindFood(level *world.Level, entity *ecs.Entity) {
 	eatHere := aiMemory.TargetX == -2 && aiMemory.TargetY == -2 // came from a table walk
 	if entity.HasComponent(rlcomponents.Inventory) {
 		inv := entity.GetComponent(rlcomponents.Inventory).(*rlcomponents.InventoryComponent)
+		rawAt := -1
+		if raw {
+			rawAt = firstRaw(entity, inv.Bag)
+		}
 		for i, item := range inv.Bag {
 			amount, ok := edible(item, diet)
-			if !ok && raw {
+			if !ok && i == rawAt {
 				amount, ok = rawFood(item)
 			}
 			if !ok {
@@ -900,7 +904,7 @@ func HandleFindFood(level *world.Level, entity *ecs.Entity) {
 		case len(diet) > 0:
 			storage = closestStorageWithDiet(level, sc.Name, diet, pc.GetX(), pc.GetY())
 		case raw:
-			storage = closestStorageWithRaw(level, sc.Name, pc.GetX(), pc.GetY(), pc.GetZ())
+			storage = closestStorageWithRaw(level, entity, sc.Name, pc.GetX(), pc.GetY(), pc.GetZ())
 		default:
 			storage = FindClosestStorageWithComponent(level, sc.Name, rlcomponents.Food, pc.GetX(), pc.GetY(), pc.GetZ())
 		}
@@ -937,7 +941,7 @@ func HandleFindFood(level *world.Level, entity *ecs.Entity) {
 			}
 			foodEntity, amount := takeEdible(storageC, diet)
 			if foodEntity == nil && raw {
-				foodEntity, amount = takeRaw(storageC)
+				foodEntity, amount = takeRaw(storageC, entity)
 			}
 			if foodEntity != nil {
 				NoteAte(level, entity, foodEntity, amount)

@@ -2,11 +2,13 @@ package systems
 
 import (
 	"github.com/mechanical-lich/landing_party/internal/chatter"
+	"math"
 	"math/rand"
 
 	"github.com/mechanical-lich/landing_party/internal/components"
 	"github.com/mechanical-lich/landing_party/internal/emotes"
 	"github.com/mechanical-lich/landing_party/internal/lives"
+	"github.com/mechanical-lich/landing_party/internal/sickness"
 	"github.com/mechanical-lich/landing_party/internal/task_requests"
 	"github.com/mechanical-lich/landing_party/internal/workerai"
 	"github.com/mechanical-lich/landing_party/internal/world"
@@ -107,9 +109,10 @@ func (s *NeedsSystem) UpdateEntity(levelInterface interface{}, entity *ecs.Entit
 	name := entityDisplayName(entity)
 
 	// --- Hunger accumulation ---
-	if nc.TickHunger() && nc.Hunger < nc.MaxHunger {
+	if nc.TickHungerBy(sickness.HungerMult(components.SicknessOf(entity))) && nc.Hunger < nc.MaxHunger {
 		nc.Hunger++
 	}
+	workerai.TickUnderfed(entity, nc) // long hunger (wounds stage 3)
 	if nc.IsStarving() && entity.HasComponent(rlcomponents.Health) {
 		hc := entity.GetComponent(rlcomponents.Health).(*rlcomponents.HealthComponent)
 		hc.Health--
@@ -444,10 +447,11 @@ func treatmentBedAt(level *world.Level, x, y, z int) bool {
 }
 
 // tireEvery is the working turns a point of exhaustion takes for entity:
-// dayTireTurns for a person living by the day, else 1.
+// dayTireTurns for a person living by the day (fewer with Spore lung), else 1.
 func tireEvery(entity *ecs.Entity) int {
 	if lives.Active() && components.LifeOf(entity) != nil {
-		return dayTireTurns
+		// A sickness in the lungs tires them sooner (wounds stage 3).
+		return max(int(math.Round(dayTireTurns/sickness.TireMult(components.SicknessOf(entity)))), 1)
 	}
 	return 1
 }

@@ -138,6 +138,9 @@ type WorldManager struct {
 	// starving is how long each person aboard a ship has been starving,
 	// in ticks, -1 once told this bout (ship_reports.go).
 	starving map[*ecs.Entity]int
+	// unfed is, for each person aboard hungry enough to warn of, the looks
+	// in a row that found nothing they can eat, -1 once told this bout.
+	unfed map[*ecs.Entity]int
 	// starvingAtLoad: the campaign was loaded from a save and not yet
 	// looked over; whoever is starving then was in a bout before the save
 	// (the bout is not saved) and counts as told (ship_reports.go).
@@ -287,6 +290,7 @@ func (wm *WorldManager) NoSiteReason() string {
 func (wm *WorldManager) addLoaded(id string, ms *MainState) {
 	wm.loaded[id] = ms
 	ms.locationID = id
+	wm.setSickAir(id, ms)
 	wm.visits++
 	wm.lastVisit[id] = wm.visits
 }

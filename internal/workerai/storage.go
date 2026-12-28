@@ -1,7 +1,10 @@
 package workerai
 
 import (
+	"slices"
+
 	"github.com/mechanical-lich/landing_party/internal/components"
+	fspath "github.com/mechanical-lich/landing_party/internal/path"
 	"github.com/mechanical-lich/landing_party/internal/storage"
 	"github.com/mechanical-lich/landing_party/internal/world"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
@@ -196,6 +199,48 @@ func FoodAvailable(level *world.Level, entity *ecs.Entity) bool {
 	return rawAvailable(level, entity)
 }
 
+// NoFoodFor is why e has nothing to eat: FoodNone, none in their bag or the
+// stores; FoodNoWay, no route to the store they would go to (a route may be
+// refused for a moment: ask again before believing it). "" when they can eat. A
+// child eats only food, brought by a minder.
+func NoFoodFor(level *world.Level, e *ecs.Entity, child bool) string {
+	x, y, z, ok := posOf(e)
+	sc, ok2 := e.GetComponent(components.Settlement).(*components.SettlementComponent)
+	if !ok || !ok2 {
+		return ""
+	}
+	if child {
+		if FindClosestStorageWithComponent(level, sc.Name, rlcomponents.Food, x, y, z) == nil {
+			return FoodNone
+		}
+		return ""
+	}
+	if !FoodAvailable(level, e) {
+		return FoodNone
+	}
+	if len(dietOf(e)) > 0 {
+		return ""
+	}
+	if inv, ok := e.GetComponent(rlcomponents.Inventory).(*rlcomponents.InventoryComponent); ok {
+		if slices.ContainsFunc(inv.Bag, func(it *ecs.Entity) bool { _, food := edible(it, nil); return food }) ||
+			eatsRaw(level, e) && firstRaw(e, inv.Bag) >= 0 {
+			return ""
+		}
+	}
+	store := mealStore(level, e, x, y, z)
+	if store == nil || store.GetComponent(components.Storage).(*components.StorageComponent).Pocket != nil {
+		return ""
+	}
+	sx, sy, sz, _ := posOf(store)
+	if sz == z && max(abs(sx-x), abs(sy-y)) <= 1 {
+		return ""
+	}
+	if way := pathTo(level, e, sx, sy, sz); len(way) > 0 && !fspath.CrossesSolid(level, way) {
+		return "" // one through rubble or a wall nobody can walk
+	}
+	return FoodNoWay
+}
+
 // rawAvailable reports whether a person with no food in reach has raw food
 // (algae) in their bag or the stores.
 func rawAvailable(level *world.Level, entity *ecs.Entity) bool {
@@ -214,7 +259,7 @@ func rawAvailable(level *world.Level, entity *ecs.Entity) bool {
 	}
 	sc := entity.GetComponent(components.Settlement).(*components.SettlementComponent)
 	pc := entity.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent)
-	return closestStorageWithRaw(level, sc.Name, pc.GetX(), pc.GetY(), pc.GetZ()) != nil
+	return closestStorageWithRaw(level, entity, sc.Name, pc.GetX(), pc.GetY(), pc.GetZ()) != nil
 }
 
 // checkSettlementStorageForCraft answers "is there any point starting" at task

@@ -328,6 +328,11 @@ plot (see [Farming](farming.md)), from the climate of its lands:
 | Moon, asteroid belt | nothing we know |
 | Derelict station | (no line: no ground) |
 
+<!-- DRAFT: wounds_sickness_plan.md, stage 3, piece 4. -->
+A world with a sickness in its air says so above that line: "Air: carries a
+sickness. Enviro gear advised." Once someone has fallen sick from it, the line
+names it. See [Colonists](colonists.md), "Sick worlds".
+
 ### Scanning
 
 Once you research a **Ship Scanner**, the **Scan** button works. A scan
@@ -362,9 +367,12 @@ Colonists move between the ship and the loaded location on the Star Map:
   unless **Beam down in enviro gear**, under the list, is off; a piece goes
   on only where nothing is worn (see
   [Colonists → The enviro outfit](colonists.md#the-enviro-outfit)). Beamed
-  back up, the outfit goes back into the locker by itself. <!-- DRAFT -->
+  back up, the outfit goes back into the locker by itself. On a world with a
+  sickness in its air, the line warns of anyone down without the whole outfit.
+  <!-- DRAFT -->
 - Select a colonist in **On `<location>`** and click **< Beam Up** to bring
-  them back to the roster.
+  them back to the roster. Someone with a sickness that passes on is warned of
+  as you select them and as they arrive; they are taken all the same. <!-- DRAFT -->
 - While playing on a planet, select a colonist and press **B** to beam them up
   directly.
 

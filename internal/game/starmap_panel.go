@@ -34,6 +34,8 @@ import (
 type starMapPanel struct {
 	// conditions caches each site's condition line (site_condition.go).
 	conditions map[string]string
+	// planPicked is the person last picked planetside (pickPlanetside).
+	planPicked *ecs.Entity
 	campaign   *campaign.Campaign
 	wm         *WorldManager
 
@@ -748,6 +750,9 @@ func (p *starMapPanel) beamDown() {
 		return
 	}
 	p.status = beamedDownLine(e)
+	if w := airWarning(p.wm.Current().level, e); w != "" {
+		p.status = w
+	}
 	p.refreshCrew()
 }
 
@@ -777,12 +782,41 @@ func (p *starMapPanel) beamUp() {
 		p.status = "Select a colonist planetside."
 		return
 	}
-	if err := p.wm.BeamUp(p.planEnts[idx]); err != nil {
+	e := p.planEnts[idx]
+	if err := p.wm.BeamUp(e); err != nil {
 		p.status = err.Error()
 		return
 	}
 	p.status = "Colonist beamed up to " + p.wm.theShip(p.ship()) + "."
+	if w := catchingWarning(e); w != "" {
+		p.status += " " + w
+	}
 	p.refreshCrew()
+	p.planPicked = p.pickedPlanetside() // the next one down was not picked by hand
+}
+
+// pickedPlanetside is the person selected in the planetside list, nil for none.
+func (p *starMapPanel) pickedPlanetside() *ecs.Entity {
+	if i := p.planList.SelectedIndex; i >= 0 && i < len(p.planEnts) {
+		return p.planEnts[i]
+	}
+	return nil
+}
+
+// pickPlanetside warns, as a person is picked to beam up, of a sickness that
+// passes on. Beam Up still takes them.
+func (p *starMapPanel) pickPlanetside() {
+	e := p.pickedPlanetside()
+	if e == p.planPicked {
+		return
+	}
+	p.planPicked = e
+	if e == nil {
+		return
+	}
+	if w := catchingWarning(e); w != "" {
+		p.status = w
+	}
 }
 
 // ---- panel interface ----
@@ -888,6 +922,7 @@ func (p *starMapPanel) Update() {
 	}
 	p.shipList.Update()
 	p.planList.Update()
+	p.pickPlanetside()
 	p.beamDownBtn.Update()
 	p.beamUpBtn.Update()
 	if p.enviroShown() {
@@ -1316,8 +1351,17 @@ func (p *starMapPanel) Draw(screen *ebiten.Image) {
 			y = p.drawInboundTags(screen, sel, infoX, y)
 			// What the world holds, from its type: known with the summary.
 			y = drawYieldGraph(screen, sel.MapID, infoX, y, infoW, infoMaxY)
+			// A sickness in its air (wounds stage 3), before the longer lines:
+			// it is the one to act on. The pane is short, so the lines there
+			// are set by their true width, closer, to keep the crops in it.
+			air := airLine(p.campaign, sel)
+			if air != "" {
+				y = drawTightClip(screen, air, 11, infoX, y, infoW, 14, infoMaxY, color.RGBA{230, 160, 90, 255})
+			}
 			// What it can grow in a farm plot (farming stage 2).
-			if line := cropsHint(sel.MapID); line != "" {
+			if line := cropsHint(sel.MapID); line != "" && air != "" {
+				y = drawTightClip(screen, line, 11, infoX, y, infoW, 13, infoMaxY, color.RGBA{150, 205, 120, 255}) + 4
+			} else if line != "" {
 				// Close-set: the longest list (an earth-like world's) is three lines.
 				y = drawWrappedClip(screen, line, 12, infoX, y, infoW, 14, infoMaxY, color.RGBA{150, 205, 120, 255}) + 4
 			}

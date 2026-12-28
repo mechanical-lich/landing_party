@@ -1,0 +1,69 @@
+{"name":"food_sickness","seed":777,"config":{"rivalsByCount":true}}
+# Food (wounds stage 3, piece 5; docs/developer/wounds.md, "Sickness" and
+# "Underfed"). Aboard, with nothing left to eat but raw algae, Ryn is hungry
+# and eats some; the chance of it made certain (debug sick raw 1), it gives them
+# Gut rot: the news and the page. Minor, the Medic treats it without medicine;
+# serious, with one. Ysel has been hungry for more than half a day in all, and
+# is fed: underfed on the Status tab beside Hunger and on the crew row; then
+# for a day, badly. Last, the Field Manual's page.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"VM Food"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"777"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"debug","cmd":"wake 5"}
+{"op":"debug","cmd":"hour 9"}
+{"op":"debug","cmd":"place treatment_bed 2 -2"}
+{"op":"debug","cmd":"setjob Asha medic"}
+{"op":"debug","cmd":"strip ration_pack"}
+{"op":"debug","cmd":"strip fruit"}
+{"op":"debug","cmd":"stock algae 20"}
+{"op":"debug","cmd":"sick raw 1"}
+{"op":"debug","cmd":"hunger Ryn 80"}
+{"op":"wait_until","path":"messages","contains":"[Crew] Ryn has Gut rot from raw algae.","max_ticks":3000}
+{"op":"debug","cmd":"sick raw 0"}
+{"op":"debug","cmd":"focus name:Ryn"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"gut_rot"}
+{"op":"assert","path":"medicine","eq":4}
+{"op":"wait_until","path":"ill.Ryn.sick","contains":"gut_rot minor plain","max_ticks":6000}
+{"op":"assert","path":"medicine","eq":4}
+{"op":"debug","cmd":"hour 9"}
+{"op":"debug","cmd":"sick Ryn gut_rot serious"}
+{"op":"debug","cmd":"sick Ryn day"}
+{"op":"wait_until","path":"ill.Ryn.sick","contains":"gut_rot serious medicine","max_ticks":6000}
+{"op":"assert","path":"medicine","lte":3}
+{"op":"debug","cmd":"focus name:Ryn"}
+{"op":"click","target":"focused"}
+{"op":"assert","path":"modal","contains":"colonistModal"}
+{"op":"click","target":"unittab:who"}
+{"op":"screenshot","name":"page_treated"}
+{"op":"click","target":"modal:colonistModal:close"}
+{"op":"debug","cmd":"hunger Ysel 40 905"}
+{"op":"wait_until","path":"underfed.Ysel","eq":"underfed","max_ticks":60}
+{"op":"debug","cmd":"focus name:Ysel"}
+{"op":"click","target":"focused"}
+{"op":"assert","path":"modal","contains":"colonistModal"}
+{"op":"click","target":"unittab:status"}
+{"op":"wait","ticks":5}
+{"op":"screenshot","name":"underfed_status"}
+{"op":"click","target":"modal:colonistModal:close"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"tab:crew"}
+{"op":"click","target":"row:crew:4"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"crew_underfed"}
+{"op":"click","target":"dash:returnShipBtn"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":60}
+{"op":"debug","cmd":"hunger Ysel 80 1805"}
+{"op":"wait_until","path":"underfed.Ysel","eq":"badly underfed","max_ticks":60}
+{"op":"debug","cmd":"focus name:Ysel"}
+{"op":"click","target":"focused"}
+{"op":"click","target":"unittab:status"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"badly_underfed_status"}

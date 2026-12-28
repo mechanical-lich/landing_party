@@ -39,7 +39,7 @@ func setWoundNews(c *campaign.Campaign) {
 	}
 	workerai.OnSickness = nil
 	if c != nil {
-		workerai.OnSickness = sicknessNews
+		workerai.OnSickness = func(e *ecs.Entity, n workerai.SicknessNews) { sicknessNews(c, e, n) }
 	}
 	workerai.OnWoundChange = func(e *ecs.Entity, res wounds.StepResult) {
 		if len(res.Infected) > 0 {
@@ -233,6 +233,15 @@ func woundTag(e *ecs.Entity) string {
 		tags = append(tags, "treated") // DRAFT
 	}
 	return " [" + strings.Join(tags, ", ") + "]" + old
+}
+
+// underfedTag is a crew row's note of long hunger, " [underfed]", "" for
+// anyone else. The person's page says how bad.
+func underfedTag(e *ecs.Entity) string {
+	if nc, ok := e.GetComponent(components.Needs).(*components.NeedsComponent); ok && sickness.UnderfedStep(nc) != nil {
+		return " [underfed]" // DRAFT
+	}
+	return ""
 }
 
 // woundSummary is the crew's wounds at a glance for the crew list: who is

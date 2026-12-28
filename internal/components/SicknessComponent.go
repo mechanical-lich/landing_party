@@ -27,6 +27,31 @@ type Sick struct {
 	Treatment    string `json:"treatment,omitempty"`
 	// Worsened: it has climbed a step since it began (shown on the person).
 	Worsened bool `json:"worsened,omitempty"`
+	// Cared: somebody has treated it at least once. Bad: it has been serious
+	// or worse. A case that was bad and never cared for may leave a mark.
+	Cared bool `json:"cared,omitempty"`
+	Bad   bool `json:"bad,omitempty"`
+}
+
+// How a sickness was caught (Caught.By).
+const (
+	CaughtFromAir    = "air"
+	CaughtFromPerson = "person"
+	CaughtFromBurst  = "burst"
+	CaughtFromFood   = "food"
+)
+
+// Caught is a sickness caught that does not show yet: nobody knows of it, and
+// it does nothing.
+type Caught struct {
+	Kind string `json:"kind"`
+	// By is how, Cause what gave it, as the page says it ("Kestrel",
+	// "from Ryn"), and Site the location whose air it was.
+	By    string `json:"by"`
+	Cause string `json:"cause,omitempty"`
+	Site  string `json:"site,omitempty"`
+	// Left is the person's turns until it shows.
+	Left int `json:"left,omitempty"`
 }
 
 // Treated reports whether the sickness counts as treated now.
@@ -45,6 +70,13 @@ type SicknessComponent struct {
 	// crossing is over, and the dose says how sick they are.
 	Dose  int `json:"dose,omitempty"`
 	Clear int `json:"clear,omitempty"`
+
+	// Caught is what they have caught that does not show yet.
+	Caught []Caught `json:"caught,omitempty"`
+	// Near counts their turns of day NearDay near someone whose sickness
+	// passes on.
+	Near    int `json:"near,omitempty"`
+	NearDay int `json:"near_day,omitempty"`
 
 	// BedFails counts the steps toward a treatment bed that failed, and
 	// NoBedUntil is the level tick they look for another kind of bed until

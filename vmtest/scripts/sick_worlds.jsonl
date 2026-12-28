@@ -1,0 +1,84 @@
+{"name":"sick_worlds","seed":777,"config":{"rivalsByCount":true}}
+# Sick worlds (wounds stage 3, piece 4; docs/developer/wounds.md, "Sickness").
+# The nearest world with Landing fever in its air: the scan's line on the Star
+# Map does not name it. One beams down in the outfit and one in uniform, who is
+# warned of. The one in uniform catches it (the day's chance made certain) and
+# shows it half a day on (brought forward): the first case, and the world's
+# line names it. Picked to beam up, and beamed up, they are warned of, and go
+# all the same. Aboard, someone who spends an hour beside them catches it from
+# them (that chance made certain too), and not from the air.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"VM Sick"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"777"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"debug","cmd":"wake 6"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"row:locList:start"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"selected_location.air","eq":""}
+{"op":"debug","cmd":"sickworld landing_fever"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"selected_location.air","eq":"Air: carries a sickness. Enviro gear advised."}
+{"op":"screenshot","name":"scan_line"}
+{"op":"debug","cmd":"travel sys_74"}
+{"op":"wait","ticks":5}
+{"op":"click","target":"row:shipList:2"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"map_status","eq":"Colonist beamed down in the enviro outfit."}
+{"op":"click","target":"dash:enviroToggle"}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"map_status","eq":"Down without the full enviro outfit: the air here carries a sickness."}
+{"op":"screenshot","name":"beamed_down_bare"}
+{"op":"debug","cmd":"sick chance 1 0"}
+{"op":"click","target":"dash:returnSiteBtn"}
+{"op":"wait_until","path":"state","eq":"site","max_ticks":60}
+{"op":"wait_until","path":"caught.Idris","eq":"landing_fever air","max_ticks":18000}
+{"op":"assert","path":"caught.Asha","eq":null}
+{"op":"assert","path":"ill.Idris","eq":null}
+{"op":"debug","cmd":"sick Idris show"}
+{"op":"wait_until","path":"messages","contains":"[Crew] Idris has Landing fever, the first on Slag Hold.","max_ticks":120}
+{"op":"debug","cmd":"focus name:Idris"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"first_case"}
+{"op":"click","target":"focused"}
+{"op":"assert","path":"modal","contains":"colonistModal"}
+{"op":"click","target":"unittab:who"}
+{"op":"screenshot","name":"page"}
+{"op":"click","target":"modal:colonistModal:close"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"selected_location.air","eq":"Air: carries Landing fever. Enviro gear advised."}
+{"op":"click","target":"row:planList:1"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"map_status","eq":"Idris has Landing fever. It passes to people nearby."}
+{"op":"screenshot","name":"picked_to_beam_up"}
+{"op":"click","target":"dash:beamUpBtn"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"map_status","contains":"Idris has Landing fever. It passes to people nearby."}
+{"op":"assert","path":"crew_on_site","eq":1}
+{"op":"screenshot","name":"beamed_up"}
+{"op":"debug","cmd":"sick chance 0 1"}
+{"op":"click","target":"dash:returnShipBtn"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":60}
+{"op":"debug","cmd":"focus name:Idris"}
+{"op":"wait_until","path":"caught.Ryn","eq":"landing_fever person","max_ticks":18000}
+{"op":"debug","cmd":"sick Ryn show"}
+{"op":"wait_until","path":"messages","contains":"[Crew] Ryn has Landing fever, caught from Idris.","max_ticks":120}
+{"op":"debug","cmd":"focus name:Ryn"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"passed_on"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"tab:legends"}
+{"op":"assert","path":"legends_text","contains":"Idris fell sick with Landing fever, the first on Slag Hold."}
+{"op":"screenshot","name":"legends"}

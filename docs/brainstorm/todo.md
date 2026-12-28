@@ -35,10 +35,15 @@ date".
 - Wounds stage 3 (sickness): the owner approved the design note's twelve
   recommendations (2026-12-23). Piece 1, feeding the downed, is merged
   (652adce), and piece 2, sickness (Blood fever, Radiation sickness; cc7a274).
-  Piece 3, medicine, is built on `claude/sickness-piece3-da43e4` (2026-12-24)
-  and approved by the owner with its two questions answered (2026-12-25): the
-  full set is still to run, and it is not merged (`wounds_sickness_plan.md`, "As built (stage 3, piece 3: medicine)"). Next:
-  piece 4, sick worlds, on the owner's word.
+  Piece 3, medicine, is merged (d4b9377); its full set passed on 3faeec0. Piece 4,
+  sick worlds, is built on `claude/sickness-piece4-ff1d61`, approved with its eight
+  choices, and its full set passed on 033df56 (2026-12-26). It is not merged: the
+  owner wants piece 5 on the same branch ("Let's do 5 in the same branch"), so both
+  merge together. Piece 5, food (Gut rot and Underfed), is built there and approved with
+  its four recommendations (2026-12-26), two of them built after: safe raw food first,
+  and a warning before starving (`wounds_sickness_plan.md`, "As built (stage 3, piece
+  5: food)"). The full set passed on 3eb3901. Stage 3 is built on this
+  branch, ready to merge, waiting on the owner.
 
 ### Pick up here
 
@@ -80,7 +85,7 @@ each plan.
 |---|---|---|
 | `ship_stations_plan.md` | 1 (departments and beds); 2a (the bridge and the Engineer); 2b build stages 1 and 2 (air, life support); rival ships sealed and airlocks (decision 36); people work the airlock, stage 1 (6bd98d5) | 2b build stage 3 (failing, the reserve, the emergency suit-up); airlock stage 2 (outside at home), on the owner's word; stages 3 to 6 (cryo and sick bay; science bay and computing; transport, shuttle bay and cargo hold; armoury and brig); the Captain (a design note of its own, after ship combat) |
 | `ship_combat_plan.md` | stage 1, piece 1 (49c3a4f): Ship Gunnery, the autocannon, munitions, the Gunner, firing on an empty ship; piece 2a (2f53462): the fight; piece 2b (9bd58fc): what breaks aboard, the Engineer mending, the warning before fighting a neutral ship; piece 3a (4efb24b): aiming, a Gunner for every gun, the Pilot and Sensors officer | stage 1, piece 3b (the other guns, armour, the suits, the emergencies, the manual's page; built, not merged, see "In flight"); stages 2 to 5 (they open fire; losing; they work their ship and come aboard; more than one ship a side) |
-| `wounds_sickness_plan.md` | 1 (wounds and the Medic), 2 (infection, marks, death); a vacuum wound kind, from ship stations 2b | 3 (sickness: designed and answered 2026-12-23; piece 1 of 5, feeding the downed, merged (652adce); piece 2, sickness, merged (cc7a274); piece 3, medicine, built and approved, not merged; pieces 4 and 5 on the owner's word); 4 (greys, hive bodies, animals); 5 (sick bay and Surgeon, wounds from a ship hit, the rest tied to other plans) |
+| `wounds_sickness_plan.md` | 1 (wounds and the Medic), 2 (infection, marks, death); a vacuum wound kind, from ship stations 2b | 3 (sickness: designed and answered 2026-12-23; piece 1 of 5, feeding the downed, merged (652adce); piece 2, sickness, merged (cc7a274); piece 3, medicine, merged (d4b9377); pieces 4, sick worlds, and 5, food, built and approved, on one branch, the full set passed on 3eb3901, ready to merge); 4 (greys, hive bodies, animals); 5 (sick bay and Surgeon, wounds from a ship hit, the rest tied to other plans) |
 | `materials_plan.md` | 1 to 4 | 5 (the greys' chains); the reactor's power role; smelting loss |
 | `derelicts_corruption_plan.md` | 1 (looks), 2 (decay in play), ships adrift (built under getting a ship) | the rest of 3 (stations in orbit as places to board); 4 (corruption in play); 5 (stories); 6 (corruption that travels, claiming a station); 7 (ships that came back wrong) |
 | `hull_breach_plan.md` | 1 (patch and suit up); 3 (air), built under ship stations 2b | 2 (suits for reaching things), partly covered since air applies on boarded and derelict decks; a recipe for space suits |

@@ -1,0 +1,31 @@
+{"name":"hungry_warning","seed":777,"config":{"rivalsByCount":true}}
+# The early starving warning (wounds stage 3, piece 5; docs/developer/wounds.md,
+# "Underfed"). Aboard with food in the hold, Ryn at hunger 85 is only late to
+# eat: no warning. Then nothing is left to eat and Ryn is at 79: at 80 the
+# warning comes, once, and well before the one that says Ryn is starving.
+# Frames: Ryn fed with no warning in the log, the warning, the later one.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"VM Hungry"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"777"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"debug","cmd":"wake 5"}
+{"op":"debug","cmd":"hour 9"}
+{"op":"debug","cmd":"hunger Ryn 85"}
+{"op":"wait_until","path":"messages","contains":"[Ryn] Ate ration_pack","max_ticks":1500}
+{"op":"screenshot","name":"late_to_eat_no_warning"}
+{"op":"debug","cmd":"strip ration_pack"}
+{"op":"debug","cmd":"strip fruit"}
+{"op":"debug","cmd":"strip algae"}
+{"op":"debug","cmd":"hunger Ryn 79"}
+{"op":"wait_until","path":"messages","contains":"[Alert] Ryn is very hungry and will starve: there is nothing left to eat.","max_ticks":400}
+{"op":"debug","cmd":"focus name:Ryn"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"warned"}
+{"op":"wait_until","path":"messages","contains":"[Alert] Ryn is starving.","max_ticks":3000}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"starving"}

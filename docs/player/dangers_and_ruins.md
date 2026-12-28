@@ -31,7 +31,7 @@ Hazards sit where they started, never right beside your landing.
 | Worm sign, seed pods by a crater or a wreck | A few worms in the rock, or wild seed pods waiting to open near an old wreck or crater. |
 | Hostile fauna, mutant band, restless graves, survivors of an old war | A small group of hostiles around their spot. |
 | Dormant machine | One enforcer powered down inside an old hull. |
-| **Spore pods** | Pods that burst at any colonist standing next to one. They never move; cut them down or walk around. |
+| **Spore pods** | Pods that burst at any colonist standing next to one. A burst can give Spore lung to anyone not in the whole enviro outfit. They never move; cut them down or walk around. |
 | **Collapsed ground** | A cave that fell in: rubble to dig through, and something buried under it. |
 | **Old defences** | Sentry turrets behind a low wall. They sleep until someone comes within about 7 tiles, then fire for good. |
 | **Unexploded shells** | Shells left on an old battlefield. One goes off if a colonist steps beside it or digs it up. |

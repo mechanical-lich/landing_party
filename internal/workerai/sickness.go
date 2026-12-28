@@ -36,6 +36,10 @@ const bedFailsMost = 10
 // fell sick with, what changed, and whether it put them down.
 type SicknessNews struct {
 	Began []components.Sick
+	// Caught is how those of Began that were caught were (catching.go).
+	Caught []components.Caught
+	// Mark is the lasting mark a sickness of Marks has left them.
+	Mark string
 	sickness.StepResult
 	WentDown bool
 }
@@ -72,7 +76,7 @@ func Dose(e *ecs.Entity, health int) {
 
 // tickSickness is a person's turn of sickness, after their wounds' step (res):
 // a crossing of radiated ground that is over makes them sick by the health it
-// took; an infected wound's untreated day starts Blood fever; and what they
+// took; what they have caught shows when its time is up; an infected wound's untreated day starts Blood fever; and what they
 // have runs its turn. A death of it is set in res, as an infection's is.
 func tickSickness(e *ecs.Entity, l *components.LifeComponent, bed bool, res *wounds.StepResult) SicknessNews {
 	var n SicknessNews
@@ -82,11 +86,7 @@ func tickSickness(e *ecs.Entity, l *components.LifeComponent, bed bool, res *wou
 		if k == nil || severity == "" {
 			return
 		}
-		day := 0
-		if lives.Now != nil {
-			day = lives.Now() / lives.TicksPerDay
-		}
-		if _, worse := sickness.Give(sickness.Of(e), k.ID, severity, cause, day); worse {
+		if _, worse := sickness.Give(sickness.Of(e), k.ID, severity, cause, today()); worse {
 			began = append(began, k.ID)
 		}
 	}
@@ -98,6 +98,13 @@ func tickSickness(e *ecs.Entity, l *components.LifeComponent, bed bool, res *wou
 			if hasHealth && hc.Health > 0 {
 				give(sickness.FromRadiation, wounds.SeverityFor(dose, hc.MaxHealth), crossedGround)
 			}
+		}
+	}
+	if sc := components.SicknessOf(e); sc != nil && len(sc.Caught) > 0 && hasHealth && hc.Health > 0 {
+		for _, c := range sickness.Showing(sc) {
+			sickness.Give(sc, c.Kind, wounds.Minor(), c.Cause, today())
+			began = append(began, c.Kind)
+			n.Caught = append(n.Caught, c)
 		}
 	}
 	if res.Damage > 0 && !res.Died && res.Killer != nil && feverOf(e) == "" && sickness.Catches(e) {
@@ -121,6 +128,11 @@ func tickSickness(e *ecs.Entity, l *components.LifeComponent, bed bool, res *wou
 			}
 		}
 	}
+	for _, c := range n.Marks {
+		if mark := sickness.Get().Kind(c.Kind).Mark; l != nil && lives.Mark(e, mark) {
+			n.Mark = mark
+		}
+	}
 	if n.Damage > 0 && hasHealth {
 		if hc.Health -= n.Damage; hc.Health <= 0 {
 			hc.Health = 0
@@ -133,6 +145,14 @@ func tickSickness(e *ecs.Entity, l *components.LifeComponent, bed bool, res *wou
 		emotes.Set(e, emotes.Infected, 10, 3)
 	}
 	return n
+}
+
+// today is the star date, 0 with no campaign clock.
+func today() int {
+	if lives.Now == nil {
+		return 0
+	}
+	return lives.Now() / lives.TicksPerDay
 }
 
 // feverOf is the kind of e's sickness that runs by an infected wound (Blood
@@ -307,9 +327,10 @@ func noteBedWalk(level *world.Level, e *ecs.Entity, x, y, z int, pathFound bool)
 }
 
 // sleepHeals reports whether e's sleep gives back health: not with an infected
-// wound (wounds stage 2), nor with a serious or grave sickness.
+// wound (wounds stage 2), nor with a serious or grave sickness, nor badly
+// underfed.
 func sleepHeals(e *ecs.Entity) bool {
-	return !wounds.Infected(components.WoundsOf(e)) && !sickness.NoRest(components.SicknessOf(e))
+	return !wounds.Infected(components.WoundsOf(e)) && !sickness.NoRest(components.SicknessOf(e)) && !underfedNoRest(e)
 }
 
 // needsTreating reports a wound or a sickness of e's not treated today.

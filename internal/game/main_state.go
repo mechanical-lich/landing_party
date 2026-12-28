@@ -1922,6 +1922,9 @@ func (s *MainState) beamUpSelected() {
 		s.selectedEntity = nil
 	}
 	message.PostMessage("Ship", "Colonist beamed up to "+s.wm.theShip(s.wm.viewedShip())+".")
+	if w := catchingWarning(e); w != "" {
+		message.PostMessage("Ship", w)
+	}
 }
 
 // openDashboard parks the live location (keeps it in memory, detaches its event

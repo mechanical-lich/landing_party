@@ -92,8 +92,12 @@ func InBed(e *ecs.Entity) bool {
 // follow. true when the body is down and its turn was spent lying there (the
 // caller runs nothing else for it).
 func TickWounds(level *world.Level, entity *ecs.Entity) bool {
+	if entity.HasComponent(rlcomponents.Dead) {
+		return false
+	}
+	tickCatching(level, entity) // a sick world's air, someone near (catching.go)
 	wc, sc := components.WoundsOf(entity), components.SicknessOf(entity)
-	if wc == nil && sc == nil || entity.HasComponent(rlcomponents.Dead) {
+	if wc == nil && sc == nil {
 		return false
 	}
 	wasDown := IsDown(entity)
@@ -107,7 +111,7 @@ func TickWounds(level *world.Level, entity *ecs.Entity) bool {
 	if wc != nil && !hurt && !Sick(entity) {
 		wc.Worry, wc.Worried = 0, nil // healed: a new hurt is a new worry
 	}
-	if !hurt && (sc == nil || len(sc.List) == 0 && sc.Dose == 0) {
+	if !hurt && (sc == nil || len(sc.List) == 0 && sc.Dose == 0 && len(sc.Caught) == 0) {
 		return false
 	}
 	worker, _ := entity.GetComponent(components.Worker).(*components.WorkerComponent)
@@ -188,7 +192,7 @@ func patientTurn(e *ecs.Entity) int {
 func turnMult(e *ecs.Entity, l *components.LifeComponent) float64 {
 	hungry, ex, maxEx, age := false, 0, 0, 0
 	if nc, ok := e.GetComponent(components.Needs).(*components.NeedsComponent); ok {
-		hungry, ex, maxEx = nc.IsHungry(), nc.Exhaustion, nc.MaxExhaustion
+		hungry, ex, maxEx = nc.IsHungry() || underfedWorsens(e), nc.Exhaustion, nc.MaxExhaustion
 	}
 	if l != nil {
 		age = l.Age

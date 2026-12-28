@@ -1,5 +1,5 @@
 // Package sickness is what a person can be sick with (wounds_sickness_plan.md,
-// stage 3, pieces 2 and 3; docs/developer/wounds.md, "Sickness"): its data
+// stage 3, pieces 2 to 5; docs/developer/wounds.md, "Sickness"): its data
 // (data/sickness.json) and the rules that need no world: how a sickness
 // starts, climbs, eases, is treated and slows. Severities are the wounds'. The
 // person's turn, their bed and the Medic's work are in workerai.
@@ -26,6 +26,8 @@ var Path = "data/sickness.json"
 const (
 	FromRadiation = "radiation"
 	FromInfection = "infection"
+	FromAir       = "air"  // a sick world's air, or a burst (catching.go)
+	FromFood      = "food" // a raw meal (catching.go)
 )
 
 // Ways of treating (rows of the data's treatments): a Medic without medicine,
@@ -56,6 +58,21 @@ type Kind struct {
 	Days  float64            `json:"days,omitempty"`
 	Climb map[string]float64 `json:"climb,omitempty"`
 	Line  string             `json:"line,omitempty"`
+	// Shows is the days from catching it until it shows; Once, that nobody
+	// has it twice; Passes, that it passes to people nearby.
+	Shows  float64 `json:"shows,omitempty"`
+	Once   bool    `json:"once,omitempty"`
+	Passes bool    `json:"passes,omitempty"`
+	// Tires is how much faster work tires them (0: no faster).
+	Tires float64 `json:"tires,omitempty"`
+	// Mark is the lasting mark a case that turned serious and was never
+	// treated leaves when it is over, by MarkChance.
+	Mark       string  `json:"mark,omitempty"`
+	MarkChance float64 `json:"mark_chance,omitempty"`
+	// Hungers is how much faster they get hungry (0: no faster).
+	Hungers float64 `json:"hungers,omitempty"`
+	// MedicineFrom is the mildest severity medicine is used on, "" for any.
+	MedicineFrom string `json:"medicine_from,omitempty"`
 }
 
 // ByWound reports a kind that runs by an infected wound and not by itself.
@@ -81,6 +98,18 @@ type Data struct {
 	MedicineCarry int     `json:"medicine_carry"`
 	BedRate       float64 `json:"bed_rate"`
 	CrossingTurns int     `json:"crossing_turns"`
+	// Sick worlds (catching.go): Worlds by map type, Stories by the event a
+	// site's history ends in; AirChance a day on one's ground; Near passing
+	// it on; Bursts by the blueprint whose hit gives one.
+	Worlds    map[string]Source `json:"worlds"`
+	Stories   map[string]string `json:"stories"`
+	AirChance float64           `json:"air_chance"`
+	Near      Near              `json:"near"`
+	Bursts    map[string]Source `json:"bursts"`
+	// Raw is what a meal of a raw food may give, by its blueprint.
+	Raw map[string]Source `json:"raw"`
+	// Underfed is long hunger (underfed.go).
+	Underfed Underfed `json:"underfed"`
 }
 
 var (
@@ -152,10 +181,14 @@ func (d *Data) Check() error {
 		switch {
 		case k.ID == "" || k.Name == "":
 			return fmt.Errorf("a kind needs an id and a name")
-		case k.From != FromRadiation && k.From != FromInfection:
+		case k.From != FromRadiation && k.From != FromInfection && k.From != FromAir && k.From != FromFood:
 			return fmt.Errorf("kind %s: unknown from %q", k.ID, k.From)
 		case !k.ByWound() && k.Days <= 0:
 			return fmt.Errorf("kind %s: days must be above 0", k.ID)
+		case k.MedicineFrom != "" && d.rank(k.MedicineFrom) < 0:
+			return fmt.Errorf("kind %s: medicine_from must name a severity", k.ID)
+		case k.Shows < 0 || k.Tires < 0 || k.Hungers < 0 || !chance(k.MarkChance):
+			return fmt.Errorf("kind %s: shows, tires and hungers must be >= 0, mark_chance in [0,1]", k.ID)
 		}
 		for sev, p := range k.Climb {
 			if _, r := d.Severity(sev); r < 0 || !chance(p) {
@@ -176,7 +209,10 @@ func (d *Data) Check() error {
 	if d.BedRate <= 0 || d.CrossingTurns <= 0 {
 		return fmt.Errorf("bed_rate and crossing_turns must be above 0")
 	}
-	return nil
+	if err := d.Underfed.check(); err != nil {
+		return err
+	}
+	return d.checkCatching()
 }
 
 // Severity returns the severity id's data and its rank (0 mildest), or nil
@@ -188,6 +224,11 @@ func (d *Data) Severity(id string) (*Severity, int) {
 		}
 	}
 	return nil, -1
+}
+
+func (d *Data) rank(id string) int {
+	_, r := d.Severity(id)
+	return r
 }
 
 // Kind returns the kind id's data, or nil.
@@ -326,9 +367,16 @@ func wantsCare(c *components.Sick) bool {
 }
 
 // takesMedicine reports whether a treatment of c uses medicine when there is
-// any: every sickness, at any severity. A kind that is to go without until it
-// is bad enough (Gut rot, the plan's piece 5) is told apart here.
-func takesMedicine(c *components.Sick) bool { return wantsCare(c) }
+// any: every sickness, at any severity, but a kind that goes without until it
+// is bad enough (Gut rot).
+func takesMedicine(c *components.Sick) bool {
+	d := Get()
+	if !wantsCare(c) {
+		return false
+	}
+	from := d.Kind(c.Kind).MedicineFrom
+	return from == "" || d.rank(c.Severity) >= d.rank(from)
+}
 
 // Untreated reports a sickness that wants treating today.
 func Untreated(sc *components.SicknessComponent) bool { return anyOf(sc, wantsCare) }
@@ -364,7 +412,7 @@ func Treat(sc *components.SicknessComponent, take func() bool) {
 		if take != nil && takesMedicine(c) && take() {
 			how = TreatMedicine
 		}
-		c.TreatedUntil, c.Treatment = c.Age+wounds.Get().TurnsPerDay, how
+		c.TreatedUntil, c.Treatment, c.Cared = c.Age+wounds.Get().TurnsPerDay, how, true
 	}
 }
 
@@ -385,8 +433,10 @@ type StepOpts struct {
 // is over, and the health the day took, Killer the sickness that took it.
 type StepResult struct {
 	Eased, Worsened, Over []components.Sick
-	Damage                int
-	Killer                *components.Sick
+	// Marks is the sicknesses that left their kind's lasting mark.
+	Marks  []components.Sick
+	Damage int
+	Killer *components.Sick
 }
 
 // Changed reports whether anything in r is worth telling.
@@ -426,6 +476,7 @@ func Step(sc *components.SicknessComponent, o StepOpts) StepResult {
 		how, treated := d.Treatments[c.Treatment]
 		treated = treated && c.Treated()
 		c.Age++
+		c.Bad = c.Bad || rank > 0
 		if k.ByWound() {
 			w := worstInfected(o.Wounds)
 			if w < 0 {
@@ -454,6 +505,9 @@ func Step(sc *components.SicknessComponent, o StepOpts) StepResult {
 		}
 		switch {
 		case eased && rank == 0:
+			if k.Mark != "" && c.Bad && !c.Cared && roll(k.MarkChance, "mark") {
+				res.Marks = append(res.Marks, c)
+			}
 			over(c)
 			continue
 		case eased:

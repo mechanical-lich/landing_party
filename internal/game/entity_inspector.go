@@ -13,6 +13,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/lives"
 	"github.com/mechanical-lich/landing_party/internal/research"
 	"github.com/mechanical-lich/landing_party/internal/settlement"
+	"github.com/mechanical-lich/landing_party/internal/sickness"
 	"github.com/mechanical-lich/landing_party/internal/task_requests"
 	"github.com/mechanical-lich/landing_party/internal/workerai"
 	"github.com/mechanical-lich/landing_party/internal/world"
@@ -636,7 +637,7 @@ func inspectActivity(e *ecs.Entity, add func(string, ...any), section func(strin
 			} else if needs.IsHungry() {
 				status = "hungry"
 			}
-			add("Hunger: %d / %d (%s)", needs.Hunger, needs.MaxHunger, status)
+			add("Hunger: %d / %d%s", needs.Hunger, needs.MaxHunger, sickness.HungerWords(needs, status))
 		}
 		if needs.MaxExhaustion > 0 {
 			add("Exhaustion: %d / %d", needs.Exhaustion, needs.MaxExhaustion)

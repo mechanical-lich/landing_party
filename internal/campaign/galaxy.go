@@ -542,6 +542,12 @@ func (c *Campaign) safeStart(loc *Location) bool {
 	if c.GateByControls(loc.ID) != nil {
 		return true // its vault's guards are danger enough: never a threat world on top
 	}
+	return c.firstLanding(loc)
+}
+
+// firstLanding reports whether loc is within the safe start radius of any
+// landfall point.
+func (c *Campaign) firstLanding(loc *Location) bool {
 	if c.Galaxy != nil && len(c.Galaxy.Landfalls) > 0 {
 		return c.nearLandfall(loc.X, loc.Y, safeRadius(genConfig()))
 	}

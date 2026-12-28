@@ -1015,7 +1015,9 @@ func registerScriptedAIFuncs(interp *basic.MechBasic, entity *ecs.Entity, level 
 		level.GetEntitiesAt(x, y, z, &entitiesBuf)
 		for _, e := range entitiesBuf {
 			if e != entity && e.HasComponent(rlcomponents.Health) && !rlcombat.IsFriendly(entity, e) {
-				combat.Hit(level, entity, e, true)
+				if combat.Hit(level, entity, e, true) {
+					workerai.Burst(level, entity, e) // a spore pod's can sicken (wounds stage 3)
+				}
 				pc := entity.GetComponent(rlcomponents.Position).(*rlcomponents.PositionComponent)
 				level.EmitSound(pc.GetX(), pc.GetY(), pc.GetZ(), 6, world.SoundTagImpact, entity)
 				// The target is only guaranteed to have Health, not Position.

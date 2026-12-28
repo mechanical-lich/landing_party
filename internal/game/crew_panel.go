@@ -13,6 +13,7 @@ import (
 	"github.com/mechanical-lich/landing_party/internal/config"
 	"github.com/mechanical-lich/landing_party/internal/gui"
 	"github.com/mechanical-lich/landing_party/internal/lives"
+	"github.com/mechanical-lich/landing_party/internal/sickness"
 	"github.com/mechanical-lich/ml-rogue-lib/pkg/rlcomponents"
 	"github.com/mechanical-lich/mlge/ecs"
 	"github.com/mechanical-lich/mlge/state"
@@ -67,7 +68,7 @@ func (p *crewPanel) refresh() {
 	sh := p.wm.viewedShip()
 	for _, e := range sh.colonists() {
 		p.crew = append(p.crew, crewMember{ent: e, onShip: true})
-		labels = append(labels, entityDisplayName(e)+woundTag(e)+crewLifeTag(e)+"  · "+p.wm.shipWord(sh))
+		labels = append(labels, entityDisplayName(e)+woundTag(e)+underfedTag(e)+crewLifeTag(e)+"  · "+p.wm.shipWord(sh))
 	}
 	siteName := "Planetside"
 	if loc := p.wm.orbitOf(sh); loc != nil && p.wm.Current() != nil {
@@ -75,7 +76,7 @@ func (p *crewPanel) refresh() {
 	}
 	for _, e := range p.wm.PlanetColonists() {
 		p.crew = append(p.crew, crewMember{ent: e, onShip: false})
-		labels = append(labels, entityDisplayName(e)+woundTag(e)+crewLifeTag(e)+"  · "+siteName)
+		labels = append(labels, entityDisplayName(e)+woundTag(e)+underfedTag(e)+crewLifeTag(e)+"  · "+siteName)
 	}
 	// The young (colonist lives, stage 4): not workers, still crew.
 	for i, ms := range []*MainState{sh.state(), p.wm.Current()} {
@@ -253,7 +254,7 @@ func (p *crewPanel) Draw(screen *ebiten.Image) {
 	sec := p.sections()
 	if sec[gui.SectionNeeds] && e.HasComponent(components.Needs) {
 		nc := e.GetComponent(components.Needs).(*components.NeedsComponent)
-		mlge_text.Draw(screen, fmt.Sprintf("Hunger:      %d / %d", nc.Hunger, nc.MaxHunger), 14, x, y, dashBodyColor)
+		mlge_text.Draw(screen, fmt.Sprintf("Hunger:      %d / %d%s", nc.Hunger, nc.MaxHunger, sickness.UnderfedNote(nc)), 14, x, y, dashBodyColor)
 		y += 22
 		if !gui.NeverTires(nc) {
 			mlge_text.Draw(screen, fmt.Sprintf("Exhaustion:  %d / %d", nc.Exhaustion, nc.MaxExhaustion), 14, x, y, dashBodyColor)

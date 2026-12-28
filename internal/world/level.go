@@ -65,6 +65,12 @@ type PendingPlace struct {
 	Quiet bool
 }
 
+// SickAir is a sickness in a world's air: its kind (data/sickness.json), and
+// the location's ID and name.
+type SickAir struct {
+	Kind, Site, Place string
+}
+
 // Level embeds rllayered.Level and adds rendering state and z-band metadata.
 type Level struct {
 	*rllayered.Level
@@ -158,6 +164,15 @@ type Level struct {
 	// Air is the level's air map (air.go): set on the player's ships only,
 	// nil elsewhere. Not saved.
 	Air *AirMap
+
+	// Sick is the sickness this world's air carries (wounds stage 3, piece
+	// 4), nil for none and on every ship. Not saved: worked out from the site
+	// when it is loaded.
+	Sick *SickAir
+
+	// CatchingUntil is the tick until which someone here is known to have a
+	// sickness that passes on (they renew it each turn). Not saved.
+	CatchingUntil uint64
 
 	// Airlocks is the airlocks aboard (airlocks.go): nil on a level with no
 	// airlock door aboard a ship. Not saved.

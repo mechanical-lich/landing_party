@@ -183,10 +183,10 @@ func boreOn(level *world.Level, wc *components.WorkerComponent, wx, wy, tx, ty, 
 
 // moodMult is a person's mood's work speed (colonist lives, stage 1), times
 // a worn space suit's (hull_breach_plan.md: slower in a suit), times their
-// wounds' (wounds stage 1: cuts and burns), times their sickness's (stage 3);
-// 1 for anyone without a day, a suit, a wound or a sickness.
+// wounds' (wounds stage 1: cuts and burns), times their sickness's and being
+// underfed (stage 3); 1 for anyone without any of them.
 func moodMult(entity *ecs.Entity) float64 {
-	return lifeMult(entity) * suitWorkMult(entity) * woundWorkMult(entity) * sickWorkMult(entity)
+	return lifeMult(entity) * suitWorkMult(entity) * woundWorkMult(entity) * sickWorkMult(entity) * underfedWorkMult(entity)
 }
 
 // suitWorkMult is a worn suit's work speed, 1 without one.

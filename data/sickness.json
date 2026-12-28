@@ -1,5 +1,5 @@
 {
-  "_draft": "Sickness, wounds stage 3 (docs/brainstorm/wounds_sickness_plan.md, pieces 2 and 3; docs/developer/wounds.md, \"Sickness\"). Every number and every text here is a DRAFT for the owner. A day is data/wounds.json's turns_per_day; hungry, tired and old raise the odds by its turning.",
+  "_draft": "Sickness, wounds stage 3 (docs/brainstorm/wounds_sickness_plan.md, pieces 2 to 5; docs/developer/wounds.md, \"Sickness\"). Every number and every text here is a DRAFT for the owner. A day is data/wounds.json's turns_per_day; hungry, tired and old raise the odds by its turning.",
   "_bodies": "Blueprints that can fall sick (a teen is a colonist; babies and children are not). Of these only people with a life, and prisoners the player holds: rival camps and an observer run's people catch nothing until stage 4.",
   "bodies": ["colonist"],
   "_severities": "Mildest first, by the wounds' ids and words. work: the work speed. mood: the sick mood's value. rate: the healing rate untreated. bed: they keep to bed by themselves. no_rest: sleep gives back no health. down: they are down, as with a grave wound. damage: the health an untreated day takes. clear: the chance an untreated day that it breaks and eases a step instead.",
@@ -8,14 +8,55 @@
     { "id": "serious", "work": 0.75, "mood": -6, "rate": 0.5, "bed": true, "no_rest": true },
     { "id": "grave", "work": 0.75, "mood": -10, "rate": 0, "bed": true, "no_rest": true, "down": true, "damage": 3, "clear": 0.15 }
   ],
-  "_kinds": "from: what gives it (radiation: the health a crossing of radiated ground took, by the wounds' own shares; infection: an infected wound's first untreated day after it turned). days: days of healing to ease a step. climb: the chance an untreated day that it gets a step worse. line: the player's line. A kind from infection runs by its wound and has no days or climb: it is as bad as the worst infected wound, takes nothing beyond what the infection takes, and ends with it.",
+  "_kinds": "from: what gives it (radiation: the health a crossing of radiated ground took, by the wounds' own shares; infection: an infected wound's first untreated day after it turned; air: the air of a sick world, worlds below, or a burst, bursts below; food: a raw meal, raw below). days: days of healing to ease a step. climb: the chance an untreated day that it gets a step worse. line: the player's line. A kind from infection runs by its wound and has no days or climb: it is as bad as the worst infected wound, takes nothing beyond what the infection takes, and ends with it. shows: days from catching it until it shows. once: never caught again. passes: it passes to people nearby once it shows (near, below). tires: work tires them this much faster. mark: the lasting mark (data/lives.json) a case that turned serious and was never treated leaves when it is over, by mark_chance. hungers: they get hungry this much faster. medicine_from: the mildest severity a Medic uses medicine on (any, when left out); milder, they treat it without.",
   "kinds": [
     { "id": "blood_fever", "name": "Blood fever", "from": "infection",
       "line": "The wound is not the trouble now. The blood is." },
     { "id": "radiation_sickness", "name": "Radiation sickness", "from": "radiation", "days": 2,
       "climb": { "minor": 0.1, "serious": 0.1 },
-      "line": "They walked out. It walked out with them." }
+      "line": "They walked out. It walked out with them." },
+    { "id": "landing_fever", "name": "Landing fever", "from": "air", "days": 3,
+      "climb": { "minor": 0.25, "serious": 0.15 },
+      "shows": 0.5, "once": true, "passes": true,
+      "line": "Every crew brings home a story about it. Not every crew brings home everyone." },
+    { "id": "spore_lung", "name": "Spore lung", "from": "air", "days": 3,
+      "climb": { "minor": 0.2 },
+      "once": true, "tires": 1.4, "mark": "weak_lungs", "mark_chance": 0.15,
+      "line": "A cough that starts under strange trees and stays." },
+    { "id": "gut_rot", "name": "Gut rot", "from": "food", "days": 1.5,
+      "climb": { "minor": 0.1 },
+      "hungers": 1.5, "medicine_from": "serious",
+      "line": "Eat it cooked." }
   ],
+  "_worlds": "Sick worlds (piece 4), worked out from the site and never saved: by map type, the sickness in the air and the chance a site has it, which the site's seed decides. A map type not here never does; nor does a world by a landfall, the Training Ground or a mission's own world (internal/campaign/sickness.go).",
+  "worlds": {
+    "earth_like": { "kind": "landing_fever", "chance": 0.3 },
+    "alien": { "kind": "spore_lung", "chance": 0.5 },
+    "ocean_planet": { "kind": "spore_lung", "chance": 0.35 }
+  },
+  "_stories": "The story (the event a site's history ends in) that always makes a world of the types above sick, and with what.",
+  "stories": { "toxic_bloom": "spore_lung" },
+  "_air_chance": "The chance a day on a sick world's ground, without the full enviro outfit or a space suit, that they catch it.",
+  "air_chance": 0.1,
+  "_near": "Passing it on: this many hours of a day within this many tiles of someone who has it and shows it, nothing solid between, is this chance that day.",
+  "near": { "tiles": 2, "hours": 1, "chance": 0.15 },
+  "_bursts": "Blueprints whose hit can give a sickness, and the chance a hit does, to anyone the air could.",
+  "bursts": { "spore_pod": { "kind": "spore_lung", "chance": 0.25 } },
+  "_raw": "Raw foods (data/lives.json raw_food) that can sicken, and the chance each meal of one does. Any other is safe raw, and cooked food always is.",
+  "raw": {
+    "algae": { "kind": "gut_rot", "chance": 0.02 },
+    "bean": { "kind": "gut_rot", "chance": 0.05 },
+    "lichen": { "kind": "gut_rot", "chance": 0.05 }
+  },
+  "_underfed": "Underfed (piece 5): a condition and not a sickness, of the player's people alone. Every turn hungry adds one to a count, every fed_turns turns fed take one off; most: the days' worth it stops at. steps, mildest first: days' worth of the count it begins at, work: the work speed, mood: the underfed mood's value, no_rest: sleep gives back no health, worsens: a wound or sickness gets worse as for the hungry, fed or not. Food cures it; it kills nobody.",
+  "underfed": {
+    "fed_turns": 4,
+    "most": 1.5,
+    "steps": [
+      { "name": "underfed", "days": 0.5, "work": 0.9, "mood": -5 },
+      { "name": "badly underfed", "days": 1, "work": 0.75, "mood": -10, "no_rest": true, "worsens": true }
+    ]
+  },
   "_treatments": "How a treatment is given. It lasts a day. rate: the healing rate; harm: the climb chance's multiplier; damage: the health a grave day takes. plain: a Medic without medicine, who halves the harm. medicine: a Medic with medicine, one for each sickness: no climb, no health lost.",
   "treatments": {
     "plain": { "words": "treated, no medicine", "rate": 1.25, "harm": 0.5, "damage": 1 },
