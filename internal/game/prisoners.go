@@ -969,8 +969,8 @@ func vmPrisoners(wm *WorldManager) ([]any, int) {
 // meetColonyShip is the vmtest's: a rival colony's ship (the colony
 // doctrine, a rival's faction key) with crew people aboard, in flight to
 // the place of the ship in view, met there, the encounter waiting for an
-// answer.
-func (wm *WorldManager) meetColonyShip(crew int) (*campaign.Fleet, error) {
+// answer. With grey, it is a grey scout in their colours instead.
+func (wm *WorldManager) meetColonyShip(crew int, grey bool) (*campaign.Fleet, error) {
 	c := wm.Campaign
 	sh := wm.viewedShip()
 	at := c.Locations[sh.rec.LocationID]
@@ -989,16 +989,23 @@ func (wm *WorldManager) meetColonyShip(crew int) (*campaign.Fleet, error) {
 			break
 		}
 	}
+	doctrine := "colony"
+	if grey {
+		faction, doctrine = "greyish", "greyish"
+	}
 	c.FleetSeq++
 	c.FactionSeq++
 	fl := c.AddFleet(campaign.Fleet{
 		ID: fmt.Sprintf("fl%d", c.FleetSeq), Kind: campaign.FleetShip, ToID: at.ID,
 		FromX: at.X - 20, FromY: at.Y, ToX: at.X, ToY: at.Y, LaunchDay: c.StarDate, ArriveDay: c.StarDate + 5,
-		Presence: campaign.FactionPresence{ID: fmt.Sprintf("fp%d", c.FactionSeq), Faction: faction, Doctrine: "colony",
+		Presence: campaign.FactionPresence{ID: fmt.Sprintf("fp%d", c.FactionSeq), Faction: faction, Doctrine: doctrine,
 			Population: crew, Seed: c.Seed*31 + int64(c.FleetSeq), LastShotDay: campaign.NeverFired},
 	})
 	fl.Known = true
-	c.Encounter = &campaign.Encounter{FleetID: fl.ID, Faction: faction, Doctrine: "colony", At: "orbit",
+	if grey {
+		fl.Presence.Stockpile = map[string]int{"metal_ore": 25, "crystal": 6}
+	}
+	c.Encounter = &campaign.Encounter{FleetID: fl.ID, Faction: faction, Doctrine: doctrine, At: "orbit",
 		LocationID: at.ID, X: at.X, Y: at.Y, Day: c.StarDate, Tier: c.EncounterTier(fl), ShipID: sh.rec.ID}
 	return fl, nil
 }

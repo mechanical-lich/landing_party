@@ -136,7 +136,7 @@ func TestRemoveShipInAFight(t *testing.T) {
 func TestMeetingOfAGoneShipIsDropped(t *testing.T) {
 	w, _, second := twoShips(t, 42, "")
 	wm, c := w.wm, w.c
-	fl, err := wm.meetColonyShip(3)
+	fl, err := wm.meetColonyShip(3, false)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -18,3 +18,6 @@
 {"op":"click","at":[150,509]}
 {"op":"wait","ticks":5}
 {"op":"screenshot","name":"ship_fights_page"}
+{"op":"click","at":[150,529]}
+{"op":"wait","ticks":5}
+{"op":"screenshot","name":"wrecks_page"}

@@ -3275,7 +3275,8 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 		// Surrender and the brig (getting a ship, stage 2):
 		//   "prisoners ship <crew>": a rival colony's ship with crew people
 		//   aboard meets the ship in view at its place, the encounter
-		//   waiting for an answer (Board);
+		//   waiting for an answer (Board); "prisoners ship <crew> grey", a grey
+		//   scout instead (a ship finished, ship combat stage 3);
 		//   "prisoners surrender|refuse|breakout yes|no|roll" sets that roll;
 		//   "prisoners down <n>" puts n of the crew able to fight on the
 		//   level on screen down with a grave wound;
@@ -3287,7 +3288,7 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 		s, _ := cur.(*MainState)
 		f := strings.Fields(rest)
 		if wm == nil || len(f) == 0 {
-			return "", fmt.Errorf("usage: prisoners ship <crew> | surrender|refuse|breakout yes|no|roll | down <n> | calm | leave")
+			return "", fmt.Errorf("usage: prisoners ship <crew> [grey] | surrender|refuse|breakout yes|no|roll | down <n> | calm | leave")
 		}
 		switch f[0] {
 		case "ship":
@@ -3295,7 +3296,7 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 			if len(f) > 1 {
 				n, _ = strconv.Atoi(f[1])
 			}
-			fl, err := wm.meetColonyShip(max(n, 1))
+			fl, err := wm.meetColonyShip(max(n, 1), len(f) > 2 && f[2] == "grey")
 			if err != nil {
 				return "", err
 			}
@@ -3361,7 +3362,7 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 			}
 			return fmt.Sprintf("%d across to %s", n, others[0].title()), nil
 		}
-		return "", fmt.Errorf("usage: prisoners ship <crew> | surrender|refuse|breakout yes|no|roll | down <n> | calm | leave")
+		return "", fmt.Errorf("usage: prisoners ship <crew> [grey] | surrender|refuse|breakout yes|no|roll | down <n> | calm | leave")
 	case "brig":
 		// "brig [n]": a brig field and n cell cots (1 by default) on free
 		// floor by the middle of the ship on screen, as built: a real brig
@@ -4847,6 +4848,9 @@ func vmGuns(wm *WorldManager) map[string]any {
 	out := map[string]any{"guns": states, "firing": sh.firing(), "munitions": sh.munitions(), "alongside": nil}
 	if rec, _, _ := wm.alongside(sh); rec != nil {
 		out["alongside"], out["hull"], out["hits"], out["holes"] = rec.ID, rec.HullLeft(), rec.Hits, rec.Holes
+		if rec.HullPast > 0 || rec.Wreck {
+			out["past"], out["wreck"] = rec.HullPast, rec.Wreck // being finished (ship_finish.go)
+		}
 	}
 	if _, _, _, why := wm.gunTarget(sh); why != "" {
 		out["why"] = why

@@ -234,8 +234,7 @@ func finishBoardedHull(lvl *world.Level, x0, y0, w, h, z int) (landing bool) {
 
 // outerRubble reports rubble at (x, y, z) with open space beside it.
 func outerRubble(lvl *world.Level, x, y, z int) bool {
-	t := lvl.GetTilePtr(x, y, z)
-	if t == nil || t.Middle.IsEmpty() || world.TileDefinitions[t.Middle.Type].Name != "rubble_pile" {
+	if !rubbleAt(lvl, x, y, z) {
 		return false
 	}
 	for _, d := range fourSides {

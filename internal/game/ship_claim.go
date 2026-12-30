@@ -210,7 +210,7 @@ func (wm *WorldManager) settleClaims(live *MainState) {
 		if loc == nil || ms == nil || wm.claimWhy(loc, ms) != "" {
 			continue // taken back, or left, before the step ended
 		}
-		was := loc.Name
+		was, wreck := loc.Name, wm.Campaign.DeckShip(loc).Wreck
 		ours, theirs := claimOdds(wm.Campaign, loc, ms)
 		// The crew as they stand at the helm's taking (getting a ship, stage
 		// 2): read before the claim drops the ship's fleet.
@@ -244,6 +244,9 @@ func (wm *WorldManager) settleClaims(live *MainState) {
 		dec := wm.decideCrew(sh, crew, doctrine, ours, theirs)
 		if l := dec.line(); l != "" {
 			line += " " + l
+		}
+		if wreck {
+			line += " She has no hull and her FTL drive is dead: mend some of her hull before she travels, and build a drive to jump." // DRAFT
 		}
 		if l := sh.claimedAirLine(); l != "" {
 			line += " " + l

@@ -28,6 +28,9 @@ const (
 	FightTaken = "taken"
 	// FightBeaten: the player's ship has no hull left. The other goes.
 	FightBeaten = "beaten"
+	// FightFinished: crippled, and then finished by the player: she broke up
+	// (BreakUp).
+	FightFinished = "finished"
 )
 
 // Fight is the ship fight under way, or the last one. One at a time.
@@ -161,6 +164,11 @@ type FightConfig struct {
 	HullLow float64 `json:"hull_low"`
 	// RepairHull is the hull one Repair Hull order mends.
 	RepairHull int `json:"repair_hull"`
+	// FinishHull is how much more than her whole hull a crippled ship takes
+	// before she breaks up, and WreckHoles how many tiles of her hull that
+	// opens (ship_wreck.go).
+	FinishHull int `json:"finish_hull"`
+	WreckHoles int `json:"wreck_holes"`
 	// A hit damages one station of the room it lands in by its number (of
 	// 100): a gun, the drive, life support, the transit shield. A gun fires
 	// from GunWorksFrom up.
@@ -190,9 +198,14 @@ func (s *Ship) FullHull() int {
 // player's ship is decided in internal/game (WorldManager.beaten).
 func (s *Ship) Crippled() bool { return s != nil && s.HullLeft() <= 0 }
 
-// TakeHit takes n of the hull off s for a hit at (x, y, z).
+// TakeHit takes n of the hull off s for a hit at (x, y, z). The hit that
+// takes the last of it counts nothing past that, however big; one after it
+// counts whole (HullPast).
 func (s *Ship) TakeHit(n int, at [3]int) {
 	s.Hits++
+	if s.Crippled() {
+		s.HullPast += n
+	}
 	s.HullLost = min(s.HullLost+n, s.FullHull())
 	if s.HitAt = append(s.HitAt, at); len(s.HitAt) > hitsKept {
 		s.HitAt = s.HitAt[len(s.HitAt)-hitsKept:]

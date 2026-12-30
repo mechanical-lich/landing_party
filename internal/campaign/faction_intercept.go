@@ -367,8 +367,13 @@ func (c *Campaign) ReconcileBoarding(loc *Location, alive int) bool {
 }
 
 // dropFleet ends ship fleet f: a ship with a deck stays where it is held,
-// with no owner and no fleet (decision 16); any other goes.
+// with no owner and no fleet (decision 16); any other goes. It is the
+// player's doing each time (taken, claimed, finished), so a human rival's
+// mission is known to have ended with its ship.
 func (c *Campaign) dropFleet(f *Fleet) {
+	if r := c.RivalExpeditionOf(f.Presence.Faction); r != nil {
+		r.LostDay = int(c.StarDate) + 1
+	}
 	s := c.ShipOfFleet(f)
 	if s == nil || !s.Deck {
 		c.RemoveFleet(f.ID)

@@ -256,7 +256,11 @@ func (p *shipsPanel) Draw(screen *ebiten.Image) {
 	p.xfer.draw(screen)
 	y := dashContentTop + 172
 	if p.status != "" {
-		drawWrappedClip(screen, p.status, 13, x, y, w, 18, maxY, dashLockedColor)
+		lineH := 18
+		if p.showRepair() {
+			x, y, w, lineH = x+170, y-14, w-170, 16 // beside the button, not under it
+		}
+		drawWrappedClip(screen, p.status, 13, x, y, w, lineH, maxY, dashLockedColor)
 	}
 }
 

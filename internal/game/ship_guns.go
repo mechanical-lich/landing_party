@@ -30,9 +30,10 @@ import (
 // gun that gun alone, and a gun with nobody at it does nothing. The order
 // to fire calls someone to the guns at once (callGunner) until it ends.
 //
-// In this piece the only target is a ship with no owner and nobody aboard,
-// the one whose deck the shooter is alongside: a derelict adrift, or a ship
-// taken and left. Its deck is a loaded level; a hit lands on it for real
+// The target is the ship whose deck the shooter is alongside: one with no
+// owner and nobody aboard (a derelict adrift, a ship taken and left), the
+// one she fights (ship_fight.go), or the one crippled so, to finish her
+// (ship_finish.go). Its deck is a loaded level; a hit lands on it for real
 // (strike): a fixture wrecked or the deck scorched, and one hit in a few
 // opens the hull at the nearest outer wall. Its hull is a number kept on
 // the ship; at nothing the firing stops. Every roll is from the hit's own
@@ -122,6 +123,11 @@ func (wm *WorldManager) gunTarget(sh *playerShip) (*campaign.Ship, *campaign.Loc
 		return nil, nil, nil, "no ship alongside" // DRAFT
 	case wm.fighting(sh) && rec.ID == wm.Campaign.Fight.EnemyID && rec.HullLeft() > 0:
 		return rec, loc, ms, "" // a crewed ship is fired on only in a fight (ship_fight.go)
+	case wm.finishable(sh, rec):
+		if ourPeopleOn(ms) {
+			return nil, nil, nil, "your people are aboard the " + loc.Name // DRAFT
+		}
+		return rec, loc, ms, "" // or crippled by one, to finish her (ship_finish.go)
 	case rec.Owner != campaign.OwnerNone && rec.HullLeft() > 0:
 		return nil, nil, nil, "the " + loc.Name + " is crewed" // DRAFT
 	}
@@ -138,10 +144,8 @@ func (wm *WorldManager) gunTarget(sh *playerShip) (*campaign.Ship, *campaign.Loc
 // (DRAFT), "" for nobody: the player's people, its crew, anyone living,
 // awake or asleep in a pod.
 func someoneAboard(c *campaign.Campaign, loc *campaign.Location, ms *MainState) string {
-	for _, e := range ms.level.Entities {
-		if components.IsColonyWorker(e, ms.colonyName()) && !e.HasComponent(rlcomponents.Dead) {
-			return "your people are aboard the " + loc.Name // DRAFT
-		}
+	if ourPeopleOn(ms) {
+		return "your people are aboard the " + loc.Name // DRAFT
 	}
 	if crew, _ := deckCrew(c, loc, ms); len(crew) > 0 {
 		return "the " + loc.Name + " still has a crew" // DRAFT
@@ -176,7 +180,11 @@ func (wm *WorldManager) orderFire(sh *playerShip) string {
 		return ""
 	}
 	sh.rec.FireOn, sh.gunLoad, sh.gunsDry, sh.gunCallWait = rec.ID, nil, false, 0
-	wm.report(sh, wm.shipWord(sh), fmt.Sprintf("Guns ordered to fire on the %s.", loc.Name), false) // DRAFT
+	order := "Guns ordered to fire on the %s." // DRAFT
+	if wm.finishable(sh, rec) {
+		order = "Guns ordered to finish the %s." // DRAFT
+	}
+	wm.report(sh, wm.shipWord(sh), fmt.Sprintf(order, loc.Name), false)
 	wm.callGunner(sh)
 	return ""
 }
@@ -335,6 +343,13 @@ func (wm *WorldManager) stepGuns(sh *playerShip, live *MainState) {
 		if rec.HullLeft() <= 0 {
 			if wm.fighting(sh) {
 				return // the fight's end says it (stepFight)
+			}
+			if wm.finishable(sh, rec) {
+				if rec.BreaksUp() {
+					wm.breakUp(sh, rec, loc, ms)
+					return
+				}
+				continue
 			}
 			wm.holdFire(sh, fmt.Sprintf("The %s has no hull left. The guns stop.", loc.Name)) // DRAFT
 			return

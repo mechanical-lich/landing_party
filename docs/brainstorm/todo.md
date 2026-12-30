@@ -15,17 +15,17 @@ plan's own status line disagrees with its "As built" sections or the code,
 the code was taken; those plans are listed under "Plan text that is out of
 date".
 
-### In flight (2026-12-27)
+### In flight (2026-12-30)
 
 - Ship combat (`ship_combat_plan.md`): stage 1 is complete and on `dev` (its
   last part, 3b, 7fb255f). Stage 3 (losing) is decided, 2026-12-27 ("Wrecks
   can be reclaimed", and "Approve all nine" on the rest), and comes before
-  stage 2. Three pieces. Piece 1 (a run that goes on with no ship) is built,
-  approved and checked in full (2026-12-29; `make test` on 44ef136, the rest on
-  2baf6b4), ready to merge, waiting on the owner; to be watched in play: the run
-  ending when only children are left awake. Pieces 2
-  (finishing a ship, the wreck) and 3 (losing yours) follow, each on the
-  owner's word. Stage 2 (they open fire) follows them. One older observation stays open: what attacking a
+  stage 2. Three pieces. Piece 1 (a run that goes on with no ship) is on `dev`
+  (f9b75aa); to be watched in play: the run ending when only children are left
+  awake. Piece 2 (finishing a ship, the wreck) is built,
+  approved ("Approve both") and checked in full 2026-12-30 (on ef01522), ready
+  to merge, waiting on the owner; to be watched in play: whether a wreck's price is enough against boarding. Piece 3 (losing yours) follows on the owner's
+  word. Stage 2 (they open fire) follows them. One older observation stays open: what attacking a
   neutral ship costs beyond that faction turning hostile.
 - The airlocks' open questions are answered (2026-12-23): refill time by room
   size and only airlock doors passing air are confirmed as built; no change
@@ -38,8 +38,8 @@ date".
 
 ### Pick up here
 
-1. On the owner's word, ship combat stage 3's piece 2: finishing a ship, and
-   the wreck (`ship_combat_plan.md`, "The build of stage 3").
+1. On the owner's word, ship combat stage 3's piece 3: losing yours
+   (`ship_combat_plan.md`, "The build of stage 3").
 2. On the owner's word, 2b stage 3 (failing, the reserve, the emergency
    suit-up).
 3. On the owner's word: people work the airlock, stage 2 (outside at
@@ -194,6 +194,9 @@ are:
 - Someone who gets no route on a busy tick (ten are planned a tick) gives up
   that post until bedtime. A fight has them try again (ship combat 3a); outside
   one it is as before.
+- The guns' panel is drawn over the ship's alerts and hides the left end of a
+  long one (`ship_combat_plan.md`, "As built (stage 3, piece 2)"): a small fix,
+  on the owner's word.
 - Ship combat, stage 1: art wanted for the fight panel, a gun
   knocked out, a damaged drive and life support unit, and gun, hit and alarm
   sounds (stand-in: the rifle shot). Drawn and not wired: the loose debris.

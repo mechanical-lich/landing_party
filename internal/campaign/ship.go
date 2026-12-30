@@ -89,9 +89,10 @@ type Ship struct {
 
 	// NeedsDrive: the ship jumps by FTL only with a running FTL drive
 	// aboard (getting a ship, decisions 21 and 22): a hull launched from a
-	// shipyard, and a derelict claimed (its own drive is dead; a failed
-	// hop's derelict's is what failed). A claimed rival's hull flew under
-	// its own drive and has none of this.
+	// shipyard, a derelict claimed (its own drive is dead; a failed
+	// hop's derelict's is what failed), and a wreck, from when she breaks
+	// up. A claimed rival's hull flew under its own drive and has none of
+	// this.
 	NeedsDrive bool `json:"needs_drive,omitempty"`
 
 	// Route is the stops a ship of the player's flies after the journey
@@ -146,6 +147,10 @@ type Ship struct {
 	// hits landed on her deck.
 	HullMax int      `json:"hull_max,omitempty"`
 	HitAt   [][3]int `json:"hit_at,omitempty"`
+	// HullPast is what hits have taken past the last of the hull, Wreck a
+	// ship that broke up of it, until she is claimed (ship_wreck.go).
+	HullPast int  `json:"hull_past,omitempty"`
+	Wreck    bool `json:"wreck,omitempty"`
 }
 
 // HullLeft is what is left of the ship's hull, never below 0.

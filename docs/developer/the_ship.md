@@ -853,6 +853,8 @@ names the blueprints that are guns, with each one's `reload_ticks` and
 - **The order** is `Ship.FireOn`, the target's id, saved. `orderFire`,
   `holdFire`; `gunTarget` is the ship alongside that may be fired on, or
   why not (owned, somebody aboard awake or asleep, no hull left).
+  A crippled ship still held beside the shooter may be fired on too, to
+  finish her ("Finishing a ship", below).
 - **`stepGuns`** (each ship, from `TickBackground`, after `stepStations`)
   loads each worked gun by its share every `sample_ticks` and fires it when
   full for one munition. The loads are not saved.
@@ -916,6 +918,20 @@ the numbers (`GunsConfig.Rivals`, `.Fight`); `game/ship_fight.go` runs it.
   `stepFight`: a gun out does not load; none left, she tries to leave
   (`flee_disarmed`, less by her engines' loss); engines at nothing, she cannot;
   neither, she is crippled. `ClaimShip` wipes both.
+- **Finishing a ship** (stage 3, piece 2): `game/ship_finish.go`,
+  `campaign/ship_wreck.go`. `finishable`: the ship crippled in the last fight
+  and still held (`heldBeside`). The panel's Finish her is the order to fire;
+  Hold fire takes it back. `TakeHit` counts what a hit on a ship with no hull
+  takes in `Ship.HullPast` (the hit that takes the last of the hull counts
+  nothing); at `finish_hull` (`BreaksUp`) `breakUp` kills all aboard
+  (`killAllAboard`), opens `wreck_holes` hull tiles that can be walked to
+  from the helm (`tearHull`; no store is wrecked by it) and calls
+  `Campaign.BreakUp`: `dropFleet`, `Ship.Wreck` and `NeedsDrive` set, the
+  Legends line `faction_ship_destroyed`, `Fight.Ended` "finished".
+  `beingFinished` keeps `reconcileBoarding` from counting her as taken when
+  the last of her crew dies under the guns. `ClaimShip` clears `Wreck` and
+  `HullPast` and leaves `NeedsDrive`. Tests: `ship_finish_test.go`,
+  `ship_wreck_test.go`; vmtest `ship_finish`.
 - **Who else is called** (`fight_crew.go`, piece 3a): `callTheRest`, after the
   patcher and the mender: holders of `bridgeJobs` (`workerai.CallHolder`), then
   a Gunner for every gun in reach (`gunnersNeeded`; one, if the console can be
@@ -1283,8 +1299,8 @@ docs/brainstorm/getting_a_ship_plan.md, "As built (stage 4)".
 - **The FTL drive** (decision 21): FTL Drive Construction (research,
   `manual_only`: no director takes it) unlocks `ftl_drive_build`, which
   places the run's `ftl_drive` (an entity build places its entry's `type`).
-  A ship with `needs_drive` (launched from a yard, or a derelict claimed:
-  decision 22) and no running drive aboard is refused FTL (`ftlRefuses`,
+  A ship with `needs_drive` (launched from a yard, a derelict claimed:
+  decision 22, or a wreck) and no running drive aboard is refused FTL (`ftlRefuses`,
   beside the opening's `openingRefuses`); regular speed is not. A claimed
   rival's hull, and a ship taken and left then claimed, fly under their
   own drive.

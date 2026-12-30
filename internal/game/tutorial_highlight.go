@@ -138,6 +138,8 @@ func (b *tutorialBridge) dashWidget(name string) minui.Element {
 		switch name { // the Ships tab (multiple ships stage 3)
 		case "shipName":
 			return sp.nameInput
+		case "repairBtn":
+			return sp.repairBtn
 		case "renameBtn":
 			return sp.renameBtn
 		case "xferSendPerson": // the transfer section (stage 4)

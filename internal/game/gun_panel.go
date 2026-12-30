@@ -105,6 +105,9 @@ func (s *MainState) gunPanelView() gui.PanelView {
 		}
 		lines(theirs)
 		v.Rows = append(v.Rows, gui.PanelRowView{Kind: "deck_plan", Plan: wm.deckPlan(sh, rec, loc, ms)})
+		if l := wm.finishLines(sh, rec); len(l) > 0 {
+			lines(l)
+		}
 	}
 
 	guns := wm.gunStates(sh)
@@ -134,12 +137,14 @@ func (s *MainState) gunPanelView() gui.PanelView {
 	fire := gui.PanelChoice{Action: gunFireAction, Label: "Fire"} // DRAFT
 	if sh.firing() {
 		fire = gui.PanelChoice{Action: gunHoldAction, Label: "Hold fire"} // DRAFT
+	} else if wm.finishable(sh, rec) {
+		fire.Label = "Finish her" // DRAFT
 	}
 	switch _, _, _, why := wm.gunTarget(sh); {
 	case fight: // beside Break off, below
 	case sh.firing(), why == "":
 		act(fire.Label, fire.Action)
-	case rec != nil:
+	case rec != nil && !rec.Wreck:
 		lines([]string{"They cannot fire: " + why + "."}) // DRAFT
 	}
 	if fight {

@@ -33,6 +33,9 @@ type RivalExpedition struct {
 	// target, or gave up on it (0: not yet).
 	ReachedDay int `json:"reached_day,omitempty"`
 	GaveUpDay  int `json:"gave_up_day,omitempty"`
+	// LostDay is the star date + 1 the player took or destroyed its ship (0:
+	// not).
+	LostDay int `json:"lost_day,omitempty"`
 	// Known: the player has learned its mission (a parley, a datapad on
 	// its bridge, a prisoner). Its vessel is told by its class and at
 	// Contact.
@@ -307,6 +310,10 @@ func (c *Campaign) RivalMissionState(key string) string {
 		name = l.Name
 	}
 	switch {
+	case r.LostDay > 0 && r.ReachedDay > 0:
+		return fmt.Sprintf("reached %s and %s; lost since, with its ship", name, m.Rival.Stale) // DRAFT
+	case r.LostDay > 0:
+		return fmt.Sprintf("lost with its ship before it reached %s", name) // DRAFT
 	case r.ReachedDay > 0:
 		return fmt.Sprintf("reached %s and %s", name, m.Rival.Stale) // DRAFT
 	case r.GaveUpDay > 0:

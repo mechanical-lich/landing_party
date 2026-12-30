@@ -59,6 +59,7 @@ func (c *Campaign) ClaimShip(s *Ship, title string) (*Location, error) {
 	}
 	s.Owner, s.Title = OwnerPlayer, title
 	s.DriveHurt, s.GunHurt = 0, nil // her own engines and guns were numbers: nothing aboard to mend them at
+	s.HullPast, s.Wreck = 0, false  // a wreck is a ship again: no hull, and NeedsDrive stays (ship_wreck.go)
 	s.HitAt = nil                   // where she was hit is of the deck as it was; the game may move it
 	if s.Derelict != nil {
 		// A derelict claimed is a ship of the player's, no longer adrift;

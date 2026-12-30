@@ -1717,7 +1717,10 @@ and on every write of the level, `ReconcileBoarding`) is the ship taken:
 the faction has it no more (`faction_ship_taken`; a mothership by
 `DestroyMothership`) and it stays where it was held with no owner, its
 deck and the loot aboard (`dropFleet`), drawn grey on the Star Map
-("[taken, no owner]"). Leaving the deck (it freezes) with none of the
+("[taken, no owner]"). A ship crippled in a fight and finished goes the same
+way as a wreck ("[wreck, no owner]"; `the_ship.md`, "Finishing a ship"). A
+human rival whose ship the player takes, claims or destroys has its mission
+marked lost (`RivalExpedition.LostDay`, in `dropFleet`). Leaving the deck (it freezes) with none of the
 player's aboard and crew alive lets the ship go on with them and its deck
 (`ReleaseBoarding`); met and boarded again, it is the same deck as it was
 left. A ship removed for good (wiped) takes its deck location with it.
@@ -2213,7 +2216,8 @@ presence makes its events known. Seeding records `faction_arrived` on day 0.
 Phase C2 and D add `faction_landed`, `faction_departed` (with `to`),
 `faction_hostile`, `faction_upgraded` (with `tier`),
 `faction_mothership_lost`, `faction_evaded`, `faction_parley`,
-`faction_boarded` (with `ship`) and `faction_ship_taken`, written the same
+`faction_boarded` (with `ship`) and `faction_ship_taken`, and ship combat
+stage 3 `faction_ship_destroyed` (with `ship`), written the same
 way and named by morph (the greyish as "grey").
 
 ## Rival expeditions' vessels and missions

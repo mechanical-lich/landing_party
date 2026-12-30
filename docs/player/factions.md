@@ -176,6 +176,21 @@ the ship is yours: the faction loses it, and the hold is your loot. Leave
 the deck with any of the crew still alive and the ship flies on with them.
 For boarding the grey mothership see [Greys](greys.md#the-mothership).
 
+**Finishing a crippled ship.** <!-- DRAFT --> A ship you have crippled in a
+fight can be boarded, or finished: **Finish her** in the guns' panel has the
+guns go on until she breaks up (about four autocannon hits, or one torpedo,
+past the last of her hull). **Hold fire** stops it before then. All aboard
+die. Her **wreck** stays where she was, for as long as it takes, and nobody
+else takes her. Beam a party over in whole enviro outfits, force her airlock
+and search her lockers. One person at her helm makes her yours, with:
+
+| | A ship boarded and claimed | A wreck claimed |
+|---|---|---|
+| Her crew | must be outnumbered aboard; may surrender or fight on | all dead |
+| Hull | what the fight left | none: mend some before she travels (5 metal for 10) |
+| Holes | what the fight made | about a dozen more, 2 metal each; no air until they are patched |
+| FTL | her own drive works | dead: regular speed until you build a drive |
+
 Every answer is decided from the campaign seed, so loading a save and
 answering the same way gives the same result.
 

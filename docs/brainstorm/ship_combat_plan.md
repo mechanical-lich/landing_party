@@ -15,8 +15,10 @@ emergencies, the manual) is built, approved and merged on `dev` 2026-12-23
 (7fb255f), see "As built (stage 1, piece 3b)". What stage 1 comes to is under
 "Stage 1 as built". Stage 3 (losing) has a design note, decided
 2026-12-27, see "Stage 3: losing (design note, 2026-12-27)"; its piece 1 (a
-run that goes on with no ship) is built, approved and checked 2026-12-29, ready
-to merge, waiting on the owner, see "As built (stage 3, piece 1)". The rest a plan. Written 2026-12-02 against dev at 45ea2d4. Brought up to date 2026-12-22 against
+run that goes on with no ship) is built, approved and merged on `dev`
+(f9b75aa), see "As built (stage 3, piece 1)"; its piece 2 (finishing a ship,
+and the wreck) is built, approved and checked in full 2026-12-30, ready to
+merge, waiting on the owner, see "As built (stage 3, piece 2)". The rest a plan. Written 2026-12-02 against dev at 45ea2d4. Brought up to date 2026-12-22 against
 dev at 6bd98d5: "What exists today" rewritten, notes on the decisions, a
 new cut of the stages, and a design note for stage 1. The owner approved
 the note's ten recommendations the same day (see "Decisions (owner,
@@ -2604,6 +2606,8 @@ merges.
    is built, with a dead drive.
    *Play it:* cripple a grey scout, finish her, claim the wreck and mend her.
    *Costs:* save version 18. No soak.
+   Started on the owner's word (2026-12-30: "Merged, start piece 2"); built, see
+   "As built (stage 3, piece 2)".
 3. **Losing yours.** The clock, holding her, the pods, the popup; your ship
    becoming a wreck, and coming back as herself when claimed; the end screen,
    the manual's paragraph.
@@ -2796,3 +2800,147 @@ The three smaller choices, approved with piece 1:
 **To be watched in play** (the coordinator's note, not the owner's; shown to
 the owner before they approved): *question 3,* the run ending when only
 children are left awake, may read as abrupt for a story game.
+
+## As built (stage 3, piece 2)
+
+Built 2026-12-30 on `claude/ship-combat-wreck-7ab233`, from f9b75aa.
+Approved by the owner 2026-12-30 (see "The owner's answers (stage 3, piece
+2)") and checked in full; ready to merge, waiting on the owner. Every text
+and number is DRAFT.
+
+**How it plays.** A ship you have crippled lies beside yours as before. The
+guns' panel now offers "Finish her". The guns go on, the panel counts "She is
+coming apart: 16 of 25", and Hold fire stops it. After about four autocannon
+hits she breaks up: all aboard die, a dozen more holes are torn in her, and
+her wreck stays there with nobody's name on it. Beam people over, force her
+airlock, search the lockers, and one of them at the helm makes her yours. She
+has no hull, no air and a dead FTL drive. Send metal and fuel across on the
+Ships tab, mend the first 10 of her hull, and she goes, at regular speed.
+
+**Numbers** (`generation.json` `travel.stations.guns.fight`):
+
+| | |
+|---|---|
+| `finish_hull` | 25: hull past nothing at which she breaks up. Four autocannon hits, one torpedo, seven beam lance hits |
+| `wreck_holes` | 12: hull tiles torn open as she does |
+
+**The code.** `campaign/ship_wreck.go` (`BreaksUp`, `BreakUp`),
+`game/ship_finish.go` (`finishable`, `breakUp`, `tearHull`). In
+`the_ship.md`, "Finishing a ship".
+
+**Settled in the build** (approved with piece 2, 2026-12-30):
+
+- Finishing is the ordinary order to fire, on the ship crippled in the last
+  fight and still held. So it calls a Gunner, uses munitions, and is saved.
+- It has no "are you sure": the panel says what it does beside the button, and
+  the shots take some 1,200 to 1,500 ticks, during which it can be held.
+- With any of the player's people aboard her the guns are silent.
+- A ship crippled by her guns and engines, or with nobody able to fight, still
+  has hull. Finishing her takes that first, then the 25.
+- What was shot past nothing stays if the fire is held, also if she limps away
+  and is met again (nothing mends another people's ship today).
+- The last of her crew dying under the guns does not stop it, or she would
+  have been a ship taken, with a living drive.
+- Every hole can be reached from the helm, through rubble at worst. The
+  breaking up wrecks fixtures but no store, so her hold is not lost to it; a
+  hit in the fight can still wreck a locker.
+- Her airlock is still locked, and forced as on any ship boarded. Its closed
+  chamber keeps its air, as before.
+
+**What it does to them.** As the note has it: the greys have one ship fewer; a
+human expedition is over, and its Factions line says "lost with its ship before
+it reached Ember Pit". That line is also right now for a ship taken or claimed,
+which had the same fault. The factions' daily step is not changed.
+
+### Where the note was wrong or thin
+
+- **"That a ship is a wreck needs no mark of its own: no owner and no hull say
+  it."** They do not. A ship crippled by her hull, then boarded and her crew
+  killed, has no owner and no hull either, and flies under her own drive. So
+  `Ship.Wreck` is saved. It goes when she is claimed; `needs_drive`, set as she
+  breaks up, stays.
+- **"No air until they are patched"** came for nothing: a rival's hull is one
+  room for air, so one hole empties her. It also means she has no air until the
+  last hole is patched.
+- **"To be whole: 50 metal"** is a 100 hull's. A scout's 60 takes 30, a
+  warship's 110 takes 55.
+
+### Decision 8 in practice
+
+*Finishing* (measured: grey scouts of 3 and warships of 8, 8 ships each, one
+autocannon): 4 shots, 4 munitions, 1,220 to 1,500 ticks, no risk to anyone.
+Then 13 to 21 holes, 26 to 42 metal.
+
+*Boarding* (measured: the same ships, parties of 2 and 4 against 3, of 4 and 9
+against 8, put inside the hull with no orders, 5,000 ticks, 32 boardings):
+nobody of the player's died, and one at most was down. Most of the greys were
+still alive, standing where they were. This is a poor picture of a played
+boarding: nobody went for the helm, and a party has to come through the
+airlock.
+
+So on these figures the fight aboard costs little, and finishing her costs the
+drive (40 metal, 20 crystal, 10 radioactive material and parts, after
+research) and some 24 metal in holes. What finishing really buys is not having
+to bring more people than she has crew: one person is enough for a warship of
+eight. The coordinator's worry holds for people, not for materials.
+
+### Checks
+
+Run: `go build ./...`; `go vet` on the two packages; the new tests
+(`ship_finish_test.go`, `ship_wreck_test.go`) each alone in its own process,
+and shuffled; some 200 neighbouring game tests and the campaign's fight,
+claim, interception and rival tests, shuffled; `make vmtest-check` (`vmhook.go`
+is touched); 20 vmtest scripts, `ship_finish` new, all passing.
+Not run by the build session: `make test` in full, `make vmtest-all`, any soak,
+`history-dump` (not called for: the daily step is not changed).
+
+The full set, run by the coordinating session on ef01522 after the approval
+(logs in `.claude/checks/ef01522/`): `make test`, 909 game and 188 campaign
+tests, no failure; `make vmtest-all` 126 of 126; `make vmtest-check` ok; `make
+soak`, all eight pass, every row identical to the last run (2baf6b4). Only docs
+changed after ef01522.
+
+**Open, a small fix waiting on the owner's word** (older than this piece): the
+guns' panel is drawn over the ship's alerts and hides the left end of a long
+one, such as "HULL BREACH x1 - PATCH ORDERED". The panel is 460 pixels wide and
+centred, to x 806; an alert reaches left to 736. Moving the panel left aboard a
+ship would mend it.
+
+Save version 18: `Ship.HullPast`, `Ship.Wreck`, `RivalExpedition.LostDay`. An
+older save is refused with the usual line, "start a new expedition".
+
+**Art.** None made. Stand-ins: the hole, scorch and wreckage tiles, and the grey
+ship marker. Wanted: a broken-hull marker for the Star Map, a sound for a ship
+breaking up.
+
+**For piece 3.** `HullPast` counts for any ship, the player's too once
+something may hit her with no hull. `Wreck` and its Star Map row, tag and claim
+line are any ship's. `tearHull` holes any deck with a helm. `killAllAboard`
+is not for the player's ship: it empties the pods.
+
+### Questions for the owner (stage 3, piece 2)
+
+1. **Should finishing her ask first?** Recommended, and built: no. The panel
+   says what it does, and it can be stopped until the last shot. Alternative:
+   an "are you sure", since her crew die and her drive is lost.
+2. **Is the price of a wreck right?** Recommended: leave it, and watch it in
+   play. Alternative: more holes, or hull that costs more to mend on a wreck,
+   so that boarding is clearly the better way to take a ship.
+
+### The owner's answers (stage 3, piece 2, 2026-12-30)
+
+Shown piece 2, the two questions with their recommendations and alternatives,
+the measurements on decision 8 and the small choices, and asked by the
+coordinating session "Do you approve piece 2 with both recommendations, so I
+run the full set?", the owner answered: "Approve both". That is the owner's
+approval of the recommendations; the wording of each is the build session's,
+not the owner's.
+
+1. **Finishing her does not ask first.**
+2. **The price of a wreck stays as built,** to be watched in play.
+
+The small choices, under "Settled in the build", are approved with it.
+
+**The coordinator's note, not the owner's** (shown to the owner before they
+approved): the real check on finishing comes in stage 2, when ships fire back
+and four unanswered shots stop being free.

@@ -296,13 +296,13 @@ func (wm *WorldManager) stepFight(sh *playerShip, live *MainState) {
 		wm.endFight(sh, campaign.FightTaken, fmt.Sprintf("Nobody aboard the %s is left alive. She is there to be taken.", loc.Name)) // DRAFT
 		return
 	case rec.Crippled():
-		wm.endFight(sh, campaign.FightCrippled, fmt.Sprintf("The %s is crippled: she cannot fire or leave. Send people aboard, or go and let her limp away.", loc.Name)) // DRAFT
+		wm.endFight(sh, campaign.FightCrippled, fmt.Sprintf("The %s is crippled: she cannot fire or leave. Send people aboard, finish her from the guns' panel, or go and let her limp away.", loc.Name)) // DRAFT
 		return
 	case rec.HerEngines() <= 0 && rec.HerGunsLeft(len(f.Load)) == 0:
-		wm.endFight(sh, campaign.FightCrippled, fmt.Sprintf("The %s has no guns and no engines left. Send people aboard, or go and let her limp away.", loc.Name)) // DRAFT
+		wm.endFight(sh, campaign.FightCrippled, fmt.Sprintf("The %s has no guns and no engines left. Send people aboard, finish her from the guns' panel, or go and let her limp away.", loc.Name)) // DRAFT
 		return
 	case able == 0:
-		wm.endFight(sh, campaign.FightCrippled, fmt.Sprintf("Nobody aboard the %s can fight her any more. Send people aboard, or go and let her drift away.", loc.Name)) // DRAFT
+		wm.endFight(sh, campaign.FightCrippled, fmt.Sprintf("Nobody aboard the %s can fight her any more. Send people aboard, finish her from the guns' panel, or go and let her drift away.", loc.Name)) // DRAFT
 		return
 	}
 	wm.lookAfterCrew(sh)
@@ -375,7 +375,8 @@ func (wm *WorldManager) fightRoll(kind string, n int) float64 {
 
 // endFight ends sh's fight as how, line telling it. A ship crippled, or with
 // no crew left, stays alongside to be boarded; from any other, sh is back
-// over her place and the other ship goes on, as holed as she is.
+// over her place and the other ship goes on, as holed as she is. A crippled
+// one can be finished from there (ship_finish.go).
 func (wm *WorldManager) endFight(sh *playerShip, how, line string) {
 	c := wm.Campaign
 	clearing := 0

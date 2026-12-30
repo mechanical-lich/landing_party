@@ -1,0 +1,178 @@
+{"name":"ship_finish","seed":101,"config":{"rivalsByCount":true}}
+# Ship combat, stage 3, piece 2 (docs/brainstorm/ship_combat_plan.md): cripple
+# a grey scout, finish her from the guns' panel, and board and search the
+# wreck. One person takes her helm and she is the player's: no hull, a dead
+# drive, no air. Metal and fuel go over from the first ship, a hole is
+# patched, the first of her hull is mended, and she moves, at regular speed.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"Finish"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"101"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:vessel_next"}
+{"op":"click","target":"title:vessel_next"}
+{"op":"click","target":"title:vessel_next"}
+{"op":"assert","path":"title_fields.setup.0","eq":"Military ship"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"wait","ticks":5}
+{"op":"debug","cmd":"wake 6"}
+{"op":"debug","cmd":"hour 7"}
+{"op":"debug","cmd":"hold metal 60"}
+{"op":"debug","cmd":"place autocannon -6 2"}
+{"op":"wait","ticks":2}
+{"op":"debug","cmd":"prisoners ship 3 grey"}
+{"op":"wait","ticks":5}
+{"op":"click","target":"popup:fight"}
+{"op":"wait","ticks":12}
+{"op":"assert","path":"guns.fight.class","eq":"scout"}
+{"op":"wait_until","path":"guns.fight.on","eq":false,"max_ticks":12000}
+{"op":"wait","ticks":12}
+{"op":"assert","path":"guns.fight.ended","eq":"crippled"}
+{"op":"assert","path":"guns.hull","eq":0}
+{"op":"screenshot","name":"crippled_offers_finish"}
+# Nothing happens to her until it is chosen.
+{"op":"wait","ticks":700}
+{"op":"assert","path":"guns.firing","eq":false}
+{"op":"assert","path":"guns.wreck","eq":null}
+{"op":"click","target":"modal:structurePanel:panel_action_guns_fire"}
+{"op":"wait_until","path":"guns.past","gte":8,"max_ticks":3000}
+{"op":"wait","ticks":12}
+{"op":"screenshot","name":"coming_apart"}
+{"op":"wait_until","path":"guns.wreck","eq":true,"max_ticks":6000}
+{"op":"wait","ticks":12}
+{"op":"assert","path":"guns.fight.ended","eq":"finished"}
+{"op":"assert","path":"guns.firing","eq":false}
+{"op":"assert","path":"guns.holes","gte":12}
+{"op":"screenshot","name":"broken_up"}
+{"op":"click","target":"modal:structurePanel:close"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":60}
+{"op":"click","target":"tab:legends"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"legends_text","contains":"her wreck lies there"}
+{"op":"screenshot","name":"legends"}
+{"op":"click","target":"tab:starmap"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"star_map_wreck"}
+# Away from her side and back: she stays, a row of the list.
+{"op":"click","target":"row:locList:adrift"}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"row:locList:fl1"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"wreck_on_the_list"}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"dash:returnSiteBtn"}
+{"op":"wait_until","path":"state","eq":"site","max_ticks":60}
+{"op":"key","key":"Space"}
+{"op":"assert","path":"crew_on_site","eq":2}
+{"op":"debug","cmd":"reveal map"}
+{"op":"debug","cmd":"focus helm"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"wreck_boarded"}
+# In through her airlock, forced as on any ship boarded; her crew are dead,
+# and what is left of her hold is in a locker.
+{"op":"debug","cmd":"hour 7"}
+{"op":"debug","cmd":"setjob @all labourer"}
+{"op":"debug","cmd":"focus airlock_outer"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"airlock.outer.held","eq":true}
+{"op":"click","target":"focused"}
+{"op":"wait","ticks":2}
+{"op":"key","key":"Space"}
+{"op":"wait_until","path":"airlock.outer.held","eq":false,"max_ticks":6000}
+{"op":"wait","ticks":10}
+{"op":"debug","cmd":"focus near:storage_locker"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"tile:31,25,1"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"wreck_searched"}
+{"op":"click","target":"inspector:close"}
+{"op":"wait","ticks":2}
+{"op":"debug","cmd":"focus helm"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"hud:cat_orders"}
+{"op":"click","target":"hud:order_helm"}
+{"op":"move","target":"focused"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"context.title","eq":"Take the helm"}
+{"op":"click","target":"focused"}
+{"op":"wait_until","path":"player_ships.#","eq":2,"max_ticks":6000}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"breach.count","gte":12}
+{"op":"screenshot","name":"claimed"}
+# Metal and fuel over from the first ship.
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":60}
+{"op":"click","target":"tab:starmap"}
+{"op":"wait","ticks":2}
+{"op":"click","target":"dash:nextShipBtn"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"player_ships.0.in_view","eq":true}
+{"op":"click","target":"tab:ships"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"ships_tab_two"}
+{"op":"click","target":"row:xferCargo:metal"}
+{"op":"click","target":"dash:xferAmount"}
+{"op":"type","text":"60"}
+{"op":"click","target":"dash:xferSendCargo"}
+{"op":"wait","ticks":2}
+{"op":"click","target":"row:xferCargo:fuel"}
+{"op":"click","target":"dash:xferAmount"}
+{"op":"type","text":"40"}
+{"op":"click","target":"dash:xferSendCargo"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"cargo_over"}
+# Aboard her again: mend her from the Ships tab, patch her holes.
+{"op":"click","target":"tab:starmap"}
+{"op":"wait","ticks":2}
+{"op":"click","target":"dash:nextShipBtn"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"player_ships.1.in_view","eq":true}
+{"op":"click","target":"tab:ships"}
+{"op":"wait","ticks":2}
+{"op":"click","target":"dash:repairBtn"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"mend_ordered"}
+{"op":"click","target":"dash:returnShipBtn"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":60}
+{"op":"wait","ticks":5}
+{"op":"debug","cmd":"hour 7"}
+{"op":"debug","cmd":"setjob @all labourer"}
+{"op":"click","target":"hud:cat_orders"}
+{"op":"click","target":"hud:order_patch"}
+{"op":"debug","cmd":"focus near:helm"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"tile:52,42,1"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"breach.patch_tasks","eq":1}
+{"op":"screenshot","name":"patch_ordered"}
+{"op":"wait_until","path":"breach.count","lte":14,"max_ticks":6000}
+{"op":"wait_until","path":"player_ships.1.hull","gte":10,"max_ticks":9000}
+{"op":"wait","ticks":5}
+{"op":"screenshot","name":"some_hull_back"}
+# She moves, by regular speed only.
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":60}
+{"op":"click","target":"tab:starmap"}
+{"op":"wait","ticks":2}
+{"op":"debug","cmd":"journeys played"}
+{"op":"click","target":"row:locList:unidentified:0"}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"travel_modal.ftl","contains":"no drive"}
+{"op":"screenshot","name":"travel_regular_only"}
+{"op":"click","target":"dash:tmRegular"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"player_ships.1.in_transit","eq":true}
+{"op":"screenshot","name":"under_way"}

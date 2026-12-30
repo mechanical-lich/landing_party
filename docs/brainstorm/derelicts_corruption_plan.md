@@ -728,6 +728,10 @@ live and some dark, its flag marked found), `TestDerelictWreckDoors`,
 Stages 3 to 7. Salvage of fixtures and parts (open, see "Open for the
 build"). Corruption still does nothing. Hull breaches stage 2.
 
+> **Note, 2026-12-30:** built for a rival's ship the player finishes
+> (`ship_combat_plan.md`, "As built (stage 3, piece 2)"); the player's own
+> comes with piece 3.
+>
 > **Note, 2026-12-27:** a ship lost in a fight is meant to leave a wreck:
 > `ship_combat_plan.md`, "Stage 3: losing", decided and not built. The
 > owner, the same day: "Wrecks can be reclaimed", so it is claimed and mended

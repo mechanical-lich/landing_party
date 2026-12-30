@@ -379,6 +379,9 @@ func vmPlayerShips(wm *WorldManager) any {
 			"reports": len(sh.rec.Reports),
 			"unread":  sh.rec.UnreadReports(),
 		}
+		if sh.rec.HullLost > 0 {
+			row["hull"], row["needs_drive"] = sh.rec.HullLeft(), sh.rec.NeedsDrive // hull lost, and whether she waits for a drive
+		}
 		if lvl := sh.level(); lvl != nil && claimedShip(sh.rec) {
 			// A claimed or launched ship's deck (getting a ship, stage 4:
 			// the standard size); a hull's ship is always that size.

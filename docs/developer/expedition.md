@@ -228,7 +228,8 @@ beyond it). The stream is the rival's own (`rivalExpeditionRNG`: the
 campaign seed and the faction key), so the galaxy, the seeding streams and
 the daily step draw nothing different. Saved on the faction row as
 `Faction.Expedition` (`RivalExpedition`: `vessel`, `mission`, `target`,
-`since`, `reached_day`, `gave_up_day`, `known`). Save version 11.
+`since`, `reached_day`, `gave_up_day`, `known`; `lost_day` since save version
+18, when the player took or destroyed its ship). Save version 11.
 
 **Data.** Each vessel's `rival` block (`expedition.RivalVessel`) and each
 mission's (`expedition.RivalMission`), and the top-level `rival.target`

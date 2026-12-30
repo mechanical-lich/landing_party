@@ -127,6 +127,6 @@
 {"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
 {"op":"click","target":"tab:encyclopedia"}
 {"op":"wait","ticks":5}
-{"op":"click","at":[150,569]}
+{"op":"click","at":[150,589]}
 {"op":"wait","ticks":5}
 {"op":"screenshot","name":"sickness_page"}

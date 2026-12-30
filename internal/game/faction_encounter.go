@@ -417,9 +417,11 @@ func boardingAlive(c *campaign.Campaign, loc *campaign.Location, level *world.Le
 }
 
 // reconcileBoarding counts a boarded ship's crew back (on every write of
-// its level and once a day): none left and the ship is taken.
+// its level and once a day): none left and the ship is taken. Not while the
+// player's guns are finishing her: the last of her crew dying does not stop
+// that (ship_finish.go).
 func reconcileBoarding(c *campaign.Campaign, loc *campaign.Location, ms *MainState) bool {
-	if loc.Boarding == nil || ms == nil || ms.level == nil {
+	if loc.Boarding == nil || ms == nil || ms.level == nil || beingFinished(c, loc.ID) {
 		return false
 	}
 	return c.ReconcileBoarding(loc, boardingAlive(c, loc, ms.level))
