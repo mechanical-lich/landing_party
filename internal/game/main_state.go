@@ -101,6 +101,9 @@ type MainState struct {
 	matureInto string
 
 	level *world.Level
+	// shipGone: the ship whose deck this is is no longer the player's
+	// (ship_removed.go): on screen, it goes to the dashboard.
+	shipGone bool
 	// deckAir is the air kept of a deck the player boarded (air.go).
 	deckAir deckAir
 	// lore records live history for this level (see loreRecorder).
@@ -926,6 +929,10 @@ func (s *MainState) applyScenarioLighting(level *world.Level) {
 
 func (s *MainState) Update() state.StateInterface {
 	fspath.ResetFrameCounter()
+	if s.shipGone {
+		s.leaveGoneShip()
+		return s.next
+	}
 	tutorialFrameSite(s)
 	audio.SetMusicState("field") // base state in-game; combat overrides it
 	if s.wm != nil {
@@ -1026,8 +1033,12 @@ func (s *MainState) Update() state.StateInterface {
 
 	// In Rogue mode the world is turn-based: it only advances when the player
 	// commits an action (see advancePlayerTurn). Otherwise it runs in real time.
-	if !s.clockStopped() && s.rogueEntity == nil {
+	if !s.clockStopped() && s.rogueEntity == nil && !s.shipGone {
 		s.stepFrame()
+	}
+	if s.shipGone {
+		s.leaveGoneShip()
+		return s.next
 	}
 	if e := s.wm.takeEnd(); e != nil {
 		s.teardown()
@@ -1060,7 +1071,7 @@ func (s *MainState) Update() state.StateInterface {
 // it ran.
 func (s *MainState) stepFrame() int {
 	ran := 0
-	for n := s.speedFactor(); ran < n && !s.clockStopped() && !s.wm.endPending(); ran++ {
+	for n := s.speedFactor(); ran < n && !s.clockStopped() && !s.wm.endPending() && !s.shipGone; ran++ {
 		if ran > 0 {
 			fspath.ResetFrameCounter() // each tick its own pathfinding budget
 		}
@@ -3056,7 +3067,11 @@ func (s *MainState) evaluateQuests() {
 	// Players must beam resources to site before a gather quest completes.
 	ctx.KilledTargets = s.campaign.KilledTargets
 
-	for _, q := range s.campaign.EvaluateQuests(ctx) {
+	colony := ""
+	if s.wm.noShipLeft() && isStaffed(s) {
+		colony = s.locationID // with no ship, a quest here is met by the people here
+	}
+	for _, q := range s.campaign.EvaluateQuestsAt(ctx, colony) {
 		if foundSet(s.level, q) {
 			// Derelicts stage 2 (draft): a station found with its power still
 			// on meets its Power Restored goal on arrival; nothing was done,
@@ -3076,30 +3091,15 @@ func (s *MainState) evaluateQuests() {
 	s.checkTotalWipe()
 }
 
-// checkTotalWipe ends the run in defeat if no colonists remain anywhere — none
-// on the live level, none in the ship roster, none left on any frozen system,
-// and no sleeper left in the ship's pods.
+// checkTotalWipe ends the run in defeat if nobody of the player's is left
+// who is awake or can be woken, on any ship or world (runOver). The
+// dashboard asks the same as it steps (stepDashboardFrame).
 func (s *MainState) checkTotalWipe() {
-	c := s.campaign
-	if c == nil || c.Lost {
+	if s.wm == nil || !s.wm.checkRunOver() {
 		return
 	}
-	if s.wm == nil || s.wm.TotalColonists() > 0 {
-		return
-	}
-	if s.wm.SleepersLeft() > 0 {
-		return // people still sleep in the ship's pods: one can be woken (colonist lives)
-	}
-	if c.Observer && c.Expedition() != nil {
-		return // an observer run's colonists are the expedition fleet's
-	}
-	if c.SpreadRun() {
-		return // a spreading race ends by its presences (checkSpreadEnd)
-	}
-	c.Lost = true
-	message.PostMessage("Mission", "All colonists are lost. The expedition ends here.")
 	s.teardown()
-	s.next = NewCampaignEndState("No colonists remained to carry on.")
+	s.next = s.wm.takeEnd()
 	s.done = true
 }
 

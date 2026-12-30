@@ -22,6 +22,9 @@ import (
 // sleeper.
 const noAirPod = "no air in this room" // DRAFT
 
+// airRefilling is how a tile stands whose room, closed again, is filling.
+const airRefilling = "refilling" // DRAFT
+
 // airTint is the colour laid over a tile without air.
 var airTint = color.NRGBA{70, 130, 220, 80}
 
@@ -59,7 +62,7 @@ func airStateOn(lvl *world.Level, a *deckAir, x, y, z int) string {
 		return ""
 	}
 	if _, ok := a.refill[(z*lvl.Height+y)*lvl.Width+x]; ok {
-		return "refilling" // DRAFT
+		return airRefilling
 	}
 	return "no air" // DRAFT
 }

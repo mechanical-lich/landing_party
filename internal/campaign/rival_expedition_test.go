@@ -136,6 +136,7 @@ func firstVessel(t *testing.T, vessel string) (*Campaign, *Fleet) {
 // A human rival's first ship is its vessel: crew, kit, fuel, the knowledge
 // in its walk, and its make.
 func TestRivalVesselFitted(t *testing.T) {
+	useRepoData(t) // before the first look at the data
 	kit := LoadFactionData().Doctrine("mirror").Kit
 	for _, v := range expedition.Get().Vessels {
 		c, f := firstVessel(t, v.ID)

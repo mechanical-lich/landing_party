@@ -5,7 +5,8 @@ to 4 and 6: see "As built (stage 1)" to "(stage 4)" and "As built (stage
 6)"; stage 5 (getting a ship in play) was built under
 `getting_a_ship_plan.md`; the follow-up "every ship in the one list" is
 built too (see "As built (every ship in the one list)"). Decisions with no
-stage are not built: losing a ship (4), a run with no ship left (7),
+stage are not built: losing a ship (4; `ship_combat_plan.md`, stage 3, whose
+piece 1 builds the run with no ship left, 7),
 scrapping or grounding a ship (8), being joined by one (part of 1). Written
 2026-12-02 against dev at 45ea2d4. The figures in "What exists today" come
 from searching the code, not from trying the change.

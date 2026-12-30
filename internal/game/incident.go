@@ -218,6 +218,7 @@ type incidentPopup struct {
 	modal   *minui.Modal
 	label   *minui.Label
 	errLine *minui.Label
+	travel  *minui.Button
 	viewBtn *minui.Button
 	pending state.StateInterface
 }
@@ -243,7 +244,7 @@ func newIncidentPopup(wm *WorldManager) *incidentPopup {
 		return b
 	}
 	button("incident_pause", "Pause", 20, wm.PauseIncident)
-	button("incident_travel", "Travel", 135, func() {
+	p.travel = button("incident_travel", "Travel", 135, func() {
 		ms, err := wm.TravelToIncident()
 		if err != nil {
 			p.errLine.Text = err.Error()
@@ -298,6 +299,7 @@ func (p *incidentPopup) update() state.StateInterface {
 		return nil
 	}
 	p.modal.SetVisible(true)
+	p.travel.SetVisible(!p.wm.noShipLeft())    // nothing to travel in: View opens it
 	p.viewBtn.SetEnabled(p.wm.remoteCommand()) // the tutorial keeps the ship's way
 	p.label.Text = fmt.Sprintf("%s is under attack on %s.", inc.Victim, inc.Where)
 	p.modal.Update()

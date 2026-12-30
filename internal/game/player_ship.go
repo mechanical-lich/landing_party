@@ -262,13 +262,14 @@ func (wm *WorldManager) shipOrbiting(id string) *playerShip {
 
 // ensureShips gives a campaign built by hand the one ship of the player's a
 // run that flies one has (a generated one has it from GenerateCampaignOpts;
-// a run with no ship, shiplessRun, gets none) and names any ship of the
+// a run with no ship, shiplessRun, gets none, nor does one that had a ship
+// and lost it: its ship counter has counted) and names any ship of the
 // player's that has no name yet.
 func ensureShips(c *campaign.Campaign) {
 	if c == nil {
 		return
 	}
-	if len(c.ShipsOf(campaign.OwnerPlayer)) == 0 && !shiplessRun() {
+	if len(c.ShipsOf(campaign.OwnerPlayer)) == 0 && c.ShipSeq == 0 && !shiplessRun() {
 		s := c.AddShip(campaign.OwnerPlayer, "")
 		s.Deck = true // no awake limit: as a campaign built by hand always had
 	}

@@ -235,7 +235,7 @@ func levelSettlement(level *world.Level) string {
 }
 
 // dashFoodLine is the dashboard's food line: the ship in view's, then the
-// site it orbits when it has one.
+// site it orbits when it has one (with no ship left, the last colony).
 func (wm *WorldManager) dashFoodLine() string {
 	var parts []string
 	sh := wm.viewedShip()
@@ -244,7 +244,7 @@ func (wm *WorldManager) dashFoodLine() string {
 			parts = append(parts, l)
 		}
 	}
-	if cur := wm.Current(); cur != nil && cur.level != nil && cur != sh.state() {
+	if cur := wm.site(); cur != nil && cur.level != nil && cur != sh.state() {
 		if l := foodLine("Site", cur.level); l != "" {
 			parts = append(parts, l)
 		}

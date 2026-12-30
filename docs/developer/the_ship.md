@@ -52,6 +52,28 @@ docs/brainstorm/multiple_ships_plan.md, "As built (stage 1)".
   (`ResumeView`): that world, else aboard that ship, else (no ship) the
   dashboard. A run that has been nowhere opens aboard its first ship.
 
+## No ship left (ship combat plan, stage 3, piece 1)
+
+`internal/game/no_ship.go`, `ship_removed.go`;
+docs/brainstorm/ship_combat_plan.md, "As built (stage 3, piece 1)".
+
+- **`noShipLeft`** is a run that flies ships and has none now. It is not
+  `shiplessRun` (hive, autonz, observer), which never has one. The dashboard
+  opens on Colonies, the Star Map has no ship's controls, the crew list is
+  the colonies', and `site()` (the last colony on screen) stands in for the
+  world under the ship. Quests are met and paid at the colony
+  (`EvaluateQuestsAt`, `rewardColony`).
+- **A load** makes no ship for a campaign that ever had one (`ensureShips`,
+  by `ShipSeq`) and brings the loaded worlds back.
+- **The run ends** by `runOver`: nobody awake on any ship or world, and no
+  sleeper aboard any of the player's ships who can be woken (grown, with air
+  or a room refilling). A level asks at its quest tick, the dashboard as it
+  steps.
+- **Taking a ship out:** `letGoShip` ends her being the player's and drops
+  what waited on her, leaving her entry, level and all aboard; `RemoveShip`
+  then drops those. Only the console's `ship lose [id]` calls it. Call it
+  between ticks.
+
 ## More than one ship (multiple ships, stage 2)
 
 `internal/game/ships_multiple.go`; docs/brainstorm/multiple_ships_plan.md,

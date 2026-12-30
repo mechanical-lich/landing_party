@@ -229,11 +229,12 @@ func (p *globalInvPanel) rebuild() {
 	switch p.activeTab {
 	case "current":
 		var summary map[string]int
-		if p.wm.Current() != nil && p.wm.Current().level != nil {
-			summary = storage.Summarize(
-				storage.LevelProvider{Level: p.wm.Current().level},
-				[]string{p.wm.currentColonyName()},
-			)
+		if at := p.wm.site(); at != nil && at.level != nil {
+			owner := p.wm.currentColonyName()
+			if p.wm.noShipLeft() {
+				owner = at.colonyName()
+			}
+			summary = storage.Summarize(storage.LevelProvider{Level: at.level}, []string{owner})
 		}
 		p.addMaterialBody("dash_gi_cur", summary, bodyX, bodyY, fullW, bodyH, "("+p.wm.NoSiteReason()+")")
 	case "all":

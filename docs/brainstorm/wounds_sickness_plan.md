@@ -1884,6 +1884,18 @@ times. New tests: `internal/sickness/catching_test.go`,
 `wounds`, `enviro_outfit`, `starmap_yield`, `lore_hazard`, `lore_legends`,
 `derelicts`, `radiation`, `storage_beam`; `make vmtest-check` (`vmhook.go` changed).
 
+**A flaky test, found and mended 2026-12-29** (47efef1, on
+`claude/ship-combat-no-ship-790b0e`). `TestSickAirCatches` failed about one run
+in twelve (16 of 200 alone). The game is right; the test was not. The air's
+chance is a day's, spread over the day's 1,800 turns, so the 0.999999 a day the
+test took for certain is 0.8% a turn, and the turn depends on the person's
+random ID: 4.75% of people caught it too late to show by the test's end
+(measured over 4,000). The test now sets 1, caught on the first turn, which also
+makes `TestFirstCaseNamesTheWorld` certain. `TestSickAirChanceADay` rolled by a
+random ID too, with about one failure in 750 to be expected; its ID is now
+fixed. After: 300 fresh runs of the first alone, 40 of the last, and 24
+shuffled with the other sickness tests, all pass.
+
 ## As built (stage 3, piece 5: food)
 
 Built 2026-12-26 on `claude/sickness-piece4-ff1d61`, on top of piece 4 (the owner:

@@ -20,7 +20,9 @@ const (
 )
 
 // certain gives the test sickness data whose chances of catching are certain
-// (or none at all).
+// (or none at all). The air's is a day's chance spread over the day's turns:
+// only 1 is certain, and on the first turn; 0.999999 a day is 0.8% a turn,
+// caught whenever the person's own ID has it. The data's file may not say 1.
 func certain(t *testing.T, on bool) {
 	t.Helper()
 	d := *sickness.Get()
@@ -28,7 +30,7 @@ func certain(t *testing.T, on bool) {
 	if on {
 		p = 1
 	}
-	d.AirChance, d.Near.Chance = p*0.999999, p
+	d.AirChance, d.Near.Chance = p, p
 	d.Bursts = map[string]sickness.Source{"spore_pod": {Kind: sporeLung, Chance: p}}
 	t.Cleanup(sickness.Set(&d))
 }
@@ -112,14 +114,16 @@ func TestSickAirCatches(t *testing.T) {
 	}
 }
 
-// A day in uniform on a sick world is the data's chance, over many people.
+// A day in uniform on a sick world is the data's chance, over many people. The
+// rolls are by who and when, so a fixed ID rolls the same every run.
 func TestSickAirChanceADay(t *testing.T) {
 	_, lvl, crew := sickShip(t, 10)
 	sickAir(lvl, sporeLung)
 	e, n := crew[0], 0
 	const people = 1500
+	e.RemoveComponent(components.StableID)
+	e.AddComponent(&components.StableIDComponent{ID: "a day on a sick world"})
 	for i := 0; i < people; i++ {
-		components.EnsureStableID(e)
 		e.RemoveComponent(components.Sickness)
 		lvl.Tick = uint64(i) * 1_000_003
 		for turn := 0; turn < wounds.Get().TurnsPerDay && !workerai.Sick(e) && caught(e) == 0; turn++ {
@@ -130,7 +134,9 @@ func TestSickAirChanceADay(t *testing.T) {
 			n++
 		}
 	}
-	if p := float64(n) / people; p < 0.075 || p > 0.125 {
+	p := float64(n) / people
+	t.Logf("%.3f of days", p)
+	if p < 0.075 || p > 0.125 {
 		t.Errorf("%.3f of days, want %.2f", p, sickness.Get().AirChance)
 	}
 }

@@ -57,13 +57,17 @@ type DashboardState struct {
 	storageInspector *StorageInspectorModal
 	inspectorWasOpen bool
 
+	// ships is how many the player had when the tabs were made: with one
+	// gone since, or the first one gained, the dashboard is made again.
+	ships int
+
 	status string
 	done   bool
 	next   state.StateInterface
 }
 
 func NewDashboardState(c *campaign.Campaign, wm *WorldManager) *DashboardState {
-	d := &DashboardState{campaign: c, wm: wm}
+	d := &DashboardState{campaign: c, wm: wm, ships: len(wm.ships)}
 	d.storageInspector = newStorageInspectorModal(wm)
 
 	panels := []struct {
@@ -127,6 +131,10 @@ func NewDashboardState(c *campaign.Campaign, wm *WorldManager) *DashboardState {
 	if len(d.tabs) > 0 {
 		d.tabs[0].panel.Enter()
 	}
+	if wm.noShipLeft() && wm.remoteCommand() {
+		d.tabBar.SetActive("colonies") // the run is its colonies
+		d.selectTabByID("colonies")
+	}
 	return d
 }
 
@@ -159,6 +167,10 @@ func (d *DashboardState) returnToShip() {
 }
 
 func (d *DashboardState) returnToSite() {
+	if d.wm.noShipLeft() {
+		d.returnToColony()
+		return
+	}
 	if d.wm.Current() == nil {
 		d.status = d.wm.NoSiteReason()
 		return
@@ -166,6 +178,22 @@ func (d *DashboardState) returnToSite() {
 	ms, err := d.wm.EnterCurrent()
 	if err != nil {
 		d.status = "Resume failed: " + err.Error()
+		return
+	}
+	d.next = ms
+	d.done = true
+}
+
+// returnToColony is To Site with no ship left: the colony last on screen.
+func (d *DashboardState) returnToColony() {
+	id := d.wm.lastColony()
+	if id == "" {
+		d.status = noShipLine
+		return
+	}
+	ms, err := d.wm.ViewLocation(id)
+	if err != nil {
+		d.status = "View failed: " + err.Error()
 		return
 	}
 	d.next = ms
@@ -203,6 +231,11 @@ func (d *DashboardState) Update() state.StateInterface {
 			return d.next
 		}
 		d.wm.host = nil
+		if n := len(d.wm.ships); n < d.ships || d.ships == 0 && n > 0 {
+			d.next = NewDashboardState(d.campaign, d.wm)
+			d.done = true
+			return d.next
+		}
 		if t := d.wm.updatePopup(); t != nil {
 			d.next = t
 			d.done = true
@@ -226,7 +259,7 @@ func (d *DashboardState) Update() state.StateInterface {
 		}
 	}
 	if inpututil.IsKeyJustPressed(ebiten.KeyEscape) && !shiplessRun() {
-		if d.wm.Current() != nil {
+		if d.wm.Current() != nil || d.wm.noShipLeft() {
 			d.returnToSite()
 		} else {
 			d.returnToShip()
@@ -237,8 +270,11 @@ func (d *DashboardState) Update() state.StateInterface {
 	d.tabBar.Update()
 	if !shiplessRun() {
 		// An observer run has no ship to board or orbit: View is the way down.
-		d.returnSiteBtn.SetEnabled(d.wm.Current() != nil)
-		d.returnShipBtn.Update()
+		// With none left, To Site opens the colony last on screen.
+		d.returnSiteBtn.SetEnabled(d.wm.Current() != nil || d.wm.noShipLeft() && d.wm.lastColony() != "")
+		if !d.wm.noShipLeft() {
+			d.returnShipBtn.Update()
+		}
 		d.returnSiteBtn.Update()
 	}
 	d.saveBtn.Update()
@@ -261,7 +297,9 @@ func (d *DashboardState) Draw(screen *ebiten.Image) {
 
 	d.tabBar.Draw(screen)
 	if !shiplessRun() {
-		d.returnShipBtn.Draw(screen)
+		if !d.wm.noShipLeft() {
+			d.returnShipBtn.Draw(screen)
+		}
 		d.returnSiteBtn.Draw(screen)
 	}
 	d.saveBtn.Draw(screen)
@@ -334,6 +372,9 @@ func expeditionLine(c *campaign.Campaign) string {
 // more than one), fuel, shield, the date and where it is; short gives its
 // journey's short form.
 func (d *DashboardState) headerText(short bool) string {
+	if d.wm.noShipLeft() {
+		return fmt.Sprintf("No ship      Star Date: %d", d.campaign.Day()) // DRAFT
+	}
 	sh := d.wm.viewedShip()
 	site := "in transit"
 	if sh.record().InTransit() {

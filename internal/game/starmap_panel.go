@@ -245,7 +245,22 @@ func (p *starMapPanel) refreshLocations() {
 	}
 
 	locs := p.campaign.MapLocations()
+	noShip := p.wm.noShipLeft()
 	sort.Slice(locs, func(a, b int) bool {
+		if noShip {
+			// No distance to go: the colonies first, then by name, the
+			// unidentified last.
+			if ca, cb := p.wm.staffedWorld(locs[a].ID), p.wm.staffedWorld(locs[b].ID); ca != cb {
+				return ca
+			}
+			if locs[a].Identified != locs[b].Identified {
+				return locs[a].Identified
+			}
+			if locs[a].Name != locs[b].Name && locs[a].Identified {
+				return locs[a].Name < locs[b].Name
+			}
+			return locs[a].ID < locs[b].ID
+		}
 		fa, fb := p.campaign.FuelCost(p.ship().record(), locs[a].ID), p.campaign.FuelCost(p.ship().record(), locs[b].ID)
 		if fa != fb {
 			return fa < fb // nearest first (current location, fuel 0, leads)
@@ -302,6 +317,14 @@ func (p *starMapPanel) refreshLocations() {
 			if s := scenario.ByID(loc.ScenarioID); s != nil {
 				scenarioName = " · " + s.Name
 			}
+		}
+		if noShip {
+			name := campaign.UnidentifiedName
+			if loc.Identified {
+				name = fmt.Sprintf("%s (%s%s)", loc.Name, kindLabel(loc), scenarioName)
+			}
+			labels = append(labels, name+tag+missionTag(p.campaign, loc)+factionListTag(p.campaign, loc))
+			continue
 		}
 		if !loc.Identified {
 			// Seen, not identified: where it is and what the jump costs.
@@ -571,6 +594,9 @@ func (p *starMapPanel) view() {
 			p.status = "Beyond your reach." // DRAFT
 		} else {
 			p.status = "None of your people are there. The ship has to go." // DRAFT
+			if p.wm.noShipLeft() {
+				p.status = "None of your people are there, and there is no ship to take them." // DRAFT
+			}
 		}
 		return
 	}
@@ -881,7 +907,7 @@ func (p *starMapPanel) Update() {
 		p.viewBtn.SetEnabled(p.wm.canView(p.selectedLocation()))
 		p.viewBtn.Update()
 	}
-	if shiplessRun() {
+	if shiplessRun() || p.wm.noShipLeft() {
 		// No player ship: the map, Locate, View and the clock are the
 		// viewer's whole interface.
 		p.syncPauseBtn()
@@ -1263,6 +1289,8 @@ func (p *starMapPanel) Draw(screen *ebiten.Image) {
 		p.drawPlayerSites(screen, 340, lblY)
 	} else if observerRun() {
 		p.drawExpedition(screen, 340, lblY)
+	} else if p.wm.noShipLeft() {
+		p.drawColonies(screen, 340, lblY)
 	} else {
 		shipTitle := "On " + p.wm.shipWord(p.ship()) // the ship in view, by name with more than one (stage 2)
 		if p.ship().hasPods() {
@@ -1311,20 +1339,30 @@ func (p *starMapPanel) Draw(screen *ebiten.Image) {
 		drawWrappedClip(screen, line, 12, infoX, lblY+24, infoW, 16, infoMaxY, dashBodyColor)
 	} else if sel != nil && !sel.Identified {
 		mlge_text.Draw(screen, campaign.UnidentifiedName, 16, infoX, lblY, color.RGBA{220, 230, 255, 255})
-		mlge_text.Draw(screen, fmt.Sprintf("fuel %d / %d", p.shownFuel(sel.ID), p.fuelAvailable()), 13, infoX, lblY+24, dashBodyColor)
-		y := lblY + 46
+		y := lblY + 24
+		if !p.wm.noShipLeft() {
+			mlge_text.Draw(screen, fmt.Sprintf("fuel %d / %d", p.shownFuel(sel.ID), p.fuelAvailable()), 13, infoX, y, dashBodyColor)
+			y = lblY + 46
+		}
 		if missionTag(p.campaign, sel) != "" {
 			y = drawTag(screen, "THE MISSION", missionColor, infoX, y) // DRAFT
 		}
 		if p.travelLock != "" {
 			y = drawWrappedClip(screen, p.travelLock, 12, infoX, y, infoW, 16, infoMaxY, color.RGBA{230, 160, 90, 255}) + 4
 		}
-		drawWrappedClip(screen, blindJumpWarning, 12, infoX, y, infoW, 16, infoMaxY, color.RGBA{150, 170, 195, 255})
+		warning := blindJumpWarning
+		if p.wm.noShipLeft() {
+			warning = "Nothing is known of this system: its type, its dangers, who holds it." // DRAFT
+		}
+		drawWrappedClip(screen, warning, 12, infoX, y, infoW, 16, infoMaxY, color.RGBA{150, 170, 195, 255})
 	} else if sel != nil {
 		mlge_text.Draw(screen, sel.Name, 16, infoX, lblY, color.RGBA{220, 230, 255, 255})
 		line := fmt.Sprintf("%s   ·   fuel %d / %d", kindLabel(sel), p.shownFuel(sel.ID), p.fuelAvailable())
 		if p.campaign.GateJump(p.ship().record(), sel.ID) {
 			line = fmt.Sprintf("%s   ·   gate jump: fuel %d / %d, no days", kindLabel(sel), p.campaign.FuelCost(p.ship().record(), sel.ID), p.fuelAvailable()) // DRAFT
+		}
+		if p.wm.noShipLeft() {
+			line = kindLabel(sel)
 		}
 		if f := p.campaign.Expedition(); observerRun() && f != nil {
 			// The expedition's jump there, from where it is, and its tanks.
@@ -1387,6 +1425,8 @@ func (p *starMapPanel) Draw(screen *ebiten.Image) {
 		mlge_text.Draw(screen, p.status, 13, 20, sh-30, color.RGBA{230, 160, 90, 255})
 	} else if spreadRun() {
 		mlge_text.Draw(screen, "No ship: select one of your worlds and View it to give orders there.", 13, 20, sh-30, color.RGBA{120, 220, 255, 255}) // DRAFT
+	} else if p.wm.noShipLeft() {
+		mlge_text.Draw(screen, noShipHelp, 13, 20, sh-30, color.RGBA{120, 220, 255, 255})
 	} else if observerRun() {
 		mlge_text.Draw(screen, "Observer run: no ship of yours. Select any planet and View it.", 13, 20, sh-30, color.RGBA{120, 220, 255, 255})
 	}

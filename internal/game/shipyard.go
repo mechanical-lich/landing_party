@@ -507,7 +507,7 @@ func (wm *WorldManager) launchYard(ms *MainState, id int) (*playerShip, string) 
 	place := ms.locationID
 	colony := ms.colonyName()
 	name := freeShipName(c)
-	title := shipTitleFor(c, len(c.ShipsOf(campaign.OwnerPlayer)))
+	title := shipTitleFor(c, newShipIndex(c))
 	rec := c.AddShip(campaign.OwnerPlayer, place)
 	rec.Deck, rec.Make, rec.Name, rec.Title = true, yardBuiltMake, name, title
 	rec.NeedsDrive = true // no FTL until a drive is built aboard (decision 21)

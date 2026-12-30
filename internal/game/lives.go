@@ -163,6 +163,7 @@ func (wm *WorldManager) shipOfPod(pod *ecs.Entity) *playerShip {
 func (wm *WorldManager) isShipPod(pod *ecs.Entity) bool { return wm.shipOfPod(pod) != nil }
 
 // SleepersLeft is how many pods aboard the ship in view still hold someone.
+// The end of a run asks every ship instead (runOver).
 func (wm *WorldManager) SleepersLeft() int { return wm.viewedShip().sleepersLeft() }
 
 // sleepersLeft is how many of the ship's pods still hold someone.
@@ -196,7 +197,7 @@ func (wm *WorldManager) wakeReason(pod *ecs.Entity) string {
 	if wm.isFoundPod(pod) {
 		// Woken into the landing party, where it stands: someone of the
 		// player's must be there to open it (expedition plan, stage 3).
-		if countLevelColonists(wm.Current().level, wm.currentColonyName()) == 0 {
+		if !isStaffed(wm.site()) {
 			return "nobody of yours is here to open it" // DRAFT
 		}
 		return ""

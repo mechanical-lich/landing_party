@@ -123,12 +123,15 @@ func (wm *WorldManager) ViewedElsewhere() bool {
 // shipAwayReason is why the ship's own actions (beaming people or cargo,
 // the ship's hold and locker, landing a party) are not offered where the
 // viewer stands: "" unless they are on a world the ship in view is not over
-// in a campaign with a ship. Everything the colony does by itself (build,
+// in a campaign with a ship, or none is left. Everything the colony does by itself (build,
 // dig, zone, craft, research, priorities, drafting, the inspector) still
 // works there.
 func (wm *WorldManager) shipAwayReason() string {
 	if sh := wm.viewedShip(); sh != nil && wm.Campaign.Fight.On() && sh.orbitID == wm.Campaign.Fight.EnemyID {
 		return "Nobody and nothing goes across in the middle of a fight." // DRAFT
+	}
+	if wm.noShipLeft() {
+		return noShipLine
 	}
 	if shiplessRun() || !wm.ViewedElsewhere() {
 		return ""
@@ -207,7 +210,9 @@ func (wm *WorldManager) viewLabel(s *MainState) string {
 		return ""
 	}
 	where := "IN TRANSIT"
-	if cur := wm.Campaign.ShipLocation(sh.record()); cur != nil {
+	if sh == nil {
+		where = "NO SHIP" // DRAFT: none left (no_ship.go)
+	} else if cur := wm.Campaign.ShipLocation(sh.record()); cur != nil {
 		where = "SHIP AT " + cur.Name
 	}
 	if wm.manyShips() {

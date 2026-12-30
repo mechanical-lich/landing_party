@@ -79,7 +79,8 @@ func (wm *WorldManager) openColony(id string) (*MainState, error) {
 }
 
 // nextColony is the cycle key's next stop after the level s: the ship in view first
-// (with more than one ship, each ship in the list's order: shipStops), then
+// (with more than one ship, each ship in the list's order: shipStops; none
+// with no ship left), then
 // each colony in colonies order, wrapping round. A level not in the cycle
 // (the orbited site with nobody on it) goes to the ship in view. ok is false
 // when there is nowhere else to go.
@@ -87,6 +88,9 @@ func (wm *WorldManager) nextColony(s *MainState) (id string, ok bool) {
 	stops := wm.shipStops()
 	for _, r := range wm.colonies() {
 		stops = append(stops, r.ID)
+	}
+	if len(stops) == 0 {
+		return "", false // no ship, and nobody on any world
 	}
 	at := -1
 	shipAt, onShip := wm.shipStopOf(s)
@@ -161,6 +165,9 @@ func (p *coloniesPanel) refresh() {
 	}
 	if len(labels) == 0 {
 		labels = []string{"(no colonies yet: beam crew down to found one)"} // DRAFT
+		if p.wm.noShipLeft() {
+			labels = []string{"(nobody on any world)"} // DRAFT
+		}
 	}
 	p.list.SetItems(labels)
 	p.list.SelectedIndex = -1
@@ -189,6 +196,9 @@ func (p *coloniesPanel) Draw(screen *ebiten.Image) {
 	help := "Click a colony to open it. The ship stays where it is: beaming and the ship's hold stay with the ship. On a level, Tab cycles the ship and your colonies." // DRAFT
 	if p.wm.manyShips() {
 		help = "Click a colony to open it. Ships stay where they are: beaming and each ship's hold stay with that ship, over the world it is over. On a level, Tab cycles your ships and your colonies." // DRAFT
+	}
+	if p.wm.noShipLeft() {
+		help = "Click a colony to open it. You have no ship: nobody and nothing can be beamed until a colony builds one at a shipyard. On a level, Tab cycles your colonies." // DRAFT
 	}
 	y := drawWrappedClip(screen, help, 13, x, dashContentTop+40, w, 18, maxY, dashBodyColor) + 10
 	y = drawWrappedClip(screen, fmt.Sprintf("At most %d worlds stay loaded. A frozen colony stands still until you open it, and opening it freezes the one left longest.", maxLoadedPlanets()), 13, x, y, w, 18, maxY, dashBodyColor) + 10 // DRAFT

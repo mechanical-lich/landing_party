@@ -161,6 +161,18 @@ func (c *Campaign) AddShip(owner, locID string) *Ship {
 	return s
 }
 
+// DropShip takes ship id out of the list, whoever owns it. Its number is not
+// given again.
+func (c *Campaign) DropShip(id string) {
+	kept := make([]*Ship, 0, len(c.Ships))
+	for _, s := range c.Ships {
+		if s.ID != id {
+			kept = append(kept, s)
+		}
+	}
+	c.Ships = kept
+}
+
 // ShipByID is the ship id, nil when there is none.
 func (c *Campaign) ShipByID(id string) *Ship {
 	if c == nil {

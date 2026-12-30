@@ -32,6 +32,8 @@ type crewPanel struct {
 	// summary is the colony at a glance (colonist lives, stage 4); wounds
 	// the crew's wounds and medkits (wounds stage 1).
 	summary, wounds string
+	// levels is where wounds counts what is held, with no ship left.
+	levels []*world.Level
 }
 
 type crewMember struct {
@@ -58,9 +60,17 @@ func (p *crewPanel) Enter() { p.refresh() }
 
 func (p *crewPanel) refresh() {
 	p.crew = p.crew[:0]
+	p.levels = nil
 	var labels []string
 	if spreadRun() {
 		labels = p.raceRows()
+		p.setRows(labels)
+		return
+	}
+	if p.wm.noShipLeft() {
+		labels = p.colonyRows()
+		p.summary = p.colonySummary()
+		p.wounds = woundSummary(p.levels, p.people())
 		p.setRows(labels)
 		return
 	}
@@ -437,19 +447,24 @@ func (p *crewPanel) colonySummary() string {
 // ship and the site in view (wounds stages 1 and 3); "" when nobody is hurt and
 // neither is held.
 func (p *crewPanel) woundSummary() string {
-	var people []*ecs.Entity
-	for _, m := range p.crew {
-		if m.ent != nil {
-			people = append(people, m.ent)
-		}
-	}
 	var levels []*world.Level
 	for _, ms := range []*MainState{p.wm.viewedShip().state(), p.wm.Current()} {
 		if ms != nil && ms.level != nil && (len(levels) == 0 || levels[0] != ms.level) {
 			levels = append(levels, ms.level)
 		}
 	}
-	return woundSummary(levels, people)
+	return woundSummary(levels, p.people())
+}
+
+// people is everyone listed.
+func (p *crewPanel) people() []*ecs.Entity {
+	var out []*ecs.Entity
+	for _, m := range p.crew {
+		if m.ent != nil {
+			out = append(out, m.ent)
+		}
+	}
+	return out
 }
 
 func cfgScreenHeight() int { return config.Global().ScreenHeight }

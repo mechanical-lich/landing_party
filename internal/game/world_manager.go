@@ -276,6 +276,9 @@ func (wm *WorldManager) inOrbit(id string) bool { return wm.shipOrbiting(id) != 
 // level to act on: the ship in view adrift at the Wreck Site, in transit,
 // or otherwise not in orbit.
 func (wm *WorldManager) NoSiteReason() string {
+	if wm.noShipLeft() {
+		return "There is no ship. Open a colony from the Colonies tab." // DRAFT
+	}
 	rec := wm.viewedShip().record() // nil in a run with no ship
 	if rec.InTransit() {
 		return "In transit: nothing reaches the ship until it arrives." // DRAFT
@@ -681,7 +684,10 @@ func (wm *WorldManager) Paused() bool { return wm.paused }
 // frozen, so it is always available.
 func (wm *WorldManager) EnterShip() (*MainState, error) {
 	sh := wm.viewedShip()
-	if sh == nil || sh.ms == nil {
+	if sh == nil {
+		return nil, errNoShip
+	}
+	if sh.ms == nil {
 		return nil, fmt.Errorf("the ship is not available")
 	}
 	wm.EndView()
@@ -961,18 +967,27 @@ func (wm *WorldManager) stockShipLockerRations(sh *playerShip, fuel int, stock m
 // (nil: not known), to a ship of the player's at the quest's world, else
 // the ship in view (rewardShip; owner, 2026-12-16): fuel/resources into
 // its hold, and star charts (SpawnSystems): that many systems near it
-// made known.
+// made known. With no ship left it goes to the colony (rewardColony).
 func (wm *WorldManager) applyQuestReward(q *campaign.Quest, s *MainState) {
 	c := wm.Campaign
+	if wm.noShipLeft() {
+		wm.rewardColony(q, s)
+		return
+	}
 	sh := wm.rewardShip(q, s)
 	sh.addToHold("fuel", q.Reward.Fuel)
 	for bp, n := range q.Reward.Resources {
 		sh.addToHold(bp, n)
 	}
 	if x, y, ok := c.ShipXY(sh.record()); ok && q.Reward.SpawnSystems > 0 {
-		for _, loc := range c.RevealCharts(x, y, q.Reward.SpawnSystems) {
-			message.PostMessage("Mission", "Star chart: "+loc.Name) // DRAFT
-		}
+		wm.revealCharts(x, y, q.Reward.SpawnSystems)
+	}
+}
+
+// revealCharts makes n systems near (x, y) known, naming each.
+func (wm *WorldManager) revealCharts(x, y float64, n int) {
+	for _, loc := range wm.Campaign.RevealCharts(x, y, n) {
+		message.PostMessage("Mission", "Star chart: "+loc.Name) // DRAFT
 	}
 }
 
@@ -1835,6 +1850,10 @@ func (wm *WorldManager) EnterStartingOrbit() error {
 func (wm *WorldManager) enterStartingOrbit() error {
 	c := wm.Campaign
 	sh := wm.viewedShip()
+	if wm.noShipLeft() {
+		wm.restoreLoaded() // the colonies come back into play with no ship
+		return nil
+	}
 	if c == nil || sh == nil || sh.orbitID != "" {
 		return nil
 	}

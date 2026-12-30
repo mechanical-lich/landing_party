@@ -143,10 +143,11 @@ func placeSurvivors(c *campaign.Campaign, loc *campaign.Location, lvl *world.Lev
 // orbit, woken where it stands.
 func (wm *WorldManager) isFoundPod(pod *ecs.Entity) bool {
 	sp := components.StasisPodOf(pod)
-	if sp == nil || !sp.Found || wm.Current() == nil || wm.Current().level == nil {
+	at := wm.site()
+	if sp == nil || !sp.Found || at == nil || at.level == nil {
 		return false
 	}
-	lvl := wm.Current().level
+	lvl := at.level
 	for _, list := range [][]*ecs.Entity{lvl.Entities, lvl.StaticEntities} {
 		if slices.Contains(list, pod) {
 			return true
@@ -159,7 +160,8 @@ func (wm *WorldManager) isFoundPod(pod *ecs.Entity) bool {
 // party now (the colony in orbit), and leaves the pod empty.
 func (wm *WorldManager) wakeFoundPod(pod *ecs.Entity) (*ecs.Entity, error) {
 	sp := components.StasisPodOf(pod)
-	lvl := wm.Current().level
+	at := wm.site() // with no ship left, the colony on screen
+	lvl := at.level
 	pc, ok := entityPos(pod)
 	if !ok {
 		return nil, fmt.Errorf("the pod is nowhere") // DRAFT
@@ -169,7 +171,7 @@ func (wm *WorldManager) wakeFoundPod(pod *ecs.Entity) (*ecs.Entity, error) {
 	if err != nil {
 		return nil, err
 	}
-	tagColonistSettlement(e, wm.currentColonyName())
+	tagColonistSettlement(e, at.colonyName())
 	lives.Apply(e, *sp.Sleeper)
 	sp.Sleeper, sp.Found = nil, false
 	setPodSprite(pod)

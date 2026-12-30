@@ -394,10 +394,12 @@ driven by data templates + a tuning file:
 - **Endings.** No win: the run ends only as a loss, when the player's
   people are gone (a ship run's total wipe below; a spreading race with
   nothing held and nothing in flight). `CampaignEndState` is a loss screen.
-- **Lose:** `MainState.checkTotalWipe` (each quest tick) ends the run if no
-  colonists remain anywhere — none live on the level, none in the ship roster,
-  none recorded on any frozen system (`Location.Colonists`, written on Freeze;
-  `WorldManager.TotalColonists`). Both end states route to `CampaignEndState`.
+- **Lose:** `WorldManager.runOver`, asked by a level each quest tick
+  (`MainState.checkTotalWipe`) and by the dashboard as it steps, ends the run
+  if no colonists remain anywhere (`TotalColonists`: none live on a loaded
+  level or aboard any ship, none recorded on a frozen system in
+  `Location.Colonists`) and no ship of the player's has a sleeper who can be
+  woken. Both end states route to `CampaignEndState`.
 
 ## Journeys (FTL travel, stage 2)
 

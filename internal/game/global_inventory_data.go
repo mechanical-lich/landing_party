@@ -50,13 +50,16 @@ type giSiteEntry struct {
 	label string
 }
 
-// collectSites returns Ship Hold first, then every established location
+// collectSites returns Ship Hold first (with a ship), then every established location
 // (anything with a SaveFile). The currently-loaded site is included even before
 // its first Freeze — its level is in memory, so live counts are available.
 func (g *globalInventoryData) collectSites() []giSiteEntry {
 	out := []giSiteEntry{{key: "ship", label: "Ship Hold"}}
 	if g.wm.Campaign == nil {
 		return out
+	}
+	if g.wm.noShipLeft() {
+		out = nil // no hold to list
 	}
 	if g.wm.manyShips() {
 		// Each ship's hold its own row (stage 2); the first row is all of them.
@@ -98,6 +101,9 @@ func (g *globalInventoryData) siteSummary(key string) map[string]int {
 	if id, ok := shipOfStop(key); ok {
 		// One ship's hold, with more than one ship (stage 2).
 		sh := g.wm.shipByID(id)
+		if sh == nil {
+			return nil // gone
+		}
 		return storage.Summarize(storage.ShipProvider{Level: sh.level()}, []string{sh.name()})
 	}
 	if key == "ship" {

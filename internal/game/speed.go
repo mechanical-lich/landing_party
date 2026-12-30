@@ -55,6 +55,9 @@ func (wm *WorldManager) stepDashboardFrame() int {
 	}
 	if ran > 0 {
 		wm.fastForwardFrame(nil, ran)
+		if !shiplessRun() {
+			wm.checkRunOver() // as a level on screen asks (evaluateQuests)
+		}
 	}
 	return ran
 }

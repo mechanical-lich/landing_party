@@ -221,6 +221,12 @@ func (wm *WorldManager) settleClaims(live *MainState) {
 			continue
 		}
 		log.Printf("[claim] %s claimed as %s (%s)", id, sh.title(), sh.name())
+		if wm.viewedShip() == nil {
+			// Taken by a party left aboard with no ship: she is theirs now.
+			if err := wm.setViewShip(sh.rec.ID); err != nil {
+				log.Printf("[claim] %s into view: %v", id, err)
+			}
+		}
 		if ms == live {
 			wm.view.ship = sh.rec.ID
 			wm.lastPlace = shipStop(sh.rec.ID)
@@ -254,8 +260,7 @@ func (wm *WorldManager) settleClaims(live *MainState) {
 func (wm *WorldManager) claimDeck(loc *campaign.Location, ms *MainState) (*playerShip, error) {
 	c := wm.Campaign
 	rec := c.DeckShip(loc)
-	i := len(c.ShipsOf(campaign.OwnerPlayer))
-	title := shipTitleFor(c, i)
+	title := shipTitleFor(c, newShipIndex(c))
 	if _, err := c.ClaimShip(rec, title); err != nil {
 		return nil, err
 	}

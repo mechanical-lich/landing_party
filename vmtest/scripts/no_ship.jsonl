@@ -1,0 +1,140 @@
+{"name":"no_ship","seed":777,"config":{"rivalsByCount":true}}
+# Ship combat stage 3, piece 1 (docs/brainstorm/ship_combat_plan.md, "The
+# build of stage 3"): a run that goes on with no ship. On the start system's
+# world three people beam down; the ship is removed with all aboard by the
+# console's "ship lose". The colony plays on: its label, the dashboard on
+# its Colonies tab, the Star Map without a ship's controls, the Crew tab of
+# the colony's people, the inventory without a hold. Saved, relaunched and
+# loaded: no ship is made, and the colony is in play at once. An incident
+# there offers no Travel. Then a hull on the colony's shipyard is launched:
+# the ship in view, over the colony, and the dashboard is a ship's again.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"VM No Ship"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"777"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"wait","ticks":20}
+{"op":"debug","cmd":"wake 6"}
+{"op":"debug","cmd":"hour 9"}
+{"op":"wait","ticks":20}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"row:locList:start"}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"campaign.in_orbit","eq":true}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":5}
+{"op":"click","target":"dash:returnSiteBtn"}
+{"op":"wait_until","path":"state","eq":"site","max_ticks":120}
+{"op":"debug","cmd":"hour 9"}
+{"op":"debug","cmd":"place storage_locker -2 -2"}
+{"op":"debug","cmd":"stock metal 30"}
+{"op":"debug","cmd":"unlock global_inv_current"}
+{"op":"debug","cmd":"unlock global_inv_detailed"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"crew_at.sys_55","eq":3}
+{"op":"save_as","name":"before"}
+# The ship is gone; the colony stays on screen.
+{"op":"debug","cmd":"cheat ship lose"}
+{"op":"wait","ticks":20}
+{"op":"assert","path":"state","eq":"site"}
+{"op":"assert","path":"view_label","contains":"NO SHIP"}
+{"op":"assert","path":"crew_at.sys_55","eq":3}
+{"op":"assert","path":"pods","eq":0}
+{"op":"assert","path":"campaign.lost","eq":false}
+{"op":"screenshot","name":"colony_no_ship"}
+{"op":"key","key":"Tab"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"state","eq":"site"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"assert","path":"dash_tab","eq":"colonies"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"colonies_tab"}
+{"op":"click","target":"tab:starmap"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"star_map"}
+{"op":"click","target":"row:locList:unidentified:0"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"star_map_unidentified"}
+{"op":"click","target":"tab:crew"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"crew_tab"}
+{"op":"click","target":"tab:inventory"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"inventory"}
+{"op":"click","target":"tab:quests"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"quests"}
+# Escape goes back to the colony, as To Site does.
+{"op":"key","key":"Escape"}
+{"op":"wait_until","path":"state","eq":"site","max_ticks":60}
+{"op":"key","key":"O"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"dash:returnSiteBtn"}
+{"op":"wait_until","path":"state","eq":"site","max_ticks":60}
+{"op":"key","key":"O"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"dash:saveBtn"}
+{"op":"assert","path":"status","eq":"Expedition saved."}
+{"op":"relaunch"}
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:load"}
+{"op":"click","target":"title:save:vm_no_ship"}
+{"op":"click","target":"title:load_confirm"}
+{"op":"wait_until","path":"state","eq":"site","max_ticks":120}
+{"op":"wait","ticks":30}
+{"op":"assert","path":"player_ships","eq":null}
+{"op":"assert","path":"pods","eq":0}
+{"op":"assert","path":"view_label","contains":"NO SHIP"}
+{"op":"assert","path":"crew_at.sys_55","eq":3}
+{"op":"screenshot","name":"loaded_colony"}
+# Trouble at the colony while the dashboard is up: no Travel.
+{"op":"key","key":"O"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"debug","cmd":"incident sys_55"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"incident_no_travel"}
+{"op":"click","target":"popup:ignore"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"dash:returnSiteBtn"}
+{"op":"wait_until","path":"state","eq":"site","max_ticks":60}
+# A ship from the colony's shipyard.
+{"op":"debug","cmd":"yard small 4 -18"}
+{"op":"debug","cmd":"reveal map"}
+{"op":"debug","cmd":"yard hull 1"}
+{"op":"debug","cmd":"yard finish 1"}
+{"op":"wait","ticks":3}
+{"op":"debug","cmd":"focus shipyard_console"}
+{"op":"click","target":"focused"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"entity_inspector.text","contains":"Ready to launch"}
+{"op":"click","target":"inspect:launch"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"entity_inspector.text","contains":"Launched."}
+{"op":"click","target":"inspect:close"}
+{"op":"wait","ticks":5}
+{"op":"screenshot","name":"launched"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"assert","path":"dash_tab","eq":"starmap"}
+{"op":"assert","path":"campaign.location_id","eq":"sys_55"}
+{"op":"assert","path":"campaign.in_orbit","eq":true}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"star_map_new_ship"}
+{"op":"click","target":"dash:returnShipBtn"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":60}
+{"op":"wait","ticks":20}
+{"op":"screenshot","name":"aboard_new_ship"}

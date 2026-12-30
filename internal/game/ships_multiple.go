@@ -71,8 +71,12 @@ const shipStopPrefix = "ship:"
 func shipStop(id string) string { return shipStopPrefix + id }
 
 // shipStops is the cycle's stops for the ships: "" (the ship in view) with
-// one ship, one per ship in the list's order with more.
+// one ship, one per ship in the list's order with more, none with no ship
+// left.
 func (wm *WorldManager) shipStops() []string {
+	if wm.noShipLeft() {
+		return nil
+	}
 	if !wm.manyShips() {
 		return []string{""}
 	}
@@ -284,7 +288,7 @@ func (wm *WorldManager) AddPlayerShip(mk string) (*playerShip, error) {
 	}
 	rec := c.AddShip(campaign.OwnerPlayer, cur.rec.LocationID)
 	rec.Deck, rec.Make = true, mk
-	rec.Name = shipNameFor(c, len(c.ShipsOf(campaign.OwnerPlayer))-1)
+	rec.Name = freeShipName(c) // never one still in use, with a ship gone
 	rec.Title = shipTitleFor(c, len(c.ShipsOf(campaign.OwnerPlayer))-1)
 	rec.RosterCap = awakeFloor(0) // the beds aboard raise it (awakeLimit; ship stations, stage 2a)
 	sh := &playerShip{rec: rec, wm: wm}
@@ -415,13 +419,11 @@ func (wm *WorldManager) levelLabel(s *MainState) string {
 	return wm.locationLabel(s.locationID)
 }
 
-// encounterShip is the ship an encounter met: the one it names, else the
-// ship in view.
+// encounterShip is the ship an encounter met: the one it names (nil when
+// that ship is gone), the ship in view when it names none.
 func (wm *WorldManager) encounterShip(e *campaign.Encounter) *playerShip {
-	if e != nil {
-		if sh := wm.shipByID(e.ShipID); sh != nil {
-			return sh
-		}
+	if e != nil && e.ShipID != "" {
+		return wm.shipByID(e.ShipID)
 	}
 	return wm.viewedShip()
 }
@@ -545,6 +547,13 @@ func (wm *WorldManager) rewardShip(q *campaign.Quest, s *MainState) *playerShip 
 		return at[0]
 	}
 	return wm.viewedShip()
+}
+
+// newShipIndex numbers the player's next ship for shipTitleFor: how many
+// they have, or have been counted, so a ship built after one was lost does
+// not roll the lost one's name.
+func newShipIndex(c *campaign.Campaign) int {
+	return max(len(c.ShipsOf(campaign.OwnerPlayer)), c.ShipSeq)
 }
 
 // shipNameType is the lore name type a ship of the player's is named from:

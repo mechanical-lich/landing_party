@@ -31,8 +31,8 @@ import (
 // and announces it. Observer mode answers Evade at once.
 func (wm *WorldManager) noteInterception(e *campaign.Encounter) {
 	c := wm.Campaign
-	if e == nil {
-		return
+	if e == nil || wm.encounterShip(e) == nil && !shiplessRun() {
+		return // none, or the ship that met it is gone
 	}
 	if c.Fight.On() || c.Encounter.Pending() {
 		if c.Fight.On() || wm.manyShips() {
@@ -117,6 +117,10 @@ func (wm *WorldManager) AnswerEncounter(answer string) (*MainState, error) {
 // where the viewer is).
 func (wm *WorldManager) answerEncounter(answer string) (bool, error) {
 	c := wm.Campaign
+	if c.Encounter.Pending() && wm.encounterShip(c.Encounter) == nil && !shiplessRun() {
+		c.Encounter = nil // the ship that met it is gone: nobody to answer for
+		return false, errNoShip
+	}
 	e, err := c.AnswerEncounter(answer)
 	if err != nil {
 		return false, err

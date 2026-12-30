@@ -20,9 +20,12 @@ date".
 - Ship combat (`ship_combat_plan.md`): stage 1 is complete and on `dev` (its
   last part, 3b, 7fb255f). Stage 3 (losing) is decided, 2026-12-27 ("Wrecks
   can be reclaimed", and "Approve all nine" on the rest), and comes before
-  stage 2. The note is on `claude/ship-combat-losing-note-a0614a`. Three pieces;
-  nothing is built, and piece 1 starts on the owner's word. Stage 2 (they open
-  fire) follows it. One older observation stays open: what attacking a
+  stage 2. Three pieces. Piece 1 (a run that goes on with no ship) is built,
+  approved and checked in full (2026-12-29; `make test` on 44ef136, the rest on
+  2baf6b4), ready to merge, waiting on the owner; to be watched in play: the run
+  ending when only children are left awake. Pieces 2
+  (finishing a ship, the wreck) and 3 (losing yours) follow, each on the
+  owner's word. Stage 2 (they open fire) follows them. One older observation stays open: what attacking a
   neutral ship costs beyond that faction turning hostile.
 - The airlocks' open questions are answered (2026-12-23): refill time by room
   size and only airlock doors passing air are confirmed as built; no change
@@ -35,8 +38,8 @@ date".
 
 ### Pick up here
 
-1. On the owner's word, ship combat stage 3's piece 1: a run that goes on
-   with no ship (`ship_combat_plan.md`, "The build of stage 3").
+1. On the owner's word, ship combat stage 3's piece 2: finishing a ship, and
+   the wreck (`ship_combat_plan.md`, "The build of stage 3").
 2. On the owner's word, 2b stage 3 (failing, the reserve, the emergency
    suit-up).
 3. On the owner's word: people work the airlock, stage 2 (outside at
@@ -74,7 +77,7 @@ each plan.
 | Plan | Built | Left |
 |---|---|---|
 | `ship_stations_plan.md` | 1 (departments and beds); 2a (the bridge and the Engineer); 2b build stages 1 and 2 (air, life support); rival ships sealed and airlocks (decision 36); people work the airlock, stage 1 (6bd98d5) | 2b build stage 3 (failing, the reserve, the emergency suit-up); airlock stage 2 (outside at home), on the owner's word; stages 3 to 6 (cryo and sick bay; science bay and computing; transport, shuttle bay and cargo hold; armoury and brig); the Captain (a design note of its own, after ship combat) |
-| `ship_combat_plan.md` | stage 1, piece 1 (49c3a4f): Ship Gunnery, the autocannon, munitions, the Gunner, firing on an empty ship; piece 2a (2f53462): the fight; piece 2b (9bd58fc): what breaks aboard, the Engineer mending, the warning before fighting a neutral ship; piece 3a (4efb24b): aiming, a Gunner for every gun, the Pilot and Sensors officer; piece 3b (7fb255f): the other guns, armour, the suits, the emergencies, the manual's page | stages 2 to 5 (they open fire; losing, decided and next; they work their ship and come aboard; more than one ship a side) |
+| `ship_combat_plan.md` | stage 1, piece 1 (49c3a4f): Ship Gunnery, the autocannon, munitions, the Gunner, firing on an empty ship; piece 2a (2f53462): the fight; piece 2b (9bd58fc): what breaks aboard, the Engineer mending, the warning before fighting a neutral ship; piece 3a (4efb24b): aiming, a Gunner for every gun, the Pilot and Sensors officer; piece 3b (7fb255f): the other guns, armour, the suits, the emergencies, the manual's page | stages 2 to 5 (they open fire; losing, its piece 1 built, 2 and 3 next; they work their ship and come aboard; more than one ship a side) |
 | `wounds_sickness_plan.md` | 1 (wounds and the Medic), 2 (infection, marks, death), 3 (sickness, five pieces, the last b2b38e4); a vacuum wound kind, from ship stations 2b | 4 (greys, hive bodies, animals); 5 (sick bay and Surgeon, wounds from a ship hit, the rest tied to other plans) |
 | `materials_plan.md` | 1 to 4 | 5 (the greys' chains); the reactor's power role; smelting loss |
 | `derelicts_corruption_plan.md` | 1 (looks), 2 (decay in play), ships adrift (built under getting a ship) | the rest of 3 (stations in orbit as places to board); 4 (corruption in play); 5 (stories); 6 (corruption that travels, claiming a station); 7 (ships that came back wrong) |
@@ -139,10 +142,6 @@ are:
 
 ### Small leftovers
 
-- With two or more ships, the run can end with people still asleep: the end
-  counts only the sleepers of the ship in view (`checkTotalWipe`,
-  `SleepersLeft`). Seen in a throwaway test, 2026-12-27. Ship combat stage 3's
-  piece 1 would mend it; it can be mended sooner on its own.
 - The content build-time tests (a 100 ms limit) fail under load and pass
   alone. Changing how they measure needs the owner's say-so.
 - The New Expedition screen is full at 1152 by 800: Cancel ends 8 pixels

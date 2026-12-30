@@ -35,6 +35,7 @@ func TestInterceptionCrossingAndOrbit(t *testing.T) {
 // catch chance both succeeds and fails. An evasion costs its tier's fuel; a
 // failed one is a boarding.
 func TestInterceptionDeterministicPerSeed(t *testing.T) {
+	useRepoData(t) // before the first look at the data
 	evaded, caught := 0, 0
 	r := LoadFactionData().Intercept
 	for seed := int64(1); seed <= 40; seed++ {

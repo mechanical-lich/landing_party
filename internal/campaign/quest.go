@@ -247,6 +247,13 @@ func (c *Campaign) UnlockQuest(id string) *Quest {
 // dependent hidden quests are unlocked to their starting status). Reward
 // application is the caller's responsibility (it needs the ship/locations).
 func (c *Campaign) EvaluateQuests(ctx objective.EvalContext) []*Quest {
+	return c.EvaluateQuestsAt(ctx, "")
+}
+
+// EvaluateQuestsAt is EvaluateQuests for a run with no ship left: colony is
+// the world ctx was read on, with the player's people there, where a quest
+// bound to it moves on though no ship is over it ("" none).
+func (c *Campaign) EvaluateQuestsAt(ctx objective.EvalContext, colony string) []*Quest {
 	ctx = c.withKnownFlags(ctx)
 	var done []*Quest
 	for _, q := range c.ActiveQuests() {
@@ -258,7 +265,7 @@ func (c *Campaign) EvaluateQuests(ctx objective.EvalContext) []*Quest {
 			}
 		}
 		// Location-bound quests only progress while the party is there.
-		if q.Location != "" && !c.ShipAt(OwnerPlayer, q.Location) {
+		if q.Location != "" && q.Location != colony && !c.ShipAt(OwnerPlayer, q.Location) {
 			continue
 		}
 		ev := c.questEval[q.ID]

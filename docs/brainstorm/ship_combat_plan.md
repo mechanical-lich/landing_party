@@ -14,8 +14,9 @@ and who comes) is built, approved and merged on `dev` 2026-12-23 (4efb24b), see
 emergencies, the manual) is built, approved and merged on `dev` 2026-12-23
 (7fb255f), see "As built (stage 1, piece 3b)". What stage 1 comes to is under
 "Stage 1 as built". Stage 3 (losing) has a design note, decided
-2026-12-27 and not built, see "Stage 3: losing (design note, 2026-12-27)"; its
-piece 1 starts on the owner's word. The rest a plan. Written 2026-12-02 against dev at 45ea2d4. Brought up to date 2026-12-22 against
+2026-12-27, see "Stage 3: losing (design note, 2026-12-27)"; its piece 1 (a
+run that goes on with no ship) is built, approved and checked 2026-12-29, ready
+to merge, waiting on the owner, see "As built (stage 3, piece 1)". The rest a plan. Written 2026-12-02 against dev at 45ea2d4. Brought up to date 2026-12-22 against
 dev at 6bd98d5: "What exists today" rewritten, notes on the decisions, a
 new cut of the stages, and a design note for stage 1. The owner approved
 the note's ten recommendations the same day (see "Decisions (owner,
@@ -2149,10 +2150,12 @@ for piece 2".
 
 ## Stage 3: losing (design note, 2026-12-27)
 
-Status: decided 2026-12-27, not built. The owner decided question 3 in their
+Status: decided 2026-12-27; piece 1 built, approved and checked
+2026-12-29, ready to merge, waiting on the owner (see "As built (stage 3, piece
+1)"). The owner decided question 3 in their
 own words, "Wrecks can be reclaimed", and approved the recommendations on the
 other nine: "Approve all nine" (see "Decisions on stage 3 (owner,
-2026-12-27)"). Piece 1 starts on the owner's word. Built before stage 2. Code
+2026-12-27)"). Built before stage 2. Code
 read on `dev` at b2b38e4. The wording is the design session's; names, texts
 and numbers are DRAFT. Figures marked *measured* come from throwaway tests on
 a copy of the code, since deleted. Each section says what exists, what will be
@@ -2581,7 +2584,8 @@ the owner before they approved):
 
 ## The build of stage 3
 
-Not started: piece 1 starts on the owner's word. Three pieces, each played
+Piece 1 started on the owner's word (2026-12-28: "Merged, start piece 1").
+Three pieces, each played
 and merged before the next. The order is smallest first, and each works if
 the next never comes. By the table in `CLAUDE.md`, each has the quick checks
 while it is built, and `make test` and `make vmtest-all` once, before it
@@ -2612,3 +2616,183 @@ merges.
 Piece 3 is the largest. If it proves too large it splits at the reclaiming,
 but only if both parts merge together: a ship lost with no way back to the
 sleepers is worse than none.
+
+## As built (stage 3, piece 1)
+
+Built 2026-12-29 on `claude/ship-combat-no-ship-790b0e`, from b531398.
+Approved by the owner 2026-12-29 (see "The owner's answers (stage 3, piece
+1)") and checked in full; ready to merge, waiting on the owner. Every text is DRAFT. No new number,
+no save change (version 17), no art.
+
+**How it plays.** Lose the only ship with people on a world and the run goes
+on as their colony. The dashboard opens on its Colonies tab and says "No
+ship"; the Star Map keeps the map, Locate, View and the clock; the Crew tab
+lists the colonies' people. A quest on a world your people are on can be met
+there, and pays into that colony. Launch a ship from a shipyard and she is
+yours, over the colony, and everything a ship brings is back. The run ends
+when nobody is awake anywhere and nobody asleep on any ship of yours can be
+woken. Nothing in play takes a ship away yet: only the console's
+`ship lose [id]`.
+
+**The code.** `no_ship.go`: `noShipLeft` (a run that flies ships and has none;
+false for hive, autonz and observer runs, so none of their guards moved) and
+what such a run needs. `ship_removed.go`: taking a ship out.
+
+### The 17 places
+
+| | Place | Now, with no ship |
+|---|---|---|
+| 1 | `ensureShips` | Makes a ship only for a campaign that never had one (`ShipSeq` is 0) |
+| 2 | `enterStartingOrbit` | A load brings back every world that was loaded when saved |
+| 3 | `SleepersLeft` | Still the ship in view's, for the screens. The end of the run asks `runOver`, over every ship |
+| 4 | `checkTotalWipe` | Asked from the dashboard too, each frame its clock runs (`stepDashboardFrame`) |
+| 5 | `applyQuestReward` | Into the colony's storage where it was met; what does not fit lies on the ground at its middle, and a line says so. Star charts are of the systems near that world |
+| 6 | `EvaluateQuests` | A quest on a world is met by the player's people there, read from that world's own level (`EvaluateQuestsAt`). Only with no ship |
+| 7 | `encounterShip` | Nil when the ship it names is gone. Such a meeting is dropped, and answering one holds nobody |
+| 8 | `headerText` | "No ship      Star Date: 4" |
+| 9 | `viewLabel` | "VIEWING Gleaming Cradle · NO SHIP" |
+| 10 | `shipAwayReason` | "There is no ship." |
+| 11 | `NoSiteReason` | "There is no ship. Open a colony from the Colonies tab." The inventory's Current Site is the colony last on screen |
+| 12 | To Ship, To Site, Escape | To Ship is not drawn. To Site and Escape open the colony last on screen |
+| 13 | `shipStops`, `nextColony` | Tab goes round the colonies only |
+| 14 | The Star Map's ship controls | Not drawn; "Your colonies" and their headcounts stand there. The list has the colonies first, then by name, with no fuel |
+| 15 | `crewPanel.refresh` | Everyone on every colony, by colony; a frozen colony is one row; prisoners last |
+| 16 | `collectSites` | No "Ship Hold" row |
+| 17 | The incident popup, the Colonies tab's help | No Travel button (View, Pause and Ignore stay); the help says there is no ship and how to get one |
+
+### Places beyond the 17
+
+- **Sleepers found on a world** could not be woken with no ship: the pod had
+  to be on the world the ship is over. Mended (`isFoundPod`, `wakeFoundPod`).
+  With a ship elsewhere it is as before.
+- **The dashboard's food line** named only the ship and the world under it. It
+  is now the last colony's.
+- **A new ship rolled the lost one's name:** the name is seeded by how many
+  ships the player has, which had gone back to none. It counts those there
+  have been (`newShipIndex`); names in a run that lost none do not change.
+- **A claimed ship did not come into view** when taken by a party left on a
+  derelict's or a boarded ship's deck with no ship, unless the player was
+  watching. She does now. Such a deck counts as a colony row, so the run goes
+  on.
+- **A dashboard open when a ship goes** (or when the first one is gained) is
+  made again: its tabs depend on there being a ship.
+
+### The end of the run
+
+`runOver`: nobody of the player's awake on any ship or world, and no ship of
+theirs with a sleeper who can be woken. Two things follow from "can be woken"
+that were not so before, with one ship too:
+
+- a sleeper in a room with no air does not count, unless the room is closed
+  and refilling: with nobody awake, nobody will patch it;
+- a sleeping child does not count, as a child awake never has.
+
+It walks the ships that are the player's. A wreck (piece 3) has no owner, so
+its sleepers do not count, which is decision 5; piece 3 has only the last
+screen's line about them to add.
+
+### Taking a ship out, for pieces 2 and 3
+
+`letGoShip(sh)` is the part piece 3 needs: she stops being the player's.
+
+| | What happens |
+|---|---|
+| Everyone and everything aboard | Untouched, still on her level: the awake, the sleepers, the prisoners, the hold |
+| Her entry | Kept, with no owner, no route and no order to fire |
+| Her orders to her crew | Gone with her settlement |
+| Meetings waiting for her, up or queued | Dropped |
+| Incidents aboard | Dropped |
+| A fight she is in | Ended as beaten, with its Legends line; the other ship goes on |
+| The world she was over | Frozen if nobody is on it; kept in play under a colony |
+| The view | The next ship in the list, or none. Her deck, if on screen, goes to the dashboard |
+
+`RemoveShip(id)` does that and then drops her entry, so everyone and
+everything aboard is gone: not dead, no grief, no graves, no Legends line. Her
+level's file goes at the next save. It is refused in the guided first landing.
+
+What piece 3 has to do itself: get people down or into pods first; kill those
+with no pod in the ordinary way, before the call; keep her level and give the
+ownerless entry its deck; and call it between ticks, as `settleClaims` runs,
+not while the ships are being stepped. Piece 2 finishes a rival's ship, which
+leaves its faction by `dropFleet`, so it calls neither.
+
+### Where the note was wrong or thin
+
+- `shiplessRun` is as the note says: false for a human run that lost its ship.
+- The note's place 3 reads as if `SleepersLeft` should count every ship. The
+  Star Map's title and the tutorial ask it about the ship in view, so it stays.
+- Place 6, "a quest on a world where the player has people can be met there":
+  built for a run with no ship only (question 1).
+
+### Checks
+
+Run: `go build ./...`, `go vet` on the two packages; the new tests, shuffled,
+three times (`no_ship_test.go`, `ship_removed_test.go`); the neighbouring game
+and campaign tests by name; 20 vmtest scripts, `no_ship` and `run_end_ships`
+new; `race_hive`, `race_autonz`, `observer` and `ships_two` against `dev`: the
+same states, and frames the same but one that `dev` also draws two ways.
+Not run by the build session: `make test` in full, `make vmtest-all`, any
+soak. `vmhook.go` is not touched.
+
+The full set, run by the coordinating session on 2baf6b4 after the approval
+(logs in `.claude/checks/2baf6b4/`): `make vmtest-all` 125 of 125; `make
+vmtest-check` ok; `make soak`, all eight pass, every row identical to the last
+run (3eb3901); `make test`, 902 game tests with one failure,
+`TestSickAirCatches`. That test is flaky on `dev` too and is not this piece's:
+the fault was in the test, mended on this branch (47efef1; see
+`wounds_sickness_plan.md`, "As built (stage 3, piece 4: sick worlds)").
+
+`make test` again, on 567f9aa (`.claude/checks/567f9aa/`): all 902 game tests
+pass; of 185 campaign tests one failed, `TestInterceptionDeterministicPerSeed`,
+again `dev`'s and not this piece's. It read the factions' data before setting
+where the data is, so it passed only when another test in its process had set
+it. Every campaign test was then run alone in a process of its own:
+`TestRivalVesselFitted` had the same fault, and no other. Both are mended on
+this branch (922870b, test files only). After: all 185 pass alone, and the
+package passes shuffled ten times.
+
+`make test` on 44ef136 (`.claude/checks/44ef136/`): 902 game and 185 campaign
+tests, all passing. Only test files and docs changed between 2baf6b4 and
+44ef136, so the vmtest and soak runs above stand for it.
+Soaks: none should move.
+
+### Questions for the owner (stage 3, piece 1)
+
+1. **A quest on a world your people are on, while you still have a ship
+   elsewhere.** Recommended: leave it as it is, a ship has to be there; only a
+   run with no ship is different. Alternative: people there are always enough.
+2. **Where a reward goes with no ship.** Recommended, and built: into the
+   colony's storage, the rest on the ground. Alternative: it is kept for the
+   next ship.
+3. **When only children are left awake.** Recommended, and as today: the run
+   ends, as a child cannot work and a world with only children stands still.
+   Alternative: it goes on until the last of them dies or grows up.
+4. **Sleepers shut in rooms with no air, and nobody awake.** Recommended, and
+   built: the run ends, since nobody could ever wake them. Alternative: it goes
+   on, with nothing the player can do.
+
+### The owner's answers (stage 3, piece 1, 2026-12-29)
+
+Shown piece 1, the four questions with their recommendations and
+alternatives, and the three smaller choices below, and asked by the
+coordinating session "Do you approve piece 1 with the four recommendations,
+so I run the full set?", the owner answered: "Approve all four". That is the
+owner's approval of the recommendations; the wording of each is the build
+session's, not the owner's.
+
+1. **A quest on a world your people are on, with a ship elsewhere:** a ship has
+   to be there, as before. Only a run with no ship is different.
+2. **A reward with no ship:** into the colony's storage, the rest on the
+   ground.
+3. **Only children left awake:** the run ends.
+4. **Sleepers shut in rooms with no air, and nobody awake:** the run ends.
+
+The three smaller choices, approved with piece 1:
+
+- To Site and Escape open the colony last on screen.
+- The Crew tab lists everyone on every colony.
+- A meeting queued for a lost ship is dropped.
+
+**To be watched in play** (the coordinator's note, not the owner's; shown to
+the owner before they approved): *question 3,* the run ending when only
+children are left awake, may read as abrupt for a story game.

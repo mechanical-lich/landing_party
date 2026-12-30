@@ -1,0 +1,59 @@
+{"name":"run_end_ships","seed":4343,"config":{"rivalsByCount":true}}
+# Ship combat stage 3, piece 1: the end of a run counts every ship's
+# sleepers (docs/brainstorm/ship_combat_plan.md). A second ship is made and
+# comes into view, her four sleepers woken; everyone awake on both ships
+# dies. Nobody is left on the ship in view, awake or asleep, but the first
+# has sleepers: the run goes on, aboard and on the dashboard. The first ship
+# then goes with them, and it ends.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"VM Ends"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"4343"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"debug","cmd":"wake 1"}
+{"op":"wait","ticks":5}
+{"op":"debug","cmd":"cheat ship science"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"player_ships.#","eq":2}
+{"op":"debug","cmd":"kill colonist"}
+{"op":"wait","ticks":30}
+{"op":"assert","path":"player_ships.0.awake","eq":0}
+{"op":"key","key":"Tab"}
+{"op":"wait_until","path":"player_ships.1.in_view","eq":true,"max_ticks":60}
+{"op":"debug","cmd":"wake 4"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"player_ships.1.asleep","eq":0}
+{"op":"debug","cmd":"kill colonist"}
+{"op":"wait","ticks":10}
+{"op":"debug","cmd":"kill colonist"}
+{"op":"wait","ticks":10}
+{"op":"debug","cmd":"kill colonist"}
+{"op":"wait","ticks":10}
+{"op":"debug","cmd":"kill colonist"}
+{"op":"wait","ticks":10}
+{"op":"debug","cmd":"kill colonist"}
+{"op":"wait","ticks":10}
+{"op":"debug","cmd":"kill colonist"}
+{"op":"wait","ticks":70}
+{"op":"assert","path":"player_ships.1.awake","eq":0}
+{"op":"assert","path":"player_ships.0.awake","eq":0}
+{"op":"assert","path":"campaign.lost","eq":false}
+{"op":"assert","path":"state","eq":"ship"}
+{"op":"screenshot","name":"nobody_on_the_ship_in_view"}
+{"op":"key","key":"O"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"wait","ticks":60}
+{"op":"assert","path":"campaign.lost","eq":false}
+{"op":"click","target":"tab:ships"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"ships_tab_sleepers_left"}
+{"op":"click","target":"row:ships:ship2"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":60}
+{"op":"debug","cmd":"cheat ship lose ship1"}
+{"op":"wait_until","path":"state","eq":"end","max_ticks":60}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"run_ended"}

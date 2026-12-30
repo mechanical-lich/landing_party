@@ -343,6 +343,12 @@ func (cm *CheatModal) runCommand(raw string) {
 		// "ship [make]": a second ship of the player's at the place of the
 		// ship in view (multiple_ships_plan.md, stage 2; nothing in play
 		// makes one yet). Tab or the Colonies tab switches to it.
+		// "ship lose [id]": a ship of the player's gone with all aboard
+		// (ship_removed.go).
+		if len(parts) > 1 && parts[1] == "lose" {
+			cm.loseShip(parts[2:])
+			return
+		}
 		cm.addShip(parts[1:])
 	case "research":
 		if len(parts) < 2 {
