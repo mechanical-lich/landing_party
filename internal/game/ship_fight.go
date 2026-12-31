@@ -49,8 +49,10 @@ func (wm *WorldManager) fighting(sh *playerShip) bool {
 }
 
 // beaten reports a ship of the player's with no hull left: the one place
-// that says what that is. She is never lost: her guns are still, she cannot
-// leave until some hull is mended, and whoever beat her goes.
+// that says what that is. Her guns are still, she cannot leave until some
+// hull is mended, and whoever beat her goes. Beaten in a fight she comes
+// apart unless some is mended in time (ship_lost.go); one with no hull for
+// another reason (a wreck reclaimed) stays as she is.
 func (wm *WorldManager) beaten(sh *playerShip) bool { return sh.record().Crippled() }
 
 // stayReason is why sh cannot leave where she is ("" when she can).
@@ -321,7 +323,8 @@ func (wm *WorldManager) stepFight(sh *playerShip, live *MainState) {
 		f.Shots++
 		wm.strikeOurs(sh, g.HullPerHit, live)
 		if wm.beaten(sh) {
-			wm.endFight(sh, campaign.FightBeaten, fmt.Sprintf("%s has no hull left. The guns are still, and the %s leaves you to it. Mend some of the hull before you travel.", upperFirst(wm.theShip(sh)), loc.Name)) // DRAFT
+			wm.endFight(sh, campaign.FightBeaten, fmt.Sprintf("%s has no hull left. The guns are still, and the %s leaves you to it.", upperFirst(wm.theShip(sh)), loc.Name)) // DRAFT
+			wm.comeApart(sh)
 			return
 		}
 	}

@@ -12,8 +12,9 @@ import (
 )
 
 // A ship of the player's taken out of the game (docs/brainstorm/
-// ship_combat_plan.md, "The build of stage 3", piece 1). Nothing in play
-// does it yet: only the console's "ship lose [id]".
+// ship_combat_plan.md, "The build of stage 3", piece 1). In play a ship is
+// lost by coming apart (ship_lost.go); RemoveShip is only the console's
+// "ship lose [id]".
 //
 // letGoShip is the part a lost ship and a removed one share: she stops being
 // the player's and everything that waited on her is dropped, but her entry

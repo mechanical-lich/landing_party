@@ -164,8 +164,11 @@ func (wm *WorldManager) shipLine(sh *playerShip) string {
 	if sh.driveKept() && sh.driveCondition() <= 99 {
 		s += fmt.Sprintf(" · drive %d", int(sh.driveCondition())) // worn only (ship stations, stage 2a) DRAFT
 	}
-	if sh.rec.HullLost > 0 {
+	if sh.rec.HullLost > 0 && sh.rec.Apart == 0 {
 		s += fmt.Sprintf(" · hull %d/%d", sh.rec.HullLeft(), sh.rec.FullHull()) // DRAFT (ship_fight.go)
+	}
+	if sh.rec.Apart > 0 {
+		s += " · breaks up in " + apartTime(sh.rec.Apart) // DRAFT (ship_lost.go)
 	}
 	awake := fmt.Sprintf("%d awake", len(sh.colonists()))
 	if cap := sh.awakeLimit(); cap > 0 {
@@ -499,8 +502,8 @@ func (cm *CheatModal) addShip(args []string) {
 func shipTitleFor(c *campaign.Campaign, i int) string {
 	rng := rand.New(rand.NewSource(c.Seed*104_723 + int64(i)*7_919 + 31))
 	taken := map[string]bool{}
-	for _, s := range c.ShipsOf(campaign.OwnerPlayer) {
-		taken[s.Title] = true
+	for _, s := range append(c.ShipsOf(campaign.OwnerPlayer), c.LostShips()...) {
+		taken[s.Title] = true // a wreck of theirs keeps her name
 	}
 	typ := shipNameType(c)
 	name := lore.RandomNameSeeded(rng, typ)
@@ -591,6 +594,11 @@ func (wm *WorldManager) RenameShip(id, name string) error {
 	for _, o := range wm.ships {
 		if o != sh && strings.EqualFold(o.title(), name) {
 			return fmt.Errorf("%s already has that name", "another of your ships") // DRAFT
+		}
+	}
+	for _, s := range wm.Campaign.LostShips() {
+		if strings.EqualFold(s.Title, name) {
+			return fmt.Errorf("%s already has that name", "a ship you lost") // DRAFT
 		}
 	}
 	sh.rec.Title = name

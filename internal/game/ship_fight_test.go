@@ -251,8 +251,8 @@ func TestBreakOff(t *testing.T) {
 	}
 }
 
-// With no hull left the ship is not lost: her guns are still, she cannot
-// leave, and Repair Hull has her on her way.
+// With no hull left her guns are still and she cannot leave, and Repair Hull,
+// ordered by itself, has her on her way.
 func TestBeatenShipIsMended(t *testing.T) {
 	wm, sh := fightScene(t, 12, "scout", 0)
 	mustFight(t, wm)
@@ -271,12 +271,13 @@ func TestBeatenShipIsMended(t *testing.T) {
 	for _, e := range people {
 		workerai.SetJob(e, "labourer")
 	}
-	if why := wm.orderRepairHull(sh); why != "" {
-		t.Fatal(why)
+	if sh.repairTask() == nil {
+		t.Fatal("not ordered by itself")
 	}
 	if wm.orderRepairHull(sh) == "" {
 		t.Error("ordered twice")
 	}
+	wm.notices = nil // told, and carried on
 	for i := 0; i < 20000 && sh.rec.HullLeft() < 2*fightCfg().RepairHull; i++ {
 		shipTicks(wm, 1)
 	}

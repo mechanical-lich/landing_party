@@ -151,6 +151,13 @@ type Ship struct {
 	// ship that broke up of it, until she is claimed (ship_wreck.go).
 	HullPast int  `json:"hull_past,omitempty"`
 	Wreck    bool `json:"wreck,omitempty"`
+	// Apart is the ticks left before a ship of the player's, shot to no hull,
+	// comes apart (0: she is not); any hull mended stops it. Lost is a wreck
+	// that was the player's, until she is reclaimed, and Asleep how many
+	// sleep in her pods (ship_lost.go).
+	Apart  int  `json:"apart,omitempty"`
+	Lost   bool `json:"lost,omitempty"`
+	Asleep int  `json:"asleep,omitempty"`
 }
 
 // HullLeft is what is left of the ship's hull, never below 0.

@@ -151,6 +151,12 @@ type WorldManager struct {
 	// claims is the decks whose helm was taken this step, made the
 	// player's ships at the end of it (ship_claim.go). Not saved: a step's.
 	claims []string
+	// breaking is the ships whose clock ran out this tick, lost at the end
+	// of it (ship_lost.go); notices what the player is to be told of a ship,
+	// notePopup what shows it (ship_notice.go). Not saved.
+	breaking  []*playerShip
+	notices   []shipNotice
+	notePopup *noticePopup
 	// prisonLevels is the levels with a prisoner to take to a free cell,
 	// unguarded the levels whose makeshift cell was said to be unguarded,
 	// both refreshed by stepPrisoners (prisoners.go). Not saved.
@@ -533,11 +539,13 @@ func (wm *WorldManager) TickBackground(live *MainState) {
 	for _, sh := range wm.ships {
 		wm.stepStations(sh)    // who stands at the ship's posts, and the upkeep (ship_posts.go)
 		wm.stepGuns(sh, live)  // its guns, ordered to fire (ship_guns.go)
+		wm.stepApart(sh)       // coming apart, held together or not (ship_lost.go)
 		wm.stepFight(sh, live) // the fight it is in (ship_fight.go)
 		wm.stepRepair(sh)      // its Repair Hull order, with metal or without (hull_repair.go)
 		wm.stepAir(sh)         // which compartments aboard have air (air.go)
 		wm.stepTransit(sh)     // a journey under way moves on with the clock (journey.go)
 	}
+	wm.settleLosses() // a ship of the player's that came apart (ship_lost.go)
 	wm.stepDeckAirs() // the ships boarded and the derelicts (air.go)
 	// A race run meets the rival colony on its worlds (checked every 30
 	// ticks: a worker passing a camp is there for moments).
@@ -650,6 +658,12 @@ func (wm *WorldManager) updatePopup() state.StateInterface {
 	if t := wm.encPopup.update(); t != nil || wm.Campaign.Encounter.Pending() {
 		return t // the encounter has the input
 	}
+	if wm.notePopup == nil {
+		wm.notePopup = newNoticePopup(wm)
+	}
+	if t := wm.notePopup.update(); t != nil || len(wm.notices) > 0 {
+		return t
+	}
 	if wm.popup == nil {
 		wm.popup = newIncidentPopup(wm)
 	}
@@ -661,15 +675,19 @@ func (wm *WorldManager) drawPopup(screen *ebiten.Image) {
 		wm.encPopup.draw(screen)
 		return
 	}
+	if wm.notePopup != nil && len(wm.notices) > 0 {
+		wm.notePopup.draw(screen)
+		return
+	}
 	if wm.popup != nil {
 		wm.popup.draw(screen)
 	}
 }
 
-// PopupUp reports whether a popup (an encounter or an incident) has the
-// input.
+// PopupUp reports whether a popup (an encounter, a notice of a ship or an
+// incident) has the input.
 func (wm *WorldManager) PopupUp() bool {
-	return wm.ActiveIncident() != nil || wm.Campaign != nil && wm.Campaign.Encounter.Pending()
+	return wm.ActiveIncident() != nil || len(wm.notices) > 0 || wm.Campaign != nil && wm.Campaign.Encounter.Pending()
 }
 
 // SetPaused toggles the world clock (background ticking); Paused reports it.
@@ -1304,6 +1322,11 @@ func (wm *WorldManager) writeLocation(loc *campaign.Location, s *MainState) erro
 		// A ship's deck is the ship's level (decision 12), saved by its ID
 		// as the player's ships' are.
 		rel = "ship_" + sanitizeName(loc.ID) + ".json.gz"
+		if s := c.DeckShip(loc); s != nil && s.Lost {
+			// The player's own ship's file is written at a save only: until
+			// then the last save still needs her as she was.
+			rel = wreckFilePrefix + sanitizeName(loc.ID) + ".json.gz"
+		}
 	}
 	sf := saveFile{
 		Meta: SaveMeta{
@@ -1411,6 +1434,9 @@ func (wm *WorldManager) buildParked(locID string) (*MainState, error) {
 	materialiseFactions(c, loc, ms.level, ms.scenario)
 	materialiseBoarding(c, loc, ms.level)
 	if loc.Boarding != nil {
+		if rec := c.DeckShip(loc); rec != nil && rec.Lost {
+			ms.foundWreckParty(rec) // a ship of the player's (ship_lost.go)
+		}
 		ms.foundSettlementLate() // the hull alone: its landing spot is aboard
 		ms.locationID = locID    // as addLoaded sets it: the deck's build menu has the helm
 		ms.applyDoctrine()
@@ -2207,9 +2233,9 @@ func (wm *WorldManager) SaveCampaign(s *MainState) error {
 }
 
 // dropGoneShipFiles deletes the level file of every ship no longer in the
-// list (a boarded ship's deck once the ship is wiped for good), once the
-// campaign that no longer names it is written: until then a save on disk
-// may still need it.
+// list (a boarded ship's deck once the ship is wiped for good), and of a
+// lost ship as she was or a reclaimed one's wreck, once the campaign that no
+// longer names it is written: until then a save on disk may still need it.
 func dropGoneShipFiles(c *campaign.Campaign, root string) {
 	entries, err := os.ReadDir(root)
 	if err != nil {
@@ -2217,11 +2243,15 @@ func dropGoneShipFiles(c *campaign.Campaign, root string) {
 	}
 	for _, e := range entries {
 		id, ok := strings.CutPrefix(e.Name(), "ship_")
-		if !ok || e.IsDir() {
+		wreck := false
+		if !ok {
+			id, wreck = strings.CutPrefix(e.Name(), wreckFilePrefix)
+		}
+		if !ok && !wreck || e.IsDir() {
 			continue
 		}
 		id, ok = strings.CutSuffix(id, ".json.gz")
-		if !ok || shipFileNamed(c, id) {
+		if !ok || shipFileNamed(c, id, wreck) {
 			continue
 		}
 		if err := os.Remove(filepath.Join(root, e.Name())); err != nil {
@@ -2230,11 +2260,14 @@ func dropGoneShipFiles(c *campaign.Campaign, root string) {
 	}
 }
 
+// wreckFilePrefix begins the name of a lost ship's level file.
+const wreckFilePrefix = "wreck_"
+
 // shipFileNamed reports whether a ship of the list keeps its level in
-// ship_<id>.json.gz.
-func shipFileNamed(c *campaign.Campaign, id string) bool {
+// ship_<id>.json.gz, or for wreck in wreck_<id>.json.gz.
+func shipFileNamed(c *campaign.Campaign, id string, wreck bool) bool {
 	for _, s := range c.Ships {
-		if s.ID == id || sanitizeName(s.ID) == id {
+		if s.Lost == wreck && (s.ID == id || sanitizeName(s.ID) == id) {
 			return true
 		}
 	}

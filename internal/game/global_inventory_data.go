@@ -38,11 +38,22 @@ func (g *globalInventoryData) aggregateAllSummaries() map[string]int {
 		out[bp] += qty
 	}
 	for id := range g.wm.Campaign.Locations {
+		if g.lostHold(id) {
+			continue
+		}
 		for bp, qty := range g.siteSummary(id) {
 			out[bp] += qty
 		}
 	}
 	return out
+}
+
+// lostHold reports id the wreck of a ship of the player's with nobody of
+// theirs aboard: what is in her is out of reach.
+func (g *globalInventoryData) lostHold(id string) bool {
+	loc := g.wm.Campaign.Locations[id]
+	s := g.wm.Campaign.DeckShip(loc)
+	return s != nil && s.Lost && !isStaffed(g.wm.loaded[id])
 }
 
 type giSiteEntry struct {
@@ -70,7 +81,7 @@ func (g *globalInventoryData) collectSites() []giSiteEntry {
 	}
 	var ids []string
 	for id, loc := range g.wm.Campaign.Locations {
-		if loc.SaveFile == "" && !g.wm.IsLoaded(id) {
+		if loc.SaveFile == "" && !g.wm.IsLoaded(id) || g.lostHold(id) {
 			continue
 		}
 		ids = append(ids, id)

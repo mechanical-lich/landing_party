@@ -44,8 +44,9 @@ func TestFightingANeutralShip(t *testing.T) {
 	}
 }
 
-// No warning against a ship already hostile, nor one of the player's own
-// group, which never turns; nor with Fight shut.
+// No warning of turning them against a ship already hostile, nor one of the
+// player's own group, which never turns: only that the ship may be lost
+// (ship_lost.go). With Fight shut, no warning at all.
 func TestNoWarningWhereNobodyTurns(t *testing.T) {
 	warns := func(change func(wm *WorldManager, sh *playerShip, e *campaign.Encounter)) string {
 		wm, sh := fightScene(t, 12, "scout", 0)
@@ -72,7 +73,11 @@ func TestNoWarningWhereNobodyTurns(t *testing.T) {
 			sh.level().RemoveEntity(sh.guns()[0])
 		},
 	} {
-		if got := warns(change); got != "" {
+		got := warns(change)
+		if strings.Contains(got, "hostile") {
+			t.Errorf("%s: warns of turning them: %q", name, got)
+		}
+		if shut := name == "shut"; shut != (got == "") {
 			t.Errorf("%s: warns %q", name, got)
 		}
 	}

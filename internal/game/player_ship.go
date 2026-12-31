@@ -79,6 +79,17 @@ type playerShip struct {
 	// gunCallWait.
 	mendCalled   *ecs.Entity
 	mendCallWait int
+	// holdCalled is who was put to holding her together while she comes
+	// apart, podRun that everyone was sent to the pods, and podless who awake
+	// aboard has none to go to, at the last look (ship_lost.go). Not saved.
+	holdCalled *ecs.Entity
+	// holdSeen is who they are and how far the work was, holdSince the
+	// clock then; holdTried who got nowhere with it.
+	holdSeen  string
+	holdSince int
+	holdTried map[*ecs.Entity]bool
+	podRun    bool
+	podless   []string
 }
 
 // shipView is what the player is looking at, which is not where any ship

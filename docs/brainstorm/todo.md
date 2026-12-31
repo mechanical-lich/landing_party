@@ -22,10 +22,11 @@ date".
   can be reclaimed", and "Approve all nine" on the rest), and comes before
   stage 2. Three pieces. Piece 1 (a run that goes on with no ship) is on `dev`
   (f9b75aa); to be watched in play: the run ending when only children are left
-  awake. Piece 2 (finishing a ship, the wreck) is built,
-  approved ("Approve both") and checked in full 2026-12-30 (on ef01522), ready
-  to merge, waiting on the owner; to be watched in play: whether a wreck's price is enough against boarding. Piece 3 (losing yours) follows on the owner's
-  word. Stage 2 (they open fire) follows them. One older observation stays open: what attacking a
+  awake. Piece 2 (finishing a ship, the wreck) is on `dev` (05d7ecc); to be
+  watched in play: whether a wreck's price is enough against boarding. Piece 3
+  (losing yours) is built and approved 2026-12-30 ("Approve all three", see
+  "As built (stage 3, piece 3)"), its full checks to run; to be looked at
+  again in stage 2: whether she is too easy to save with metal aboard. Stage 2 (they open fire) follows them. One older observation stays open: what attacking a
   neutral ship costs beyond that faction turning hostile.
 - The airlocks' open questions are answered (2026-12-23): refill time by room
   size and only airlock doors passing air are confirmed as built; no change
@@ -38,8 +39,9 @@ date".
 
 ### Pick up here
 
-1. On the owner's word, ship combat stage 3's piece 3: losing yours
-   (`ship_combat_plan.md`, "The build of stage 3").
+1. Ship combat stage 3's piece 3 (losing yours), approved: the full checks,
+   then the merge. After it, on the owner's word,
+   stage 2 (they open fire).
 2. On the owner's word, 2b stage 3 (failing, the reserve, the emergency
    suit-up).
 3. On the owner's word: people work the airlock, stage 2 (outside at

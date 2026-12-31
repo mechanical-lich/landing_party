@@ -125,7 +125,11 @@ func (wm *WorldManager) checkRunOver() bool {
 	}
 	wm.Campaign.Lost = true
 	message.PostMessage("Mission", "All colonists are lost. The expedition ends here.")
-	wm.end = NewCampaignEndState("No colonists remained to carry on.")
+	line := "No colonists remained to carry on."
+	if l := wm.wreckLine(); l != "" {
+		line += "\n" + l // decision 5: they alone do not keep it going
+	}
+	wm.end = NewCampaignEndState(line)
 	return true
 }
 

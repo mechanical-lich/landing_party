@@ -38,6 +38,7 @@ var emergencySources = []func(s *MainState) (emergency, bool){
 	gunsEmergency,
 	stationsEmergency,
 	hullEmergency,
+	podlessEmergency,
 }
 
 // emergencies is what is wrong aboard sh now; her deck need not be on screen.
@@ -135,7 +136,21 @@ func hullEmergency(s *MainState) (emergency, bool) {
 	if s.wm.beaten(sh) {
 		text = "NO HULL LEFT - MEND IT TO TRAVEL" // DRAFT
 	}
+	if r.Apart > 0 {
+		text = "BREAKING UP IN " + apartTime(r.Apart) + " - HOLD HER"                                         // DRAFT (ship_lost.go)
+		return emergency{shipAlert{Key: "hull", Text: text, Order: -2}, "The hull is nearly gone.", ""}, true // DRAFT
+	}
 	return emergency{shipAlert{Key: "hull", Text: text, Order: 1}, "The hull is nearly gone.", "The hull will hold again."}, true // DRAFT
+}
+
+// podlessEmergency is people awake aboard a ship coming apart who have no pod
+// to go to: they die with her if they stay (ship_lost.go).
+func podlessEmergency(s *MainState) (emergency, bool) {
+	sh := s.wm.shipOfState(s)
+	if r := sh.record(); r == nil || r.Apart <= 0 || len(sh.podless) == 0 {
+		return emergency{}, false
+	}
+	return emergency{shipAlert{Key: "no_pod", Text: fmt.Sprintf("NO POD FOR %d - SEND THEM OFF", len(sh.podless)), Order: -1}, "", ""}, true // DRAFT
 }
 
 // noteEmergencies tells sh's log of each emergency that has begun or ended

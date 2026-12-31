@@ -2,6 +2,7 @@ package game
 
 import (
 	"image/color"
+	"strings"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/mechanical-lich/landing_party/internal/config"
@@ -52,7 +53,9 @@ func (e *CampaignEndState) Draw(screen *ebiten.Image) {
 	screen.Fill(color.RGBA{6, 8, 16, 255})
 	mlge_text.Draw(screen, title, 44, cx-len(title)*44*3/10/2, 220, tcol)
 	if e.detail != "" {
-		mlge_text.Draw(screen, e.detail, 16, cx-len(e.detail)*16*3/10/2, 300, color.RGBA{190, 205, 225, 255})
+		for i, l := range strings.Split(e.detail, "\n") {
+			mlge_text.Draw(screen, l, 16, cx-len(l)*16*3/10/2, 300+i*26, color.RGBA{190, 205, 225, 255})
+		}
 	}
 	e.backBtn.Draw(screen)
 	minui.FlushOverlays(screen)

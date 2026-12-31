@@ -1,0 +1,42 @@
+{"name":"ship_lost_all","seed":777,"config":{"rivalsByCount":true}}
+# Ship combat, stage 3, piece 3: the last ship lost with nobody sent down.
+# Everyone aboard is in a pod when she breaks up, so nobody is left awake:
+# the run ends, and the last screen says who still sleeps in the wreck.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"VM All"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"777"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"wait","ticks":5}
+{"op":"debug","cmd":"wake 4"}
+{"op":"debug","cmd":"hour 7"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"row:locList:start"}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"campaign.in_orbit","eq":true}
+{"op":"click","target":"dash:returnShipBtn"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":60}
+{"op":"wait","ticks":3}
+{"op":"debug","cmd":"place autocannon -3 3"}
+{"op":"debug","cmd":"hold munitions 20"}
+{"op":"debug","cmd":"strip metal bags"}
+{"op":"debug","cmd":"rival_expedition mirror military deliver"}
+{"op":"debug","cmd":"prisoners ship 5"}
+{"op":"wait","ticks":5}
+{"op":"screenshot","name":"contact_says_the_risk"}
+{"op":"click","target":"popup:fight"}
+{"op":"wait_until","path":"guns.fight.on","eq":false,"max_ticks":12000}
+{"op":"assert","path":"guns.fight.ended","eq":"beaten"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"lost_ship.notice","contains":"coming apart"}
+{"op":"assert","path":"lost_ship.lines","contains":"no metal aboard"}
+{"op":"click","target":"popup:go"}
+{"op":"wait_until","path":"state","eq":"end","max_ticks":3400}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"run_ended"}

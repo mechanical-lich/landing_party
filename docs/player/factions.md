@@ -191,6 +191,17 @@ and search her lockers. One person at her helm makes her yours, with:
 | Holes | what the fight made | about a dozen more, 2 metal each; no air until they are patched |
 | FTL | her own drive works | dead: regular speed until you build a drive |
 
+**Losing your own ship.** <!-- DRAFT --> With the last of her hull gone your
+ship comes apart in four hours (50 seconds at normal speed; a pause stops the
+clock). Your crew try to mend the first of her hull, which saves her: with
+somebody up and 5 metal aboard they nearly always do, without metal they do
+not. Meanwhile you can send people and cargo down, or across to another ship.
+At the last everyone aboard makes for a free pod; anyone awake when she goes
+dies. Her **wreck** stays there with your sleepers in it. Bring people to it, in
+whole enviro outfits, and one of them at her helm has her again, with her name,
+hold, stations and damage, no hull, and a dead FTL drive. With nobody of yours
+awake anywhere and nobody to wake on another ship, the expedition ends.
+
 Every answer is decided from the campaign seed, so loading a save and
 answering the same way gives the same result.
 

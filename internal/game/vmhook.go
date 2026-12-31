@@ -463,6 +463,12 @@ func vmWorldState(out map[string]any, wm *WorldManager) {
 	if p := vmPosts(wm); p != nil {
 		out["posts"] = p // the bridge and the Engineer (ship stations, stage 2a), once there is something to say
 	}
+	if sh := wm.viewedShip(); sh != nil && sh.rec.HullLost > 0 {
+		out["player_hull"] = sh.rec.HullLeft()
+	}
+	if l := vmLost(wm); l != nil {
+		out["lost_ship"] = l // coming apart, or lost (ship_lost.go)
+	}
 	if g := vmGuns(wm); g != nil {
 		out["guns"] = g // the ship's guns (ship combat, stage 1), with any aboard
 	}
@@ -1419,6 +1425,14 @@ func vmPopupTarget(wm *WorldManager, name string) (guest.Rect, bool) {
 		}
 		return minuitarget.Element(wm.encPopup.modal.FindChildByID(id))
 	}
+	// A notice of a ship: popup:go, popup:pause, popup:view.
+	if wm != nil && wm.notePopup != nil && len(wm.notices) > 0 {
+		id := map[string]string{"go": "notice_go", "pause": "notice_pause", "view": "notice_view"}[name]
+		if id == "" {
+			return guest.Rect{}, false
+		}
+		return minuitarget.Element(wm.notePopup.modal.FindChildByID(id))
+	}
 	if wm == nil || wm.popup == nil || wm.ActiveIncident() == nil {
 		return guest.Rect{}, false
 	}
@@ -1529,7 +1543,7 @@ func vmCandidates(cur state.StateInterface) []string {
 		"modal:colonistModal:close", "modal:craftingModal:close", "modal:researchModal:close",
 		"inspect:close", "inspect:wake", "inspect:sleep", "inspect:pick", "inspect:crop", "inspect:sow", "inspect:slaughter", "inspect:launch", "yard:gap", "yard:helm", "yard:helm_up", "yard:stairs", "yard:spot", "airlock:0", "airlock:1", "airlock:2", "airlock:3", "airlock:4", "airlock:5", "airlock:in0", "airlock:out0", "airlock:waiting", "dash:podsBtn", "dash:tmFTL", "dash:tmRegular", "dash:tmCancel", "btn:ff", "unittab:who", "unittab:work", "unittab:status", "unittab:gear", "focused",
 		"tutorial:skip", "tutorial:manual", "tutorial:close", "tutorial:collapse",
-		"popup:pause", "popup:travel", "popup:ignore", "popup:evade", "popup:board", "popup:parley",
+		"popup:pause", "popup:travel", "popup:ignore", "popup:evade", "popup:board", "popup:parley", "popup:go",
 		"hud:cat_orders", "hud:cat_walls", "hud:cat_floors", "hud:cat_stairs", "hud:cat_structures", "hud:cat_doors",
 		"hud:order_dig", "hud:order_mine", "hud:build_storage_locker", "hud:build_bed",
 		"hud:build_basic_workbench", "hud:build_research_lab",
@@ -1783,6 +1797,23 @@ func vmDebug(cur state.StateInterface, cmd string) (string, error) {
 			return "hit", nil
 		}
 		return wm.viewedShip().hitStation(strings.TrimSpace(rest))
+	case "apart":
+		// "apart [ticks]": the hull of the ship in view is gone and she comes
+		// apart, as when she is beaten; with ticks, so many are left on her
+		// clock (ship combat stage 3, piece 3).
+		wm := vmWorld(cur)
+		if wm == nil || wm.viewedShip() == nil {
+			return "", fmt.Errorf("usage: apart [ticks] (needs a ship)")
+		}
+		sh := wm.viewedShip()
+		if sh.rec.Apart == 0 {
+			sh.rec.HullLost = sh.rec.FullHull()
+			wm.comeApart(sh)
+		}
+		if n, err := strconv.Atoi(strings.TrimSpace(rest)); err == nil && n > 0 {
+			sh.rec.Apart = n
+		}
+		return fmt.Sprintf("%s: %d ticks left", sh.title(), sh.rec.Apart), nil
 	case "drive":
 		// "drive restore" repairs the drive now; "drive part" puts its part
 		// in the ship's hold (the damaged opening); "drive wear <n>" puts the
@@ -4830,6 +4861,33 @@ func vmPosts(wm *WorldManager) map[string]any {
 		"awake_limit": sh.awakeLimit()}
 	if t := sh.transit(); t != nil {
 		out["gained"], out["lost"], out["elapsed"], out["nav"] = t.Gained, t.Lost, t.Elapsed, t.Nav
+	}
+	return out
+}
+
+// vmLost is the ship in view coming apart, the wrecks that were the
+// player's, and the notice up; nil with none of these.
+func vmLost(wm *WorldManager) map[string]any {
+	if wm == nil || wm.Campaign == nil {
+		return nil
+	}
+	out := map[string]any{}
+	if r := wm.viewedShip().record(); r != nil && r.Apart > 0 {
+		out["apart"], out["podless"] = r.Apart, len(wm.viewedShip().podless)
+	}
+	if lost := wm.Campaign.LostShips(); len(lost) > 0 {
+		var w []any
+		for _, s := range lost {
+			w = append(w, map[string]any{"id": s.ID, "title": s.Title, "asleep": s.Asleep, "location_id": s.LocationID})
+		}
+		out["wrecks"] = w
+	}
+	if len(wm.notices) > 0 {
+		out["notice"] = wm.notices[0].title
+		out["lines"] = strings.Join(wm.notices[0].lines, " ")
+	}
+	if len(out) == 0 {
+		return nil
 	}
 	return out
 }

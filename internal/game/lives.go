@@ -193,6 +193,8 @@ func (wm *WorldManager) wakeReason(pod *ecs.Entity) string {
 		return noPowerPod // DRAFT
 	case wm.podAirless(pod):
 		return noAirPod // DRAFT
+	case wm.stepsOutAirless(pod):
+		return noAirStart
 	}
 	if wm.isFoundPod(pod) {
 		// Woken into the landing party, where it stands: someone of the

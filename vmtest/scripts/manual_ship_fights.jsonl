@@ -21,3 +21,6 @@
 {"op":"click","at":[150,529]}
 {"op":"wait","ticks":5}
 {"op":"screenshot","name":"wrecks_page"}
+{"op":"click","at":[150,549]}
+{"op":"wait","ticks":5}
+{"op":"screenshot","name":"losing_your_ship_page"}

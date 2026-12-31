@@ -1,8 +1,8 @@
 {"name":"ship_fight_lost","seed":102,"config":{"rivalsByCount":true}}
 # Ship combat, stage 1, piece 2a: getting away from a fight, and losing one.
 # Against a military rival: hold fire, break off (one try or more). Met
-# again, and fought to the end: no hull left, the guns still, no travel
-# until some hull is mended; the holes are patched meanwhile.
+# again, and fought to the end: no hull left, the guns still, and she comes
+# apart until her crew mend some of it (stage 3, piece 3: ship_held).
 {"op":"wait","ticks":10}
 {"op":"click","target":"title:new"}
 {"op":"click","target":"title:name"}

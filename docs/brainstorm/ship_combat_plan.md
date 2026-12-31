@@ -17,8 +17,9 @@ emergencies, the manual) is built, approved and merged on `dev` 2026-12-23
 2026-12-27, see "Stage 3: losing (design note, 2026-12-27)"; its piece 1 (a
 run that goes on with no ship) is built, approved and merged on `dev`
 (f9b75aa), see "As built (stage 3, piece 1)"; its piece 2 (finishing a ship,
-and the wreck) is built, approved and checked in full 2026-12-30, ready to
-merge, waiting on the owner, see "As built (stage 3, piece 2)". The rest a plan. Written 2026-12-02 against dev at 45ea2d4. Brought up to date 2026-12-22 against
+and the wreck) is built, approved and merged on `dev` (05d7ecc), see "As built
+(stage 3, piece 2)"; its piece 3 (losing yours) is built and approved
+2026-12-30, its full checks to run, see "As built (stage 3, piece 3)". The rest a plan. Written 2026-12-02 against dev at 45ea2d4. Brought up to date 2026-12-22 against
 dev at 6bd98d5: "What exists today" rewritten, notes on the decisions, a
 new cut of the stages, and a design note for stage 1. The owner approved
 the note's ten recommendations the same day (see "Decisions (owner,
@@ -2944,3 +2945,154 @@ The small choices, under "Settled in the build", are approved with it.
 **The coordinator's note, not the owner's** (shown to the owner before they
 approved): the real check on finishing comes in stage 2, when ships fire back
 and four unanswered shots stop being free.
+
+## As built (stage 3, piece 3)
+
+Built 2026-12-30 on `claude/ship-combat-losing-yours-b98ae4`, from 05d7ecc.
+Approved by the owner the same day (see "The owner's answers (stage 3, piece
+3)"). Quick checks only so far; the full set is still to run. Not split; a
+lost ship can be reclaimed. Every text and number is DRAFT.
+
+**How it plays.** Lose the last of your hull in a fight and a popup says your
+ship is coming apart: four hours, 50 seconds at normal speed. The clock stops
+in a pause, and is on the screen wherever you are. Somebody goes straight to
+mending her, and the first 10 hull saves her. While she holds you can beam
+people and cargo down, or across to another ship. At the last everyone aboard
+runs for a pod. Then she breaks up. Whoever is awake dies; the sleepers stay
+asleep in her wreck, marked on the Star Map. You go on from another ship, or
+from your colonies. Bring people back to the wreck and one of them at her helm
+has her again, as she was: her name, her hold, her stations, her damage. Mend
+some hull, patch the rooms, wake your people.
+
+**How a player gets there today.** Only by choosing Fight at Contact. A
+warship beats a ship with one gun nearly every time, so: meet one, fight, do
+not break off, and have no metal aboard.
+
+**Numbers** (`generation.json` `travel.stations.guns.fight`): `apart_ticks`
+3,000; `pod_ticks` 500 (how long before the end they run); `wreck_holes` 12, as
+a rival's. In code: another is tried after 350 ticks of no progress
+(`holdPatience`).
+
+**The code.** `campaign/ship_lost.go` (`LoseShip`, `Reclaim`),
+`game/ship_lost.go` (the clock, holding her, the pods, the loss),
+`game/ship_notice.go` (the popup). In `the_ship.md`, "Losing the player's
+ship".
+
+### How often the crew save her
+
+*Measured* (`TestHoldTable`): a colony ship with one gun, fresh from her
+first fight, beaten by a warship, ten seeds a row.
+
+| Awake | Metal aboard | Saved | Ticks |
+|---|---|---|---|
+| 1 | yes | 10 of 10 | 612 to 922 |
+| 2 | yes | 10 of 10 | 612 to 922 |
+| 6 | yes | 10 of 10 (19 of 19 on more seeds) | 582 to 1,392 |
+| 9 | yes | 10 of 10 (19 of 19) | 592 to 2,322 |
+| 12 | yes | 10 of 10 | 522 to 912 |
+| 2, 6, 9 or 12 | none | 0 of 10 each | |
+
+So metal decides it, not how many are up: 5 metal and one person on their
+feet. The note measured 6 of 8 with two awake, over eight meetings a row, a
+crew worn by the fights before. With the order alone and nobody put to it, as
+the note has it, two awake also saved her 10 of 10 (to 1,892 ticks). See
+question 1.
+
+### Settled in the build
+
+- **Somebody is put to it.** Repair Hull is ordered, and one person called to
+  it before patching. Two in one doorway could change places for ever (one
+  seed in twenty, she was lost with metal aboard), so another is then tried.
+  Taking the order back stops it.
+- **The game goes back to normal speed** as it begins: at the fastest it would
+  be four seconds.
+- **The popup** also says when nobody is anywhere else, so that the run would
+  end with her.
+- **Those down are carried to a pod** if somebody is on their feet. A robot,
+  a prisoner, and one who dreads the pods has none.
+- **Pods.** The note's four in twelve who found none: their pods were behind
+  rubble never dug out. The alert counts them ("NO POD FOR 4"). People were
+  also sent to a pod in a room with no air, which refused them; it is now
+  passed over.
+- **Her own wreck is boarded in her start room,** not at the airlock, and a
+  party may use her hold and racks before it has the helm.
+- **Her bridge may be behind rubble** still. Then a Miner has to dig first.
+- **No store is wrecked,** as with a rival's wreck, so her whole hold is there.
+- **Waking** needs air in the start room too, but not with nobody awake
+  aboard: nobody else could ever patch it, and the run would end.
+- **A save made before the loss** still has her whole: the wreck has a file of
+  its own (`wreck_<id>.json.gz`).
+- **Not in the guided first landing:** no clock runs, as before.
+
+### Where the note was wrong or thin
+
+- "Rooms have no air until patched" is so while she is a wreck. Hers again,
+  her rooms close off from one another, and those with no hole of their own
+  fill by themselves.
+- The four things today's claim would do to her are true, and go by keeping
+  her settlement's name: her racks, her hold and what was built aboard are
+  owned by it.
+- "That she is a wreck needs no mark" was wrong already in piece 2. Here a
+  second mark, `Ship.Lost`, says she was the player's.
+
+### On decision 5
+
+The coordinator's worry shows at once. With no colony, everyone running for
+the pods lives, and that ends the run: "30 still sleep aboard the wreck of the
+Hollow Courier", all thirty alive and unhurt, nobody dead. It is the usual end
+of a ship lost early, unless the player sends somebody down. The popup now says
+so while there is time. See question 2.
+
+### Checks
+
+Run: `go build ./...`; `go vet` on the two packages; the new tests
+(`ship_lost_test.go`) each alone in its own process, and three times shuffled
+with the fight's and the finishing's; some 390 neighbouring game tests by name
+and the campaign's ship, fight, claim and faction ones, shuffled; the other
+packages; `make vmtest-check` (`vmhook.go` is touched); 15 vmtest scripts,
+`ship_held`, `ship_lost` and `ship_lost_all` new, all passing.
+Not run: `make test` in full, `make vmtest-all`, any soak, `history-dump` (the
+daily step is not changed).
+
+Soaks: none should move. `internal/workerai` is not touched, and everything
+here waits on a ship of the player's beaten in a fight, which no soak has. The
+one change outside a fight is which pod someone is sent to when a room aboard
+has no air.
+
+Save version 19: `Ship.Apart`, `Ship.Lost`, `Ship.Asleep`. An older save is
+refused with the usual line, "start a new expedition".
+
+**Art.** None made. Stand-ins: the hole, scorch and wreckage tiles, the grey
+ship marker, the plain popup. Wanted: a broken-hull marker for the Star Map,
+one that tells yours from a rival's; a picture for the two popups; an alarm for
+the countdown and a sound for her breaking up.
+
+**Seen, not touched** (older): with two ships, the "ABOARD ..." label is drawn
+over the top alert, as the guns' panel is.
+
+### Questions for the owner (stage 3, piece 3)
+
+1. **Is she too easy to save?** With 5 metal aboard and one person up she was
+   saved every time. Recommended: leave it, and look again in stage 2, when
+   fights come to ships with nobody up and crews already hurt. Alternative:
+   make it harder now, with more metal or more work for the first of the hull.
+2. **When everyone reaches a pod and you have nobody elsewhere, does the run
+   end?** Recommended, and built, as decided: yes, and the popup warns of it.
+   Alternative: the one the note set aside, that the wreck wakes one of them,
+   alone, to try to make her a ship again.
+3. **Do you beam straight into your own wreck?** Recommended, and built: yes,
+   into her start room, as you always come aboard her. Alternative: outside
+   her airlock, which is forced, as on a rival's wreck.
+
+### The owner's answers (stage 3, piece 3, 2026-12-30)
+
+Shown piece 3, the three questions with their recommendations and
+alternatives, and how often she is saved, and asked by the build session "Do
+you approve piece 3 with all three recommendations?", the owner answered:
+"Approve all three". That is the owner's approval of the recommendations; the
+wording of each is the build session's, not the owner's.
+
+1. **She stays as easy to save as built,** to be looked at again in stage 2.
+2. **The run ends** when everyone is in a pod and nobody is elsewhere; the
+   popup warns of it.
+3. **You beam straight into your own wreck,** into her start room.

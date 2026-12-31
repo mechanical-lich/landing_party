@@ -304,7 +304,10 @@ func (sh *playerShip) fitClaimedAirlocks(lvl *world.Level) {
 // when it holds its air (a rival's ship, sealed), else (a derelict, a deck
 // built before decision 36) how many holes it has and who of the player's
 // aboard has nothing against it.
-func (sh *playerShip) claimedAirLine() string {
+//
+// A ship that was theirs before (back) has rooms that close off from one
+// another, and those with no hole of their own fill by themselves.
+func (sh *playerShip) claimedAirLine(back bool) string {
 	lvl := sh.level()
 	if lvl == nil {
 		return ""
@@ -317,6 +320,9 @@ func (sh *playerShip) claimedAirLine() string {
 	line := fmt.Sprintf("Her hull is open to space in %d places: she has no air until they are patched.", len(sh.breaches())) // DRAFT
 	if len(sh.breaches()) == 0 {
 		line = "She has no air: something stands open to space. Look to her airlock." // DRAFT
+	}
+	if back && len(sh.breaches()) > 0 {
+		line = fmt.Sprintf("Her hull is open to space in %d places. A room has air again once its own holes are patched, and her people can be woken when their pods' room and the room they step out into have it.", len(sh.breaches())) // DRAFT
 	}
 	var bare []string
 	for _, e := range sh.colonists() {

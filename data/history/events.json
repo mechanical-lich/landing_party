@@ -4681,6 +4681,27 @@
       "text": "{date}: near {site} the colonists fought the {ship} and were beaten. She left them drifting."
     },
     {
+      "id": "ship_lost",
+      "_text": "DRAFT: ship_combat_plan.md stage 3, piece 3. A ship of the player's broke up.",
+      "live": true,
+      "fills": [
+        "ship",
+        "dead",
+        "asleep"
+      ],
+      "text": "{date}: near {site} the {ship} came apart, beaten in a fight. {dead}, and {asleep}. Her wreck lies there."
+    },
+    {
+      "id": "ship_reclaimed",
+      "_text": "DRAFT: ship_combat_plan.md stage 3, piece 3. A lost ship is the player's again.",
+      "live": true,
+      "fills": [
+        "ship",
+        "asleep"
+      ],
+      "text": "{date}: near {site} the colonists took the helm of the {ship} again, {asleep}."
+    },
+    {
       "id": "faction_ship_destroyed",
       "_text": "DRAFT: ship_combat_plan.md stage 3, piece 2. The player finished a crippled ship: she broke up with all aboard.",
       "live": true,

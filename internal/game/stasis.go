@@ -135,8 +135,13 @@ func (wm *WorldManager) podFor(e *ecs.Entity) *ecs.Entity {
 
 // podApproach is the nearest free pod aboard the ship e can walk to (only
 // want, when it is given) and the reachable open tile beside it nearest to
-// e.
+// e. A pod in a room without air takes nobody, so it is passed over.
 func (sh *playerShip) podApproach(e, want *ecs.Entity) (*ecs.Entity, int, int) {
+	return sh.podApproachBut(e, want, nil)
+}
+
+// podApproachBut is podApproach, but for the pods of not.
+func (sh *playerShip) podApproachBut(e, want *ecs.Entity, not map[*ecs.Entity]bool) (*ecs.Entity, int, int) {
 	pc, ok := entityPos(e)
 	if !ok || sh.level() == nil {
 		return nil, 0, 0
@@ -145,11 +150,11 @@ func (sh *playerShip) podApproach(e, want *ecs.Entity) (*ecs.Entity, int, int) {
 	var best *ecs.Entity
 	bestD, ax, ay := -1, 0, 0
 	for _, p := range sh.pods() {
-		if (want != nil && p != want) || components.StasisPodOf(p).Sleeper != nil || components.StasisPodOf(p).Unpowered || sh.podClaimed(p, e) {
+		if (want != nil && p != want) || not[p] || components.StasisPodOf(p).Sleeper != nil || components.StasisPodOf(p).Unpowered || sh.podClaimed(p, e) {
 			continue
 		}
 		ppc, _ := entityPos(p)
-		if ppc.GetZ() != pc.GetZ() {
+		if ppc.GetZ() != pc.GetZ() || want == nil && sh.level().Airless(ppc.GetX(), ppc.GetY(), ppc.GetZ()) {
 			continue
 		}
 		for dy := -1; dy <= 1; dy++ {

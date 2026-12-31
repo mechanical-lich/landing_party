@@ -391,6 +391,9 @@ func (d *DashboardState) headerText(short bool) string {
 	// (ship_posts.go), life support while worn (life_support.go), the
 	// transit shield (FTL plan, stage 4).
 	parts := []string{fmt.Sprintf("Fuel: %d", d.fuelAvailable())}
+	if l := d.wm.apartLine(nil); l != "" {
+		parts = append([]string{l}, parts...) // a ship of the player's coming apart (ship_lost.go)
+	}
 	if sh.hasShieldRun() {
 		if dl := sh.driveHeader(); dl != "" {
 			parts = append(parts, dl)

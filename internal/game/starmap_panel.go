@@ -301,6 +301,11 @@ func (p *starMapPanel) refreshLocations() {
 			tag = "  [held beside you]" // DRAFT
 		} else if loc.Boarding != nil && loc.Boarding.Derelict {
 			tag = "  [derelict, no owner]" // DRAFT
+		} else if s := p.campaign.DeckShip(loc); s != nil && s.Lost {
+			tag = "  [your wreck]" // DRAFT
+			if s.Asleep > 0 {
+				tag = fmt.Sprintf("  [yours, %d asleep]", s.Asleep) // DRAFT
+			}
 		} else if s := p.campaign.DeckShip(loc); s != nil && s.Wreck {
 			tag = "  [wreck, no owner]" // DRAFT
 		} else if loc.Boarding != nil {

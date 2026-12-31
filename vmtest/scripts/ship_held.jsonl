@@ -1,0 +1,51 @@
+{"name":"ship_held","seed":777,"config":{"rivalsByCount":true}}
+# Ship combat, stage 3, piece 3 (docs/brainstorm/ship_combat_plan.md): six
+# awake and metal aboard, beaten by a warship over a world. The ship comes
+# apart; the popup and the countdown say so; the crew mend the first of her
+# hull by themselves and she is saved.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"VM Held"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"777"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"wait","ticks":5}
+{"op":"debug","cmd":"wake 6"}
+{"op":"debug","cmd":"hour 7"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"row:locList:start"}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"campaign.in_orbit","eq":true}
+{"op":"click","target":"dash:returnShipBtn"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":60}
+{"op":"wait","ticks":3}
+{"op":"debug","cmd":"place autocannon -3 3"}
+{"op":"debug","cmd":"hold munitions 20"}
+{"op":"debug","cmd":"rival_expedition mirror military deliver"}
+{"op":"debug","cmd":"prisoners ship 5"}
+{"op":"wait","ticks":5}
+{"op":"screenshot","name":"contact_says_the_risk"}
+{"op":"click","target":"popup:fight"}
+{"op":"wait_until","path":"guns.fight.on","eq":false,"max_ticks":12000}
+{"op":"assert","path":"guns.fight.ended","eq":"beaten"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"lost_ship.notice","contains":"coming apart"}
+{"op":"screenshot","name":"coming_apart"}
+{"op":"click","target":"popup:go"}
+{"op":"wait","ticks":10}
+{"op":"click","target":"modal:structurePanel:close"}
+{"op":"wait","ticks":10}
+{"op":"assert","path":"lost_ship.apart","gte":2900}
+{"op":"screenshot","name":"countdown"}
+{"op":"wait_until","path":"player_hull","gte":10,"max_ticks":2400}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"lost_ship","eq":null}
+{"op":"screenshot","name":"she_holds"}
+{"op":"wait","ticks":3000}
+{"op":"assert","path":"state","eq":"ship"}
+{"op":"assert","path":"lost_ship","eq":null}

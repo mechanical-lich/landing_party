@@ -54,6 +54,9 @@ func ourPeopleOn(ms *MainState) bool {
 func (wm *WorldManager) finishLines(sh *playerShip, rec *campaign.Ship) []string {
 	switch {
 	case rec.Wreck:
+		if rec.Lost {
+			return []string{"The wreck of your own ship. Beam people over with metal and fuel: whoever takes her helm has her again."} // DRAFT
+		}
 		return []string{"She is a wreck. Beam people over with metal and fuel: whoever takes her helm makes her yours."} // DRAFT
 	case !wm.finishable(sh, rec):
 		return nil
@@ -107,8 +110,8 @@ func killAllAboard(ms *MainState) {
 // tearHull opens n tiles of the hull on lvl, a hole here and a hole there as
 // hits open them, each beside deck that can be walked to from the helm once
 // the rubble is dug out, so that all can be patched. What stands where a hole
-// is torn from is wrecked or scorched as by a hit, but never a store: what
-// her hold has left is in it. It returns how many it opened.
+// is torn from is wrecked or scorched as by a hit, but never a store, as what
+// her hold has left is in it, nor a pod with someone asleep. It returns how many it opened.
 func tearHull(lvl *world.Level, rng *rand.Rand, n int) int {
 	cfg := gunsCfg()
 	deck := patchableFrom(lvl, hullDeck(lvl))
@@ -119,11 +122,12 @@ func tearHull(lvl *world.Level, rng *rand.Rand, n int) int {
 	for tries := 0; opened < n && tries < 10*n; tries++ {
 		at := deck[rng.Intn(len(deck))]
 		opened += len(openHull(lvl, deck, at, min(1+rng.Intn(max(cfg.HoleTiles, 1)), n-opened), rng))
-		store := false
+		spared := false
 		for _, e := range entitiesOn(lvl, at) {
-			store = store || e.HasComponent(components.Storage)
+			p := components.StasisPodOf(e)
+			spared = spared || e.HasComponent(components.Storage) || p != nil && p.Sleeper != nil
 		}
-		if !store {
+		if !spared {
 			damageTile(lvl, at, rng, cfg)
 		}
 	}

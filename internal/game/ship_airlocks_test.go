@@ -311,7 +311,7 @@ func TestClaimedRivalShipHasAir(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if l := sh.claimedAirLine(); l != "" {
+	if l := sh.claimedAirLine(false); l != "" {
 		t.Errorf("the claim's line tells of the air: %q", l)
 	}
 	stripVacuumGear(party[1])
@@ -380,7 +380,7 @@ func TestClaimedShipPatchedHasAir(t *testing.T) {
 	if z := sh.breaches()[0][2]; z == ship.HullDeck {
 		t.Fatal("the claimed deck is HullDeck: listing breaches on other decks is not tried")
 	}
-	if l := sh.claimedAirLine(); !strings.Contains(l, fmt.Sprint(holes)) || strings.Contains(l, "No full outfit") {
+	if l := sh.claimedAirLine(false); !strings.Contains(l, fmt.Sprint(holes)) || strings.Contains(l, "No full outfit") {
 		t.Errorf("the claim's line with everyone suited: %q", l)
 	}
 	if a, ok := airAlert(sh.ms); !ok || a.Text != "NO AIR ABOARD" {
@@ -393,7 +393,7 @@ func TestClaimedShipPatchedHasAir(t *testing.T) {
 		t.Fatal("a party member in the full outfit is unprotected")
 	}
 	stripVacuumGear(party[1])
-	if l := sh.claimedAirLine(); !strings.Contains(l, colonistName(party[1])) || strings.Contains(l, colonistName(party[0])) {
+	if l := sh.claimedAirLine(false); !strings.Contains(l, colonistName(party[1])) || strings.Contains(l, colonistName(party[0])) {
 		t.Errorf("the claim's line with %s unprotected: %q", colonistName(party[1]), l)
 	}
 	if together(home, sh) {

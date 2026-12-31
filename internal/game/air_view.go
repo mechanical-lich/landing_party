@@ -143,6 +143,22 @@ func airAlert(s *MainState) (shipAlert, bool) {
 	return shipAlert{Key: "no_air", Text: text, Order: 1, At: &at[0]}, true
 }
 
+// noAirStart is why a sleeper is not woken into a start room without air.
+const noAirStart = "no air in the room they step out into" // DRAFT
+
+// stepsOutAirless reports a pod aboard one of the player's ships whose
+// sleeper would step out into a start room without air. With nobody awake
+// aboard they may be woken all the same: nobody else can close it up.
+func (wm *WorldManager) stepsOutAirless(pod *ecs.Entity) bool {
+	sh := wm.shipOfPod(pod)
+	if sh == nil || !sh.level().Air.Any() || len(sh.colonists()) == 0 {
+		return false
+	}
+	x, y, z := sh.hull().Center()
+	x, y, z = freeLandingTile(sh.level(), x, y, z)
+	return sh.level().Airless(x, y, z)
+}
+
 // podAirless reports a pod aboard one of the player's ships standing
 // without air.
 func (wm *WorldManager) podAirless(pod *ecs.Entity) bool {

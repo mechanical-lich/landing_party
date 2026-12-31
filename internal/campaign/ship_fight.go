@@ -169,6 +169,11 @@ type FightConfig struct {
 	// opens (ship_wreck.go).
 	FinishHull int `json:"finish_hull"`
 	WreckHoles int `json:"wreck_holes"`
+	// ApartTicks is how long the player's ship with no hull left holds
+	// before she comes apart, and PodTicks how long before that everyone
+	// still aboard goes to a pod (ship_lost.go).
+	ApartTicks int `json:"apart_ticks"`
+	PodTicks   int `json:"pod_ticks"`
 	// A hit damages one station of the room it lands in by its number (of
 	// 100): a gun, the drive, life support, the transit shield. A gun fires
 	// from GunWorksFrom up.
@@ -194,8 +199,8 @@ func (s *Ship) FullHull() int {
 	return TravelCfg().Stations.Guns.HullFull
 }
 
-// Crippled reports a ship with no hull left. What that means for the
-// player's ship is decided in internal/game (WorldManager.beaten).
+// Crippled reports a ship with no hull left. The player's own then begins to
+// come apart (internal/game, ship_lost.go).
 func (s *Ship) Crippled() bool { return s != nil && s.HullLeft() <= 0 }
 
 // TakeHit takes n of the hull off s for a hit at (x, y, z). The hit that

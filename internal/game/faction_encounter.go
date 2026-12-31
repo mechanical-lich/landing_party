@@ -543,8 +543,11 @@ func (p *encounterPopup) update() state.StateInterface {
 	p.fight.Text, p.fightAt.Text = p.offer.lines()
 	p.fight.SetEnabled(p.offer.why == "")
 	p.turns.Text = ""
-	if p.offer.why == "" && c.FightTurns(e) {
-		p.turns.Text = "Fight them and they are hostile to you for good." // DRAFT
+	if p.offer.why == "" {
+		p.turns.Text = "Lose her hull and you may lose the ship." // DRAFT (ship_lost.go)
+		if c.FightTurns(e) {
+			p.turns.Text = "Fight them and they are hostile to you for good. " + p.turns.Text // DRAFT
+		}
 	}
 	if c.CanParley(e) {
 		p.parley.SetVisible(true)

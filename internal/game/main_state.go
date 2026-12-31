@@ -965,6 +965,12 @@ func (s *MainState) Update() state.StateInterface {
 	s.guiManager.SetObserverIndicator(observerMode())
 	s.syncObserverReveal()
 	view := s.wm.viewLabel(s)
+	if t := s.wm.apartLine(s.wm.shipOfState(s)); t != "" {
+		if view != "" {
+			view += "  ·  "
+		}
+		view += t // a ship of the player's coming apart (ship_lost.go)
+	}
 	if t := s.wm.transitLine(); t != "" {
 		// A journey under way shows wherever the player is (journey.go).
 		if view != "" {

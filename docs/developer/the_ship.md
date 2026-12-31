@@ -932,6 +932,22 @@ the numbers (`GunsConfig.Rivals`, `.Fight`); `game/ship_fight.go` runs it.
   the last of her crew dies under the guns. `ClaimShip` clears `Wreck` and
   `HullPast` and leaves `NeedsDrive`. Tests: `ship_finish_test.go`,
   `ship_wreck_test.go`; vmtest `ship_finish`.
+- **Losing the player's ship** (stage 3, piece 3): `game/ship_lost.go`,
+  `campaign/ship_lost.go`, `game/ship_notice.go`. Beaten, `comeApart` sets
+  `Ship.Apart` (`apart_ticks`), orders Repair Hull and queues a notice.
+  `stepApart` counts it down: `holdHer` keeps one person at the order
+  (`holdStuck` tries another), `runForPods` sends everyone from `pod_ticks`
+  on, `findPodless` is who has none; any hull back ends it (`sheHolds`). At
+  nothing `settleLosses`, between ticks, calls `loseShip`: `tearHull`, the
+  drive wrecked, `killAwake` (the ordinary death), `letGoShip`,
+  `Campaign.LoseShip` (her deck as a location, `Wreck` and `Lost`), and her
+  level frozen to `wreck_<id>.json.gz`, so the last save keeps her own file
+  until the next. A party aboard belongs to her own settlement's name
+  (`foundWreckParty`). `claimDeck` on a `Lost` ship calls `Campaign.Reclaim`,
+  not `ClaimShip`: she keeps her names, `RosterCap` and damage. `noticePopup`
+  stops the clock as the incident popup does. Tests: `ship_lost_test.go`;
+  `LP_HOLD=2,6` prints how often she is saved (`TestHoldTable`). vmtest
+  `ship_held`, `ship_lost`, `ship_lost_all`.
 - **Who else is called** (`fight_crew.go`, piece 3a): `callTheRest`, after the
   patcher and the mender: holders of `bridgeJobs` (`workerai.CallHolder`), then
   a Gunner for every gun in reach (`gunnersNeeded`; one, if the console can be

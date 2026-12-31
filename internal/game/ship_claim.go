@@ -210,7 +210,7 @@ func (wm *WorldManager) settleClaims(live *MainState) {
 		if loc == nil || ms == nil || wm.claimWhy(loc, ms) != "" {
 			continue // taken back, or left, before the step ended
 		}
-		was, wreck := loc.Name, wm.Campaign.DeckShip(loc).Wreck
+		was, wreck, lost := loc.Name, wm.Campaign.DeckShip(loc).Wreck, wm.Campaign.DeckShip(loc).Lost
 		ours, theirs := claimOdds(wm.Campaign, loc, ms)
 		// The crew as they stand at the helm's taking (getting a ship, stage
 		// 2): read before the claim drops the ship's fleet.
@@ -241,6 +241,9 @@ func (wm *WorldManager) settleClaims(live *MainState) {
 			}
 		}
 		line := fmt.Sprintf("The %s is yours: your people hold its helm. She is the %s now.", was, sh.title()) // DRAFT
+		if lost {
+			line = sh.backLine()
+		}
 		dec := wm.decideCrew(sh, crew, doctrine, ours, theirs)
 		if l := dec.line(); l != "" {
 			line += " " + l
@@ -248,7 +251,7 @@ func (wm *WorldManager) settleClaims(live *MainState) {
 		if wreck {
 			line += " She has no hull and her FTL drive is dead: mend some of her hull before she travels, and build a drive to jump." // DRAFT
 		}
-		if l := sh.claimedAirLine(); l != "" {
+		if l := sh.claimedAirLine(lost); l != "" {
 			line += " " + l
 		}
 		if dec.rolled {
@@ -263,13 +266,22 @@ func (wm *WorldManager) settleClaims(live *MainState) {
 func (wm *WorldManager) claimDeck(loc *campaign.Location, ms *MainState) (*playerShip, error) {
 	c := wm.Campaign
 	rec := c.DeckShip(loc)
-	title := shipTitleFor(c, newShipIndex(c))
-	if _, err := c.ClaimShip(rec, title); err != nil {
-		return nil, err
+	old, name := ms.colonyName(), ""
+	if rec != nil && rec.Lost {
+		// Hers before (ship_lost.go): she comes back as herself, by the name
+		// her hold and what was built aboard are owned by.
+		if _, err := c.Reclaim(rec); err != nil {
+			return nil, err
+		}
+		name = rec.Name
+	} else {
+		if _, err := c.ClaimShip(rec, shipTitleFor(c, newShipIndex(c))); err != nil {
+			return nil, err
+		}
+		name = freeShipName(c)
+		rec.Name = name
+		rec.RosterCap = awakeFloor(countLevelColonists(ms.level, old)) // the beds aboard raise it (awakeLimit; ship stations, stage 2a)
 	}
-	old, name := ms.colonyName(), freeShipName(c)
-	rec.Name = name
-	rec.RosterCap = awakeFloor(countLevelColonists(ms.level, old)) // the beds aboard raise it (awakeLimit; ship stations, stage 2a)
 
 	// Its settlement aboard, the boarding party's, is the ship's: the
 	// player's people aboard are its crew, what they built and the hold of

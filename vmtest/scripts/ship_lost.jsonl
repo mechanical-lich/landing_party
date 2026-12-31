@@ -1,0 +1,212 @@
+{"name":"ship_lost","seed":777,"config":{"rivalsByCount":true}}
+# Ship combat, stage 3, piece 3 (docs/brainstorm/ship_combat_plan.md): no
+# metal aboard, beaten by a warship over a world. While the ship comes apart
+# two are sent down; at the last the rest run for the pods; she breaks up. The
+# run goes on from the colony with no ship. A small ship from its shipyard
+# goes to the wreck: one of the party at the helm has her again, she is
+# mended and patched, and her sleepers wake.
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:new"}
+{"op":"click","target":"title:name"}
+{"op":"type","text":"VM Lost"}
+{"op":"click","target":"title:seed"}
+{"op":"type","text":"777"}
+{"op":"click","target":"title:tutorial"}
+{"op":"click","target":"title:launch"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":120}
+{"op":"wait","ticks":5}
+{"op":"debug","cmd":"wake 4"}
+{"op":"debug","cmd":"hour 7"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"row:locList:start"}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"campaign.in_orbit","eq":true}
+{"op":"click","target":"dash:returnShipBtn"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":60}
+{"op":"wait","ticks":3}
+{"op":"debug","cmd":"place autocannon -3 3"}
+{"op":"debug","cmd":"hold munitions 20"}
+{"op":"debug","cmd":"strip metal bags"}
+{"op":"debug","cmd":"rival_expedition mirror military deliver"}
+{"op":"debug","cmd":"prisoners ship 5"}
+{"op":"wait","ticks":5}
+{"op":"screenshot","name":"contact_says_the_risk"}
+{"op":"click","target":"popup:fight"}
+{"op":"wait_until","path":"guns.fight.on","eq":false,"max_ticks":12000}
+{"op":"assert","path":"guns.fight.ended","eq":"beaten"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"lost_ship.notice","contains":"coming apart"}
+{"op":"assert","path":"lost_ship.lines","contains":"no metal aboard"}
+{"op":"screenshot","name":"coming_apart_no_metal"}
+{"op":"click","target":"popup:go"}
+{"op":"wait","ticks":5}
+{"op":"click","target":"modal:structurePanel:close"}
+{"op":"wait","ticks":5}
+{"op":"screenshot","name":"countdown"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"wait","ticks":3}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":5}
+{"op":"screenshot","name":"two_sent_down"}
+{"op":"click","target":"tab:ships"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"ships_tab_countdown"}
+{"op":"click","target":"dash:returnShipBtn"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":60}
+{"op":"wait_until","path":"lost_ship.apart","lte":440,"max_ticks":3000}
+{"op":"screenshot","name":"running_for_the_pods"}
+{"op":"wait","ticks":380}
+{"op":"screenshot","name":"in_the_pods"}
+{"op":"wait_until","path":"lost_ship.notice","contains":"is lost","max_ticks":200}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"state","eq":"dashboard"}
+{"op":"assert","path":"lost_ship.lines","contains":"Nobody was lost with her"}
+{"op":"assert","path":"lost_ship.wrecks.0.asleep","gte":20}
+{"op":"assert","path":"campaign.lost","eq":false}
+{"op":"screenshot","name":"she_is_lost"}
+{"op":"click","target":"popup:go"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"tab:legends"}
+{"op":"wait","ticks":3}
+{"op":"assert","path":"legends_text","contains":"came apart, beaten in a fight"}
+{"op":"screenshot","name":"legends"}
+{"op":"click","target":"tab:starmap"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"row:locList:ship1"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"star_map_wreck_no_ship"}
+{"op":"click","target":"dash:returnSiteBtn"}
+{"op":"wait_until","path":"state","eq":"site","max_ticks":60}
+{"op":"wait","ticks":5}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"click","target":"dash:saveBtn"}
+{"op":"assert","path":"status","eq":"Expedition saved."}
+{"op":"relaunch"}
+{"op":"wait","ticks":10}
+{"op":"click","target":"title:load"}
+{"op":"click","target":"title:save:vm_lost"}
+{"op":"click","target":"title:load_confirm"}
+{"op":"wait_until","path":"state","eq":"site","max_ticks":120}
+{"op":"wait","ticks":10}
+{"op":"assert","path":"lost_ship.wrecks.0.id","eq":"ship1"}
+{"op":"assert","path":"crew_at.sys_55","eq":2}
+# A small ship from the colony's shipyard.
+{"op":"debug","cmd":"yard small 4 -18"}
+{"op":"debug","cmd":"reveal map"}
+{"op":"debug","cmd":"yard hull 1"}
+{"op":"debug","cmd":"yard finish 1"}
+{"op":"wait","ticks":3}
+{"op":"debug","cmd":"focus shipyard_console"}
+{"op":"click","target":"focused"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"inspect:launch"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"entity_inspector.text","contains":"Launched."}
+{"op":"click","target":"inspect:close"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":30}
+{"op":"wait","ticks":3}
+{"op":"click","target":"row:planList:0"}
+{"op":"click","target":"dash:beamUpBtn"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"row:planList:0"}
+{"op":"click","target":"dash:beamUpBtn"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"row:locList:ship1"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"dash:travelBtn"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"beside_the_wreck"}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"row:shipList:0"}
+{"op":"click","target":"dash:beamDownBtn"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"party_sent_over"}
+{"op":"click","target":"dash:returnSiteBtn"}
+{"op":"wait_until","path":"state","eq":"site","max_ticks":60}
+{"op":"wait","ticks":5}
+{"op":"screenshot","name":"aboard_the_wreck"}
+{"op":"debug","cmd":"hour 7"}
+{"op":"debug","cmd":"focus helm"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"her_bridge"}
+# The way to the bridge was never cleared on this ship: two doorways of rubble.
+{"op":"debug","cmd":"setjob @all miner"}
+{"op":"click","target":"hud:cat_orders"}
+{"op":"click","target":"hud:order_dig"}
+{"op":"click","target":"tile:60,53,0"}
+{"op":"wait","ticks":2}
+{"op":"click","target":"tile:64,49,0"}
+{"op":"wait","ticks":2500}
+{"op":"screenshot","name":"way_cleared"}
+{"op":"debug","cmd":"hour 7"}
+{"op":"debug","cmd":"focus helm"}
+{"op":"wait","ticks":3}
+{"op":"click","target":"hud:order_helm"}
+{"op":"click","target":"focused"}
+{"op":"wait_until","path":"player_ships.#","eq":2,"max_ticks":12000}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"state","eq":"ship"}
+{"op":"assert","path":"lost_ship","eq":null}
+{"op":"assert","path":"player_ships.1.id","eq":"ship1"}
+{"op":"screenshot","name":"hers_again"}
+# Metal: mend the first of her hull, patch her holes, wake somebody.
+{"op":"debug","cmd":"hold metal 80"}
+{"op":"debug","cmd":"hour 7"}
+{"op":"debug","cmd":"setjob @all labourer"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":60}
+{"op":"click","target":"tab:ships"}
+{"op":"wait","ticks":2}
+{"op":"click","target":"dash:repairBtn"}
+{"op":"wait","ticks":2}
+{"op":"screenshot","name":"ships_tab_two"}
+{"op":"click","target":"dash:returnShipBtn"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":60}
+{"op":"wait_until","path":"player_hull","gte":10,"max_ticks":6000}
+{"op":"wait","ticks":5}
+{"op":"screenshot","name":"some_hull_back"}
+{"op":"click","target":"btn:dashboard"}
+{"op":"wait_until","path":"state","eq":"dashboard","max_ticks":60}
+{"op":"click","target":"tab:ships"}
+{"op":"wait","ticks":2}
+{"op":"click","target":"dash:repairBtn"}
+{"op":"click","target":"dash:returnShipBtn"}
+{"op":"wait_until","path":"state","eq":"ship","max_ticks":60}
+# The start room's three holes: then it has air, as the pods' room beside it
+# has already, and one of her people is woken as always.
+{"op":"debug","cmd":"hour 7"}
+{"op":"debug","cmd":"focus near:bed"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"holes_to_patch"}
+{"op":"click","target":"hud:order_patch"}
+{"op":"click","target":"tile:49,56,0"}
+{"op":"wait","ticks":2}
+{"op":"click","target":"tile:50,56,0"}
+{"op":"wait","ticks":2}
+{"op":"click","target":"tile:51,56,0"}
+{"op":"wait","ticks":2}
+{"op":"assert","path":"breach.patch_tasks","eq":3}
+{"op":"wait_until","path":"breach.count","lte":16,"max_ticks":6000}
+{"op":"wait","ticks":1500}
+{"op":"click","target":"hud:order_default"}
+{"op":"wait","ticks":2}
+{"op":"click","target":"tile:49,44,0"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"a_sleeper"}
+{"op":"click","target":"inspect:wake"}
+{"op":"wait","ticks":5}
+{"op":"assert","path":"player_ships.1.awake","eq":3}
+{"op":"click","target":"inspect:close"}
+{"op":"wait","ticks":3}
+{"op":"screenshot","name":"woken"}
