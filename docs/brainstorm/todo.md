@@ -15,18 +15,15 @@ plan's own status line disagrees with its "As built" sections or the code,
 the code was taken; those plans are listed under "Plan text that is out of
 date".
 
-### In flight (2026-12-30)
+### In flight (2027-01-01)
 
-- Ship combat (`ship_combat_plan.md`): stage 1 is complete and on `dev` (its
-  last part, 3b, 7fb255f). Stage 3 (losing) is decided, 2026-12-27 ("Wrecks
-  can be reclaimed", and "Approve all nine" on the rest), and comes before
-  stage 2. Three pieces. Piece 1 (a run that goes on with no ship) is on `dev`
-  (f9b75aa); to be watched in play: the run ending when only children are left
-  awake. Piece 2 (finishing a ship, the wreck) is on `dev` (05d7ecc); to be
-  watched in play: whether a wreck's price is enough against boarding. Piece 3
-  (losing yours) is built and approved 2026-12-30 ("Approve all three", see
-  "As built (stage 3, piece 3)"), its full checks to run; to be looked at
-  again in stage 2: whether she is too easy to save with metal aboard. Stage 2 (they open fire) follows them. One older observation stays open: what attacking a
+- Ship combat (`ship_combat_plan.md`): stages 1 and 3 are complete and on
+  `dev` (under Finished). Stage 2 (they open fire) has a design note,
+  decided 2027-01-01 ("I agree", to all eleven recommendations; see "Decisions
+  on stage 2"), in three pieces; nothing of it is built. To be watched in play from stage
+  3: the run ending when only children are left awake; whether a wreck's price
+  is enough against boarding. The player's ship is made harder to save in
+  stage 2's piece 2 (decision 8). One older observation stays open: what attacking a
   neutral ship costs beyond that faction turning hostile.
 - The airlocks' open questions are answered (2026-12-23): refill time by room
   size and only airlock doors passing air are confirmed as built; no change
@@ -39,9 +36,9 @@ date".
 
 ### Pick up here
 
-1. Ship combat stage 3's piece 3 (losing yours), approved: the full checks,
-   then the merge. After it, on the owner's word,
-   stage 2 (they open fire).
+1. On the owner's word, ship combat stage 2 (they open fire), piece 1
+   (Caught): a failed Evade becomes a fight. See `ship_combat_plan.md`, "The
+   build of stage 2".
 2. On the owner's word, 2b stage 3 (failing, the reserve, the emergency
    suit-up).
 3. On the owner's word: people work the airlock, stage 2 (outside at
@@ -60,6 +57,10 @@ each plan.
 - Galaxy and lore: `pregenerated_galaxy_plan.md`, `gate_network_plan.md`
   (seven steps), `lore_plan.md` (steps 1 to 5; step 6 went to the factions
   work), `lore_content_plan.md` (eight steps), `station_plan.md` (nine).
+- Ship combat, two of its five stages (`ship_combat_plan.md`): stage 1, the
+  first fight (its last part 7fb255f), and stage 3, losing, built before stage
+  2 in three pieces: a run that goes on with no ship (f9b75aa), finishing a
+  ship and her wreck (05d7ecc), losing yours (7522bdb).
 - Factions: `enemy_factions_plan.md` (phases A to F; B+ dropped),
   `hive_plan.md` and `hive_rework_plan.md`, `autonz_plan.md` and
   `autonz_materials_plan.md`, `greyish_plan.md`,
@@ -79,7 +80,7 @@ each plan.
 | Plan | Built | Left |
 |---|---|---|
 | `ship_stations_plan.md` | 1 (departments and beds); 2a (the bridge and the Engineer); 2b build stages 1 and 2 (air, life support); rival ships sealed and airlocks (decision 36); people work the airlock, stage 1 (6bd98d5) | 2b build stage 3 (failing, the reserve, the emergency suit-up); airlock stage 2 (outside at home), on the owner's word; stages 3 to 6 (cryo and sick bay; science bay and computing; transport, shuttle bay and cargo hold; armoury and brig); the Captain (a design note of its own, after ship combat) |
-| `ship_combat_plan.md` | stage 1, piece 1 (49c3a4f): Ship Gunnery, the autocannon, munitions, the Gunner, firing on an empty ship; piece 2a (2f53462): the fight; piece 2b (9bd58fc): what breaks aboard, the Engineer mending, the warning before fighting a neutral ship; piece 3a (4efb24b): aiming, a Gunner for every gun, the Pilot and Sensors officer; piece 3b (7fb255f): the other guns, armour, the suits, the emergencies, the manual's page | stages 2 to 5 (they open fire; losing, its piece 1 built, 2 and 3 next; they work their ship and come aboard; more than one ship a side) |
+| `ship_combat_plan.md` | stage 1, piece 1 (49c3a4f): Ship Gunnery, the autocannon, munitions, the Gunner, firing on an empty ship; piece 2a (2f53462): the fight; piece 2b (9bd58fc): what breaks aboard, the Engineer mending, the warning before fighting a neutral ship; piece 3a (4efb24b): aiming, a Gunner for every gun, the Pilot and Sensors officer; piece 3b (7fb255f): the other guns, armour, the suits, the emergencies, the manual's page; stage 3, losing (f9b75aa, 05d7ecc, 7522bdb) | stages 2 (they open fire; design note decided 2027-01-01, three pieces, none built), 4 (they work their ship and come aboard) and 5 (more than one ship a side) |
 | `wounds_sickness_plan.md` | 1 (wounds and the Medic), 2 (infection, marks, death), 3 (sickness, five pieces, the last b2b38e4); a vacuum wound kind, from ship stations 2b | 4 (greys, hive bodies, animals); 5 (sick bay and Surgeon, wounds from a ship hit, the rest tied to other plans) |
 | `materials_plan.md` | 1 to 4 | 5 (the greys' chains); the reactor's power role; smelting loss |
 | `derelicts_corruption_plan.md` | 1 (looks), 2 (decay in play), ships adrift (built under getting a ship) | the rest of 3 (stations in orbit as places to board); 4 (corruption in play); 5 (stories); 6 (corruption that travels, claiming a station); 7 (ships that came back wrong) |
@@ -198,7 +199,7 @@ are:
   one it is as before.
 - The guns' panel is drawn over the ship's alerts and hides the left end of a
   long one (`ship_combat_plan.md`, "As built (stage 3, piece 2)"): a small fix,
-  on the owner's word.
+  to be mended in ship combat stage 2, piece 1 (decision 11).
 - Ship combat, stage 1: art wanted for the fight panel, a gun
   knocked out, a damaged drive and life support unit, and gun, hit and alarm
   sounds (stand-in: the rifle shot). Drawn and not wired: the loose debris.

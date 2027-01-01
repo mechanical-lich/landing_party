@@ -18,8 +18,10 @@ emergencies, the manual) is built, approved and merged on `dev` 2026-12-23
 run that goes on with no ship) is built, approved and merged on `dev`
 (f9b75aa), see "As built (stage 3, piece 1)"; its piece 2 (finishing a ship,
 and the wreck) is built, approved and merged on `dev` (05d7ecc), see "As built
-(stage 3, piece 2)"; its piece 3 (losing yours) is built and approved
-2026-12-30, its full checks to run, see "As built (stage 3, piece 3)". The rest a plan. Written 2026-12-02 against dev at 45ea2d4. Brought up to date 2026-12-22 against
+(stage 3, piece 2)"; its piece 3 (losing yours) is built, approved and merged on `dev`
+2026-12-31 (7522bdb), see "As built (stage 3, piece 3)". Stage 2 (they open
+fire) has a design note, decided 2027-01-01, not built, see "Stage 2: they
+open fire (design note, 2026-12-31)". The rest a plan. Written 2026-12-02 against dev at 45ea2d4. Brought up to date 2026-12-22 against
 dev at 6bd98d5: "What exists today" rewritten, notes on the decisions, a
 new cut of the stages, and a design note for stage 1. The owner approved
 the note's ten recommendations the same day (see "Decisions (owner,
@@ -231,10 +233,11 @@ The plan's stage list since 2026-12-22, when the owner approved it
    either side leaving, or the other ship crippled and boarded. The
    player's ship cannot be lost.
 2. **They open fire.** A failed Evade becomes a fight, hostile ships start
-   them, and a ship out of sight calls the player.
+   them, and a ship out of sight calls the player. (Design note
+   2026-12-31, decided 2027-01-01, not built.)
 3. **Losing.** Ships destroyed, wrecks to salvage, the player's ship lost,
-   and a run that goes on with none. (Design note decided
-   2026-12-27, not built; it comes before stage 2.)
+   and a run that goes on with none. (Built before stage 2, in
+   three pieces, the last merged 2026-12-31, 7522bdb.)
 4. **They work their ship and come aboard.** Rival crews with stations,
    repair, suits and airlocks; the player's ship boarded and taken.
 5. **More than one ship a side,** and stations as targets.
@@ -2153,9 +2156,8 @@ for piece 2".
 
 ## Stage 3: losing (design note, 2026-12-27)
 
-Status: decided 2026-12-27; piece 1 built, approved and checked
-2026-12-29, ready to merge, waiting on the owner (see "As built (stage 3, piece
-1)"). The owner decided question 3 in their
+Status: decided 2026-12-27; built in three pieces, all merged on `dev`
+(f9b75aa, 05d7ecc, 7522bdb). The owner decided question 3 in their
 own words, "Wrecks can be reclaimed", and approved the recommendations on the
 other nine: "Approve all nine" (see "Decisions on stage 3 (owner,
 2026-12-27)"). Built before stage 2. Code
@@ -2950,7 +2952,7 @@ and four unanswered shots stop being free.
 
 Built 2026-12-30 on `claude/ship-combat-losing-yours-b98ae4`, from 05d7ecc.
 Approved by the owner the same day (see "The owner's answers (stage 3, piece
-3)"). Quick checks only so far; the full set is still to run. Not split; a
+3)"), and merged on `dev` 2026-12-31 (7522bdb). Not split; a
 lost ship can be reclaimed. Every text and number is DRAFT.
 
 **How it plays.** Lose the last of your hull in a fight and a popup says your
@@ -3096,3 +3098,475 @@ wording of each is the build session's, not the owner's.
 2. **The run ends** when everyone is in a pod and nobody is elsewhere; the
    popup warns of it.
 3. **You beam straight into your own wreck,** into her start room.
+
+## Stage 2: they open fire (design note, 2026-12-31)
+
+Status: decided 2027-01-01, not built. The owner approved all eleven
+recommendations (see "Decisions on stage 2 (owner, 2027-01-01)"). Code read
+on `dev` at 7522bdb. The wording is the design session's, not the owner's. Names, texts and
+numbers are DRAFT. Figures marked *measured* come from throwaway tests, since
+deleted; "How it was measured" says how.
+
+**In one paragraph.** A hostile ship that catches you opens fire, with her
+guns already loaded. You still choose first, at Contact, wherever you are
+looking. In flight that is what happens when Evade fails. At rest, a grey ship
+now and then comes looking for one of yours, seldom, never in the first weeks,
+and seen coming if you have a scanner. A fight you do not watch is played by
+your crew all the same, and they break off by themselves when it goes badly.
+Losing her is made a real risk, which today it is not.
+
+### What the code says
+
+1. **A failed Evade costs nothing.** `AnswerEncounter` marks it "caught" and
+   puts the two ships side by side, as Board does. Nobody goes across, nobody
+   fires, and the player may fly off the next moment (*measured*: everyone
+   asleep, no fuel aboard, 5,000 ticks beside a warship: no hull lost, free to
+   leave). The line says "prepare to board", and nothing follows it. "A failed
+   Evade ends with the player boarding them" ("What exists today") is so only
+   if the player then sends people.
+2. **Breaking off is a free Evade.** Both fail by the same chance, 0.1, 0.25 or
+   0.45 by the other's tier. A try takes 300 ticks, and her guns begin to load
+   only 500 ticks into a fight, so her first shot comes 650 ticks in at the
+   earliest. The first two tries are over by then (*measured*, 126 fights
+   broken off at once: whoever got away on the first try had all her hull).
+   If a failed Evade only began a fight as fights begin now, it would be a
+   second free roll.
+3. **Fuel does not matter to either.** Both take "what there is of it": a ship
+   with none evades as well as a full one. A Pilot helps breaking off (0.15)
+   and not evading.
+4. **Hostile ships are hardly ever met** (*measured*). Of the trips of 40 fuel
+   or less between any two worlds:
+
+   | Rivals | Hostile ship met, day 30 | Day 60 | Day 100 |
+   |---|---|---|---|
+   | 1 (the default) | 0.6 in 100 | 1.4 | 2.0 |
+   | 4 (the most) | 2.1 | 5.2 | 5.6 |
+
+   `factions.md` counts 12 to 20 jumps in a hundred days. So in most default
+   games a player would meet none in that time. Only 18 default runs in 60 have
+   greys at all, and of those with ships only the greys are hostile from the
+   start.
+5. **A ship at rest is never attacked, nor would be.** Meetings are looked for
+   only as a ship leaves (`WorldManager.leave`). And rivals keep away: a ship
+   choosing where to go passes over every world that is loaded
+   (`shipCandidates`), which is every world the player's people are on or the
+   ship in view is over. *Measured:* 120 runs of a hundred days with the ship
+   over the landfall: not one hostile ship came within meeting range (6).
+   So "a ship in orbit can be attacked by one that arrives" (Design, 1) does
+   not come about by itself. Something has to send her.
+6. **A fight out of sight is already played in full.** Every ship of the
+   player's is always loaded and steps every tick, seen or not, and the other's
+   deck is loaded with the fight (`TickBackground`, `stepFight`). The plan's
+   "resolved from the two ships' numbers" (Design, 8) solves a problem that is
+   not there.
+7. **"Cannot come" does not arise either.** Contact stops the clock and shows
+   on any level and on the dashboard. Looking at another ship is instant.
+8. **One fight at a time for the whole campaign** (`Campaign.Fight`). Another
+   ship's meeting waits in the queue, but time does not: the ship she met flies
+   on and may have landed by the time it is answered.
+9. **A ship with no gun cannot break off.** The button is in the guns' panel,
+   which opens on a gun, and with none aboard is cut short before that button.
+   Four of the five vessels start with no gun, so this is most players.
+10. **A meeting on the way to a gate is lost** (*measured*). `arrive` puts a
+    meeting to the player at a world or a derelict, not at a gate or in other
+    empty space. Harmless while meetings are; not once they are fights.
+11. **Speed.** A fight begins at whatever speed the player had. At the fastest
+    (12 times) a warship has a hull at nothing in 3.4 seconds.
+12. **Nothing in the code keeps the guided first landing from meeting a ship.**
+    The stage 1 note says that it "meets nobody"; that is luck, though very good
+    luck (*measured*: no meeting on the first trip of 120 ordinary runs).
+13. **The greys' own ships, flown by the player,** have no guns, and their crew
+    have no jobs to be called to: nobody would patch, mend or hold her.
+
+### 1. A failed Evade becomes a fight
+
+- **Exists:** Contact, the roll, the fight, one-click waking for Fight.
+- **Missing:** 1, 2 and 9 above; waking for an Evade that fails.
+- **Recommended: caught by a hostile ship, the fight begins at once, with her
+  guns loaded.** One gun fires at once, a warship's second soon after.
+  - *Before:* Evade's line names who is woken if it fails, as Fight's does:
+    still one click. The odds are said in words, not left unsaid as now.
+  - *After:* she comes into view at normal speed with the panel open. The
+    player may fire, aim or break off. With no gun the panel has Break off
+    and says why there is nothing else. No surrender: there is nobody to
+    surrender to until stage 4.
+  - *Not caught by:* a neutral ship. She has no reason to; Evade then always
+    works. (Today it rolls.)
+- **What the first shot does** (*measured*, 14 meetings a cell, everyone asleep
+  and two woken; hull left is lowest, middle, highest):
+
+  | Two woken | Scout | Freighter | Warship |
+  |---|---|---|---|
+  | Break off at once, as built: hull left | 100, 100, 100 | 92, 100, 100 | 52, 100, 100 |
+  | **She fires first:** hull left | 84, 92, 92 | 76, 92, 92 | 28, 84, 84 |
+  | Fight for her hull, as built: beaten | 0 of 14 | 4 | 14 |
+  | **She fires first:** beaten | 0 | 13 | 14 |
+  | Her guns, then her engines, as built: beaten | 0 | 0 | 12 |
+  | **She fires first:** beaten | 0 | 1 | 14 |
+
+  So being caught costs a shot or two of hull to a player who runs, and an
+  equal ship can still be answered by aiming at her guns.
+- **Alternative:** the fight begins as one the player chose does. Fairer to a
+  sleeping crew, but it is nearly the free second roll of point 2.
+- **Whose:** the owner's, question 1. That a Pilot helps Evade as it helps
+  breaking off, and that fuel stays as it is, are the build's.
+
+### 2. Which hostile ships start fights, when, and how often
+
+- **Exists:** meetings in flight, at the rate of point 4. Stances: the greys
+  are hostile; a human expedition turns so if the player lands on ground it
+  holds, or fires on it; one of the player's own group never does.
+- **Missing:** anything that brings a hostile ship to one at rest.
+- **Recommended, three rules,** for a human crew's ship. The player's own grey
+  ship is left as she is (point 13): her meetings end as today.
+  1. **Only a hostile ship,** never a neutral one. Nobody turns hostile by
+     this stage.
+  2. **Always through Contact.** In flight or at rest, the player gets the
+     popup, the clock stopped, before a shot. She fires if Evade fails.
+  3. **The greys come looking.** When a grey ship sets out from within 50 of
+     a ship of the player's at rest, now and then she makes for that ship
+     instead. She is on the Star Map if the scanner reaches her. If the ship
+     has gone when she arrives, she goes on with her own errands. One hunt at
+     a time; the same ship is left alone for 20 days after one.
+- **How often.** *Measured:* where greys live within 50 of the landfall (8 of
+  the 60 default runs, 21 of 60 with four rivals), one sets out some 13 times
+  in a hundred days in a default run. One in six makes about **two hunts in a
+  hundred days** there, and none elsewhere. A hundred days is about eight
+  hours at normal speed, under one at the fastest. The player who spreads out
+  comes nearer to them.
+- **Why not the human expeditions:** each is one ship with a mission of its
+  own. A hostile one fires when met. Hunting would end it, or the player.
+- **Alternatives:** (a) meetings only. Little work, but by point 4 few players
+  would ever see this stage. (b) A wider meeting range: 20 instead of 6 gives
+  5 trips in 100 at day 100 with one rival, and does nothing for a ship at rest.
+- **The daily step.** Recommended: it is not changed. The hunt is looked at by
+  the world manager just after it, once a day, with a roll of its own, and
+  only turns a ship that has just set out. So `history-dump`, which has no
+  world manager, should come out the same to the byte. The comparison is owed
+  all the same, once, to show it. If the build finds the hunt has to go inside
+  `stepShip`, that is a change to how factions live, and is reported as one.
+- **At a colony:** the ship is attacked, never the ground (decision 6 of
+  2026-12-02). A landing party stays down until it is over, since nobody
+  crosses in a fight. A colony with no ship over it is not hunted.
+- **Whose:** the owner's, questions 2 and 3. The rest is the build's.
+
+### 3. What she does in a fight she started
+
+- **Exists:** guns by class, slower as her crew are hurt; every shot lands
+  anywhere aboard; she runs at a quarter of her hull or with no guns; crippled
+  as stage 1 has it. When the player's hull is gone "the warship leaves you to
+  it".
+- **Recommended:** all of that stays, whoever began it. She does not aim. One
+  who came looking and got away, or was left behind, goes back to her errands,
+  holed as she is.
+- **A beaten ship is left.** *What she wants* is to drive the player off, until
+  stage 4 lets her want the ship, the hold or the people. What is lost
+  meanwhile is hull, metal and time, and the ship herself if the crew cannot
+  hold her.
+- **Alternative: she fires on** until the ship breaks up. She needs four hits
+  past nothing (`finish_hull`), by her numbers 600 ticks for a warship and
+  1,200 for a freighter, against 501 to 981 for the first hull to be mended
+  (below), and always too soon if section 6's 40 is taken. Against a warship
+  that is a coin toss at best, with nothing for the player to do.
+- **Tribute** (Design, 7, "called off") is left out: it wants somebody to
+  bargain with, which is parley with a hostile people.
+- **Whose:** the owner's, question 4.
+
+**A mothership** (question 5). She cannot be fought (stage 1, question 9), and
+catches 7 in 10 who try to evade. By point 1 that is harmless, so the
+strongest ship there is would be the only one that never fires.
+*Recommended:* she fires, with guns by number like any class, and the player
+can only break off; her hull is still past these guns. *Alternative:* as
+today, nothing. She is met only by going to where she lies.
+
+**Board at Contact** (question 6). The stage 1 note left it "to look again in
+stage 2, when a hostile ship fires at those who come close". Today it is free,
+against ships that then do nothing. *Recommended:* it stays, and a hostile ship
+fires each of her guns once as the player closes; then she is held, as now.
+That is 8 hull, or 16 from a warship. *Alternative:* no Board at Contact
+against a hostile ship: cripple her first. That would also leave no way at all
+to take a mothership.
+
+### 4. A ship out of sight
+
+- **Exists:** points 6, 7 and 8. Fight brings the ship into view.
+- **Recommended:**
+  - **Called:** Contact, which names the ship with more than one. It works from
+    a colony, another ship or the dashboard.
+  - **It is played, not worked out from numbers.** Stay away and it goes on.
+    The header of any screen says "THE HERON IS UNDER FIRE - HULL 60", as it
+    does for one breaking up.
+  - **Left to the crew, they break off at half hull,** by themselves, and try
+    again until it works. A switch in the panel, on for a fight nobody is
+    watching, off for one the player goes to. It stops at that: no choosing of
+    aims, no waking. *Measured* with her first shot, two woken, aiming at her
+    guns: against a freighter 7 broke off, 6 times she left, 1 crippled, none
+    beaten; against a warship 11 broke off and 3 were beaten.
+  - **Asleep:** the one click at Contact wakes two. Nobody is woken without it.
+    Told to carry on with everyone asleep, she is beaten in 2,450 ticks by a
+    warship, 4,400 by a freighter, 8,300 by a scout, every time. Breaking off
+    takes somebody awake (today it does not; the build's).
+  - **Nobody aboard, awake or asleep:** she is passed over. There is nobody to
+    fire, run or be hurt, and taking an empty ship is stage 4.
+  - **Two ships at one place:** the one hunted fights; the other watches, and
+    is open to people beamed across only before or after. Fighting together is
+    stage 5.
+- **Alternative** to playing it: the plan's numbers. It would be a second set
+  of rules to keep in step with the first, for no gain (point 6).
+- **For the build:** a waiting meeting must hold the ship that was met, or be
+  dropped if she has gone (point 8).
+- **Whose:** the owner's, question 7. Numbers against playing it is settled by
+  the code, unless the owner wants it otherwise.
+
+### 5. Fairness and warning
+
+- **What protects a new player today:** the opening trip met nobody in 120
+  runs, and no hostile ship came to the landfall. Most first weeks are safe
+  because the greys are far off, not by any rule.
+- **What does not:** four vessels of five have no gun, and one takes Ship
+  Gunnery (350 ticks of research from nothing, 20 metal, 6 crystal). With the
+  FTL drive down there is no power for guns.
+- **Recommended:**
+  - **No hunt until 20 days after the FTL drive is mended,** and none in the
+    guided first landing, where no ship is met at all (point 12).
+  - **An unarmed ship can always run.** By the first table she loses a shot or
+    two; at the worst, five tries from a warship, she kept 28 hull.
+  - **Warning of a hunt:** with a scanner (40 at the first level, which most
+    hunts from 50 come through), a line and the news: "A grey warship is making
+    for the Patient Heron: 3 days." Time to leave, to wake people, to bring
+    metal aboard. Without one, Contact is the warning. It gives the scanner
+    something to do.
+  - **Contact says what is at stake:** who is woken, that she may be lost, and
+    when there is no metal aboard to hold her with.
+  - **A fight sets normal speed as it begins.**
+- **Alternative:** no grace, and the first hunts fall where they fall. In the
+  8 default runs above the first grey ship set out near the landfall on day 1
+  to 94, four of them by day 2.
+- **Whose:** the owner's, question 3, with how often.
+
+### 6. Looking again, as promised
+
+**Is she too easy to save?** (stage 3, piece 3, question 1.) Yes, as things
+stand. *Measured* over 14 meetings a cell: a ship with everyone asleep through
+the whole fight, beaten, then **one** person woken: saved 42 of 42, in about
+500 to 980 ticks of the 3,000, whoever beat her. Two woken by Fight, worn by
+it: 30 of 30. Every vessel starts with 40 metal or more. So a player who answers the
+popups cannot lose a ship, and what stage 3 built would hardly be seen.
+
+What it would take, beaten by a warship: the ticks until so much hull is back
+(least, middle, most) and how many of 14 are in time.
+
+| Hull that holds her | Metal | One woken after | Two woken by Fight | Six awake |
+|---|---|---|---|---|
+| 10 (as built) | 5 | 501, 591, 981: 14 | 611, 701, 861: 14 | 621, 721, 1,391: 14 |
+| 30 | 15 | 1,491, 1,771, 2,671: 14 | 1,691, 1,981, 2,451: 14 | 1,701, 2,051, 2,711: 14 |
+| **40** | 20 | 1,981, 2,361, 3,521: 9 | 2,231, 2,621, 3,241: 13 | 2,241, 2,801, 3,351: 12 |
+| 50 | 25 | 2,441, 2,901, 4,291: 8 | 2,731, 3,211, 3,971: 2 | 2,741, 3,441, 3,951: 3 |
+
+- *Recommended:* **40.** A crew with metal saves her in 34 of 42; it takes four
+  orders and 20 metal, so the player can see it going well or badly and send
+  people off in time. The alert counts it: "HOLDING HER: 20 OF 40". Once held
+  she keeps the 40. *Alternatives:* leave it at 10; or a shorter clock, which
+  has to be under 1,000 ticks, 16 seconds, before it matters at all.
+- Only a ship beaten in a fight. A wreck reclaimed still flies with her first
+  10.
+- Question 8.
+
+**Finishing a rival, then claiming the wreck** (stage 3, decision 8). The
+coordinator's note expected the check here, "when ships fire back and four
+unanswered shots stop being free". They do not stop: only a ship already
+crippled can be finished, her fight is over, and she fires at nobody, whoever
+began it. So this stage changes nothing about it. It still costs 4 munitions
+and 1,220 to 1,500 ticks, then the drive and 26 to 42 metal of holes (measured
+in piece 2). *Recommended:* leave it until stage 4, when her crew mend: then a
+ship being finished can get a gun working again, which is the price that is
+missing. *Alternative:* dearer wrecks now. Question 9.
+
+**The run ending while a wreck of sleepers exists** (decision 5). It will come
+up more: a hunt can find an only ship with no colony. By the table, with 40
+hull wanted, about one beaten crew in five would not hold her. *Recommended:*
+it stays as decided. The popup says beforehand that the run hangs on her, and
+at rest over a world there is always somewhere to send one person, who keeps
+the run going. *Alternative:* the one set aside twice, that the wreck wakes one
+sleeper. Question 10.
+
+### 7. What it would move
+
+- **Tests:** those of interception (a failed Evade is "boarded" in several),
+  of the fight's start and of holding her. New: caught armed and unarmed; a
+  neutral never catches; a meeting at a gate; the hunt, its grace and its
+  rate; a fight unwatched; a queue whose ship has gone.
+- **vmtest:** `factions_intercept` (Board against a mothership now costs hull),
+  `ship_fight_lost`, `ship_held` and `ship_lost` (the 40) change. To watch:
+  `ship_fight`, `ship_claim`, `rival_expedition`, `prisoners_surrender`,
+  `ships_two`, `ships_travel`, `ships_route`, `remote_command`. New: caught
+  with no gun; hunted while looking elsewhere. A debug command for a hunt
+  touches `vmhook.go`, so `make vmtest-check`.
+- **Soaks:** none has a fight. The colony soaks seed no rivals, and observer
+  and race runs, the greys' too, are left out of this stage (point 13). None
+  should move. The hunt's numbers sit best in `data/factions.json`, which by
+  the table in `CLAUDE.md` calls for the quick soaks, once.
+- **`history-dump`:** once, for the hunt (section 2).
+- **Saves:** 19 to 20 with the first piece that saves something (who began the
+  fight, the crew's order to break off), 21 with the hunt.
+- **Art:** nothing is required. Would help: a Star Map marker for a ship making
+  for yours. The alarm is on the list already.
+- **Text, all DRAFT until the owner writes it:** Evade's line, "caught", the
+  panel with no gun, the header under fire, the warning of a hunt, Contact for
+  one who came looking, Legends (she attacked you; you beat her off), and in
+  the Field Manual "Ship fights" (as long as its page is tall, so a page of its
+  own for being attacked) and a line in "Losing your ship".
+- **Other text to put right:** `factions.md`, "Interception".
+
+### 8. The guns' panel over the alerts
+
+The panel is 460 wide and centred, from x 346 to 806. An alert reaches left to
+736. Both are on screen all through a fight. *Recommended:* yes, in the first
+piece: aboard a ship the panel stands at x 268, so it ends at 728 and clears
+the build sidebar (217). Nothing is resized. The tutorial's panel is there too,
+but no fight can start in it. The "ABOARD ..." label over the top alert with
+two ships goes in the same change. *Alternative:* leave it; the player shuts
+the panel to read them. Question 11.
+
+### 9. What is left for later
+
+- **Stage 4:** her boarding a ship with nobody up, taking a beaten or an empty
+  one, taking people or cargo; mending her guns and holes; surrender, by either
+  side; what finishing a ship should cost.
+- **Stage 5:** two hunters at once; the player's other ships there joining in;
+  more than one fight at a time.
+- **The Captain:** who decides when the player does not. Stage 1's note thought
+  that note "best written before" this stage, "or with it"; the owner's "after
+  ship combat" (2026-12-21) stands. The one standing order here, break off at
+  half hull, is the crew's and is all of it.
+- **Civilizations:** tribute, and hostile peoples who can be talked to.
+
+### How it was measured
+
+- *Meetings:* 60 galaxies (seeds 1 to 60), medium, one and four Random rivals,
+  stepped by the day with the landfall held as loaded; `DetectInterception`
+  asked for every pair of worlds within 40 at days 30, 60 and 100, some 38,600
+  trips a figure; passes looked for four times a day.
+- *Hunts:* the same, 200 days; each time a grey ship set out, how far from the
+  landfall.
+- *Fights:* the scene `TestFightTable` uses (colony ship, one autocannon, 40
+  munitions, metal aboard, a human rival across the jump), seeds 12 to 27 less
+  two whose rival had gone. Breaking off "as built" was run with no gun aboard,
+  "she fires first" with one; it makes no odds in so short a fight. "She fires
+  first" set her guns loaded, half a load apart. The hull that holds her: the same crew kept at it, its order given
+  again after every 10, counted by the clock.
+- *Not measured:* a grey ship's own deck, a second ship, any played game.
+
+### Where the plan and the brief were wrong or thin
+
+- Points 1, 5, 6, 7, 10 and 12 above, against "What exists today", Design 1 and
+  8, and the stage 1 note.
+- **"Look again in stage 2"** in the stage 1 note is about Board at Contact,
+  not about how a fight ends.
+- **The check on finishing a ship** does not come in this stage (section 6).
+- The "first days" need less protection from meetings than expected, and the
+  stage needs a way for ships to meet at all.
+
+## Questions for the owner (stage 2)
+
+**Answered** (2027-01-01): all eleven as recommended. See "Decisions on stage
+2 (owner, 2027-01-01)". The questions as they were put:
+
+1. **When Evade fails against a hostile ship, does she get the first shot?**
+   *Recommended:* yes: the fight starts with her guns loaded. *Alternative:* it
+   starts like one you chose, and then you nearly always slip away unhurt.
+2. **Do grey ships come looking for you?** Meetings by chance are so rare that
+   most games would never see a hostile ship open fire. *Recommended:* yes, the
+   greys only, and always with Contact before a shot. *Alternative:* only the
+   ships you happen to meet.
+3. **How often, and from when?** *Recommended:* about twice in a hundred days
+   where greys live near, never until 20 days after the drive is mended.
+   *Alternative:* once in a hundred days, or no days of grace.
+4. **Does she leave once your hull is gone?** *Recommended:* yes, as now, until
+   she can board you in stage 4. *Alternative:* she fires on, and a warship then
+   destroys you at least as often as not.
+5. **What does a mothership do when she catches you?** *Recommended:* she fires
+   and you can only break off. *Alternative:* nothing, as today.
+6. **What does Board at Contact cost against a hostile ship?** *Recommended:*
+   each of her guns fires once as you close. *Alternative:* you cannot board
+   until she is crippled.
+7. **What does a crew do in a fight you are not watching?** *Recommended:* they
+   fight it, and break off by themselves at half hull; you can switch that off.
+   *Alternative:* they fight on until you say otherwise.
+8. **Should your ship be harder to save?** Today one person and 5 metal save
+   her every time. *Recommended:* yes, 40 hull has to be mended in the same 50
+   seconds, for 20 metal: about four in five are saved. *Alternative:* leave it.
+9. **Does a finished rival's wreck stay as cheap as it is?** *Recommended:* yes,
+   until stage 4 gives her crew a way to answer. *Alternative:* a dearer wreck
+   now.
+10. **Does the run still end when only sleepers in a wreck are left?**
+    *Recommended:* yes, as decided; the popup warns you while you can still send
+    someone off. *Alternative:* the wreck wakes one of them.
+11. **Is the guns' panel moved off the alerts now?** *Recommended:* yes, in the
+    first piece. *Alternative:* later.
+
+## Decisions on stage 2 (owner, 2027-01-01)
+
+Shown the eleven questions with their recommendations and alternatives, and
+the coordinating session's line "I agree with all eleven recommendations", the
+owner answered, in full: "I agree".
+
+That is the owner's approval of the recommendations. The wording of each below
+is the design session's, not the owner's. Numbers and texts stay DRAFT.
+
+1. **When Evade fails against a hostile ship** the fight begins at once, with
+   her guns loaded. *Not taken:* it begins as a fight the player chose does.
+2. **Grey ships come looking for the player,** the greys only, and always with
+   Contact before a shot. *Not taken:* only ships met by chance.
+3. **How often, and from when:** about twice in a hundred days where greys live
+   near, and never until 20 days after the FTL drive is mended. *Not taken:*
+   once in a hundred days, or no days of grace.
+4. **She leaves once the player's hull is gone,** as now, until she can board in
+   stage 4. *Not taken:* she fires on.
+5. **A mothership that catches the player fires,** and the player can only break
+   off. *Not taken:* nothing happens, as today.
+6. **Board at Contact against a hostile ship** costs one shot from each of her
+   guns as the player closes. *Not taken:* no boarding until she is crippled.
+7. **In a fight the player is not watching** the crew fight it, and break off by
+   themselves at half hull; the player can switch that off. *Not taken:* they
+   fight on until told otherwise.
+8. **The player's ship is harder to save:** 40 hull has to be mended in the same
+   3,000 ticks, for 20 metal, where it was 10 for 5. This changes what stage 3,
+   piece 3's first answer left "as easy to save as built". *Not taken:* leave it.
+9. **A finished rival's wreck stays as cheap as it is,** until stage 4 gives her
+   crew a way to answer. *Not taken:* a dearer wreck now.
+10. **The run still ends when only sleepers in a wreck are left,** with the
+    warning the popup gives now. *Not taken:* the wreck wakes one of them.
+11. **The guns' panel is moved off the alerts** in the first piece. *Not taken:*
+    later.
+
+## The build of stage 2
+
+Not started; piece 1 waits on the owner's word. Three pieces, each played and merged before the next. The first two are worth
+having if the next never comes.
+
+1. **Caught.** A failed Evade is a fight with her first shot; who is woken; the
+   panel and Break off with no gun; a neutral never catches; meetings at a gate
+   put to the player, none in the guided landing; normal speed as a fight
+   begins; the panel moved.
+   *Play it:* on a ship with no gun, meet a freighter, fail to evade and run.
+   *Rests on:* stages 1 and 3 as built; questions 1 and 11.
+   *Costs:* save version 20 if it saves who began it. No soak.
+2. **What it costs, and who minds the ship.** The 40 hull that holds her;
+   Board's price; the mothership's guns; the crew breaking off at half hull; the
+   header under fire on every screen.
+   *Play it:* lose to a warship with a crew up and metal, twice; go down to a
+   colony during a fight and let them get away by themselves.
+   *Rests on:* piece 1; questions 4 to 8.
+   *Costs:* save version 20 if piece 1 did not take it. No soak.
+3. **They come looking.** The greys' hunts, the grace, the warning; a ship at
+   rest attacked, in sight or not; an empty one passed over; a waiting meeting
+   whose ship has gone; the Field Manual's page.
+   *Play it:* rest over a colony near the greys, see one coming on the scanner,
+   and stay or go.
+   *Rests on:* pieces 1 and 2, since a hunt finds ships nobody is watching;
+   questions 2 and 3.
+   *Costs:* save version 21; the `history-dump` comparison; the quick soaks.
+
+Piece 1 alone will seldom be seen in play, by the figures under "What the code
+says", 4. Question 2 was answered yes, so piece 3 stays whole.
