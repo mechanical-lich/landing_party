@@ -18,7 +18,7 @@ godebug randseednop=0
 require (
 	github.com/aquilax/go-perlin v1.1.0
 	github.com/hajimehoshi/ebiten/v2 v2.10.5
-	github.com/mechanical-lich/mechanical-basic v1.2.0
+	github.com/mechanical-lich/mechanical-basic v1.8.0
 	github.com/mechanical-lich/ml-rogue-lib v1.16.0
 	github.com/mechanical-lich/mlge v1.16.3
 	github.com/stretchr/testify v1.12.1

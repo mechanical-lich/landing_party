@@ -36,7 +36,8 @@ function generate(x, y, w, h)
                 spawn_entity("bed", x + i, y + h - 2, sz)
             endif
             # A berth that never opened: its sleeper stands up when woken.
-            if sleepers = 1 and h >= 6 and rnd_int(2) = 0 then
+            roll = rnd_int(2)
+            if sleepers = 1 and h >= 6 and roll = 0 then
                 spawn_entity_named("greyish", x + i, y + 3, sz, "Cryo Sleeper")
             endif
         endif

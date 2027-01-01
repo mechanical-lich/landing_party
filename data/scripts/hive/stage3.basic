@@ -84,7 +84,8 @@ function roam(sx, sy, sz, reach, raid_after, turns)
         hy = get_var("home_y") + 0
         wx = hx + rnd_int(31) - 15
         wy = hy + rnd_int(31) - 15
-        if raid_after > 0 and turns >= raid_after and rnd_int(3) = 0 then
+        roll = rnd_int(3)
+        if raid_after > 0 and turns >= raid_after and roll = 0 then
             set_var("raid", 1)
         endif
         if get_var("raid") + 0 = 1 then

@@ -52,7 +52,8 @@ function generate(x, y, w, h)
             if c = int(cols / 2) and r = int(rows / 2) and cols * rows >= 3 then
                 mid = 1
             endif
-            if mid = 0 and (rnd_int(10) < 8 or cols * rows < 3) then
+            roll = rnd_int(10)
+            if mid = 0 and (roll < 8 or cols * rows < 3) then
                 hw = 4 + rnd_int(2)
                 hx = ix + c * 7 + 1
                 hy = iy + r * 6 + 1

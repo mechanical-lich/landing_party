@@ -25,12 +25,10 @@ github.com/jfreymuth/pulse v0.1.3 h1:bc5TdxiB8E+2INnFjFWWgyfgXtz2IyNNNCX+Wt/ZD14
 github.com/jfreymuth/pulse v0.1.3/go.mod h1:cpYspI6YljhkUf1WLXLLDmeaaPFc3CnGLjDZf9dZ4no=
 github.com/jfreymuth/vorbis v1.0.2 h1:m1xH6+ZI4thH927pgKD8JOH4eaGRm18rEE9/0WKjvNE=
 github.com/jfreymuth/vorbis v1.0.2/go.mod h1:DoftRo4AznKnShRl1GxiTFCseHr4zR9BN3TWXyuzrqQ=
-github.com/mechanical-lich/mechanical-basic v1.2.0 h1:a4YMXAs/D8/J1fj3Zra7AuB16+95ApK60Qdbzj8Cv6Q=
-github.com/mechanical-lich/mechanical-basic v1.2.0/go.mod h1:W6AUQYju/VDAtDtYs5vU3SJI9GIO9swi1BeB/qZp5Z8=
+github.com/mechanical-lich/mechanical-basic v1.8.0 h1:hrTLCcEfOjx7JjLhF9ViGXZTCyAxl/FmMWk+IeMkGnc=
+github.com/mechanical-lich/mechanical-basic v1.8.0/go.mod h1:W6AUQYju/VDAtDtYs5vU3SJI9GIO9swi1BeB/qZp5Z8=
 github.com/mechanical-lich/ml-rogue-lib v1.16.0 h1:THBEw48kbWFk1StRJ2JvISKw81hrQBJT3HYPgWbDobk=
 github.com/mechanical-lich/ml-rogue-lib v1.16.0/go.mod h1:61D9MwCRiSt46x83UrmNZzltrUncni1mB8W2lN06mGc=
-github.com/mechanical-lich/mlge v1.16.2 h1:Hz/iQ+C5CYMGTvBJrs6xdmzUFxRkSJ//JsWKOUgRTL0=
-github.com/mechanical-lich/mlge v1.16.2/go.mod h1:h2RSSUTL+psjZ6N7SNYsMLlOn4rvlQIuyBMa0D5+OWk=
 github.com/mechanical-lich/mlge v1.16.3 h1:Q7ddUWWSJrwjUm7Pv3uQkcOveg1+j/1BiqiwDmCEdBE=
 github.com/mechanical-lich/mlge v1.16.3/go.mod h1:h2RSSUTL+psjZ6N7SNYsMLlOn4rvlQIuyBMa0D5+OWk=
 github.com/pierrec/lz4/v4 v4.1.29 h1:CDQY6qZOLI4DW0Nx6R1vRrifrCeQHnNXkMb0hZWXFjg=

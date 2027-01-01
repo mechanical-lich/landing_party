@@ -32,7 +32,8 @@ function generate(x, y, w, h)
         for i = 0 to w - 1
             px = x + i
             py = y + j
-            if get_tile_type(px, py, sz) = wall and rnd_int(100) < pct then
+            roll = rnd_int(100)
+            if get_tile_type(px, py, sz) = wall and roll < pct then
                 run = 1 + rnd_int(2)
                 ddx = 1
                 ddy = 0
@@ -59,7 +60,8 @@ function generate(x, y, w, h)
     if damage >= 3 and floor <> "" and get_param("frame") <> "station" then
         for j = 0 to h - 1
             for i = 0 to w - 1
-                if get_tile_type(x + i, y + j, sz) = floor and rnd_int(100) < 15 then
+                roll = rnd_int(100)
+                if get_tile_type(x + i, y + j, sz) = floor and roll < 15 then
                     set_tile(x + i, y + j, sz, "dirt_floor")
                 endif
             next i

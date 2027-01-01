@@ -31,7 +31,8 @@ function generate(x, y, w, h)
             endif
             spawn_entity(box, x + i, y + 1, sz)
             fill_container(x + i, y + 1, sz, holds)
-            if h >= 7 and rnd_int(2) = 0 then
+            roll = rnd_int(2)
+            if h >= 7 and roll = 0 then
                 spawn_entity("storage_locker", x + i, y + h - 2, sz)
                 fill_container(x + i, y + h - 2, sz, holds)
             endif

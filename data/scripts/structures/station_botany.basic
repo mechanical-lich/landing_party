@@ -24,7 +24,8 @@ function generate(x, y, w, h)
             for i = 2 to w - 3
                 if off_aisle(x + i, y + j, x, y, w, h) = 1 then
                     set_tile(x + i, y + j, sz, "dirt_floor")
-                    if damage < 3 and rnd_int(alive) = 0 then
+                    roll = rnd_int(alive)
+                    if damage < 3 and roll = 0 then
                         spawn_entity("alien_flora", x + i, y + j, sz)
                     endif
                 endif

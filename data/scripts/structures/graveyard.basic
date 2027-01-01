@@ -45,7 +45,8 @@ function generate(x, y, w, h)
             if (gy - y) - int((gy - y) / 2) * 2 = 0 then
                 for gx = x + 9 to x + w - 3
                     # A plot in four was never filled, or has sunk away.
-                    if (gx - x) - int((gx - x) / 2) * 2 = 1 and rnd_int(4) > 0 then
+                    roll = rnd_int(4)
+                    if (gx - x) - int((gx - x) / 2) * 2 = 1 and roll > 0 then
                         set_tile(gx, gy, sz, "rubble_pile")
                     endif
                 next gx

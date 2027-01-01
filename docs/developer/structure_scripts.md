@@ -50,7 +50,7 @@ stamps it, use the structure viewer's Presets… list
 
 Structure scripts share the same builtin set as scenario setup scripts, plus the following additions.
 
-> **Determinism:** any randomness a script uses (e.g. `rnd_int`, `place_feature`, and tile-variant selection) draws from a per-location seeded source, so a given location reproduces its structures exactly. Stamps derive their seed from the world-gen stream; quest fixtures from the location seed. Authoring scripts need no special handling — just avoid reaching for wall-clock time.
+> **Determinism:** any randomness a script uses (e.g. `rnd_int`, `place_feature`, and tile-variant selection) draws from a per-location seeded source, so a given location reproduces its structures exactly. Stamps derive their seed from the world-gen stream; quest fixtures from the location seed. Authoring scripts need no special handling — just avoid reaching for wall-clock time. `and` and `or` stop early (mechanical-basic 1.4.0 on): a `rnd_int` on the right of one is drawn only when the left side leaves the answer open. The scripts that say `roll = rnd_int(...)` on a line of its own before an `if` draw every time on purpose; moving the draw back into the condition changes what every seed builds.
 
 ### `gen_structure(name, x, y, w, h)`
 
